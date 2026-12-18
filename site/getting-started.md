@@ -1,11 +1,15 @@
 ---
 title: 快速接入指南
-description: 在前端业务项目中接入现代前端开发手册（凌霄版）的静态门禁、AI 指引、离线 Agent Skill 与 IDE 配套。
+description: 在前端业务项目中接入现代前端开发手册（凌霄版）的静态门禁、AI 指引与离线 Agent Skill。
 ---
 
 # 快速接入指南
 
 《现代前端开发手册（凌霄版）》支持按团队当前阶段渐进接入，不要求业务项目强行迁移到手册仓库自身的 Node 或构建工具版本。
+
+阅读和采用文本指引无需安装工具。先在[场景指南](./scenarios#search)找一个任务，点规则编号看范围、正反例和例外，再用[开发清单](./scenarios#development)或[审核清单](./scenarios#review)记录结果。站内可输入 `FE-ASYNC-001` 或 `feasync001`。离线可搜索根目录中文手册中的完整编号。
+
+维护者需要打印时，在完成下方环境准备后运行 `npm run docs:pdf`，在 `target/pdf/` 打开 PDF。书签、链接和分页复查见仓库 `docs/print.md`。
 
 ## 1. 按角色选择接入路径
 

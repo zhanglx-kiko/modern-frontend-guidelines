@@ -7,14 +7,15 @@ description: Adopt Modern Frontend Guidelines (Lingxiao Edition) in downstream p
 
 _Modern Frontend Guidelines (Lingxiao Edition)_ (`v0.1.0`, Apache-2.0) is designed for progressive adoption across frontend teams and AI coding agents.
 
+No installation is required to read or adopt the text. Pick a [scenario](./scenarios#search), open its rule, then record results with the [development](./scenarios#development) or [review checklist](./scenarios#review). Search for `FE-ASYNC-001` or `feasync001`. Offline, search the root Chinese manual by full ID. Maintainers can run `npm run docs:pdf` after setup to produce a local copy under `target/pdf/`. See `docs/print.md` for checks.
+
 ## 1. Adopting in a Downstream Frontend Project
 
 1. **Inspect your existing stack first (`FE-AGT-002`)**: Keep your repository's existing package manager, lockfile, Node baseline, and framework versions. Never bypass peer conflicts with `--force` or `--legacy-peer-deps` (`FE-ENG-001`).
 2. **Browse applicable rules**: Start from the [50-Rule Quick Reference](./rule-reference) and jump into the exact normative Chinese chapters for your stack (TypeScript, React/Next.js, Vue/Nuxt, Angular, Svelte/SvelteKit, API contracts, accessibility, security, testing).
-3. **Wire AI & IDE templates**:
+3. **Choose [AI task prompts](./ai) or optional templates**:
    - Copy `ai/AGENTS.en.md` (or `ai/AGENTS.md`), `ai/CLAUDE.md`, `ai/.cursor/rules/lingxiao-frontend.en.mdc`, `ai/.github/copilot-instructions.md`, or `ai/.junie/guidelines.md` into your application repo.
    - Load the standalone offline Agent Skill at `skills/modern-frontend-guidelines/` if your agent supports the Agent Skills specification.
-   - Adopt workspace templates from `editors/vscode/` or `editors/webstorm/` without mutating global IDE settings.
 
 ## 2. Running Full Local Verification in This Repository
 

@@ -11,6 +11,10 @@
 
 - 修复零依赖安装、Git 可见性与归档校验、生成器参数、来源统计对账和表单恢复。补充订单结果、请求截止时间及浏览器宽松比较边界。新增四份外部依据，来源登记由 62 条增至 66 条。
 
+### Changed
+
+- 将开发、审核和 AI 任务入口按场景组织，加入离线阅读与本地 PDF 导出。移除桌面编辑器工作区模板和专页，保留文本指引、命令行检查及可运行样板。
+
 ### Added
 
 - **二十章完整首版规范体系（`handbook/`）**：完成全部 20 个正式章节、22 个受控领域、50 条正式规则（38 条【强制】、9 条【推荐】、3 条【参考】）与 62 条来源登记（61 条经实际打开核验的外部一手资料 + 1 条内部工程决策 `LX`）。
@@ -23,5 +27,5 @@
   - `examples/angular/`（Angular 22.3.3 + angular-eslint 22.8.0）
   - `examples/svelte-kit/`（Svelte 5.61.1 + SvelteKit 3.5.2 + `@sveltejs/adapter-node` 6.0.7）
 - **正式双语文档站与站内搜索（`site/`）**：基于 VitePress 1.6.4 与自定义中英/规则编号/工具键 MiniSearch 分词器，支持 GitHub Pages 子路径 `/modern-frontend-guidelines/`、稳定 `#fe-xxx-nnn` 规则锚点、320px 移动端导航抽屉与 Chromium 实测验证。
-- **独立离线 Agent Skill 与多 AI 模板**：提供完全自包含的 `skills/modern-frontend-guidelines/`（附仓库外临时目录离线断链检验 `npm run verify:skills`）及 `ai/` 下面向 Codex、Antigravity、Claude Code、Cursor、GitHub Copilot、JetBrains Junie 的模板与 14 条 AI 反模式防错清单。
-- **IDE 配套与治理文档**：提供 `editors/vscode/` 与 `editors/webstorm/` 模板配置、Apache License 2.0 正式许可文本、本地只读发布准备检查脚本与验证专用 GitHub Actions 工作流。
+- **独立离线 Agent Skill 与多 AI 模板**：提供完全自包含的 `skills/modern-frontend-guidelines/`（附仓库外临时目录离线断链检验 `npm run verify:skills`）及 `ai/` 下面向 Codex、Antigravity、Claude Code、Cursor、GitHub Copilot、JetBrains Junie 的模板与反例。
+- **治理文档**：提供 Apache License 2.0 正式许可文本、本地只读发布准备检查脚本与验证专用 GitHub Actions 工作流。

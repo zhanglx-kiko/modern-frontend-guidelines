@@ -13,9 +13,17 @@
 
 ---
 
+## Start with your task
+
+Read the [English rule index](./generated/rule-reference.en.md) or save the [Chinese manual](./现代前端开发手册（凌霄版）.md) for offline use. Reading, reviewing, and copying instructions require no installation.
+
+- Use the [scenario guide and development and review checklists](./site/en/scenarios.md). For stale search results, look up `FE-ASYNC-001` and check what happens when the older request fails last.
+- Choose one of [nine task prompts](./skills/modern-frontend-guidelines/workflows.md) and supply your stack, permissions, and expected outcome. The standalone Skill directory includes its own references.
+- For print, run `npm run docs:pdf` after setting up the repository tools and Chromium. See the [local PDF guide](./docs/print.md).
+
 ## First-Edition Capabilities (`v0.1.0` Unreleased Baseline)
 
-1. **Structured Single Source of Truth (SSoT)**: All **20** chapters (`01`–`20`), 22 controlled domains, and 66 registered sources (65 external, 65 verified, 1 internal LX) live in `handbook/` and are validated against `schemas/*.schema.json` (Ajv 8.20.0).
+1. **Structured Single Source of Truth (SSoT)**: All **20** chapters (`01`–`20`), 22 controlled domains, and 68 registered sources (67 external, 67 verified, 1 internal LX) live in `handbook/` and are validated against `schemas/*.schema.json` (Ajv 8.20.0).
 2. **50 Formal Active Rules**: **38 Mandatory (`强制`)**, **9 Recommended (`推荐`)**, and **3 Reference (`参考`)**, spanning general conventions, HTML/DOM, modern CSS, JavaScript, TypeScript, component state/dataflow, React 19, Vue 3.5, Angular 22, Svelte 5, Next.js/Nuxt/SvelteKit SSR, API contracts & async races, UX/accessibility, browser compatibility & performance, frontend security, Node engineering, architecture, testing, AI agent collaboration, and automated quality gates.
 3. **Deterministic Derived Artifacts & No-Write Drift Checks**: `npm run generate` generates 89 deterministic artifacts from `handbook/` — the root Chinese manual, `generated/` JSON/Markdown dictionaries and Rule Explorer data, 11 offline domain slices under `skills/modern-frontend-guidelines/references/`, and all 20 VitePress chapter pages + English quick reference under `site/`. `npm run check:generated` verifies zero drift and zero extra files without writing to disk.
 4. **Real Linter & Typecheck Toolchain with Structured Probes**: ESLint 10.17 (Flat Config), `typescript-eslint` 8.76 (real TS type info, `ignoreVoid: false`), TypeScript 6.0.3 (`strict`), Stylelint 18.2, Prettier 3.10, `eslint-plugin-react-hooks` 7.1, and `eslint-plugin-vue` 10.13 directly enforce **9 formal rules (10 rule keys)** verified against **21 paired compliant/violation fixtures** plus zero-side-effect production config probes in both normal and `CI=true` environments (`npm run verify:fixtures`).
@@ -26,7 +34,7 @@
    - [`examples/angular/`](./examples/angular/README.md) — Angular `22.3.3` + `angular-eslint 22.8.0` (standalone Signals, `strictTemplates`, `DestroyRef`/`takeUntilDestroyed`, HTTP retry recovery, live derived notice & safe empty-reset focus recovery)
    - [`examples/svelte-kit/`](./examples/svelte-kit/README.md) — Svelte `5.61.1` + SvelteKit `3.5.2` + `@sveltejs/adapter-node 6.0.7` (Runes `$state`/`$derived`/`$effect` teardown, per-request server `load`, browser `localStorage` persistence + native POST plus progressive `deserialize` validation with cancellation and a deadline)
 7. **Bilingual VitePress Documentation Site & Search (`site/`)**: Built with VitePress `1.6.4` and a shared build/client MiniSearch tokenizer supporting full/compact rule IDs, Chinese/English keywords, multi-term queries, framework APIs, tool rule keys, `/modern-frontend-guidelines/` base path, stable `#fe-xxx-nnn` anchors, and `320px` mobile drawer (`npm run docs:build && npm run verify:docs`).
-8. **Standalone Offline Agent Skill, Multi-AI Templates & IDE Kits**: Self-contained [`skills/modern-frontend-guidelines/`](./skills/modern-frontend-guidelines/SKILL.md) verified in an isolated temp directory (`npm run verify:skills`), downstream AI templates under [`ai/`](./ai/README.md) (Codex, Antigravity, Claude Code, Cursor, GitHub Copilot, JetBrains Junie), and workspace kits under [`editors/`](./editors/README.md) (VS Code & WebStorm).
+8. **Offline Skill and AI templates**. The self-contained Skill and [downstream instructions](./ai/README.md) support Codex, Antigravity, Claude Code, Cursor, Copilot and Junie.
 
 ---
 
@@ -37,11 +45,11 @@
 - **Automated & Manual Gate Coverage Matrix**: [`generated/gate-matrix.md`](./generated/gate-matrix.md)
 - **Machine-Readable Rule Dictionary**: [`generated/rules.json`](./generated/rules.json)
 - **Governance, Tooling, Compatibility, Decisions, Roadmap & Release Checklist**: [`docs/rule-authoring-and-governance.md`](./docs/rule-authoring-and-governance.md) · [`docs/tooling-and-coverage.md`](./docs/tooling-and-coverage.md) · [`docs/framework-compatibility.md`](./docs/framework-compatibility.md) · [`docs/architecture-and-decisions.md`](./docs/architecture-and-decisions.md) · [`docs/roadmap.md`](./docs/roadmap.md) · [`docs/release-checklist.md`](./docs/release-checklist.md)
-- **Downstream AI Templates, Offline Skill & IDE Kits**: [`ai/README.md`](./ai/README.md) · [`ai/AGENTS.en.md`](./ai/AGENTS.en.md) · [`skills/modern-frontend-guidelines/SKILL.md`](./skills/modern-frontend-guidelines/SKILL.md) · [`editors/README.md`](./editors/README.md)
+- **Downstream AI Templates, Offline Skill**: [`ai/README.md`](./ai/README.md) · [`ai/AGENTS.en.md`](./ai/AGENTS.en.md) · [`skills/modern-frontend-guidelines/SKILL.md`](./skills/modern-frontend-guidelines/SKILL.md)
 
 ---
 
-## Local Setup and Verification
+## Repository Maintenance and Verification
 
 ### Prerequisites
 
@@ -70,6 +78,6 @@ npm run verify:examples
 ## Honest Verification Boundaries (`FE-AGT-001`)
 
 - Root static configs enforce **9 formal rules (10 rule keys)** directly (`FE-JS-001`, `FE-JS-002`, `FE-TS-001`, `FE-TS-002`, `FE-CSS-001`, `FE-CSS-002`, `FE-REACT-002`, `FE-REACT-003`, `FE-VUE-001`); Angular and Svelte examples run their respective `angular-eslint` and `eslint-plugin-svelte` checks locally.
-- Browser E2E tests run in **Playwright Chromium only** (`1280px` desktop and `320px` narrow mobile CSS viewports). Real Firefox/Safari, physical mobile hardware, real screen readers (NVDA / VoiceOver / JAWS), VS Code / WebStorm desktop GUI interactions, and remote GitHub Actions execution remain **unverified** in this local unreleased `0.1.0` baseline.
+- Browser E2E tests run in **Playwright Chromium only** (`1280px` desktop and `320px` narrow mobile CSS viewports). Real Firefox/Safari, physical mobile hardware, real screen readers (NVDA / VoiceOver / JAWS), and remote GitHub Actions execution remain **unverified** in this local unreleased `0.1.0` baseline.
 
 See [`AGENTS.md`](./AGENTS.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md) before contributing changes.

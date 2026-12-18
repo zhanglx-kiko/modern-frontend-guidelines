@@ -78,7 +78,7 @@
       "url": "https://www.w3.org/TR/WCAG22/",
       "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "WCAG 2.2 成功准则 4.1.3 Status Messages（AA 级）要求：使用标记语言实现的内容中，状态消息必须能通过角色或属性以编程方式确定，以便辅助技术在不接收焦点的情况下向用户呈现。",
       "boundary": "WCAG 4.1.3 规定的是可编程判定结果而非绑定某单一实现标签；开发者可按场景选用 role='status'、role='alert'、<output> 或 aria-live 等等效技术。"
     },

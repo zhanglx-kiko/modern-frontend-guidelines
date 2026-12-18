@@ -20,6 +20,7 @@ node ./scripts/check-release-readiness.mjs
 2. **唯一事实源与派生产物零漂移**：
    - 运行 `npm run verify:rules` 与只读 `npm run check:generated` 全部退出 `0`。
    - 运行 `npm run verify:skills` 确认离线独立 Skill 在仓库外临时目录零断链。
+   - 从[场景指南](../site/scenarios.md)进入规则和样板，按 [AI 指引](../ai/README.md)试一次只读审核。执行 `npm run docs:pdf`，按[打印说明](./print.md)复核中文、书签、跳转和分页。导出物只在本地保留。
 3. **双环境全量门禁**：
    - 干净安装全部 6 套隔离依赖：`npm run ci:all`（退出 `0`）。
    - 普通环境运行 `npm run verify:all`（含 `verify`、`docs:build`、`verify:docs`、`verify:examples`，全部退出 `0`）。
@@ -28,4 +29,4 @@ node ./scripts/check-release-readiness.mjs
    - 运行 Gitleaks 或等效秘密扫描，确认零真实密钥、Token 或敏感路径泄露。
    - 核对 `.github/workflows/verify.yml` 不含未经授权的自动发布或 Pages 部署步骤。
 5. **诚实披露未验证范围**：
-   - 在 Release Note 中如实标注当前自动化仅实测 Playwright Chromium，未覆盖 Firefox/Safari 实机、真实读屏器与 VS Code / WebStorm 桌面 GUI 自动化测试。
+   - 在 Release Note 中如实标注当前自动化仅实测 Playwright Chromium，未覆盖 Firefox/Safari 实机、真实读屏器。

@@ -5,7 +5,7 @@ import { buildExpectedArtifacts, checkGeneratedArtifacts } from './lib/generator
 import {
   inspectDelivery,
   validateSourceClaims,
-  validateAiAndIdeTemplates,
+  validateAiTemplates,
   validatePackagesAndLockfiles
 } from './lib/repo-checker.mjs';
 import { validateHandbook } from './lib/rule-validator.mjs';
@@ -17,8 +17,8 @@ const repoRoot = path.resolve(__dirname, '..');
 /**
  * 本地只读发布准备检查：
  * - 不执行任何写入、不触碰 git/tag/npm publish/GitHub Release/Pages；
- * - 核对全部正式交付物（含中英文 Cursor 模板与 IDE 模板）的磁盘存在性与 Git 可见性；
- * - 核对六套包与锁文件真实一致性、规则与派生产物零漂移、AI/IDE 模板非空与规则 ID 有效性、离线 Skill 自包含性。
+ * - 核对全部正式交付物（含中英文 Cursor 模板）的磁盘存在性与 Git 可见性；
+ * - 核对六套包与锁文件真实一致性、规则与派生产物零漂移、AI 模板非空与规则 ID 有效性、离线 Skill 自包含性。
  */
 export function checkReleaseReadiness(rootDir = repoRoot) {
   const errors = [];
@@ -47,7 +47,7 @@ export function checkReleaseReadiness(rootDir = repoRoot) {
       }
     }
     const formalRuleIds = new Set(handbook.data.rules.map((r) => r.metadata.id));
-    validateAiAndIdeTemplates(rootDir, formalRuleIds, { usedGit, visibleSet }, fail);
+    validateAiTemplates(rootDir, formalRuleIds, { usedGit, visibleSet }, fail);
   }
 
   // 核对根目录及全部 5 个隔离 sub-projects 的 package.json + package-lock.json 元数据与依赖一致性
@@ -88,6 +88,6 @@ if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   }
 
   console.log(
-    `✓ Local read-only release readiness check PASSED (${result.usedGit ? 'Git visibility verified' : 'archive: disk only, no Git visibility check'}, ${result.packageCount} packages/lockfiles, Apache-2.0, v${result.version}, 0 generated drift, AI/IDE templates & offline skill verified).`
+    `✓ Local read-only release readiness check PASSED (${result.usedGit ? 'Git visibility verified' : 'archive: disk only, no Git visibility check'}, ${result.packageCount} packages/lockfiles, Apache-2.0, v${result.version}, 0 generated drift, AI templates & offline skill verified).`
   );
 }

@@ -32,7 +32,7 @@ sources:
     basis: 'SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。'
     boundary: '跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。'
   - key: nextjs-app-server-client
-    basis: 'Next.js App Router 官方边界文档说明服务端渲染与客户端水合分处不同执行边界，跨网络传递的数据须可序列化、无敏感字段且保持初始渲染语义一致。'
+    basis: 'Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。'
     boundary: '用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。'
   - key: nuxt-4-data-fetching
     basis: 'Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。'
@@ -94,11 +94,13 @@ keywords:
 3. **浏览器专属能力采用“确定性首帧 + 挂载后渐进增强”**：
    - 必须依赖浏览器 API 计算的内容（如客户端本地时区相对时间、本地存储偏好、实测元素尺寸），在服务端与客户端首次水合阶段必须渲染一致的确定性初始态（例如固定 UTC/透传时区、或中性占位态），待客户端水合与挂载完成后再在客户端副作用钩子中更新；
    - 若涉及主题等避免首屏闪烁的偏好，应通过服务端可读的 HTTP Cookie 透传并在服务端与客户端采用完全一致的初始值，而不是仅读 `localStorage`。
+4. **检查交给浏览器的全部数据**。分别列出服务端执行查询所需的上下文、当前用户有权看到的字段和客户端实际需要的字段。后两者取交集后再组装视图数据。检查范围包括首屏 HTML、序列化的初始状态以及站内导航时取得的数据。前端裁剪不能替代服务端授权。
 
 ## 原因与典型错误后果
 
 - **服务端跨用户数据泄露（P0 安全事故）**：请求 A 把用户 A 的资料写入模块级 `currentUser` 后进入 `await fetch(...)` 异步等待；此时并发到来的请求 B 将 `currentUser` 改写为用户 B；请求 A 恢复渲染后，页面竟把用户 B 的姓名、订单甚至私密凭证直接渲染进用户 A 的 HTML 响应中。
-- **水合错配（Hydration Mismatch）引发界面崩溃与交互失灵**：当服务端输出的 HTML 与客户端首次虚拟 DOM/模板水合结果不一致时，框架要么抛出水合错误放弃复用、整棵子树退化为客户端全量销毁重建（造成严重 CLS 布局偏移与输入框焦点丢失），要么在生产模式静默错位挂载事件监听器，导致点击按钮触发到错误节点。
+- **隐藏字段随数据一起下发**。页面只绘制显示名，但若把整条内部记录传给客户端，浏览器仍能读到未渲染的字段。只比对可见文本会漏掉这种泄露。
+- **水合错配**。首帧文本或属性不同，可能触发框架告警、节点重建或内容闪动。是否恢复、重建哪些节点取决于框架与具体差异。
 
 ## 正例
 
@@ -128,12 +130,8 @@ export function createRequestScopedStore(session: RequestSession): RequestScoped
   };
 }
 
-// 合规二：确定性日期格式化——显式传入服务端与客户端完全一致的 locale 与 timeZone
-export function formatDeterministicDate(
-  isoTimestamp: string,
-  locale: string,
-  timeZone: string
-): string {
+// 合规二：服务端按请求格式化一次，把返回的文本随初始数据传给客户端供首帧直接复用
+export function formatInitialDate(isoTimestamp: string, locale: string, timeZone: string): string {
   return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: '2-digit',
@@ -192,5 +190,6 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 
 ## 检查方式与覆盖边界
 
+- **双身份对照**。准备 A、B 两个隔离会话，各有唯一的可见标记和仅限服务端的虚构内部标记。先单独访问作对照，再在同一服务实例上交错两次读取，确认确实重叠。各自响应应含本人的可见标记，不含对方标记及任何内部标记。再走站内导航和返回，核对数据载荷、页面内容及关键操作。仅以演示身份验证的样板无法证明业务授权或上游缓存隔离。
 - **当前校验状态（`manual-only`）**：本仓库在三个隔离 SSR 样板（`examples/react-next/`、`examples/vue-nuxt/`、`examples/svelte-kit/`）中通过 `scripts/verify-examples.mjs` 执行并发多身份 SSR HTML 隔离与 Chromium 水合验收；由于跨模块隐蔽状态共享无法由根仓通用静态 lint 自动判定，全仓基线覆盖度维持 `manual-only` 并辅以并发集成测试。
 - **下游工程补充手段与覆盖边界**：下游 SSR 工程应在集成测试中并发发送多组不同身份 Cookie/Token 的 SSR 请求断言 HTML 输出彼此隔离，并在 Playwright 真实浏览器测试中监听 `page.on('console')` 与 `page.on('pageerror')` 断言零 Hydration Mismatch 告警（且切换不同系统时区测试）；静态 linter 无法发现隐蔽跨请求共享内存或时区差异导致的水合分叉，必须依靠并发测试与浏览器验收兜底。

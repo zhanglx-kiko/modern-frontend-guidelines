@@ -1,30 +1,23 @@
-# AI 编程工具接入指引总览（`ai/`）
+# 把前端指引带进业务项目
 
-本目录提供面向**下游前端业务项目**的 AI 编码规则模板，均源自《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines `v0.1.0` 二十章 50 条正式规则基线）。
+**一次任务**可以直接复制[中英文任务提示词](../skills/modern-frontend-guidelines/workflows.md)的一段，填入实际入口、验收条件和授权范围。**长期协作**选下表一份模板合并到现有文件，保留团队约束。不需要安装扩展，也不需要搬入手册仓的工具链。仓库根目录的 `AGENTS.md` 只约束手册自身维护。
 
-> [!IMPORTANT]
-> 本目录面向**外部业务项目**复制采用；维护《现代前端开发手册（凌霄版）》本仓库自身请查阅仓库根目录 [`AGENTS.md`](../AGENTS.md)，两者职责严格分离。
+| 模板                                                                                                        | 业务项目中的位置                                               |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [通用中文](./AGENTS.md) 或 [English](./AGENTS.en.md)，供 Codex、Antigravity 等选用                          | `AGENTS.md`                                                    |
+| [Claude Code](./CLAUDE.md)                                                                                  | `CLAUDE.md`                                                    |
+| [Cursor 中文](./.cursor/rules/lingxiao-frontend.mdc) 或 [English](./.cursor/rules/lingxiao-frontend.en.mdc) | 保留所选文件名及 `.cursor/rules/` 路径，按项目源文件核对 globs |
+| [GitHub Copilot](./.github/copilot-instructions.md)                                                         | `.github/copilot-instructions.md`                              |
+| [JetBrains Junie](./.junie/guidelines.md)                                                                   | `.junie/guidelines.md`                                         |
 
-## 模板清单与适用工具
+## 带走完整的离线规则
 
-| 文件路径                                                                             | 目标 AI 工具 / 宿主                               | 接入方式                                                 |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------- |
-| [`AGENTS.md`](./AGENTS.md)                                                           | Codex、Antigravity、通用支持 `AGENTS.md` 的 Agent | 复制为业务项目根目录 `AGENTS.md`（或合并进既有规则文件） |
-| [`AGENTS.en.md`](./AGENTS.en.md)                                                     | 英文/跨国团队的 Codex、Antigravity、通用 Agent    | 复制为业务项目根目录 `AGENTS.md`                         |
-| [`CLAUDE.md`](./CLAUDE.md)                                                           | Claude Code                                       | 复制为业务项目根目录 `CLAUDE.md`                         |
-| [`.cursor/rules/lingxiao-frontend.mdc`](./.cursor/rules/lingxiao-frontend.mdc)       | Cursor（中文）                                    | 复制到业务项目 `.cursor/rules/lingxiao-frontend.mdc`     |
-| [`.cursor/rules/lingxiao-frontend.en.mdc`](./.cursor/rules/lingxiao-frontend.en.mdc) | Cursor（英文）                                    | 复制到业务项目 `.cursor/rules/lingxiao-frontend.en.mdc`  |
-| [`.github/copilot-instructions.md`](./.github/copilot-instructions.md)               | GitHub Copilot                                    | 复制到业务项目 `.github/copilot-instructions.md`         |
-| [`.junie/guidelines.md`](./.junie/guidelines.md)                                     | JetBrains Junie                                   | 复制到业务项目 `.junie/guidelines.md`                    |
+将 `skills/modern-frontend-guidelines/` 整个目录复制到允许读取的位置。保留 [SKILL.md](../skills/modern-frontend-guidelines/SKILL.md)、`agents/`、`workflows.md` 和 `references/` 的相对结构。即使宿主不自动加载，也可以直接打开 Markdown 或在指令中给出实际路径。
 
-## 配合独立 Agent Skill 使用
+> 只读审核订单列表切换筛选后的乱序问题。读取我提供的 modern-frontend-guidelines/SKILL.md，先核实子包的版本和渲染方式。依据接口契约写出预期，按完成顺序核对数据、加载状态与错误提示，给出定位和关闭条件。不能运行时标明缺证。
 
-如果所用 AI 工具支持 [Agent Skills 开放规范](https://agentskills.io/specification)（如 Codex、Antigravity、Claude Code 等），建议同时加载本仓 [`skills/modern-frontend-guidelines/`](../skills/modern-frontend-guidelines/SKILL.md) 独立 Skill 目录：
+先查 [11 门禁字典](../skills/modern-frontend-guidelines/references/11-gate-dictionary.md) 的 `FE-ASYNC-001`，按链接到 06。若还需要设计时序测试，再读 10 的 `FE-TEST-001`。例如先后发起甲、乙两次查询，让乙先成功、甲后失败。乙的结果应继续显示，过期错误不得覆盖当前界面。仅凭静态检查不能断言浏览器行为已经通过。
 
-- **项目级短规则文件（`ai/*`）**：保持常驻上下文精炼，聚焦 Step-0 环境识别、核心红线、AI 高频反模式与交付验证口径；
-- **按需加载的 Agent Skill（`skills/modern-frontend-guidelines/`）**：包含可完全离线运行的 `SKILL.md` 与按领域切分的 11 份 `references/*.md`，当任务涉及特定框架（React/Next.js、Vue/Nuxt、Angular、Svelte/SvelteKit）、安全编码、无障碍或测试契约时按需读取对应切片，避免单次塞入整本手册消耗上下文预算。
+## 接入后确认
 
-## 诚实边界说明
-
-- 上述文件均为依据各工具公开约定编写的静态配置模板，本仓自动化脚本会校验模板存在性、非空与规则 ID 引用有效性，但**未在 Cursor、Claude Code、GitHub Copilot 或 JetBrains Junie 客户端内运行端到端提示词实测**。
-- 业务项目接入后，请结合自身框架版本、设计体系与构建脚本微调命令，保留真实的 CI 门禁与人工代码评审。
+核对宿主实际读取的文件和作用范围，再用上面的只读任务试跑。检查它能否指出真实入口、版本依据、所选规则、未验证项并保留工作区。模板可单独使用，缺少切片时明确指出，不能编造条款。模板检查覆盖文件、部分元数据、引用和跨模板一致性。各客户端的自动加载与最终执行效果仍需在目标环境验证。

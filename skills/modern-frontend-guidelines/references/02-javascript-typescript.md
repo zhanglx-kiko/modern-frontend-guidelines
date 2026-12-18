@@ -124,6 +124,8 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
    - 严禁编写空的 `catch {}`、`.catch(() => {})` 或无日志无反馈地 `.catch(() => null)` 掩盖异常；
    - 任何被局部捕获的异常必须满足三者之一：向上重新抛出（可包装上下文 `cause`）、进入明确可观测的界面错误/降级恢复态，或写入受控错误上报并附带说明为何可安全降级。
 
+**按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。
+
 #### 正例
 
 ```js
@@ -187,6 +189,8 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 - 对任意宿主对象要求精确判空时，不能用 `typeof value === "undefined"` 替代严格双判，浏览器中 `typeof document.all` 也返回 `"undefined"`。
 - 比较 `NaN`（`NaN === NaN` 为 `false`）或需要区分 `+0` 与 `-0` 时，应采用 `Number.isNaN(value)` 或 `Object.is(a, b)`。
 - 在资源清理辅助函数内部确需隔离局部失败且已记录受控诊断信息时，允许消化异常避免覆盖主业务错误（参见 `FE-JS-001`），但必须留有可观测处理痕迹，不得以空 `catch {}` 静默忽略。
+
+让一项先拒绝，另一项延迟成功。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
 
 - **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。
 - **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义或 `.catch(...)` 是否属于静默吞错，必须通过异步失败分支单元测试与代码评审持续校验。
@@ -298,6 +302,8 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 3. **使用可辨识联合（Discriminated Unions）与 `never` 穷尽性检查建模互斥状态**：
    - 对异步加载态（`idle` / `loading` / `ready` / `error`）、错误分类或事件消息分发，应使用带字面量判别键（如 `kind` 或 `status`）的联合类型替代多个彼此独立的布尔标志位，并在 `switch` 默认分支使用 `never` 辅助函数保证新增分支在编译期即被发现。
 
+**把形状检查和业务判断分开。** 网络返回 `{ kind: "ready", rows: [null] }` 时，识别 `kind`、验证 `Array.isArray(rows)` 仍不够。逐项检查对象非空、必填字段与数值范围，区分合法空数组和无法解析的响应。
+
 #### 正例
 
 ```ts
@@ -381,6 +387,8 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 - 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。
 - 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-002`）与单元测试兜底。
+
+加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。
 
 - **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`，并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径内存探针持续验证。
 - **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。

@@ -99,7 +99,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "凌霄版将“默认纯文本输出、禁止未净化直写 innerHTML / dangerouslySetInnerHTML / v-html / {@html}、显式校验动态链接协议白名单”确立为强制前端安全红线。",
       "boundary": "仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。"
     }

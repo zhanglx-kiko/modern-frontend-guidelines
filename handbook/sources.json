@@ -73,7 +73,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-promise.all",
       "section": "27.2.4.1 Promise.all (#sec-promise.all) & 27.2.4.2 Promise.allSettled (#sec-promise.allsettled)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 27.2.4.1 与 27.2.4.2：Promise.all 在首个子任务拒绝时立即以该原因拒绝整体 Promise（且不会自动取消其余在途任务）；Promise.allSettled 等待所有子任务落定并返回含 status: 'fulfilled' | 'rejected' 的结果数组。要求显式消费 rejected 条目与禁止空 catch 属于凌霄版工程规约。"
     },
@@ -83,8 +83,8 @@
       "name": "IETF RFC 9110 — HTTP Semantics (Idempotent Methods & Status Codes)",
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
       "section": "§9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4",
-      "appliesToVersion": "RFC 9110 (June 2022, Verified 2026-12-17)",
-      "verifiedAt": "2026-12-17",
+      "appliesToVersion": "RFC 9110 (June 2022, Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "201 表示已创建资源。非幂等请求不可在无依据时自动重试。422 说明指令无法处理，不能单独证明无写入。订单的具体拒绝回执与结果核实策略属于示例契约和工程决策。"
     },
@@ -116,8 +116,8 @@
       "name": "WHATWG Fetch Standard",
       "url": "https://fetch.spec.whatwg.org/#fetch-method",
       "section": "2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch)",
-      "appliesToVersion": "Fetch Living Standard (Verified 2026-12-17)",
-      "verifiedAt": "2026-12-17",
+      "appliesToVersion": "Fetch Living Standard (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对现行 #dom-global-fetch 与 #abort-fetch 步骤：fetch(input, init) 先按 Request 构造器解析 URL/方法/头/body（失败时以 TypeError 拒绝），再检查 requestObject 的 signal 是否已中止并以 signal 的 abort reason 拒绝；构造成功后发包阶段的断网、DNS、TLS、CORS 或 CSP 阻断均统一以不透明 TypeError 拒绝，规范不提供可移植的传输故障细分字段；收到 4xx/5xx 时正常 resolve 且 response.ok 仅判定 200-299；204/205/304 属于 null body status。将各阶段映射为 request-error/network/http/body-read/invalid-json/invalid-contract 属于凌霄版工程分类约定，而非 WHATWG 强制错误枚举。"
     },
@@ -126,11 +126,11 @@
       "type": "STANDARD",
       "name": "WHATWG DOM Living Standard — AbortSignal",
       "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
-      "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort)",
-      "appliesToVersion": "DOM Living Standard (Verified 2026-12-17)",
-      "verifiedAt": "2026-12-17",
+      "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
+      "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对 AbortSignal.aborted、AbortSignal.reason 与 AbortSignal.abort(reason) 语义：调用方可传入任意自定义 abort reason（如普通 Error 或字符串），仅在省略 reason 时回退为 AbortError DOMException；因此判断是否中止须优先依据 signal.aborted 并原样保留 signal.reason，不得仅按 error.name === 'AbortError' 判定。"
+      "adoptionNotes": "核对 AbortSignal.aborted、AbortSignal.reason 与 AbortSignal.abort(reason) 语义：调用方可传入任意自定义 abort reason（如普通 Error 或字符串），仅在省略 reason 时回退为 AbortError DOMException；因此判断是否中止须优先依据 signal.aborted 并原样保留 signal.reason，不得仅按 error.name === 'AbortError' 判定。 通过 signal 注册的监听器在中止时移除。资源归属和重挂载的验收策略由本手册规定。"
     },
     {
       "key": "ts-handbook-everyday-types",
@@ -150,7 +150,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
       "section": "Type guards, typeof/in narrowing, and type predicates",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "仅用于说明 TypeScript 类型守卫（typeof、in、类型谓词与断言式运行期检查）如何将外部 unknown 载荷安全收窄为强类型领域对象；不涵盖 JSON Schema minLength 长度算法或凌霄版额外业务非空白约束。"
     },
@@ -192,9 +192,9 @@
       "type": "FRAMEWORK",
       "name": "Vue.js Guide — Watchers (Side Effect Cleanup)",
       "url": "https://vuejs.org/guide/essentials/watchers.html",
-      "section": "Side Effect Cleanup (onWatcherCleanup in Vue 3.5+ vs onCleanup callback argument)",
+      "section": "Side Effect Cleanup (onWatcherCleanup in Vue 3.5+ vs onCleanup callback argument) · Side Effect Cleanup / Callback Flush Timing / Stopping a Watcher",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 Vue 官方 Watchers 指南：onWatcherCleanup() 仅在 Vue 3.5+ 可用且必须在侦听器同步执行阶段（首个 await 之前）调用；回调参数 onCleanup 绑定到当前侦听器实例，Vue 官方不对其施加 onWatcherCleanup 的同步调用限制，但凌霄版工程实践仍要求在首个 await 之前注册，防止挂起期间依赖变更错过清理。"
     },
@@ -216,7 +216,7 @@
       "url": "https://www.w3.org/TR/WCAG22/",
       "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 WCAG 2.2 成功准则：2.1.1 要求内容的全部相关功能均可通过键盘操作（仅豁免底层依赖连续运动路径的功能），2.1.2 禁止键盘陷阱，2.4.7 要求可见焦点，4.1.3 要求状态消息可编程判定；明确区分标准范围与本仓抽样自动化 E2E 的有限验收边界。"
     },
@@ -227,7 +227,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
       "section": "Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 APG 按钮模式对 Space/Enter 激活及激活后焦点归属的说明：关闭/替换当前上下文或动态按钮消失时应将焦点移至合理可继续操作的目标或返回触发按钮，保持上下文时焦点留在原按钮；不强行统一不同控件的按键语义。"
     },
@@ -271,7 +271,7 @@
       "url": "https://playwright.dev/docs/network",
       "section": "Mock APIs / Intercept network requests (page.route, requestfailed, waitForResponse)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "用于支撑浏览器层可控网络时序、故障注入与客户端真实取消/响应事件观察，不替代无 Mock 的真实 HTTP 主流程验收。"
     },
@@ -282,7 +282,7 @@
       "url": "https://playwright.dev/docs/test-assertions",
       "section": "Web-first auto-retrying assertions (user-visible text, ARIA state, focus)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "用于约束 E2E 断言围绕用户可见文本、ARIA 角色与焦点状态展开，禁止用静态截图或固定 sleep 替代行为断言。"
     },
@@ -293,9 +293,9 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "internal-decision",
-      "adoptionNotes": "代表凌霄版基于前端工程实践作出的自主工程裁决，与语言/W3C/WHATWG 规范事实明确区分，不冒充官方标准。"
+      "adoptionNotes": "代表凌霄版基于前端工程实践作出的自主工程裁决，与语言/W3C/WHATWG 规范事实明确区分，不冒充官方标准。 本版将请求代次、结果不明时的核对、组件复用、样本标注和交付证据作为工程判断，具体业务权限及幂等契约由项目定义。"
     },
     {
       "key": "ecma-nullish-coalescing",
@@ -304,7 +304,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-binary-logical-operators",
       "section": "13.13 Binary Logical Operators (#sec-binary-logical-operators, CoalesceExpression ?? vs LogicalORExpression ||)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 13.13 求值语义：?? 仅在左操作数为 undefined 或 null 时求值右操作数，保留 0、false、空字符串与 NaN；|| 则基于 ToBoolean 真假值短路。两者各有适用场景，严禁机械禁止 || 或要求所有逻辑判断替换为 ??。"
     },
@@ -314,8 +314,8 @@
       "name": "WHATWG HTML Living Standard — 4.10.4 The label element",
       "url": "https://html.spec.whatwg.org/multipage/forms.html#the-label-element",
       "section": "4.10.4 The label element (#the-label-element, labeled control & native form semantics)",
-      "appliesToVersion": "HTML Living Standard (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "HTML Living Standard (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用标准对 label 与表单控件显式（for/id）或隐式包裹关联的激活行为定义，以及原生交互控件自带语义与键盘行为的规范基础。"
     },
@@ -326,7 +326,7 @@
       "url": "https://www.w3.org/TR/css-variables-1/",
       "section": "Defining Custom Properties (--*) and Using var() with Fallback",
       "appliesToVersion": "W3C Candidate Recommendation",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "用于说明 CSS 自定义属性（--*）沿 DOM 树继承与 var(--token, fallback) 的标准机制，支撑语义化设计变量与主题切换，不替代组件样式隔离策略。"
     },
@@ -412,9 +412,9 @@
       "type": "FRAMEWORK",
       "name": "React Official Docs — You Might Not Need an Effect",
       "url": "https://react.dev/learn/you-might-not-need-an-effect",
-      "section": "Updating state based on props/state vs synchronizing with external systems & cleanup",
+      "section": "Updating state based on props/state vs synchronizing with external systems & cleanup · Resetting all state when a prop changes / Sending a POST request / Fetching data",
       "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方指导区分“渲染期直接派生”与“同步外部系统需用 Effect 并返回清理函数”；同时结合 choosing-the-state-structure 支撑跨框架单一权威状态理念的 React 佐证。"
     },
@@ -478,9 +478,9 @@
       "type": "FRAMEWORK",
       "name": "Angular Official Docs — DestroyRef API",
       "url": "https://angular.dev/api/core/DestroyRef",
-      "section": "DestroyRef.onDestroy(callback) lifecycle cleanup hook",
+      "section": "DestroyRef.onDestroy(callback) lifecycle cleanup hook · DestroyRef API / onDestroy / destroyed",
       "appliesToVersion": "Angular 22.3",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 Angular DestroyRef API 文档：通过 inject(DestroyRef) 获取当前注入器/组件销毁句柄，并用 onDestroy(...) 注册 DOM 监听、Observer、定时器与 AbortController 等非 RxJS 资源的对称清理。"
     },
@@ -489,9 +489,9 @@
       "type": "FRAMEWORK",
       "name": "Angular Official Docs — takeUntilDestroyed (@angular/core/rxjs-interop)",
       "url": "https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed",
-      "section": "takeUntilDestroyed(destroyRef?) — injection context vs explicit DestroyRef parameter",
+      "section": "takeUntilDestroyed(destroyRef?) — injection context vs explicit DestroyRef parameter · takeUntilDestroyed API / destroyRef parameter",
       "appliesToVersion": "Angular 22.3",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 Angular rxjs-interop takeUntilDestroyed API：在注入上下文（字段初始化器/constructor）可无参调用；在 ngOnInit 或事件回调等非注入上下文必须显式传入预先注入的 DestroyRef，否则触发 NG0203。"
     },
@@ -522,9 +522,9 @@
       "type": "FRAMEWORK",
       "name": "Svelte 5 Official Docs — $effect",
       "url": "https://svelte.dev/docs/svelte/$effect",
-      "section": "$effect teardown return function & When not to use $effect",
+      "section": "$effect teardown return function & When not to use $effect · Understanding dependencies / effect teardown",
       "appliesToVersion": "Svelte 5.61",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方说明：$effect 仅用于 DOM、计时器或第三方库等外部副作用同步且可返回清理函数，不应用于同步可由 $derived 直接表达的派生状态。"
     },
@@ -533,9 +533,9 @@
       "type": "FRAMEWORK",
       "name": "Next.js Official Docs — Server and Client Components (App Router)",
       "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
-      "section": "Default Server Components, 'use client' boundary & serialization across network boundary",
+      "section": "Default Server Components, 'use client' boundary & serialization across network boundary · How do Server and Client Components work? / Passing data from Server to Client Components",
       "appliesToVersion": "Next.js 16.5 (App Router)",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 Next.js App Router 官方边界说明：layouts 与 pages 默认是 Server Components，仅在需要浏览器交互/状态/Effect 的子树入口标注 'use client'，并注意仅传递可序列化非敏感 props；仅适用于 App Router，不套用于 Pages Router。"
     },
@@ -544,9 +544,9 @@
       "type": "FRAMEWORK",
       "name": "Nuxt 4 Official Docs — Data Fetching",
       "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
-      "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching",
+      "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching · SSR payload / Minimize payload size / Reactive Keys",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 Nuxt 4 官方说明：通用渲染页面组件 setup 阶段使用 useFetch / useAsyncData 共享服务端 payload 避免客户端水合后重复请求，而 $fetch 适用于客户端事件触发请求或服务端内部调用。"
     },
@@ -566,9 +566,9 @@
       "type": "FRAMEWORK",
       "name": "SvelteKit Official Docs — State Management",
       "url": "https://svelte.dev/docs/kit/state-management",
-      "section": "Avoid shared state on the server, load functions & context-scoped state",
+      "section": "Avoid shared state on the server, load functions & context-scoped state · Avoid shared state on the server / No side-effects in load / Using state and stores with context",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 SvelteKit 官方警告：Node/边缘服务端进程在多请求间共享模块内存，严禁把用户或请求级状态写入模块顶层变量；应通过 load 返回按请求隔离的数据并在组件树通过 context 传递状态，并注意路由复用时组件实例不会自动销毁重建。"
     },
@@ -590,7 +590,7 @@
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
       "section": "Intent: 320 CSS pixels vertical scrolling reflow without loss of content or two-dimensional scrolling",
       "appliesToVersion": "WCAG 2.2 Understanding Docs",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方理解文档对 320 CSS 像素窄屏无二维滚动重排的解释及数据表/代码区等二维布局豁免条件；明确区分正式 SC 1.4.10 与 Understanding 解释文档效力。"
     },
@@ -656,7 +656,7 @@
       "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci",
       "section": "Clean install strictly from package-lock.json without mutating lockfile",
       "appliesToVersion": "npm 11.21",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 npm 官方对 npm ci 严格依据锁文件干净安装且不改写 package-lock.json 的定义，支撑 CI 与团队本地可复现依赖基线。"
     },
@@ -725,6 +725,28 @@
       "verifiedAt": "2026-12-17",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 timeout 的单位和默认值。锁定版 fetch.js 转交给 asyncData.js，后者在处理器结束前监听组合信号。截止时长是样板选值。"
+    },
+    {
+      "key": "whatwg-html-dialog",
+      "type": "STANDARD",
+      "name": "WHATWG HTML Living Standard — The dialog element",
+      "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element",
+      "section": "The dialog element / showModal() / dialog focusing steps / close the dialog",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对原生模态显示、聚焦与关闭时对先前焦点的处理。触发项失效时的业务接续与组件选型由应用决定。"
+    },
+    {
+      "key": "w3c-aria-apg-dialog",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Dialog (Modal) Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "section": "Keyboard Interaction / Notes 1–2 / WAI-ARIA Roles, States, and Properties",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对模态内的 Tab 和 Shift+Tab、Escape 关闭、危险确认初始焦点与触发项消失后的流程接续。APG 属于交互模式指南，具体按键和落点不能冒称 WCAG 条款。"
     }
   ]
 }

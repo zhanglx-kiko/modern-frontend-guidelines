@@ -4,7 +4,7 @@ title: Modern Frontend Guidelines (Lingxiao Edition)
 hero:
   name: Modern Frontend Guidelines
   text: Lingxiao Edition · v0.1.0
-  tagline: 50 executable frontend engineering rules across 20 chapters — backed by static lint fixtures, runnable vanilla TS / React / Vue / Angular / Svelte SSR examples, and a standalone offline Agent Skill.
+  tagline: Find a rule, review a change, or give an AI agent a task. Start with the user action and check the outcome.
   actions:
     - theme: brand
       text: Rule Quick Reference (50 Rules)
@@ -15,10 +15,16 @@ hero:
     - theme: alt
       text: Read Full Chinese Manual
       link: /guide/overview
+    - theme: alt
+      text: Scenarios and checklists
+      link: /en/scenarios
+    - theme: alt
+      text: AI task prompts
+      link: /en/ai
 
 features:
   - title: Single Source of Truth (handbook/)
-    details: All 50 formal rules, 20 chapters, and 66 registered sources (65 external, 65 verified, 1 internal LX) live in handbook/ and deterministically generate the manual, JSON dictionaries, gate matrices, Skill slices, and docs pages.
+    details: All 50 formal rules, 20 chapters, and 68 registered sources (67 external, 67 verified, 1 internal LX) live in handbook/ and deterministically generate the manual, JSON dictionaries, gate matrices, Skill slices, and docs pages.
   - title: Real Static Probes & Fixtures
     details: Paired compliant/violation fixtures plus zero-side-effect in-memory production config probes verify ESLint 10, typescript-eslint 8.76, Stylelint 18, React Hooks, and Vue SFC rules in normal and CI environments.
   - title: Vanilla TS & 4 Framework/SSR Examples

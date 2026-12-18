@@ -118,7 +118,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "单纯使用 void promise() 只消除编译器或 linter 告警，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。",
       "boundary": "适用于开启类型感知检查的 TypeScript 源码；纯 JavaScript 文件无法获得同等类型推导覆盖。"
     }

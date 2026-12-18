@@ -1,31 +1,24 @@
 ---
-title: AI 工具模板与独立 Agent Skill
-description: 面向 Codex、Antigravity、Claude Code、Cursor、GitHub Copilot、JetBrains Junie 的模板与完全离线 Agent Skill。
+title: AI 开发与审核任务
+description: 从接手项目到独立审核、整改和交付，按任务复制提示词，按技术栈选择离线规则。
 ---
 
-# AI 编程工具模板与离线 Agent Skill
+# AI 开发与审核任务
 
-本手册从设计之初即同步面向人类工程师与 AI Coding Agent，提供“**常驻短规则模板（`ai/`）+ 按需加载离线技能包（`skills/modern-frontend-guidelines/`）**”两层结构，兼顾上下文效率与规则准确性。
+直接[选一段提示词](#按任务选提示词)，填好项目路径、验收条件和授权范围即可开始。阅读和使用这些文字无需安装扩展或手册工具链。另见 [English](./en/ai.md)、[开发清单](./scenarios.md#development)和[审核清单](./scenarios.md#review)。
 
-## 1. 多 AI 工具规则模板（`ai/`）
+## 试一次只读审核
 
-| 模板路径                                 | 适用宿主                       | 说明                                                                           |
-| ---------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------ |
-| `ai/AGENTS.md` / `ai/AGENTS.en.md`       | Codex、Antigravity、通用 Agent | 下游业务项目中英文总指引（含 Step-0 探查、核心红线与 14 条 AI 反模式防错清单） |
-| `ai/CLAUDE.md`                           | Claude Code                    | 复制到业务项目根目录 `CLAUDE.md`                                               |
-| `ai/.cursor/rules/lingxiao-frontend.mdc` | Cursor（含 `.en.mdc` 英文版）  | 带 glob 作用域的 Cursor 规则模板                                               |
-| `ai/.github/copilot-instructions.md`     | GitHub Copilot                 | 仓库级 Copilot 自定义指令模板                                                  |
-| `ai/.junie/guidelines.md`                | JetBrains Junie                | WebStorm / IntelliJ Junie 工程护栏模板                                         |
+以[列表筛选](./scenarios.md#search)为例，先写预期，再让 AI 从页面追到请求与渲染。可以把下段交给审核者。
 
-> 仓库根目录 `AGENTS.md` 仅约束维护本规范仓库自身；下游业务项目请使用 `ai/` 目录中的模板，不要混用。
+> 只读审核订单搜索。先发出甲查询，再发出乙查询。让乙先成功，甲随后失败。检查结果、加载标记和错误提示是否都属于乙。列出代码位置、实际请求完成顺序、页面结果和复验条件。若环境无法控制响应顺序，说明还能核对什么，哪些分支仍缺证。
 
-## 2. 独立离线 Agent Skill（`skills/modern-frontend-guidelines/`）
+按 [FE-ASYNC-001](./guide/ch12.md#fe-async-001) 检查过期响应。再让甲先结束、乙仍在加载，查甲是否提前关掉乙的加载提示。按 [FE-AGT-001](./guide/ch19.md#fe-agt-001) 分列静态结论与实测结果。[Rule Explorer](./examples.md) 的详情请求可用于练习乱序验证，列表搜索本身在本地完成。
 
-遵循 [Agent Skills 开放规范](https://agentskills.io/specification)：
+## 长期使用与离线选片
 
-- **`SKILL.md`**：包含合法 Frontmatter（`name: modern-frontend-guidelines`、`description`、`license: Apache-2.0`）、Step-0 环境识别协议、冲突裁决顺序、高频 AI 反模式阻断表与 11 份内部领域切片索引。
-- **`agents/openai.yaml`**：标准化显示名称与默认提示元数据。
-- **`references/*.md`（11 份自动生成切片）**：由 `npm run generate` 从 `handbook/` 确定性切片生成（`01`–`10` 对全部 50 条规则实现无重叠、无遗漏的 1:1 划分，`11-gate-dictionary.md` 提供全量门禁速查）。
-- **离线自包含验证**：`npm run verify:skills` 会将整个 Skill 目录复制到仓库外的独立临时目录中，核验零越界相对链接、零断链与全量规则 ID 覆盖。
+- **常驻指引**可从 `ai/` 中选择一份，合并到业务项目已有指令。通用中文或英文用 `AGENTS.md`、`AGENTS.en.md` 二选一，Claude Code 用 `CLAUDE.md`。Cursor 选 `.cursor/rules/` 中对应语言的一份并核对匹配范围，Copilot 用 `.github/copilot-instructions.md`，Junie 用 `.junie/guidelines.md`。确认目标工具实际读到的内容。手册根目录的维护指令只适用于本仓。
+- **离线阅读**可复制整个 `skills/modern-frontend-guidelines/`，保留 `SKILL.md`、`workflows.md`、`agents/` 和 `references/`。从 `SKILL.md` 核对锁文件、框架版本和渲染模式，再从 `references/11-gate-dictionary.md` 按 ID 找正文。未自动加载时直接打开 Markdown 或提供实际路径。
+- **按任务选片**。上例先读 06 的请求时序，再按需读 10 的测试。原生页面补 01，React 读 03，Vue、Angular、Svelte 读 04 的对应部分。Next.js、Nuxt、SvelteKit 等涉及服务端渲染时再加 05。专项查键盘与焦点读 07。具体版本和例外以条款为准。
 
-详见 [第 19 章 AI 智能体协同编码专项](./guide/ch19)。
+<!-- @include: ../skills/modern-frontend-guidelines/workflows.md#zh -->

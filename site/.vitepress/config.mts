@@ -68,7 +68,7 @@ export default defineConfig({
           { text: '手册总览', link: '/guide/overview' },
           { text: '快速接入', link: '/getting-started' },
           { text: '框架样板', link: '/examples' },
-          { text: '编辑器配套', link: '/editors' },
+          { text: '场景清单', link: '/scenarios' },
           { text: 'AI 与 Skill', link: '/ai-and-skills' },
           { text: '门禁字典', link: '/guide/appendix-gates' },
           { text: '参与贡献', link: '/contributing' }
@@ -80,7 +80,7 @@ export default defineConfig({
               { text: '快速接入指南', link: '/getting-started' },
               { text: '手册总览与凡例', link: '/guide/overview' },
               { text: '框架与 SSR 样板', link: '/examples' },
-              { text: 'VS Code / WebStorm 配套', link: '/editors' },
+              { text: '场景与开发审核清单', link: '/scenarios' },
               { text: 'AI 工具模板与 Agent Skill', link: '/ai-and-skills' },
               { text: '贡献与治理流程', link: '/contributing' }
             ]
@@ -158,6 +158,8 @@ export default defineConfig({
         nav: [
           { text: 'Home', link: '/en/' },
           { text: 'Getting Started', link: '/en/getting-started' },
+          { text: 'Scenarios', link: '/en/scenarios' },
+          { text: 'AI tasks', link: '/en/ai' },
           { text: 'Rule Quick Reference', link: '/en/rule-reference' },
           { text: '中文完整手册', link: '/guide/overview' }
         ],
@@ -167,6 +169,8 @@ export default defineConfig({
             items: [
               { text: 'Overview', link: '/en/' },
               { text: 'Getting Started', link: '/en/getting-started' },
+              { text: 'Scenarios', link: '/en/scenarios' },
+              { text: 'AI tasks', link: '/en/ai' },
               {
                 text: `Rule Quick Reference (${siteMeta.totalRules} Rules)`,
                 link: '/en/rule-reference'
@@ -182,7 +186,7 @@ export default defineConfig({
           }
         ],
         footer: {
-          message: 'Released under Apache License 2.0 (v0.1.0 unreleased development baseline)',
+          message: 'Licensed under Apache License 2.0 (v0.1.0 unreleased development baseline)',
           copyright: 'Modern Frontend Guidelines (Lingxiao Edition)'
         }
       }

@@ -28,7 +28,7 @@ scope:
     - 在侦听器中管理定时器、事件监听、WebSocket 或第三方实例清理
 sources:
   - key: vue-watchers-cleanup
-    basis: 'Vue 官方 Watchers Side Effect Cleanup 指南规定：Vue 3.5+ 的 onWatcherCleanup() 必须在侦听器同步执行期间（首个 await 之前）调用；回调参数 onCleanup 绑定到当前侦听器实例，兼容 Vue 3.0-3.4 且不受 onWatcherCleanup 的同步上下文限制。'
+    basis: 'Vue Watchers 指南说明同步创建的侦听器如何绑定组件，异步回调中另建的侦听器需手动停止。Vue 3.5+ 的 onWatcherCleanup() 必须在侦听器同步执行期间调用，回调参数 onCleanup 绑定到侦听器实例，兼容 Vue 3.0–3.4 且不受该同步上下文限制。'
     boundary: '框架清理回调仅保证在重跑或停止时触发清理函数，不能自动阻止已解析但晚到的微任务写回旧状态；要求 onCleanup 亦在首个 await 前注册并校验每个异步提交点属于凌霄版工程规约。'
   - key: vue-reactivity-core-cleanup
     basis: 'Vue 3.5+ Reactivity Core API 参考确认 onWatcherCleanup 为 Vue 3.5 新增导出；需兼容 Vue 3.0-3.4 的模块不得与 onWatcherCleanup 共用静态导入。'
@@ -52,6 +52,7 @@ verification:
     - tests/unit/doc-examples.test.ts
     - scripts/verify-examples.mjs
   manualReviewPoints:
+    - '核对侦听器创建时的归属。组件卸载后再改变共享输入，确认没有新请求，已有请求的迟到结果也不能再提交。'
     - '核对 Vue 3.5+ 模块中调用 onWatcherCleanup() 是否位于侦听器回调函数体的第一个 await 之前（同步阶段），未在异步恢复后或嵌套微任务中调用'
     - '核对需兼容 Vue 3.0-3.4 的公共包或组件是否位于独立模块且仅使用回调参数 onCleanup，未静态导入 Vue 3.5 专属 API onWatcherCleanup'
     - '核对异步请求类侦听器是否在 fetch 之后与 res.json() 之后等全部异步提交点均检查 active 失效标志，且对 unknown 载荷执行运行期结构及 ID 匹配校验，未使用 unchecked as 断言'
@@ -97,6 +98,7 @@ keywords:
    - **必须在每次 `await` 之后（含响应头与响应体读取/解析完成后的提交点）、`catch` 分支与 `finally` 分支均校验 `active`**，且以 `unknown` 接收 JSON 载荷并通过运行期类型守卫核验字段类型与 `parsed.id === nextId`（协同遵守 `FE-ASYNC-001`、`FE-API-001` 与 `FE-TS-002`），严禁直接 `as RuleDetail`。
 
 4. **目标不变也要有截止时间**。普通 JSON 请求从发起到读完响应体共用一个截止时间。超时中止请求并提示可重试，切换目标和卸载则只清理资源。以下两个独立模块均可调用 `retry()` 重试当前目标，示例的 8 秒是工程取值。
+5. **分别核对侦听器和每次请求的寿命**。在 `setup()` 或 `<script setup>` 同步阶段创建侦听器，数据未就绪时用条件控制回调。普通定时器回调里另建的侦听器不会自动绑定原组件。确需延迟创建时，销毁逻辑要能取消尚未执行的创建任务，并对已经创建的侦听器调用其返回的停止函数。单次请求的清理回调只负责本次执行持有的资源。
 
 ## 原因与典型错误后果
 
@@ -108,6 +110,8 @@ keywords:
 - **清理漏配导致监听器与定时器泄漏**：`watch` / `watchEffect` 重跑或组件卸载时未释放旧句柄，持续累积内存与幽灵回调。
 
 ## 正例
+
+在组件初始化时同步调用下面任一组合式函数，先传入值为 `null` 的 `ruleId`。初始请求就绪后再给这个 ref 赋值。此时侦听器已经随组件登记，等待期间切走也能自动停止。
 
 ### 正例一（独立 Vue 3.5+ 模块：使用 `onWatcherCleanup`）
 
@@ -325,6 +329,8 @@ export function useRuleDetailCompat(
 
 ## 反例
 
+在 `setTimeout` 内创建 `watch(sharedId, loadDetail)` 并丢弃停止函数。组件卸载时即使中止了当前请求，其他页面修改 `sharedId` 仍可能触发这个旧侦听器。
+
 ```ts
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 
@@ -365,5 +371,6 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 
 ## 检查方式与覆盖边界
 
+- 针对延迟初始化，分别在初始 ID 到达前、详情响应体读取中卸载组件。随后改变共享 ID，再放行未完成的任务。检查卸载后新增请求数为零，旧错误和旧数据都没有写入。此项需要在目标组件单独验收。
 - **自动化正例实测与样板验证（`partial`）**：`tests/unit/doc-examples.test.ts` 直接从派生产物提取本条两个独立正例代码块并在本仓锁定的 **Vue `3.5.47`** 运行时下实测等头与读体超时、同目标重试、响应体延迟、`A → B`、`A → B → A` 乱序、畸形字段载荷（如 `id: false`、`title: 47`）、目标清空与 `effectScope.stop()` 销毁；同时 `examples/vue-nuxt/` 在真实 Chromium 中验证 `onWatcherCleanup` 清理定时器。
 - **未实测版本边界与人工评审**：本仓库**尚未在真实 Vue `3.0–3.4` 旧版运行时中执行**正例二；需发布跨 Vue `3.0–3.4` 公共包的团队须在自身 CI 矩阵中对目标最低 Vue 版本实跑测试，并结合代码评审核对未静态引入 Vue 3.5 专属导出。

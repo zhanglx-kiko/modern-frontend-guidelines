@@ -37,12 +37,12 @@
     ]
   },
   "sections": {
-    "specification": "1. **严禁在服务端模块顶层存放请求级或用户级可变状态**：\n   - 在 Node.js 进程或复用 Isolate 的边缘运行时（Edge Worker）中，ES 模块顶层变量在同一实例处理的多个并发 HTTP 请求间共享；\n   - **严禁**将当前登录用户、会话 Token、请求头、租户 ID、表单上下文或共享单例 Store 写入模块级 `let` 变量或全局对象；\n   - 任何随请求或用户变化的状态**必须**通过每请求新建的隔离实例（工厂函数、元框架请求级 `load`/上下文、或受控 `AsyncLocalStorage`）传递，并在请求结束时随作用域自动释放。\n2. **保证 SSR 首屏 HTML 与客户端首次水合（Hydration）渲染输出完全一致**：\n   - **禁止**在首屏同步渲染逻辑中直接依赖非确定性表达式，包括 `Math.random()`、`Date.now()`、未传入固定 `locale` 与 `timeZone` 的 `toLocaleString()` / `toLocaleDateString()`；\n   - **禁止**在首屏同步渲染分支中依据 `typeof window !== 'undefined'`、`window.innerWidth`、`navigator.language` 或 `localStorage` 输出与服务端不一致的标签结构、文本内容或属性。\n3. **浏览器专属能力采用“确定性首帧 + 挂载后渐进增强”**：\n   - 必须依赖浏览器 API 计算的内容（如客户端本地时区相对时间、本地存储偏好、实测元素尺寸），在服务端与客户端首次水合阶段必须渲染一致的确定性初始态（例如固定 UTC/透传时区、或中性占位态），待客户端水合与挂载完成后再在客户端副作用钩子中更新；\n   - 若涉及主题等避免首屏闪烁的偏好，应通过服务端可读的 HTTP Cookie 透传并在服务端与客户端采用完全一致的初始值，而不是仅读 `localStorage`。",
-    "rationale": "- **服务端跨用户数据泄露（P0 安全事故）**：请求 A 把用户 A 的资料写入模块级 `currentUser` 后进入 `await fetch(...)` 异步等待；此时并发到来的请求 B 将 `currentUser` 改写为用户 B；请求 A 恢复渲染后，页面竟把用户 B 的姓名、订单甚至私密凭证直接渲染进用户 A 的 HTML 响应中。\n- **水合错配（Hydration Mismatch）引发界面崩溃与交互失灵**：当服务端输出的 HTML 与客户端首次虚拟 DOM/模板水合结果不一致时，框架要么抛出水合错误放弃复用、整棵子树退化为客户端全量销毁重建（造成严重 CLS 布局偏移与输入框焦点丢失），要么在生产模式静默错位挂载事件监听器，导致点击按钮触发到错误节点。",
-    "compliantExamples": "```ts\nexport interface RequestSession {\n  readonly requestId: string;\n  readonly userId: string;\n  readonly locale: string;\n  readonly timeZone: string;\n}\n\nexport interface RequestScopedStore {\n  readonly session: RequestSession;\n  readonly notices: string[];\n  addNotice: (message: string) => void;\n}\n\n// 合规一：通过工厂函数按次请求创建独立状态容器，绝不使用模块级共享可变单例\nexport function createRequestScopedStore(session: RequestSession): RequestScopedStore {\n  const notices: string[] = [];\n  return {\n    session,\n    notices,\n    addNotice(message: string): void {\n      notices.push(message);\n    }\n  };\n}\n\n// 合规二：确定性日期格式化——显式传入服务端与客户端完全一致的 locale 与 timeZone\nexport function formatDeterministicDate(\n  isoTimestamp: string,\n  locale: string,\n  timeZone: string\n): string {\n  return new Intl.DateTimeFormat(locale, {\n    year: 'numeric',\n    month: '2-digit',\n    day: '2-digit',\n    hour: '2-digit',\n    minute: '2-digit',\n    hour12: false,\n    timeZone\n  }).format(new Date(isoTimestamp));\n}\n\n// 合规三：首屏返回确定性初始态，浏览器专属视口读取延迟到客户端挂载回调中执行\nexport function resolveInitialViewportLabel(): string {\n  return 'standard';\n}\n\nexport function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {\n  if (typeof window === 'undefined') {\n    return 'standard';\n  }\n  return window.innerWidth < 768 ? 'compact' : 'standard';\n}\n```",
+    "specification": "1. **严禁在服务端模块顶层存放请求级或用户级可变状态**：\n   - 在 Node.js 进程或复用 Isolate 的边缘运行时（Edge Worker）中，ES 模块顶层变量在同一实例处理的多个并发 HTTP 请求间共享；\n   - **严禁**将当前登录用户、会话 Token、请求头、租户 ID、表单上下文或共享单例 Store 写入模块级 `let` 变量或全局对象；\n   - 任何随请求或用户变化的状态**必须**通过每请求新建的隔离实例（工厂函数、元框架请求级 `load`/上下文、或受控 `AsyncLocalStorage`）传递，并在请求结束时随作用域自动释放。\n2. **保证 SSR 首屏 HTML 与客户端首次水合（Hydration）渲染输出完全一致**：\n   - **禁止**在首屏同步渲染逻辑中直接依赖非确定性表达式，包括 `Math.random()`、`Date.now()`、未传入固定 `locale` 与 `timeZone` 的 `toLocaleString()` / `toLocaleDateString()`；\n   - **禁止**在首屏同步渲染分支中依据 `typeof window !== 'undefined'`、`window.innerWidth`、`navigator.language` 或 `localStorage` 输出与服务端不一致的标签结构、文本内容或属性。\n3. **浏览器专属能力采用“确定性首帧 + 挂载后渐进增强”**：\n   - 必须依赖浏览器 API 计算的内容（如客户端本地时区相对时间、本地存储偏好、实测元素尺寸），在服务端与客户端首次水合阶段必须渲染一致的确定性初始态（例如固定 UTC/透传时区、或中性占位态），待客户端水合与挂载完成后再在客户端副作用钩子中更新；\n   - 若涉及主题等避免首屏闪烁的偏好，应通过服务端可读的 HTTP Cookie 透传并在服务端与客户端采用完全一致的初始值，而不是仅读 `localStorage`。\n4. **检查交给浏览器的全部数据**。分别列出服务端执行查询所需的上下文、当前用户有权看到的字段和客户端实际需要的字段。后两者取交集后再组装视图数据。检查范围包括首屏 HTML、序列化的初始状态以及站内导航时取得的数据。前端裁剪不能替代服务端授权。",
+    "rationale": "- **服务端跨用户数据泄露（P0 安全事故）**：请求 A 把用户 A 的资料写入模块级 `currentUser` 后进入 `await fetch(...)` 异步等待；此时并发到来的请求 B 将 `currentUser` 改写为用户 B；请求 A 恢复渲染后，页面竟把用户 B 的姓名、订单甚至私密凭证直接渲染进用户 A 的 HTML 响应中。\n- **隐藏字段随数据一起下发**。页面只绘制显示名，但若把整条内部记录传给客户端，浏览器仍能读到未渲染的字段。只比对可见文本会漏掉这种泄露。\n- **水合错配**。首帧文本或属性不同，可能触发框架告警、节点重建或内容闪动。是否恢复、重建哪些节点取决于框架与具体差异。",
+    "compliantExamples": "```ts\nexport interface RequestSession {\n  readonly requestId: string;\n  readonly userId: string;\n  readonly locale: string;\n  readonly timeZone: string;\n}\n\nexport interface RequestScopedStore {\n  readonly session: RequestSession;\n  readonly notices: string[];\n  addNotice: (message: string) => void;\n}\n\n// 合规一：通过工厂函数按次请求创建独立状态容器，绝不使用模块级共享可变单例\nexport function createRequestScopedStore(session: RequestSession): RequestScopedStore {\n  const notices: string[] = [];\n  return {\n    session,\n    notices,\n    addNotice(message: string): void {\n      notices.push(message);\n    }\n  };\n}\n\n// 合规二：服务端按请求格式化一次，把返回的文本随初始数据传给客户端供首帧直接复用\nexport function formatInitialDate(isoTimestamp: string, locale: string, timeZone: string): string {\n  return new Intl.DateTimeFormat(locale, {\n    year: 'numeric',\n    month: '2-digit',\n    day: '2-digit',\n    hour: '2-digit',\n    minute: '2-digit',\n    hour12: false,\n    timeZone\n  }).format(new Date(isoTimestamp));\n}\n\n// 合规三：首屏返回确定性初始态，浏览器专属视口读取延迟到客户端挂载回调中执行\nexport function resolveInitialViewportLabel(): string {\n  return 'standard';\n}\n\nexport function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {\n  if (typeof window === 'undefined') {\n    return 'standard';\n  }\n  return window.innerWidth < 768 ? 'compact' : 'standard';\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规一：服务端模块顶层保存按用户/请求变化的可变状态，并发请求必然导致跨用户数据串号\nlet activeSessionUser: { id: string; email: string } | null = null;\n\nexport async function renderProfileUnsafe(\n  userId: string,\n  loadUser: (id: string) => Promise<{ id: string; email: string }>\n): Promise<string> {\n  activeSessionUser = await loadUser(userId);\n  // 若此处还有后续异步步骤，并发请求 B 会覆盖 activeSessionUser\n  await Promise.resolve();\n  return `<p>当前用户：${activeSessionUser.email}</p>`;\n}\n\n// 违规二：首屏同步渲染依赖宿主本地时区、随机数与浏览器专属 API，必然引发 Hydration Mismatch\nexport function renderGreetingUnsafe(updatedAtIso: string): string {\n  const randomNonce = Math.floor(Math.random() * 1000);\n  const localTime = new Date(updatedAtIso).toLocaleString();\n  const savedTheme =\n    typeof window !== 'undefined' ? (window.localStorage.getItem('theme') ?? 'light') : 'light';\n  return `<div data-theme=\"${savedTheme}\" data-id=\"${randomNonce}\">${localTime}</div>`;\n}\n```",
     "exceptionsDetail": "- **无用户态公共只读常量与受控连接池**：跨请求完全一致且不可变的只读配置表、编译好的静态元数据、或线程/请求安全的数据库连接池对象允许保存在模块顶层。\n- **纯客户端渲染（CSR）页面**：明确关闭 SSR 的纯浏览器单页应用不涉及服务端并发请求共享与水合过程，但若未来升级为 SSR 仍须重构移除模块全局可变用户态。\n- **局部显式客户端占位**：个别无法服务端渲染的第三方重交互组件（如 WebGL 画布、纯浏览器地图），应通过元框架官方的纯客户端边界包装并在服务端输出与首帧尺寸一致的占位容器，避免盲目在任意节点关闭水合告警掩盖真正错配。",
-    "verificationBoundary": "- **当前校验状态（`manual-only`）**：本仓库在三个隔离 SSR 样板（`examples/react-next/`、`examples/vue-nuxt/`、`examples/svelte-kit/`）中通过 `scripts/verify-examples.mjs` 执行并发多身份 SSR HTML 隔离与 Chromium 水合验收；由于跨模块隐蔽状态共享无法由根仓通用静态 lint 自动判定，全仓基线覆盖度维持 `manual-only` 并辅以并发集成测试。\n- **下游工程补充手段与覆盖边界**：下游 SSR 工程应在集成测试中并发发送多组不同身份 Cookie/Token 的 SSR 请求断言 HTML 输出彼此隔离，并在 Playwright 真实浏览器测试中监听 `page.on('console')` 与 `page.on('pageerror')` 断言零 Hydration Mismatch 告警（且切换不同系统时区测试）；静态 linter 无法发现隐蔽跨请求共享内存或时区差异导致的水合分叉，必须依靠并发测试与浏览器验收兜底。"
+    "verificationBoundary": "- **双身份对照**。准备 A、B 两个隔离会话，各有唯一的可见标记和仅限服务端的虚构内部标记。先单独访问作对照，再在同一服务实例上交错两次读取，确认确实重叠。各自响应应含本人的可见标记，不含对方标记及任何内部标记。再走站内导航和返回，核对数据载荷、页面内容及关键操作。仅以演示身份验证的样板无法证明业务授权或上游缓存隔离。\n- **当前校验状态（`manual-only`）**：本仓库在三个隔离 SSR 样板（`examples/react-next/`、`examples/vue-nuxt/`、`examples/svelte-kit/`）中通过 `scripts/verify-examples.mjs` 执行并发多身份 SSR HTML 隔离与 Chromium 水合验收；由于跨模块隐蔽状态共享无法由根仓通用静态 lint 自动判定，全仓基线覆盖度维持 `manual-only` 并辅以并发集成测试。\n- **下游工程补充手段与覆盖边界**：下游 SSR 工程应在集成测试中并发发送多组不同身份 Cookie/Token 的 SSR 请求断言 HTML 输出彼此隔离，并在 Playwright 真实浏览器测试中监听 `page.on('console')` 与 `page.on('pageerror')` 断言零 Hydration Mismatch 告警（且切换不同系统时区测试）；静态 linter 无法发现隐蔽跨请求共享内存或时区差异导致的水合分叉，必须依靠并发测试与浏览器验收兜底。"
   },
   "exceptions": {
     "allowed": true,
@@ -75,9 +75,9 @@
       "type": "FRAMEWORK",
       "name": "SvelteKit Official Docs — State Management",
       "url": "https://svelte.dev/docs/kit/state-management",
-      "section": "Avoid shared state on the server, load functions & context-scoped state",
+      "section": "Avoid shared state on the server, load functions & context-scoped state · Avoid shared state on the server / No side-effects in load / Using state and stores with context",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。",
       "boundary": "跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。"
     },
@@ -86,10 +86,10 @@
       "type": "FRAMEWORK",
       "name": "Next.js Official Docs — Server and Client Components (App Router)",
       "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
-      "section": "Default Server Components, 'use client' boundary & serialization across network boundary",
+      "section": "Default Server Components, 'use client' boundary & serialization across network boundary · How do Server and Client Components work? / Passing data from Server to Client Components",
       "appliesToVersion": "Next.js 16.5 (App Router)",
-      "verifiedAt": "2026-12-16",
-      "basis": "Next.js App Router 官方边界文档说明服务端渲染与客户端水合分处不同执行边界，跨网络传递的数据须可序列化、无敏感字段且保持初始渲染语义一致。",
+      "verifiedAt": "2026-12-18",
+      "basis": "Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。",
       "boundary": "用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。"
     },
     {
@@ -97,9 +97,9 @@
       "type": "FRAMEWORK",
       "name": "Nuxt 4 Official Docs — Data Fetching",
       "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
-      "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching",
+      "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching · SSR payload / Minimize payload size / Reactive Keys",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "basis": "Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。",
       "boundary": "用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。"
     },
@@ -110,7 +110,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线。",
       "boundary": "适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。"
     }

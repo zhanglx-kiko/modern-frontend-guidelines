@@ -92,7 +92,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "凌霄版禁止在 effect() 中无保护写入其他可写 signal 造成级联更新或循环重算，并要求服务对外以 asReadonly() 封装写边界。",
       "boundary": "属于 Angular 工程架构强制治理约束，允许在明确需要“源变更重置且局部可覆写”时使用 linkedSignal() 替代手写 effect 同步。"
     }

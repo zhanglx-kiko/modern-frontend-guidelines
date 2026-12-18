@@ -125,6 +125,8 @@ keywords:
    - 严禁编写空的 `catch {}`、`.catch(() => {})` 或无日志无反馈地 `.catch(() => null)` 掩盖异常；
    - 任何被局部捕获的异常必须满足三者之一：向上重新抛出（可包装上下文 `cause`）、进入明确可观测的界面错误/降级恢复态，或写入受控错误上报并附带说明为何可安全降级。
 
+**按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。
+
 ## 原因与典型错误后果
 
 1. **宽松相等的隐式转换陷阱**：依据 ECMA-262 宽松相等算法，`'' == 0`、`0 == false`、`'0' == false`、`[] == false`、`' \t\n ' == 0` 全部求值为 `true`，而 `null == 0` 却为 `false`。一旦后端字段或表单字符串发生类型变化，`==` 往往把错误分支判定为命中，引发静默逻辑错误。`0`、`false`、`""` 都不宽松等于 `null`。浏览器中的 `document.all` 是例外，它与 `null`、`undefined` 分别宽松相等，严格比较却都不相等。
@@ -197,6 +199,8 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 - 在资源清理辅助函数内部确需隔离局部失败且已记录受控诊断信息时，允许消化异常避免覆盖主业务错误（参见 `FE-JS-001`），但必须留有可观测处理痕迹，不得以空 `catch {}` 静默忽略。
 
 ## 检查方式与覆盖边界
+
+让一项先拒绝，另一项延迟成功。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
 
 - **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。
 - **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义或 `.catch(...)` 是否属于静默吞错，必须通过异步失败分支单元测试与代码评审持续校验。

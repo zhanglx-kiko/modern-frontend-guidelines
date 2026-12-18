@@ -89,7 +89,6 @@ function createTempRepoCopy(): string {
     'docs',
     'skills',
     'site',
-    'editors',
     '.github'
   ]) {
     if (fs.existsSync(path.join(repoRoot, dirName))) {
@@ -1657,7 +1656,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
   });
 });
 
-describe('R1 & R10-C formal deliverable visibility, AI/IDE template guards, 6-lockfile parity, and no-git fallback', () => {
+describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfile parity, and no-git fallback', () => {
   it('passes verifyRepository and checkReleaseReadiness on a clean copy built strictly from Git-visible files (R1)', () => {
     const gitFixture = createTempRepoCopy();
     expect(spawnSync('git', ['init', '-q'], { cwd: gitFixture }).status).toBe(0);
@@ -1671,6 +1670,9 @@ describe('R1 & R10-C formal deliverable visibility, AI/IDE template guards, 6-lo
     );
     expect(gitOut.status).toBe(0);
     const visibleFiles = gitOut.stdout.split('\0').filter((f) => f.length > 0);
+    expect(
+      visibleFiles.some((file) => file.startsWith('editors/') || file === 'site/editors.md')
+    ).toBe(false);
     expect(visibleFiles).toContain('ai/.cursor/rules/lingxiao-frontend.mdc');
     expect(visibleFiles).toContain('ai/.cursor/rules/lingxiao-frontend.en.mdc');
 
@@ -1690,6 +1692,18 @@ describe('R1 & R10-C formal deliverable visibility, AI/IDE template guards, 6-lo
     const releaseRes = checkReleaseReadiness(cleanDir);
     expect(releaseRes.errors).toEqual([]);
     expect(releaseRes.passed).toBe(true);
+  });
+
+  it('rejects a restored retired page and a missing offline workflow in both delivery checks', () => {
+    const copy = createTempRepoCopy();
+    const oldPage = path.join(copy, 'site/editors.md');
+    fs.writeFileSync(oldPage, '# Obsolete page\n');
+    const workflow = 'skills/modern-frontend-guidelines/workflows.md';
+    fs.unlinkSync(path.join(copy, workflow));
+    for (const result of [verifyRepository(copy), checkReleaseReadiness(copy)]) {
+      expect(result.errors).toContain('[Deliverable] Retired file present: site/editors.md');
+      expect(result.errors).toContain(`[Deliverable] Missing required file: ${workflow}`);
+    }
   });
 
   it('rejects missing/ignored/blank Cursor templates, unknown rule IDs in AI templates, and tampered subproject lockfiles in both verifyRepository and checkReleaseReadiness (R1)', () => {

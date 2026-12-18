@@ -296,6 +296,14 @@ function renderFullChineseHandbook(details, indexRecord, data) {
   lines.push('');
   lines.push('---');
   lines.push('');
+  lines.push(
+    '离线阅读可从目录选章或搜索完整编号。遇到列表旧响应覆盖新结果，先查 `FE-ASYNC-001`，再查 `FE-UX-001` 设计失败恢复。每条先核适用范围和例外，再用正反例与检查方式验收。'
+  );
+  lines.push('');
+  lines.push(
+    '仓库另附任务与开发、审核清单 `site/scenarios.md`、双语提示词 `skills/modern-frontend-guidelines/workflows.md` 和本地打印指南 `docs/print.md`。阅读本手册无需安装工具。'
+  );
+  lines.push('');
   lines.push('## 凡例、三级约束与多维作用域');
   lines.push('');
   lines.push('### 1. 唯一规则 ID 与生命周期');
@@ -488,6 +496,10 @@ function renderEnglishRuleReference(details, indexRecord, data) {
   lines.push('');
   lines.push(
     `> **Notice**: This document is an **English quick-reference summary index** generated from the authoritative Chinese rule sources in \`handbook/rules/\` (**Modern Frontend Guidelines, Lingxiao Edition v${data.handbookVersion}**, unreleased baseline). It is **not** a complete English translation of the full manual. For normative clauses, rationales, positive/negative code examples, and exception details, refer to [\`现代前端开发手册（凌霄版）.md\`](../%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md).`
+  );
+  lines.push('');
+  lines.push(
+    'Pick a task in the [scenario guide](../site/en/scenarios.md), choose a [prompt](../skills/modern-frontend-guidelines/workflows.md), or look up a full rule ID in the offline Chinese manual.'
   );
   lines.push('');
   const totalChapters = data.chaptersRegistry.chapters.length;
@@ -902,6 +914,10 @@ function renderSiteOverview(details, indexRecord, data) {
   lines.push('# 手册总览与二十章导航');
   lines.push('');
   lines.push(
+    '按[场景与验收清单](../scenarios)选择任务，或使用 [AI 任务提示词](../ai-and-skills)。检索支持完整编号 `FE-ASYNC-001` 和紧凑写法 `feasync001`。'
+  );
+  lines.push('');
+  lines.push(
     `《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines \`v${data.handbookVersion}\`，尚未正式发布）以 \`handbook/\` 为唯一规则事实源，当前共收录 **${indexRecord.totalRules}** 条生效规则（**【强制】${indexRecord.levelCounts['强制']} 条**、**【推荐】${indexRecord.levelCounts['推荐']} 条**、**【参考】${indexRecord.levelCounts['参考']} 条**），覆盖全部 **${data.chaptersRegistry.chapters.length}** 个正式章节与 **${sourceStats.total}** 条来源登记（含 **${sourceStats.external}** 条外部资料登记与 **${sourceStats.internalLx}** 条凌霄版自主工程决策 \`LX\`）。`
   );
   lines.push('');
@@ -1117,6 +1133,10 @@ function renderSiteEnglishRuleReference(details, indexRecord, keywordsByRuleId, 
   lines.push(GENERATED_MD_BANNER);
   lines.push('');
   lines.push(`# Rule Quick Reference (All ${indexRecord.totalRules} Active Rules)`);
+  lines.push('');
+  lines.push(
+    'Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). Search by full ID (`FE-ASYNC-001`) or compact ID (`feasync001`).'
+  );
   lines.push('');
   lines.push(
     `> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in \`handbook/rules/\` (**v${data.handbookVersion}**, unreleased baseline). It is **not** a word-for-word translation of the full manual. Click any rule ID in the summary table or jump to its exact English rule anchor below to open the full normative Chinese clause.`

@@ -68,7 +68,9 @@ export const FORMAL_AI_TEMPLATES = [
 
 export const FORMAL_AI_RULE_TEMPLATES = FORMAL_AI_TEMPLATES.filter((p) => p !== 'ai/README.md');
 
-export const FORMAL_IDE_TEMPLATES = [
+// 退役清单按文件核对。工作树允许尚未暂存的删除，任何恢复都需重新评估交付范围。
+const retiredFiles = new Set([
+  'site/editors.md',
   'editors/README.md',
   'editors/vscode/README.md',
   'editors/vscode/extensions.json',
@@ -79,7 +81,7 @@ export const FORMAL_IDE_TEMPLATES = [
   'editors/webstorm/idea-templates/stylelint.xml',
   'editors/webstorm/idea-templates/prettier.xml',
   'editors/webstorm/idea-templates/codeStyleConfig.xml'
-];
+]);
 
 export const REQUIRED_FORMAL_DELIVERABLES = [
   'LICENSE',
@@ -100,6 +102,7 @@ export const REQUIRED_FORMAL_DELIVERABLES = [
   'docs/rule-authoring-and-governance.md',
   'docs/tooling-and-coverage.md',
   'skills/modern-frontend-guidelines/SKILL.md',
+  'skills/modern-frontend-guidelines/workflows.md',
   'skills/modern-frontend-guidelines/agents/openai.yaml',
   '现代前端开发手册（凌霄版）.md',
   'generated/rules.json',
@@ -107,7 +110,12 @@ export const REQUIRED_FORMAL_DELIVERABLES = [
   'generated/gate-matrix.md',
   'generated/explorer/index.json',
   ...FORMAL_AI_TEMPLATES,
-  ...FORMAL_IDE_TEMPLATES,
+  'site/scenarios.md',
+  'site/en/scenarios.md',
+  'site/ai-and-skills.md',
+  'site/en/ai.md',
+  'scripts/export-pdf.mjs',
+  'docs/print.md',
   ...FORMAL_PACKAGE_DIRS.flatMap((dir) =>
     dir === '.'
       ? ['package.json', 'package-lock.json']
@@ -193,8 +201,12 @@ export function inspectDelivery(rootDir, fail) {
     if (!fs.statSync(path.join(rootDir, rel), { throwIfNoEntry: false })?.isFile())
       fail(`[Deliverable] Missing required file: ${rel}`);
   }
+  for (const rel of retiredFiles) {
+    if (fs.existsSync(path.join(rootDir, rel))) fail(`[Deliverable] Retired file present: ${rel}`);
+  }
   const checked = new Set(disk);
   for (const rel of inventory.tracked ?? []) {
+    if (retiredFiles.has(rel)) continue;
     if (!fs.existsSync(path.join(rootDir, rel)))
       fail(`[Git] Tracked file missing from disk: ${rel}`);
     if (!isLocalFile(path.basename(rel))) checked.add(rel);
@@ -284,7 +296,7 @@ function parseOptionalFrontmatter(text) {
   }
 }
 
-function validateRuleIdReferencesInMarkdown(
+export function validateRuleIdReferencesInMarkdown(
   relPath,
   markdownBody,
   bodyStartLine,
@@ -335,7 +347,7 @@ function validateRuleIdReferencesInMarkdown(
   return validRefCount;
 }
 
-export function validateAiAndIdeTemplates(rootDir, formalRuleIds, visibility, fail) {
+export function validateAiTemplates(rootDir, formalRuleIds, visibility, fail) {
   const { usedGit, visibleSet } = visibility;
 
   for (const rel of FORMAL_AI_TEMPLATES) {
@@ -396,65 +408,6 @@ export function validateAiAndIdeTemplates(rootDir, formalRuleIds, visibility, fa
     );
     if (FORMAL_AI_RULE_TEMPLATES.includes(rel) && refCount === 0) {
       fail(`[TemplateRuleRef] AI rule template "${rel}" does not reference any formal rule ID`);
-    }
-  }
-
-  for (const rel of FORMAL_IDE_TEMPLATES) {
-    const abs = path.join(rootDir, rel);
-    if (!fs.existsSync(abs)) {
-      fail(`[Template] Missing formal IDE template: ${rel}`);
-      continue;
-    }
-    if (usedGit && !visibleSet.has(rel)) {
-      fail(`[Git] Formal IDE template "${rel}" is ignored by Git (check .gitignore)`);
-    }
-    const raw = fs.readFileSync(abs, 'utf8');
-    if (raw.trim().length === 0) {
-      fail(`[Template] IDE template is empty or whitespace-only: ${rel}`);
-      continue;
-    }
-
-    if (rel.endsWith('.json')) {
-      let parsed;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (err) {
-        fail(
-          `[Template] Invalid JSON in IDE template "${rel}": ${err instanceof Error ? err.message : String(err)}`
-        );
-        continue;
-      }
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        fail(`[Template] IDE JSON template "${rel}" must be a JSON object`);
-        continue;
-      }
-      if (rel.endsWith('extensions.json') || rel.endsWith('extensions.frameworks.json')) {
-        if (
-          !Array.isArray(parsed.recommendations) ||
-          parsed.recommendations.length === 0 ||
-          !parsed.recommendations.every(
-            (id) => typeof id === 'string' && /^[A-Za-z0-9-]+\.[A-Za-z0-9-]+$/.test(id)
-          )
-        ) {
-          fail(
-            `[Template] VS Code extension template "${rel}" must declare valid publisher.extension recommendations`
-          );
-        }
-      }
-    } else if (rel.endsWith('.xml')) {
-      if (
-        !raw.trimStart().startsWith('<?xml') ||
-        (!raw.includes('<project') && !raw.includes('<component'))
-      ) {
-        fail(
-          `[Template] WebStorm XML template "${rel}" must be a valid JetBrains <project>/<component> XML document`
-        );
-      }
-      if (/[A-Za-z]:\\Users\\|\/Users\/|\/home\//.test(raw)) {
-        fail(`[Template] WebStorm XML template "${rel}" must not contain machine-specific paths`);
-      }
-    } else if (rel.endsWith('.md')) {
-      validateRuleIdReferencesInMarkdown(rel, raw, 1, formalRuleIds, fail);
     }
   }
 }
@@ -757,9 +710,9 @@ export function verifyRepository(rootDir) {
     }
   }
 
-  // 3.5 校验全部正式 AI 模板与 IDE 模板（存在性、Git 可见性、非空、格式及规则 ID 有效性）
+  // 3.5 校验全部正式 AI 模板（存在性、Git 可见性、非空、格式及规则 ID 有效性）
   const formalRuleIds = new Set(validation.data.rules.map((r) => r.metadata.id));
-  validateAiAndIdeTemplates(rootDir, formalRuleIds, { usedGit, visibleSet }, fail);
+  validateAiTemplates(rootDir, formalRuleIds, { usedGit, visibleSet }, fail);
 
   // 4. 六套包与锁文件一致性、Apache-2.0 许可证与 Node 兼容范围对齐校验
   const expectedVersion = validation.data.handbookVersion;
@@ -981,9 +934,6 @@ export function verifyRepository(rootDir) {
     'ai/AGENTS.md',
     'ai/AGENTS.en.md',
     'ai/CLAUDE.md',
-    'editors/README.md',
-    'editors/vscode/README.md',
-    'editors/webstorm/README.md',
     'examples/react-next/README.md',
     'examples/vue-nuxt/README.md',
     'examples/angular/README.md',

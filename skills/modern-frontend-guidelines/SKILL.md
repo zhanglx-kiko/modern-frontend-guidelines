@@ -1,6 +1,6 @@
 ---
 name: modern-frontend-guidelines
-description: 'Apply Modern Frontend Guidelines (Lingxiao Edition v0.1.0) when authoring, refactoring, debugging, or reviewing frontend web code across TypeScript, JavaScript, HTML, CSS, React/Next.js, Vue/Nuxt, Angular, Svelte/SvelteKit, API contracts, accessibility, security, testing, and CI quality gates. Enforces Step-0 stack detection, offline domain-sliced references, AI anti-pattern checks, and honest multi-layer verification.'
+description: 'Use for implementing, debugging, refactoring or independently reviewing frontend web behavior, UI, accessibility, framework and SSR boundaries, API integration or release evidence. Select offline Lingxiao rules by stack, version and rendering mode. Includes Chinese and English task prompts.'
 license: Apache-2.0
 metadata:
   version: '0.1.0'
@@ -9,64 +9,40 @@ metadata:
   chapterCount: '20'
 ---
 
-# Modern Frontend Guidelines (Lingxiao Edition · `v0.1.0`)
+# Modern Frontend Guidelines（凌霄版 v0.1.0）
 
-本 Skill 是《现代前端开发手册（凌霄版）》面向 AI Coding Agent 的**完全离线、自包含**执行技能包（覆盖全部 20 章、50 条正式规则）。本目录内的全部引用均指向内部 `references/*.md`，可在脱离主仓库的独立目录中直接使用。
+在目标项目前端任务中使用。纯后端工作不套用框架规则。需要任务模板时读[中英文任务提示词](./workflows.md)对应小节。目录可独立复制，正文和字典均在本地。
 
----
+For English prompts, open [workflows.md](./workflows.md) and find “Choose a task prompt”. Keep reviews read-only by default. Check the target package version and rendering mode, then follow the ID in the [dictionary](references/11-gate-dictionary.md) to the matching rule. Each has an English title and summary. Full clauses are in Chinese.
 
-## Step-0：开工前必做环境识别（`FE-AGT-002`）
+## Step-0 核对上下文
 
-编写、修改或评审任何前端代码前，先读取目标项目真实配置，**严禁猜测版本或照搬手册仓自身环境**：
+1. 先确认业务目标、基线、候选、用户允许的动作和验收条件。审核默认只读，整改单独授权。读项目指令、已有差异和真实入口，保护未提交工作。
+2. 依 `FE-AGT-002` 核对目标子包的锁文件、`package.json`、运行环境、编译与浏览器目标、路由、框架版本和渲染模式。沿用项目的包管理器，查找可复用的组件、主题、请求客户端和测试命令。缺版本证据时保守选取，不推定项目可放弃兼容或数据。新建空项目先确认选型。
+3. 按任务选下面的切片，必要时先搜 [11 门禁字典](references/11-gate-dictionary.md) 的规则 ID。核对具体条款的作用域、例外与检查边界。切片缺失时指出文件和受影响判断，继续有证据的部分，不编造引用。
 
-1. **运行环境与包管理**：检查目标项目 `package.json`、`engines`、`.nvmrc` 及实际锁文件（`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` / `bun.lock`），沿用既有包管理器与版本基线；禁止擅自引入重复库或用 `--force` / `--legacy-peer-deps` 掩盖依赖冲突（`FE-ENG-001`、`FE-ENG-002`）。
-2. **技术栈与渲染模式**：确认当前项目是原生 TypeScript、React / Next.js、Vue / Nuxt、Angular 还是 Svelte / SvelteKit，识别真实版本与渲染边界（CSR / SSR / SSG / Hydration），未知版本时采用保守兼容写法。
-3. **既有资产与约束**：先查找项目既有的基础组件、样式变量（design tokens）、请求客户端、表单与测试工具，优先复用并遵守既有目录边界（`FE-CSS-003`、`FE-ARCH-001`、`FE-ARCH-002`）。
+## 选片示例
 
----
+| 实际任务                      | 起读位置                                                                                                            | 选择与排除                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 原生 TS 6 搜索页              | [01 HTML 与 CSS](references/01-foundations-html-css.md)、[06 API 与异步](references/06-api-async.md)                | `FE-HTML-001` 查清空按钮，`FE-ASYNC-001` 查旧响应。涉及未知载荷再读 [02 JS 与 TS](references/02-javascript-typescript.md) 的 `FE-TS-002`。无框架时跳过 Hooks。                   |
+| React 19 列表和 Next.js 16    | [03 组件与 React](references/03-components-react.md)                                                                | `FE-REACT-002` 查 Hooks 位置。App Router 首屏再读 [05 SSR](references/05-ssr-meta-frameworks.md) 的 `FE-SSR-001`、`FE-SSR-002`，核对请求隔离与客户端边界。纯 CSR 不套 SSR 条款。 |
+| Vue 3.5 筛选和 Nuxt 4         | [04 Vue、Angular 与 Svelte](references/04-vue-angular-svelte.md)                                                    | `FE-VUE-002` 查监听清理，Vue 3.4 不照搬 3.5 API。Nuxt 通用渲染另读 05 的 `FE-SSR-003`，核对首屏请求次数。                                                                        |
+| Angular 22 详情组件           | 04 的 `FE-ANG-001`、`FE-ANG-002`                                                                                    | 查派生状态、严格模板与销毁后资源清理。若该路由有水合，再读 05 的 `FE-SSR-001`。                                                                                                  |
+| Svelte 5 Runes 和 SvelteKit 3 | 04 的 `FE-SVELTE-001`、`FE-SVELTE-002`                                                                              | 按组件确认模式，避免将 Runes 要求套到旧语法。服务端 load 加读 05 的 `FE-SSR-004`，查并发用户隔离。                                                                               |
+| 弹窗键盘审核                  | [07 交互与无障碍](references/07-ux-a11y.md)                                                                         | `FE-A11Y-001` 查关闭后焦点，触发项被移除也要有合理落点。复用设计优先查 03 的 `FE-CMP-002`。                                                                                      |
+| 接口与安全审核                | 06 和 [08 性能与安全](references/08-perf-security.md)                                                               | `FE-API-001` 对照真实响应，`FE-API-002` 核实结果未知时的处理，`FE-SEC-002` 查公开配置和日志脱敏。                                                                                |
+| 接手、重构与交付审核          | [09 工程与架构](references/09-engineering-architecture.md)、[10 测试、AI 与门禁](references/10-testing-ai-gates.md) | `FE-ARCH-001` 查依赖方向，`FE-AGT-001` 区分实测和推断，`FE-GATE-002` 查反例能否让检查真实失败。                                                                                  |
 
-## 约束等级与冲突裁决
+## 从代码信号找反例
 
-- **`【强制】`**：必须遵守的工程红线；确有规范内例外条件时，须同时满足例外前提并留存测试/评审证据。
-- **`【推荐】`**：默认应采用的工程最佳实践；偏离时须有明确业务或架构权衡说明。
-- **`【参考】`**：视项目规模与团队阶段可选采纳的扩展实践。
-- **冲突裁决顺序**：`宿主平台与安全边界 > 目标项目既有明确约束与业务契约 > 本手册正式条款（精确框架/宿主版本作用域优先于通用条款） > 工具默认风格`。
+- `count || 10` 对库存为零会怎样？按 01 的 `FE-GEN-001` 对照零值与缺失值。看到未校验的响应类型断言时，再按 02 的 `FE-TS-002` 送入缺字段的样本。
+- 清空按钮在表单内是否触发提交？按 01 的 `FE-HTML-001` 记录点击与键盘操作产生的请求，再按 07 的 `FE-A11Y-001` 检查按钮消失后的焦点。
+- 事件处理器只在请求成功时更新页面？按 02 的 `FE-TS-001` 追查拒绝处理，按 08 的 `FE-PERF-003` 核对卸载后监听器与在途任务的释放。
 
----
+## 执行与交付
 
-## 按需加载领域切片索引（渐进式披露）
-
-仅读取与当前任务直接相关的切片，不要一次性把全部 11 份参考塞进上下文：
-
-| 切片文件                                                                                 | 覆盖章节与领域                                           | 典型触发场景                                                                                    |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [`references/01-foundations-html-css.md`](references/01-foundations-html-css.md)         | 01 通用 (`GEN`)、02 HTML (`HTML`)、03 CSS (`CSS`)        | 空值判断、表单按钮与语义控件、重复属性/简写覆盖、`320px` 响应式重排、设计变量                   |
-| [`references/02-javascript-typescript.md`](references/02-javascript-typescript.md)       | 04 JS (`JS`)、05 TS (`TS`)                               | `finally` 控制流、严格相等、Promise 并发与拒绝、悬空 Promise、`unknown` 与可辨识联合            |
-| [`references/03-components-react.md`](references/03-components-react.md)                 | 06 组件 (`CMP`)、07 React (`REACT`)                      | 单一权威状态与派生、组件契约、React 渲染纯度、Hooks 规则、Effect 边界与清理                     |
-| [`references/04-vue-angular-svelte.md`](references/04-vue-angular-svelte.md)             | 08 Vue (`VUE`)、09 Angular (`ANG`)、10 Svelte (`SVELTE`) | Vue `computed`/props/`onWatcherCleanup`、Angular Signals/`DestroyRef`、Svelte 5 Runes/`$effect` |
-| [`references/05-ssr-meta-frameworks.md`](references/05-ssr-meta-frameworks.md)           | 11 SSR 与元框架 (`SSR`)                                  | 通用 SSR 请求隔离与水合一致性、Next.js App Router 边界、Nuxt payload 复用、SvelteKit `load`     |
-| [`references/06-api-async.md`](references/06-api-async.md)                               | 12 网络与异步 (`API` / `ASYNC`)                          | `fetch` 异常分层与运行时契约校验、非幂等提交防重、竞态令牌与 `AbortController`                  |
-| [`references/07-ux-a11y.md`](references/07-ux-a11y.md)                                   | 13 UI / 交互 / 无障碍 (`UX` / `A11Y`)                    | 加载/空/错/恢复态、表单错误定位、键盘焦点与动态重绘焦点恢复、实时状态语义、动效降级             |
-| [`references/08-perf-security.md`](references/08-perf-security.md)                       | 14 兼容与性能 (`PERF`)、15 安全 (`SEC`)                  | 浏览器基线与渐进增强、性能测量口径、定时器/监听清理、防 XSS 注入、敏感配置与鉴权边界            |
-| [`references/09-engineering-architecture.md`](references/09-engineering-architecture.md) | 16 工程环境 (`ENG`)、17 架构 (`ARCH`)                    | Node/锁文件可复现安装、构建目标与许可治理、模块依赖方向、Monorepo 边界                          |
-| [`references/10-testing-ai-gates.md`](references/10-testing-ai-gates.md)                 | 18 测试 (`TEST`)、19 AI 协同 (`AGT`)、20 门禁 (`GATE`)   | 可控 Promise 测试、真实浏览器行为断言、AI 交付诚实披露与防绕过、静态门禁与正反例覆盖            |
-| [`references/11-gate-dictionary.md`](references/11-gate-dictionary.md)                   | 全部 50 条规则与可执行门禁速查表                         | 快速定位任意 `FE-XXX-NNN` 等级、静态检查器规则键、测试覆盖方式与人工评审边界                    |
-
----
-
-## 高频 AI 反模式快速阻断
-
-- 切勿在 `<form>` 内省略 `<button type="button">`（`FE-HTML-001`）或用 `<div>` 假装按钮（`FE-HTML-002`）。
-- 切勿用 `||` 覆盖合法 `0`/`false`/`""`（`FE-GEN-001`），切勿使用显式 `any` 或无校验 `as` 断言跳过接口校验（`FE-TS-002`、`FE-API-001`）。
-- 切勿留下悬空 Promise（`FE-TS-001`）、空 `catch {}`（`FE-JS-002`）或未清理的定时器/监听器/异步竞态（`FE-ASYNC-001`、`FE-PERF-003`）。
-- 切勿在 Effect/Watch 中同步可计算派生值（`FE-CMP-001`、`FE-REACT-003`），切勿在 SSR 服务端使用模块级可变单例存放请求态（`FE-SSR-001`、`FE-SSR-004`）。
-- 切勿注入未消毒 HTML 或在前端暴露后端密钥（`FE-SEC-001`、`FE-SEC-002`）。
-- 切勿在动态重绘时把键盘焦点丢给 `document.body`（`FE-A11Y-001`）或在 `320px` 视口产生整页横向滚动（`FE-CSS-002`）。
-
----
-
-## 交付前强制自检与诚实披露（`FE-AGT-001`、`FE-AGT-003`）
-
-1. **禁止规避门禁**：严禁通过关闭 ESLint/Stylelint 规则、降级为 warning、扩大忽略范围、删减断言、`--force`/`--legacy-peer-deps` 或 `|| true` 制造假通过。
-2. **分项披露验证证据**：分别报告格式、静态检查、类型检查、单元测试、构建与真实浏览器 E2E 的命令、退出码与结果，不得以编译通过、Mock 或静态截图冒充真实端到端交互。
-3. **如实说明未验证范围**：明确写出未执行的验证项（例如未实测 Firefox/Safari、未实测真实读屏器、未触发远端 CI、未在 IDE 桌面 GUI 实测）。
+- 同一维度满足任一候选值，跨维度同时满足。先遵守安全边界和项目契约，再按更具体的作用域取规则。相交且互不包含的要求冲突时查明示例外或交人工裁决。强制条款须满足或留存有效例外证据，偏离推荐要说明理由，参考项自选。工具覆盖程度不改变等级。
+- 编码前独立写出正常与反例预期。沿真实入口核对用户可见结果、请求、副作用和恢复。数据页按 `FE-AGT-003` 验证五态、键盘、真实操作和必要文案。静态草图须明确标识，不能冒充功能交付。
+- 审核按根因列编号、位置、触发、实际、预期、影响与关闭条件。分清已证实问题、建议和未验证项。修复保留失败用例，复跑原反例、对照与受影响路径。已通过项仅在有相关变化、证据失效或新反例时重开。
+- 依 `FE-AGT-001` 分列格式、静态、类型、单测、构建和真实浏览器的命令、退出码、结果与环境。记录失败、未执行、不适用和风险。不得弱化门禁或用截图、构建、Mock 冒充实测。发布准备检查不授权部署、发布或删除数据。

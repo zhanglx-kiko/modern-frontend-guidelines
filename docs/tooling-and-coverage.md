@@ -62,7 +62,7 @@
 ## 3. 编译目标与实测边界
 
 - **TypeScript 与构建基线**：`target: "ES2022"`、`strict: true`、`noUncheckedIndexedAccess: true`；Vite 生产构建参考 Chrome 111、Edge 111、Firefox 114、Safari 16.4。
-- **真实浏览器实测边界**：所有 E2E（Rule Explorer、VitePress 文档站与四大框架/SSR 样板）均在 **Playwright Chromium（1280px 与 320px）** 中实测；Firefox / Safari、真实移动设备、真实读屏器与 VS Code / WebStorm 桌面 GUI 均诚实列为未验证项。
+- **真实浏览器实测边界**：所有 E2E（Rule Explorer、VitePress 文档站与四大框架/SSR 样板）均在 **Playwright Chromium（1280px 与 320px）** 中实测；Firefox / Safari、真实移动设备、真实读屏器 均诚实列为未验证项。
 
 ---
 

@@ -443,6 +443,106 @@ async function verifyDelayedSearchLanding(page, baseUrl, tc, href, expectedUrl) 
   }
 }
 
+async function verifyReadingPaths(page, baseUrl, rules) {
+  const chapters = new Map(rules.map(({ metadata }) => [metadata.id, metadata.chapter]));
+  for (const english of [false, true]) {
+    const home = english ? '/en/' : '/';
+    const scenario = home + 'scenarios.html';
+    const ai = english ? '/en/ai.html' : '/ai-and-skills.html';
+    const reference = (id) =>
+      english ? '/en/rule-reference.html' : `/guide/ch${chapters.get(id)}.html`;
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(baseUrl + home);
+    const enter = async (locator) => {
+      await locator.focus();
+      await page.keyboard.press('Enter');
+    };
+    const checkWidth = async () => {
+      await page.evaluate(() => globalThis.document.fonts.ready.then(() => undefined));
+      assert(
+        await page.evaluate(
+          () => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth
+        ),
+        `Horizontal overflow at 320px: ${page.url()}`
+      );
+    };
+    await checkWidth();
+    await enter(page.locator(`.VPHero a[href$="${scenario}"]`));
+    await page.waitForURL(baseUrl + scenario);
+    const doc = page.locator('.vp-doc');
+    await doc.locator('#search').waitFor();
+    await checkWidth();
+    const verifyLinks = async () => {
+      const links = await doc
+        .locator('a[href]')
+        .evaluateAll((anchors) =>
+          anchors.map((a) => ({ text: a.textContent.trim(), href: a.href }))
+        );
+      const refs = links.filter((a) => a.text.startsWith('FE-'));
+      assert(refs.length > 0, `No rule links on ${page.url()}`);
+      for (const { text: id, href } of refs) {
+        const expected = baseUrl + reference(id) + '#' + id.toLowerCase();
+        assert(chapters.has(id) && href === expected, `Mismatched rule link ${id}: ${href}`);
+      }
+      const errors = await page.evaluate(async (links) => {
+        const docs = new Map();
+        const broken = [];
+        for (const { href } of links) {
+          const url = new URL(href);
+          if (url.origin !== globalThis.location.origin) continue;
+          if (!docs.has(url.pathname)) {
+            const res = await fetch(url.pathname);
+            docs.set(
+              url.pathname,
+              res.ok
+                ? new globalThis.DOMParser().parseFromString(await res.text(), 'text/html')
+                : null
+            );
+          }
+          const target = docs.get(url.pathname);
+          if (
+            !target ||
+            (url.hash && !target.getElementById(decodeURIComponent(url.hash.slice(1))))
+          )
+            broken.push(href);
+        }
+        return broken;
+      }, links);
+      assert(!errors.length, `Broken guide links: ${errors.join(', ')}`);
+    };
+    await verifyLinks();
+    await enter(doc.locator('a[href="#search"]').first());
+    await page.waitForURL(baseUrl + scenario + '#search');
+    await enter(doc.getByRole('link', { name: 'FE-ASYNC-001', exact: true }).first());
+    await assertTargetAnchorBelongsToRule(
+      page,
+      'FE-ASYNC-001',
+      new URL(baseUrl + reference('FE-ASYNC-001') + '#fe-async-001')
+    );
+    await page.goto(baseUrl + scenario + '#search');
+    await doc.getByRole('link', { name: 'Rule Explorer', exact: true }).first().click();
+    await page.waitForURL(baseUrl + '/examples.html');
+    await doc.getByRole('heading', { name: '从筛选到恢复' }).waitFor();
+    await enter(doc.locator('a[href$="scenarios.html#review"]').first());
+    await page.waitForURL(baseUrl + '/scenarios.html#review');
+    await doc.locator('#review').waitFor();
+    await page.goto(baseUrl + home);
+    await page.locator(`.VPHero a[href$="${ai}"]`).click();
+    await page.waitForURL(baseUrl + ai);
+    await doc
+      .locator('h3')
+      .filter({ hasText: english ? 'API consistency review' : '接口一致性审核' })
+      .waitFor();
+    assert((await doc.locator('h3').count()) === 9, `Missing prompts on ${ai}`);
+    await checkWidth();
+    await verifyLinks();
+    console.log(
+      `  ✓ [reading] ${scenario} -> rule, example, checklist and ${ai} with keyboard at 320px`
+    );
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+}
+
 async function main() {
   const extraArgs = process.argv.slice(2);
   if (extraArgs.length > 0) {
@@ -472,7 +572,9 @@ async function main() {
       '/',
       '/getting-started.html',
       '/examples.html',
-      '/editors.html',
+      '/scenarios.html',
+      '/en/scenarios.html',
+      '/en/ai.html',
       '/ai-and-skills.html',
       '/contributing.html',
       '/guide/overview.html',
@@ -489,9 +591,15 @@ async function main() {
       const resp = await fetch(`${baseUrl}${rel}`);
       assert(resp.status === 200, `Expected HTTP 200 for ${rel}, got ${resp.status}`);
       const html = await resp.text();
+      assert(
+        !/href=["'][^"']*\/editors(?:\.html|\/|["'])/.test(html),
+        `Stale editors link in ${rel}`
+      );
       assert(html.includes('<h1'), `Missing <h1> heading in built page ${rel}`);
     }
 
+    const retired = await fetch(`${baseUrl}/editors.html`);
+    assert(retired.status === 404, 'Retired page is still reachable');
     // 检查 404 页面
     const notFoundResp = await fetch(`${baseUrl}/non-existent-route-verify-404`);
     assert(
@@ -514,6 +622,7 @@ async function main() {
 
     // R5: 构建后真实 HTML 表格与 handbook 唯一事实源逐行对账
     await verifyRenderedTablesAgainstHandbook(page, baseUrl, handbookData);
+    await verifyReadingPaths(page, baseUrl, handbookData.rules);
 
     // 首页桌面端零横向溢出
     await page.goto(`${baseUrl}/`, { waitUntil: 'load' });
@@ -546,6 +655,7 @@ async function main() {
 
     // R7-B: 事实源独有关键词、多关键词、框架 API 与工具规则键检索
     const zhKeywordCases = [
+      { label: 'modal-focus', query: '弹窗焦点恢复', expectedRuleId: 'FE-A11Y-001', chapter: '13' },
       { label: 'ssot-kw-zh-1', query: '零值丢失', expectedRuleId: 'FE-GEN-001', chapter: '01' },
       {
         label: 'ssot-kw-en-1',
@@ -673,6 +783,7 @@ async function main() {
       `  ✓ [docs-search:en-all-ids] All ${handbookData.rules.length} full IDs + ${handbookData.rules.length} compact IDs ranked #1 on EN site`
     );
     const enSearchCases = [
+      { label: 'modal-dialog', query: 'modal dialog', expectedRuleId: 'FE-A11Y-001' },
       { label: 'en-id-gen', query: 'FE-GEN-001', expectedRuleId: 'FE-GEN-001' },
       { label: 'en-compact-api', query: 'feapi001', expectedRuleId: 'FE-API-001' },
       { label: 'en-id-vue', query: 'FE-VUE-002', expectedRuleId: 'FE-VUE-002' },

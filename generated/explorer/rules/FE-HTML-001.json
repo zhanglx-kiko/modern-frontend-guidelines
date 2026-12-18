@@ -101,7 +101,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "在表单内强制显式声明 type 可消除按钮被移动进 <form> 或通过 form 属性关联后引发的静默提交与页面刷新缺陷。",
       "boundary": "适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。"
     }

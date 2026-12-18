@@ -88,7 +88,7 @@
       "url": "https://playwright.dev/docs/network",
       "section": "Mock APIs / Intercept network requests (page.route, requestfailed, waitForResponse)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "Playwright Network 文档支持通过 page.route() 拦截并手动控制真实浏览器网络响应放行时机，并配合 requestfailed 与 waitForResponse 观察客户端真实请求结果。",
       "boundary": "网络拦截适合真实浏览器端到端链路，而在纯逻辑/状态层验证无法取消或取消过晚的迟到响应时，可控数据加载器更直接且无抖动。"
     },
@@ -99,7 +99,7 @@
       "url": "https://playwright.dev/docs/test-assertions",
       "section": "Web-first auto-retrying assertions (user-visible text, ARIA state, focus)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "Playwright Assertions 文档倡导基于用户可见状态、角色与焦点的 web-first 自动重试断言，替代固定时间等待。",
       "boundary": "自动重试断言可降低 UI 渲染抖动，但仍须在控制层先证明预期的请求与响应先后顺序真实发生。"
     },
@@ -110,7 +110,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "本条定级为【参考】，旨在提供可复用的确定性时序测试范式以支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。",
       "boundary": "允许项目根据测试层级选择可控 Promise、假时钟或 Playwright 路由拦截，但禁止仅靠不可控的固定 setTimeout 猜测竞态顺序。"
     }

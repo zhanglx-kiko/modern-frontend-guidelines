@@ -98,6 +98,8 @@ keywords:
    - 包含长文本、连续无空格标识（如长 URL、规则 ID）或 `<pre>` 代码块的 Flex/Grid 子项必须设置 `min-width: 0`（防止默认 `min-width: auto` 拒绝收缩），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
    - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`），核心操作按钮与文本内容不得被裁切或推离视口。
 
+**窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。
+
 ## 原因与典型错误后果
 
 根据 W3C CSS Cascading and Inheritance Level 5，简写属性并不是“仅更新提到的那一项”，而是会一次性展开其包含的**全部长写子属性**，把未列出的子属性重置为规范初始值：
@@ -177,6 +179,8 @@ keywords:
 - 依照 WCAG 2.2 SC 1.4.10 Reflow 豁免条款，宽数据表、源代码块、地图、流程图等因表达二维关系而不可强行折行的局部元素，允许在**自身容器内**提供局部横向滚动（`overflow-x: auto; max-width: 100%;`），但页面其余正文、导航与操作栏仍须在 `320px` 宽度下正常重排。
 
 ## 检查方式与覆盖边界
+
+在 320 CSS 像素用键盘到达末列操作和表外下一页。整页裁剪后宽度即使“通过”，看不见的焦点、截断的金额和点不到的重试仍要记录。
 
 - **静态检查（`static`）**：本仓在 `stylelint.config.mjs` 启用 `declaration-block-no-shorthand-property-overrides: true`，并通过 `fixtures/lint/` 正反例夹具与 `scripts/verify-fixtures.mjs` 生产样式路径探针持续验证。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中分别于 `1280×800` 与 `320×640` 视口加载 `Rule Explorer` 与规则详情，断言 `document.documentElement.scrollWidth <= window.innerWidth` 且表单按钮右边界不超过 `320px`。

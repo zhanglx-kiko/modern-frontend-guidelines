@@ -7,6 +7,12 @@ description: 原生 TypeScript Rule Explorer 与 React/Next.js、Vue/Nuxt、Angu
 
 为确保手册条款不仅停留在文字层面，本仓库包含 **1 个原生 TypeScript 核心样板** 与 **4 个隔离依赖的主流框架/SSR 可运行样板**，共享同一套真实的“规范目录浏览、筛选、详情查看与本地清单”业务场景。
 
+## 从筛选到恢复
+
+从[列表场景](./scenarios#search)进入原生 Rule Explorer。已有根依赖时在仓库根目录执行 `npm run dev`，打开终端显示的本地地址。输入 `fehtml001`，核对唯一结果，再改为无匹配的 `不可能存在的规则词XYZ`。用 Tab 到“清空筛选并恢复列表”，按 Enter 后列表恢复，焦点回到搜索框。
+
+搜索在本地执行。验证[请求乱序](./guide/ch12#fe-async-001)要换到详情加载，在 `tests/e2e/rule-explorer.async.spec.ts` 查看受控的响应次序。对照[审核清单](./scenarios#review)分别记录实际界面行为与尚未验证的服务端分页、权限和写入。
+
 ## 样板清单与依赖隔离策略
 
 为避免 Vite 5 / Vite 8、Next.js、Nuxt、Angular CLI 与 SvelteKit 之间的真实 peerDependencies 冲突（严禁使用 `--force` 或 `--legacy-peer-deps`），除根仓库共享的原生 `Rule Explorer` 外，四大框架样板与本文档站均采用独立 `package.json` 与独立 `package-lock.json` 隔离管理，并通过根目录 `npm run ci:all` 与 `npm run verify:examples` 编排安装与验证。

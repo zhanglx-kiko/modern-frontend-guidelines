@@ -4,7 +4,7 @@ title: 现代前端开发手册（凌霄版）
 hero:
   name: 现代前端开发手册
   text: 凌霄版 · Modern Frontend Guidelines
-  tagline: 二十章 50 条可执行现代前端工程规约、正反例静态门禁、主流框架与 SSR 实测样板，以及离线自包含 AI Agent Skill（v0.1.0 首版开发基线）。
+  tagline: 从一次搜索、提交或重试出发，查规则、看正反例，按清单验证用户能否完成任务。
   actions:
     - theme: brand
       text: 阅读二十章手册
@@ -15,10 +15,16 @@ hero:
     - theme: alt
       text: English Quick Reference
       link: /en/rule-reference
+    - theme: alt
+      text: 场景与验收清单
+      link: /scenarios
+    - theme: alt
+      text: AI 任务提示词
+      link: /ai-and-skills
 
 features:
   - title: 唯一事实源与确定性派生
-    details: 全部 50 条正式规则与 66 条来源登记（外部 65 条，已核验 65 条，内部 LX 1 条）统一维护在 handbook/，自动生成完整手册、门禁字典、Explorer 数据、离线 Skill 切片与本站全部二十章页面，零漂移门禁守卫。
+    details: 全部 50 条正式规则与 68 条来源登记（外部 67 条，已核验 67 条，内部 LX 1 条）统一维护在 handbook/，自动生成完整手册、门禁字典、Explorer 数据、离线 Skill 切片与本站全部二十章页面，零漂移门禁守卫。
   - title: 真实静态门禁与正反例探针
     details: 覆盖 ESLint 10、typescript-eslint 8.76、Stylelint 18、React Hooks 与 Vue SFC 规则，拒绝假通过——用配对正反例夹具与生产配置内存探针验证普通与 CI 环境一致生效。
   - title: 原生 TS 与四大框架/SSR 样板

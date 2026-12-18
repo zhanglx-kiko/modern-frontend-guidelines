@@ -4,7 +4,7 @@
   "id": "FE-A11Y-001",
   "titleZh": "核心交互支持键盘及可见焦点",
   "titleEn": "Ensure core interactions are keyboard operable with visible focus indicators",
-  "summaryEn": "Prefer native interactive HTML controls, maintain logical Tab order without keyboard traps, preserve standard per-control keyboard activation, restore focus cleanly when dynamic controls disappear, and provide visible focus indicators grounded in WCAG 2.2.",
+  "summaryEn": "Prefer native controls, preserve keyboard activation and logical Tab order, and keep focus visible and free of keyboard traps under WCAG 2.2. Follow the APG modal dialog pattern by wrapping Tab and Shift+Tab within the dialog and allowing Escape to close it. Restore focus to the trigger or a logical next target if it disappears.",
   "level": "强制",
   "chapter": "13",
   "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
@@ -32,16 +32,17 @@
     "metaFrameworks": [],
     "scenarios": [
       "检索、筛选、选择列表项、关联跳转、重试与清空等核心交互流程",
-      "动态按钮替换或隐藏后的焦点恢复与非抢占边界"
+      "动态按钮替换或隐藏后的焦点恢复与非抢占边界",
+      "模态弹窗的初始焦点、双向 Tab 循环与关闭后的焦点恢复"
     ]
   },
   "sections": {
-    "specification": "1. **原生可交互元素优先**：需要点击激活的动作使用 `<button>`，页面跳转使用带 `href` 的 `<a>`，输入与筛选使用原生 `<input>` / `<select>`，禁止用仅绑定 `click` 事件的 `<div>` 或 `<span>` 冒充按钮。\n2. **自然 Tab 顺序与无键盘陷阱**：页面交互控件必须可通过 `Tab` / `Shift+Tab` 按符合视觉和阅读逻辑的顺序到达并顺畅移出，严禁使用正数 `tabindex`（如 `tabindex=\"3\"`）制造虚假的焦点顺序，严禁形成键盘无法离开的陷阱。\n3. **尊重控件原生按键语义**：不要强行要求所有控件使用完全相同的按键行为——原生 `<button>` 支持 `Enter` 与 `Space` 激活，原生 `<a href>` 支持 `Enter` 激活，表单输入与选择控件遵循各自原生快捷键约定。\n4. **可见焦点指示**：所有可聚焦控件（含因程序化焦点恢复聚焦的 `tabindex=\"-1\"` 区域标题）在键盘聚焦时必须呈现清晰可见的焦点轮廓（推荐使用 `:focus-visible` 提供高辨识度轮廓与偏移），**禁止全局设置 `*:focus { outline: none; }` 而不提供明确替代焦点样式**。\n5. **动态交互的焦点恢复与不抢占原则**：\n   - 当当前聚焦的按钮因操作结果而被移除或隐藏时（例如索引/详情重试成功后错误区隐藏、激活详情内关联规则后详情重建、点击“清除当前选择”后该按钮隐藏、激活空结果重置按钮后空态消失），必须将焦点合理移动至可见且下一步可继续操作的目标（如返回原触发列表项按钮、聚焦新加载详情的标题 `tabindex=\"-1\"` 或恢复至搜索框），**避免焦点掉回 `document.body`**；\n   - 若用户在异步请求等待期间已主动将键盘焦点移至其他控件，异步完成时**不得无条件把焦点抢回**；\n   - 不通过全局焦点监听器强行锁定焦点。",
+    "specification": "1. **原生可交互元素优先**：需要点击激活的动作使用 `<button>`，页面跳转使用带 `href` 的 `<a>`，输入与筛选使用原生 `<input>` / `<select>`，禁止用仅绑定 `click` 事件的 `<div>` 或 `<span>` 冒充按钮。\n2. **自然 Tab 顺序与无键盘陷阱**：页面交互控件必须可通过 `Tab` / `Shift+Tab` 按符合视觉和阅读逻辑的顺序到达并顺畅移出，严禁使用正数 `tabindex`（如 `tabindex=\"3\"`）制造虚假的焦点顺序，严禁形成键盘无法离开的陷阱。\n3. **尊重控件原生按键语义**：不要强行要求所有控件使用完全相同的按键行为——原生 `<button>` 支持 `Enter` 与 `Space` 激活，原生 `<a href>` 支持 `Enter` 激活，表单输入与选择控件遵循各自原生快捷键约定。\n4. **可见焦点指示**：所有可聚焦控件（含因程序化焦点恢复聚焦的 `tabindex=\"-1\"` 区域标题）在键盘聚焦时必须呈现清晰可见的焦点轮廓（推荐使用 `:focus-visible` 提供高辨识度轮廓与偏移），**禁止全局设置 `*:focus { outline: none; }` 而不提供明确替代焦点样式**。\n5. **动态交互的焦点恢复与不抢占原则**：\n   - 当当前聚焦的按钮因操作结果而被移除或隐藏时（例如索引/详情重试成功后错误区隐藏、激活详情内关联规则后详情重建、点击“清除当前选择”后该按钮隐藏、激活空结果重置按钮后空态消失），必须将焦点合理移动至可见且下一步可继续操作的目标（如返回原触发列表项按钮、聚焦新加载详情的标题 `tabindex=\"-1\"` 或恢复至搜索框），**避免焦点掉回 `document.body`**；\n   - 若用户在异步请求等待期间已主动将键盘焦点移至其他控件，异步完成时**不得无条件把焦点抢回**；\n   - 不通过全局焦点监听器强行锁定焦点。\n\n6. **模态弹窗的焦点恢复**。打开时把焦点移入有名称的弹窗。长内容可先聚焦带 `tabindex=\"-1\"` 的标题，难撤销的操作优先聚焦取消。按 APG 模式安排 `Tab` 和 `Shift+Tab` 在弹窗内循环，提供可见的关闭按钮和 `Escape` 取消路径。背景控件在模态期间不可操作。关闭后通常回到发起控件，若该控件已被移除或禁用，转向下一条可操作记录或列表标题。非模态浮层不套用这一循环。\n   - 原生 `dialog.showModal()` 使同一文档的背景控件不可交互，并执行初始聚焦。单设 `open` 或 `aria-modal=\"true\"` 无法实现完整交互。使用原生弹窗也须验证两个方向的循环。末项按一次 `Tab` 到首项，首项按一次 `Shift+Tab` 到末项，焦点全程留在弹窗内。\n   - 凌霄版采用 APG 的按键和落点建议。WCAG 2.2 规定键盘可用、无键盘陷阱与焦点可见等结果。用户必须能够用键盘关闭弹窗并继续操作。",
     "rationale": "WCAG 2.2 将 `2.1.1 Keyboard`（要求内容的全部相关功能均可通过键盘操作，仅豁免依赖连续移动路径的功能）、`2.1.2 No Keyboard Trap` 列为 A 级准则，将 `2.4.7 Focus Visible` 列为 AA 级准则；WAI-ARIA APG Button Pattern 进一步明确了按钮激活后的焦点落点原则。\n\n常见违规后果包括：\n\n- 用 `<div class=\"rule-row\" onclick=\"...\">` 实现列表项，键盘用户无法 `Tab` 选中或按回车打开详情；\n- 全局写 `outline: none`，键盘用户无法判断当前焦点位置；\n- 重试按钮、关联规则按钮或“清除当前选择”按钮被销毁或设 `hidden` 后，焦点直接跌落到 `document.body`，键盘用户下一次按 `Tab` 被迫从页面最顶部重新遍历。",
-    "compliantExamples": "```html\n<!-- 列表项使用原生 button，自带 Tab 可聚焦与 Enter/Space 激活语义 -->\n<ul class=\"rule-list\">\n  <li>\n    <button type=\"button\" class=\"rule-card-btn\" data-rule-id=\"FE-HTML-001\" aria-pressed=\"true\">\n      <span class=\"rule-id-code\">FE-HTML-001</span>\n      <span class=\"rule-card-title-zh\">普通业务表单中的按钮必须明确声明操作类型</span>\n    </button>\n  </li>\n</ul>\n```\n\n```css\n/* 提供明确且高对比度的键盘可见焦点指示（覆盖原生控件与程序化 tabindex=\"-1\" 标题） */\n:where(a, button, input, [tabindex]):focus-visible {\n  outline: 3px solid #0969da;\n  outline-offset: 2px;\n}\n```",
-    "nonCompliantExamples": "```html\n<!-- 违规：使用非交互 div 绑定点击，既不可 Tab 聚焦也无原生键盘激活与角色语义 -->\n<div class=\"rule-row\" onclick=\"openRule('FE-HTML-001')\">\n  FE-HTML-001 普通业务表单中的按钮必须明确声明操作类型\n</div>\n```\n\n```css\n/* 违规：移除焦点轮廓且未提供可见替代样式 */\nbutton:focus,\ninput:focus {\n  outline: none;\n}\n```",
+    "compliantExamples": "```html\n<!-- 列表项使用原生 button，自带 Tab 可聚焦与 Enter/Space 激活语义 -->\n<ul class=\"rule-list\">\n  <li>\n    <button type=\"button\" class=\"rule-card-btn\" data-rule-id=\"FE-HTML-001\" aria-pressed=\"true\">\n      <span class=\"rule-id-code\">FE-HTML-001</span>\n      <span class=\"rule-card-title-zh\">普通业务表单中的按钮必须明确声明操作类型</span>\n    </button>\n  </li>\n</ul>\n```\n\n```css\n/* 提供明确且高对比度的键盘可见焦点指示（覆盖原生控件与程序化 tabindex=\"-1\" 标题） */\n:where(a, button, input, [tabindex]):focus-visible {\n  outline: 3px solid #0969da;\n  outline-offset: 2px;\n}\n```\n\n下例仅移除本地待选项。弹窗内只有两个始终可见、可用的按钮，所以只处理越过首尾的按键。若可聚焦项会增减、隐藏或禁用，优先复用已验证的弹窗组件，按实际可用项复测双向循环。\n\n取消或按 `Escape` 时由原生关闭流程还焦。确认移除后，应用把焦点交给列表标题。远端操作须等待权威结果，失败时保留对象及恢复入口。\n\n```html\n<h2 id=\"selection\" tabindex=\"-1\">待选清单</h2>\n<button type=\"button\" id=\"remove\">移除草稿 A</button>\n<dialog aria-labelledby=\"question\" id=\"confirm\">\n  <h2 id=\"question\">从清单移除草稿 A？</h2>\n  <button type=\"button\" id=\"cancel\" autofocus>取消</button>\n  <button type=\"button\" id=\"accept\">确认移除</button>\n</dialog>\n<script>\n  const trigger = document.querySelector('#remove');\n  const modal = document.querySelector('#confirm');\n  const cancel = modal.querySelector('#cancel');\n  const accept = modal.querySelector('#accept');\n  trigger.addEventListener('click', () => modal.showModal());\n  modal.addEventListener('keydown', (event) => {\n    if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;\n    const [edge, next] = event.shiftKey ? [cancel, accept] : [accept, cancel];\n    if (event.target !== edge) return;\n    event.preventDefault();\n    next.focus();\n  });\n  cancel.addEventListener('click', () => modal.close());\n  accept.addEventListener('click', () => {\n    trigger.remove();\n    modal.close();\n    document.querySelector('#selection').focus();\n  });\n</script>\n```",
+    "nonCompliantExamples": "弹窗只盖上一层半透明背景，按 Tab 仍可触发底层的“批准”，关闭后无条件调用已删除按钮的 `focus()`。即使鼠标流程完整，键盘用户也会失去操作位置。\n\n```html\n<!-- 违规：使用非交互 div 绑定点击，既不可 Tab 聚焦也无原生键盘激活与角色语义 -->\n<div class=\"rule-row\" onclick=\"openRule('FE-HTML-001')\">\n  FE-HTML-001 普通业务表单中的按钮必须明确声明操作类型\n</div>\n```\n\n```css\n/* 违规：移除焦点轮廓且未提供可见替代样式 */\nbutton:focus,\ninput:focus {\n  outline: none;\n}\n```",
     "exceptionsDetail": "- 底层功能本身依赖连续运动路径（如自由手写画板）受 WCAG 2.2 `2.1.1` 明确豁免。\n- 不同类型控件（按钮、链接、选项卡、单选框、菜单）应遵循其自身 HTML 原生规范或 WAI-ARIA APG 对应模式，不得把按钮的 `Space` 行为机械照搬到链接上。",
-    "verificationBoundary": "- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 与 `tests/e2e/rule-explorer.async.spec.ts` 在真实 Chromium 中从页面入口开始以纯键盘（`Tab` / `Shift+Tab` / `Enter` / `Space`）验收搜索、筛选、规则详情、关联规则跳转、索引失败重试、详情失败重试、空结果恢复、清除当前选择及异步等待时主动移开焦点不抢焦点的完整行为，并逐项断言活动元素与下一次 `Tab` 落点。\n- **范围边界与人工评审（`manual`）**：WCAG 2.2 `2.1.1` 规范面向页面全部功能，而本仓 E2E 仅代表对 `Rule Explorer` 核心业务流的抽样自动验收；完整产品上线前仍需人工键盘走查、复合控件审查及真实辅助技术测试，不得把抽样自动测试宣称为完整 WCAG 2.2 合规认证。"
+    "verificationBoundary": "- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 与 `tests/e2e/rule-explorer.async.spec.ts` 在真实 Chromium 中从页面入口开始以纯键盘（`Tab` / `Shift+Tab` / `Enter` / `Space`）验收搜索、筛选、规则详情、关联规则跳转、索引失败重试、详情失败重试、空结果恢复、清除当前选择及异步等待时主动移开焦点不抢焦点的完整行为，并逐项断言活动元素与下一次 `Tab` 落点。\n- **弹窗正例（`browser`）**。`tests/e2e/handbook-examples.spec.ts` 在 Chromium 中直接运行本条正例。按可访问名称找到弹窗，打开后从取消开始，依次按 `Tab`、`Tab`、`Shift+Tab`、`Shift+Tab`，焦点依次落在确认、取消、确认、取消。每步核对活动按钮、文档持焦和模态打开状态。另验打开后立即反向循环、背景点击受阻、`Escape` 或取消后返回触发按钮、确认移除后聚焦列表标题。\n- **范围边界与人工评审（`manual`）**。自动化只抽查 Rule Explorer 和上述固定双按钮弹窗。产品仍需在目标浏览器上走查焦点可见性、动态控件的实际首尾顺序和关闭后的操作路径，并用真实辅助技术验证。"
   },
   "exceptions": {
     "allowed": true,
@@ -58,14 +59,16 @@
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "Playwright 在真实 Chromium 中从页面入口通过纯键盘 Tab/Shift+Tab/Enter/Space 完成检索、筛选、规则详情、关联规则跳转、索引与详情失败重试、空结果恢复、清除选择及异步等待期间移开焦点不抢焦点的回归验证；整站全部功能与真实辅助技术体验仍需人工评估。",
+    "coverageSummary": "Playwright 在 Chromium 中验证 Rule Explorer 的键盘检索、筛选、详情与关联跳转、索引与详情失败重试、空结果恢复、清除选择和异步不抢焦点。另直接运行双按钮弹窗正例，验证可访问名称、初始聚焦取消、Tab 与 Shift+Tab 单次首尾循环、背景点击受阻、Escape 与取消还焦、确认移除后聚焦列表标题。整站和真实辅助技术仍需人工评估。",
     "checkers": [],
     "fixtures": [],
     "tests": [
       "tests/e2e/rule-explorer.real.spec.ts",
-      "tests/e2e/rule-explorer.async.spec.ts"
+      "tests/e2e/rule-explorer.async.spec.ts",
+      "tests/e2e/handbook-examples.spec.ts"
     ],
     "manualReviewPoints": [
+      "确认弹窗具备可访问名称、合理初始焦点、双向 Tab 与键盘关闭路径，触发项被移除后仍能继续操作",
       "核查是否优先使用原生 <button>、<a href>、<input>、<select>，未用无键盘支持的 <div onClick> 替代按钮",
       "核查 CSS 未无条件写 outline: none 导致键盘焦点消失（若隐藏默认轮廓，须通过 :focus-visible 提供明确替代指示）",
       "核查动态按钮消失或隐藏后（如重试成功、关联规则切换、清除当前选择）焦点未落入 document.body，且用户主动移开焦点后异步完成不会抢回焦点"
@@ -79,9 +82,9 @@
       "url": "https://www.w3.org/TR/WCAG22/",
       "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "WCAG 2.2 成功准则 2.1.1 Keyboard（A 级）要求内容的全部功能均可通过键盘接口操作（仅豁免底层依赖用户连续运动路径而非端点的功能）；2.1.2 No Keyboard Trap（A 级）禁止键盘陷阱；2.4.7 Focus Visible（AA 级）要求键盘焦点具备可见指示。",
-      "boundary": "必须区分标准适用范围与本仓测试范围：WCAG 2.1.1 覆盖全部相关功能，本仓 P1 Playwright 测试仅抽样验收 Rule Explorer 的核心键盘主流程与焦点恢复，通过本仓自动化测试不等同于整站通过 WCAG 2.2 完整 AA 认证。"
+      "boundary": "WCAG 2.1.1 覆盖全部相关功能。Rule Explorer 和弹窗正例的抽样测试无法证明整站符合 WCAG 2.2 AA。"
     },
     {
       "key": "w3c-aria-apg-button",
@@ -90,9 +93,42 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
       "section": "Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "WAI-ARIA APG Button Pattern 说明按钮控件通过 Enter 和 Space 激活，且激活后焦点归属取决于动作语义：若按钮关闭或替换当前上下文（如清除选择、关闭错误重试条或打开新内容），焦点应返回原触发元素或移至新上下文的合理起始位置；若不改变上下文，焦点保持在按钮上。",
       "boundary": "APG 模式针对具体控件角色提供交互约定，不得强行规定链接、单选组、选项卡和按钮采用完全相同的按键行为。"
+    },
+    {
+      "key": "whatwg-html-dialog",
+      "type": "STANDARD",
+      "name": "WHATWG HTML Living Standard — The dialog element",
+      "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element",
+      "section": "The dialog element / showModal() / dialog focusing steps / close the dialog",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "basis": "HTML 定义原生 dialog 的模态打开、背景不可交互、初始聚焦及关闭时处理先前焦点的步骤。",
+      "boundary": "不能只凭 showModal() 推断首尾按键会按 APG 循环。触发项消失后的落点由应用安排。"
+    },
+    {
+      "key": "w3c-aria-apg-dialog",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Dialog (Modal) Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "section": "Keyboard Interaction / Notes 1–2 / WAI-ARIA Roles, States, and Properties",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "basis": "APG 模态对话框模式说明初始焦点、Tab 循环、Escape 关闭和触发点消失后的替代落点。",
+      "boundary": "本手册采用该交互指南作为实现及走查依据。WCAG 成功准则与 APG 的按键建议分开判定。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "凌霄版采用 APG 的双向循环约定，要求在首尾各按一次相应按键就到达另一端，并验证关闭后的焦点落点。",
+      "boundary": "替代落点由业务流程决定，优先采用已有的可访问组件。"
     },
     {
       "key": "w3c-wai-test-evaluate",
@@ -103,7 +139,7 @@
       "appliesToVersion": "W3C WAI Living Guidance",
       "verifiedAt": "2026-12-15",
       "basis": "W3C WAI 评估指南指出自动化检查只能发现部分无障碍问题，键盘可用性与焦点清晰度需要结合真实键盘走查与人工评估。",
-      "boundary": "本仓浏览器测试覆盖 Rule Explorer 的真实键盘主流程与焦点恢复，不替代多设备与辅助技术人工验收。"
+      "boundary": "本仓浏览器测试抽查 Rule Explorer 的键盘流程和双按钮弹窗正例，仍需多设备与辅助技术人工验收。"
     }
   ],
   "relatedRules": [

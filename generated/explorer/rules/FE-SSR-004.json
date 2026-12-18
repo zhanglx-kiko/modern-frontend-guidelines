@@ -102,9 +102,9 @@
       "type": "FRAMEWORK",
       "name": "SvelteKit Official Docs — State Management",
       "url": "https://svelte.dev/docs/kit/state-management",
-      "section": "Avoid shared state on the server, load functions & context-scoped state",
+      "section": "Avoid shared state on the server, load functions & context-scoped state · Avoid shared state on the server / No side-effects in load / Using state and stores with context",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "SvelteKit 官方 State Management 指南严禁在服务端共享模块变量中保存用户或请求状态，要求通过纯 load 函数返回按请求隔离的数据，并通过 Svelte Context 在组件树共享页面响应式状态，同时提醒页面在同路由导航复用时组件状态会被保留。",
       "boundary": "本条聚焦 SvelteKit SSR/多请求服务端隔离与页面状态传递；纯客户端交互态与临时 UI 状态仍须遵循 Svelte 5 Runes 原则（见 FE-SVELTE-001）。"
     },

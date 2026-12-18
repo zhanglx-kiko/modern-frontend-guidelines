@@ -171,8 +171,11 @@ function clearFilterBroken(): void {
    - **必须在每次 `await` 之后（含响应头与响应体读取/解析完成后的提交点）、`catch` 分支与 `finally` 分支均校验 `active`**，且以 `unknown` 接收 JSON 载荷并通过运行期类型守卫核验字段类型与 `parsed.id === nextId`（协同遵守 `FE-ASYNC-001`、`FE-API-001` 与 `FE-TS-002`），严禁直接 `as RuleDetail`。
 
 4. **目标不变也要有截止时间**。普通 JSON 请求从发起到读完响应体共用一个截止时间。超时中止请求并提示可重试，切换目标和卸载则只清理资源。以下两个独立模块均可调用 `retry()` 重试当前目标，示例的 8 秒是工程取值。
+5. **分别核对侦听器和每次请求的寿命**。在 `setup()` 或 `<script setup>` 同步阶段创建侦听器，数据未就绪时用条件控制回调。普通定时器回调里另建的侦听器不会自动绑定原组件。确需延迟创建时，销毁逻辑要能取消尚未执行的创建任务，并对已经创建的侦听器调用其返回的停止函数。单次请求的清理回调只负责本次执行持有的资源。
 
 #### 正例
+
+在组件初始化时同步调用下面任一组合式函数，先传入值为 `null` 的 `ruleId`。初始请求就绪后再给这个 ref 赋值。此时侦听器已经随组件登记，等待期间切走也能自动停止。
 
 ### 正例一（独立 Vue 3.5+ 模块：使用 `onWatcherCleanup`）
 
@@ -390,6 +393,8 @@ export function useRuleDetailCompat(
 
 #### 反例
 
+在 `setTimeout` 内创建 `watch(sharedId, loadDetail)` 并丢弃停止函数。组件卸载时即使中止了当前请求，其他页面修改 `sharedId` 仍可能触发这个旧侦听器。
+
 ```ts
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 
@@ -428,11 +433,13 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 - **纯同步无资源分配的侦听器**：若 `watch` 回调内既无异步调用也不持有定时器、事件监听器或外部句柄（如仅执行同步埋点上报或同步更新 `document.title`），无需编写空清理回调。
 - **独立并行后台任务**：类似“多文件并发上传”这类不因新任务到来而取消前序任务的场景，应通过显式交互事件与独立任务队列管理，而非用参数监听 `watch` 互相取消。
 
+- 针对延迟初始化，分别在初始 ID 到达前、详情响应体读取中卸载组件。随后改变共享 ID，再放行未完成的任务。检查卸载后新增请求数为零，旧错误和旧数据都没有写入。此项需要在目标组件单独验收。
 - **自动化正例实测与样板验证（`partial`）**：`tests/unit/doc-examples.test.ts` 直接从派生产物提取本条两个独立正例代码块并在本仓锁定的 **Vue `3.5.47`** 运行时下实测等头与读体超时、同目标重试、响应体延迟、`A → B`、`A → B → A` 乱序、畸形字段载荷（如 `id: false`、`title: 47`）、目标清空与 `effectScope.stop()` 销毁；同时 `examples/vue-nuxt/` 在真实 Chromium 中验证 `onWatcherCleanup` 清理定时器。
 - **未实测版本边界与人工评审**：本仓库**尚未在真实 Vue `3.0–3.4` 旧版运行时中执行**正例二；需发布跨 Vue `3.0–3.4` 公共包的团队须在自身 CI 矩阵中对目标最低 Vue 版本实跑测试，并结合代码评审核对未静态引入 Vue 3.5 专属导出。
 
 #### 人工评审要点
 
+- 核对侦听器创建时的归属。组件卸载后再改变共享输入，确认没有新请求，已有请求的迟到结果也不能再提交。
 - 核对 Vue 3.5+ 模块中调用 onWatcherCleanup() 是否位于侦听器回调函数体的第一个 await 之前（同步阶段），未在异步恢复后或嵌套微任务中调用
 - 核对需兼容 Vue 3.0-3.4 的公共包或组件是否位于独立模块且仅使用回调参数 onCleanup，未静态导入 Vue 3.5 专属 API onWatcherCleanup
 - 核对异步请求类侦听器是否在 fetch 之后与 res.json() 之后等全部异步提交点均检查 active 失效标志，且对 unknown 载荷执行运行期结构及 ID 匹配校验，未使用 unchecked as 断言
@@ -607,7 +614,7 @@ export class UnsafeRuleBoardComponent {
 ### FE-ANG-002【强制】通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查
 
 - **English**: Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking
-- **Summary**: Use Angular inject(), DestroyRef, and takeUntilDestroyed for RxJS subscriptions and external resources, enable angularCompilerOptions.strictTemplates, and enforce the Angular 22 Node/TypeScript version baseline.
+- **Summary**: Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately, enable strictTemplates and check the Angular 22 Node and TypeScript baseline.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / client-runtime；语言：typescript（TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0)）；组件框架：Angular 22.x；场景：Angular 组件、指令与非根服务中的 RxJS Observable 订阅与浏览器资源释放；Angular 22 工程的依赖注入上下文、模板严格编译检查与工具链版本矩阵管理
 - **验证与门禁**：类型检查 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-PERF-003`、`FE-ANG-001`、`FE-TS-002`
@@ -622,13 +629,16 @@ export class UnsafeRuleBoardComponent {
 2. **优先使用 `inject()` 声明依赖**：在组件、指令、守卫与服务中优先通过 `inject()` 函数在注入上下文中获取依赖，保持泛型类型完整推导并减少继承链构造器样板。
 3. **强制开启严格模板类型检查**：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。
 4. **遵守 Angular 22.x 官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0` 与 TypeScript `>=6.0.0 <6.1.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。
+5. **按资源实际寿命选作用域**。页面离开就应停止的工作要绑定该组件的 `DestroyRef`。根服务自身的销毁时机通常晚于页面退出。对只允许一个实例的轮询，还要在启动入口检查已有订阅，按业务需要允许提前停止。
 
 #### 正例
+
+同一组件只持有一个轮询任务。操作按钮在启动与停止间复用，`takeUntilDestroyed` 负责离开组件时的清理，手动停止则立即取消当前订阅。
 
 ```ts
 import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent, interval } from 'rxjs';
+import { fromEvent, interval, type Subscription } from 'rxjs';
 import { throttleTime } from 'rxjs/operators';
 
 @Component({
@@ -638,7 +648,9 @@ import { throttleTime } from 'rxjs/operators';
     <section>
       <p>容器宽度：{{ containerWidth() }}px</p>
       <p>心跳计数：{{ ticks() }}</p>
-      <button type="button" (click)="startPolling()">开启轮询</button>
+      <button type="button" (click)="polling() ? stopPolling() : startPolling()">
+        {{ polling() ? '停止轮询' : '开启轮询' }}
+      </button>
     </section>
   `
 })
@@ -648,6 +660,7 @@ export class MetricsTickerComponent {
 
   public readonly containerWidth = signal(0);
   public readonly ticks = signal(0);
+  protected readonly polling = signal<Subscription | null>(null);
 
   public constructor() {
     // 合规一：在注入上下文内直接调用无参 takeUntilDestroyed()
@@ -675,12 +688,17 @@ export class MetricsTickerComponent {
   }
 
   public startPolling(): void {
+    if (this.polling() || this.destroyRef.destroyed) return;
     // 合规三：事件方法处于注入上下文之外，显式传入预先注入的 this.destroyRef
-    interval(5000)
+    const subscription = interval(5000)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((count) => {
-        this.ticks.set(count + 1);
-      });
+      .subscribe(() => this.ticks.update((count) => count + 1));
+    this.polling.set(subscription);
+  }
+
+  public stopPolling(): void {
+    this.polling()?.unsubscribe();
+    this.polling.set(null);
   }
 }
 ```
@@ -701,6 +719,8 @@ export class MetricsTickerComponent {
 ```
 
 #### 反例
+
+每次点击都新建 `interval(5000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...)`。这些订阅在销毁时都能结束，页面存活期间却会同时执行，连点三次就可能发出三份相同的请求。
 
 ```ts
 import { Component, OnInit, signal } from '@angular/core';
@@ -739,6 +759,7 @@ export class LeakingTickerComponent implements OnInit {
 - **有限一次性请求流**：`HttpClient` 单次请求会在响应返回后自动 `complete`，但若存在组件提前销毁后仍执行回调更新状态或产生副作用的风险，仍建议结合 `takeUntilDestroyed(this.destroyRef)` 或 `switchMap` 中止未完成请求。
 - **非 Angular 22 主版本**：其他 Angular 主版本的 Node/TypeScript 版本要求应查阅对应版本的官方文档，不直接套用 Angular 22 区间。
 
+- 在正例的组件测试中连续调用两次 `startPolling()`，虚拟时钟推进 5 秒，计数应为 1。调用 `stopPolling()` 后再推进 5 秒，计数仍为 1。重新启动并推进 5 秒后应为 2，销毁组件后继续推进应保持 2。样板中已有的搜索去抖订阅无法代替这组轮询断言。
 - **当前校验状态（`partial`）**：本仓库在隔离依赖子项目 `examples/angular/` 中实装了 Angular `22.3.3`、TypeScript `6.0.3`、`angular-eslint@22.8.0` 与 `strictTemplates: true`，并通过 `scripts/verify-examples.mjs` 执行 `lint`、`typecheck`、`test`、`ng build` 及真实 Chromium 交互验证；根仓默认 `npm run lint` 不直接运行 `angular-eslint`。
 - **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应将 `ng build` / `ngc`（含 `strictTemplates: true`）纳入 CI 阻断门禁，并结合组件销毁单元测试（调用 `fixture.destroy()` 后推进虚拟时钟确认无后续回调触发）；编译器无法自动拦截所有遗漏的手动 `.subscribe()` 清理，必须结合代码评审与销毁测试兜底。
 
@@ -870,7 +891,7 @@ export class LeakingTickerComponent implements OnInit {
 ### FE-SVELTE-002【强制】仅在同步外部副作用时使用 $effect 并返回清理函数
 
 - **English**: Use Svelte 5 $effect only for external side effects with teardown cleanup, never for derivable state
-- **Summary**: Reserve Svelte 5 $effect strictly for synchronizing with external systems such as DOM APIs, timers, or cancellable requests, always return a teardown function, read tracked dependencies synchronously, and never use $effect to mirror $derived state.
+- **Summary**: Use Svelte 5 $effect for external systems. Track dependencies synchronously and return teardown for resources and pending work. Derive values with $derived and distinguish pending data from an empty result.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Svelte 5.x；场景：Svelte 5 组件同步原生 DOM、Canvas、观察者、定时器或第三方外部库实例；根据 Rune 状态变化触发可取消的客户端外部请求并释放资源
 - **验证与门禁**：人工评审（仅人工评审）
 - **关联规则**：`FE-SVELTE-001`、`FE-PERF-003`、`FE-ASYNC-001`
@@ -885,6 +906,8 @@ export class LeakingTickerComponent implements OnInit {
 4. **在同步执行阶段显式读取全部依赖**：`$effect` 只自动追踪**同步执行期间**读取的 Rune 状态；位于 `await` 之后或 `setTimeout`/事件回调内部首次读取的 `$state` 不会被注册为依赖。异步型 `$effect` 必须在函数体顶部同步捕获所需依赖，并在清理函数与提交点结合 `AbortController` 与局部 `cancelled` 标志防乱序写回（参见 `FE-ASYNC-001`）。
 
 #### 正例
+
+下面是客户端按需加载的详情区。首次请求完成前显示“正在加载”，不能先显示“暂无数据”。这个接口约定成功响应必含一条匹配的记录，空对象走契约错误分支。若业务允许查无记录，应另设经过校验的空态。让清理函数从同步回调直接返回，异步工作放在回调内启动。
 
 ```svelte
 <script lang="ts">
@@ -910,7 +933,7 @@ export class LeakingTickerComponent implements OnInit {
   let { ruleId, items }: { ruleId: string; items: readonly RuleDetail[] } = $props();
 
   let detail = $state<RuleDetail | null>(null);
-  let loading = $state(false);
+  let loading = $state(true);
   let attempt = $state(0);
   let errorMessage = $state<string | null>(null);
   let containerEl = $state<HTMLElement | null>(null);
@@ -961,11 +984,9 @@ export class LeakingTickerComponent implements OnInit {
           throw new Error('规则详情返回结构无效或与目标编号不匹配');
         }
         detail = raw;
-      } catch (err: unknown) {
+      } catch {
         if (cancelled) return;
-        errorMessage = controller.signal.aborted
-          ? '加载超时'
-          : err instanceof Error ? err.message : '加载失败';
+        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败';
       } finally {
         clearTimeout(timer);
         if (!cancelled) {
@@ -973,7 +994,10 @@ export class LeakingTickerComponent implements OnInit {
         }
       }
     })().catch(() => {
-      // 异常已在内部 try/catch 收敛
+      if (!cancelled) {
+        loading = false;
+        errorMessage = '详情加载失败';
+      }
     });
 
     return () => {
@@ -986,14 +1010,10 @@ export class LeakingTickerComponent implements OnInit {
 
 <section bind:this={containerEl} data-width={containerWidth}>
   <p>列表总数：{totalCount}</p>
-  {#if loading}
-    <p role="status">加载中...</p>
-  {:else if errorMessage}
-    <p role="alert">{errorMessage}</p>
-    <button type="button" onclick={() => { attempt += 1; }}>重新加载</button>
-  {:else}
-    <p>{detail?.title ?? '暂无数据'}</p>
-  {/if}
+  <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
+  <button type="button" aria-disabled={loading} onclick={() => {
+    if (!loading) attempt += 1;
+  }}>重新加载</button>
 </section>
 ```
 
@@ -1018,11 +1038,12 @@ export class LeakingTickerComponent implements OnInit {
 
   // 违规二：缺少清理函数导致监听与定时器不断叠加泄漏
   $effect(() => {
+    const targetId = ruleId;
     window.addEventListener('resize', () => {
-      console.info('resized', ruleId);
+      console.info('resized', targetId);
     });
     window.setInterval(() => {
-      console.info('poll', ruleId);
+      console.info('poll', targetId);
     }, 3000);
   });
 
@@ -1044,6 +1065,7 @@ export class LeakingTickerComponent implements OnInit {
 - **DOM 提交前测量场景（`$effect.pre`）**：当必须在 DOM 更新前读取滚动偏移或元素高度时（例如消息流自动保持底部锚定），可使用 `$effect.pre`，但仍须遵守不用于派生状态与对称清理约束。
 - **服务端渲染阶段**：`$effect` 仅在浏览器执行，在 SSR 阶段完全跳过；首屏 HTML 所需数据必须通过服务端加载层（如 SvelteKit `load`）准备，不能依赖 `$effect` 补救。
 
+- 挂载后切换两次目标，每次等该轮 Effect 执行完再切换。触发一次外部事件，核对仅当前实例响应一次，卸载后响应零次。把目标读取移入事件回调再对照，此时目标变化本身不再触发该 Effect 重跑。额外验证请求失败后用键盘重试，加载期间保留按钮焦点，成功后不残留错误。
 - **当前校验状态（`manual-only`）**：本仓库在隔离依赖子项目 `examples/svelte-kit/`（Svelte `5.61.1` + SvelteKit `3.5.2`）中通过 `svelte-check`、`eslint-plugin-svelte` 与 Chromium 实测验证 `$effect` 外部事件监听与清理返回函数；全仓基线仍以人工代码评审与行为测试验收为主。
 - **下游工程补充手段与覆盖边界**：下游 Svelte 5 工程应结合组件测试与真实浏览器 Playwright 测试验证依赖快速切换时的过期请求阻断、无重复监听器注册以及组件卸载后的清理执行；静态规则难以全面识别间接派生赋值和异步依赖盲区，必须辅以人工评审。
 

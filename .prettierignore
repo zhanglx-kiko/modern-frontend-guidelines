@@ -19,7 +19,6 @@ examples/svelte-kit/src/**/*.svelte
 examples/angular/public/rules-index.json
 examples/angular/out-tsc/
 examples/react-next/next-env.d.ts
-editors/webstorm/idea-templates/*.xml
 现代前端开发手册（凌霄版）.md
 **/package-lock.json
 fixtures/lint/violations/

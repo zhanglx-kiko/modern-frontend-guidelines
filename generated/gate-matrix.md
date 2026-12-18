@@ -35,7 +35,7 @@
 | `FE-API-001` | 【强制】 | `type`, `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/contracts.test.ts`<br>`tests/unit/handbook-validation.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | TypeScript strict（type）防止未收窄的 unknown 直接消费；单元测试（unit）直接执行生产 loader.ts / contracts.ts，覆盖 Request 构造错误、AbortSignal 自定义 reason、fetch 传输拒绝、HTTP 500/204/205/304、流读取中断、非法 JSON、业务不变量与全部 16 个长度阈值字段位置（11 个详情位置 + 5 个索引位置）的 Ajv 8.20.0 Unicode 码点与非空白边界，同时提取编译本条正例验证阶段错误分类与上述 11 个详情字段位置，并在源/生成校验测试中验证向运行时的双向一致；真实 Chromium 测试（browser）包含无 Mock 真实生成文件加载（real.spec.ts），以及受控异常注入（async.spec.ts）——其中 Unicode 非法长度（"𠮷规则"/"😀😀"）在 320px/1280px 双视口验证拒绝与重试恢复，索引/详情 HTTP 500、重复 ID 索引与普通短标题在默认 1280×720 视口验证拒绝与重试恢复，额外字段详情、非法 JSON、HTTP 204、流读取中断与 ID 错配在默认视口验证错误分类与拒绝；跨服务全量接口契约完整性仍需人工评审（manual）。 |
 | `FE-API-002` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/doc-examples.test.ts`<br>`tests/unit/contracts.test.ts`<br>`scripts/verify-examples.mjs` | 本仓通过 tests/unit/doc-examples.test.ts 直接提取并运行本条正例，覆盖 201、204、422、业务明确拒绝、503、不确定 5xx、连接断开、响应头超时、响应体慢读超时、调用方自定义 AbortSignal 取消、重复提交拦截、解锁、同键重试意图与恢复；同时在 Rule Explorer 与框架样板中对常规请求施加显式超时或防重入保护。服务端真实幂等实现与生产接口语义仍须跨端契约评审兜底。 |
 | `FE-ASYNC-001` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/async-controller.test.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | Vitest 可控 Promise 测试覆盖全部 6 类乱序/清空/A-B-A 场景（含无法取消与迟到响应）；Playwright 在真实 Chromium 中拦截网络验证用户可见结果；其他业务页面的并发语义仍需按场景人工确认。 |
-| `FE-A11Y-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | Playwright 在真实 Chromium 中从页面入口通过纯键盘 Tab/Shift+Tab/Enter/Space 完成检索、筛选、规则详情、关联规则跳转、索引与详情失败重试、空结果恢复、清除选择及异步等待期间移开焦点不抢焦点的回归验证；整站全部功能与真实辅助技术体验仍需人工评估。 |
+| `FE-A11Y-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts`<br>`tests/e2e/handbook-examples.spec.ts` | Playwright 在 Chromium 中验证 Rule Explorer 的键盘检索、筛选、详情与关联跳转、索引与详情失败重试、空结果恢复、清除选择和异步不抢焦点。另直接运行双按钮弹窗正例，验证可访问名称、初始聚焦取消、Tab 与 Shift+Tab 单次首尾循环、背景点击受阻、Escape 与取消还焦、确认移除后聚焦列表标题。整站和真实辅助技术仍需人工评估。 |
 | `FE-A11Y-002` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | Playwright 在真实 Chromium 中核对结果计数、加载态、空结果与错误提示的 role='status'/role='alert'/aria-live 语义更新，并验证状态变化期间不抢占键盘焦点；未经真实读屏器软件实测，辅助技术听觉体验须由人工专项验证。 |
 | `FE-A11Y-003` | 【推荐】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | Playwright 在真实 Chromium 中验证 Rule Explorer 在 1280px 桌面宽度与 320px 窄屏宽度下无整页横向溢出（scrollWidth &lt;= innerWidth）且检索、详情查看与核心按钮均位于 320px 视口内；prefers-reduced-motion 动效降级、真实 400% 缩放与 Firefox/Safari/实体移动设备表现仍需专项测试与人工评审。 |
 | `FE-UX-001` | 【推荐】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/async-controller.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | 单元测试与 Playwright E2E 验证 Rule Explorer 在详情加载失败时保留搜索词、筛选条件与选中规则，提供重试按钮且重试成功后清除错误，并区分空结果与请求失败；具体业务的重试安全与隐私保留策略需人工评审。 |
@@ -176,6 +176,7 @@
 
 ### FE-VUE-002（在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点）
 
+- 核对侦听器创建时的归属。组件卸载后再改变共享输入，确认没有新请求，已有请求的迟到结果也不能再提交。
 - 核对 Vue 3.5+ 模块中调用 onWatcherCleanup() 是否位于侦听器回调函数体的第一个 await 之前（同步阶段），未在异步恢复后或嵌套微任务中调用
 - 核对需兼容 Vue 3.0-3.4 的公共包或组件是否位于独立模块且仅使用回调参数 onCleanup，未静态导入 Vue 3.5 专属 API onWatcherCleanup
 - 核对异步请求类侦听器是否在 fetch 之后与 res.json() 之后等全部异步提交点均检查 active 失效标志，且对 unknown 载荷执行运行期结构及 ID 匹配校验，未使用 unchecked as 断言
@@ -254,12 +255,13 @@
 
 ### FE-ASYNC-001（过期异步结果不得覆盖当前有效状态）
 
-- 确认状态更新前同时核对请求单调序号/代次，而非仅比较实体 ID（防止 A -> B -> A 连续切换时早期 A 冒充新 A）
-- 确认 catch 与 finally 分支同样受当前请求序号守卫，避免旧请求失败覆盖新成功结果或错误关闭新请求的加载态
-- 确认用户清空选择、关闭面板或切换路由时递增序号并取消在途请求，阻断迟到响应回填
+- 确认状态更新前同时核对请求序号或等效的独立代次令牌，而非仅比较实体 ID（防止 A -> B -> A 连续切换时早期 A 冒充新 A）
+- 确认 catch 与 finally 分支同样受当前请求代次守卫，避免旧请求失败覆盖新成功结果或错误关闭新请求的加载态
+- 确认用户清空选择、关闭面板或切换路由时使旧令牌失效并取消在途请求，阻断迟到响应回填
 
 ### FE-A11Y-001（核心交互支持键盘及可见焦点）
 
+- 确认弹窗具备可访问名称、合理初始焦点、双向 Tab 与键盘关闭路径，触发项被移除后仍能继续操作
 - 核查是否优先使用原生 <button>、<a href>、<input>、<select>，未用无键盘支持的 <div onClick> 替代按钮
 - 核查 CSS 未无条件写 outline: none 导致键盘焦点消失（若隐藏默认轮廓，须通过 :focus-visible 提供明确替代指示）
 - 核查动态按钮消失或隐藏后（如重试成功、关联规则切换、清除当前选择）焦点未落入 document.body，且用户主动移开焦点后异步完成不会抢回焦点
@@ -380,6 +382,7 @@
 
 ### FE-AGT-003（AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案）
 
+- 切断数据源后不得自动切换成未标注的样本，记录数据来源、验证范围和未接入部分
 - 逐一验证界面上每一个可见按钮、筛选、提交、清空与关闭控件均绑定真实处理逻辑，不存在空回调、仅 console.log 或点击无反应的“死按钮”
 - 核对保存/提交/删除等写操作严格等待真实请求或持久化成功后才提示成功，禁止用 setTimeout、硬编码 Toast 或静态布尔切换伪造“保存成功”
 - 核对数据驱动视图完整实现加载中、正常展示、空结果、请求失败与恢复入口（重试或重置条件）五种状态，且不将请求失败混写成“暂无数据”

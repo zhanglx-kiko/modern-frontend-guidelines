@@ -1,7 +1,7 @@
 ## 变更摘要
 
 - 变更目标与对应 Issue / 规则 ID：
-- 影响范围（`handbook/`、`scripts/`、`fixtures/`、`examples/`、`site/`、`skills/`、`ai/`、`editors/`、`docs/`）：
+- 影响范围（`handbook/`、`scripts/`、`fixtures/`、`examples/`、`site/`、`skills/`、`ai/`、`docs/`）：
 
 ## 仓库维护检查清单（提交前逐项核对）
 
@@ -22,4 +22,4 @@
 
 ## 未验证项与已知边界
 
-（如实列出本次未执行的验证范围，例如未实测 Firefox/Safari、未实测真实读屏器、未在 VS Code/WebStorm 桌面 GUI 实测等。）
+（如实列出本次未执行的验证范围，例如未实测 Firefox/Safari、未实测真实读屏器等。）

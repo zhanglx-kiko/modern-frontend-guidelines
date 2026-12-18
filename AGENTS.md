@@ -16,7 +16,7 @@
 
 - 编写或修订正式条款必须实际打开并核验一手官方资料，在 `handbook/sources.json` 如实登记 URL、定位章节、适用版本、核验日期与边界。
 - 严禁把企业风格指南冒充为语言标准，严禁把工具默认选项冒充为普遍规范，严禁为凌霄版自主工程决策伪造外部官方来源（使用 `type: "LX"` 且 `url: null`）。
-- 严禁将未运行的远端 CI、未实测的 Firefox/Safari、未实测的真实读屏器或未在桌面 IDE GUI 实测的扩展效果宣传为已完成实测验证。
+- 严禁将未运行的远端 CI、未实测的 Firefox/Safari、未实测的真实读屏器宣传为已完成实测验证。
 - **开源许可证与原创性**：项目所有者已确认本仓库采用根目录 [`LICENSE`](./LICENSE) 中的 **Apache License 2.0**（保留标准附录占位文字，不得自行虚构版权主体、年份或无关法律声明，且须保持 `package.json`、`package-lock.json` 与治理文档一致，见 [`docs/architecture-and-decisions.md`](./docs/architecture-and-decisions.md#2-开源许可证与发布边界)）。确认许可证不代表授权正式发布。
 
 ## 3. 工具配置、正反例与浏览器验收同步

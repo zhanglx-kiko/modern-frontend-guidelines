@@ -18,6 +18,7 @@
     "verify:fixtures": "node ./scripts/verify-fixtures.mjs",
     "verify:repo": "node ./scripts/verify-repo.mjs",
     "verify:release-readiness": "node ./scripts/check-release-readiness.mjs",
+    "docs:pdf": "npm run check:generated && node ./scripts/export-pdf.mjs",
     "docs:build": "npm --prefix site run build",
     "docs:preview": "npm --prefix site run preview",
     "verify:docs": "node ./scripts/verify-docs.mjs",

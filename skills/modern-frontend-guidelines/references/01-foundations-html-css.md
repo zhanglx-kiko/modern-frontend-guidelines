@@ -31,6 +31,8 @@
 3. 需要对外部或解析得到的数值提供默认值时，须注意 `??` **不会**拦截 `NaN`；若输入可能产生 `NaN`，必须通过 `Number.isFinite(value)` 等显式数值校验后再回退。
 4. `??` 与 `||`、`&&` 出现在同一表达式时，必须使用括号明确分组（符合 ECMA-262 语法约束并提升可读性）。
 
+**先写清空值的含义。** 导出份数允许为 `0` 时，`count ?? 1` 保留禁用导出的选择。昵称若禁止空白，应先校验 `trim()` 的结果。把两个字段都写成 `value || fallback` 会悄悄改变请求，全部换成 `??` 又会让空白昵称通过。
+
 #### 正例
 
 ```ts
@@ -120,6 +122,8 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 - 布尔条件判断（如 `if (isLoading || hasError)`、权限组合 `isAdmin || isMaintainer`）属于标准布尔逻辑短路，应使用 `||`，不属于本条要求改为 `??` 的对象。
 - 业务上明确将 `""`（或 `trim()` 后的空串）视为“无展示内容”并需要回退默认展示文案时，使用 `trimmed || '默认值'` 清晰且合规。
 - 若数值字段既不能为 `null`/`undefined` 也不能为 `NaN` 或负数，应使用显式数值守卫（如 `Number.isFinite(v) && v >= 0`），因为 `??` 不会拦截 `NaN`。
+
+用缺字段、`null`、`0`、`false`、空串和纯空格逐项核对最终请求。缺省、显式清空和非法输入应按各自字段契约处理。
 
 - **仅人工评审（`manual-only`）**：本条当前未在仓库中配置自动化静态检查器或夹具；即使未来引入类似 `@typescript-eslint/prefer-nullish-coalescing` 的规则，也无法在没有业务语义的情况下准确区分“有意过滤空串”与“误覆盖合法空串”。
 - **测试建议**：对接收配置对象、分页参数、开关布尔值与可清空文本的公共工具函数，应在单元测试中显式断言 `0`、`false`、`""`、`null`、`undefined` 与 `NaN` 的行为。
@@ -325,6 +329,8 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
    - 同一组件在页面中多次渲染（例如多行列表表单或微前端/SSR 复数实例）时，必须生成唯一 `id`（如框架 `useId` 或作用域前缀），防止 `for`/`id` 冲突导致点击第二行标签却聚焦第一行输入框；
    - **禁止仅使用 `placeholder` 替代 `<label>`**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
 
+**同一行结构重复出现时。** 列表中每行都写“编辑”会让读者难以判断对象。保留可见动作词，用行标题补足名称，例如“编辑 4 月报表”。多实例输入框要各有唯一的 `id`，不要让第二行的 `label` 指向首行。
+
 #### 正例
 
 ```html
@@ -384,6 +390,8 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 
 - 当需求确实需要原生 HTML 尚未覆盖的复合交互控件（如多列 TreeGrid、支持异步检索的自定义 Combobox）时，可在严格遵循 WAI-ARIA APG 键盘与角色规范并补充真实浏览器键盘测试的前提下使用非原生容器。
 - 在极紧凑工具栏或表格单元格内，若界面上下文已由表头或紧邻标题清晰标示输入框用途，允许使用 `.sr-only` 视觉隐藏 `<label>` 或 `aria-labelledby` 关联既有可见文本，但仍禁止缺失可编程无障碍名称。
+
+复制两行并交换顺序。点第二行标签只应聚焦该行输入，键盘激活该行动作只改变对应记录。检查可访问名称是否同时交代动作和对象。
 
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中使用 `page.getByLabel('检索规则（中文、英文或规则编号）')` 校验搜索框 `<label>` 关联，并通过自然 `Tab` 键序及 `Space`/`Enter` 激活校验 `Rule Explorer` 样板中原生 `<button>` 的可聚焦与可操作性。
 - **人工评审边界（`manual`）**：本仓未启用独立 HTML/模板静态插件，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。
@@ -483,6 +491,8 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
    - 包含长文本、连续无空格标识（如长 URL、规则 ID）或 `<pre>` 代码块的 Flex/Grid 子项必须设置 `min-width: 0`（防止默认 `min-width: auto` 拒绝收缩），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
    - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`），核心操作按钮与文本内容不得被裁切或推离视口。
 
+**窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。
+
 #### 正例
 
 ```css
@@ -549,6 +559,8 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 - 简写在前、长写在后的声明顺序（例如先 `margin: 0;` 后 `margin-block-end: 1rem;`）符合层叠预期，完全合法。
 - 依照 WCAG 2.2 SC 1.4.10 Reflow 豁免条款，宽数据表、源代码块、地图、流程图等因表达二维关系而不可强行折行的局部元素，允许在**自身容器内**提供局部横向滚动（`overflow-x: auto; max-width: 100%;`），但页面其余正文、导航与操作栏仍须在 `320px` 宽度下正常重排。
 
+在 320 CSS 像素用键盘到达末列操作和表外下一页。整页裁剪后宽度即使“通过”，看不见的焦点、截断的金额和点不到的重试仍要记录。
+
 - **静态检查（`static`）**：本仓在 `stylelint.config.mjs` 启用 `declaration-block-no-shorthand-property-overrides: true`，并通过 `fixtures/lint/` 正反例夹具与 `scripts/verify-fixtures.mjs` 生产样式路径探针持续验证。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中分别于 `1280×800` 与 `320×640` 视口加载 `Rule Explorer` 与规则详情，断言 `document.documentElement.scrollWidth <= window.innerWidth` 且表单按钮右边界不超过 `320px`。
 - **人工评审边界（`manual`）**：静态规则仅能拦截同一声明块内的简写覆盖，跨选择器层叠冲突、400% 缩放与其他业务页面的视觉重排完整度仍须由浏览器实测与人工评审补充核验。
@@ -580,6 +592,8 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 3. **禁止滥用 `!important` 与高耦合深层选择器**：
    - 严禁通过添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
    - 选择器应优先基于扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。
+
+**复用前核对语义和状态。** 危险按钮和校验错误可能恰好同色。先复用组件已有的危险操作变体，避免用错误文本颜色给它上色。缺少变体时在组件边界补齐默认、悬停、禁用和焦点表现，再检查暗色主题。
 
 #### 正例
 
@@ -647,6 +661,8 @@ button {
 - 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden] { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。
 - 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
 - 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
+
+将按钮放在普通页面与弹窗中分别切换主题。只在一页用高优先级选择器覆盖颜色，另一处焦点环与背景重合，说明复用遗漏了状态。圆角大小本身不构成可访问性结论。
 
 - **仅人工评审（`manual-only`）**：当前本仓未配置特异度上限或 `!important` 静态规则；即使在业务项目中额外引入 Stylelint 的 `declaration-no-important` 或 `selector-max-compound-selectors`，也只能提供局部语法提示，无法判断令牌命名是否具备真实语义分层或覆盖是否合理。
 - **验证建议**：在代码评审中重点核查新增样式文件的作用域边界、自定义属性引用一致性，并在不同主题/高对比度模式下实测组件样式表现。

@@ -1,9 +1,0 @@
-{
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "stylelint.vscode-stylelint",
-    "esbenp.prettier-vscode",
-    "EditorConfig.EditorConfig",
-    "ms-playwright.playwright"
-  ]
-}

@@ -82,6 +82,8 @@ keywords:
 3. 需要对外部或解析得到的数值提供默认值时，须注意 `??` **不会**拦截 `NaN`；若输入可能产生 `NaN`，必须通过 `Number.isFinite(value)` 等显式数值校验后再回退。
 4. `??` 与 `||`、`&&` 出现在同一表达式时，必须使用括号明确分组（符合 ECMA-262 语法约束并提升可读性）。
 
+**先写清空值的含义。** 导出份数允许为 `0` 时，`count ?? 1` 保留禁用导出的选择。昵称若禁止空白，应先校验 `trim()` 的结果。把两个字段都写成 `value || fallback` 会悄悄改变请求，全部换成 `??` 又会让空白昵称通过。
+
 ## 原因与典型错误后果
 
 根据 ECMA-262（第 17 版，`13.13 Binary Logical Operators`）：
@@ -187,6 +189,8 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 - 若数值字段既不能为 `null`/`undefined` 也不能为 `NaN` 或负数，应使用显式数值守卫（如 `Number.isFinite(v) && v >= 0`），因为 `??` 不会拦截 `NaN`。
 
 ## 检查方式与覆盖边界
+
+用缺字段、`null`、`0`、`false`、空串和纯空格逐项核对最终请求。缺省、显式清空和非法输入应按各自字段契约处理。
 
 - **仅人工评审（`manual-only`）**：本条当前未在仓库中配置自动化静态检查器或夹具；即使未来引入类似 `@typescript-eslint/prefer-nullish-coalescing` 的规则，也无法在没有业务语义的情况下准确区分“有意过滤空串”与“误覆盖合法空串”。
 - **测试建议**：对接收配置对象、分页参数、开关布尔值与可清空文本的公共工具函数，应在单元测试中显式断言 `0`、`false`、`""`、`null`、`undefined` 与 `NaN` 的行为。

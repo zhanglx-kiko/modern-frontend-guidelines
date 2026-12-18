@@ -148,6 +148,8 @@ test('fragile race test', async () => {
    - 在 `page.route()` 等异步路由回调中处理客户端中止时，**严禁使用空 `catch {}` 将一切错误统一当作“客户端已取消”**；
    - 仅当结合浏览器 `requestfailed` 事件与 `request.failure()` 观测到真实的客户端中止证据（如 `net::ERR_ABORTED`）时，才允许将其归类为客户端主动取消；任何文件读取失败（如 `ENOENT`）、测试载荷构造异常或无取消证据的 `route.fulfill()` 报错都必须如实向上传播并导致测试失败。
 
+**按证据强度拆开一次验收。** 拦截请求返回错误可证明表单保留输入和重试可用。去掉拦截，发出真实请求，重新打开对象并核对返回版本，才能证明本次变更被服务端接受且可重新读取。验证持久化还要查约定的权威记录。
+
 #### 正例
 
 ```ts
@@ -227,6 +229,8 @@ test('fake integration check', async ({ page }) => {
 
 - 当自动化测试环境出于安全或计费限制无法直连真实第三方外部服务（如银行支付网关、短信供应商）时，可在边界层接入符合真实接口 Schema 的契约替身，但必须明确声明该范围不属于真实外部联调验证。
 - 路由回调禁止吞掉测试自身异常以及禁止用纯截图替代行为断言**不设例外**。
+
+让响应返回成功但回读仍是旧值作为反例。用同一对象和版本断言，故障用例应失败，正常对照通过。报告分别记录真实浏览器、替身数据、实际服务及未验证边界。
 
 - **单元测试（`unit`）**：`tests/unit/route-control.test.ts` 对 `tests/e2e/route-control.ts` 执行负向与正向验证，证明文件缺失（`ENOENT`）、载荷构造抛错及无客户端取消证据的 `route.fulfill` 错误均会被严格传播，仅在观测到真实 `requestfailed` + `net::ERR_ABORTED` 时才归类为客户端取消。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选、键盘导航、焦点恢复与 `320px` 窄屏无溢出。
@@ -446,7 +450,7 @@ AI Coding Agent 生成、补全或改版前端用户界面时，必须交付**�
    - 界面上呈现的每一个按钮、表单提交、筛选器、重置与关闭控件都必须绑定真实的事件处理与状态更新逻辑；**禁止交付未绑事件、空函数 `() => {}`、仅打印 `console.log` 或永远停留在 `TODO` 的无动作按钮**；
    - 保存、提交、删除等写操作必须在真实异步请求或持久化返回成功结果后，才允许更新数据并反馈成功状态；**严禁在未发起真实请求或忽略失败响应的情况下弹出“保存成功”提示**。若某项功能当前没有后端或数据源支撑，不得渲染假装可用的按钮。
 2. **完整覆盖界面五态**：
-   - 所有涉及数据拉取、筛选或异步提交的界面模块，必须完整建模并渲染五种状态：
+   - 对涉及数据拉取、筛选或异步提交的流程，必须逐项核对五态，完整实现业务可达的状态及转换，说明不适用项：
      - **加载中（Loading）**：清晰告知正在加载，防止重复误提交或无反馈冻结；
      - **正常态（Ready）**：准确呈现目标数据与主操作；
      - **空态（Empty）**：区分“当前条件无匹配结果”与“业务尚无数据”，提供清空筛选或新建等明确指引；
@@ -459,98 +463,95 @@ AI Coding Agent 生成、补全或改版前端用户界面时，必须交付**�
    - UI 文案只服务于明确任务、字段含义、操作后果、状态变化与错误恢复；
    - 删除堆砌的营销口号、重复性副标题、无意义徽章与“祝贺/极致体验”类废话；不得靠不断追加冗长说明文字去掩盖糟糕的布局或模糊的按钮命名。
 
+5. **区分真实结果与演示数据**。接口未接通时，明确标示样本来源、覆盖分支和缺失能力。请求失败后禁止回填固定排名、库存或交易记录冒充实时结果。演示开关不得悄悄改变正式环境的失败路径。只在任务有对应状态时展示，例如单次保存不需要虚构“空列表”，恢复可以是从错误返回加载再进入正常或空态的动作。
+6. **审核意见给出操作和后果**。例如“320 像素下确认键被遮住，键盘无法到达”可以复现。单纯偏好另一种卡片样式应列为建议。检查既有组件、主题和移动端约束，保留必要的单位、费用、风险及撤销条件。
+
 #### 正例
 
-```ts
-type ViewState =
-  | { kind: 'loading' }
-  | { kind: 'empty'; query: string }
-  | { kind: 'error'; message: string }
-  | { kind: 'ready'; items: readonly { id: string; title: string }[] };
+用一次只读任务搜索演示五态。调用 `mountSearch` 时传入已校验响应、设置超时并在失败时拒绝的查询函数，返回标题字符串数组。组件在原位置重用输入框和状态区，页面卸载时调用返回的清理函数。写入回执与防重另见 `FE-API-002`。
 
-interface SaveFeedback {
-  readonly phase: 'idle' | 'saving' | 'saved' | 'failed';
-  readonly message: string;
-}
+```html
+<form id="tasks">
+  <label for="term">任务名称</label>
+  <input id="term" type="search" />
+  <button type="submit">查询</button>
+  <button type="button" id="reset" hidden>清空筛选</button>
+  <button type="button" id="retry" hidden>重试查询</button>
+</form>
+<p role="status" id="notice"></p>
+<ul id="matches"></ul>
+```
 
-// 正例：真实五态建模 + 原生按钮语义 + 真实异步保存闭环 + 去装饰化文案
-export function renderTaskPanel(
-  root: HTMLElement,
-  state: ViewState,
-  feedback: SaveFeedback,
-  actions: {
-    onRetryLoad: () => Promise<void>;
-    onResetFilter: () => void;
-    onSaveDraft: (title: string) => Promise<void>;
-    onUnexpectedError: (error: unknown, context: string) => void;
-  }
-): void {
-  root.replaceChildren();
+```js
+function mountSearch(search) {
+  const form = document.querySelector('#tasks');
+  const input = document.querySelector('#term');
+  const reset = document.querySelector('#reset');
+  const retry = document.querySelector('#retry');
+  const notice = document.querySelector('#notice');
+  const list = document.querySelector('#matches');
+  const lifetime = new AbortController();
+  const options = { signal: lifetime.signal };
+  let generation = 0;
+  let active;
 
-  const statusLive = document.createElement('p');
-  statusLive.setAttribute('role', feedback.phase === 'failed' ? 'alert' : 'status');
-  statusLive.textContent = feedback.message;
-  root.append(statusLive);
-
-  if (state.kind === 'loading') {
-    const p = document.createElement('p');
-    p.textContent = '正在加载任务列表…';
-    root.append(p);
-    return;
-  }
-
-  if (state.kind === 'error') {
-    const err = document.createElement('p');
-    err.setAttribute('role', 'alert');
-    err.textContent = `加载失败：${state.message}`;
-    const retryBtn = document.createElement('button');
-    retryBtn.type = 'button';
-    retryBtn.textContent = '重试加载';
-    retryBtn.addEventListener('click', () => {
-      actions.onRetryLoad().catch((error: unknown) => {
-        actions.onUnexpectedError(error, 'retry-load');
-      });
-    });
-    root.append(err, retryBtn);
-    return;
-  }
-
-  if (state.kind === 'empty') {
-    const empty = document.createElement('p');
-    empty.textContent = `未找到包含“${state.query}”的任务。`;
-    const resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.textContent = '清空筛选';
-    resetBtn.addEventListener('click', () => actions.onResetFilter());
-    root.append(empty, resetBtn);
-    return;
+  async function run() {
+    const mine = ++generation;
+    active?.abort();
+    active = new AbortController();
+    const query = input.value.trim();
+    if (reset === document.activeElement || retry === document.activeElement) input.focus();
+    reset.hidden = retry.hidden = true;
+    list.replaceChildren();
+    notice.textContent = '正在查询…';
+    try {
+      const titles = await search(query, active.signal);
+      if (mine !== generation) return;
+      for (const title of titles) {
+        const item = document.createElement('li');
+        item.textContent = title;
+        list.append(item);
+      }
+      reset.hidden = !query;
+      notice.textContent = titles.length
+        ? `找到 ${titles.length} 项`
+        : query
+          ? '没有匹配的任务'
+          : '暂无任务';
+    } catch {
+      if (mine !== generation) return;
+      notice.textContent = '查询失败，已保留输入，请重试';
+      retry.hidden = false;
+    }
   }
 
-  const form = document.createElement('form');
-  const label = document.createElement('label');
-  label.htmlFor = 'task-title-input';
-  label.textContent = '任务名称';
-  const input = document.createElement('input');
-  input.id = 'task-title-input';
-  input.required = true;
-  const saveBtn = document.createElement('button');
-  saveBtn.type = 'submit';
-  saveBtn.disabled = feedback.phase === 'saving';
-  saveBtn.textContent = feedback.phase === 'saving' ? '保存中…' : '保存任务';
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const title = input.value.trim();
-    if (!title) return;
-    actions.onSaveDraft(title).catch((error: unknown) => {
-      actions.onUnexpectedError(error, 'save-draft');
-    });
-  });
-
-  form.append(label, input, saveBtn);
-  root.append(form);
+  form.addEventListener(
+    'submit',
+    (event) => {
+      event.preventDefault();
+      void run();
+    },
+    options
+  );
+  retry.addEventListener('click', () => void run(), options);
+  reset.addEventListener(
+    'click',
+    () => {
+      input.value = '';
+      void run();
+    },
+    options
+  );
+  void run();
+  return () => {
+    generation++;
+    active?.abort();
+    lifetime.abort();
+  };
 }
 ```
+
+检查时让早期请求忽略取消并迟到，再制造一次失败。按键重试后应回到可继续输入的位置，加载完成时若已主动移焦则不再抢回。演示注入的查询只能证明视图行为。真实数据契约另验。
 
 #### 反例
 
@@ -580,6 +581,7 @@ export function renderTaskPanel(
 
 #### 人工评审要点
 
+- 切断数据源后不得自动切换成未标注的样本，记录数据来源、验证范围和未接入部分
 - 逐一验证界面上每一个可见按钮、筛选、提交、清空与关闭控件均绑定真实处理逻辑，不存在空回调、仅 console.log 或点击无反应的“死按钮”
 - 核对保存/提交/删除等写操作严格等待真实请求或持久化成功后才提示成功，禁止用 setTimeout、硬编码 Toast 或静态布尔切换伪造“保存成功”
 - 核对数据驱动视图完整实现加载中、正常展示、空结果、请求失败与恢复入口（重试或重置条件）五种状态，且不将请求失败混写成“暂无数据”
@@ -744,6 +746,8 @@ const HARDCODED_GATE_RULES = [
 4. **禁止靠削弱门禁换取通过**：
    - 遇到门禁报错时，必须定位并修复源码或配置根因；**严禁通过关闭规则、把 `error` 降级为 `warn`、扩大 `ignores` 忽略真实源码目录或削弱校验断言来让流水线“变绿”**。
 
+**防止删除检查对象后出现假绿。** 退出某类交付物时，仅撤销对应的检查。用仍在支持的模板做对照，分别令其缺失、空白、引用未知编号或被版本控制忽略。每种情况都应由正式命令明确报告对应原因。
+
 #### 正例
 
 ```js
@@ -816,6 +820,8 @@ export default [
 
 - 本条关于门禁防伪、禁止降级绕过与保持真实非零退出码的要求**不设例外**。
 - 存放故意违法代码用于教学与测试的 `fixtures/lint/violations/**` 目录，可以在日常开发 `lint` 中被排除以免阻断正常开发，但前提是必须由独立且纳入主门禁的专项脚本（如 `npm run verify:fixtures`）强制检验其精确命中预期诊断。
+
+同一份有效副本先通过，再单独改动一个生成文件，确认只读检查非零退出、报告目标路径且没有悄悄重写文件。恢复该副本后再次通过。
 
 - **单元测试与负向篡改子进程回归（`unit`）**：`tests/unit/handbook-validation.test.ts` 通过复制仓库至临时目录并主动注入降级 `warn`、篡改选项、扩大 `ignores` 与多余意外诊断等篡改用例，在独立子进程执行 `scripts/verify-fixtures.mjs` 断言其必须以非零退出码失败；同时 `scripts/verify-fixtures.mjs` 覆盖本仓已登记的全部静态规则。
 - **人工评审边界（`manual`）**：GitHub Actions 等远端 CI 工作流文件在本地离线环境中尚未实际触发运行，其步骤是否暗含 `continue-on-error: true`、`|| true` 或遗漏关键门禁命令，仍需结合代码评审与远端实际执行日志核对。

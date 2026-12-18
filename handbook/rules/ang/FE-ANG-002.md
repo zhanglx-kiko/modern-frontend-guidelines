@@ -2,7 +2,7 @@
 id: FE-ANG-002
 titleZh: 通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查
 titleEn: Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking
-summaryEn: 'Use Angular inject(), DestroyRef, and takeUntilDestroyed for RxJS subscriptions and external resources, enable angularCompilerOptions.strictTemplates, and enforce the Angular 22 Node/TypeScript version baseline.'
+summaryEn: 'Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately, enable strictTemplates and check the Angular 22 Node and TypeScript baseline.'
 level: 强制
 chapter: '09'
 domain: ANG
@@ -33,13 +33,13 @@ sources:
     basis: 'Angular 22 官方 DestroyRef API 文档规定可通过 inject(DestroyRef) 与 destroyRef.onDestroy(...) 将 DOM 监听、Observer、定时器与 AbortController 等非 RxJS 资源绑定到宿主销毁周期自动清理。'
     boundary: '适用于 Angular 依赖注入管理的组件、指令与非根服务；应用级 providedIn: root 单例仅在应用销毁时触发 DestroyRef。'
   - key: angular-take-until-destroyed
-    basis: 'Angular 22 官方 @angular/core/rxjs-interop takeUntilDestroyed API 规定在注入上下文内可无参绑定销毁，而在 ngOnInit 或事件回调等非注入上下文中必须显式传入预先注入的 DestroyRef，否则运行期抛出 NG0203。'
+    basis: 'Angular takeUntilDestroyed 在对应上下文销毁时完成数据流。可在注入上下文内省略参数，普通事件回调等注入上下文之外的调用需传入已有的 DestroyRef。'
     boundary: '仅适用于 RxJS Observable 订阅清理；模板 AsyncPipe 与 toSignal() 已内置销毁绑定。'
   - key: angular-version-compatibility
     basis: 'Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript >=6.0.0 <6.1.0 与 RxJS ^6.5.3 || ^7.4.0。'
     boundary: '本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。'
   - key: lx-engineering-policy
-    basis: '凌霄版将模板严格类型检查（strictTemplates: true）与零裸订阅泄漏列为 Angular 工程强制基线，避免模板绑定错误退化为运行期异常。'
+    basis: '凌霄版要求开启模板严格类型检查（strictTemplates: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。'
     boundary: '适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。'
 verification:
   methods:
@@ -95,6 +95,7 @@ keywords:
 2. **优先使用 `inject()` 声明依赖**：在组件、指令、守卫与服务中优先通过 `inject()` 函数在注入上下文中获取依赖，保持泛型类型完整推导并减少继承链构造器样板。
 3. **强制开启严格模板类型检查**：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。
 4. **遵守 Angular 22.x 官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0` 与 TypeScript `>=6.0.0 <6.1.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。
+5. **按资源实际寿命选作用域**。页面离开就应停止的工作要绑定该组件的 `DestroyRef`。根服务自身的销毁时机通常晚于页面退出。对只允许一个实例的轮询，还要在启动入口检查已有订阅，按业务需要允许提前停止。
 
 ## 原因与典型错误后果
 
@@ -104,10 +105,12 @@ keywords:
 
 ## 正例
 
+同一组件只持有一个轮询任务。操作按钮在启动与停止间复用，`takeUntilDestroyed` 负责离开组件时的清理，手动停止则立即取消当前订阅。
+
 ```ts
 import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent, interval } from 'rxjs';
+import { fromEvent, interval, type Subscription } from 'rxjs';
 import { throttleTime } from 'rxjs/operators';
 
 @Component({
@@ -117,7 +120,9 @@ import { throttleTime } from 'rxjs/operators';
     <section>
       <p>容器宽度：{{ containerWidth() }}px</p>
       <p>心跳计数：{{ ticks() }}</p>
-      <button type="button" (click)="startPolling()">开启轮询</button>
+      <button type="button" (click)="polling() ? stopPolling() : startPolling()">
+        {{ polling() ? '停止轮询' : '开启轮询' }}
+      </button>
     </section>
   `
 })
@@ -127,6 +132,7 @@ export class MetricsTickerComponent {
 
   public readonly containerWidth = signal(0);
   public readonly ticks = signal(0);
+  protected readonly polling = signal<Subscription | null>(null);
 
   public constructor() {
     // 合规一：在注入上下文内直接调用无参 takeUntilDestroyed()
@@ -154,12 +160,17 @@ export class MetricsTickerComponent {
   }
 
   public startPolling(): void {
+    if (this.polling() || this.destroyRef.destroyed) return;
     // 合规三：事件方法处于注入上下文之外，显式传入预先注入的 this.destroyRef
-    interval(5000)
+    const subscription = interval(5000)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((count) => {
-        this.ticks.set(count + 1);
-      });
+      .subscribe(() => this.ticks.update((count) => count + 1));
+    this.polling.set(subscription);
+  }
+
+  public stopPolling(): void {
+    this.polling()?.unsubscribe();
+    this.polling.set(null);
   }
 }
 ```
@@ -180,6 +191,8 @@ export class MetricsTickerComponent {
 ```
 
 ## 反例
+
+每次点击都新建 `interval(5000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...)`。这些订阅在销毁时都能结束，页面存活期间却会同时执行，连点三次就可能发出三份相同的请求。
 
 ```ts
 import { Component, OnInit, signal } from '@angular/core';
@@ -220,5 +233,6 @@ export class LeakingTickerComponent implements OnInit {
 
 ## 检查方式与覆盖边界
 
+- 在正例的组件测试中连续调用两次 `startPolling()`，虚拟时钟推进 5 秒，计数应为 1。调用 `stopPolling()` 后再推进 5 秒，计数仍为 1。重新启动并推进 5 秒后应为 2，销毁组件后继续推进应保持 2。样板中已有的搜索去抖订阅无法代替这组轮询断言。
 - **当前校验状态（`partial`）**：本仓库在隔离依赖子项目 `examples/angular/` 中实装了 Angular `22.3.3`、TypeScript `6.0.3`、`angular-eslint@22.8.0` 与 `strictTemplates: true`，并通过 `scripts/verify-examples.mjs` 执行 `lint`、`typecheck`、`test`、`ng build` 及真实 Chromium 交互验证；根仓默认 `npm run lint` 不直接运行 `angular-eslint`。
 - **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应将 `ng build` / `ngc`（含 `strictTemplates: true`）纳入 CI 阻断门禁，并结合组件销毁单元测试（调用 `fixture.destroy()` 后推进虚拟时钟确认无后续回调触发）；编译器无法自动拦截所有遗漏的手动 `.subscribe()` 清理，必须结合代码评审与销毁测试兜底。

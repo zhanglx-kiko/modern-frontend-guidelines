@@ -158,6 +158,8 @@ export class RedundantExplorerStore {
    - 严禁在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）。
 4. **来源效力界定**：本条引用 `vue-style-guide` 作为 Vue 生态下单向 `props`/`emits` 契约的框架级佐证（`FRAMEWORK`）；跨框架组件单一职责分层与基础组件优先复用原则属于凌霄版自主工程实践（`LX`），不冒充语言或跨框架统一标准。
 
+**用一个真实任务决定复用范围。** 接到“给详情页加删除确认”时，先找列表页已有弹窗，核对标题关联、危险动作、等待中防重、失败保留和关闭还焦。只差按钮文字时传入文案。需要不同权限或批量部分成功时，把业务分支放在调用方。
+
 #### 正例
 
 ```ts
@@ -272,6 +274,8 @@ export function mountCoupledFilterBarBad(
 - 在 Vue（`defineModel()` / `v-model`）、Angular（`model()`）或 Svelte（`$bindable()`）中使用框架官方受控双向绑定语法时，变更事件与状态所有权仍受框架显式协议约束，可按框架规范正常采用；但仍不得绕过协议直接原地修改父级对象深层字段。
 - 页面级简单视图若并无跨页复用需求、代码简短清晰，无需为了形式上的分层把 40 行代码强行拆成多层透明转发组件。
 - 若现有基础组件确有架构缺陷、无障碍缺口或完全不同的交互契约，可经评审后新建独立组件并记录替代/迁移计划。
+
+并排运行旧入口和新入口。取消应各自还焦，拒绝后保留当前对象并允许恢复。如果为了复用必须向通用组件传入路由、权限表和接口地址，优先提取较小的交互部件。
 
 - **仅人工评审（`manual-only`）**：组件职责边界、数据流清晰度以及是否与既有基础组件构成平行重复封装属于设计层评审议题，跨框架层面须通过人工代码评审把关（Vue 单文件组件中直接改写 `props` 的静态拦截规则见第 08 章专项条款 `FE-VUE-001`）。
 - **评审重点**：核查新增组件目录前是否盘点过既有组件库、输入对象是否标注 `readonly` 防止原地修改，以及展示组件能否在不启动后端服务的前提下通过纯入参/事件回调完成验证。
@@ -554,10 +558,10 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 ### FE-REACT-003【推荐】仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数
 
 - **English**: Use useEffect only to synchronize with external systems with exhaustive dependencies and cleanup
-- **Summary**: Reserve React useEffect for synchronizing with external systems rather than deriving state or handling user events, declare complete dependencies without lint suppression, and always return a cleanup function for subscriptions or async work.
+- **Summary**: Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record, declare all reactive dependencies and clean up pending work.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例；根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-CMP-001`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`
+- **关联规则**：`FE-CMP-001`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-SSR-001`
 
 #### 正文规定
 
@@ -570,6 +574,8 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 4. **始终返回对称清理函数**：凡是注册监听器、定时器、观察者、第三方实例或发起异步请求的 `useEffect`，都必须返回清理函数（`return () => { ... }`）撤销注册或通过 `AbortController` 与局部 `cancelled` 标志阻断过期响应写回（协同遵守 `FE-ASYNC-001` 与 `FE-PERF-003`）。
 
 #### 正例
+
+列表和视口监听保留在外层。把 `key` 放在随记录切换而重置的详情子树上，避免先画出旧记录再等 Effect 清空它。若子树还包含未提交的草稿，应先按业务约定保留或确认舍弃，不能靠换键静默丢弃。
 
 ```tsx
 import { useEffect, useState } from 'react';
@@ -600,12 +606,8 @@ interface RuleDetailPanelProps {
 }
 
 export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPanelProps) {
-  const [detail, setDetail] = useState<RuleDetail | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [viewportWidth, setViewportWidth] = useState<number>(() =>
-    typeof window === 'undefined' ? 1280 : window.innerWidth
-  );
+  // SSR 与水合首帧都不输出猜测的宽度，挂载后才测量。
+  const [viewportWidth, setViewportWidth] = useState<number>();
 
   // 合规一：派生列表直接在渲染期计算，不使用多余 useEffect + setState
   const visibleItems = items.filter((item) =>
@@ -618,10 +620,25 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
       setViewportWidth(window.innerWidth);
     }
     window.addEventListener('resize', handleResize);
+    handleResize();
     return () => {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  return (
+    <section data-viewport={viewportWidth}>
+      <p>匹配条目：{visibleItems.length}</p>
+      <Detail key={ruleId} ruleId={ruleId} />
+    </section>
+  );
+}
+
+type Result = { status: 'loading' } | { status: 'ready'; detail: RuleDetail } | { status: 'error' };
+
+function Detail({ ruleId }: { ruleId: string }) {
+  const [result, setResult] = useState<Result>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   // 合规三：同步外部网络资源，完整声明目标 ruleId 和重试次数 attempt，同时结合 AbortController 与局部 cancelled 标志
   useEffect(() => {
@@ -631,8 +648,6 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
 
     async function loadDetail(): Promise<void> {
       try {
-        setDetail(null);
-        setErrorMessage(null);
         const response = await fetch(`/api/rules/${encodeURIComponent(ruleId)}`, {
           signal: controller.signal
         });
@@ -644,21 +659,14 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
         if (!isRuleDetail(payload, ruleId)) {
           throw new Error('规则详情返回结构无效或与目标编号不匹配');
         }
-        setDetail(payload);
-      } catch (error: unknown) {
-        if (cancelled) return;
-        if (controller.signal.aborted) {
-          setErrorMessage('加载超时，请重新加载');
-          return;
-        }
-        setErrorMessage(error instanceof Error ? error.message : '加载失败');
+        setResult({ status: 'ready', detail: payload });
       } finally {
         clearTimeout(timer);
       }
     }
 
     loadDetail().catch(() => {
-      // 异常已在内部 try/catch 收敛处理
+      if (!cancelled) setResult({ status: 'error' });
     });
 
     return () => {
@@ -668,20 +676,23 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
     };
   }, [ruleId, attempt]);
 
+  function reload(): void {
+    if (result.status === 'loading') return;
+    setResult({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  }
+
   return (
-    <section data-viewport={viewportWidth}>
-      <p>匹配条目：{visibleItems.length}</p>
-      {errorMessage ? (
-        <p role="alert">
-          {errorMessage}{' '}
-          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-            重新加载
-          </button>
-        </p>
-      ) : (
-        <p>{detail?.title ?? '加载中...'}</p>
-      )}
-    </section>
+    <>
+      <p role="status">
+        {result.status === 'loading' && '正在加载详情'}
+        {result.status === 'ready' && result.detail.title}
+        {result.status === 'error' && '详情加载失败，请重新加载'}
+      </p>
+      <button type="button" aria-disabled={result.status === 'loading'} onClick={reload}>
+        重新加载
+      </button>
+    </>
   );
 }
 ```
@@ -741,6 +752,7 @@ export function BadEffectPanel({
 - **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`。
 - **推荐级别说明**：本条定级为“推荐”，允许在遗留代码重构过渡期分步移除冗余 Effect，但新增代码中涉及外部订阅、定时器或异步竞态的清理不得省略。
 
+- **对照测试**。直接打开 B，再从 A 切到 B 并让 A 晚到。两条路径在 B 成功前都只显示加载态，B 失败后用键盘重试，检查按钮焦点及错误消失。恢复草稿、切换主题、前进后退时统计保存请求，应为零。另在窄屏对照 SSR 与水合首帧，测量值只在挂载后出现。以上是本段正例的复核步骤，样板测试仅覆盖样板自身。
 - **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'warn'`（与本条【推荐】等级一致），并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。
 - **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则无法识别“本可用渲染期派生替代的冗余 Effect”，也不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查。
 

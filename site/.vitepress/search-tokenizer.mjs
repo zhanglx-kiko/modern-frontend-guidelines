@@ -170,7 +170,7 @@ export function boostAuthoritativeDocs(documentId, term) {
   if (documentId.includes('/guide/ch')) {
     return isRuleQuery ? 3.2 : 2.6;
   }
-  if (documentId.includes('/en/rule-reference#fe-')) {
+  if (/\/en\/rule-reference(?:\.html)?#fe-/.test(documentId)) {
     return isRuleQuery ? 4.0 : 3.0;
   }
   if (documentId.includes('/en/rule-reference')) {

@@ -108,6 +108,8 @@ keywords:
 3. **使用可辨识联合（Discriminated Unions）与 `never` 穷尽性检查建模互斥状态**：
    - 对异步加载态（`idle` / `loading` / `ready` / `error`）、错误分类或事件消息分发，应使用带字面量判别键（如 `kind` 或 `status`）的联合类型替代多个彼此独立的布尔标志位，并在 `switch` 默认分支使用 `never` 辅助函数保证新增分支在编译期即被发现。
 
+**把形状检查和业务判断分开。** 网络返回 `{ kind: "ready", rows: [null] }` 时，识别 `kind`、验证 `Array.isArray(rows)` 仍不够。逐项检查对象非空、必填字段与数值范围，区分合法空数组和无法解析的响应。
+
 ## 原因与典型错误后果
 
 - **`any` 的传染性失明**：与安全顶层类型 `unknown` 不同，`any` 会同时关闭入参与出参的双向类型检查，并沿着函数返回值和解构赋值默默传染至下游模块，使本可在编译期暴露的字段更名、空引用与参数错序沦为线上 `TypeError: Cannot read properties of undefined`。
@@ -199,6 +201,8 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 - 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-002`）与单元测试兜底。
 
 ## 检查方式与覆盖边界
+
+加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。
 
 - **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`，并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径内存探针持续验证。
 - **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。

@@ -2,7 +2,7 @@
 id: FE-SVELTE-002
 titleZh: 仅在同步外部副作用时使用 $effect 并返回清理函数
 titleEn: Use Svelte 5 $effect only for external side effects with teardown cleanup, never for derivable state
-summaryEn: 'Reserve Svelte 5 $effect strictly for synchronizing with external systems such as DOM APIs, timers, or cancellable requests, always return a teardown function, read tracked dependencies synchronously, and never use $effect to mirror $derived state.'
+summaryEn: 'Use Svelte 5 $effect for external systems. Track dependencies synchronously and return teardown for resources and pending work. Derive values with $derived and distinguish pending data from an empty result.'
 level: 强制
 chapter: '10'
 domain: SVELTE
@@ -28,10 +28,10 @@ scope:
     - 根据 Rune 状态变化触发可取消的客户端外部请求并释放资源
 sources:
   - key: svelte-runes-effect
-    basis: 'Svelte 5 官方 $effect 文档明确指出 $effect 仅在浏览器端运行并用于处理外部副作用，返回的函数会在重跑前和组件销毁时执行清理，严禁用 $effect 同步可由 $derived 表达的状态。'
+    basis: 'Svelte 5 的 $effect 在浏览器中执行，追踪同步读取的响应式依赖，并在重跑前及销毁时调用返回的清理函数。官方建议避免在 Effect 中同步派生状态。'
     boundary: '本条适用于 Svelte 5 Runes 模式的 $effect / $effect.pre；$effect 在 SSR 阶段不执行，不可承担首屏服务端渲染所需数据准备。'
   - key: lx-engineering-policy
-    basis: '凌霄版要求所有带异步或外部句柄的 $effect 均须同步读取依赖、返回清理函数并实施过期结果守卫，杜绝内存泄漏与乱序写回。'
+    basis: '凌霄版禁止用 $effect 镜像可直接派生的状态，要求带异步或外部句柄的 $effect 同步读取依赖、返回清理函数并守卫过期结果。'
     boundary: '属于 Svelte 5 副作用治理强制规范；纯计算状态与用户点击交互动作应分别归入 $derived 与事件处理器。'
 verification:
   methods:
@@ -91,6 +91,8 @@ keywords:
 
 ## 正例
 
+下面是客户端按需加载的详情区。首次请求完成前显示“正在加载”，不能先显示“暂无数据”。这个接口约定成功响应必含一条匹配的记录，空对象走契约错误分支。若业务允许查无记录，应另设经过校验的空态。让清理函数从同步回调直接返回，异步工作放在回调内启动。
+
 ```svelte
 <script lang="ts">
   interface RuleDetail {
@@ -115,7 +117,7 @@ keywords:
   let { ruleId, items }: { ruleId: string; items: readonly RuleDetail[] } = $props();
 
   let detail = $state<RuleDetail | null>(null);
-  let loading = $state(false);
+  let loading = $state(true);
   let attempt = $state(0);
   let errorMessage = $state<string | null>(null);
   let containerEl = $state<HTMLElement | null>(null);
@@ -166,11 +168,9 @@ keywords:
           throw new Error('规则详情返回结构无效或与目标编号不匹配');
         }
         detail = raw;
-      } catch (err: unknown) {
+      } catch {
         if (cancelled) return;
-        errorMessage = controller.signal.aborted
-          ? '加载超时'
-          : err instanceof Error ? err.message : '加载失败';
+        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败';
       } finally {
         clearTimeout(timer);
         if (!cancelled) {
@@ -178,7 +178,10 @@ keywords:
         }
       }
     })().catch(() => {
-      // 异常已在内部 try/catch 收敛
+      if (!cancelled) {
+        loading = false;
+        errorMessage = '详情加载失败';
+      }
     });
 
     return () => {
@@ -191,14 +194,10 @@ keywords:
 
 <section bind:this={containerEl} data-width={containerWidth}>
   <p>列表总数：{totalCount}</p>
-  {#if loading}
-    <p role="status">加载中...</p>
-  {:else if errorMessage}
-    <p role="alert">{errorMessage}</p>
-    <button type="button" onclick={() => { attempt += 1; }}>重新加载</button>
-  {:else}
-    <p>{detail?.title ?? '暂无数据'}</p>
-  {/if}
+  <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
+  <button type="button" aria-disabled={loading} onclick={() => {
+    if (!loading) attempt += 1;
+  }}>重新加载</button>
 </section>
 ```
 
@@ -223,11 +222,12 @@ keywords:
 
   // 违规二：缺少清理函数导致监听与定时器不断叠加泄漏
   $effect(() => {
+    const targetId = ruleId;
     window.addEventListener('resize', () => {
-      console.info('resized', ruleId);
+      console.info('resized', targetId);
     });
     window.setInterval(() => {
-      console.info('poll', ruleId);
+      console.info('poll', targetId);
     }, 3000);
   });
 
@@ -251,5 +251,6 @@ keywords:
 
 ## 检查方式与覆盖边界
 
+- 挂载后切换两次目标，每次等该轮 Effect 执行完再切换。触发一次外部事件，核对仅当前实例响应一次，卸载后响应零次。把目标读取移入事件回调再对照，此时目标变化本身不再触发该 Effect 重跑。额外验证请求失败后用键盘重试，加载期间保留按钮焦点，成功后不残留错误。
 - **当前校验状态（`manual-only`）**：本仓库在隔离依赖子项目 `examples/svelte-kit/`（Svelte `5.61.1` + SvelteKit `3.5.2`）中通过 `svelte-check`、`eslint-plugin-svelte` 与 Chromium 实测验证 `$effect` 外部事件监听与清理返回函数；全仓基线仍以人工代码评审与行为测试验收为主。
 - **下游工程补充手段与覆盖边界**：下游 Svelte 5 工程应结合组件测试与真实浏览器 Playwright 测试验证依赖快速切换时的过期请求阻断、无重复监听器注册以及组件卸载后的清理执行；静态规则难以全面识别间接派生赋值和异步依赖盲区，必须辅以人工评审。

@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
+import { validateRuleIdReferencesInMarkdown } from './lib/repo-checker.mjs';
 import { validateHandbook } from './lib/rule-validator.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -73,6 +74,71 @@ function parseFrontmatter(text) {
   }
 }
 
+export function validateSkillGuidance(skillText, workflows, expectedIds) {
+  const errors = [];
+  if (!/\]\((?:\.\/)?workflows\.md\)/.test(skillText)) {
+    errors.push('[Index] SKILL.md must link to workflows.md');
+  }
+  for (const [name, text] of [
+    ['SKILL.md', skillText],
+    ['workflows.md', workflows]
+  ]) {
+    const count = validateRuleIdReferencesInMarkdown(name, text, 1, expectedIds, (msg) =>
+      errors.push(msg)
+    );
+    if (!count) errors.push(`[Guidance] ${name} must reference formal rule IDs`);
+  }
+
+  // The site includes the same two regions. Compare references per prompt so that
+  // swapping two valid IDs in one language cannot pass a document-wide set check.
+  function promptReferences(language) {
+    const start = `<!-- #region ${language} -->`;
+    const end = `<!-- #endregion ${language} -->`;
+    const region = workflows.split(start)[1]?.split(end);
+    if (region?.length !== 2 || !/^### /m.test(region[0])) {
+      errors.push(`[Guidance] workflows.md missing or empty ${language} prompt region`);
+      return [];
+    }
+    return region[0]
+      .split(/^### /m)
+      .slice(1)
+      .map((section) => {
+        const ids = section.match(/\bFE-[A-Z][A-Z0-9]{1,11}-\d{3}\b/g) ?? [];
+        if (!ids.length || !/^> \S/m.test(section)) {
+          errors.push(
+            `[Guidance] Missing quoted prompt or rule in workflows.md: ${section.split('\n')[0]}`
+          );
+        }
+        return ids.sort().join(',');
+      });
+  }
+  const zh = promptReferences('zh');
+  const en = promptReferences('en');
+  if (zh.length !== en.length || zh.some((ids, index) => ids !== en[index])) {
+    errors.push('[Guidance] workflows.md language sections disagree on tasks or rule IDs');
+  }
+  return errors;
+}
+
+export function validateDictionaryTargets(dictText, seenInSlices) {
+  const errors = [];
+  const seen = new Set();
+  for (const line of dictText.split(/\r?\n/)) {
+    const id = line.match(/^\|\s*`(FE-[A-Z][A-Z0-9]{1,11}-\d{3})`\s*\|/)?.[1];
+    if (!id) continue;
+    const fileName = seenInSlices.get(id);
+    if (!fileName || !line.includes(`](${fileName})`)) {
+      errors.push(`[Dictionary] ${id} must link to the slice containing its rule heading`);
+    }
+    if (seen.has(id)) errors.push(`[Dictionary] Duplicate entry for ${id}`);
+    seen.add(id);
+  }
+  for (const id of seenInSlices.keys()) {
+    if (!seen.has(id)) errors.push(`[Dictionary] Missing row for ${id}`);
+  }
+  return errors;
+}
+
 function checkInternalLinksInSkillDir(skillDir, errors) {
   const canonicalRoot = path.resolve(skillDir);
   const mdFiles = listMarkdownFiles(canonicalRoot, canonicalRoot);
@@ -122,7 +188,8 @@ export function verifySkills(rootDir = repoRoot) {
     return { ok: false, errors: [`Missing SKILL.md under skills/${skillName}`] };
   }
 
-  const parsed = parseFrontmatter(fs.readFileSync(skillMdPath, 'utf8'));
+  const skillText = fs.readFileSync(skillMdPath, 'utf8');
+  const parsed = parseFrontmatter(skillText);
   if (!parsed.ok) {
     errors.push(`[Frontmatter] ${parsed.error}`);
   } else {
@@ -176,6 +243,24 @@ export function verifySkills(rootDir = repoRoot) {
     errors.push('[Handbook] Handbook validation failed before verifying skill references');
   } else {
     const expectedIds = new Set(handbook.data.rules.map((r) => r.metadata.id));
+    const expectedMetadata = {
+      version: handbook.data.handbookVersion,
+      ruleCount: String(expectedIds.size),
+      chapterCount: String(handbook.data.chapterMap.size)
+    };
+    for (const [field, value] of Object.entries(expectedMetadata)) {
+      if (parsed.ok && parsed.meta?.metadata?.[field] !== value) {
+        errors.push(`[Frontmatter] metadata.${field} must match handbook ("${value}")`);
+      }
+    }
+    const workflowsPath = path.join(skillDir, 'workflows.md');
+    if (!fs.existsSync(workflowsPath)) {
+      errors.push('[Guidance] Missing workflows.md');
+    } else {
+      errors.push(
+        ...validateSkillGuidance(skillText, fs.readFileSync(workflowsPath, 'utf8'), expectedIds)
+      );
+    }
     const refsDir = path.join(skillDir, 'references');
     if (!fs.existsSync(refsDir)) {
       errors.push('[References] Missing references/ directory inside skill');
@@ -219,6 +304,7 @@ export function verifySkills(rootDir = repoRoot) {
         errors.push('[References] Missing 11-gate-dictionary.md');
       } else {
         const dictText = fs.readFileSync(dictPath, 'utf8');
+        errors.push(...validateDictionaryTargets(dictText, seenInSlices));
         for (const id of expectedIds) {
           if (!dictText.includes(`\`${id}\``)) {
             errors.push(`[Coverage] Formal rule ${id} missing from 11-gate-dictionary.md`);
@@ -227,7 +313,6 @@ export function verifySkills(rootDir = repoRoot) {
       }
 
       // SKILL.md 必须索引所有生成的 references/*.md
-      const skillText = fs.readFileSync(skillMdPath, 'utf8');
       for (const fileName of refFiles) {
         if (!skillText.includes(`references/${fileName}`)) {
           errors.push(`[Index] SKILL.md does not reference references/${fileName}`);
@@ -269,6 +354,6 @@ if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `✓ Verified standalone offline skill "${result.skillName}" (frontmatter, 1:1 rule coverage, isolated temp-dir link integrity).`
+    `✓ Verified standalone offline skill "${result.skillName}" (frontmatter, bilingual task references, 1:1 rule coverage, isolated temp-dir link integrity).`
   );
 }

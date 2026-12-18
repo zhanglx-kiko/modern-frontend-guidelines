@@ -97,9 +97,9 @@
       "type": "FRAMEWORK",
       "name": "Nuxt 4 Official Docs — Data Fetching",
       "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
-      "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching",
+      "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching · SSR payload / Minimize payload size / Reactive Keys",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "basis": "Nuxt 4 官方 Data Fetching 文档明确规定：通用渲染页面组件 setup 阶段应使用 useFetch 或 useAsyncData 将服务端响应序列化进 Payload 供水合复用，避免直接使用 $fetch 造成服务端与客户端双发请求；而客户端事件回调中应直接使用 $fetch。",
       "boundary": "适用于 Nuxt 4 通用渲染（ssr: true）页面与组件 setup；客户端点击事件提交及 server/ 目录纯服务端处理器则应直接使用 $fetch，不可在事件处理器中误调用 useFetch。"
     },
@@ -121,7 +121,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "凌霄版强制要求为动态参数的 useAsyncData / useFetch 提供确定性 key 并按需使用 pick/transform 裁剪 Payload 体积，避免缓存键冲突串数据与首屏 HTML 膨胀。",
       "boundary": "属于 Nuxt 4 性能与正确性工程基线；具体外部接口契约校验仍需协同遵守 FE-API-001。"
     }

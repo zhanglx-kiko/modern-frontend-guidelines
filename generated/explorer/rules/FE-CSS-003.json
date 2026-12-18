@@ -34,12 +34,12 @@
     ]
   },
   "sections": {
-    "specification": "1. **采用语义化 CSS 自定义属性（`--*`）管理设计令牌**：\n   - 将颜色、表面层级、文字对比色、边框、间距、圆角、阴影与焦点环等可复用视觉属性定义为语义化自定义属性（例如 `--color-surface`、`--color-text-primary`、`--color-border-subtle`、`--color-focus-ring`、`--space-md`）；\n   - 推荐区分**基础色板变量**（如 `--palette-slate-900`）与**语义令牌变量**（如 `--color-text-primary: var(--palette-slate-900)`），组件样式只消费语义令牌，使暗色模式、高对比度或品牌换肤只需覆写根节点或容器子树上的语义令牌。\n2. **使用受控样式作用域管理层叠顺序**：\n   - 组件样式必须通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀或 CSS `@layer` 分层），严禁在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。\n3. **禁止滥用 `!important` 与高耦合深层选择器**：\n   - 严禁通过添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；\n   - 选择器应优先基于扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。",
+    "specification": "1. **采用语义化 CSS 自定义属性（`--*`）管理设计令牌**：\n   - 将颜色、表面层级、文字对比色、边框、间距、圆角、阴影与焦点环等可复用视觉属性定义为语义化自定义属性（例如 `--color-surface`、`--color-text-primary`、`--color-border-subtle`、`--color-focus-ring`、`--space-md`）；\n   - 推荐区分**基础色板变量**（如 `--palette-slate-900`）与**语义令牌变量**（如 `--color-text-primary: var(--palette-slate-900)`），组件样式只消费语义令牌，使暗色模式、高对比度或品牌换肤只需覆写根节点或容器子树上的语义令牌。\n2. **使用受控样式作用域管理层叠顺序**：\n   - 组件样式必须通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀或 CSS `@layer` 分层），严禁在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。\n3. **禁止滥用 `!important` 与高耦合深层选择器**：\n   - 严禁通过添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；\n   - 选择器应优先基于扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。\n\n**复用前核对语义和状态。** 危险按钮和校验错误可能恰好同色。先复用组件已有的危险操作变体，避免用错误文本颜色给它上色。缺少变体时在组件边界补齐默认、悬停、禁用和焦点表现，再检查暗色主题。",
     "rationale": "依照 W3C CSS Cascading and Inheritance Level 5，层叠裁决中 `!important` 与高特异度选择器会破坏“源码后写覆盖前写”的直觉预期：\n\n- **`!important` 军备竞赛**：一处为了图省事加入 `!important`，下一位开发者覆盖它时只能使用更高特异度加 `!important` 甚至内联样式，最终整个项目的样式表演变为不可预测的“权重黑洞”；\n- **深层 DOM 耦合脆断**：形如 `#app .panel > div > ul > li > button` 的选择器将样式死死绑定在某一代 HTML 结构上，一旦为了无障碍或布局微调增删一层包裹 `<div>`，样式即刻大面积失效；\n- **硬编码色值阻碍主题演进**：在几十个样式文件中散落 `#1f2328`、`#ffffff` 而未通过 W3C CSS Custom Properties（`--*`）抽离语义令牌，引入暗色模式或强制高对比度适配时不得不逐文件排查替换，极易遗漏对比度缺陷。",
     "compliantExamples": "```css\n/* 1. 令牌分层：基础色板与语义令牌解耦，暗色主题仅覆写语义层 */\n:root {\n  --palette-neutral-0: #ffffff;\n  --palette-neutral-100: #f6f8fa;\n  --palette-neutral-900: #1f2328;\n  --palette-blue-600: #0969da;\n\n  --color-surface: var(--palette-neutral-0);\n  --color-surface-muted: var(--palette-neutral-100);\n  --color-text-primary: var(--palette-neutral-900);\n  --color-focus-ring: var(--palette-blue-600);\n  --space-md: 1rem;\n  --radius-md: 0.5rem;\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n    --color-surface: #0d1117;\n    --color-surface-muted: #161b22;\n    --color-text-primary: #e6edf3;\n    --color-focus-ring: #58a6ff;\n  }\n}\n\n/* 2. 受控扁平类选择器 + 消费语义令牌，低特异度易于覆写 */\n.rule-card {\n  padding: var(--space-md, 1rem);\n  border-radius: var(--radius-md, 0.5rem);\n  background-color: var(--color-surface);\n  color: var(--color-text-primary);\n}\n\n.rule-card--selected {\n  background-color: var(--color-surface-muted);\n}\n\n.rule-card:focus-visible {\n  outline: 2px solid var(--color-focus-ring);\n  outline-offset: 2px;\n}\n```",
     "nonCompliantExamples": "```css\n/* 违规一：使用 #id 与 5 层 DOM 结构链式选择器，特异度极高且严重耦合 HTML 结构 */\n#rule-explorer-root .layout-body > aside > ul > li > button span {\n  color: #1f2328 !important;\n  background-color: #ffffff !important;\n}\n\n/* 违规二：直接覆盖全局裸标签并滥用 !important，污染无关页面组件 */\nbutton {\n  padding: 12px !important;\n  border-radius: 4px !important;\n}\n```",
     "exceptionsDetail": "- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden] { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。\n- 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。\n- 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。",
-    "verificationBoundary": "- **仅人工评审（`manual-only`）**：当前本仓未配置特异度上限或 `!important` 静态规则；即使在业务项目中额外引入 Stylelint 的 `declaration-no-important` 或 `selector-max-compound-selectors`，也只能提供局部语法提示，无法判断令牌命名是否具备真实语义分层或覆盖是否合理。\n- **验证建议**：在代码评审中重点核查新增样式文件的作用域边界、自定义属性引用一致性，并在不同主题/高对比度模式下实测组件样式表现。"
+    "verificationBoundary": "将按钮放在普通页面与弹窗中分别切换主题。只在一页用高优先级选择器覆盖颜色，另一处焦点环与背景重合，说明复用遗漏了状态。圆角大小本身不构成可访问性结论。\n\n- **仅人工评审（`manual-only`）**：当前本仓未配置特异度上限或 `!important` 静态规则；即使在业务项目中额外引入 Stylelint 的 `declaration-no-important` 或 `selector-max-compound-selectors`，也只能提供局部语法提示，无法判断令牌命名是否具备真实语义分层或覆盖是否合理。\n- **验证建议**：在代码评审中重点核查新增样式文件的作用域边界、自定义属性引用一致性，并在不同主题/高对比度模式下实测组件样式表现。"
   },
   "exceptions": {
     "allowed": true,
@@ -75,7 +75,7 @@
       "url": "https://www.w3.org/TR/css-variables-1/",
       "section": "Defining Custom Properties (--*) and Using var() with Fallback",
       "appliesToVersion": "W3C Candidate Recommendation",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "W3C CSS Custom Properties for Cascading Variables Module Level 1 定义了自定义属性（--*）的级联继承语义与 var(--token, fallback) 动态替换机制，使设计变量可在运行期按 DOM 子树或媒体查询切换而无须重写组件样式规则。",
       "boundary": "规范本身仅定义自定义属性的声明、继承与 var() 替换（含计算期无效回退行为），并不规定令牌分层命名法或组件样式隔离方案。"
     },
@@ -97,7 +97,7 @@
       "url": null,
       "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
       "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "凌霄版推荐采用“基础色板 -> 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀或 @layer 管理作用域，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。",
       "boundary": "本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀或 @layer）由项目技术栈按需选用，不强绑单一工具。"
     }

@@ -13,7 +13,7 @@ labels: ['bug', 'tooling']
 - [ ] 框架与 SSR 样板（`react-next` / `vue-nuxt` / `angular` / `svelte-kit`）
 - [ ] VitePress 双语文档站与搜索（`site/`）
 - [ ] 独立 Agent Skill 或多 AI 模板（`skills/` / `ai/`）
-- [ ] IDE 配套（`editors/`）
+- [ ] 场景指南、AI 指引或本地打印
 
 ## 2. 复现环境
 
