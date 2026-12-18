@@ -1,0 +1,7 @@
+/* 合规示例：先声明简写属性，再用长写属性精细覆写特定方向 */
+.rule-drawer-safe {
+  padding: 1rem;
+  padding-left: 1.5rem;
+  border: 1px solid #d0d7de;
+  border-top-color: #2563eb;
+}

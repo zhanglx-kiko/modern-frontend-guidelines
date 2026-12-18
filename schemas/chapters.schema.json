@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/zhanglx-kiko/modern-frontend-guidelines/schemas/chapters.schema.json",
+  "title": "Modern Frontend Guidelines Chapters and Domains Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["handbookVersion", "chapters", "domains", "retiredIds"],
+  "properties": {
+    "handbookVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "slug",
+          "titleZh",
+          "titleEn",
+          "status",
+          "plannedPhase",
+          "summaryZh",
+          "summaryEn"
+        ],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[0-9]{2}$" },
+          "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "titleZh": { "type": "string", "minLength": 2 },
+          "titleEn": { "type": "string", "minLength": 2 },
+          "status": { "type": "string", "enum": ["implemented", "planned"] },
+          "plannedPhase": { "type": "string", "minLength": 2 },
+          "summaryZh": { "type": "string", "minLength": 4 },
+          "summaryEn": { "type": "string", "minLength": 4 }
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "nameZh", "nameEn", "defaultChapter", "status"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,11}$" },
+          "nameZh": { "type": "string", "minLength": 2 },
+          "nameEn": { "type": "string", "minLength": 2 },
+          "defaultChapter": { "type": "string", "pattern": "^[0-9]{2}$" },
+          "allowedChapters": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[0-9]{2}$" }
+          },
+          "status": { "type": "string", "enum": ["active", "planned"] }
+        }
+      }
+    },
+    "retiredIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3}$"
+      },
+      "uniqueItems": true
+    }
+  }
+}

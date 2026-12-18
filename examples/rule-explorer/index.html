@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>凌霄前端规范检索器 · Rule Explorer</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-title-group">
+          <p class="eyebrow">Modern Frontend Guidelines · 二十章完整首版 v0.1.0</p>
+          <h1>凌霄前端规范检索器</h1>
+        </div>
+        <p class="header-note">
+          数据源自仓库正式规则唯一事实源（<code>handbook/</code>），详情按需同源加载。
+        </p>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-shell">
+      <section class="controls-panel" aria-label="规则检索与约束筛选">
+        <form id="rule-search-form" class="search-form" novalidate>
+          <div class="search-field-group">
+            <label for="rule-search-input" class="field-label"
+              >检索规则（中文、英文或规则编号）</label
+            >
+            <div class="search-input-row">
+              <input
+                id="rule-search-input"
+                name="query"
+                type="search"
+                class="search-input"
+                autocomplete="off"
+                placeholder="例如：FE-ASYNC-001、fehtml001、按钮类型、floating promises"
+                aria-describedby="search-syntax-hint"
+              />
+              <button type="submit" id="search-submit-btn" class="btn btn-primary">检索</button>
+              <button type="button" id="clear-filters-btn" class="btn btn-secondary">
+                清空条件
+              </button>
+            </div>
+            <p id="search-syntax-hint" class="field-hint">
+              支持空格分词组合匹配，编号检索自动忽略大小写与连字符（如 <code>feasync001</code>）。
+            </p>
+          </div>
+
+          <fieldset class="level-filter-group">
+            <legend class="field-label">按约束等级筛选</legend>
+            <div class="level-button-row" role="group" aria-label="约束等级过滤">
+              <button type="button" class="filter-btn" data-level="ALL" aria-pressed="true">
+                全部
+              </button>
+              <button type="button" class="filter-btn" data-level="强制" aria-pressed="false">
+                强制
+              </button>
+              <button type="button" class="filter-btn" data-level="推荐" aria-pressed="false">
+                推荐
+              </button>
+              <button type="button" class="filter-btn" data-level="参考" aria-pressed="false">
+                参考
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="chapter-filter-group">
+            <label for="chapter-filter-select" class="field-label">按章节筛选</label>
+            <select id="chapter-filter-select" class="chapter-select">
+              <option value="ALL">全部章节</option>
+            </select>
+          </div>
+        </form>
+
+        <p
+          id="results-status"
+          class="status-line"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          正在加载规则索引…
+        </p>
+        <div id="index-error-region" class="alert-box" role="alert" aria-atomic="true" hidden></div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="list-panel" aria-labelledby="rule-list-heading">
+          <div class="panel-header">
+            <h2 id="rule-list-heading" tabindex="-1">规则列表</h2>
+          </div>
+          <div id="rule-list-container" class="rule-list-container"></div>
+        </section>
+
+        <section class="detail-panel" aria-labelledby="rule-detail-heading">
+          <div class="panel-header detail-panel-header">
+            <h2 id="rule-detail-heading" tabindex="-1">规则详情</h2>
+            <button type="button" id="clear-selection-btn" class="btn btn-subtle" hidden>
+              清除当前选择
+            </button>
+          </div>
+
+          <p
+            id="detail-status"
+            class="status-line detail-status-line"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            尚未选择规则，请从左侧列表选择一条规则查看详情。
+          </p>
+
+          <div
+            id="detail-error-region"
+            class="alert-box"
+            role="alert"
+            aria-atomic="true"
+            hidden
+          ></div>
+          <article
+            id="rule-detail-container"
+            class="rule-detail-container"
+            aria-busy="false"
+          ></article>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

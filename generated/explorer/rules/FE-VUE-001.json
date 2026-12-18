@@ -1,0 +1,157 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-VUE-001",
+  "titleZh": "保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约",
+  "titleEn": "Keep Vue computed properties side-effect free and enforce unidirectional Props with explicit Emits",
+  "summaryEn": "Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.",
+  "level": "强制",
+  "chapter": "08",
+  "chapterTitleZh": "Vue 专项",
+  "domain": "VUE",
+  "domainNameZh": "Vue",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "hydration",
+      "client-runtime"
+    ],
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "languageVersion": "TypeScript 6.0 / ES2022+",
+    "frameworks": [
+      {
+        "name": "Vue",
+        "version": "3.5+"
+      }
+    ],
+    "metaFrameworks": [],
+    "scenarios": [
+      "Vue 3 <script setup> 组件中的 computed 派生状态建模",
+      "父子组件单向 Props 传入与 defineEmits / defineModel 状态变更回传"
+    ]
+  },
+  "sections": {
+    "specification": "1. **保持 `computed` getter 纯净无副作用**：\n   - `computed()` 的计算函数必须仅根据其读取的响应式依赖返回派生值，**严禁**在其中发起网络请求、修改 DOM、触发事件或修改其他 `ref`/`reactive` 状态；\n   - **严禁**在 `computed()` 内对依赖数组或对象调用原地变更方法（如 `.sort()`、`.reverse()`、`.splice()`、`.push()`）；需要排序或反转时必须先基于浅拷贝（如 `[...props.rules].sort(...)` 或 `props.rules.toSorted(...)`）计算新数组。\n2. **禁止在子组件中直接修改 `props`**：\n   - 子组件不得对 `props.foo` 重新赋值，也**不得直接修改对象/数组类型 prop 的内部嵌套属性**（包括将 `v-model` 直接绑定到 `props.filter.keyword`）；\n   - 当子组件需要编辑来自父级的对象数据时，必须将编辑态收归为受控回调上报，或在本地显式拷贝为草稿态，待确认后以新对象形式派发给父级。\n3. **使用类型化 `defineEmits`（或 `defineModel`）显式声明上行契约**：所有子组件向父组件发出的状态变更意图都必须通过 `defineEmits<{ ... }>()` 声明事件名与载荷类型；受控输入组件若具备天然双向绑定语义，可使用 Vue 3.4+/3.5+ 的 `defineModel()` 宏替代手写 `modelValue` + `update:modelValue` 样板代码。",
+    "rationale": "Vue 的 `computed` 采用**惰性求值与依赖缓存**机制：只有当被依赖的响应式源变更且有人读取该计算属性时，getter 才会重新执行。如果在 `computed` 里埋入状态写入或异步副作用，会造成：\n\n- **执行时机完全不可预测**：某段业务逻辑会因为模板是否渲染该字段、或开发者在调试工具中查看一次值而意外触发；\n- **无限重算或视图滞后**：原地调用 `props.items.sort()` 会直接触发父级响应式数组变更，引起父子组件循环重渲染；\n- **状态所有权失控**：子组件悄悄改写 `props.filter.keyword` 虽不会立刻触发 JS 报错（因为修改的是对象引用内部字段），却会导致父组件在未收到任何事件的情况下状态突变形变，甚至在父组件重新传入新对象引用后覆盖掉子组件未保存的修改。",
+    "compliantExamples": "```vue\n<script setup lang=\"ts\">\nimport { computed } from 'vue';\n\nexport interface RuleItem {\n  readonly id: string;\n  readonly title: string;\n  readonly priority: number;\n}\n\nconst props = defineProps<{\n  rules: readonly RuleItem[];\n  keyword: string;\n}>();\n\nconst emit = defineEmits<{\n  'update:keyword': [value: string];\n  select: [ruleId: string];\n}>();\n\n// 合规：基于不可变副本排序与过滤，不修改 props.rules，不写外部状态\nconst sortedFilteredRules = computed<readonly RuleItem[]>(() => {\n  const normalized = props.keyword.trim().toLowerCase();\n  return props.rules\n    .filter((item) => item.title.toLowerCase().includes(normalized))\n    .toSorted((a, b) => a.priority - b.priority);\n});\n\nfunction handleKeywordInput(event: Event): void {\n  if (event.target instanceof HTMLInputElement) {\n    emit('update:keyword', event.target.value);\n  }\n}\n</script>\n\n<template>\n  <section>\n    <input type=\"search\" :value=\"props.keyword\" @input=\"handleKeywordInput\" />\n    <ul>\n      <li v-for=\"rule in sortedFilteredRules\" :key=\"rule.id\">\n        <button type=\"button\" @click=\"emit('select', rule.id)\">\n          {{ rule.title }}\n        </button>\n      </li>\n    </ul>\n  </section>\n</template>\n```",
+    "nonCompliantExamples": "```vue\n<script setup lang=\"ts\">\nimport { computed, ref } from 'vue';\n\ninterface MutableFilter {\n  keyword: string;\n}\n\ninterface MutableRuleItem {\n  id: string;\n  title: string;\n  priority: number;\n}\n\nconst props = defineProps<{\n  rules: MutableRuleItem[];\n  filter: MutableFilter;\n}>();\n\nconst lastCount = ref(0);\n\nconst brokenSortedRules = computed(() => {\n  // 违规一：原地排序 props.rules，直接污染父级响应式数组\n  const sorted = props.rules.sort((a, b) => a.priority - b.priority);\n\n  // 违规二：在 computed getter 中修改外部响应式状态，制造隐藏副作用\n  lastCount.value = sorted.length;\n\n  return sorted.filter((item) => item.title.includes(props.filter.keyword));\n});\n\nfunction clearFilterBroken(): void {\n  // 违规三：直接修改父级传入对象的内部属性，绕过单向数据流与 emits 契约\n  props.filter.keyword = '';\n}\n</script>\n\n<template>\n  <div>\n    <!-- 违规四：v-model 直接绑定 props 嵌套字段，隐式篡改父级状态 -->\n    <input v-model=\"props.filter.keyword\" type=\"search\" />\n    <button type=\"button\" @click=\"clearFilterBroken\">清空（共 {{ lastCount }} 项）</button>\n    <p>{{ brokenSortedRules.length }}</p>\n  </div>\n</template>\n```",
+    "exceptionsDetail": "- **可写计算属性（Writable Computed）**：在需要将一个受控模型值拆分为格式化视图与反序列化写入时（例如逗号分隔标签输入），允许使用 `computed({ get, set })`，但 `get` 仍须保持纯函数，`set` 仅允许通过 `emit` 或明确归属的状态源更新。\n- **`defineModel()` 宏**：在 Vue 3.5+ 中使用 `defineModel()` 声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、`update:*` 事件上行的协议。\n- **性能敏感的本地临时集合**：在 `computed` 内部新创建的局部 `Map`/`Set`/数组上做组装操作属于局部纯计算，不受禁止原地变更的限制。",
+    "verificationBoundary": "- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已接入 `eslint-plugin-vue` 10.13.0 与 `vue-eslint-parser` 10.5.1，启用 `vue/no-side-effects-in-computed-properties: 'error'` 与 `vue/no-mutating-props: 'error'`，并通过 `fixtures/lint/` 两对正反例 `.vue` 夹具及 `examples/vue-nuxt/` 生产路径内存探针持续验证。\n- **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 Vue 3.5 + Nuxt 4.7 样板并执行 `vue-tsc` 严格类型检查；静态插件难以追踪被传入外部工具函数后间接修改的深层对象 prop，也无法识别 `computed` 内调用带隐蔽副作用的辅助方法，仍须通过单元测试与代码评审兜底。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "允许使用带显式 set 的可写 computed 代理归属明确的本地/模型状态，以及使用 Vue 3.5+ defineModel() 简化标准受控双向绑定，但不得借此绕过单向所有权。",
+    "conditions": [
+      "表单输入类封装组件可使用 defineModel<T>()，其编译产物仍为只读 prop 搭配 update:modelValue 事件，属于合规单向契约语法糖",
+      "子组件需要编辑父级传入的草稿对象时，须先在本地建立显式副本（或按字段拆分局部 ref），提交时通过 emit 回传新对象，而非直接修改 props 嵌套引用"
+    ],
+    "approvalAndVerification": "涉及草稿副本或可写 computed 的组件须通过组件单元测试验证修改本地草稿不会在提交前意外污染父级源对象。"
+  },
+  "verification": {
+    "methods": [
+      "static",
+      "browser",
+      "manual"
+    ],
+    "coverage": "partial",
+    "coverageSummary": "根仓 eslint.config.mjs 已接入 eslint-plugin-vue 10.13.0 与 vue-eslint-parser 10.5.1，启用 vue/no-side-effects-in-computed-properties 与 vue/no-mutating-props（均为 error），并绑定两对正反例 .vue 夹具及 examples/vue-nuxt/ 生产路径探针；深层嵌套对象 props 间接修改与跨函数隐蔽副作用仍须测试与人工评审兜底。",
+    "checkers": [
+      {
+        "tool": "eslint-plugin-vue",
+        "ruleKey": "vue/no-side-effects-in-computed-properties",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/vue-nuxt/app/app.vue",
+          "examples/vue-nuxt/app/components/RuleFilterCard.vue"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-vue",
+        "ruleKey": "vue/no-mutating-props",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/vue-nuxt/app/components/RuleFilterCard.vue"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-vue-001-pure-computed.vue",
+      "fixtures/lint/violations/fe-vue-001-computed-side-effect.vue",
+      "fixtures/lint/compliant/fe-vue-001-emit-instead-of-mutate.vue",
+      "fixtures/lint/violations/fe-vue-001-mutating-props.vue"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs",
+      "scripts/verify-examples.mjs"
+    ],
+    "manualReviewPoints": [
+      "核对所有 computed() getter 内部是否仅做纯计算，无异步请求、DOM 操作、其他 ref/reactive 写入，也无 .sort()/.reverse()/.splice() 等原地变更",
+      "核对子组件是否修改了 props 的顶层字段或嵌套对象/数组字段（含 v-model 直接绑定到 props.xxx 属性的隐蔽违规）",
+      "核对所有子向父通信是否通过显式类型化 defineEmits<{ ... }>()（或受控表单场景下的 defineModel()）声明，无未声明事件名",
+      "核对可写 computed（含 get/set）是否仅修改其明确归属的源状态，不存在跨模块隐蔽联动写入"
+    ]
+  },
+  "sources": [
+    {
+      "key": "vue-computed-guide",
+      "type": "FRAMEWORK",
+      "name": "Vue.js Official Guide — Computed Properties",
+      "url": "https://vuejs.org/guide/essentials/computed.html",
+      "section": "Best Practices: Getters should be side-effect free & Avoid mutating computed value",
+      "appliesToVersion": "Vue 3.5+",
+      "verifiedAt": "2026-12-16",
+      "basis": "Vue 3.5+ 官方 Computed Properties 指南明确规定 computed getter 必须纯净无副作用，不得在其中发起异步请求、操作 DOM 或修改其他响应式状态，也不应原地修改依赖数组。",
+      "boundary": "本条属于 Vue 响应式系统与单文件组件设计契约，不冒充 ECMAScript 语言标准。"
+    },
+    {
+      "key": "vue-style-guide",
+      "type": "FRAMEWORK",
+      "name": "Vue.js Official Style Guide",
+      "url": "https://vuejs.org/style-guide/",
+      "section": "Priority A Essential Rules & Component Props/Emits unidirectional contract",
+      "appliesToVersion": "Vue 3.5+",
+      "verifiedAt": "2026-12-16",
+      "basis": "Vue 官方风格指南与组件契约要求子组件保持单向数据流，不得直接修改父级传入的 props，应通过显式事件向状态拥有者派发变更意图。",
+      "boundary": "适用于 Vue 组件树通信；对确需双向绑定的受控输入组件，Vue 3.4+/3.5+ 的 defineModel 宏底层仍编译为 prop + update:* emit 的单向协议。"
+    },
+    {
+      "key": "eslint-plugin-vue-rules",
+      "type": "TOOL",
+      "name": "eslint-plugin-vue — no-side-effects-in-computed-properties & no-mutating-props",
+      "url": "https://eslint.vuejs.org/rules/no-side-effects-in-computed-properties.html",
+      "section": "vue/no-side-effects-in-computed-properties & vue/no-mutating-props",
+      "appliesToVersion": "eslint-plugin-vue 10.13.0 (vue-eslint-parser 10.5.1, ESLint 10)",
+      "verifiedAt": "2026-12-16",
+      "basis": "eslint-plugin-vue 10.x 提供 vue/no-side-effects-in-computed-properties 与 vue/no-mutating-props 规则，可在 .vue 单文件组件中拦截典型静态违规。",
+      "boundary": "静态规则仅能识别直接赋值与常见原地变更，无法完全追踪经由工具函数间接修改深层对象 props 或隐蔽外部副作用，仍需评审与测试补充。"
+    }
+  ],
+  "relatedRules": [
+    "FE-CMP-001",
+    "FE-CMP-002",
+    "FE-VUE-002"
+  ]
+}

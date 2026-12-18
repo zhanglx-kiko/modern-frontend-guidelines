@@ -1,0 +1,5 @@
+/* 故意违规夹具：后写简写属性静默覆盖前写长写属性（FE-CSS-002） */
+.rule-drawer-unsafe {
+  padding-left: 1.5rem;
+  padding: 1rem;
+}

@@ -1,0 +1,170 @@
+---
+id: FE-ENG-001
+titleZh: 锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装
+titleEn: Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs
+summaryEn: 'Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, and forbid --force or --legacy-peer-deps to mask incompatibilities.'
+level: 强制
+chapter: '16'
+domain: ENG
+status: active
+introducedIn: '0.1.0'
+scope:
+  hosts:
+    - node
+    - universal
+  phases:
+    - build
+    - test
+    - delivery
+  languages:
+    - any
+  frameworks: []
+  metaFrameworks: []
+  scenarios:
+    - 前端工程初始化、依赖升级与跨成员开发环境对齐
+    - CI/CD 流水线干净安装与可复现构建交付
+sources:
+  - key: npm-cli-ci
+    basis: 'npm 11.21 官方文档明确定义 npm ci 严格依据 package-lock.json 执行干净安装，不改写锁文件并在 package.json 与锁文件不一致时直接失败退出，是 CI 与团队环境可复现安装的官方机制。'
+    boundary: 'npm ci 文档仅界定 npm 包管理器的干净安装命令行为（pnpm 对应 --frozen-lockfile、Yarn 对应 --immutable）；锁定受支持 Node LTS 交集范围以及禁止使用 --force 与 --legacy-peer-deps 掩盖依赖冲突属于凌霄版工程治理要求。'
+  - key: lx-engineering-policy
+    basis: '凌霄版工程环境强制治理条款：显式收敛 Node.js LTS 与包管理器兼容范围、保持单一权威锁文件并从根源解决 peerDependencies 冲突，可避免本地与 CI 解析出不同依赖树或运行时隐性崩溃。'
+    boundary: '本条约束依赖安装可复现性与版本矩阵一致性，不强迫下游业务项目统一使用某一款包管理器或单一固定 Node 主版本，但要求所选版本处于受支持 LTS 且与核心工具链存在真实交集。'
+verification:
+  methods:
+    - manual
+  coverage: manual-only
+  coverageSummary: 'Node 版本范围是否与全部核心工具链支持矩阵取交集、仓库是否仅维护单一权威锁文件以及 CI 脚本是否绕过锁文件或滥用强装参数，需结合 package.json、锁文件列表、CI 工作流与依赖解析日志进行人工审查。'
+  checkers: []
+  fixtures: []
+  tests: []
+  manualReviewPoints:
+    - '核对 package.json 的 engines.node（及 .nvmrc / packageManager）限定在受支持的 Node.js LTS 主版本范围，未使用无上限的 >= 误放行不受支持的奇数或非 LTS 主版本'
+    - '核对同一安装根目录仅提交一份权威锁文件（package-lock.json、pnpm-lock.yaml、yarn.lock 或 bun.lock 之一），不存在多套包管理器锁文件混存'
+    - '核对 CI 配置与本地复现文档使用干净锁文件安装命令（如 npm ci、pnpm install --frozen-lockfile、yarn install --immutable），且严禁出现 --force 或 --legacy-peer-deps'
+    - '核对新增或升级依赖后同步提交锁文件变更，且在干净环境执行锁文件安装时零 peerDependencies 冲突告警或报错'
+exceptions:
+  allowed: true
+  summary: '仅允许公开发布的通用库包放宽对外兼容的 LTS 主版本并集，或经隔离评审的遗留子工程在独立目录维护独立锁文件；任何场景下均禁止使用 --force 或 --legacy-peer-deps 掩盖依赖不兼容。'
+  conditions:
+    - '面向外部用户发布的通用开源库可在 package.json 中声明多个受支持 LTS 主版本范围（如 ^22.22.0 || ^24.15.0），但仓库自身开发与 CI 仍须基于单一权威锁文件执行干净安装'
+    - '因框架主版本冲突而按独立子工程隔离的遗留目录，可在各自独立子目录持有独立锁文件，但同一目录内严禁混存多种包管理器锁文件'
+  approvalAndVerification: '需在仓库工程文档中记录 Node 与核心工具链版本交集计算依据，并在删除 node_modules 后的干净环境执行锁文件安装验证通过。'
+relatedRules:
+  - FE-ENG-002
+  - FE-GATE-002
+keywords:
+  zh:
+    - Node LTS
+    - 锁文件
+    - npm ci
+    - 可复现构建
+    - 包管理器
+    - 禁止强装
+  en:
+    - node lts
+    - lockfile
+    - npm ci
+    - reproducible build
+    - package manager
+    - no legacy peer deps
+---
+
+## 正文规定
+
+1. **锁定受支持的 Node.js LTS 与包管理器兼容范围**：
+   - 必须在 `package.json` 的 `engines.node`（并可配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 范围，且该范围须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
+   - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的奇数非 LTS 主版本或未来破坏性主版本被默认放行。
+2. **提交并维护单一权威锁文件**：
+   - 每个独立安装的工程根目录必须且只能提交一份与所选包管理器匹配的权威锁文件（`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 或 `bun.lock` 之一）；
+   - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`（面向外部发布且不承载应用构建的纯库包仅在遵循特定策略时另行评估）。
+3. **通过干净安装命令保障可复现构建**：
+   - CI/CD 流水线、发布构建以及跨机器复现环境必须使用严格遵循锁文件且不改写锁文件的干净安装命令（如 `npm ci`、`pnpm install --frozen-lockfile`、`yarn install --immutable`）；
+   - 当 `package.json` 与锁文件不同步时，必须让安装步骤直接报错并修复，而不是在 CI 中静默重新解析依赖树。
+4. **严禁使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖冲突**：
+   - 遇到 `ERESOLVE`、peerDependencies 版本不兼容或 Node 版本不匹配时，必须核对冲突包的真实版本矩阵，通过升级、降级、替换依赖或按独立子工程隔离来彻底解决；
+   - **禁止在本地安装脚本、CI 配置、README 或代理自动化命令中使用 `--force` 或 `--legacy-peer-deps` 强行绕过冲突**。
+
+## 原因与典型错误后果
+
+前端工程工具链（TypeScript、ESLint、Stylelint、Vite、Vitest、框架编译器插件等）对 Node 运行时及 peerDependencies 存在严格契约约束：
+
+- 无上限的 `engines.node` 会让开发者或 CI 镜像落入不受支持的非 LTS 版本，导致原生模块编译失败或运行期行为异常；
+- 混存多份锁文件或在 CI 中执行 `npm install`，会导致不同时间、不同机器拉取到不同的传递依赖小版本，使原本通过的构建和测试突然在无源码改动的情况下崩溃；
+- 用 `--force` 或 `--legacy-peer-deps` 压制依赖解析错误并不会消除真正的不兼容，反而会把问题推迟到运行期或构建期，引发重复打包两份框架实例、TypeScript 类型服务崩溃或静态规则插件静默失效。
+
+## 正例
+
+```json
+{
+  "name": "order-console-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "stylelint": "18.2.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}
+```
+
+```yaml
+# .github/workflows/ci.yml（关键安装步骤：严格基于单一锁文件执行干净安装）
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - name: Clean install strictly from package-lock.json
+        run: npm ci
+      - name: Run full verification gate
+        run: npm run verify
+```
+
+## 反例
+
+```json
+{
+  "name": "order-console-web",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "npm install --legacy-peer-deps",
+    "ci:install": "npm install --force"
+  }
+}
+```
+
+```bash
+# 违规：同一根目录同时提交 package-lock.json 与 pnpm-lock.yaml，且在 CI 中用 npm install 与 --legacy-peer-deps 绕过冲突
+git ls-files "*lock*"
+# package-lock.json
+# pnpm-lock.yaml
+
+npm install --legacy-peer-deps
+```
+
+上述反例同时违背了四项底线：`engines.node` 无主版本上限会放行不受支持的非 LTS 版本；混存双锁文件破坏依赖唯一事实源；`npm install` 在 CI 中允许漂移传递依赖；`--legacy-peer-deps` / `--force` 掩盖了真实的版本不兼容。
+
+## 例外与不适用条件
+
+- 公开发布的通用工具库或框架插件可在 `engines.node` 声明多个受支持 LTS 主版本的显式并集（如 `^22.22.0 || ^24.15.0`），但禁止开放无上限范围，且自身 CI 仍须以锁文件干净安装验证。
+- 仓库内因历史原因独立隔离的遗留子工程可在其子目录保留独立的 `package.json` 与单一锁文件，但不得与根目录或其他包管理器锁文件混放。
+- 使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖不兼容**不设例外**。
+
+## 检查方式与覆盖边界
+
+- **仅人工审核（`manual-only`）**：本条涉及依赖矩阵交集核算、仓库根目录锁文件唯一性以及 CI 流水线脚本语义审查，当前不通过前端静态 linter 自动判定。
+- 评审与交接时需核对 `package.json` 的 `engines.node` / `packageManager`、仓库版本控制中的锁文件清单、CI 工作流安装命令以及干净环境复跑 `npm ci`（或对应包管理器冻结锁文件安装命令）的实际日志。

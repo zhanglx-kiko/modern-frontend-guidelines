@@ -1,0 +1,362 @@
+{
+  "handbookVersion": "0.1.0",
+  "chapters": [
+    {
+      "code": "01",
+      "slug": "general-programming",
+      "titleZh": "通用编程规约",
+      "titleEn": "General Programming Conventions",
+      "status": "implemented",
+      "plannedPhase": "P2",
+      "summaryZh": "命名、代码组织、注释、常量与复杂度控制等跨语言通用编码规约。",
+      "summaryEn": "Cross-language conventions for naming, structure, comments, constants, and complexity."
+    },
+    {
+      "code": "02",
+      "slug": "html-semantics-dom",
+      "titleZh": "HTML、语义化与 DOM",
+      "titleEn": "HTML, Semantics, and DOM",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "文档语义、原生表单控件行为、DOM 操作安全与事件语义。",
+      "summaryEn": "Document semantics, native form control behavior, safe DOM manipulation, and event semantics."
+    },
+    {
+      "code": "03",
+      "slug": "css-layout-styling",
+      "titleZh": "CSS、现代布局、响应式设计与样式工程",
+      "titleEn": "CSS, Modern Layout, Responsive Design, and Styling Engineering",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "级联与声明质量、现代布局、响应式重排与样式工程边界。",
+      "summaryEn": "Cascade and declaration quality, modern layout, responsive reflow, and styling engineering."
+    },
+    {
+      "code": "04",
+      "slug": "javascript-modern-runtime",
+      "titleZh": "JavaScript 现代语法与运行机制",
+      "titleEn": "Modern JavaScript Syntax and Runtime Mechanics",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "ESM、控制流、异常传播、异步微任务与标准内建 API 行为。",
+      "summaryEn": "ESM, control flow, exception propagation, async microtasks, and standard built-in behavior."
+    },
+    {
+      "code": "05",
+      "slug": "typescript-type-system",
+      "titleZh": "TypeScript 类型系统与工程实践",
+      "titleEn": "TypeScript Type System and Engineering Practices",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "严格模式、类型收窄、异步类型安全与编译期/运行期边界。",
+      "summaryEn": "Strict mode, type narrowing, async type safety, and compile-time vs. runtime boundaries."
+    },
+    {
+      "code": "06",
+      "slug": "component-state-dataflow",
+      "titleZh": "组件设计、状态管理与数据流",
+      "titleEn": "Component Design, State Management, and Data Flow",
+      "status": "implemented",
+      "plannedPhase": "P2",
+      "summaryZh": "跨框架组件职责划分、状态归属、派生状态与单向数据流。",
+      "summaryEn": "Framework-agnostic component boundaries, state ownership, derived state, and unidirectional data flow."
+    },
+    {
+      "code": "07",
+      "slug": "react-guide",
+      "titleZh": "React 专项",
+      "titleEn": "React Specific Guidelines",
+      "status": "implemented",
+      "plannedPhase": "P3",
+      "summaryZh": "React 渲染纯度、Hooks 规则、Effect 清理与并发渲染边界。",
+      "summaryEn": "React render purity, Rules of Hooks, Effect cleanup, and concurrent rendering boundaries."
+    },
+    {
+      "code": "08",
+      "slug": "vue-guide",
+      "titleZh": "Vue 专项",
+      "titleEn": "Vue Specific Guidelines",
+      "status": "implemented",
+      "plannedPhase": "P3",
+      "summaryZh": "Vue 响应式边界、组件契约、侦听器清理与单文件组件工程约束。",
+      "summaryEn": "Vue reactivity boundaries, component contracts, watcher cleanup, and SFC engineering constraints."
+    },
+    {
+      "code": "09",
+      "slug": "angular-guide",
+      "titleZh": "Angular 专项",
+      "titleEn": "Angular Specific Guidelines",
+      "status": "implemented",
+      "plannedPhase": "P3",
+      "summaryZh": "Angular Signals、依赖注入、变更检测、RxJS 取消与版本兼容约束。",
+      "summaryEn": "Angular Signals, dependency injection, change detection, RxJS teardown, and version compatibility."
+    },
+    {
+      "code": "10",
+      "slug": "svelte-guide",
+      "titleZh": "Svelte 专项",
+      "titleEn": "Svelte Specific Guidelines",
+      "status": "implemented",
+      "plannedPhase": "P3",
+      "summaryZh": "Svelte Runes 响应式状态、副作用收敛与组件边界约束。",
+      "summaryEn": "Svelte Runes reactive state, side-effect discipline, and component boundaries."
+    },
+    {
+      "code": "11",
+      "slug": "metaframeworks-ssr",
+      "titleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
+      "titleEn": "Next.js, Nuxt, SvelteKit, and Server-Side Rendering",
+      "status": "implemented",
+      "plannedPhase": "P3",
+      "summaryZh": "SSR/水合一致性、请求隔离、服务端数据获取与客户端边界控制。",
+      "summaryEn": "SSR/hydration consistency, request isolation, server data fetching, and client boundary discipline."
+    },
+    {
+      "code": "12",
+      "slug": "network-api-async",
+      "titleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "titleEn": "Networking, API Contracts, Error Handling, and Backend Integration",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "HTTP 响应核验、运行时数据契约校验、并发时序与过期结果防护。",
+      "summaryEn": "HTTP response verification, runtime contract validation, concurrency ordering, and stale-result protection."
+    },
+    {
+      "code": "13",
+      "slug": "ui-ux-forms-a11y-motion",
+      "titleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "titleEn": "UI Design, Interaction UX, Forms, Accessibility, and Motion",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "错误恢复上下文、键盘可用性、可见焦点、辅助技术状态播报与窄屏重排。",
+      "summaryEn": "Error recovery context, keyboard operability, visible focus, status announcements, and responsive reflow."
+    },
+    {
+      "code": "14",
+      "slug": "compat-perf-resources",
+      "titleZh": "浏览器兼容性、性能优化、资源与内存管理",
+      "titleEn": "Browser Compatibility, Performance, Resources, and Memory",
+      "status": "implemented",
+      "plannedPhase": "P2",
+      "summaryZh": "Baseline 能力核对、加载性能、Core Web Vitals、事件与定时器内存回收。",
+      "summaryEn": "Baseline feature checks, loading performance, Core Web Vitals, and event/timer memory cleanup."
+    },
+    {
+      "code": "15",
+      "slug": "frontend-security",
+      "titleZh": "前端安全编码",
+      "titleEn": "Frontend Secure Coding",
+      "status": "implemented",
+      "plannedPhase": "P2",
+      "summaryZh": "防 XSS、受控富文本、CSRF/CORS 边界、凭证存储与第三方脚本治理。",
+      "summaryEn": "XSS prevention, safe rendering, CSRF/CORS boundaries, credential handling, and third-party script governance."
+    },
+    {
+      "code": "16",
+      "slug": "nodejs-tooling-deps",
+      "titleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
+      "titleEn": "Node.js Frontend Environment, Package Management, Build, and Dependencies",
+      "status": "implemented",
+      "plannedPhase": "P2",
+      "summaryZh": "Node LTS 锁定、锁文件可复现安装、构建目标区分与依赖许可安全。",
+      "summaryEn": "Node LTS pinning, reproducible lockfile installs, build target clarity, and dependency licensing/security."
+    },
+    {
+      "code": "17",
+      "slug": "architecture-module-governance",
+      "titleZh": "工程架构、模块边界与大型项目治理",
+      "titleEn": "Architecture, Module Boundaries, and Large-Scale Governance",
+      "status": "implemented",
+      "plannedPhase": "P4",
+      "summaryZh": "目录分层、公共包契约、Monorepo 治理与渐进式存量迁移策略。",
+      "summaryEn": "Module layering, shared package contracts, monorepo governance, and incremental legacy migration."
+    },
+    {
+      "code": "18",
+      "slug": "testing-unit-component-e2e",
+      "titleZh": "单元测试、组件测试与端到端测试",
+      "titleEn": "Unit, Component, and End-to-End Testing",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "确定性异步时序测试、契约验证、真实浏览器行为断言与测试分层。",
+      "summaryEn": "Deterministic async timing tests, contract checks, real browser behavior assertions, and test layering."
+    },
+    {
+      "code": "19",
+      "slug": "ai-agent-collaboration",
+      "titleZh": "AI 智能体协同编码专项",
+      "titleEn": "AI Coding Agent Collaboration",
+      "status": "implemented",
+      "plannedPhase": "P1",
+      "summaryZh": "AI 交付真实性边界、验证证据口径、下游 AGENTS 模板与 Agent Skill 协同。",
+      "summaryEn": "AI delivery verification honesty, evidence reporting, downstream AGENTS templates, and Agent Skill collaboration."
+    },
+    {
+      "code": "20",
+      "slug": "executable-rules-and-gates",
+      "titleZh": "可执行规则字典与自动化质量门禁",
+      "titleEn": "Executable Rule Dictionary and Automated Quality Gates",
+      "status": "implemented",
+      "plannedPhase": "P2",
+      "summaryZh": "质量门禁真实性治理、静态/运行期/人工覆盖登记及 CI 阻断准则。",
+      "summaryEn": "Quality gate truthfulness, static/runtime/manual coverage registry, and CI blocking criteria."
+    }
+  ],
+  "domains": [
+    {
+      "code": "GEN",
+      "nameZh": "通用编程",
+      "nameEn": "General",
+      "defaultChapter": "01",
+      "status": "active"
+    },
+    {
+      "code": "HTML",
+      "nameZh": "HTML 与 DOM",
+      "nameEn": "HTML & DOM",
+      "defaultChapter": "02",
+      "status": "active"
+    },
+    {
+      "code": "CSS",
+      "nameZh": "CSS 样式",
+      "nameEn": "CSS Styling",
+      "defaultChapter": "03",
+      "status": "active"
+    },
+    {
+      "code": "JS",
+      "nameZh": "JavaScript",
+      "nameEn": "JavaScript",
+      "defaultChapter": "04",
+      "status": "active"
+    },
+    {
+      "code": "TS",
+      "nameZh": "TypeScript",
+      "nameEn": "TypeScript",
+      "defaultChapter": "05",
+      "status": "active"
+    },
+    {
+      "code": "CMP",
+      "nameZh": "组件与状态",
+      "nameEn": "Components & State",
+      "defaultChapter": "06",
+      "status": "active"
+    },
+    {
+      "code": "REACT",
+      "nameZh": "React",
+      "nameEn": "React",
+      "defaultChapter": "07",
+      "status": "active"
+    },
+    {
+      "code": "VUE",
+      "nameZh": "Vue",
+      "nameEn": "Vue",
+      "defaultChapter": "08",
+      "status": "active"
+    },
+    {
+      "code": "ANG",
+      "nameZh": "Angular",
+      "nameEn": "Angular",
+      "defaultChapter": "09",
+      "status": "active"
+    },
+    {
+      "code": "SVELTE",
+      "nameZh": "Svelte",
+      "nameEn": "Svelte",
+      "defaultChapter": "10",
+      "status": "active"
+    },
+    {
+      "code": "SSR",
+      "nameZh": "服务端渲染与元框架",
+      "nameEn": "SSR & Meta-Frameworks",
+      "defaultChapter": "11",
+      "status": "active"
+    },
+    {
+      "code": "API",
+      "nameZh": "网络与契约",
+      "nameEn": "Networking & Contracts",
+      "defaultChapter": "12",
+      "status": "active"
+    },
+    {
+      "code": "ASYNC",
+      "nameZh": "异步并发与时序",
+      "nameEn": "Async & Concurrency",
+      "defaultChapter": "12",
+      "status": "active"
+    },
+    {
+      "code": "UX",
+      "nameZh": "交互与错误恢复",
+      "nameEn": "UX & Recovery",
+      "defaultChapter": "13",
+      "status": "active"
+    },
+    {
+      "code": "A11Y",
+      "nameZh": "无障碍可访问性",
+      "nameEn": "Accessibility",
+      "defaultChapter": "13",
+      "status": "active"
+    },
+    {
+      "code": "PERF",
+      "nameZh": "性能与资源",
+      "nameEn": "Performance & Resources",
+      "defaultChapter": "14",
+      "status": "active"
+    },
+    {
+      "code": "SEC",
+      "nameZh": "前端安全",
+      "nameEn": "Frontend Security",
+      "defaultChapter": "15",
+      "status": "active"
+    },
+    {
+      "code": "ENG",
+      "nameZh": "工程环境与构建",
+      "nameEn": "Engineering & Build",
+      "defaultChapter": "16",
+      "status": "active"
+    },
+    {
+      "code": "ARCH",
+      "nameZh": "工程架构",
+      "nameEn": "Architecture",
+      "defaultChapter": "17",
+      "status": "active"
+    },
+    {
+      "code": "TEST",
+      "nameZh": "自动化测试",
+      "nameEn": "Testing",
+      "defaultChapter": "18",
+      "status": "active"
+    },
+    {
+      "code": "AGT",
+      "nameZh": "AI 智能体协同",
+      "nameEn": "AI Agent Collaboration",
+      "defaultChapter": "19",
+      "status": "active"
+    },
+    {
+      "code": "GATE",
+      "nameZh": "质量门禁治理",
+      "nameEn": "Quality Gates",
+      "defaultChapter": "20",
+      "status": "active"
+    }
+  ],
+  "retiredIds": []
+}

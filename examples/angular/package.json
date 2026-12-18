@@ -1,0 +1,39 @@
+{
+  "name": "modern-frontend-guidelines-angular",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "scripts": {
+    "sync:rules": "node ./scripts/sync-rules.mjs",
+    "dev": "npm run sync:rules && ng serve --host 127.0.0.1 --port 3103",
+    "prebuild": "npm run sync:rules",
+    "build": "ng build",
+    "preview": "node ./scripts/preview.mjs",
+    "start": "node ./scripts/preview.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test": "node --test ./tests/rule-filter.test.ts"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "zone.js": "0.16.4"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/compiler-cli": "22.3.3",
+    "angular-eslint": "22.8.0",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

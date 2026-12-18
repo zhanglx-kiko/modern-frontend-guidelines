@@ -1,0 +1,215 @@
+---
+id: FE-CMP-002
+titleZh: 保持组件单一职责与单向数据流契约，优先复用既有基础组件
+titleEn: Keep components focused with unidirectional data flow contracts and reuse existing base components
+summaryEn: Design components around a single clear responsibility with explicit unidirectional input/output contracts, never mutate parent-owned props in place, and reuse existing base UI components before introducing parallel wrappers.
+level: 推荐
+chapter: '06'
+domain: CMP
+status: active
+introducedIn: '0.1.0'
+scope:
+  hosts:
+    - browser
+    - universal
+  phases:
+    - authoring
+    - ssr
+    - client-runtime
+    - test
+  languages:
+    - typescript
+    - javascript
+    - html
+  frameworks: []
+  metaFrameworks: []
+  scenarios:
+    - 展示型基础组件与业务容器组件分层设计
+    - 组件 Props/事件契约定义、基础组件库复用与 AI 协作新增页面模块
+sources:
+  - key: vue-style-guide
+    basis: 'Vue.js Official Style Guide（FRAMEWORK 框架佐证）在 Essential 规则与组件通信约定中明确要求子组件遵循单向数据流契约：通过显式 props 接收数据、通过 emits 通知父级变更，禁止直接修改父级传入的 props。'
+    boundary: 'vue-style-guide 仅作为 Vue 体系下单向 props/events 契约的框架级佐证，并非跨框架语言标准；跨框架的组件单一职责拆分与优先复用既有基础组件治理原则归属凌霄版 LX 工程建议。'
+  - key: lx-engineering-policy
+    basis: '凌霄版将“展示与业务解耦、单向输入输出契约、新增功能前优先检索复用仓库既有基础组件”制定为跨框架【推荐】级组件工程实践，同时防止人工与 AI 协作时产生大量平行重复封装。'
+    boundary: '本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。'
+verification:
+  methods:
+    - manual
+  coverage: manual-only
+  coverageSummary: '组件职责粒度是否合理、输入输出契约是否清晰以及是否重复造轮子无法通过静态工具通用判定，须通过架构设计与代码评审结合仓库现有组件盘点把关（Vue 单文件组件中直接修改 props 的静态拦截见专项条款 FE-VUE-001）。'
+  checkers: []
+  fixtures: []
+  tests: []
+  manualReviewPoints:
+    - 核查组件是否存在直接修改父级传入 props 或原地修改父级对象嵌套字段（如 props.filter.level = ...）的行为
+    - 核查新增展示组件是否将远程请求、路由跳转或全局存储读写耦合进底层 UI 原语，导致组件无法独立测试与复用
+    - 核查新增按钮、输入框、筛选条、空态卡片或弹窗前，是否已检索仓库既有基础组件并优先复用，避免平行封装相似组件
+    - 核查组件对外接口（props/inputs 与 events/callbacks）是否精简明确、语义单一，避免透传含糊的万能 config 对象
+exceptions:
+  allowed: true
+  summary: '允许按框架官方受控协议使用双向绑定语法糖；既有基础组件确因无障碍、安全或交互差异无法满足需求时，允许经说明后新建专用组件。'
+  conditions:
+    - '使用框架官方受控双向绑定原语（如 Vue defineModel() / v-model、Angular model() signal、Svelte $bindable()）时，其底层仍维持父子显式变更同步协议，不违反单向所有权原则，但不得绕过协议原地篡改父级嵌套对象'
+    - '一次性极简页面视图逻辑简单且无复用需求时，不必机械拆分为多个仅含数行的“容器组件 + 展示组件”壳文件'
+    - '既有基础组件缺失所需无障碍语义或定制交互能力且强行加分支会破坏原组件清晰度时，允许新建专用组件并在评审中说明未复用原因'
+  approvalAndVerification: '新增公共组件或拒绝复用既有基础组件时，须在 PR 描述中说明差异边界，并补充契约单测或交互测试确认无隐式反向数据修改。'
+relatedRules:
+  - FE-CMP-001
+  - FE-ARCH-001
+  - FE-AGT-002
+keywords:
+  zh:
+    - 单一职责
+    - 单向数据流
+    - 组件契约
+    - 禁止修改props
+    - 组件复用
+    - 避免平行封装
+  en:
+    - single responsibility
+    - unidirectional data flow
+    - component contract
+    - immutable props
+    - component reuse
+    - avoid parallel wrappers
+---
+
+## 正文规定
+
+1. **保持组件单一职责与清晰分层**：
+   - 将**可复用展示/基础交互组件**（聚焦视觉结构、键盘无障碍与受控事件输出）与**业务容器/编排层**（负责数据请求、状态机协调、路由与权限判断）合理分离；
+   - 单个组件不应同时承担网络请求、复杂数据格式化、多路表单校验、全局状态写回与多区块 DOM 拼装，当组件职责膨胀时按独立业务单元或纯辅助函数拆分。
+2. **坚持单向数据流输入输出契约**：
+   - 数据自上而下通过只读输入（`props` / `input()` / 构造参数）传入，变更意图自下而上通过语义化回调或显式事件（`onFilterChange`、`emit('select', id)`）交回状态所有者处理；
+   - **禁止子组件直接修改父级传入的输入值或原地篡改其嵌套对象/数组字段**，确保状态变更路径唯一且可追踪。
+3. **优先复用既有基础组件，避免平行封装**：
+   - 在编写新页面、表单或弹层前（尤其是 AI 协同编码时，联动 `FE-AGT-002`），必须先检索当前仓库已有的基础 UI 组件与设计系统原语并优先复用；
+   - 严禁在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）。
+4. **来源效力界定**：本条引用 `vue-style-guide` 作为 Vue 生态下单向 `props`/`emits` 契约的框架级佐证（`FRAMEWORK`）；跨框架组件单一职责分层与基础组件优先复用原则属于凌霄版自主工程实践（`LX`），不冒充语言或跨框架统一标准。
+
+## 原因与典型错误后果
+
+- **隐式反向修改破坏可预测性**：子组件直接执行 `props.filters.keyword = ''` 会绕过父级状态机、校验逻辑与日志钩子，导致相邻兄弟组件或派生计算出现偶发不同步，排障时根本找不到是谁改了数据；
+- **巨石组件难以测试与演进**：把 `fetch`、防抖、错误重试、权限判断和 500 行模板全部揉进一个组件后，单元测试被迫构造整套网络与全局环境，微小 UI 调整也可能牵动核心业务回归；
+- **平行封装分裂体验与无障碍基线**：不同页面各自手写一套按钮、弹窗或搜索栏，不仅成倍增加样式与维护体积，更会让已修复好的焦点管理、键盘支持与 `320px` 重排在新建平行组件中全部退化。
+
+## 正例
+
+```ts
+export interface FilterBarInput {
+  readonly query: string;
+  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';
+  readonly disabled?: boolean;
+}
+
+export interface FilterBarEvents {
+  readonly onQueryChange: (nextQuery: string) => void;
+  readonly onLevelChange: (nextLevel: FilterBarInput['activeLevel']) => void;
+  readonly onReset: () => void;
+}
+
+// 合规：基础展示组件只接收只读输入并派发清晰语义回调，不直接发请求、不原地修改入参
+export function bindFilterBarView(
+  elements: {
+    readonly input: HTMLInputElement;
+    readonly resetButton: HTMLButtonElement;
+    readonly levelButtons: readonly HTMLButtonElement[];
+  },
+  initialInput: FilterBarInput,
+  events: FilterBarEvents
+): { readonly update: (nextInput: FilterBarInput) => void; readonly dispose: () => void } {
+  const controller = new AbortController();
+
+  const applyView = (input: FilterBarInput): void => {
+    if (elements.input.value !== input.query) {
+      elements.input.value = input.query;
+    }
+    elements.input.disabled = Boolean(input.disabled);
+    elements.resetButton.disabled = Boolean(input.disabled);
+
+    for (const btn of elements.levelButtons) {
+      const level = btn.dataset.level;
+      btn.setAttribute('aria-pressed', String(level === input.activeLevel));
+      btn.disabled = Boolean(input.disabled);
+    }
+  };
+
+  elements.input.addEventListener(
+    'input',
+    () => {
+      events.onQueryChange(elements.input.value);
+    },
+    { signal: controller.signal }
+  );
+
+  elements.resetButton.addEventListener(
+    'click',
+    () => {
+      events.onReset();
+    },
+    { signal: controller.signal }
+  );
+
+  const VALID_LEVELS: ReadonlySet<string> = new Set(['ALL', '强制', '推荐', '参考']);
+  const isValidLevel = (value: string | undefined): value is FilterBarInput['activeLevel'] =>
+    value !== undefined && VALID_LEVELS.has(value);
+
+  for (const btn of elements.levelButtons) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const nextLevel = btn.dataset.level;
+        if (isValidLevel(nextLevel)) {
+          events.onLevelChange(nextLevel);
+        }
+      },
+      { signal: controller.signal }
+    );
+  }
+
+  applyView(initialInput);
+
+  return {
+    update: applyView,
+    dispose: () => controller.abort()
+  };
+}
+```
+
+## 反例
+
+```ts
+export interface MutableFilterState {
+  query: string;
+  activeLevel: string;
+  results: unknown[];
+}
+
+// 违规一：基础筛选控件原地篡改父级传入的可变状态对象，破坏单向数据流
+// 违规二：在展示控件内直接耦合网络请求，导致组件无法复用且难以隔离测试
+export function mountCoupledFilterBarBad(
+  inputEl: HTMLInputElement,
+  parentState: MutableFilterState
+): void {
+  inputEl.addEventListener('input', () => {
+    parentState.query = inputEl.value;
+    void fetch(`/api/rules?q=${encodeURIComponent(parentState.query)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        parentState.results = data as unknown[];
+      });
+  });
+}
+```
+
+## 例外与不适用条件
+
+- 在 Vue（`defineModel()` / `v-model`）、Angular（`model()`）或 Svelte（`$bindable()`）中使用框架官方受控双向绑定语法时，变更事件与状态所有权仍受框架显式协议约束，可按框架规范正常采用；但仍不得绕过协议直接原地修改父级对象深层字段。
+- 页面级简单视图若并无跨页复用需求、代码简短清晰，无需为了形式上的分层把 40 行代码强行拆成多层透明转发组件。
+- 若现有基础组件确有架构缺陷、无障碍缺口或完全不同的交互契约，可经评审后新建独立组件并记录替代/迁移计划。
+
+## 检查方式与覆盖边界
+
+- **仅人工评审（`manual-only`）**：组件职责边界、数据流清晰度以及是否与既有基础组件构成平行重复封装属于设计层评审议题，跨框架层面须通过人工代码评审把关（Vue 单文件组件中直接改写 `props` 的静态拦截规则见第 08 章专项条款 `FE-VUE-001`）。
+- **评审重点**：核查新增组件目录前是否盘点过既有组件库、输入对象是否标注 `readonly` 防止原地修改，以及展示组件能否在不启动后端服务的前提下通过纯入参/事件回调完成验证。

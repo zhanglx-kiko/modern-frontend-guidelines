@@ -1,0 +1,103 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-HTML-002",
+  "titleZh": "交互控件优先使用原生语义标签，表单输入必须关联明确 label",
+  "titleEn": "Prefer native semantic interactive elements and associate every form control with an explicit label",
+  "summaryEn": "Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and programmatically associate every form input with a clear <label> rather than relying on placeholder alone.",
+  "level": "强制",
+  "chapter": "02",
+  "chapterTitleZh": "HTML、语义化与 DOM",
+  "domain": "HTML",
+  "domainNameZh": "HTML 与 DOM",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "client-runtime"
+    ],
+    "languages": [
+      "html",
+      "typescript",
+      "javascript"
+    ],
+    "languageVersion": "HTML Living Standard",
+    "browserBaseline": "所有现代浏览器（基于 WHATWG HTML 4.10.4 与 W3C WCAG 2.2 基础语义）",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "页面动作触发、工具栏按钮与链接跳转控件",
+      "搜索栏、筛选表单、登录与设置页表单输入控件"
+    ]
+  },
+  "sections": {
+    "specification": "1. **交互控件优先采用原生语义元素，禁止使用无语义 `<div>`/`<span>` 充当伪按钮或伪链接**：\n   - 执行页内状态变更、提交、弹窗开关、筛选切换或复制等**动作**，必须使用原生 `<button>`（并在表单上下文中按 `FE-HTML-001` 显式声明 `type`）；\n   - 执行跳转到目标 URL、锚点定位或支持右键“在新标签页打开”的**导航**，必须使用带合法 `href` 的 `<a href=\"...\">`，不得使用 `<a href=\"#\">` 或无 `href` 的 `<a>` 充当按钮；\n   - 选择、输入、开关等表单交互优先使用原生 `<input>`、`<select>`、`<textarea>` 及 `<fieldset>`/`<legend>` 组合。\n2. **表单输入控件必须与 `<label>` 建立可编程关联**：\n   - 优先使用显式关联（`<label for=\"field-id\">` 搭配同页面唯一 `id=\"field-id\"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；\n   - 同一组件在页面中多次渲染（例如多行列表表单或微前端/SSR 复数实例）时，必须生成唯一 `id`（如框架 `useId` 或作用域前缀），防止 `for`/`id` 冲突导致点击第二行标签却聚焦第一行输入框；\n   - **禁止仅使用 `placeholder` 替代 `<label>`**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。",
+    "rationale": "原生 `<button>`、`<a href>` 与 `<label>` 在浏览器引擎和辅助技术中拥有开箱即用的完整交互协议，而手工用 `<div>` 模拟极易遗漏关键行为：\n\n- **键盘用户完全无法操作**：`<div onclick=\"...\">` 默认既不在 `Tab` 焦点序列中，也不响应 `Enter`/`Space` 激活，更不支持 `disabled` 属性阻止激活，直接违反 WCAG 2.2 SC 2.1.1；\n- **辅助技术角色与名称缺失**：读屏器与语音控制软件无法把裸 `<div>` 识别为可点击按钮，也无法向视障用户播报无关联 `<label>` 的输入框用途；\n- **点击热区退化**：依据 WHATWG HTML 4.10.4，关联 `<label>` 后点击标签文本即可直接聚焦输入框或切换复选框/单选框；缺少关联时，移动端和精细运动障碍用户被迫精确瞄准微小的勾选框；\n- **`placeholder` 不可替代标签**：用户输入首个字符后 `placeholder` 立即消失，导致校对时忘记字段含义，且默认对比度往往不足。",
+    "compliantExamples": "```html\n<form id=\"member-filter-form\" novalidate>\n  <div class=\"field-group\">\n    <label for=\"member-keyword\">成员姓名或邮箱</label>\n    <input\n      id=\"member-keyword\"\n      name=\"keyword\"\n      type=\"search\"\n      placeholder=\"例如：zhang@example.com\"\n      autocomplete=\"off\"\n    />\n  </div>\n\n  <fieldset>\n    <legend>成员状态</legend>\n    <label>\n      <input type=\"checkbox\" name=\"onlyActive\" value=\"1\" />\n      仅显示在职成员\n    </label>\n  </fieldset>\n\n  <div class=\"action-bar\">\n    <!-- 页内操作使用原生 button 并明确声明 type -->\n    <button type=\"submit\">应用筛选</button>\n    <button type=\"button\" data-action=\"reset\">重置条件</button>\n    <button type=\"button\" aria-label=\"导出当前筛选结果\">\n      <svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"></svg>\n    </button>\n\n    <!-- 页面跳转使用带真实 URL 的原生链接 -->\n    <a href=\"/docs/member-roles\">查看权限说明</a>\n  </div>\n</form>\n```",
+    "nonCompliantExamples": "```html\n<div class=\"bad-filter-form\">\n  <!-- 违规一：仅用 placeholder 充当标签，无关联 <label>，输入后语义消失 -->\n  <input type=\"text\" placeholder=\"请输入成员姓名或邮箱\" />\n\n  <!-- 违规二：用裸 div/span 绑定点击充当按钮与导航，无法 Tab 聚焦且无按钮/链接语义 -->\n  <div class=\"btn-primary\" onclick=\"submitFilter()\">应用筛选</div>\n  <span class=\"btn-link\" onclick=\"location.href='/docs/member-roles'\">查看权限说明</span>\n\n  <!-- 违规三：纯图标按钮未提供无障碍名称，且误用 <a href=\"#\"> 充当重置动作 -->\n  <a href=\"#\" onclick=\"resetFilter(); return false;\">\n    <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"></svg>\n  </a>\n</div>\n```",
+    "exceptionsDetail": "- 当需求确实需要原生 HTML 尚未覆盖的复合交互控件（如多列 TreeGrid、支持异步检索的自定义 Combobox）时，可在严格遵循 WAI-ARIA APG 键盘与角色规范并补充真实浏览器键盘测试的前提下使用非原生容器。\n- 在极紧凑工具栏或表格单元格内，若界面上下文已由表头或紧邻标题清晰标示输入框用途，允许使用 `.sr-only` 视觉隐藏 `<label>` 或 `aria-labelledby` 关联既有可见文本，但仍禁止缺失可编程无障碍名称。",
+    "verificationBoundary": "- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中使用 `page.getByLabel('检索规则（中文、英文或规则编号）')` 校验搜索框 `<label>` 关联，并通过自然 `Tab` 键序及 `Space`/`Enter` 激活校验 `Rule Explorer` 样板中原生 `<button>` 的可聚焦与可操作性。\n- **人工评审边界（`manual`）**：本仓未启用独立 HTML/模板静态插件，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "原生 HTML 尚未提供等价语义的复杂复合控件允许采用自定义容器配合完整 WAI-ARIA APG 键盘与角色实现；紧邻明确上下文的极简输入允许使用视觉隐藏标签，但禁止缺失可编程无障碍名称。",
+    "conditions": [
+      "构建原生 HTML 尚无对应语义的复合小部件（如 TreeGrid、多选 Combobox、富文本工具栏）时，须完整实现对应 WAI-ARIA APG 的 role、tabindex、方向键/Enter/Space 交互与状态属性，并补充真实浏览器键盘测试",
+      "受限于紧凑表头或单输入搜索栏设计无法额外渲染可见独立标签行时，须使用视觉隐藏（.sr-only）的 <label for=\"...\"> 或通过 aria-labelledby 指向既有可见标题/按钮文本，不得仅留 placeholder"
+    ],
+    "approvalAndVerification": "采用自定义交互控件或视觉隐藏标签时，须在代码评审说明理由，并通过 Playwright 键盘流（Tab/Space/Enter）与 getByRole/getByLabel 定位断言验证可用性。"
+  },
+  "verification": {
+    "methods": [
+      "browser",
+      "manual"
+    ],
+    "coverage": "partial",
+    "coverageSummary": "Playwright 真实 Chromium 测试（tests/e2e/rule-explorer.real.spec.ts）通过 getByLabel 断言 Rule Explorer 检索框与 <label> 正确关联，并从页面入口通过 Tab/Space/Enter 验证全部筛选与规则卡片原生 <button> 键盘可达与激活；本仓未引入独立 HTML/模板静态检查器，其他业务页面的标签语义与 id 唯一性须由人工评审把关。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [
+      "tests/e2e/rule-explorer.real.spec.ts"
+    ],
+    "manualReviewPoints": [
+      "核查模板与 JSX 中是否存在绑定 click 事件的 <div>、<span> 或 <p> 伪按钮，改为原生 <button type=\"button|submit\"> 或 <a href>",
+      "核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同页 id 唯一，或显式包裹），未仅用 placeholder 充当标签",
+      "核查纯图标按钮（如关闭、清除、复制图标）是否提供了可编程无障碍名称（aria-label 或视觉隐藏文本）",
+      "核查页面跳转与页内动作语义是否清晰分离（带目标 URL 的导航用 <a href>，页内操作用 <button>）"
+    ]
+  },
+  "sources": [
+    {
+      "key": "whatwg-html-forms-label",
+      "type": "STANDARD",
+      "name": "WHATWG HTML Living Standard — 4.10.4 The label element",
+      "url": "https://html.spec.whatwg.org/multipage/forms.html#the-label-element",
+      "section": "4.10.4 The label element (#the-label-element, labeled control & native form semantics)",
+      "appliesToVersion": "HTML Living Standard (Verified 2026-12-16)",
+      "verifiedAt": "2026-12-16",
+      "basis": "WHATWG HTML Living Standard 4.10.4（The label element）定义 <label> 通过 for/id 显式关联或直接包裹表单控件，点击标签可激活/聚焦关联控件；同时原生 <button>、<a href> 与 <input>/<select>/<textarea> 内置了可聚焦、激活与表单参与语义。",
+      "boundary": "HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 <div>/<span> 拼装伪控件替代。"
+    },
+    {
+      "key": "w3c-wcag22",
+      "type": "STANDARD",
+      "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
+      "appliesToVersion": "WCAG 2.2 W3C Recommendation",
+      "verifiedAt": "2026-12-15",
+      "basis": "W3C WCAG 2.2（2.1.1 Keyboard、2.4.7 Focus Visible 等准则）要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。",
+      "boundary": "采用原生语义标签与关联 <label> 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。"
+    }
+  ],
+  "relatedRules": [
+    "FE-HTML-001",
+    "FE-A11Y-001",
+    "FE-UX-002"
+  ]
+}

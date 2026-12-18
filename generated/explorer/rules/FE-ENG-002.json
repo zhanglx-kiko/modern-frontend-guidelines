@@ -1,0 +1,103 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-ENG-002",
+  "titleZh": "明确构建编译目标、运行时能力与环境变量边界并审慎引入第三方依赖",
+  "titleEn": "Separate build targets, runtime capabilities, and env boundaries while governing third-party dependencies",
+  "summaryEn": "Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, keep server secrets out of public client build env vars, and evaluate necessity, license, and maintenance health before adding dependencies.",
+  "level": "推荐",
+  "chapter": "16",
+  "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
+  "domain": "ENG",
+  "domainNameZh": "工程环境与构建",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "build",
+      "delivery"
+    ],
+    "languages": [
+      "typescript",
+      "javascript",
+      "css",
+      "any"
+    ],
+    "browserBaseline": "Baseline Widely Available（能力评估参考；语法编译目标不等于实机多浏览器验证）",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "浏览器兼容基线声明、构建目标配置与运行时 Web API 降级策略",
+      "客户端公开构建变量与服务端敏感配置隔离",
+      "新增第三方前端依赖的必要性、许可证与供应链维护评审"
+    ]
+  },
+  "sections": {
+    "specification": "1. **严格区分构建编译目标、运行时能力与实测范围**：\n   - **构建编译目标**（如 TypeScript `target`、Vite `build.target`、CSS 降级目标）仅控制源码语法降级，**通常不会自动为缺失的浏览器 Web API 或标准库新增方法注入运行时 polyfill**；\n   - 选用浏览器运行时 API 与 CSS 特性时，参考 **Web Platform Baseline** 评估支持状态：优先采用 `Widely Available` 特性；对 `Newly Available` 或实验性能力必须显式实施运行时特性检测与渐进降级，或经评估引入受控 polyfill；\n   - 严禁把“配置了 `chrome111` / `firefox114` / `safari16.4` 构建目标”宣称为“已在上述全部浏览器实机测试通过”。\n2. **严守客户端公开环境变量与服务端凭据边界**：\n   - 凡经由前端构建器暴露给浏览器的公开前缀环境变量（如 `VITE_*`、`NEXT_PUBLIC_*`、`NUXT_PUBLIC_*`、`PUBLIC_*`）都会在构建期被明文内联至静态资源，**只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；\n   - 严禁将第三方私有 API Key、签名密钥、管理员 Token 或内部数据库连接信息通过客户端公开变量下发，亦不得在源码中硬编码默认密钥兜底；敏感调用必须由受控服务端或 BFF 代理完成。\n3. **审慎引入并持续治理第三方依赖**：\n   - 新增第三方 npm 包前，优先核实原生 Web/ES 标准能力或项目既有模块是否已能简洁满足需求；\n   - 确需引入时，必须核查四项要素并在变更说明中留痕：**必要性与可替代性**、**开源许可证与本项目兼容性**（警惕强传染性或未声明许可的包）、**维护活跃度与安全响应记录**、**传递依赖深度及客户端包体积影响**。",
+    "rationale": "- **混淆编译目标与运行时能力**：在源码里调用较新的 Web API（例如某些新型标准集合方法或实验性 DOM API），构建顺利通过但旧版支持浏览器运行期直接抛出 `TypeError`，导致核心页面白屏；\n- **环境变量越界泄漏凭据**：开发者图省事给私密凭证加上 `VITE_` 或 `NEXT_PUBLIC_` 前缀后，密钥随 `assets/*.js` 公开发布到 CDN，任何用户打开开发者工具即可提取并滥用配额或入侵后端；\n- **依赖无序膨胀与供应链风险**：为几行简单格式化或校验逻辑引入多年停更、许可不明或携带数十个深层传递依赖的包，会显著增大首屏 JS 体积、拖慢构建并扩大安全漏洞与合规风险面。",
+    "compliantExamples": "```ts\n// 1. 清晰隔离客户端公开配置：缺失必需配置时显式报错，绝不硬编码私钥或敏感默认值\nexport interface PublicRuntimeConfig {\n  readonly apiBaseUrl: string;\n  readonly appEnv: 'development' | 'staging' | 'production';\n}\n\nexport function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {\n  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();\n  if (!apiBaseUrl || !/^https?:\\/\\//.test(apiBaseUrl)) {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  const rawEnv = env.VITE_APP_ENV ?? 'development';\n  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {\n    throw new Error(`Unsupported VITE_APP_ENV value: ${rawEnv}`);\n  }\n  return { apiBaseUrl, appEnv: rawEnv };\n}\n\n// 2. 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API\nexport async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {\n  if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {\n    await navigator.clipboard.writeText(url);\n    return 'copied';\n  }\n  return 'manual-fallback';\n}\n```",
+    "nonCompliantExamples": "```ts\n// 违规 1：将私密网关密钥放入客户端公开变量，并在缺失时硬编码默认密钥\nconst SECRET_API_KEY = import.meta.env.VITE_INTERNAL_ADMIN_SECRET || 'sk-prod-hardcoded-fallback';\n\n// 违规 2：误以为配置了现代 build.target 就一定存在对应运行时 API，不做任何能力检测直接调用\nexport async function sendSignedAudit(payload: unknown): Promise<void> {\n  await navigator.clipboard.writeText(JSON.stringify(payload));\n  await fetch('/api/audit', {\n    method: 'POST',\n    headers: { 'X-Admin-Secret': SECRET_API_KEY },\n    body: JSON.stringify(payload)\n  });\n}\n```\n\n上述反例将私有密钥明文打入前端静态包并附带硬编码后门默认值，同时未核查目标运行环境的 `navigator.clipboard` 可用性（在非安全上下文或受限宿主下会直接抛出运行期异常）。",
+    "exceptionsDetail": "- 仅在受控内网固定内核容器（如明确锁死版本号的内部桌面壳）中运行的应用，可根据实测固定内核版本使用对应运行时 API，但仍须在架构文档注明适用宿主限制。\n- 面向公开客户端的敏感凭据隔离属于安全底线，不可因开发便捷性将服务端私钥注入前端公开环境变量。\n- 纯构建期 Node 开发依赖不计入浏览器首屏包体，但仍须核查开源许可证、Node 兼容范围与供应链来源可靠性。",
+    "verificationBoundary": "- **仅人工审核（`manual-only`）**：构建目标声明与实际运行时能力是否匹配、公开环境变量语义是否涉密以及第三方包维护健康度与许可证业务适配性，无法由通用语法 linter 自动判定。\n- 建议结合 PR 依赖审查清单、构建产物敏感关键词检索以及浏览器真实运行测试共同把关。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "受控封闭运行时环境或隔离实验分支可按实际宿主调整浏览器基线与依赖评估流程，但任何面向浏览器分发的环境变量均不允许携带服务端密钥。",
+    "conditions": [
+      "明确限定在单一受控内核运行的内网终端或桌面容器（如固定版本 Electron），可依据实测内核版本采用高于 Baseline Widely Available 的特性，但须在工程文档写明宿主前提",
+      "一次性原型验证分支可临时评估候选第三方库，但合并进入主干或生产发布前必须补齐许可证、维护状态与包体核查"
+    ],
+    "approvalAndVerification": "在项目依赖台账或变更说明中记录宿主基线或新增依赖评估依据，并通过检索构建产物确认未打包进敏感凭据字面量。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "构建配置与兼容性口径是否混淆、前端公开环境变量是否混入敏感凭据以及新增依赖的许可证和维护健康度评估，需结合构建配置、构建产物审查与依赖变更评审记录人工核验。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "核对构建配置（如 vite.config.ts 的 build.target、tsconfig.json 的 target/lib、browserslist）与对外文档口径，确认未将语法转译目标误述为多浏览器实机已验证或已自动补齐全部运行时 polyfill",
+      "核对使用尚未达到 Baseline Widely Available 的 Web API 时，是否实施特性检测、降级回退或显式 polyfill 决策",
+      "核对带客户端暴露前缀的环境变量（如 VITE_*、NEXT_PUBLIC_*、NUXT_PUBLIC_*、PUBLIC_*）仅包含可公开配置，不含密钥、私密令牌、数据库地址或内部签名凭据",
+      "核对新增第三方依赖均给出不可替代用途、开源许可证类型（与本项目许可兼容）、传递依赖与包体影响及近期维护状态评估"
+    ]
+  },
+  "sources": [
+    {
+      "key": "webdev-baseline",
+      "type": "OFFICIAL",
+      "name": "web.dev — Web Platform Baseline",
+      "url": "https://web.dev/baseline",
+      "section": "Baseline Widely Available vs Newly Available feature classification",
+      "appliesToVersion": "Web Platform Baseline (Verified 2026-12-16)",
+      "verifiedAt": "2026-12-16",
+      "basis": "web.dev Web Platform Baseline 将跨核心浏览器引擎支持度划分为 Widely Available 与 Newly Available 等清晰状态，可作为判断 Web 平台特性可用性与渐进增强边界的客观参考。",
+      "boundary": "Baseline 反映主流浏览器引擎的规范支持阶段，并不意味着打包工具的 build.target 会自动注入缺失的运行时 API polyfill，也不替代在目标真实设备与浏览器上的兼容验证。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-15",
+      "basis": "凌霄版构建与依赖治理建议：严格区分语法编译目标、运行时 API 能力与实测范围，严禁向客户端公开环境变量注入服务端密钥，并在引入新依赖前审查用途必要性、开源许可与维护状态。",
+      "boundary": "本条属于【推荐】级工程实践；具体支持的浏览器清单、组织许可白名单与敏感配置扫描策略应结合项目安全合规基线执行。"
+    }
+  ],
+  "relatedRules": [
+    "FE-ENG-001",
+    "FE-PERF-001",
+    "FE-SEC-002"
+  ]
+}

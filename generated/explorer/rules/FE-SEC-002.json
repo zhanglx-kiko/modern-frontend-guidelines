@@ -1,0 +1,104 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-SEC-002",
+  "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界",
+  "titleEn": "Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries",
+  "summaryEn": "Treat frontend build artifacts and public environment variables (such as VITE_*, NEXT_PUBLIC_*, NUXT_PUBLIC_*) as public read-only data, keep private secrets strictly server-side, protect external target=\"_blank\" links with rel=\"noopener noreferrer\", and redact Authorization/Cookie credentials from client logs.",
+  "level": "强制",
+  "chapter": "15",
+  "chapterTitleZh": "前端安全编码",
+  "domain": "SEC",
+  "domainNameZh": "前端安全",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "build",
+      "ssr",
+      "client-runtime",
+      "delivery"
+    ],
+    "languages": [
+      "typescript",
+      "javascript",
+      "html"
+    ],
+    "browserBaseline": "所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发",
+      "外部链接新窗口打开（target=\"_blank\"）与前端日志/错误遥测敏感头脱敏"
+    ]
+  },
+  "sections": {
+    "specification": "1. **前端构建产物与公开环境变量均视为公开只读**：\n   - 所有下发至浏览器的 HTML、JavaScript、CSS、Source Map 及客户端可读配置均对任意终端用户透明，**严禁在前端源码或静态资源中硬编码或内联任何私有密钥、API Secret、签名私钥、数据库连接串或内部管理凭据**；\n   - 构建工具与元框架向浏览器暴露的公开前缀环境变量（如 Vite `VITE_*`、Next.js `NEXT_PUBLIC_*`、Nuxt `NUXT_PUBLIC_*`、SvelteKit `PUBLIC_*`）在构建期会被静态替换或注入至客户端包体，**仅允许存放公开非敏感信息**（如站点标题、公开接口前缀、非敏感功能展示开关）。\n2. **私有凭据严格留存服务端**：\n   - 凡需携带第三方私有密钥、OAuth Client Secret、支付签名密钥或内部服务令牌才能访问的能力，必须经由受控后端服务或元框架纯服务端路由（如 BFF / Server Route）代为调用，并在服务端完成用户身份认证与最小权限校验；\n   - 服务端缺少必要配置时应明确报错失败，严禁在代码中写入硬编码默认凭据兜底。\n3. **守住外部链接新窗口边界**：\n   - 所有使用 `target=\"_blank\"` 打开外部站点的 `<a>` 链接，必须显式声明 `rel=\"noopener noreferrer\"`；\n   - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样必须显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。\n4. **前端日志、错误上报与诊断输出强制脱敏**：\n   - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；\n   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。",
+    "rationale": "前端代码运行在不受开发者物理控制的终端浏览器中，任何写入打包产物或由浏览器直接发送的静态密钥，都只需打开浏览器开发者工具的 Network / Sources 面板即可完整提取。常见安全事故包括：\n\n- 开发者为图省事，把需要保密的第三方服务密钥写入 `.env` 中的 `VITE_*` 或 `NEXT_PUBLIC_*` 变量并直接从浏览器发起 `fetch` 请求，上线数分钟即被自动化爬虫扫走导致盗刷与数据泄露；\n- 外部站点链接漏写 `rel=\"noopener noreferrer\"`，导致来源页 URL 中可能附带的业务上下文经 `Referer` 外泄，或在旧嵌入式 WebView 中引发反向标签页劫持（reverse tabnabbing）；\n- 封装请求错误上报时直接把整个 `Request` / `headers` 对象序列化发往第三方监控平台，导致大量线上用户的 `Authorization` Bearer 令牌与 `Cookie` 明文落盘在日志系统中。",
+    "compliantExamples": "```ts\n// 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力\nconst PUBLIC_API_PREFIX = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';\n\nexport async function createCheckoutSession(orderId: string): Promise<Response> {\n  return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    credentials: 'same-origin',\n    body: JSON.stringify({ orderId })\n  });\n}\n\n// 2. 客户端日志与错误遥测统一脱敏敏感请求头，绝不输出 Authorization / Cookie 原文\nconst SENSITIVE_HEADER_NAMES = new Set([\n  'authorization',\n  'proxy-authorization',\n  'cookie',\n  'set-cookie',\n  'x-api-key'\n]);\n\nexport function redactHeadersForLog(headers: Headers): Record<string, string> {\n  const safeRecord: Record<string, string> = {};\n  headers.forEach((value, key) => {\n    const normalized = key.toLowerCase();\n    safeRecord[key] = SENSITIVE_HEADER_NAMES.has(normalized) ? '[REDACTED]' : value;\n  });\n  return safeRecord;\n}\n```\n\n```html\n<!-- 3. 外部站点新窗口链接显式声明 rel=\"noopener noreferrer\" -->\n<a href=\"https://example.org/security-reference\" target=\"_blank\" rel=\"noopener noreferrer\">\n  查看外部安全文档\n</a>\n```",
+    "nonCompliantExamples": "```ts\n// 违规一：将应仅留存服务端的私有凭据放入公开前端环境变量前缀，并在浏览器直发给第三方服务\nconst exposedProviderSecret =\n  import.meta.env.VITE_PAYMENT_PROVIDER_SECRET ?? '<PLACEHOLDER_DO_NOT_PUT_SECRETS_IN_CLIENT>';\n\nexport async function callThirdPartyDirectlyFromBrowser(\n  requestHeaders: Headers,\n  payload: Record<string, unknown>\n): Promise<Response> {\n  requestHeaders.set('Authorization', `Bearer ${exposedProviderSecret}`);\n\n  // 违规二：直接将包含 Authorization / Cookie 的原始请求头输出到控制台或远端错误日志\n  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));\n\n  return fetch('https://api.third-party.example/v1/charges', {\n    method: 'POST',\n    headers: requestHeaders,\n    body: JSON.stringify(payload)\n  });\n}\n```\n\n```html\n<!-- 违规三：外部新窗口链接未显式声明 rel=\"noopener noreferrer\" -->\n<a href=\"https://partner.example/report\" target=\"_blank\">打开外部合作页面</a>\n```",
+    "exceptionsDetail": "- 私有密钥禁止进入客户端包体、以及前端日志与遥测禁止输出认证凭据原文均**不设业务豁免**；若发现任何真实凭据曾误入前端仓库、构建产物、日志或公开文档，必须立即移除并执行密钥轮换。\n- 第三方服务明确设计为公开嵌入浏览器的前端发布标识（如受来源域名白名单和服务端独立验签保护的公开站点标识）不属于私有密钥，但仍须在配置注释中显式标注其公开属性与权限边界。\n- 仅在明确需要 `window.opener` 双向通信且严格校验同源 `origin` 的站内弹窗场景下，可经安全评审豁免 `noopener`；所有跨站外部链接均不得省略 `rel=\"noopener noreferrer\"`。",
+    "verificationBoundary": "- **仅人工评审与项目安全门禁（`manual-only`）**：本仓未内置针对任意业务仓库的秘密扫描器，也无法通过单一语法 lint 判断某环境变量是否属于敏感凭据。\n- **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）、构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）与客户端日志脱敏单元测试纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "私有密钥禁止进入前端产物及前端日志脱敏红线不允许豁免；仅明确设计为公开分发的前端站点标识或受控同源协作弹窗存在适用界定说明。",
+    "conditions": [
+      "第三方厂商明确界定为可公开嵌入客户端的非私密发布标识（如配合域名白名单与服务端独立校验的公开站点 Key 或匿名埋点测量 ID），须在配置文档注明其公开属性与服务端校验边界",
+      "确需通过 window.opener 建立双向通信的严格同源弹窗，经安全评审并实施严格 origin 校验后可按同源协作方案处理；跨站外部链接仍须保持 rel=\"noopener noreferrer\""
+    ],
+    "approvalAndVerification": "涉及公开客户端标识或同源协作窗口时，须在安全评审记录中写明权限边界，并通过检查打包产物与抓包日志确认未泄露任何私有凭据或认证头。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "环境变量是否属于敏感凭据、构建产物及日志/遥测是否夹带密钥与认证头需结合业务语义与运行时边界判断，本仓未内置通用秘密扫描门禁，须通过人工安全评审、构建产物排查与项目 CI 秘密扫描工具协同验证。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "核查 .env 模板、构建配置与客户端源码中带公开前缀（如 VITE_、NEXT_PUBLIC_、NUXT_PUBLIC_、PUBLIC_）的变量是否仅含非敏感公开配置，确认私有密钥严格留存服务端且未内联进浏览器包体",
+      "核查依赖私有密钥或高权限令牌的第三方 API 调用是否已收敛至受控后端或服务端路由（BFF），浏览器仅调用经认证鉴权的自有接口",
+      "核查所有使用 target=\"_blank\" 打开外部站点的链接及 window.open 外链调用是否显式配置 rel=\"noopener noreferrer\"（或 noopener,noreferrer 特性参数）",
+      "核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数，且缺少配置时明确报错而非回退硬编码默认值"
+    ]
+  },
+  "sources": [
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-15",
+      "basis": "凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、新窗口外链显式标注 rel=\"noopener noreferrer\"、前端日志与遥测强制脱敏 Authorization/Cookie 等凭据”确立为强制安全红线。",
+      "boundary": "属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。"
+    },
+    {
+      "key": "whatwg-fetch-standard",
+      "type": "STANDARD",
+      "name": "WHATWG Fetch Standard",
+      "url": "https://fetch.spec.whatwg.org/#fetch-method",
+      "section": "2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch)",
+      "appliesToVersion": "Fetch Living Standard (Verified 2026-12-17)",
+      "verifiedAt": "2026-12-17",
+      "basis": "WHATWG Fetch 标准明确浏览器发起网络请求时的请求头、请求体与凭据模式均在客户端用户代理侧构造和传输，因此任何发送自浏览器的静态密钥头均对客户端完全可见。",
+      "boundary": "Fetch 标准定义的是客户端网络传输协议语义，不提供在浏览器构建产物中隐藏私有密钥或阻止终端用户查看出站请求头的能力。"
+    }
+  ],
+  "relatedRules": [
+    "FE-SEC-001",
+    "FE-SSR-001",
+    "FE-SSR-002",
+    "FE-ENG-002"
+  ]
+}

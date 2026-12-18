@@ -1,0 +1,221 @@
+---
+id: FE-SEC-001
+titleZh: 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点
+titleEn: Render untrusted text as plain text by default and forbid unsanitized writes to dangerous HTML sinks
+summaryEn: Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML.
+level: 强制
+chapter: '15'
+domain: SEC
+status: active
+introducedIn: '0.1.0'
+scope:
+  hosts:
+    - browser
+    - universal
+  phases:
+    - authoring
+    - ssr
+    - hydration
+    - client-runtime
+  languages:
+    - html
+    - javascript
+    - typescript
+  browserBaseline: '所有现代桌面与移动浏览器及主流前端模板渲染引擎（原生 DOM、React、Vue、Angular、Svelte）'
+  frameworks: []
+  metaFrameworks: []
+  scenarios:
+    - 用户输入、URL 查询参数、API 响应文案与 Markdown 摘要渲染
+    - 受控富文本片段展示与动态外部链接 href 绑定
+sources:
+  - key: mdn-element-innerhtml
+    basis: 'MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。'
+    boundary: 'MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。'
+  - key: owasp-xss-prevention
+    basis: 'OWASP 跨站脚本（XSS）防护参考强调按输出上下文执行安全编码、最小化危险 HTML 注入点，并对确需呈现的富文本实施白名单 HTML 净化与安全响应头纵深防御。'
+    boundary: 'OWASP 属于业界权威安全工程参考（INDUSTRY），明确区别于 W3C/WHATWG 开放技术标准；客户端净化不能替代服务端输出治理与内容安全策略（CSP）。'
+  - key: lx-engineering-policy
+    basis: '凌霄版将“默认纯文本输出、禁止未净化直写 innerHTML / dangerouslySetInnerHTML / v-html / {@html}、显式校验动态链接协议白名单”确立为强制前端安全红线。'
+    boundary: '仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。'
+verification:
+  methods:
+    - manual
+  coverage: manual-only
+  coverageSummary: '危险 HTML 注入点的数据来源可信度、动态链接协议白名单及富文本净化器策略难以由本仓当前通用静态规则完整判定，须结合全仓关键词检索、人工安全评审及针对性单元测试共同验证。'
+  checkers: []
+  fixtures: []
+  tests: []
+  manualReviewPoints:
+    - '检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点'
+    - '核查用户输入、URL 参数、接口返回文本、错误消息与本地缓存是否默认经由 textContent 或框架默认转义插值输出，未通过拼接 HTML 字符串渲染普通文本'
+    - '核查所有动态绑定至 <a href>、<img src> 等属性的外部地址是否通过 URL 解析执行显式协议白名单校验（如仅放行 https: / http: 或受控站内路径）'
+    - '核查确需渲染富文本的豁免模块是否统一经过持续维护的 DOM 级白名单净化器，未手写正则黑名单替换过滤 HTML'
+exceptions:
+  allowed: true
+  summary: '仅当业务明确要求呈现受控富文本内容，或渲染构建期完全由受审静态源码生成且无运行期外部插值的受控片段时，才允许经白名单净化或可信通道使用 HTML 注入点。'
+  conditions:
+    - '公告、文档正文、评论富文本等确需保留有限排版标签的场景：必须集中封装经持续维护的白名单 HTML 净化器，严格限定允许的标签、属性与安全协议'
+    - '构建期由仓库受审代码静态生成且绝不拼接任何运行期不可信字符串的受控只读内容（如经评审的静态内联图标资源）'
+  approvalAndVerification: '每处豁免须在安全评审中登记数据来源与允许标签/属性白名单，并编写单元测试验证非白名单标签、内联事件属性与危险协议会被稳定剔除或拒绝。'
+relatedRules:
+  - FE-HTML-002
+  - FE-API-001
+  - FE-SEC-002
+keywords:
+  zh:
+    - XSS防护
+    - 纯文本渲染
+    - textContent
+    - innerHTML
+    - dangerouslySetInnerHTML
+    - v-html
+    - 白名单净化
+  en:
+    - xss prevention
+    - plain text rendering
+    - textcontent
+    - innerhtml
+    - dangerouslysetinnerhtml
+    - html sanitization
+    - allowlist
+---
+
+## 正文规定
+
+本条依据浏览器 DOM 安全语义及 **OWASP 业界安全工程参考（INDUSTRY，不冒充 W3C/WHATWG 开放标准）** 制定以下强制要求：
+
+1. **不可信文本默认使用纯文本通道渲染**：
+   - 凡来自用户输入、URL 查询参数、路由片段、服务端接口、第三方集成或本地存储的文本，默认必须视作**不可信数据**；
+   - 原生 DOM 渲染必须使用 `textContent`、`document.createTextNode()` 与显式 `document.createElement()` 结构化组装节点；在 React、Vue、Angular、Svelte 等框架中使用默认文本插值，由框架自动转义。
+2. **禁止未经白名单净化直接写入危险 HTML 注入点**：
+   - 严禁将未经严格白名单净化的字符串写入 `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`、React `dangerouslySetInnerHTML`、Vue `v-html`、Svelte `{@html}` 或 Angular `bypassSecurityTrustHtml`；
+   - 即使接口数据“来自自家后端”，只要其中可能包含用户提交内容、历史导入数据或第三方同步文本，同样不得跳过净化直接注入 HTML。
+3. **受控富文本必须采用集中式 DOM 级白名单净化**：
+   - 业务确需渲染富文本时，必须通过经安全评审、持续维护的 DOM 解析级白名单净化器统一清洗，明确收敛允许的标签集、属性集与 URL 协议；
+   - **严禁手写正则表达式黑名单**（例如试图用正则删除特定标签或属性）替代正规 HTML 净化器。
+4. **动态链接与资源地址必须执行协议白名单校验**：
+   - 将不可信字符串赋值给 `<a>` 的 `href`、表单 `action` 或 `window.open` 目标地址前，必须通过 `new URL(...)` 解析并校验 `protocol` 处于受控白名单内（例如仅允许 `https:` 与 `http:`，或严格限定的站内相对路径），拒绝未登记协议。
+5. **与服务端治理及安全响应头形成纵深防御**：
+   - 前端输出编码与净化属于客户端关键防线，仍应与服务端校验、最小化敏感凭据暴露（如 `HttpOnly` 会话 Cookie）及内容安全策略（CSP）协同部署。
+
+## 原因与典型错误后果
+
+当应用程序把不可信文本直接交由浏览器 HTML 解析器解析时，数据与可执行标记之间的边界会被彻底打破，从而引发跨站脚本（XSS）漏洞。OWASP 业界安全参考指出，一旦攻击者能够通过未转义输出点在受害者浏览器上下文中注入可执行代码，就可能窃取前端可读会话状态、伪造用户发起敏感写请求或篡改页面关键业务展示。
+
+常见错误实现包括：
+
+- 为了在提示语里加粗某个关键词，顺手把整条来自接口或搜索框的文案拼进模板字符串再赋给 `element.innerHTML`；
+- 在 React/Vue/Svelte 卡片中直接把外部 Markdown 转换产物或接口描述字段塞进 `dangerouslySetInnerHTML`、`v-html` 或 `{@html}`，误以为“经过 Markdown 渲染就天然安全”；
+- 用几行正则替换试图过滤危险标签，却被大小写混写、嵌套实体编码或非标准属性轻易绕过；
+- 未校验外部个人主页链接的 URL 协议，直接写入 `<a href>` 导致点击触发非预期协议执行。
+
+## 正例
+
+```ts
+export interface CommentItem {
+  authorName: string;
+  bodyText: string;
+  homepageUrl?: string;
+}
+
+const ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);
+
+/**
+ * 显式协议白名单校验：仅允许受控 https/http 外部链接，拒绝未知或不可信协议。
+ */
+export function normalizeSafeExternalUrl(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (!ALLOWED_LINK_PROTOCOLS.has(parsed.protocol)) {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 默认纯文本通道：使用 DOM 节点 API 与 textContent 组装视图，不向 innerHTML 写入不可信文本。
+ */
+export function renderCommentCard(item: CommentItem): HTMLElement {
+  const article = document.createElement('article');
+  article.className = 'comment-card';
+
+  const authorEl = document.createElement('strong');
+  authorEl.textContent = item.authorName;
+
+  const bodyEl = document.createElement('p');
+  bodyEl.textContent = item.bodyText;
+
+  article.append(authorEl, bodyEl);
+
+  if (typeof item.homepageUrl === 'string' && item.homepageUrl.trim().length > 0) {
+    const safeHref = normalizeSafeExternalUrl(item.homepageUrl);
+    if (safeHref !== null) {
+      const link = document.createElement('a');
+      link.href = safeHref;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '访问作者主页';
+      article.append(link);
+    }
+  }
+
+  return article;
+}
+
+export interface AllowlistHtmlSanitizer {
+  sanitize(dirtyHtml: string): string;
+}
+
+/**
+ * 受控富文本唯一封装入口：必须注入经过安全审计的白名单净化器，再将净化结果挂载至容器。
+ */
+export function renderSanitizedRichFragment(
+  container: HTMLElement,
+  untrustedRichHtml: string,
+  sanitizer: AllowlistHtmlSanitizer
+): void {
+  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
+  const template = document.createElement('template');
+  template.innerHTML = cleanHtml;
+  container.replaceChildren(template.content.cloneNode(true));
+}
+```
+
+## 反例
+
+```ts
+interface UnsafeCommentItem {
+  authorName: string;
+  bodyHtml: string;
+  homepageUrl: string;
+}
+
+// 违规一：将不可信用户/接口文本直接拼接到 HTML 字符串并写入 innerHTML（同理禁止直写 dangerouslySetInnerHTML / v-html / {@html}）
+export function renderUnsafeComment(container: HTMLElement, item: UnsafeCommentItem): void {
+  container.innerHTML =
+    `<article>` +
+    `<strong>${item.authorName}</strong>` +
+    `<p>${item.bodyHtml}</p>` +
+    `<a href="${item.homepageUrl}">访问作者主页</a>` +
+    `</article>`;
+}
+
+// 违规二：依赖脆弱正则黑名单充当“净化器”，仍直接写入 HTML 注入点
+export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: string): void {
+  const superficiallyStripped = rawHtml.replace(/<iframe[\s\S]*?<\/iframe>/gi, '');
+  container.innerHTML = superficiallyStripped;
+}
+```
+
+## 例外与不适用条件
+
+- 仅当业务明确需要保留有限富文本排版（如受控帮助中心正文、公告编辑器输出）时，允许通过集中封装、经安全评审的 DOM 级白名单净化器渲染受控 HTML，并须同步收敛允许标签、属性与安全协议。
+- 完全由仓库内受审源代码在构建期静态生成、且不包含任何运行期外部输入插值的静态只读片段（如内置静态图标模板），经评审确认无外部数据流入后可按静态资源管理。
+
+## 检查方式与覆盖边界
+
+- **仅人工评审与项目安全测试（`manual-only`）**：本仓未启用覆盖多框架模板的通用安全静态分析规则；工程中应结合源码扫描（检索 `innerHTML`、`insertAdjacentHTML`、`dangerouslySetInnerHTML`、`v-html`、`{@html}`）、安全评审以及针对净化封装和协议白名单的单元测试落实防线。
+- **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。

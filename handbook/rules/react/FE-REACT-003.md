@@ -1,0 +1,287 @@
+---
+id: FE-REACT-003
+titleZh: 仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数
+titleEn: Use useEffect only to synchronize with external systems with exhaustive dependencies and cleanup
+summaryEn: 'Reserve React useEffect for synchronizing with external systems rather than deriving state or handling user events, declare complete dependencies without lint suppression, and always return a cleanup function for subscriptions or async work.'
+level: 推荐
+chapter: '07'
+domain: REACT
+status: active
+introducedIn: '0.1.0'
+scope:
+  hosts:
+    - browser
+    - universal
+  phases:
+    - authoring
+    - client-runtime
+  languages:
+    - typescript
+    - javascript
+  languageVersion: TypeScript 6.0 / ES2022+
+  frameworks:
+    - name: React
+      version: '19.x'
+  metaFrameworks: []
+  scenarios:
+    - 订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例
+    - 根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理
+sources:
+  - key: react-state-and-effects
+    basis: 'React 19 官方指南明确指出 useEffect 用于连接并同步 React 之外的外部系统，纯数据派生应在渲染期直接计算，交互动作应放在事件处理器中，且外部同步应成对提供清理逻辑。'
+    boundary: '本条属于 React 架构与副作用治理建议，并非语言语法强制；复杂性能场景下可按需结合 useMemo、外部状态库或数据请求库降低手写 Effect 比例。'
+  - key: react-eslint-hooks-rules
+    basis: '官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。'
+    boundary: 'exhaustive-deps 只能检查依赖是否齐全，无法判断某段逻辑是否本就不该写入 useEffect，也无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。'
+verification:
+  methods:
+    - static
+    - browser
+    - manual
+  coverage: partial
+  coverageSummary: '根仓 eslint.config.mjs 已启用 eslint-plugin-react-hooks 7.1.1 的 react-hooks/exhaustive-deps（warn），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；是否滥用 Effect 同步派生值及异步清理的乱序保护仍须结合浏览器验证与人工评审核验。'
+  checkers:
+    - tool: eslint-plugin-react-hooks
+      ruleKey: react-hooks/exhaustive-deps
+      configRef: eslint.config.mjs
+      optionsSummary: "'warn'（推荐级规则，覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
+      severity: warn
+      requireTypeInfo: false
+      targetScopes:
+        - react-tsx
+      targetPaths:
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+  fixtures:
+    - fixtures/lint/compliant/fe-react-003-exhaustive-deps.tsx
+    - fixtures/lint/violations/fe-react-003-missing-dep.tsx
+  tests:
+    - scripts/verify-fixtures.mjs
+    - scripts/verify-examples.mjs
+  manualReviewPoints:
+    - '核对每个 useEffect 是否确实在同步外部系统；凡是在 Effect 内仅根据 props/state 调用 setState 生成派生值的代码，应改为渲染期直接计算或以 key 重置子树'
+    - '核对依赖数组是否完整包含 Effect 体内读取的所有响应式值，严禁使用 eslint-disable 注释跳过 react-hooks/exhaustive-deps'
+    - '核对监听、定时器、第三方实例与异步请求类 Effect 是否均返回对称清理函数（含 AbortController 或局部 ignore 过期保护标志）'
+    - '核对在 React StrictMode 下挂载 -> 清理 -> 重挂载循环中，不会出现重复监听器、泄露定时器或过期响应覆盖新状态'
+exceptions:
+  allowed: true
+  summary: '在已有成熟数据请求框架或明确需要与外部命令式库桥接时，可将 Effect 封装在专用自定义 Hook 或数据层，但仍须遵守完整依赖与对称清理原则。'
+  conditions:
+    - '需要基于浏览器渲染后真实几何尺寸（getBoundingClientRect）同步布局测量避免闪烁时，可使用 useLayoutEffect 替代 useEffect，并同样提供清理函数与完整依赖'
+    - '使用 React 19 use() + Suspense 或框架数据层管理异步加载时，无需手写数据拉取型 useEffect，应优先采用框架推荐机制'
+  approvalAndVerification: '封装外部库或复杂同步的自定义 Hook 须在 StrictMode 下通过单元或浏览器测试验证卸载与参数快速切换时的清理完整性。'
+relatedRules:
+  - FE-CMP-001
+  - FE-ASYNC-001
+  - FE-PERF-003
+  - FE-REACT-001
+keywords:
+  zh:
+    - useEffect边界
+    - 外部系统同步
+    - 依赖数组完整
+    - 清理函数
+    - 避免多余Effect
+    - 过期请求防护
+  en:
+    - useEffect
+    - external system sync
+    - exhaustive deps
+    - effect cleanup
+    - derived state
+    - abort controller
+---
+
+## 正文规定
+
+1. **严格限定 `useEffect` 的使用动机**：仅当组件需要与 React 之外的**外部系统**保持同步时（例如浏览器全局事件、定时器、WebSocket、`IntersectionObserver`、第三方非 React DOM 组件、基于当前展示参数的网络订阅或拉取），才应编写 `useEffect`。
+2. **禁止用 `useEffect` 替代纯派生计算或事件响应**：
+   - 可由现有 `props` 与 `state` 直接推导的值，应在渲染期间直接计算（开销显著时使用 `useMemo`），不得额外维护一份冗余 `state` 再用 `useEffect` 同步写入；
+   - 由用户点击、提交等显式交互引发的动作应写在对应事件处理函数中，不得通过“事件里改一个状态 -> `useEffect` 里监听它去发请求”绕远路；
+   - 切换目标实体需要重置子表单状态时，优先通过变更子组件 `key` 重置实例，而非在 `useEffect` 中批量手动重置字段。
+3. **声明完整、诚实的依赖数组**：Effect 体内读取的所有响应式值（`props`、`state` 以及组件体内派生的变量和函数）都**必须**如实列入依赖数组。禁止通过 `eslint-disable` 屏蔽 `react-hooks/exhaustive-deps` 来“让它只在挂载时运行一次”；若依赖触发了预期外的重跑，应通过函数式更新 `setState((prev) => ...)`、将常量或纯函数移出组件、或在 Effect 内部声明局部函数等方式重构代码。
+4. **始终返回对称清理函数**：凡是注册监听器、定时器、观察者、第三方实例或发起异步请求的 `useEffect`，都必须返回清理函数（`return () => { ... }`）撤销注册或通过 `AbortController` 与局部 `cancelled` 标志阻断过期响应写回（协同遵守 `FE-ASYNC-001` 与 `FE-PERF-003`）。
+
+## 原因与典型错误后果
+
+滥用 `useEffect` 是 React 应用性能退化与状态错乱的首要诱因：
+
+- **冗余状态与双重渲染闪烁**：在 `useEffect` 中把 `props` 同步到 `state`，会导致组件先用旧状态提交一次屏幕绘制，再紧接着触发第二次重渲染，造成肉眼可见的闪屏并放大级联重渲染链；
+- **隐藏依赖导致闭包陈旧（Stale Closure）**：为了“避免重跑”而刻意删减依赖并压制 lint 告警，会让回调长期持有过期的 `props`/`state` 快照，在用户切换筛选条件或账号后提交错误数据；
+- **缺少清理引发泄漏与竞态**：忘记移除 `window` 监听器、关闭 `setInterval` 或中止旧请求，在路由切换与参数快速变更后会引发内存持续增长，甚至出现旧接口晚到覆盖当前详情页的严重竞态缺陷。
+
+## 正例
+
+```tsx
+import { useEffect, useState } from 'react';
+
+interface RuleDetail {
+  readonly id: string;
+  readonly title: string;
+}
+
+function isRuleDetail(value: unknown, expectedId: string): value is RuleDetail {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    'id' in value &&
+    'title' in value &&
+    typeof value.id === 'string' &&
+    value.id === expectedId &&
+    typeof value.title === 'string' &&
+    value.title.trim().length > 0
+  );
+}
+
+interface RuleDetailPanelProps {
+  readonly ruleId: string;
+  readonly filterKeyword: string;
+  readonly items: readonly RuleDetail[];
+}
+
+export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPanelProps) {
+  const [detail, setDetail] = useState<RuleDetail | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window === 'undefined' ? 1280 : window.innerWidth
+  );
+
+  // 合规一：派生列表直接在渲染期计算，不使用多余 useEffect + setState
+  const visibleItems = items.filter((item) =>
+    item.title.toLowerCase().includes(filterKeyword.trim().toLowerCase())
+  );
+
+  // 合规二：同步外部浏览器 resize 事件，依赖诚实且返回对称清理函数
+  useEffect(() => {
+    function handleResize(): void {
+      setViewportWidth(window.innerWidth);
+    }
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  // 合规三：同步外部网络资源，完整声明目标 ruleId 和重试次数 attempt，同时结合 AbortController 与局部 cancelled 标志
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+    const timer = setTimeout(() => controller.abort(), 8_000);
+
+    async function loadDetail(): Promise<void> {
+      try {
+        setDetail(null);
+        setErrorMessage(null);
+        const response = await fetch(`/api/rules/${encodeURIComponent(ruleId)}`, {
+          signal: controller.signal
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const payload: unknown = await response.json();
+        if (cancelled) return;
+        if (!isRuleDetail(payload, ruleId)) {
+          throw new Error('规则详情返回结构无效或与目标编号不匹配');
+        }
+        setDetail(payload);
+      } catch (error: unknown) {
+        if (cancelled) return;
+        if (controller.signal.aborted) {
+          setErrorMessage('加载超时，请重新加载');
+          return;
+        }
+        setErrorMessage(error instanceof Error ? error.message : '加载失败');
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    loadDetail().catch(() => {
+      // 异常已在内部 try/catch 收敛处理
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [ruleId, attempt]);
+
+  return (
+    <section data-viewport={viewportWidth}>
+      <p>匹配条目：{visibleItems.length}</p>
+      {errorMessage ? (
+        <p role="alert">
+          {errorMessage}{' '}
+          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+            重新加载
+          </button>
+        </p>
+      ) : (
+        <p>{detail?.title ?? '加载中...'}</p>
+      )}
+    </section>
+  );
+}
+```
+
+## 反例
+
+```tsx
+import { useEffect, useState } from 'react';
+
+interface RuleDetail {
+  readonly id: string;
+  readonly title: string;
+}
+
+export function BadEffectPanel({
+  ruleId,
+  filterKeyword,
+  items
+}: {
+  ruleId: string;
+  filterKeyword: string;
+  items: readonly RuleDetail[];
+}) {
+  const [visibleItems, setVisibleItems] = useState<readonly RuleDetail[]>([]);
+  const [detail, setDetail] = useState<RuleDetail | null>(null);
+
+  // 违规一：用 useEffect 同步纯派生状态，造成多余渲染与首帧空白闪烁
+  useEffect(() => {
+    setVisibleItems(items.filter((item) => item.title.includes(filterKeyword)));
+  }, [items, filterKeyword]);
+
+  // 违规二：遗漏 ruleId 依赖、未提供清理函数、未防过期响应覆盖
+  useEffect(() => {
+    fetch(`/api/rules/${ruleId}`)
+      .then((res) => res.json())
+      .then((data: RuleDetail) => setDetail(data));
+
+    const timer = window.setInterval(() => {
+      console.info('heartbeat', ruleId);
+    }, 5000);
+    // 违规三：未返回 clearInterval(timer)，卸载后定时器永久泄漏
+    void timer;
+  }, []);
+
+  return (
+    <div>
+      <p>{visibleItems.length}</p>
+      <p>{detail?.title}</p>
+    </div>
+  );
+}
+```
+
+## 例外与不适用条件
+
+- **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`，但仍须遵守完整依赖与清理要求，并注意 SSR 环境不执行 `useLayoutEffect`。
+- **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`。
+- **推荐级别说明**：本条定级为“推荐”，允许在遗留代码重构过渡期分步移除冗余 Effect，但新增代码中涉及外部订阅、定时器或异步竞态的清理不得省略。
+
+## 检查方式与覆盖边界
+
+- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'warn'`（与本条【推荐】等级一致），并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。
+- **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则无法识别“本可用渲染期派生替代的冗余 Effect”，也不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查。

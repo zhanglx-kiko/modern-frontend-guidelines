@@ -1,0 +1,95 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-REACT-001",
+  "titleZh": "保持 React 组件与自定义 Hook 渲染纯度",
+  "titleEn": "Keep React components and custom Hooks pure during rendering",
+  "summaryEn": "Keep React function components and custom Hooks idempotent and side-effect free during render: never mutate props, state, or external variables in place, and move external side effects to event handlers or Effects.",
+  "level": "强制",
+  "chapter": "07",
+  "chapterTitleZh": "React 专项",
+  "domain": "REACT",
+  "domainNameZh": "React",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "hydration",
+      "client-runtime"
+    ],
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "languageVersion": "TypeScript 6.0 / ES2022+",
+    "frameworks": [
+      {
+        "name": "React",
+        "version": "19.x"
+      }
+    ],
+    "metaFrameworks": [],
+    "scenarios": [
+      "React 函数组件渲染逻辑与派生值计算",
+      "自定义 Hook（use*）参数转换、派生封装与渲染期逻辑"
+    ]
+  },
+  "sections": {
+    "specification": "1. **渲染必须幂等（Idempotent）**：对于相同的 `props`、`state` 与 `context` 输入，React 函数组件与自定义 Hook 每次执行渲染都**必须返回等价的结果**，不得依赖随调用次数飘移的隐藏可变状态。\n2. **禁止在渲染期间直接修改既有数据**：\n   - 禁止原地修改传入的 `props` 对象或数组（如 `props.items.sort()`、`props.filter.keyword = ''`）；\n   - 禁止直接修改当前 `state` 对象或嵌套字段后再传给 `setState`，必须构造新的不可变引用；\n   - 禁止在 JSX 元素创建后继续修改其 `props` 对象，也不得修改已传递给自定义 Hook 的外部对象参数。\n3. **禁止在渲染期间执行外部副作用**：不得在组件函数体或自定义 Hook 顶层直接发起网络请求、修改真实 DOM、`document.title`、写入 `localStorage`、注册定时器或修改模块级可变变量。所有外部副作用必须移入事件处理函数（由用户交互触发）或 `useEffect`（同步外部系统）。\n4. **禁止在渲染期间以 `ref.current` 驱动渲染输出**：`ref` 是脱离 React 渲染数据流的逃生舱，渲染函数体不得读取或改写会影响 JSX 输出的 `ref.current` 值。",
+    "rationale": "React 19 的并发渲染、Transitions 中断重启、Suspense 挂起恢复、开发态 `<StrictMode>` 双重调用以及 React Compiler 自动记忆化优化，全部建立在“渲染函数是纯函数”这一前提之上。\n\n一旦在渲染期间直接修改外部对象或触发副作用，会引发以下高隐蔽性缺陷：\n\n- **StrictMode 或并发重绘下状态错乱**：渲染函数被执行两次时，原地 `push` 会导致列表项翻倍，模块级计数器自增会导致序号跳变；\n- **界面不更新或局部失真**：原地修改 `state` 数组再调用 `setItems(items)`，由于对象引用未变，React 的 `Object.is` 判定会跳过重渲染；\n- **SSR 与水合错配**：在渲染体中直接读取可变全局变量或执行副作用，极易造成服务端 HTML 与客户端首屏水合输出不一致，甚至在服务端并发请求间发生状态串扰。",
+    "compliantExamples": "```tsx\nimport { useState } from 'react';\n\nexport interface RuleSummary {\n  readonly id: string;\n  readonly title: string;\n  readonly priority: number;\n}\n\ninterface RuleListProps {\n  readonly items: readonly RuleSummary[];\n  readonly activeCategory: string;\n}\n\nexport function RuleList({ items, activeCategory }: RuleListProps) {\n  const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);\n\n  // 合法：基于不可变副本排序，不修改 props.items 原数组\n  const sortedItems = items.toSorted((a, b) => a.priority - b.priority);\n\n  // 合法：local mutation 仅修改本次渲染新建的局部 Map\n  const badgeById = new Map<string, string>();\n  for (const item of sortedItems) {\n    badgeById.set(item.id, `${activeCategory}:${item.priority}`);\n  }\n\n  // 合法：在事件处理器中以不可变方式更新 state\n  function handleToggleSelect(ruleId: string): void {\n    setSelectedIds((prev) =>\n      prev.includes(ruleId) ? prev.filter((id) => id !== ruleId) : [...prev, ruleId]\n    );\n  }\n\n  return (\n    <ul>\n      {sortedItems.map((item) => {\n        const isSelected = selectedIds.includes(item.id);\n        return (\n          <li key={item.id}>\n            <button type=\"button\" onClick={() => handleToggleSelect(item.id)}>\n              {item.title} ({badgeById.get(item.id)}) {isSelected ? '[已选]' : ''}\n            </button>\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n```",
+    "nonCompliantExamples": "```tsx\nimport { useRef, useState } from 'react';\n\ninterface MutableRule {\n  id: string;\n  title: string;\n  priority: number;\n}\n\nlet renderSequence = 0;\n\nexport function ImpureRuleList({ items }: { items: MutableRule[] }) {\n  const [selectedIds, setSelectedIds] = useState<string[]>([]);\n  const renderCountRef = useRef(0);\n\n  // 违规一：原地修改 props.items，破坏调用方数据且在并发/StrictMode 下产生不可预期排序\n  items.sort((a, b) => a.priority - b.priority);\n\n  // 违规二：在渲染期间修改模块级变量并作为展示输出，破坏渲染幂等性\n  renderSequence += 1;\n\n  // 违规三：在渲染期间读写 ref.current 参与界面输出\n  renderCountRef.current += 1;\n\n  // 违规四：在渲染期间直接修改外部 DOM 属性（副作用应移入 useEffect）\n  document.title = `规则总数：${items.length}`;\n\n  function handleSelectBroken(ruleId: string): void {\n    // 违规五：原地修改现有 state 数组并传入同一引用，React 会跳过重渲染\n    selectedIds.push(ruleId);\n    setSelectedIds(selectedIds);\n  }\n\n  return (\n    <section>\n      <p>\n        批次 {renderSequence} / 渲染 {renderCountRef.current}\n      </p>\n      {items.map((item) => (\n        <button key={item.id} type=\"button\" onClick={() => handleSelectBroken(item.id)}>\n          {item.title}\n        </button>\n      ))}\n    </section>\n  );\n}\n```",
+    "exceptionsDetail": "- **局部对象组装（Local Mutation）合法**：在本次渲染调用内部新创建的数组、对象或 `Map`/`Set`，在尚未传递出去之前对其调用 `.push()`、`.set()` 不会影响任何外部状态，属于完全合规的纯渲染实现。\n- **一次性惰性 Ref 初始化**：若某纯工具对象构造开销极高且不能在模块顶层创建，允许在渲染期间执行幂等的 `if (ref.current === null) { ref.current = createInstance(); }`，但不得在渲染期间读取该可变内部状态以改变渲染输出。\n- **作用域边界**：本条仅适用于 React 组件与自定义 Hook；非 React 领域算法内部为性能执行的受控局部原地修改不受本条限制。",
+    "verificationBoundary": "- **当前校验状态（`manual-only`）**：本仓库在隔离样板 `examples/react-next/`（React `19.3.1` + Next.js `16.5.2`）中实践纯渲染派生，但根仓未启用 React Compiler 自动纯度检查，本条在全仓范围仍以人工代码评审与 `<StrictMode>` / 样板行为测试为主。\n- **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助；但静态分析难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "允许对本次渲染内新建局部变量执行局部变更（local mutation）以及幂等的只读惰性 Ref 初始化，但仍不得影响已有外部状态或破坏渲染幂等性。",
+    "conditions": [
+      "在本次渲染函数体内新建的数组、Map 或对象，在尚未返回或暴露给外部前执行 push/set 等局部组装（local mutation）属于合法纯净写法",
+      "使用 ref.current 做一次性的昂贵纯对象惰性初始化（如 if (ref.current === null) ref.current = createFormatter()）时，须确保不依赖且不改变本次渲染视觉输出"
+    ],
+    "approvalAndVerification": "涉及惰性 Ref 初始化或性能优化的例外须在代码评审中核验幂等性，并在 React StrictMode 下通过组件行为测试确认双重渲染无错位或重复副作用。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "当前手册基线将本条登记为人工与运行期行为核验；下游 React 工程可结合 React StrictMode 开发态双重渲染与代码评审识别隐蔽原地变更及渲染期副作用。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "核对组件函数体与自定义 Hook 顶层是否对 props、state 数组或对象调用 sort/reverse/splice/push 或直接属性赋值",
+      "核对渲染期间是否存在网络请求、DOM 读写、document.title 变更、定时器注册或模块级可变变量自增等外部副作用",
+      "核对是否在渲染期间读取或写入 ref.current 作为界面输出依据，导致并发中断重启或 StrictMode 双重渲染时输出不一致",
+      "核对开发环境下开启 <StrictMode> 时，同一批输入渲染两次是否得到完全一致的界面输出与状态"
+    ]
+  },
+  "sources": [
+    {
+      "key": "react-rules-purity",
+      "type": "FRAMEWORK",
+      "name": "React Official Docs — Components and Hooks must be pure",
+      "url": "https://react.dev/reference/rules/components-and-hooks-must-be-pure",
+      "section": "Idempotent rendering, side effects outside render, immutable props and state",
+      "appliesToVersion": "React 19.3",
+      "verifiedAt": "2026-12-16",
+      "basis": "React 19 官方 Rules of React 明确要求组件与自定义 Hook 在渲染期间必须保持幂等与纯净，不可直接修改 props、state、已有外部对象或执行外部副作用。",
+      "boundary": "本条属于 React 渲染模型与并发调度契约，不冒充 ECMAScript 语言标准；仅约束 React 组件与自定义 Hook，不影响普通非 React 业务函数。"
+    }
+  ],
+  "relatedRules": [
+    "FE-CMP-001",
+    "FE-REACT-002",
+    "FE-REACT-003"
+  ]
+}

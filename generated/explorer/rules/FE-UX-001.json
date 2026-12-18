@@ -1,0 +1,95 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-UX-001",
+  "titleZh": "可恢复错误应尽量保留必要上下文并提供恢复入口",
+  "titleEn": "Preserve essential context and provide a recovery entry on recoverable errors",
+  "summaryEn": "Keep active user query/selection context after transient or recoverable failures, distinguish empty results from request failures, offer an explicit retry action, and clear errors upon recovery.",
+  "level": "推荐",
+  "chapter": "13",
+  "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+  "domain": "UX",
+  "domainNameZh": "交互与错误恢复",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "typescript",
+      "javascript",
+      "html",
+      "css"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "数据检索、详情加载与表单提交的可恢复错误反馈",
+      "空结果状态与错误状态区分"
+    ]
+  },
+  "sections": {
+    "specification": "1. 当页面在加载索引、详情或提交可重试操作时发生**可恢复错误**（如网络中断、超时、临时 HTTP `500` / `503`）：\n   - **保留当前必要上下文**：保留用户已输入的关键词、激活的筛选条件以及正在尝试查看的目标标识，不因一次加载失败而整页重置或丢弃用户输入；\n   - **提供清晰的恢复入口**：在错误提示区域直接提供可点击且支持键盘操作的“重试”按钮（并声明 `type=\"button\"`），无需用户刷新整个浏览器页面；\n   - **重试成功后彻底消除错误态**：恢复成功后必须清除错误提示与错误样式，展示最新有效内容。\n2. **明确区分“没有匹配结果”与“请求失败”**：\n   - 无匹配结果时，告知用户当前条件没有命中条目，并提供“清空筛选条件”等调整入口；\n   - 请求失败时，明确说明发生了加载错误（区分网络/HTTP/响应体/数据异常的简明原因），并提供“重试”入口；不得在请求失败时误报“暂无数据”。",
+    "rationale": "前端页面若把所有异常都处理成“清空全部状态并显示暂无数据”，或报错后把用户刚输入的查询词与筛选条件全部抹掉，会带来明显体验与认知障碍：\n\n- 用户误以为目标规则或业务数据真的不存在，而非服务暂时不可用；\n- 网络短暂抖动后用户被迫反复重新输入筛选条件或手工刷新整页；\n- 重试成功后旧的红色错误条依然残留在界面上，导致用户无法判断当前数据是否可信。",
+    "compliantExamples": "以下摘自本仓实际运行的 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 恢复逻辑（重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`）：\n\n```ts\n// 1. 详情加载失败分支：保留 state.query、state.levelFilter 与 state.selectedRuleId，提供可键盘触发的重试按钮\nfunction renderDetailErrorPanel(\n  container: HTMLElement,\n  state: ExplorerState,\n  controller: RuleExplorerController,\n  onUnexpectedError: (error: unknown, context: string) => void\n): void {\n  if (state.detailError === null) {\n    container.hidden = true;\n    container.replaceChildren();\n    return;\n  }\n\n  container.hidden = false;\n  const message = document.createElement('p');\n  message.textContent = `加载规则详情失败：${state.detailError.message}`;\n\n  const retryBtn = document.createElement('button');\n  retryBtn.type = 'button';\n  retryBtn.textContent = '重试加载当前规则';\n  retryBtn.addEventListener('click', () => {\n    controller.retrySelectedRule().catch((error: unknown) => {\n      onUnexpectedError(error, 'retry-detail');\n    });\n  });\n\n  container.replaceChildren(message, retryBtn);\n}\n\n// 2. 空结果分支独立处理：仅当索引正常且 filteredRules 为空时展示，提供重置筛选入口\nfunction renderEmptyFilterResult(\n  container: HTMLElement,\n  controller: RuleExplorerController,\n  searchInput: HTMLInputElement\n): void {\n  const hint = document.createElement('p');\n  hint.textContent = '未找到符合当前检索与筛选条件的规则';\n\n  const resetBtn = document.createElement('button');\n  resetBtn.type = 'button';\n  resetBtn.textContent = '清空筛选并恢复列表';\n  resetBtn.addEventListener('click', () => {\n    controller.clearFilters();\n    searchInput.focus();\n  });\n\n  container.replaceChildren(hint, resetBtn);\n}\n```",
+    "nonCompliantExamples": "```ts\n// 违规：详情加载失败时清空搜索框与已选状态，并把故障伪装成“无结果”\ncatch {\n  state.query = '';\n  state.level = 'ALL';\n  state.selectedRuleId = null;\n  state.rules = [];\n  renderMessage('暂无符合条件的规则');\n}\n```",
+    "exceptionsDetail": "- 认证过期（`401`）、权限拒绝（`403`）或资源永久删除（`404` / `410`）不属于简单原地重试可恢复的错误，应提供重新登录或返回列表入口。\n- 未具备幂等键保障的资金/提交类写接口，发生超时或未知响应时不应提供一键盲重试，需先核查操作结果。\n- 密码、短信验证码、私钥等敏感输入字段按安全约束在校验失败后可主动清空，不应为了保留上下文而明文残留或写入本地存储。",
+    "verificationBoundary": "- **单元测试与浏览器测试（`unit` + `browser`）**：`tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts` 注入失败响应，验证搜索词、筛选条件与选中规则未丢失、点击或键盘触发重试会真实重发请求、重试成功后错误态被清除；`tests/e2e/rule-explorer.real.spec.ts` 验证空结果与错误状态文案及恢复入口清晰区分。\n- **人工评审边界（`manual`）**：静态工具无法判断某类接口错误是否适宜重试或某字段是否敏感，需在需求与代码评审中逐项确认。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "当错误不可重试、写操作非幂等或输入包含敏感凭据时，不应提供盲目重试或继续在界面保留敏感内容。",
+    "conditions": [
+      "认证失效（401）或权限不足（403）应引导重新认证或申请权限，而非反复原样重试失败接口",
+      "目标资源已被永久删除（404/410）时应引导返回列表或刷新目录，而非无限重试",
+      "支付扣款、发券等非幂等写请求结果不明时，不得提供无幂等键保护的盲重试按钮",
+      "密码、一次性验证码（OTP）、银行卡安全码等敏感输入在失败后按安全要求不应明文留存或持久化"
+    ],
+    "approvalAndVerification": "采用例外时需在交互设计或接口契约中明确错误码分类（可重试与不可重试），并通过浏览器测试核对对应分支提示。"
+  },
+  "verification": {
+    "methods": [
+      "unit",
+      "browser",
+      "manual"
+    ],
+    "coverage": "partial",
+    "coverageSummary": "单元测试与 Playwright E2E 验证 Rule Explorer 在详情加载失败时保留搜索词、筛选条件与选中规则，提供重试按钮且重试成功后清除错误，并区分空结果与请求失败；具体业务的重试安全与隐私保留策略需人工评审。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [
+      "tests/unit/async-controller.test.ts",
+      "tests/e2e/rule-explorer.real.spec.ts",
+      "tests/e2e/rule-explorer.async.spec.ts"
+    ],
+    "manualReviewPoints": [
+      "确认请求失败不会清空用户已输入的搜索关键词、筛选条件或表单草稿",
+      "确认空结果文案与请求失败文案、恢复动作明确分离（空结果提供清空/放宽条件，失败提供重试）",
+      "确认不可重试或涉及凭据/敏感字段的场景未盲目保留敏感值或暴露危险重试按钮"
+    ]
+  },
+  "sources": [
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-15",
+      "basis": "凌霄版交互可靠性建议：在瞬时网络抖动、服务端 5xx 或可重试读取失败场景下，保留用户当前输入与选择上下文并提供显式重试入口，可显著降低用户重复劳动与误判。",
+      "boundary": "本条为【推荐】级工程实践，须结合业务幂等性与安全策略判断是否允许自动/手动重试以及是否保留敏感输入。"
+    }
+  ],
+  "relatedRules": [
+    "FE-HTML-001",
+    "FE-API-001",
+    "FE-ASYNC-001",
+    "FE-A11Y-002"
+  ]
+}

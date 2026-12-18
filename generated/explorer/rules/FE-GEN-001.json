@@ -1,0 +1,102 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-GEN-001",
+  "titleZh": "正确区分空值合并（??）与逻辑或（||）避免误覆盖合法假值",
+  "titleEn": "Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values",
+  "summaryEn": "Use nullish coalescing (??) when falling back only on null or undefined so valid 0, false, or empty strings are preserved, while retaining || for intentional boolean or falsy fallbacks rather than banning || mechanically.",
+  "level": "强制",
+  "chapter": "01",
+  "chapterTitleZh": "通用编程规约",
+  "domain": "GEN",
+  "domainNameZh": "通用编程",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "worker",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "languageVersion": "ES2020+ / TypeScript 6.0",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "配置项、数值阈值与分页偏移默认值回退",
+      "布尔功能开关与允许空字符串的可选字段读取"
+    ]
+  },
+  "sections": {
+    "specification": "1. 当逻辑意图是“仅在值为 `null` 或 `undefined` 时采用默认值”，**必须使用空值合并运算符 `??`（或空值赋值 `??=`）**，不得使用逻辑或 `||`，确保合法的 `0`、`false` 与空字符串 `\"\"` 不会被静默覆盖。\n2. 当逻辑意图是布尔条件短路，或业务明确要求将空字符串 `\"\"`、数字 `0` 等假值一并回退时，**允许且应当使用 `||` 或显式条件判断**；**严禁机械禁止 `||`，严禁盲目将布尔表达式或有意过滤空串的 `||` 批量替换为 `??`**。\n3. 需要对外部或解析得到的数值提供默认值时，须注意 `??` **不会**拦截 `NaN`；若输入可能产生 `NaN`，必须通过 `Number.isFinite(value)` 等显式数值校验后再回退。\n4. `??` 与 `||`、`&&` 出现在同一表达式时，必须使用括号明确分组（符合 ECMA-262 语法约束并提升可读性）。",
+    "rationale": "根据 ECMA-262（第 17 版，`13.13 Binary Logical Operators`）：\n\n- `a ?? b` 仅当 `a` 严格为 `null` 或 `undefined` 时才求值并返回 `b`；`0`、`-0`、`0n`、`false`、`\"\"` 与 `NaN` 均会原样返回。\n- `a || b` 会对 `a` 执行 `ToBoolean(a)` 转换，所有假值（`false`、`0`、`-0`、`0n`、`\"\"`、`NaN`、`null`、`undefined`）都会短路进入右侧默认值 `b`。\n\n在真实前端工程中混淆两者的典型后果包括：\n\n- **布尔开关失灵**：用户显式传入 `{ enableCache: false }`，若组件写成 `options.enableCache || true`，开关被强行覆盖回 `true`，关闭功能完全失效；\n- **合法零值被吞没**：分页索引 `pageIndex = 0`、防抖延迟 `debounceMs = 0`、商品库存 `stock = 0` 或折扣 `discount = 0` 在 `value || defaultValue` 下被替换成非零默认值，引发越界查询或计价错误；\n- **用户清空内容无法保存**：表单允许用户将备注清空为 `\"\"`，但代码写成 `draft.note || saved.note` 导致清空动作被旧值覆盖；\n- **反向机械替换陷阱**：若团队机械规定“全部禁止 `||`”，将 `userInput.trim() || '未命名'` 强行改为 `userInput.trim() ?? '未命名'`，则会因为 `\"\"` 不是 nullish 而导致页面渲染出空白标题。",
+    "compliantExamples": "```ts\nexport interface SearchOptions {\n  pageIndex?: number | null;\n  debounceMs?: number | null;\n  enableHighlight?: boolean | null;\n  emptyPlaceholder?: string | null;\n  displayTitle?: string | null;\n}\n\nexport interface NormalizedSearchOptions {\n  pageIndex: number;\n  debounceMs: number;\n  enableHighlight: boolean;\n  emptyPlaceholder: string;\n  displayTitle: string;\n}\n\nexport function normalizeSearchOptions(\n  input: SearchOptions,\n  isAdmin: boolean,\n  hasAuditPermission: boolean\n): NormalizedSearchOptions {\n  // 合规一：仅缺失时回退，保留合法的 0、false 与空字符串 \"\"\n  const rawPage = input.pageIndex ?? 0;\n  const pageIndex = Number.isFinite(rawPage) && rawPage >= 0 ? rawPage : 0;\n\n  const rawDebounce = input.debounceMs ?? 200;\n  const debounceMs = Number.isFinite(rawDebounce) && rawDebounce >= 0 ? rawDebounce : 200;\n\n  const enableHighlight = input.enableHighlight ?? true;\n  const emptyPlaceholder = input.emptyPlaceholder ?? '暂无结果';\n\n  // 合规二：明确要求过滤空白字符串回退默认标题时，保留 || 语义清晰\n  const trimmedTitle = (input.displayTitle ?? '').trim();\n  const displayTitle = trimmedTitle || '默认检索视图';\n\n  // 合规三：布尔权限短路必须继续使用 ||，不强行改为 ??\n  const canInspectMetrics = isAdmin || hasAuditPermission;\n  if (!canInspectMetrics && debounceMs === 0) {\n    return {\n      pageIndex,\n      debounceMs: 100,\n      enableHighlight,\n      emptyPlaceholder,\n      displayTitle\n    };\n  }\n\n  return {\n    pageIndex,\n    debounceMs,\n    enableHighlight,\n    emptyPlaceholder,\n    displayTitle\n  };\n}\n```",
+    "nonCompliantExamples": "```ts\nexport interface BadOptions {\n  pageIndex?: number;\n  debounceMs?: number;\n  enableHighlight?: boolean;\n  customNote?: string;\n}\n\nexport function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {\n  return {\n    // 违规一：合法的 0ms 防抖会被 || 覆盖为 200ms\n    debounceMs: input.debounceMs || 200,\n    // 违规二：显式传入 false 会被 || 强制改写为 true\n    enableHighlight: input.enableHighlight || true,\n    // 违规三：用户主动清空备注（\"\"）会被旧备注覆盖\n    customNote: input.customNote || savedNote,\n    // 违规四：机械将过滤空串的 || 改为 ??，导致 \"\" 无法回退默认标题\n    label: (input.customNote ?? '').trim() ?? '无备注'\n  };\n}\n```",
+    "exceptionsDetail": "- 布尔条件判断（如 `if (isLoading || hasError)`、权限组合 `isAdmin || isMaintainer`）属于标准布尔逻辑短路，应使用 `||`，不属于本条要求改为 `??` 的对象。\n- 业务上明确将 `\"\"`（或 `trim()` 后的空串）视为“无展示内容”并需要回退默认展示文案时，使用 `trimmed || '默认值'` 清晰且合规。\n- 若数值字段既不能为 `null`/`undefined` 也不能为 `NaN` 或负数，应使用显式数值守卫（如 `Number.isFinite(v) && v >= 0`），因为 `??` 不会拦截 `NaN`。",
+    "verificationBoundary": "- **仅人工评审（`manual-only`）**：本条当前未在仓库中配置自动化静态检查器或夹具；即使未来引入类似 `@typescript-eslint/prefer-nullish-coalescing` 的规则，也无法在没有业务语义的情况下准确区分“有意过滤空串”与“误覆盖合法空串”。\n- **测试建议**：对接收配置对象、分页参数、开关布尔值与可清空文本的公共工具函数，应在单元测试中显式断言 `0`、`false`、`\"\"`、`null`、`undefined` 与 `NaN` 的行为。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "不机械禁止 ||；在布尔逻辑组合或业务明确要求把空字符串、0 等假值同样视为“未填写/无效”而回退默认值的场景下，允许继续使用 || 或更直观的显式条件判断。",
+    "conditions": [
+      "布尔条件短路组合（例如 isOwner || hasReviewerRole）属于逻辑运算而非空值默认值回退，应使用 ||，禁止强行改为 ??",
+      "业务展示文案明确要求把空字符串或纯空白字符串回退为占位文本时（例如 title.trim() || \"未命名规则\"），允许使用 ||",
+      "业务上 0 明确属于非法配置（例如正整数分页大小或最小重试间隔）时，应优先使用显式范围校验（Number.isFinite(n) && n > 0 ? n : defaultSize），或在注释清晰的情况下使用 ||"
+    ],
+    "approvalAndVerification": "在代码评审中核对字段合法值域，并在单元测试中覆盖 0、false、\"\"、null、undefined 与 NaN 等边界输入。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "当前规则尚未绑定专用静态检查器或自动化夹具；判断是否应仅针对 null/undefined 回退还是针对空字符串/布尔假值回退依赖业务语义，须通过代码评审与边界值单元测试核对。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "核对数值（如 0 页码、0 延迟、0 折扣）、布尔开关（false）与允许清空的文本字段是否误用 || 导致被默认值覆盖",
+      "核对使用 ?? 兜底经 parseInt/Number 解析后的数值时，是否先用 Number.isFinite() 处理了 NaN（?? 不会对 NaN 回退）",
+      "确认评审中未机械禁止 ||，布尔条件组合与明确要求空串回退的文案逻辑保持清晰表达",
+      "确认 ?? 与 || / && 组合使用时已用括号明确求值优先级"
+    ]
+  },
+  "sources": [
+    {
+      "key": "ecma-nullish-coalescing",
+      "type": "STANDARD",
+      "name": "Ecma International — ECMA-262 17th edition (13.13 Binary Logical Operators: ?? vs ||)",
+      "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-binary-logical-operators",
+      "section": "13.13 Binary Logical Operators (#sec-binary-logical-operators, CoalesceExpression ?? vs LogicalORExpression ||)",
+      "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
+      "verifiedAt": "2026-12-16",
+      "basis": "ECMA-262（第 17 版，ECMAScript 2026）13.13 Binary Logical Operators 规定：空值合并运算符 ?? 仅在左操作数为 undefined 或 null 时求值右操作数，从而保留 0、-0、0n、false、\"\" 与 NaN；逻辑或运算符 || 基于 ToBoolean 真假值短路，任何假值都会触发右操作数回退。",
+      "boundary": "规范同时定义了 ?? 与 || 各自的合法求值语义，且规定 ?? 与 || / && 混用时必须使用括号显式分组。两者各有适用场景，严禁将本条理解为机械禁止 || 或要求把所有布尔/假值回退一律替换为 ??。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-15",
+      "basis": "在读取配置参数、数值限制、开关状态与用户可清空字段时，要求按数据契约显式选择 ??（仅缺失回退）或 ||（真假值回退），可避免 0、false、\"\" 被静默覆盖为默认值。",
+      "boundary": "本条聚焦默认值回退语义的正确性；对于 NaN 等非空非法数值，?? 不会触发回退，仍需配合 Number.isFinite() 等显式范围校验。"
+    }
+  ],
+  "relatedRules": [
+    "FE-JS-002",
+    "FE-TS-002"
+  ]
+}

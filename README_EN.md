@@ -1,0 +1,75 @@
+# Modern Frontend Guidelines (Lingxiao Edition)
+
+[简体中文](./README.md) · **English**
+
+**Executable modern frontend engineering guidelines for frontend developers, quality-governance teams, and AI coding agents.**
+
+- **Chinese Name**: 《现代前端开发手册（凌霄版）》
+- **Current Version & Status**: `0.1.0` (Complete 20-chapter first-edition baseline — **not yet formally released**)
+- **Repository**: https://github.com/zhanglx-kiko/modern-frontend-guidelines
+- **License**: [Apache License 2.0](./LICENSE) (confirmed by the project owner to align with the sister Java handbook; `0.1.0` remains an unreleased development baseline and license confirmation does not authorize formal release; see [`docs/architecture-and-decisions.md`](./docs/architecture-and-decisions.md#2-开源许可证与发布边界)).
+
+> **Language Coverage Notice**: The authoritative normative handbook is written in Simplified Chinese ([`现代前端开发手册（凌霄版）.md`](./%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md)), generated from `handbook/`. [`generated/rule-reference.en.md`](./generated/rule-reference.en.md) and the VitePress English portal (`site/en/`) provide orientation, onboarding, and a **concise English quick-reference index**, not a word-for-word English translation of the full normative manual.
+
+---
+
+## First-Edition Capabilities (`v0.1.0` Unreleased Baseline)
+
+1. **Structured Single Source of Truth (SSoT)**: All **20** chapters (`01`–`20`), 22 controlled domains, and 66 registered sources (65 external, 65 verified, 1 internal LX) live in `handbook/` and are validated against `schemas/*.schema.json` (Ajv 8.20.0).
+2. **50 Formal Active Rules**: **38 Mandatory (`强制`)**, **9 Recommended (`推荐`)**, and **3 Reference (`参考`)**, spanning general conventions, HTML/DOM, modern CSS, JavaScript, TypeScript, component state/dataflow, React 19, Vue 3.5, Angular 22, Svelte 5, Next.js/Nuxt/SvelteKit SSR, API contracts & async races, UX/accessibility, browser compatibility & performance, frontend security, Node engineering, architecture, testing, AI agent collaboration, and automated quality gates.
+3. **Deterministic Derived Artifacts & No-Write Drift Checks**: `npm run generate` generates 89 deterministic artifacts from `handbook/` — the root Chinese manual, `generated/` JSON/Markdown dictionaries and Rule Explorer data, 11 offline domain slices under `skills/modern-frontend-guidelines/references/`, and all 20 VitePress chapter pages + English quick reference under `site/`. `npm run check:generated` verifies zero drift and zero extra files without writing to disk.
+4. **Real Linter & Typecheck Toolchain with Structured Probes**: ESLint 10.17 (Flat Config), `typescript-eslint` 8.76 (real TS type info, `ignoreVoid: false`), TypeScript 6.0.3 (`strict`), Stylelint 18.2, Prettier 3.10, `eslint-plugin-react-hooks` 7.1, and `eslint-plugin-vue` 10.13 directly enforce **9 formal rules (10 rule keys)** verified against **21 paired compliant/violation fixtures** plus zero-side-effect production config probes in both normal and `CI=true` environments (`npm run verify:fixtures`).
+5. **Upgraded Vanilla TypeScript Reference App (`Rule Explorer`)**: [`examples/rule-explorer/`](./examples/rule-explorer/) serves all 50 real generated rules with 20-chapter select filtering, level/keyword/compact-ID search, shareable URL query state & Back/Forward history sync, invalid URL fallback without 404s, clipboard copy actions, Unicode code-point contract enforcement, monotonic race protection, and `320px`/`1280px` keyboard focus recovery.
+6. **Four Runnable Framework & SSR Examples**: Isolated lockfiles avoid peer conflicts cleanly without `--force`/`--legacy-peer-deps` (see [`docs/framework-compatibility.md`](./docs/framework-compatibility.md)):
+   - [`examples/react-next/`](./examples/react-next/README.md) — React `19.3.1` + Next.js `16.5.2` App Router (Server Component SSR, request isolation, leaf Client Component, browser `localStorage` persistence + stateless server checklist validation with anti-double-submit guard)
+   - [`examples/vue-nuxt/`](./examples/vue-nuxt/README.md) — Vue `3.5.47` + Nuxt `4.7.1` (pure `computed`, `onWatcherCleanup`, `useState` + `useFetch` SSR payload reuse with zero duplicate client fetch and zero hydration warnings across query & header-only cases)
+   - [`examples/angular/`](./examples/angular/README.md) — Angular `22.3.3` + `angular-eslint 22.8.0` (standalone Signals, `strictTemplates`, `DestroyRef`/`takeUntilDestroyed`, HTTP retry recovery, live derived notice & safe empty-reset focus recovery)
+   - [`examples/svelte-kit/`](./examples/svelte-kit/README.md) — Svelte `5.61.1` + SvelteKit `3.5.2` + `@sveltejs/adapter-node 6.0.7` (Runes `$state`/`$derived`/`$effect` teardown, per-request server `load`, browser `localStorage` persistence + native POST plus progressive `deserialize` validation with cancellation and a deadline)
+7. **Bilingual VitePress Documentation Site & Search (`site/`)**: Built with VitePress `1.6.4` and a shared build/client MiniSearch tokenizer supporting full/compact rule IDs, Chinese/English keywords, multi-term queries, framework APIs, tool rule keys, `/modern-frontend-guidelines/` base path, stable `#fe-xxx-nnn` anchors, and `320px` mobile drawer (`npm run docs:build && npm run verify:docs`).
+8. **Standalone Offline Agent Skill, Multi-AI Templates & IDE Kits**: Self-contained [`skills/modern-frontend-guidelines/`](./skills/modern-frontend-guidelines/SKILL.md) verified in an isolated temp directory (`npm run verify:skills`), downstream AI templates under [`ai/`](./ai/README.md) (Codex, Antigravity, Claude Code, Cursor, GitHub Copilot, JetBrains Junie), and workspace kits under [`editors/`](./editors/README.md) (VS Code & WebStorm).
+
+---
+
+## Key Entry Points
+
+- **Full Chinese Manual (Generated)**: [`现代前端开发手册（凌霄版）.md`](./%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md)
+- **English Rule Quick Reference (Summary Index)**: [`generated/rule-reference.en.md`](./generated/rule-reference.en.md)
+- **Automated & Manual Gate Coverage Matrix**: [`generated/gate-matrix.md`](./generated/gate-matrix.md)
+- **Machine-Readable Rule Dictionary**: [`generated/rules.json`](./generated/rules.json)
+- **Governance, Tooling, Compatibility, Decisions, Roadmap & Release Checklist**: [`docs/rule-authoring-and-governance.md`](./docs/rule-authoring-and-governance.md) · [`docs/tooling-and-coverage.md`](./docs/tooling-and-coverage.md) · [`docs/framework-compatibility.md`](./docs/framework-compatibility.md) · [`docs/architecture-and-decisions.md`](./docs/architecture-and-decisions.md) · [`docs/roadmap.md`](./docs/roadmap.md) · [`docs/release-checklist.md`](./docs/release-checklist.md)
+- **Downstream AI Templates, Offline Skill & IDE Kits**: [`ai/README.md`](./ai/README.md) · [`ai/AGENTS.en.md`](./ai/AGENTS.en.md) · [`skills/modern-frontend-guidelines/SKILL.md`](./skills/modern-frontend-guidelines/SKILL.md) · [`editors/README.md`](./editors/README.md)
+
+---
+
+## Local Setup and Verification
+
+### Prerequisites
+
+- **Node.js**: `^24.15.0` (verified baseline: **Node.js `24.24.0` LTS** + **npm `11.21.3`**, within the joint support range of Stylelint 18.2, Vitest 5.1, and Nuxt 4.7; excludes unsupported Node 25).
+- **Playwright Chromium**: Install once from the repo root (`npx playwright install chromium`).
+
+### Unified Commands
+
+```bash
+# Clean install across root + all 5 isolated subprojects, plus Playwright Chromium
+# Start here with no node_modules. The installer uses only Node built-ins.
+npm run ci:all
+npx playwright install chromium
+
+# Full end-to-end verification (core verify + bilingual VitePress docs + all 4 framework/SSR examples)
+npm run verify:all
+
+# Or run each gate individually:
+npm run verify
+npm run docs:build && npm run verify:docs
+npm run verify:examples
+```
+
+---
+
+## Honest Verification Boundaries (`FE-AGT-001`)
+
+- Root static configs enforce **9 formal rules (10 rule keys)** directly (`FE-JS-001`, `FE-JS-002`, `FE-TS-001`, `FE-TS-002`, `FE-CSS-001`, `FE-CSS-002`, `FE-REACT-002`, `FE-REACT-003`, `FE-VUE-001`); Angular and Svelte examples run their respective `angular-eslint` and `eslint-plugin-svelte` checks locally.
+- Browser E2E tests run in **Playwright Chromium only** (`1280px` desktop and `320px` narrow mobile CSS viewports). Real Firefox/Safari, physical mobile hardware, real screen readers (NVDA / VoiceOver / JAWS), VS Code / WebStorm desktop GUI interactions, and remote GitHub Actions execution remain **unverified** in this local unreleased `0.1.0` baseline.
+
+See [`AGENTS.md`](./AGENTS.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md) before contributing changes.

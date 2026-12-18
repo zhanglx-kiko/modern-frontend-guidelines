@@ -1,0 +1,10 @@
+interface:
+  display_name: Modern Frontend Guidelines (Lingxiao Edition)
+  short_description: >-
+    Frontend engineering rules (50 rules across 20 chapters) for TS/JS/HTML/CSS,
+    React/Next.js, Vue/Nuxt, Angular, Svelte/SvelteKit, a11y, security, and verification.
+  default_prompt: >-
+    Inspect the target repository stack first (Step-0), load only the matching
+    domain reference slices under references/, enforce applicable Lingxiao
+    frontend rules without bypassing checks, and report real verification results
+    honestly.

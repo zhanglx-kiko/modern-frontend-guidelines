@@ -1,0 +1,283 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/zhanglx-kiko/modern-frontend-guidelines/schemas/rule.schema.json",
+  "title": "Modern Frontend Guidelines Formal Rule Frontmatter Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "titleZh",
+    "titleEn",
+    "summaryEn",
+    "level",
+    "chapter",
+    "domain",
+    "status",
+    "introducedIn",
+    "scope",
+    "sources",
+    "verification",
+    "exceptions",
+    "relatedRules",
+    "keywords"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3}$"
+    },
+    "titleZh": { "type": "string", "minLength": 4 },
+    "titleEn": { "type": "string", "minLength": 4 },
+    "summaryEn": { "type": "string", "minLength": 12 },
+    "level": {
+      "type": "string",
+      "enum": ["强制", "推荐", "参考"]
+    },
+    "chapter": {
+      "type": "string",
+      "pattern": "^[0-9]{2}$"
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]{1,11}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "deprecated", "replaced"]
+    },
+    "replacedBy": {
+      "type": "string",
+      "pattern": "^FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3}$"
+    },
+    "introducedIn": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hosts", "phases", "languages", "frameworks", "metaFrameworks", "scenarios"],
+      "properties": {
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["browser", "node", "worker", "universal"]
+          }
+        },
+        "phases": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["authoring", "build", "ssr", "hydration", "client-runtime", "test", "delivery"]
+          }
+        },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["html", "css", "javascript", "typescript", "markdown", "any"]
+          }
+        },
+        "languageVersion": { "type": "string", "minLength": 2 },
+        "browserBaseline": { "type": "string", "minLength": 2 },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 2 },
+              "version": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "metaFrameworks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 2 },
+              "version": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 2 }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "basis", "boundary"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+          "basis": { "type": "string", "minLength": 6 },
+          "boundary": { "type": "string", "minLength": 6 }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "methods",
+        "coverage",
+        "coverageSummary",
+        "checkers",
+        "fixtures",
+        "tests",
+        "manualReviewPoints"
+      ],
+      "properties": {
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["static", "type", "unit", "browser", "manual"]
+          }
+        },
+        "coverage": {
+          "type": "string",
+          "enum": ["full-for-scoped-condition", "partial", "manual-only"]
+        },
+        "coverageSummary": { "type": "string", "minLength": 8 },
+        "checkers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool", "ruleKey", "configRef"],
+            "properties": {
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "ESLint",
+                  "typescript-eslint",
+                  "Stylelint",
+                  "eslint-plugin-react-hooks",
+                  "eslint-plugin-vue",
+                  "angular-eslint",
+                  "eslint-plugin-svelte"
+                ]
+              },
+              "ruleKey": { "type": "string", "minLength": 2 },
+              "configRef": { "type": "string", "minLength": 2 },
+              "optionsSummary": { "type": "string", "minLength": 2 },
+              "severity": { "type": "string", "enum": ["error", "warn"] },
+              "requireTypeInfo": { "type": "boolean" },
+              "requiredOptions": { "type": "object" },
+              "targetScopes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "app-ts",
+                    "unit-test-ts",
+                    "e2e-test-ts",
+                    "node-js-scripts",
+                    "app-css",
+                    "react-tsx",
+                    "vue-sfc",
+                    "angular-ts",
+                    "svelte-sfc"
+                  ]
+                }
+              },
+              "targetPaths": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 2 }
+              }
+            }
+          }
+        },
+        "fixtures": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "tests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "manualReviewPoints": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 4 }
+        }
+      }
+    },
+    "exceptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "summary", "conditions", "approvalAndVerification"],
+      "properties": {
+        "allowed": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 6 },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 4 }
+        },
+        "approvalAndVerification": { "type": "string", "minLength": 6 }
+      }
+    },
+    "relatedRules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3}$"
+      }
+    },
+    "keywords": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "en": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "replaced" } } },
+      "then": { "required": ["replacedBy"] }
+    }
+  ]
+}

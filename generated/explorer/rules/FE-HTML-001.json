@@ -1,0 +1,113 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-HTML-001",
+  "titleZh": "普通业务表单中的按钮必须明确声明操作类型",
+  "titleEn": "Explicitly declare the type attribute on buttons inside ordinary business forms",
+  "summaryEn": "Always declare an explicit type (\"submit\", \"button\", or \"reset\") on every <button> associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules.",
+  "level": "强制",
+  "chapter": "02",
+  "chapterTitleZh": "HTML、语义化与 DOM",
+  "domain": "HTML",
+  "domainNameZh": "HTML 与 DOM",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "client-runtime"
+    ],
+    "languages": [
+      "html",
+      "typescript",
+      "javascript"
+    ],
+    "languageVersion": "HTML Living Standard",
+    "browserBaseline": "所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "普通业务表单提交与重置",
+      "表单内清空、取消、筛选切换与展开等非提交操作"
+    ]
+  },
+  "sections": {
+    "specification": "1. 位于 `<form>` 元素内部，或通过 `form=\"<form-id>\"` 属性与表单建立归属关系的 `<button>`，**必须显式声明合法的 `type` 属性**：\n   - 执行表单提交的主动作按钮声明 `type=\"submit\"`；\n   - 执行清空条件、取消操作、切换筛选、折叠面板、重试请求等非提交动作的按钮声明 `type=\"button\"`；\n   - 仅当业务明确需要浏览器原生表单重置语义时，才声明 `type=\"reset\"`（并评估误触风险）。\n2. 会被复用到表单容器内部的可复用 UI 按钮组件（如筛选标签、清除图标按钮、密码显隐开关）在默认渲染时必须显式输出 `type=\"button\"`，避免组件嵌入 `<form>` 后默认变为提交动作。\n3. 严禁依赖浏览器对缺失或非法 `type` 属性值的隐式 `Auto` 状态推断来充当提交按钮。",
+    "rationale": "根据 WHATWG HTML 标准（4.10.6 The `button` element），`<button>` 的 `type` 属性缺失或取值非法时，其默认状态为 **`Auto`**。当按钮满足以下条件时，浏览器将其视为 **submit button**：\n\n- `type` 处于 `Submit Button` 状态；或\n- `type` 处于 `Auto` 状态、同时未声明 `command` 与 `commandfor` 内容属性、且父节点不是 `<select>`。\n\n需要注意的是，**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command`/`commandfor` 属性或位于 `<select>` 内，其在 `Auto` 状态下也不属于提交按钮。\n\n然而在普通业务表单中，一旦开发者在 `<form>` 内忘记为“清空”“取消”“重试”或“筛选切换”按钮写 `type=\"button\"`，这些按钮会落入 `Auto` -> `submit button` 路径，导致以下典型后果：\n\n- 点击“清空条件”或“取消”意外触发表单 `submit` 事件，引发整页刷新、URL 拼接意外查询串或重复提交业务请求；\n- 按 WHATWG HTML `4.10.22.2 Implicit submission`，表单的**默认按钮（default button）**是文档树顺序中第一个归属于该表单（`form owner`）的 `submit button`。在支持隐式提交的用户代理中（例如在单行文本类控件聚焦时按 `Enter` 键），若表单存在默认按钮且该按钮具备激活行为、未处于 `disabled` 状态，浏览器会向该默认按钮派发点击事件（若默认按钮被 `disabled`，则不提交）；若表单没有默认按钮，仅当表单恰好只包含一个处于 `Text`/`Search`/`Telephone`/`URL`/`Email`/`Password`/`Number` 状态的 `<input>` 且触发源正是该字段时才会隐式提交。因此，一旦漏写 `type=\"button\"` 的辅助按钮在文档树中排在主提交按钮之前，它就会错误抢占表单默认按钮位置，导致用户在支持隐式提交的输入框中按 `Enter` 时触发辅助按钮而非主提交动作（不同输入控件与用户代理对隐式提交的支持行为存在差异，不能笼统宣称任意控件按 `Enter` 都会触发提交）。",
+    "compliantExamples": "```html\n<form id=\"rule-search-form\" novalidate>\n  <label for=\"rule-query\">检索规则</label>\n  <input id=\"rule-query\" name=\"query\" type=\"search\" />\n\n  <!-- 主提交动作明确声明 submit -->\n  <button type=\"submit\">检索</button>\n\n  <!-- 清空与筛选切换属于非提交动作，必须声明 type=\"button\" -->\n  <button type=\"button\" data-action=\"clear-filters\">清空条件</button>\n  <button type=\"button\" data-level=\"强制\" aria-pressed=\"false\">强制</button>\n</form>\n```",
+    "nonCompliantExamples": "```html\n<form id=\"rule-search-form\">\n  <label for=\"rule-query\">检索规则</label>\n  <input id=\"rule-query\" name=\"query\" type=\"search\" />\n\n  <!-- 违规：位于表单内且未设置 command/commandfor，缺失 type 进入 Auto 状态成为提交按钮 -->\n  <button data-action=\"clear-filters\">清空条件</button>\n\n  <!-- 违规：非法 type 值同样回退到 Auto 状态，点击时会触发表单提交 -->\n  <button type=\"cancel\">取消</button>\n\n  <button type=\"submit\">检索</button>\n</form>\n```",
+    "exceptionsDetail": "- 独立于任何 `<form>` 之外且未设置 `form` 属性的工具栏按钮，点击不会触发表单提交，但为了防止后续重构将其移入 `<form>` 时引入隐患，仍推荐显式写明 `type=\"button\"`。\n- 明确使用 WHATWG HTML `command` / `commandfor` 属性调用目标弹窗或弹层的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写。\n- 作为定制 `<select>` 首个元素子节点的 `<button>` 受标准特殊规则约束，不适用本条普通表单提交约束。",
+    "verificationBoundary": "- **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。\n- **人工评审（`manual`）**：本阶段未引入独立 HTML/模板静态检查器，业务工程中除样板外的其他表单、JSX/模板组件需通过代码审查核对 `type` 属性及 `form` 归属关系。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "仅当按钮明确不具备表单归属或使用标准 command/commandfor 声明式命令机制且不用于表单提交时，可按标准语义豁免，但仍建议保持显式表达。",
+    "conditions": [
+      "按钮既不在任何 <form> 后代树内，也未通过 form 属性关联表单，且组件不会嵌入表单容器",
+      "按钮显式使用 WHATWG HTML 定义的 command / commandfor 属性绑定目标元素（此时 Auto 状态不判定为 submit button）",
+      "按钮作为定制 <select> 元素的首个子元素用于展示选中内容（标准定义为惰性按钮，不作为提交按钮）"
+    ],
+    "approvalAndVerification": "采用例外时需在组件注释或评审记录中说明按钮不会与表单关联；涉及表单内操作时须通过浏览器交互测试验证点击与键盘激活均不触发意外 submit 事件。"
+  },
+  "verification": {
+    "methods": [
+      "browser",
+      "manual"
+    ],
+    "coverage": "partial",
+    "coverageSummary": "P1 阶段未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [
+      "tests/e2e/rule-explorer.real.spec.ts"
+    ],
+    "manualReviewPoints": [
+      "核查 <form> 内部以及通过 form 属性关联到表单的全部 <button> 是否显式声明了 type=\"submit\"、type=\"button\" 或 type=\"reset\"",
+      "确认“清空”“取消”“关闭”“切换筛选”等非提交动作使用 type=\"button\"，避免按 Enter 或点击时意外提交表单",
+      "核对动态渲染组件是否可能被复用在父级 <form> 内，若存在该可能则显式声明 type=\"button\""
+    ]
+  },
+  "sources": [
+    {
+      "key": "whatwg-html-button",
+      "type": "STANDARD",
+      "name": "WHATWG HTML Living Standard — 4.10.6 The button element",
+      "url": "https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element",
+      "section": "4.10.6 The button element (#the-button-element, Auto / Submit / Reset / Button states)",
+      "appliesToVersion": "HTML Living Standard (Verified 2026-12-15)",
+      "verifiedAt": "2026-12-15",
+      "basis": "WHATWG HTML 4.10.6 规定 <button> 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、未设置 command 与 commandfor 且父节点不是 <select> 时，该按钮被判定为 submit button。",
+      "boundary": "标准并未禁止省略 type，也并非所有缺失 type 的 <button> 永远都是提交按钮（例如无表单归属、设置了 command/commandfor 或作为 <select> 子节点时不会触发表单提交）；在业务表单中显式声明 type 属于防误提交的工程强制规约。"
+    },
+    {
+      "key": "whatwg-html-implicit-submission",
+      "type": "STANDARD",
+      "name": "WHATWG HTML Living Standard — 4.10.22.2 Implicit submission",
+      "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission",
+      "section": "4.10.22.2 Implicit submission (#implicit-submission, default button & form owner)",
+      "appliesToVersion": "HTML Living Standard (Verified 2026-12-15)",
+      "verifiedAt": "2026-12-15",
+      "basis": "WHATWG HTML 4.10.22.2 定义表单默认提交按钮为文档树顺序中第一个归属于该表单（form owner）的 submit button，并规定了用户代理支持隐式提交时的触发条件、默认按钮禁用边界及无默认按钮时的单文本框隐式提交条件。",
+      "boundary": "隐式提交依赖用户代理支持、控件类型及默认按钮可用性，不能绝对宣称在任意表单输入框按 Enter 永远会激活第一个按钮。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-15",
+      "basis": "在表单内强制显式声明 type 可消除按钮被移动进 <form> 或通过 form 属性关联后引发的静默提交与页面刷新缺陷。",
+      "boundary": "适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。"
+    }
+  ],
+  "relatedRules": [
+    "FE-A11Y-001",
+    "FE-UX-001"
+  ]
+}

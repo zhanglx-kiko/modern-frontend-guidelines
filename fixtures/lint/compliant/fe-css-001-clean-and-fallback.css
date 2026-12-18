@@ -1,0 +1,17 @@
+/* FE-CSS-001 合规样例一：无重复普通属性声明 */
+.lx-rule-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+}
+
+/* FE-CSS-001 合规样例二：连续紧邻、不同值的必要浏览器渐进回退声明 */
+.lx-viewport-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #f6f8fa;
+  background-color: color-mix(in srgb, #f6f8fa 85%, #ffffff);
+  color: #1f2328;
+}

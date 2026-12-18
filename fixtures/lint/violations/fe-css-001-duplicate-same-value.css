@@ -1,0 +1,6 @@
+/* FE-CSS-001 教学违规样例一：相同值的重复普通属性声明，预期命中 1 次 */
+.lx-duplicate-same-value {
+  padding: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+  color: #1f2328;
+}
