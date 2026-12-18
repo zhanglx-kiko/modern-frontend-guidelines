@@ -1,3 +1,4 @@
+import { rejects } from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -371,13 +372,13 @@ async function verifyRenderedTablesAgainstHandbook(page, baseUrl, handbookData) 
 /**
  * 确认命中锚点（可能是 ### 正例 / ### 正文规定）确实归属于目标规则的 ## 标题之下，防止“命中同章任意锚点”假通过（R7）。
  */
-async function assertTargetAnchorBelongsToRule(page, expectedRuleId) {
+async function assertTargetAnchorBelongsToRule(page, expectedRuleId, expectedUrl) {
   const expectedAnchor = expectedRuleId.toLowerCase();
-  const ownerId = await page.evaluate(() => {
-    const hash = globalThis.location.hash.replace(/^#/, '');
-    if (!hash) return null;
-    const target = globalThis.document.getElementById(decodeURIComponent(hash));
-    if (!target) return null;
+  // VitePress 先更新 history，再异步加载章节。URL 命中时，正文可能仍是上一页。
+  const id = decodeURIComponent(expectedUrl.hash.slice(1));
+  const heading = page.locator(`.vp-doc [id=${JSON.stringify(id)}]`);
+  await heading.waitFor({ state: 'visible', timeout: 10_000 });
+  const ownerId = await heading.evaluate((target) => {
     if (target.tagName === 'H2' || target.tagName === 'H3') {
       if (target.id.startsWith('fe-')) return target.id;
     }
@@ -391,9 +392,55 @@ async function assertTargetAnchorBelongsToRule(page, expectedRuleId) {
     return null;
   });
   assert(
+    page.url() === expectedUrl.href,
+    `Unexpected landed URL "${page.url()}" for ${expectedUrl.href}`
+  );
+  assert(
     ownerId === expectedAnchor,
     `Expected landed anchor "${page.url()}" to belong to rule #${expectedAnchor}, but resolved owner was "${String(ownerId)}"`
   );
+}
+
+async function clickSearchResult(page, href, expectedUrl) {
+  await page.locator(`#localsearch-list a.result[href="${href}"]`).first().click();
+  await page.waitForURL((url) => url.href === expectedUrl.href, { timeout: 10_000 });
+}
+
+// 在新文档中重放真实搜索。扣住章节模块，确定 URL 已变更、正文尚未挂载后再放行。
+async function verifyDelayedSearchLanding(page, baseUrl, tc, href, expectedUrl) {
+  const chunk = `**/assets/guide_ch${tc.chapter}.md.*.js`;
+  const release = Promise.withResolvers();
+  let intercepted = false;
+  const hold = async (route) => {
+    intercepted = true;
+    await release.promise;
+    await route.continue();
+  };
+  await page.route(chunk, hold);
+  try {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'load' });
+    await runSearchQuery(page, tc.query);
+    await Promise.all([
+      intercepted || page.waitForRequest(chunk, { timeout: 10_000 }),
+      clickSearchResult(page, href, expectedUrl)
+    ]);
+    const missing = await page.evaluate(
+      (id) => !globalThis.document.getElementById(id),
+      decodeURIComponent(expectedUrl.hash.slice(1))
+    );
+    assert(missing, 'Delayed navigation did not exercise the pending chapter');
+    const checking = assertTargetAnchorBelongsToRule(page, tc.expectedRuleId, expectedUrl);
+    release.resolve();
+    await checking;
+    assert(intercepted, 'Chapter request was not intercepted');
+    await rejects(assertTargetAnchorBelongsToRule(page, tc.wrongRuleId, expectedUrl), (error) =>
+      error.message.includes(`resolved owner was "${tc.expectedRuleId.toLowerCase()}"`)
+    );
+    console.log('  ✓ [docs-search:delayed-owner] Delayed chapter loaded, wrong owner rejected');
+  } finally {
+    release.resolve();
+    await page.unroute(chunk, hold);
+  }
 }
 
 async function main() {
@@ -554,6 +601,7 @@ async function main() {
         query: 'onWatcherCleanup',
         expectedRuleId: 'FE-VUE-002',
         chapter: '08',
+        wrongRuleId: 'FE-VUE-001',
         verifyOwnerViaNavigation: true
       }
     ];
@@ -577,15 +625,19 @@ async function main() {
 
       if (tc.verifyOwnerViaNavigation) {
         // 真实点击跳转并断言落点锚点确实属于 FE-VUE-002 小节，而非第 08 章其他条款
-        await page
-          .locator(`#localsearch-list a.result[href="${matchedItem.href}"]`)
-          .first()
-          .click();
-        await page.waitForURL((u) => u.pathname.endsWith(`/guide/ch${tc.chapter}.html`));
-        await assertTargetAnchorBelongsToRule(page, tc.expectedRuleId);
+        const expectedUrl = new URL(matchedItem.href, page.url());
+        assert(
+          expectedUrl.origin === origin &&
+            expectedUrl.pathname === `${BASE_PREFIX}/guide/ch${tc.chapter}.html` &&
+            expectedUrl.hash,
+          `Unexpected search target: ${matchedItem.href}`
+        );
+        await clickSearchResult(page, matchedItem.href, expectedUrl);
+        await assertTargetAnchorBelongsToRule(page, tc.expectedRuleId, expectedUrl);
         console.log(
           `  ✓ [docs-search:${tc.label}:owner] Landed URL ${page.url()} verified under #${tc.expectedRuleId.toLowerCase()}`
         );
+        await verifyDelayedSearchLanding(page, baseUrl, tc, matchedItem.href, expectedUrl);
       }
     }
 
