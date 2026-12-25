@@ -79,6 +79,99 @@ async function flushMicrotasks(rounds = 8): Promise<void> {
   }
 }
 
+describe('FE-ENG-002 public configuration and clipboard example', () => {
+  const blocks = extractPositiveCodeBlocks('FE-ENG-002').filter((block) => block.lang === 'ts');
+  const example = compileTsCodeBlock(blocks[0]!.text, () => {
+    throw new Error('FE-ENG-002 example must not import modules');
+  });
+  const readPublicConfig = example.readPublicConfig as (
+    env: Record<string, string | undefined>
+  ) => { apiBaseUrl: string; appEnv: string };
+  const copyShareLink = example.copyShareLink as (url: string) => Promise<string>;
+
+  it('checks an absolute HTTP(S) API URL and rejects missing or invalid configuration', () => {
+    expect(readPublicConfig({ VITE_API_BASE_URL: 'https://api.example.test/v1' })).toEqual({
+      apiBaseUrl: 'https://api.example.test/v1',
+      appEnv: 'development'
+    });
+    expect(
+      readPublicConfig({
+        VITE_API_BASE_URL: 'http://localhost:3000',
+        VITE_APP_ENV: 'staging'
+      })
+    ).toEqual({ apiBaseUrl: 'http://localhost:3000', appEnv: 'staging' });
+
+    for (const value of [
+      undefined,
+      '',
+      'https://',
+      'https://bad host/',
+      'ftp://api.example.test'
+    ]) {
+      expect(() => readPublicConfig({ VITE_API_BASE_URL: value })).toThrow(
+        'Missing or invalid public config: VITE_API_BASE_URL'
+      );
+    }
+    expect(() =>
+      readPublicConfig({
+        VITE_API_BASE_URL: 'https://api.example.test',
+        VITE_APP_ENV: 'qa'
+      })
+    ).toThrow('Unsupported VITE_APP_ENV value: qa');
+  });
+
+  it('reports success, falls back on permission denial, and rethrows other clipboard errors', async () => {
+    const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const restoreNavigator = () => {
+      if (originalNavigator) {
+        Object.defineProperty(globalThis, 'navigator', originalNavigator);
+      } else {
+        delete (globalThis as { navigator?: unknown }).navigator;
+      }
+    };
+
+    try {
+      Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
+      await expect(copyShareLink('https://example.test/share')).resolves.toBe('manual-fallback');
+
+      const writes: string[] = [];
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: { clipboard: { writeText: async (value: string) => writes.push(value) } }
+      });
+      await expect(copyShareLink('https://example.test/share')).resolves.toBe('copied');
+      expect(writes).toEqual(['https://example.test/share']);
+
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: {
+          clipboard: {
+            writeText: async () => {
+              throw { name: 'NotAllowedError' };
+            }
+          }
+        }
+      });
+      await expect(copyShareLink('https://example.test/share')).resolves.toBe('manual-fallback');
+
+      const unknownError = new Error('clipboard transport failed');
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: {
+          clipboard: {
+            writeText: async () => {
+              throw unknownError;
+            }
+          }
+        }
+      });
+      await expect(copyShareLink('https://example.test/share')).rejects.toBe(unknownError);
+    } finally {
+      restoreNavigator();
+    }
+  });
+});
+
 describe('FE-UX-008 list feedback from the handbook', () => {
   it.each([false, true])(
     'distinguishes an empty page from an empty query (filtered=%s)',
