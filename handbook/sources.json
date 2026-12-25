@@ -5,9 +5,9 @@
       "type": "STANDARD",
       "name": "WHATWG HTML Living Standard — 4.10.6 The button element",
       "url": "https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element",
-      "section": "4.10.6 The button element (#the-button-element, Auto / Submit / Reset / Button states)",
-      "appliesToVersion": "HTML Living Standard (Verified 2026-12-15)",
-      "verifiedAt": "2026-12-15",
+      "section": "4.10.6 The button element / Content model / Auto state",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用标准关于 type 属性缺省值与非法值默认进入 Auto 状态的定义，以及 Auto 状态下在未设置 command/commandfor 且父节点非 select 时成为 submit button 的精确规则；不将无表单归属、含 command/commandfor 或位于 select 内的按钮误述为永远提交。"
     },
@@ -17,8 +17,8 @@
       "name": "WHATWG HTML Living Standard — 4.10.22.2 Implicit submission",
       "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission",
       "section": "4.10.22.2 Implicit submission (#implicit-submission, default button & form owner)",
-      "appliesToVersion": "HTML Living Standard (Verified 2026-12-15)",
-      "verifiedAt": "2026-12-15",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用标准关于默认提交按钮（树序中第一个归属该表单的 submit button）与隐式提交条件的精确定义：依赖用户代理支持、默认按钮非 disabled 且具备激活行为，无默认按钮时仅在单文本框隐式提交表单且触发源为该字段时生效。"
     },
@@ -27,11 +27,11 @@
       "type": "STANDARD",
       "name": "W3C CSS Cascading and Inheritance Level 5",
       "url": "https://www.w3.org/TR/css-cascade-5/",
-      "section": "Cascade and declaration order resolution",
+      "section": "3 Shorthand Properties / 6.1 Cascade Sorting Order / 6.4.3 Layer Ordering",
       "appliesToVersion": "W3C Candidate Recommendation Snapshot (2022-01-13)",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "用于说明 CSS 标准本身允许同一声明块内出现重复属性并按源码顺序覆盖（含不支持值回退机制），明确禁止无意义重复声明是工程质量规则而非 CSS 语法禁令。"
+      "adoptionNotes": "核对同优先级源码顺序、简写重置与层级优先级。级联层本身不会限制选择器能匹配哪些元素。"
     },
     {
       "key": "stylelint-no-duplicate-properties",
@@ -40,7 +40,7 @@
       "url": "https://stylelint.io/user-guide/rules/declaration-block-no-duplicate-properties/",
       "section": "Options: ignore consecutive-duplicates-with-different-values",
       "appliesToVersion": "Stylelint 18.2.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方规则及 consecutive-duplicates-with-different-values 选项在允许连续不同值回退的同时拦截相同值重复和非连续重复；明确工具无法判断作者主观意图，且不覆盖预处理器动态展开后的全部语义。"
     },
@@ -51,7 +51,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-statements-and-declarations.html#sec-try-statement",
       "section": "14.15 The try Statement & 14.15.3 Runtime Semantics: Evaluation (#sec-try-statement)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 14.15.3 求值步骤：仅当 finally 块本身以非正常完成记录（return/throw/break/continue 逃出 finally）结束时，才会覆盖 try/catch 挂起的完成记录；在 finally 内部被局部循环或内部 try/catch 消化的跳转不会产生逃出 finally 的非正常完成，且该写法在语法上合法。"
     },
@@ -62,7 +62,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/abstract-operations.html#sec-islooselyequal",
       "section": "7.2.13 IsLooselyEqual (#sec-islooselyequal) & 7.2.14 IsStrictlyEqual (#sec-isstrictlyequal)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "§7.2.13 在浏览器及支持该特性的宿主中为 [[IsHTMLDDA]] 对象与 null 或 undefined 的宽松比较规定了特例。§7.2.14 的严格比较无此跨类型特例。"
     },
@@ -71,22 +71,22 @@
       "type": "STANDARD",
       "name": "Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)",
       "url": "https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-promise.all",
-      "section": "27.2.4.1 Promise.all (#sec-promise.all) & 27.2.4.2 Promise.allSettled (#sec-promise.allsettled)",
+      "section": "27.2.4.1 Promise.all (#sec-promise.all) & 27.2.4.2 Promise.allSettled (#sec-promise.allsettled) / Promise.prototype.then (#sec-promise.prototype.then) / NewPromiseReactionJob (#sec-newpromisereactionjob)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
       "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对 27.2.4.1 与 27.2.4.2：Promise.all 在首个子任务拒绝时立即以该原因拒绝整体 Promise（且不会自动取消其余在途任务）；Promise.allSettled 等待所有子任务落定并返回含 status: 'fulfilled' | 'rejected' 的结果数组。要求显式消费 rejected 条目与禁止空 catch 属于凌霄版工程规约。"
+      "adoptionNotes": "核对 27.2.4.1 与 27.2.4.2：Promise.all 在首个子任务拒绝时立即以该原因拒绝整体 Promise（且不会自动取消其余在途任务）；Promise.allSettled 等待所有子任务落定并返回含 status: 'fulfilled' | 'rejected' 的结果数组。要求显式消费 rejected 条目与禁止空 catch 属于凌霄版工程规约。 then 处理器抛出的异常会使下游 Promise 拒绝。"
     },
     {
       "key": "rfc-9110-http-semantics",
       "type": "STANDARD",
-      "name": "IETF RFC 9110 — HTTP Semantics (Idempotent Methods & Status Codes)",
+      "name": "IETF RFC 9110 — HTTP Semantics",
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
-      "section": "§9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4",
-      "appliesToVersion": "RFC 9110 (June 2022, Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410",
+      "appliesToVersion": "RFC 9110 (June 2022)",
+      "verifiedAt": "2026-12-20",
       "verificationStatus": "verified",
-      "adoptionNotes": "201 表示已创建资源。非幂等请求不可在无依据时自动重试。422 说明指令无法处理，不能单独证明无写入。订单的具体拒绝回执与结果核实策略属于示例契约和工程决策。"
+      "adoptionNotes": "201 表示已创建资源。非幂等请求不可在无依据时自动重试。422 说明指令无法处理，不能单独证明无写入。订单的具体拒绝回执与结果核实策略属于示例契约和工程决策。 受理不等于完成，认证挑战和权限拒绝需分开处理，404 不能单独判定永久删除。 Content-Type 缺失时 HTTP 允许接收方将其视为二进制或检查数据。具体端点可以约定拒绝。"
     },
     {
       "key": "eslint-no-unsafe-finally",
@@ -95,7 +95,7 @@
       "url": "https://eslint.org/docs/latest/rules/no-unsafe-finally",
       "section": "Rule Details (ESLint 10.17.0 AST sentinel behavior for return/throw/break/continue)",
       "appliesToVersion": "ESLint 10.17.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "经核对已安装的 ESLint 10.17.0 规则实现与官方文档：放行 finally 内部函数/类中的 return 及内部循环/switch 中的局部 break/continue，但对 finally 内嵌 try/catch 局部捕获的 throw 仍会保守报错，且无法静态识别清理函数在运行期抛出的异常。"
     },
@@ -106,20 +106,20 @@
       "url": "https://typescript-eslint.io/rules/no-floating-promises/",
       "section": "Options: ignoreVoid (default true; Lingxiao sets false), ignoreIIFE",
       "appliesToVersion": "typescript-eslint 8.76.0 (TypeScript >=4.8.4 <6.1.0)",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用类型感知规则检查未处理 Promise；本手册显式将 ignoreVoid 设为 false（区别于工具默认值 true），因为 void 仅抑制类型报错而不会处理运行期拒绝。静态规则不能代替业务异常恢复或空 catch 审查。"
+      "adoptionNotes": "采用类型感知检查，显式设置 ignoreVoid 为 false。void 不处理运行期拒绝，静态检查不能证明处理器本身不会抛错。"
     },
     {
       "key": "whatwg-fetch-standard",
       "type": "STANDARD",
       "name": "WHATWG Fetch Standard",
       "url": "https://fetch.spec.whatwg.org/#fetch-method",
-      "section": "2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch)",
-      "appliesToVersion": "Fetch Living Standard (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "section": "§2.2.5 Requests / cache mode (no-store), 2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch), §5.2 BodyInit extraction for FormData, Body.blob(), §3.3 CORS protocol and credentials",
+      "appliesToVersion": "Fetch Living Standard",
+      "verifiedAt": "2026-12-20",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对现行 #dom-global-fetch 与 #abort-fetch 步骤：fetch(input, init) 先按 Request 构造器解析 URL/方法/头/body（失败时以 TypeError 拒绝），再检查 requestObject 的 signal 是否已中止并以 signal 的 abort reason 拒绝；构造成功后发包阶段的断网、DNS、TLS、CORS 或 CSP 阻断均统一以不透明 TypeError 拒绝，规范不提供可移植的传输故障细分字段；收到 4xx/5xx 时正常 resolve 且 response.ok 仅判定 200-299；204/205/304 属于 null body status。将各阶段映射为 request-error/network/http/body-read/invalid-json/invalid-contract 属于凌霄版工程分类约定，而非 WHATWG 强制错误枚举。"
+      "adoptionNotes": "核对现行 #dom-global-fetch 与 #abort-fetch 步骤：fetch(input, init) 先按 Request 构造器解析 URL/方法/头/body（失败时以 TypeError 拒绝），再检查 requestObject 的 signal 是否已中止并以 signal 的 abort reason 拒绝；构造成功后发包阶段的断网、DNS、TLS、CORS 或 CSP 阻断均统一以不透明 TypeError 拒绝，规范不提供可移植的传输故障细分字段；收到 4xx/5xx 时正常 resolve 且 response.ok 仅判定 200-299；204/205/304 属于 null body status。将各阶段映射为 request-error/network/http/body-read/invalid-json/invalid-contract 属于凌霄版工程分类约定，而非 WHATWG 强制错误枚举。 FormData 经浏览器编码时生成 multipart 边界。文件上传的业务完成信号和下载文件类型需另订契约。 no-store 绕过浏览器 HTTP 缓存，是否采用由端点决定。"
     },
     {
       "key": "whatwg-dom-abortsignal",
@@ -137,9 +137,9 @@
       "type": "OFFICIAL",
       "name": "TypeScript Handbook — Everyday Types (Type Assertions)",
       "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
-      "section": "Type Assertions (compile-time erasure without runtime checking)",
+      "section": "Type Assertions / Non-null Assertion Operator (Postfix !)",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方说明：TypeScript 类型断言（as）在编译产出中会被完全移除，不执行任何运行期类型检查，不可替代外部响应数据校验。"
     },
@@ -148,7 +148,7 @@
       "type": "OFFICIAL",
       "name": "TypeScript Handbook — Narrowing",
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
-      "section": "Type guards, typeof/in narrowing, and type predicates",
+      "section": "Type predicates / Discriminated unions / The never type / Exhaustiveness checking",
       "appliesToVersion": "TypeScript 6.0.3",
       "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
@@ -161,7 +161,7 @@
       "url": "https://json-schema.org/draft-07/draft-handrews-json-schema-validation-01.html#rfc.section.6.3.2",
       "section": "6.3.2 minLength (#rfc.section.6.3.2), 6.1.2 enum, 6.3.3 pattern, 6.5.3 required, 6.5.6 additionalProperties",
       "appliesToVersion": "Draft-07 (2018-03-19, draft-handrews-json-schema-validation-01)",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对第 6.3.2 节 minLength：字符串实例长度按 RFC 7159 定义的 Unicode 字符（码点）数量计数，而非 UTF-16 码元（JS String.length）；配合 6.1.2 enum、6.3.3 pattern、6.5.3 required 与 6.5.6 additionalProperties 界定结构契约层。规范本身仅约束原始字符串长度下限，不要求拒绝纯空白字符串或校验 trim() 后非空白长度。"
     },
@@ -172,7 +172,7 @@
       "url": "https://ajv.js.org/json-schema.html#maxlength-minlength",
       "section": "Keywords for strings — maxLength / minLength (#maxlength-minlength)",
       "appliesToVersion": "Ajv 8.20.0",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 Ajv 官方 JSON Schema 关键词文档：说明 Unicode 代理对计为 1 个字符（如 minLength: 2 接受 \"😀😀\"、拒绝 \"😀\"），且由多个 Unicode 码点构成的字素簇（grapheme clusters）按码点数计为多个字符；该行为仅描述 Ajv 对 Schema 长度关键词的实现，不包含纯空白拒绝或 trim() 业务约束。"
     },
@@ -183,7 +183,7 @@
       "url": "https://github.com/ajv-validator/ajv/blob/v8.20.0/lib/runtime/ucs2length.ts",
       "section": "lib/runtime/ucs2length.ts (default ucs2length invoked by lib/vocabularies/validation/limitLength.ts)",
       "appliesToVersion": "Ajv 8.20.0",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 GitHub v8.20.0 源码及本仓锁定安装的 node_modules/ajv@8.20.0（dist/runtime/ucs2length.js 与 dist/vocabularies/validation/limitLength.js）：默认未关闭 unicode 选项时，minLength/maxLength 调用 ucs2length 将合法高/低代理对（0xD800–0xDBFF + 0xDC00–0xDFFF）计为 1、BMP 与孤立代理码元各计为 1，不做字素簇合并或 Unicode 归一化；本仓运行时与源校验据此精确对齐 Ajv 8.20.0 长度判定。"
     },
@@ -205,7 +205,7 @@
       "url": "https://vuejs.org/api/reactivity-core.html#onwatchercleanup",
       "section": "onWatcherCleanup() (#onwatchercleanup)",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 Vue 3.5+ Reactivity Core API 参考：确认 onWatcherCleanup 为 Vue 3.5 新增导出，不可在需兼容 Vue 3.0–3.4 的模块中静态导入，且不得在 async 回调首个 await 之后调用。"
     },
@@ -214,22 +214,22 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
       "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 WCAG 2.2 成功准则：2.1.1 要求内容的全部相关功能均可通过键盘操作（仅豁免底层依赖连续运动路径的功能），2.1.2 禁止键盘陷阱，2.4.7 要求可见焦点，4.1.3 要求状态消息可编程判定；明确区分标准范围与本仓抽样自动化 E2E 的有限验收边界。"
+      "adoptionNotes": "采用 WCAG 2.2 成功准则：2.1.1 要求内容的全部相关功能均可通过键盘操作（仅豁免底层依赖连续运动路径的功能），2.1.2 禁止键盘陷阱，2.4.7 要求可见焦点，4.1.3 要求状态消息可编程判定；明确区分标准范围与本仓抽样自动化 E2E 的有限验收边界。 按各条原有等级、适用条件与例外核对名称、色彩、对比度、焦点遮挡、拖动替代、目标尺寸、语言和输入帮助。具体业务布局和确认流程由项目确定。"
     },
     {
       "key": "w3c-aria-apg-button",
       "type": "OFFICIAL",
       "name": "W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern",
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
-      "section": "Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
+      "section": "About This Pattern / Toggle button / aria-pressed, Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-20",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 APG 按钮模式对 Space/Enter 激活及激活后焦点归属的说明：关闭/替换当前上下文或动态按钮消失时应将焦点移至合理可继续操作的目标或返回触发按钮，保持上下文时焦点留在原按钮；不强行统一不同控件的按键语义。"
+      "adoptionNotes": "采用 APG 按钮模式对 Space/Enter 激活及激活后焦点归属的说明：关闭/替换当前上下文或动态按钮消失时应将焦点移至合理可继续操作的目标或返回触发按钮，保持上下文时焦点留在原按钮；不强行统一不同控件的按键语义。 切换按钮用 aria-pressed 表达状态，标签保持稳定。"
     },
     {
       "key": "w3c-wcag22-status-messages",
@@ -238,7 +238,7 @@
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
       "section": "Intent & Techniques (role=status, role=alert, without taking focus)",
       "appliesToVersion": "WCAG 2.2 Understanding Docs",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方理解文档对状态消息的两项界定（传达操作结果/等待态/进度/错误，且不引起上下文切换）及不抢占焦点的原则；明确区分 WCAG 准则要求与 ARIA 具体实现技术。"
     },
@@ -249,7 +249,7 @@
       "url": "https://www.w3.org/WAI/test-evaluate/",
       "section": "Easy Checks & Evaluation limits (automated checks cannot replace assistive technology testing)",
       "appliesToVersion": "W3C WAI Living Guidance",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "用于界定自动化 DOM/语义检查与真实读屏器及人工评估之间的边界：未经真实辅助技术测试不得宣称读屏器体验全面验证。"
     },
@@ -260,7 +260,7 @@
       "url": "https://vitest.dev/guide/learn/async",
       "section": "Testing Asynchronous Code (async/await, Promise control, deterministic unit assertions)",
       "appliesToVersion": "Vitest 5.1.2",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "作为本仓单元与确定性异步时序测试运行器文档参考；可控 Promise 是具体可选实现技术，不作为唯一强制测试模式。"
     },
@@ -291,7 +291,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "verificationStatus": "internal-decision",
@@ -317,7 +317,7 @@
       "appliesToVersion": "HTML Living Standard (Verified 2026-12-18)",
       "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用标准对 label 与表单控件显式（for/id）或隐式包裹关联的激活行为定义，以及原生交互控件自带语义与键盘行为的规范基础。"
+      "adoptionNotes": "显式关联取同一树中 ID 匹配的首个元素，若它不可标注则关联失败。标签激活行为还取决于平台。"
     },
     {
       "key": "w3c-css-variables-1",
@@ -337,7 +337,7 @@
       "url": "https://stylelint.io/user-guide/rules/declaration-block-no-shorthand-property-overrides/",
       "section": "Rule Details (shorthand properties overriding related longhand properties)",
       "appliesToVersion": "Stylelint 18.2.0",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方规则拦截同一声明块中后写简写属性（如 padding、background、border）静默覆盖前写长写属性（如 padding-left）的问题；无法检测跨选择器或跨层叠上下文的覆盖。"
     },
@@ -348,7 +348,7 @@
       "url": "https://eslint.org/docs/latest/rules/eqeqeq",
       "section": "Options: smart (allows comparing against null, evaluating typeof, and comparing two literal values of the same type)",
       "appliesToVersion": "ESLint 10.17.0",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 10.17.0 实现和 smart 语法豁免。null、typeof 和同类型字面量比较可放行，typeof 一侧与装箱字符串比较仍可能发生转换。"
     },
@@ -359,7 +359,7 @@
       "url": "https://typescript-eslint.io/rules/no-explicit-any/",
       "section": "Rule Details (prefer unknown or specific union types over any)",
       "appliesToVersion": "typescript-eslint 8.76.0",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "用于拦截源码中直接书写显式 any 关闭类型检查的行为；该规则仅拦截显式 any 注解，不替代对 unknown 载荷的运行期收窄或可辨识联合建模评审。"
     },
@@ -370,7 +370,7 @@
       "url": "https://react.dev/reference/rules/components-and-hooks-must-be-pure",
       "section": "Idempotent rendering, side effects outside render, immutable props and state",
       "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 React 官方 Rules of React 关于渲染幂等性、禁止渲染期间变更 props/state 与外部副作用的契约；适用于 React 函数组件与自定义 Hook，不作为跨框架语言标准。"
     },
@@ -381,7 +381,7 @@
       "url": "https://react.dev/reference/rules/rules-of-hooks",
       "section": "Only call Hooks at the top level & Only call Hooks from React functions",
       "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 React 官方 Hooks 调用顺序约束；同时明确配合 react-api-use 区分 React 19 中 use() API 允许在条件与循环中调用的官方例外。"
     },
@@ -390,11 +390,11 @@
       "type": "FRAMEWORK",
       "name": "React Official Docs — use API Reference",
       "url": "https://react.dev/reference/react/use",
-      "section": "use(resource) — callable inside loops and conditional statements unlike standard Hooks",
+      "section": "use(resource) / Caveats / Troubleshooting uncached promises and try-catch",
       "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "用于准确界定 React 19 的 use(Promise | Context) API 与传统 Hook 的区别：use 仍须在组件或 Hook 内部调用，但允许出现在 if 条件与循环分支内。"
+      "adoptionNotes": "核对条件与循环例外、Promise 缓存和禁止用 try/catch 包裹 use。适用 React 19，传统 Hooks 调用顺序要求不变。"
     },
     {
       "key": "react-eslint-hooks-rules",
@@ -403,7 +403,7 @@
       "url": "https://react.dev/reference/eslint-plugin-react-hooks",
       "section": "lints/rules-of-hooks & lints/exhaustive-deps",
       "appliesToVersion": "eslint-plugin-react-hooks 7.1.1 (ESLint 10)",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方插件对 Hooks 顶层/调用位置（rules-of-hooks）与 Effect 依赖完整性（exhaustive-deps）做静态诊断；静态插件无法判断业务上是否本就不应使用 useEffect。"
     },
@@ -424,8 +424,8 @@
       "name": "React Official Docs — Choosing the State Structure",
       "url": "https://react.dev/learn/choosing-the-state-structure",
       "section": "Avoid redundant state & Avoid duplication in state",
-      "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "React 19 (sample 19.3.1)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "作为状态设计中避免冗余可计算状态与状态漂移的框架佐证，与 Vue computed / Angular computed / Svelte $derived 共同支撑第 06 章通用状态原则。"
     },
@@ -436,7 +436,7 @@
       "url": "https://vuejs.org/guide/essentials/computed.html",
       "section": "Best Practices: Getters should be side-effect free & Avoid mutating computed value",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方关于 computed getter 必须纯净无副作用（不发起异步请求、不修改 DOM 或其他响应式源状态）的规范说明。"
     },
@@ -445,33 +445,33 @@
       "type": "FRAMEWORK",
       "name": "Vue.js Official Style Guide",
       "url": "https://vuejs.org/style-guide/",
-      "section": "Priority A Essential Rules & Component Props/Emits unidirectional contract",
-      "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-16",
+      "section": "Rule Categories / Priority A–D",
+      "appliesToVersion": "Vue 3 style guide",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用官方关于子组件禁止直接修改父级 props、通过显式事件与声明式契约通信的约定；适用于 Vue 组件体系，不冒充语言标准。"
+      "adoptionNotes": "仅用于区分风格建议的优先级。输入绑定及嵌套对象的运行行为以 Vue Props 指南为准。"
     },
     {
       "key": "eslint-plugin-vue-rules",
       "type": "TOOL",
-      "name": "eslint-plugin-vue — no-side-effects-in-computed-properties & no-mutating-props",
+      "name": "eslint-plugin-vue — vue/no-side-effects-in-computed-properties",
       "url": "https://eslint.vuejs.org/rules/no-side-effects-in-computed-properties.html",
-      "section": "vue/no-side-effects-in-computed-properties & vue/no-mutating-props",
+      "section": "Rule Details / Options",
       "appliesToVersion": "eslint-plugin-vue 10.13.0 (vue-eslint-parser 10.5.1, ESLint 10)",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用官方 Vue ESLint 插件在 .vue SFC 中静态拦截 computed 副作用与直接修改 props；仅覆盖可静态识别的直接变更，间接通过外部函数产生的副作用仍需测试与评审。"
+      "adoptionNotes": "computed getter 中的可识别副作用可被该规则拦截。修改 props 的检查见 eslint-vue-mutating-props。"
     },
     {
       "key": "angular-signals-guide",
       "type": "FRAMEWORK",
       "name": "Angular Official Docs — Signals Overview",
       "url": "https://angular.dev/guide/signals",
-      "section": "Writable signals, computed signals (lazy & memoized), and effects for non-reactive APIs",
+      "section": "Readonly signals / Computed signals are both lazily evaluated and memoized",
       "appliesToVersion": "Angular 22.3",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 Angular 官方对 computed() 派生惰性求值与 effect() 仅用于向非响应式外部 API 同步副作用的边界说明。"
+      "adoptionNotes": "computed 根据依赖惰性求值并缓存结果。只读视图无法阻止值内部的深层变更。"
     },
     {
       "key": "angular-destroyref",
@@ -502,7 +502,7 @@
       "url": "https://angular.dev/reference/versions",
       "section": "Actively supported versions matrix (Angular 22.x.x: Node ^22.22.3 || ^24.15.0 || ^26.0.0, TypeScript >=6.0.0 <6.1.0, RxJS ^6.5.3 || ^7.4.0)",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对 Angular 官方 Version compatibility 矩阵（2026-12-16）：Angular 22.x.x 支持 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript >=6.0.0 <6.1.0 与 RxJS ^6.5.3 || ^7.4.0；不同主版本区间不得混用。"
     },
@@ -511,11 +511,11 @@
       "type": "FRAMEWORK",
       "name": "Svelte 5 Official Docs — $derived & Runes",
       "url": "https://svelte.dev/docs/svelte/$derived",
-      "section": "$derived / $derived.by pure reactive derivations & Svelte 5 Runes mode",
+      "section": "$derived / $derived.by / Overriding derived values",
       "appliesToVersion": "Svelte 5.61",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 Svelte 5 官方文档对 $state / $derived 表达式必须无副作用的说明，明确 Runes 模式与 Svelte 4 旧版 $: 反应式语句的适用边界，禁止在同一组件中混用两套语义。"
+      "adoptionNotes": "计算表达式应保持纯净。Svelte 5.25 起可以临时覆盖可赋值的派生值，不能据此放宽计算过程的纯度。"
     },
     {
       "key": "svelte-runes-effect",
@@ -546,9 +546,9 @@
       "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
       "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching · SSR payload / Minimize payload size / Reactive Keys",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-20",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 Nuxt 4 官方说明：通用渲染页面组件 setup 阶段使用 useFetch / useAsyncData 共享服务端 payload 避免客户端水合后重复请求，而 $fetch 适用于客户端事件触发请求或服务端内部调用。"
+      "adoptionNotes": "通用渲染页面可用 useFetch 或 useAsyncData 将服务端数据交给水合阶段复用。裸调 $fetch 缺少这一步，可能重复请求；客户端提交可使用 $fetch 或已有请求层。"
     },
     {
       "key": "nuxt-4-request-headers-and-state",
@@ -557,9 +557,9 @@
       "url": "https://nuxt.com/docs/4.x/api/composables/use-request-headers",
       "section": "useRequestHeaders (returns empty object in browser) & useState (SSR-friendly request-isolated shared state: /docs/4.x/api/composables/use-state)",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对 Nuxt 4 文档与本仓锁定 nuxt@4.7.1（dist/app/composables/ssr.js:24-25）：浏览器端 useRequestHeaders 返回空对象 {}；需要跨 SSR 与客户端水合保持一致且可公开的初始请求推导值（而非原始敏感请求头）必须通过 useState 序列化传递，避免水合错配与额外客户端 refetch。"
+      "adoptionNotes": "核对浏览器端 useRequestHeaders 返回空对象。通过 useState 等可序列化状态传递经清洗的公开标识，可使两端的键和查询参数一致，禁止下发原始敏感请求头。"
     },
     {
       "key": "sveltekit-state-management",
@@ -575,13 +575,13 @@
     {
       "key": "sveltekit-load-and-lib",
       "type": "FRAMEWORK",
-      "name": "SvelteKit Official Docs — Loading Data & #lib Subpath Migration",
+      "name": "SvelteKit — Loading data",
       "url": "https://svelte.dev/docs/kit/load",
-      "section": "Loading data (/docs/kit/load) & #lib subpath imports (/docs/kit/$lib: $lib removed in SvelteKit 3 with module_removed_lib)",
+      "section": "Universal vs server / Rerunning load functions / Manual invalidation",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对 SvelteKit 文档与本仓锁定 @sveltejs/kit@3.5.2 源码（src/messages/build-errors.js）：SvelteKit 3 已移除默认 $lib 别名（直接导入将报 module_removed_lib），项目须使用标准相对路径或在 package.json 显式配置 Node subpath imports（如 \"#lib/*\": \"./src/lib/*\"）。"
+      "adoptionNotes": "核对服务端与通用 load、depends 和 invalidate 依赖重跑的边界。锁定版中 #lib 配置单独见 sveltekit-package-imports。"
     },
     {
       "key": "w3c-wcag22-reflow",
@@ -600,8 +600,8 @@
       "name": "MDN Web Docs — prefers-reduced-motion CSS media feature",
       "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
       "section": "@media (prefers-reduced-motion: reduce) syntax and accessibility guidance",
-      "appliesToVersion": "CSS Media Queries Level 5 (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "CSS Media Queries Level 5 (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "用于指导动画与过渡尊重用户系统减少动态效果偏好，在 prefers-reduced-motion: reduce 下降级非必要位移或长时动画而不削弱功能可用性。"
     },
@@ -611,8 +611,8 @@
       "name": "web.dev — Web Platform Baseline",
       "url": "https://web.dev/baseline",
       "section": "Baseline Widely Available vs Newly Available feature classification",
-      "appliesToVersion": "Web Platform Baseline (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "Web Platform Baseline (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 Baseline 对跨核心浏览器引擎支持阶段的界定作为能力评估依据，同时明确构建语法 target 不等于运行时 polyfill 覆盖或实机验证范围。"
     },
@@ -622,8 +622,8 @@
       "name": "web.dev — Web Vitals (LCP, INP, CLS)",
       "url": "https://web.dev/articles/vitals",
       "section": "Core Web Vitals thresholds and Field (RUM) vs Lab measurement distinction",
-      "appliesToVersion": "Core Web Vitals (INP replacing FID, Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "Core Web Vitals (INP replacing FID, Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用官方对 LCP、INP、CLS 指标定义及真实用户现场数据（RUM）与实验室跑分（Lighthouse 等）差异的说明；不将实验室单次分数等同于线上用户真实体验。"
     },
@@ -633,8 +633,8 @@
       "name": "OWASP — Cross Site Scripting (XSS) Defense Reference",
       "url": "https://owasp.org/www-community/attacks/xss/",
       "section": "Output encoding, untrusted HTML sinks, and sanitization boundaries",
-      "appliesToVersion": "OWASP Living Guidance (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "OWASP Living Guidance (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "作为业界安全工程权威参考，指导默认使用纯文本输出编码、限制危险 HTML 注入点并对受控富文本执行白名单净化与安全评审；不冒充 W3C 标准。"
     },
@@ -644,8 +644,8 @@
       "name": "MDN Web Docs — Element.innerHTML (Security considerations)",
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML",
       "section": "Security considerations (prefer textContent or DOM APIs over innerHTML)",
-      "appliesToVersion": "DOM Parsing / MDN (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "DOM Parsing / MDN (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "用于说明向 innerHTML 写入不可信字符串的 XSS 风险，以及优先采用 textContent / 受控 DOM 节点构造的安全默认路径。"
     },
@@ -665,11 +665,11 @@
       "type": "INDUSTRY",
       "name": "Google TypeScript Style Guide",
       "url": "https://google.github.io/styleguide/tsguide.html",
-      "section": "Naming, comments, module exports & avoiding any (industry reference)",
-      "appliesToVersion": "Google Style Guide (Living, Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "section": "Naming / Comments / Keep try blocks focused / Module exports",
+      "appliesToVersion": "Google TypeScript Style Guide (unversioned)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
-      "adoptionNotes": "作为成熟工程风格参考借鉴清晰命名、说明意图型注释与收窄导出边界等实践；明确标为 INDUSTRY 参考，绝不冒充 TypeScript 或 ECMAScript 语言标准。"
+      "adoptionNotes": "借鉴命名、注释和限定异常处理范围的建议。风格指南不设定本手册的强制等级。"
     },
     {
       "key": "agentskills-specification",
@@ -677,8 +677,8 @@
       "name": "Agent Skills Open Specification",
       "url": "https://agentskills.io/specification",
       "section": "Directory structure, SKILL.md YAML frontmatter (name/description/license) & progressive disclosure references/",
-      "appliesToVersion": "Agent Skills Specification (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "Agent Skills Specification (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "采用开放 Agent Skills 规范对 SKILL.md Frontmatter 约束（name <= 64 小写字母数字连字符且匹配目录名、description <= 1024）与 references/ 渐进披露结构的定义。"
     },
@@ -689,7 +689,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/additional-ecmascript-features-for-web-browsers.html#sec-IsHTMLDDA-internal-slot",
       "section": "B.3.6 The [[IsHTMLDDA]] Internal Slot",
       "appliesToVersion": "ECMA-262 17th edition (2026)",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对宿主对象的历史行为及 document.all 的例外，不将其推广到所有对象。"
     },
@@ -700,7 +700,7 @@
       "url": "https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-htmlallcollection-interface",
       "section": "The HTMLAllCollection interface",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "浏览器 HTMLAllCollection 实例具有 [[IsHTMLDDA]] 内部槽，宽松判空不能用来严格识别 null 和 undefined。"
     },
@@ -711,7 +711,7 @@
       "url": "https://svelte.dev/docs/kit/form-actions",
       "section": "Named actions, Progressive enhancement, Custom event listener",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对原生 POST 和自定义监听器的 deserialize 用法。对照锁定版 forms/client.js 的 AbortError 提前返回路径，清理不依赖增强回调。"
     },
@@ -720,11 +720,11 @@
       "type": "FRAMEWORK",
       "name": "Nuxt — useFetch",
       "url": "https://nuxt.com/docs/4.x/api/composables/use-fetch",
-      "section": "Parameters / timeout, Return Values / refresh",
+      "section": "Reactive Fetch Options / Parameters / timeout / Return Values / refresh",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-17",
+      "verifiedAt": "2026-12-20",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对 timeout 的单位和默认值。锁定版 fetch.js 转交给 asyncData.js，后者在处理器结束前监听组合信号。截止时长是样板选值。"
+      "adoptionNotes": "4.7.1 的 fetch.js 将 timeout 交给 asyncData.js，并将组合信号传入请求。具体截止时间由项目决定。早期版本另核 useFetch 实现。"
     },
     {
       "key": "whatwg-html-dialog",
@@ -747,6 +747,1106 @@
       "verifiedAt": "2026-12-18",
       "verificationStatus": "verified",
       "adoptionNotes": "核对模态内的 Tab 和 Shift+Tab、Escape 关闭、危险确认初始焦点与触发项消失后的流程接续。APG 属于交互模式指南，具体按键和落点不能冒称 WCAG 条款。"
+    },
+    {
+      "key": "ecma-optional-chain",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Optional chains",
+      "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-optional-chains",
+      "section": "13.3.9 Optional Chains / Runtime Semantics: Evaluation",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "可选链遇到 null 或 undefined 会短路，缺失值能否替代明确决策取决于业务契约。"
+    },
+    {
+      "key": "whatwg-html-headings",
+      "type": "STANDARD",
+      "name": "WHATWG HTML — Headings",
+      "url": "https://html.spec.whatwg.org/multipage/sections.html#the-h1,-h2,-h3,-h4,-h5,-and-h6-elements",
+      "section": "4.3.6 Heading levels / 4.3.11 Headings and outlines",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对标题层级与文档大纲，区分语义层次和视觉样式。"
+    },
+    {
+      "key": "wai-image-purpose",
+      "type": "OFFICIAL",
+      "name": "WAI — Images Tutorial",
+      "url": "https://www.w3.org/WAI/tutorials/images/",
+      "section": "Informative / Decorative / Functional / Complex images",
+      "appliesToVersion": "WAI Web Accessibility Tutorials",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按当前上下文确定替代信息，避免按文件类型机械写 alt。"
+    },
+    {
+      "key": "wai-media-alternatives",
+      "type": "OFFICIAL",
+      "name": "WAI — Making Audio and Video Media Accessible",
+      "url": "https://www.w3.org/WAI/media/av/",
+      "section": "Captions, Transcripts, Description of Visual Information",
+      "appliesToVersion": "WAI media guidance",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "区分字幕、文字稿、视觉信息描述，具体合规等级另查 WCAG。"
+    },
+    {
+      "key": "whatwg-anchor-content",
+      "type": "STANDARD",
+      "name": "WHATWG HTML — The a element",
+      "url": "https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element",
+      "section": "4.5.1 The a element / Content model",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对链接的内容模型，禁止嵌套交互内容、其他 a 元素和指定 tabindex 的后代。"
+    },
+    {
+      "key": "whatwg-dom-events",
+      "type": "STANDARD",
+      "name": "WHATWG DOM — Events",
+      "url": "https://dom.spec.whatwg.org/#interface-event",
+      "section": "Element.closest() / Node.parentElement / 2.2 Interface Event / 2.9 Dispatching events",
+      "appliesToVersion": "DOM Living Standard",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified",
+      "adoptionNotes": "取消与传播标志独立，取消受事件可取消性和 passive 约束。 closest 按选择器匹配自身或祖先。动作与直属行归属是业务判断。"
+    },
+    {
+      "key": "whatwg-form-submit",
+      "type": "STANDARD",
+      "name": "WHATWG HTML — Form submission methods",
+      "url": "https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit",
+      "section": "4.10.3 The form element / submit() and requestSubmit(submitter)",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "区分直接提交和经过交互校验及 submit 事件的入口，保留触发按钮。"
+    },
+    {
+      "key": "w3c-flex-sizing",
+      "type": "STANDARD",
+      "name": "W3C CSS Flexible Box Layout Level 1",
+      "url": "https://www.w3.org/TR/css-flexbox-1/#min-size-auto",
+      "section": "4.5 Automatic Minimum Size of Flex Items / 5.2 Flex line wrapping",
+      "appliesToVersion": "Candidate Recommendation Draft (2025-10-14)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "非滚动溢出值下主轴自动最小尺寸可能受内容限制，应检查具体子项。"
+    },
+    {
+      "key": "w3c-grid-layout",
+      "type": "STANDARD",
+      "name": "W3C CSS Grid Layout Level 2",
+      "url": "https://www.w3.org/TR/css-grid-2/",
+      "section": "4 Reordering and Accessibility / 6.6 Automatic Minimum Size / 7.2.3 repeat()",
+      "appliesToVersion": "Candidate Recommendation Draft (2025-03-26)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "用于需要跨行列对齐的布局，视觉重排不能替代逻辑顺序。"
+    },
+    {
+      "key": "w3c-css-stacking",
+      "type": "STANDARD",
+      "name": "W3C CSS 2.1 — Visual formatting model",
+      "url": "https://www.w3.org/TR/CSS2/visuren.html#layers",
+      "section": "9.9.1 Specifying the stack level",
+      "appliesToVersion": "CSS 2.1 Recommendation",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用层叠上下文整体参与父级绘制的模型，不声称覆盖现代全部触发条件。"
+    },
+    {
+      "key": "w3c-css-top-layer",
+      "type": "STANDARD",
+      "name": "W3C CSS Positioned Layout Level 4",
+      "url": "https://www.w3.org/TR/css-position-4/",
+      "section": "3 Top Layer / 3.1 Top Layer Styling",
+      "appliesToVersion": "Working Draft (2025-10-07)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "解释浏览器顶层元素与祖先裁剪的关系。工作草案不能作为目标浏览器支持承诺。"
+    },
+    {
+      "key": "w3c-css-preferences",
+      "type": "STANDARD",
+      "name": "W3C Media Queries Level 5",
+      "url": "https://www.w3.org/TR/mediaqueries-5/",
+      "section": "12 User Preference Media Features / prefers-color-scheme, prefers-reduced-motion",
+      "appliesToVersion": "Working Draft (2026-02-19)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按用户偏好适配颜色方案及动态效果，站点显式选择的优先级属于产品决策。"
+    },
+    {
+      "key": "w3c-css-viewports",
+      "type": "STANDARD",
+      "name": "W3C CSS Values and Units Level 4",
+      "url": "https://www.w3.org/TR/css-values-4/#viewport-relative-lengths",
+      "section": "6.1.2 Viewport-percentage Lengths / Large, Small, and Dynamic Viewport Sizes",
+      "appliesToVersion": "Working Draft (2024-03-12)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "动态视口尺寸考虑可伸缩界面，覆盖内容的键盘未必改变视口单位。"
+    },
+    {
+      "key": "w3c-css-safe-area",
+      "type": "STANDARD",
+      "name": "W3C CSS Environment Variables Level 1",
+      "url": "https://www.w3.org/TR/css-env-1/",
+      "section": "2.1 Safe area inset variables / 3 env()",
+      "appliesToVersion": "First Public Working Draft (2025-09-23)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "说明安全区域边距可为零，不能作为键盘高度来源或浏览器兼容承诺。"
+    },
+    {
+      "key": "ecma-function-environment",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Function definitions",
+      "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-functions-and-classes.html#sec-function-definitions",
+      "section": "15.2 InstantiateOrdinaryFunctionExpression / 15.3 InstantiateArrowFunctionExpression",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "函数创建时关联词法环境，读取绑定不能视为自动复制对象。"
+    },
+    {
+      "key": "ecma-in-place-sort",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Array.prototype.sort",
+      "url": "https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.prototype.sort",
+      "section": "23.1.3.30 Array.prototype.sort",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "sort 将排序结果写回接收对象，输入是否可以修改需由调用契约确定。"
+    },
+    {
+      "key": "whatwg-event-loop",
+      "type": "STANDARD",
+      "name": "WHATWG HTML — Event loops",
+      "url": "https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint",
+      "section": "Event loop processing model / Perform a microtask checkpoint",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "微任务检查点会持续处理新入队的微任务，不保证每轮微任务后绘制。"
+    },
+    {
+      "key": "ecma-numeric-precision",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Number precision",
+      "url": "https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-number.issafeinteger",
+      "section": "21.1.2.5 Number.isSafeInteger / 21.1.2.6 MAX_SAFE_INTEGER",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用安全整数的范围和相邻整数可能无法区分的说明，不为货币指定小数位。"
+    },
+    {
+      "key": "ecma-date-parse",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Date Time String Format",
+      "url": "https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-date.parse",
+      "section": "21.4.1.32 Date Time String Format / 21.4.3.2 Date.parse",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "解释无偏移量时标准日期与日期时间两种输入的差异，排除实现自定义格式。"
+    },
+    {
+      "key": "ecma-intl-time-zone",
+      "type": "STANDARD",
+      "name": "ECMA-402 — Intl.DateTimeFormat",
+      "url": "https://tc39.es/ecma402/#sec-createdatetimeformat",
+      "section": "11.1.2 CreateDateTimeFormat / timeZone option",
+      "appliesToVersion": "ECMA-402 2027 draft",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对已有时区选项在未提供时采用宿主默认时区的机制，不据草案推断新 API 支持。"
+    },
+    {
+      "key": "ecma-module-evaluation",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Module evaluation",
+      "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-scripts-and-modules.html#sec-moduleevaluation",
+      "section": "16.2.1.6.1.3 Evaluate / 16.2.1.7.3.2 ExecuteModule",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "模块记录的求值机制独立于页面实例，不能据此承诺跨进程或跨打包副本的单例。"
+    },
+    {
+      "key": "ts-strict-options",
+      "type": "OFFICIAL",
+      "name": "TypeScript TSConfig Reference — strict",
+      "url": "https://www.typescriptlang.org/tsconfig/strict.html",
+      "section": "strict / strictNullChecks / noImplicitAny",
+      "appliesToVersion": "TypeScript 6.0.3",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "strict 是一组严格检查的入口，具体子选项仍可单独设置。"
+    },
+    {
+      "key": "ts-index-access",
+      "type": "OFFICIAL",
+      "name": "TypeScript TSConfig Reference — noUncheckedIndexedAccess",
+      "url": "https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html",
+      "section": "noUncheckedIndexedAccess / index signatures",
+      "appliesToVersion": "TypeScript 6.0.3",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "未声明键的索引访问可带 undefined，需单独核对工程选项。"
+    },
+    {
+      "key": "ts-exact-optional",
+      "type": "OFFICIAL",
+      "name": "TypeScript TSConfig Reference — exactOptionalPropertyTypes",
+      "url": "https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html",
+      "section": "exactOptionalPropertyTypes / absent key vs undefined",
+      "appliesToVersion": "TypeScript 6.0.3",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "区分写入 undefined 和省略键，不规定 HTTP 更新协议。"
+    },
+    {
+      "key": "ts-function-generics",
+      "type": "OFFICIAL",
+      "name": "TypeScript Handbook — More on Functions",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html",
+      "section": "Inference / Guidelines for Writing Good Generic Functions",
+      "appliesToVersion": "TypeScript 6.0.3",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "泛型表达类型之间的关系，减少不必要的类型参数属于编写建议。"
+    },
+    {
+      "key": "react-rendering-lists",
+      "type": "FRAMEWORK",
+      "name": "React — Rendering Lists",
+      "url": "https://react.dev/learn/rendering-lists",
+      "section": "Keeping list items in order with key / Rules of keys",
+      "appliesToVersion": "React 19 (sample 19.3.1)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "列表重排需要稳定的兄弟节点身份，客户端业务选择的作用域由项目定义。"
+    },
+    {
+      "key": "vue-props-guide",
+      "type": "FRAMEWORK",
+      "name": "Vue — Props",
+      "url": "https://vuejs.org/guide/components/props",
+      "section": "One-Way Data Flow / Mutating Object and Array Props",
+      "appliesToVersion": "Vue 3 (sample 3.5.47)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "区分 prop 绑定与嵌套对象引用。子组件应优先派发事件，由拥有者负责变更。"
+    },
+    {
+      "key": "react-controlled-state",
+      "type": "FRAMEWORK",
+      "name": "React — Sharing State Between Components",
+      "url": "https://react.dev/learn/sharing-state-between-components",
+      "section": "Controlled and uncontrolled components / A single source of truth",
+      "appliesToVersion": "React 19 (sample 19.3.1)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按具体信息确定控制权，受控与非受控不必覆盖整个组件。"
+    },
+    {
+      "key": "tanstack-query-keys",
+      "type": "FRAMEWORK",
+      "name": "TanStack Query — Query Keys",
+      "url": "https://tanstack.com/query/v5/docs/framework/react/guides/query-keys",
+      "section": "Include dependent variables in the query key",
+      "appliesToVersion": "TanStack Query v5, React guide",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "取请求参数与缓存键对应的设计依据，未引入该框架或承诺跨库共享失效语义。"
+    },
+    {
+      "key": "tanstack-query-invalidation",
+      "type": "FRAMEWORK",
+      "name": "TanStack Query — Query Invalidation",
+      "url": "https://tanstack.com/query/v5/docs/framework/react/guides/query-invalidation",
+      "section": "Query matching / targeted invalidation and refetch",
+      "appliesToVersion": "TanStack Query v5, React guide",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "说明失效与重新获取有区别，具体触发和刷新时机须核对项目实现。"
+    },
+    {
+      "key": "react-optimistic-view",
+      "type": "FRAMEWORK",
+      "name": "React — useOptimistic",
+      "url": "https://react.dev/reference/react/useOptimistic",
+      "section": "Optimistic state / reducer / handling failures",
+      "appliesToVersion": "React 19 (sample 19.3.1)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "借鉴确认状态与临时视图分离的设计。服务端写入确认、结果未知和冲突仍需协议支持。"
+    },
+    {
+      "key": "react-state-position",
+      "name": "React Learn — Preserving and Resetting State",
+      "url": "https://react.dev/learn/preserving-and-resetting-state",
+      "section": "State is tied to a position in the render tree / Resetting state with a key",
+      "appliesToVersion": "React 19.x",
+      "adoptionNotes": "采用组件类型、树中位置及同级 key 对状态保留的影响。跨页草稿保留策略由业务确定。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "react-input-contract",
+      "name": "React DOM — <input>",
+      "url": "https://react.dev/reference/react-dom/components/input",
+      "section": "Caveats / Controlling an input with a state variable / Troubleshooting",
+      "appliesToVersion": "React DOM 19.x",
+      "adoptionNotes": "核对 value、checked、defaultValue 与同步更新约束。何时执行搜索、是否允许清空由产品约定。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "react-use-deferred",
+      "name": "React — useDeferredValue",
+      "url": "https://react.dev/reference/react/useDeferredValue",
+      "section": "Deferring re-rendering for a part of the UI / Pitfall",
+      "appliesToVersion": "React 19.x",
+      "adoptionNotes": "仅用于区分输入和慢子树的渲染优先级。不能用它保证请求次数或替代并发控制。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "react-memo-comparator",
+      "name": "React — memo",
+      "url": "https://react.dev/reference/react/memo",
+      "section": "Minimizing props changes / Specifying a custom comparison function / Pitfall",
+      "appliesToVersion": "React 19.x",
+      "adoptionNotes": "核对默认逐属性比较、函数闭包和自定义比较成本。没有要求对所有组件包装 memo。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "vue-for-state",
+      "name": "Vue Guide — List Rendering",
+      "url": "https://vuejs.org/guide/essentials/list.html",
+      "section": "Maintaining State with key / Displaying Filtered or Sorted Results",
+      "appliesToVersion": "Vue 3.5.x",
+      "adoptionNotes": "核对默认就地更新、带状态节点与 template v-for 的键位置。稳定键无法代替已卸载组件的草稿存储。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "vue-props-stability",
+      "name": "Vue Guide — Performance",
+      "url": "https://vuejs.org/guide/best-practices/performance.html",
+      "section": "Update Optimizations / Props Stability / Virtualize Large Lists",
+      "appliesToVersion": "Vue 3.5.x",
+      "adoptionNotes": "按行传递变化最小的属性，减少无关子组件更新。虚拟化需实测收益。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "vue-model-expansion",
+      "name": "Vue Guide — Component v-model",
+      "url": "https://vuejs.org/guide/components/v-model.html",
+      "section": "Basic Usage / Under the Hood / v-model arguments",
+      "appliesToVersion": "Vue 3.4+，本章以 3.5.x 为准",
+      "adoptionNotes": "核对 defineModel 的展开、命名模型与默认值不一致的警告。父组件初值和提交转换由项目决定。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "vue-keep-alive-lifetime",
+      "name": "Vue Guide — KeepAlive",
+      "url": "https://vuejs.org/guide/built-ins/keep-alive.html",
+      "section": "Max Cached Instances / Lifecycle of Cached Instance",
+      "appliesToVersion": "Vue 3.5.x",
+      "adoptionNotes": "核对缓存树的激活、停用、卸载与容量淘汰，暂停哪些外部任务取决于任务所属作用域。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "eslint-vue-mutating-props",
+      "name": "eslint-plugin-vue — vue/no-mutating-props",
+      "url": "https://eslint.vuejs.org/rules/no-mutating-props.html",
+      "section": "Rule Details / Options / shallowOnly",
+      "appliesToVersion": "eslint-plugin-vue 10.13.0",
+      "adoptionNotes": "区分默认检查与 shallowOnly 配置。规则不能证明跨函数、跨组件的对象所有权。",
+      "type": "TOOL",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "angular-for-track",
+      "name": "Angular — Control flow",
+      "url": "https://angular.dev/guide/templates/control-flow",
+      "section": "Why is track in @for blocks important? / View reuse",
+      "appliesToVersion": "Angular 22.x",
+      "adoptionNotes": "采用可唯一标识行的字段。Angular 复用行为不能用于推断更改同一对象的键一定会重建视图。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "angular-input-model",
+      "name": "Angular — Accepting data with input properties",
+      "url": "https://angular.dev/guide/components/inputs",
+      "section": "Model inputs / Two-way binding / Implicit change events",
+      "appliesToVersion": "Angular 22.x",
+      "adoptionNotes": "核验 model 输入、对应 Change 输出和父级可写信号的绑定方式。确认式交互是否采用双向模型由业务定义。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "angular-http-observable",
+      "name": "Angular — Making HTTP requests",
+      "url": "https://angular.dev/guide/http/making-requests",
+      "section": "Fetching JSON data / Timeouts / Http Observables",
+      "appliesToVersion": "Angular 22.x",
+      "adoptionNotes": "核对请求订阅、取消与类型参数的边界。只在可替换的读取中采用切换策略，不能证明写入回滚。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "rx-switch-map",
+      "name": "RxJS — switchMap",
+      "url": "https://raw.githubusercontent.com/ReactiveX/rxjs/7.8.2/src/internal/operators/switchMap.ts",
+      "section": "switchMap.ts 82–126 / checkComplete and innerSubscriber",
+      "appliesToVersion": "RxJS 7.8.2",
+      "adoptionNotes": "对照锁定源码 src/internal/operators/switchMap.ts，切换到新内部订阅时解除上一份，外流完成和取消整个订阅具有不同语义。",
+      "type": "OFFICIAL",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "rx-catch-error",
+      "name": "RxJS — catchError",
+      "url": "https://raw.githubusercontent.com/ReactiveX/rxjs/7.8.2/src/internal/operators/catchError.ts",
+      "section": "catchError.ts 12–24, 103–136 / selector and replacement subscription",
+      "appliesToVersion": "RxJS 7.8.2",
+      "adoptionNotes": "对照锁定源码 src/internal/operators/catchError.ts，错误后替换的是该操作符所在的源流，保留后续查询须注意放置层级。",
+      "type": "OFFICIAL",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "angular-effect-choice",
+      "name": "Angular — Effects",
+      "url": "https://angular.dev/guide/signals/effect",
+      "section": "When to use effects / Effect cleanup functions",
+      "appliesToVersion": "Angular 22.x",
+      "adoptionNotes": "区分派生、外部同步和清理。避免将相同的调度时机承诺给所有 effect。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "svelte-each-key",
+      "name": "Svelte — {#each ...}",
+      "url": "https://svelte.dev/docs/svelte/each",
+      "section": "Keyed each blocks",
+      "appliesToVersion": "Svelte 5.x",
+      "adoptionNotes": "按项更新、插入、移动和删除。优先用跨对象替换仍稳定的业务标识。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "svelte-key-reset",
+      "name": "Svelte — {#key ...}",
+      "url": "https://svelte.dev/docs/svelte/key",
+      "section": "Destroying and recreating the contents of a key block",
+      "appliesToVersion": "Svelte 5.x",
+      "adoptionNotes": "键值变化会销毁并重新创建内容。是否允许清空编辑状态由产品决定。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "svelte-bindable-contract",
+      "name": "Svelte — $bindable",
+      "url": "https://svelte.dev/docs/svelte/$bindable",
+      "section": "Prop ownership / Declaring bindable props",
+      "appliesToVersion": "Svelte 5 Runes",
+      "adoptionNotes": "组件需显式开放可绑定属性。双向绑定不等于允许任意修改父级对象。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "svelte-callback-props",
+      "name": "Svelte — Svelte 5 migration guide",
+      "url": "https://svelte.dev/docs/svelte/v5-migration-guide",
+      "section": "Event changes / Component events / Reaction syntax changes",
+      "appliesToVersion": "Svelte 5.x",
+      "adoptionNotes": "createEventDispatcher 已弃用，建议使用回调属性。区分弃用 API 与 Runes 的编译限制。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "svelte-state-raw",
+      "name": "Svelte — $state",
+      "url": "https://svelte.dev/docs/svelte/$state",
+      "section": "Deep state / $state.raw / $state.snapshot",
+      "appliesToVersion": "Svelte 5.x",
+      "adoptionNotes": "普通对象和数组可以被深度代理。raw 依赖整体赋值，外层容器中仍可含独立的响应式对象。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "http-cache-directives",
+      "name": "RFC 9111 — HTTP Caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2",
+      "section": "§5.2.2.4 no-cache / §5.2.2.5 no-store / §5.2.2.7 private / §5.2.2.9 public",
+      "appliesToVersion": "RFC 9111 (HTTP Caching)",
+      "adoptionNotes": "仅解释 HTTP 响应缓存。框架数据缓存、会话切换清理和预渲染须由应用独立核对。",
+      "type": "STANDARD",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "nextjs-page-params",
+      "name": "Next.js App Router — page.js",
+      "url": "https://nextjs.org/docs/app/api-reference/file-conventions/page",
+      "section": "Props / params / searchParams",
+      "appliesToVersion": "Next.js 16.x App Router",
+      "adoptionNotes": "锁定版页面从 Promise 读取参数。searchParams 是普通对象，重复键可能对应数组。页码范围为案例约定。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "nextjs-loading",
+      "name": "Next.js App Router — loading.js",
+      "url": "https://nextjs.org/docs/app/api-reference/file-conventions/loading",
+      "section": "Behavior / Navigation",
+      "appliesToVersion": "Next.js 16.x App Router",
+      "adoptionNotes": "路由段加载界面、可中断导航与共享布局。能否观察到过渡态受预取和数据完成时间影响。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "nextjs-revalidate-path",
+      "name": "Next.js App Router — revalidatePath",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidatePath",
+      "section": "Usage / Relationship with revalidateTag and updateTag",
+      "appliesToVersion": "Next.js 16.x App Router",
+      "adoptionNotes": "区分服务端调用入口、受影响路径与共享标签。未承诺所有浏览器中的视图立即一致。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "nuxt-async-data",
+      "name": "Nuxt 4 — useAsyncData",
+      "url": "https://nuxt.com/docs/4.x/api/composables/use-async-data",
+      "section": "Watch Parameters / Reactive Keys / Shared State and Option Consistency / Make Your handler Abortable / Params",
+      "appliesToVersion": "Nuxt 4.x documentation, checked against 4.7.1",
+      "adoptionNotes": "同键共享状态。独立结果分键，单一当前结果可监听参数刷新。处理器和数据处理选项须一致。4.7.1 开发态还检查 serialize，按锁定实现统一该项。取消能力另按版本源码核实。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "nuxt-refresh-data",
+      "name": "Nuxt 4 — refreshNuxtData",
+      "url": "https://nuxt.com/docs/4.x/api/utils/refresh-nuxt-data",
+      "section": "Refresh Specific Data",
+      "appliesToVersion": "Nuxt 4.7.1",
+      "adoptionNotes": "可按键刷新。能取得原实例时优先用实例的 refresh 或 execute。不能据此推断服务端缓存已失效。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "angular-linked-choice",
+      "name": "Angular — Dependent state with linkedSignal",
+      "url": "https://angular.dev/guide/signals/linked-signal",
+      "section": "Accounting for previous state",
+      "appliesToVersion": "Angular 22.x",
+      "adoptionNotes": "source 和 computation 可保留仍然有效的用户选择。默认选首项或清空是业务决定。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "sveltekit-package-imports",
+      "name": "SvelteKit — #lib",
+      "url": "https://svelte.dev/docs/kit/$lib",
+      "section": "#lib / Legacy mode",
+      "appliesToVersion": "SvelteKit 3.5.2",
+      "adoptionNotes": "新建工程可由 sv 写入 package.json 的 imports。锁定版 build-errors.js 说明没有另配别名时旧 $lib 导入会触发 module_removed_lib。",
+      "type": "FRAMEWORK",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified"
+    },
+    {
+      "key": "google-aip-158",
+      "type": "INDUSTRY",
+      "name": "Google API Improvement Proposals — Pagination",
+      "url": "https://google.aip.dev/158",
+      "section": "AIP-158, Guidance / Opacity / Expiring page tokens",
+      "appliesToVersion": "AIP-158 (Approved)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "Google API 设计指引，明确短页不表示结束，续查令牌不透明，限制续查条件改变。仅对采用此类协议的接口适用。"
+    },
+    {
+      "key": "rfc-8259-json",
+      "type": "STANDARD",
+      "name": "IETF RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259.html#section-6",
+      "section": "§4 Objects, §6 Numbers, §8.1 Character Encoding, §11 IANA Considerations",
+      "appliesToVersion": "RFC 8259 (December 2017)",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用数字互操作的精度说明，未要求所有金额或大整数一律以文本传递。 开放系统间交换采用 UTF-8。application/json 没有注册 charset 参数，不将参数当成必填项。"
+    },
+    {
+      "key": "w3c-file-api-blob-url",
+      "type": "STANDARD",
+      "name": "W3C File API — Blob URLs",
+      "url": "https://www.w3.org/TR/FileAPI/",
+      "section": "§8.2–8.4 Creation, Revocation, Access and Lifetime of Blob URLs",
+      "appliesToVersion": "W3C Working Draft (4 December 2026)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按工作草案的 URL 映射与撤销语义设计资源验收。撤销后的新读取与已开始的请求不同，草案没有应用层下载完成信号。"
+    },
+    {
+      "key": "whatwg-html-download",
+      "type": "STANDARD",
+      "name": "WHATWG HTML — Downloading resources",
+      "url": "https://html.spec.whatwg.org/multipage/links.html#downloading-resources",
+      "section": "The download attribute / Downloading resources",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "仅采用下载意图、建议文件名和浏览器处理流程的界定。实际保存位置、用户确认及生产服务交付需另行核验。"
+    },
+    {
+      "key": "w3c-wai-form-notifications",
+      "type": "OFFICIAL",
+      "name": "W3C WAI Forms Tutorial — User Notification",
+      "url": "https://www.w3.org/WAI/tutorials/forms/notifications/",
+      "section": "Listing errors / In-line feedback / During typing / On focus change",
+      "appliesToVersion": "WAI Forms Tutorial",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "表单错误定位和校验时机的实现参考。具体提交反馈、防重复和结果核实由业务决定。"
+    },
+    {
+      "key": "w3c-aria-apg-sortable-table",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Sortable Table Example",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/",
+      "section": "About This Example / Keyboard Support / Role, Property, State, and Tabindex Attributes",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "参考原生表格和当前排序列的表达。示范代码不负责业务选择集合，不代替浏览器与辅助技术验收。"
+    },
+    {
+      "key": "mdn-beforeunload",
+      "type": "OFFICIAL",
+      "name": "MDN Web Docs — Window: beforeunload event",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event",
+      "section": "Usage notes / Examples",
+      "appliesToVersion": "Window beforeunload event, Limited availability",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对用户激活、通用提示、移动端不可靠和有未保存输入才注册的说明。该事件不是可靠的持久化机制。"
+    },
+    {
+      "key": "w3c-aria-apg-menu-button",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Menu Button Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+      "section": "Keyboard Interaction / WAI-ARIA Roles, States, and Properties",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "用于菜单按钮打开和进入菜单的按键建议。不要求所有下拉内容都使用菜单角色。"
+    },
+    {
+      "key": "w3c-aria-apg-menu",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Menu and Menubar Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/",
+      "section": "Keyboard Interaction / Menu and Menubar Pattern",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用纵向弹出菜单的移动、激活与退出语义。横向菜单栏、子菜单和原生选择控件的模型不同。"
+    },
+    {
+      "key": "w3c-aria-apg-combobox",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Combobox Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+      "section": "Combobox Keyboard Interaction / Listbox Popup Keyboard Interaction",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对可编辑组合框、列表弹出层与输入编辑按键，区分列表和对话框弹层的焦点策略。"
+    },
+    {
+      "key": "w3c-aria-apg-tabs",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Tabs Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+      "section": "Keyboard Interaction / Note 1 / WAI-ARIA Roles, States, and Properties",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified",
+      "adoptionNotes": "参考选项卡焦点、选择、水平和垂直方向键及延迟加载时的手动激活建议。APG 属交互指南。"
+    },
+    {
+      "key": "whatwg-html-direction",
+      "type": "STANDARD",
+      "name": "WHATWG HTML — The dir attribute",
+      "url": "https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute",
+      "section": "The dir attribute / Directionality",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按标准区分已知书写方向与内容未知的自动方向判定。具体语言布局和翻译质量需要真实文本走查。"
+    },
+    {
+      "key": "wai-aria-12-states",
+      "type": "STANDARD",
+      "name": "W3C Accessible Rich Internet Applications (WAI-ARIA) 1.2",
+      "url": "https://www.w3.org/TR/wai-aria-1.2/",
+      "section": "§6 Definitions of States and Properties, aria-label, aria-invalid, aria-describedby, aria-disabled",
+      "appliesToVersion": "WAI-ARIA 1.2 Recommendation (6 June 2023)",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用可访问名称、描述、无效与禁用状态的语义，属性不会自动阻止激活事件。不能用语义检查代替读屏实测。"
+    },
+    {
+      "key": "webdev-lcp",
+      "type": "OFFICIAL",
+      "name": "web.dev · Optimize LCP",
+      "url": "https://web.dev/articles/optimize-lcp",
+      "section": "Optimize resource load delay",
+      "appliesToVersion": "Web 性能指南",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "首屏 LCP 图片应尽早被发现，避免延迟加载。优先级与预加载仍按页面实测。"
+    },
+    {
+      "key": "webdev-long-tasks",
+      "type": "OFFICIAL",
+      "name": "web.dev · Optimize long tasks",
+      "url": "https://web.dev/articles/optimize-long-tasks",
+      "section": "Break up long-running tasks",
+      "appliesToVersion": "Web 性能指南",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "长任务和让出主线程的机制。分片粒度与交互预算依设备实测。"
+    },
+    {
+      "key": "webdev-fonts",
+      "type": "OFFICIAL",
+      "name": "web.dev · Best practices for fonts",
+      "url": "https://web.dev/articles/font-best-practices",
+      "section": "Font delivery / Font rendering",
+      "appliesToVersion": "Web 性能指南",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "字体展示与预加载取舍，不能据此要求全量预加载。"
+    },
+    {
+      "key": "owasp-redirects",
+      "type": "INDUSTRY",
+      "name": "OWASP · Unvalidated Redirects and Forwards",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html",
+      "section": "Preventing Unvalidated Redirects and Forwards",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用短标识映射可信目标的建议，具体路由由应用决定。"
+    },
+    {
+      "key": "owasp-csrf",
+      "type": "INDUSTRY",
+      "name": "OWASP · Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "section": "SameSite Cookie Attribute / Synchronizer Token Pattern",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "会话写入结合服务端 CSRF 校验和 Cookie 策略，不能把 SameSite 当作通用替代。"
+    },
+    {
+      "key": "owasp-file-upload",
+      "type": "INDUSTRY",
+      "name": "OWASP · File Upload",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "section": "Content-Type Validation / File Storage Location / User Permissions",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "类型声明不可信，文件存储和读取授权须单独审查。前端筛选只改善体验。"
+    },
+    {
+      "key": "owasp-third-party",
+      "type": "INDUSTRY",
+      "name": "OWASP · Third Party JavaScript Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html",
+      "section": "Major risks / Subresource Integrity",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "脚本按执行权限、外发数据与变更风险管理，完整性校验不能限制已授权代码的行为。"
+    },
+    {
+      "key": "owasp-storage",
+      "type": "INDUSTRY",
+      "name": "OWASP · HTML5 Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html",
+      "section": "Storage APIs / Local Storage",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "浏览器本地存储不能提供会话标识的脚本隔离，也不构成授权。"
+    },
+    {
+      "key": "vite-sourcemap",
+      "type": "TOOL",
+      "name": "Vite · Build Options",
+      "url": "https://vite.dev/config/build-options.html#build-sourcemap",
+      "section": "build.sourcemap",
+      "appliesToVersion": "Vite 8",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "hidden 仍生成独立映射，发布清单与访问控制需自行落实。"
+    },
+    {
+      "key": "vite-env",
+      "type": "TOOL",
+      "name": "Vite · Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode",
+      "section": "Env Variables / Modes",
+      "appliesToVersion": "Vite 8",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "区分模式、NODE_ENV 和公开变量的字符串替换，限 Vite 项目。"
+    },
+    {
+      "key": "node-releases",
+      "type": "OFFICIAL",
+      "name": "Node.js · Releases",
+      "url": "https://nodejs.org/en/about/previous-releases",
+      "section": "Release schedule / Production applications",
+      "appliesToVersion": "Node.js 24.x",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按支持周期选择受维护版本，不能代替核对工具引擎范围与实际安装。"
+    },
+    {
+      "key": "pw-clock",
+      "type": "TOOL",
+      "name": "Playwright · Clock",
+      "url": "https://playwright.dev/docs/clock",
+      "section": "Install the clock / Fast-forward time",
+      "appliesToVersion": "Playwright 1.66",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "页面时间 API 需先安装时钟，不能控制服务端时间和响应顺序。"
+    },
+    {
+      "key": "pw-api-testing",
+      "type": "TOOL",
+      "name": "Playwright · API testing",
+      "url": "https://playwright.dev/docs/api-testing",
+      "section": "Writing API Test / Validate post-conditions via API",
+      "appliesToVersion": "Playwright 1.66",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "经授权通过独立查询验证操作后果，测试服务、身份与预期另行约定。"
+    },
+    {
+      "key": "pw-cli",
+      "type": "TOOL",
+      "name": "Playwright · Test CLI",
+      "url": "https://playwright.dev/docs/test-cli",
+      "section": "Common options / All options",
+      "appliesToVersion": "Playwright 1.66",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按项目核对测试发现、筛选和仅运行标记。列出用例不代表已执行。"
+    },
+    {
+      "key": "eslint-debug",
+      "type": "TOOL",
+      "name": "ESLint · Debug Your Configuration",
+      "url": "https://eslint.org/docs/latest/use/configure/debug",
+      "section": "Print a File’s Calculated Configuration",
+      "appliesToVersion": "ESLint 10",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按文件检查有效配置，配置输出不能证明违规输入会被拦截。"
+    },
+    {
+      "key": "mdn-revoke",
+      "type": "OFFICIAL",
+      "name": "MDN · URL.revokeObjectURL()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static",
+      "section": "Description / Syntax",
+      "appliesToVersion": "浏览器 Window",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "使用结束后释放对象 URL，回收点按消费者生命周期判断。"
+    },
+    {
+      "key": "webdev-cls",
+      "type": "OFFICIAL",
+      "name": "web.dev · Cumulative Layout Shift",
+      "url": "https://web.dev/articles/cls",
+      "section": "What is CLS? / Session windows",
+      "appliesToVersion": "Core Web Vitals",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "按最大会话窗口统计布局偏移，不能把所有偏移简单累加。"
+    },
+    {
+      "key": "nuxt-runtime-config",
+      "type": "FRAMEWORK",
+      "name": "Nuxt · Runtime Config",
+      "url": "https://nuxt.com/docs/4.x/guide/going-further/runtime-config",
+      "section": "Exposing / Reading runtime config",
+      "appliesToVersion": "Nuxt 4.x",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "客户端可读 public 配置，包括运行时注入的值。不能把所有框架都描述为仅构建期替换。"
+    },
+    {
+      "key": "html-noopener",
+      "type": "STANDARD",
+      "name": "WHATWG HTML · Link types",
+      "url": "https://html.spec.whatwg.org/multipage/links.html#link-type-noopener",
+      "section": "Link types noopener, noreferrer and opener",
+      "appliesToVersion": "HTML Living Standard",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "现代链接的隐式 opener 行为与项目要求显式声明并隐藏来源分开。"
+    },
+    {
+      "key": "owasp-html-sanitization",
+      "type": "INDUSTRY",
+      "name": "OWASP · Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "section": "HTML Sanitization / Safe Sinks",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "verificationStatus": "verified",
+      "adoptionNotes": "净化完成后重新拼接会破坏原保护，按最终内容和上下文处理。"
+    },
+    {
+      "key": "nuxt-413-async-data-source",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4.1.3 · useAsyncData source",
+      "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.1.3/packages/nuxt/src/app/composables/asyncData.ts",
+      "section": "useAsyncData overloads / createAsyncData · handler(nuxtApp)",
+      "appliesToVersion": "Nuxt 4.1.3",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified",
+      "adoptionNotes": "处理器只收到 nuxtApp。未提供第二个上下文参数，不能照用 4.2.0 的解构签名。"
+    },
+    {
+      "key": "nuxt-413-fetch-source",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4.1.3 · useFetch source",
+      "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.1.3/packages/nuxt/src/app/composables/fetch.ts",
+      "section": "useFetch · opts.timeout / AbortController / timeoutLength",
+      "appliesToVersion": "Nuxt 4.1.3",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified",
+      "adoptionNotes": "该版 useFetch 在自身的请求处理器中设置取消控制器和定时器，不能据此推断同版 useAsyncData 支持相同选项。"
+    },
+    {
+      "key": "nuxt-420-async-data-source",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4.2.0 · useAsyncData source",
+      "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.2.0/packages/nuxt/src/app/composables/asyncData.ts",
+      "section": "AsyncDataHandler / createAsyncData / getDefaultCachedData / mergeAbortSignals",
+      "appliesToVersion": "Nuxt 4.2.0",
+      "verifiedAt": "2026-12-21",
+      "verificationStatus": "verified",
+      "adoptionNotes": "处理器收到第二参中的 signal。超时依赖 AbortSignal.timeout。默认缓存读取在水合之外允许 watch 命中 static.data，手动刷新和刷新钩子跳过。执行时命中会直接返回 success。"
+    },
+    {
+      "key": "nuxt-420-payload-client-source",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4.2.0 · client payload plugin",
+      "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.2.0/packages/nuxt/src/app/plugins/payload.client.ts",
+      "section": "setup · beforeResolve / loadPayload",
+      "appliesToVersion": "Nuxt 4.2.0",
+      "verifiedAt": "2026-12-21",
+      "verificationStatus": "verified",
+      "adoptionNotes": "路由导航以路径加载预渲染载荷，并把数据写入 static.data。路径相同的分页和筛选不能依赖这一步更新固定键。"
+    },
+    {
+      "key": "nuxt-420-cache-default-source",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4.2.0 · experimental configuration",
+      "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.2.0/packages/schema/src/config/experimental.ts",
+      "section": "experimental.granularCachedData",
+      "appliesToVersion": "Nuxt 4.2.0",
+      "verifiedAt": "2026-12-21",
+      "verificationStatus": "verified",
+      "adoptionNotes": "granularCachedData 默认开启。固定键的局部读取策略无需改动该全局配置。"
+    },
+    {
+      "key": "nuxt-471-async-data-source",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4.7.1 · useAsyncData source",
+      "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/packages/nuxt/src/app/composables/asyncData.ts",
+      "section": "getDefaultCachedData / watch / execute / refresh",
+      "appliesToVersion": "Nuxt 4.7.1",
+      "verifiedAt": "2026-12-21",
+      "verificationStatus": "verified",
+      "adoptionNotes": "水合之外默认仅为 initial 读取 static.data，按键查找而不核对查询。内置 watch 经过 _execute 合并调用，refresh 直接进入 execute。"
+    },
+    {
+      "key": "nuxt-42-abort-control",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4.2 release notes",
+      "url": "https://nuxt.com/blog/v4-2",
+      "section": "Abort Control for Data Fetching",
+      "appliesToVersion": "Nuxt 4.2.0",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified",
+      "adoptionNotes": "核对 useAsyncData 处理器收到取消信号的版本界线。具体超时选项及传递路径另核版本源码。"
+    },
+    {
+      "key": "w3c-aria-apg-manual-tabs",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Tabs Example with Manual Activation",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/",
+      "section": "Accessibility Features / Keyboard Support",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-20",
+      "verificationStatus": "verified",
+      "adoptionNotes": "手动激活时分别呈现当前项与焦点，方向键仅移动焦点。示例的边框样式不构成统一视觉要求。"
     }
   ]
 }

@@ -33,14 +33,16 @@ sources:
   - key: react-rules-purity
     basis: 'React 19 官方 Rules of React 明确要求组件与自定义 Hook 在渲染期间必须保持幂等与纯净，不可直接修改 props、state、已有外部对象或执行外部副作用。'
     boundary: '本条属于 React 渲染模型与并发调度契约，不冒充 ECMAScript 语言标准；仅约束 React 组件与自定义 Hook，不影响普通非 React 业务函数。'
+  - key: w3c-aria-apg-button
+    basis: 切换按钮保留稳定的标签，用 aria-pressed 表达按下状态。
+    boundary: 可见状态可以用文字或形状表达。本例的文字随同一份 React 状态渲染，样式由项目决定。
 verification:
-  methods:
-    - manual
-  coverage: manual-only
-  coverageSummary: '当前手册基线将本条登记为人工与运行期行为核验；下游 React 工程可结合 React StrictMode 开发态双重渲染与代码评审识别隐蔽原地变更及渲染期副作用。'
+  methods: [browser, manual]
+  coverage: partial
+  coverageSummary: Chromium 用冻结的输入执行正例，核对排序、切换和焦点移开后的可见标记。其他渲染副作用需结合 StrictMode 和代码评审识别。
   checkers: []
   fixtures: []
-  tests: []
+  tests: [tests/e2e/business-examples.spec.ts]
   manualReviewPoints:
     - '核对组件函数体与自定义 Hook 顶层是否对 props、state 数组或对象调用 sort/reverse/splice/push 或直接属性赋值'
     - '核对渲染期间是否存在网络请求、DOM 读写、document.title 变更、定时器注册或模块级可变变量自增等外部副作用'
@@ -55,8 +57,11 @@ exceptions:
   approvalAndVerification: '涉及惰性 Ref 初始化或性能优化的例外须在代码评审中核验幂等性，并在 React StrictMode 下通过组件行为测试确认双重渲染无错位或重复副作用。'
 relatedRules:
   - FE-CMP-001
+  - FE-CSS-006
+  - FE-A11Y-006
   - FE-REACT-002
   - FE-REACT-003
+  - FE-SSR-002
 keywords:
   zh:
     - React渲染纯度
@@ -81,7 +86,7 @@ keywords:
    - 禁止原地修改传入的 `props` 对象或数组（如 `props.items.sort()`、`props.filter.keyword = ''`）；
    - 禁止直接修改当前 `state` 对象或嵌套字段后再传给 `setState`，必须构造新的不可变引用；
    - 禁止在 JSX 元素创建后继续修改其 `props` 对象，也不得修改已传递给自定义 Hook 的外部对象参数。
-3. **禁止在渲染期间执行外部副作用**：不得在组件函数体或自定义 Hook 顶层直接发起网络请求、修改真实 DOM、`document.title`、写入 `localStorage`、注册定时器或修改模块级可变变量。所有外部副作用必须移入事件处理函数（由用户交互触发）或 `useEffect`（同步外部系统）。
+3. **禁止在渲染期间执行外部副作用**：不得在组件函数体或自定义 Hook 顶层直接发起网络请求、修改真实 DOM、`document.title`、写入 `localStorage`、注册定时器或修改模块级可变变量。用户触发的写入放到事件处理器，持续同步外部系统时使用带适当清理的 Effect。由框架管理的服务端只读加载遵循 `FE-SSR-002`，不要把服务端读取误迁到客户端 Effect。
 4. **禁止在渲染期间以 `ref.current` 驱动渲染输出**：`ref` 是脱离 React 渲染数据流的逃生舱，渲染函数体不得读取或改写会影响 JSX 输出的 `ref.current` 值。
 
 ## 原因与典型错误后果
@@ -95,6 +100,8 @@ React 19 的并发渲染、Transitions 中断重启、Suspense 挂起恢复、�
 - **SSR 与水合错配**：在渲染体中直接读取可变全局变量或执行副作用，极易造成服务端 HTML 与客户端首屏水合输出不一致，甚至在服务端并发请求间发生状态串扰。
 
 ## 正例
+
+按钮的 `aria-pressed` 和可见的“已选”都取自 `isSelected`。标记只重复状态，向辅助技术隐藏它，按钮名称就不会随选择变化。焦点移开后仍能辨认选中项。
 
 ```tsx
 import { useState } from 'react';
@@ -114,7 +121,7 @@ export function RuleList({ items, activeCategory }: RuleListProps) {
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
 
   // 合法：基于不可变副本排序，不修改 props.items 原数组
-  const sortedItems = items.toSorted((a, b) => a.priority - b.priority);
+  const sortedItems = [...items].sort((a, b) => a.priority - b.priority);
 
   // 合法：local mutation 仅修改本次渲染新建的局部 Map
   const badgeById = new Map<string, string>();
@@ -135,8 +142,13 @@ export function RuleList({ items, activeCategory }: RuleListProps) {
         const isSelected = selectedIds.includes(item.id);
         return (
           <li key={item.id}>
-            <button type="button" onClick={() => handleToggleSelect(item.id)}>
-              {item.title} ({badgeById.get(item.id)}) {isSelected ? '[已选]' : ''}
+            <button
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => handleToggleSelect(item.id)}
+            >
+              {item.title} ({badgeById.get(item.id)})
+              {isSelected && <span aria-hidden="true"> 已选</span>}
             </button>
           </li>
         );
@@ -204,5 +216,5 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 
 ## 检查方式与覆盖边界
 
-- **当前校验状态（`manual-only`）**：本仓库在隔离样板 `examples/react-next/`（React `19.3.1` + Next.js `16.5.2`）中实践纯渲染派生，但根仓未启用 React Compiler 自动纯度检查，本条在全仓范围仍以人工代码评审与 `<StrictMode>` / 样板行为测试为主。
+- `tests/e2e/business-examples.spec.ts` 用 `examples/react-next/` 锁定的 React 执行正例。冻结输入后核对排序，按空格选中、移开焦点、按回车取消，确认名称稳定、按下状态和可见标记同步。这项测试只能发现本例路径上的问题。
 - **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助；但静态分析难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。

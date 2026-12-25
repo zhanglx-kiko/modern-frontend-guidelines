@@ -1,0 +1,105 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-A11Y-006",
+  "titleZh": "让名称、状态与对比度在不同主题下都可辨",
+  "titleEn": "Keep accessible names, states and contrast clear in every theme",
+  "summaryEn": "Match visible labels to accessible names, expose state without color alone and check text and non-text contrast under each supported theme.",
+  "level": "强制",
+  "chapter": "13",
+  "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+  "domain": "A11Y",
+  "domainNameZh": "无障碍可访问性",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "html",
+      "css"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "有可见文案或图标的控件、状态标签与可切换主题的页面"
+    ]
+  },
+  "sections": {
+    "specification": "控件要有可编程识别的名称、角色和真实状态。优先用可见标签命名。有可见文字标签时，让可访问名称包含这段文字，便于语音操作。重复行可在名称中补充对象。纯图标按钮要有说明用途的名称，装饰图标不应重复朗读。\n\n按 WCAG 2.2 AA 目标分别核对以下要求。\n\n- 不仅靠红绿、深浅色区分失败、选中和可操作状态。同步提供文字、形状或其他可见区别，并按实际控件表达选中、展开、无效等状态。\n- 普通文字与背景对比度至少 `4.5:1`，大号文字至少 `3:1`。大号指至少 18 磅，或至少 14 磅且加粗，或满足标准定义的相当字号。不要把 CSS 像素直接当磅。\n- 识别控件及状态所需的视觉信息、理解内容所需的图形部分，在适用 1.4.11 时与相邻颜色至少 `3:1`。这不是给所有边框一律设阈值。浅色、深色和交互后的背景分开取样。",
+    "rationale": "按钮写着“下载”，`aria-label` 却是“获取附件”，视觉用户按看到的名称发出语音指令时可能匹配不到。浅色上清楚的提示文字叠在深色选中行上也可能难以辨认。",
+    "compliantExamples": "```html\n<button type=\"button\" aria-label=\"下载 订单 A17 的发票\">\n  <span aria-hidden=\"true\">↓</span> 下载\n</button>\n<p>审核结果 <strong>未通过</strong>，请补充发票号码。</p>\n```",
+    "nonCompliantExamples": "```html\n<button type=\"button\" aria-label=\"获取附件\">下载</button>\n<!-- 仅靠同一形状的红色圆点表示拒绝，文字也未给出结果。 -->\n<p>审核结果 <span style=\"color: red\">●</span></p>\n```",
+    "exceptionsDetail": "1.4.3 对非活动控件内的文字、纯装饰、标志等有明确豁免。1.4.11 对非活动组件及外观完全由用户代理决定且作者未修改的控件等有不同边界。不可因一个按钮禁用就把旁边解释原因的正文一并豁免。",
+    "verificationBoundary": "在实际可访问树中核对下载按钮名称与目标，用键盘切换状态，按文字、图形分别测量合成背景后的颜色。抽查两种主题、焦点、悬停、错误和选中行。工具测得对比度达标仍需人工判断文字是否指向正确对象。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "适用 WCAG 各条明确的范围和豁免。",
+    "conditions": [
+      "非活动组件、纯装饰、标志等需按具体成功准则分别核对。"
+    ],
+    "approvalAndVerification": "记录豁免对应的准则及条件，仍须保障完成任务所需的信息。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "每个主题的实际渲染、名称计算和状态变化都需结合页面复核。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "仅凭按钮名称能否区分多行操作？",
+      "去掉颜色后能否区分选中、无效与正常？"
+    ]
+  },
+  "sources": [
+    {
+      "key": "w3c-wcag22",
+      "type": "STANDARD",
+      "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "appliesToVersion": "WCAG 2.2 W3C Recommendation",
+      "verifiedAt": "2026-12-18",
+      "basis": "1.4.1、1.4.3、1.4.11、2.5.3 和 4.1.2 分别约束颜色、文字与非文字对比、可见标签和可访问名称、角色及状态。",
+      "boundary": "各准则适用范围及豁免分别判定，未规定统一配色。"
+    },
+    {
+      "key": "wai-aria-12-states",
+      "type": "STANDARD",
+      "name": "W3C Accessible Rich Internet Applications (WAI-ARIA) 1.2",
+      "url": "https://www.w3.org/TR/wai-aria-1.2/",
+      "section": "§6 Definitions of States and Properties, aria-label, aria-invalid, aria-describedby, aria-disabled",
+      "appliesToVersion": "WAI-ARIA 1.2 Recommendation (6 June 2023)",
+      "verifiedAt": "2026-12-18",
+      "basis": "WAI-ARIA 1.2 规定标签、描述和交互状态的可编程语义。",
+      "boundary": "ARIA 属性不代替原生交互行为或可感知的状态差异。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "将不同主题、不同状态和真实背景纳入同一任务走查。",
+      "boundary": "品牌色和组件样式由项目设计系统决定。"
+    }
+  ],
+  "relatedRules": [
+    "FE-A11Y-001",
+    "FE-A11Y-002",
+    "FE-CSS-003",
+    "FE-UX-007"
+  ]
+}

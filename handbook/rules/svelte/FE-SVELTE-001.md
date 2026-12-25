@@ -34,6 +34,12 @@ sources:
   - key: svelte-runes-derived
     basis: 'Svelte 5 官方 $derived 与 Runes 文档明确要求 $derived / $derived.by 表达式保持纯净无副作用，且组件启用 Runes 模式后不再允许使用旧版 $: 反应式语句与 export let。'
     boundary: '适用于 Svelte 5 Runes 模式组件及 .svelte.ts / .svelte.js 模块；尚未迁移的存量 Svelte 4 旧模式组件须整文件保持单一模式，不得在同一文件内混写两套响应式语义。'
+  - key: svelte-callback-props
+    basis: Runes 下使用回调属性。createEventDispatcher 在 Svelte 5 中已弃用。
+    boundary: 弃用不等于编译器禁止。是否迁移已有组件由项目确定。
+  - key: svelte-state-raw
+    basis: 大批只读数据可按整体赋值的方式组织。
+    boundary: 不把 raw 当作对象冻结，取舍见 FE-SVELTE-005。
   - key: lx-engineering-policy
     basis: '凌霄版要求新写 Svelte 5 组件统一采用 Runes 模式与纯净派生，对旧版 Svelte 4 存量代码实行按组件粒度的整体迁移策略。'
     boundary: '属于团队渐进迁移与架构一致性约束，不强求一次性全仓重写未触及的存量旧模式组件。'
@@ -80,13 +86,13 @@ keywords:
 ## 正文规定
 
 1. **统一采用 Svelte 5 Runes 建模状态与派生**：
-   - 新建与已迁移的 Svelte 5 组件及响应式模块（`.svelte.ts` / `.svelte.js`）**必须**使用 `$props()` 声明属性、`$state`（或针对大体积不可变整体替换数据使用 `$state.raw`）声明最小源状态，并使用 `$derived(expr)` 或 `$derived.by(() => { ... })` 表达所有派生状态。
+   - 新建与已迁移的 Svelte 5 组件用 `$props()` 声明输入。组件与 `.svelte.ts` / `.svelte.js` 响应式模块使用 `$state` 或 `$state.raw` 管理源状态，用 `$derived(expr)` 或 `$derived.by(() => { ... })` 表达派生值。普通模块不能调用组件专属的 `$props()`。
 2. **保持 `$derived` / `$derived.by` 纯净无副作用**：
    - `$derived` 与 `$derived.by` 内部**严禁**修改任何其他 `$state` 变量（Svelte 5 运行期会主动抛出 `state_unsafe_mutation` 错误）、发起异步请求、修改 DOM 或原地变更上游数组/对象（如 `items.sort()`）；
-   - 需要排序、反转或分组时，必须先基于副本（如 `items.toSorted(...)` 或 `[...items]`）计算并返回新派生值。
+   - 需要排序、反转或分组时，必须先基于副本（如 `[...items].sort(...)`）计算并返回新派生值。
 3. **严格区分 Runes 模式与旧版模式边界，禁止混用**：
    - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置（Svelte 独立工程的 `svelte.config.js` 或 SvelteKit 3 的 `vite.config.ts`）开启 `compilerOptions: { runes: true }`，该组件即进入 **Runes 模式**；
-   - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`、`createEventDispatcher`）；
+   - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`）。`createEventDispatcher` 在 Svelte 5 已弃用，凌霄版新组件使用回调属性。这项选择与编译器禁止 `$:` 的性质不同。
    - 对存量 Svelte 4 组件执行渐进迁移时，必须以**单组件完整迁移**为最小交付单位，禁止半迁移混写。
 
 ## 原因与典型错误后果
@@ -96,14 +102,14 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 若混用两套模式或破坏 `$derived` 纯度，会导致：
 
 - **编译失败与语义冲突**：在 Runes 模式组件里书写 `$:` 或 `export let` 会直接触发 Svelte 5 编译器错误，导致构建中断或团队心智分裂；
-- **运行期 `state_unsafe_mutation` 崩溃**：在 `$derived` 计算过程中顺手修改另一个 `$state` 会破坏信号依赖图的拓扑一致性，直接抛出运行期异常；
+- **运行期 `state_unsafe_mutation` 崩溃**：在 `$derived` 计算过程中写入其他信号可能触发运行期异常。反例中更早发生的语法错误会阻止执行，应单独移除旧语法并读取派生值，再核查运行时错误；
 - **静默污染上游数据源**：在 `$derived` 内调用 `rules.sort(...)` 原地改写 `$state` 数组会触发多余依赖失效甚至引发渲染死循环。
 
 ## 正例
 
 ```svelte
 <script lang="ts">
-  export interface RuleSummary {
+  interface RuleSummary {
     readonly id: string;
     readonly title: string;
     readonly priority: number;
@@ -126,14 +132,14 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
     const filtered = rules.filter((item) =>
       item.title.toLowerCase().includes(normalizedKeyword)
     );
-    return filtered.toSorted((a, b) =>
+    return filtered.sort((a, b) =>
       sortAsc ? a.priority - b.priority : b.priority - a.priority
     );
   });
 </script>
 
 <section>
-  <input type="search" bind:value={keyword} placeholder="筛选规则" />
+  <label>筛选规则<input type="search" bind:value={keyword} /></label>
   <button type="button" onclick={() => (sortAsc = !sortAsc)}>
     排序：{sortAsc ? '升序' : '降序'}（共 {visibleRules.length} 条）
   </button>
@@ -184,4 +190,4 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 ## 检查方式与覆盖边界
 
 - **当前校验状态（`manual-only`）**：本仓库在隔离依赖子项目 `examples/svelte-kit/`（Svelte `5.61.1` + SvelteKit `3.5.2`）中接入了 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1` 并通过 `scripts/verify-examples.mjs` 验收；根仓默认 `npm run lint` 不直接检查 `.svelte` 文件，全仓基线仍以人工评审与子项目门禁结合落实。
-- **下游工程补充手段与覆盖边界**：下游 Svelte 5 工程应视迁移进度开启 `compilerOptions: { runes: true }`、运行 `svelte-check` 并接入 `eslint-plugin-svelte`；编译器可拦截语法混用及运行期直接状态写入，但难以静态识别通过外部工具函数触发的隐蔽副作用或原地数组排序，仍需结合单元测试与代码评审兜底。
+- **下游工程补充手段与覆盖边界**：下游 Svelte 5 工程应视迁移进度开启 `compilerOptions: { runes: true }`、运行 `svelte-check` 并接入 `eslint-plugin-svelte`；编译器可拦截语法混用，运行时可能拒绝派生过程中的信号写入，但难以静态识别通过外部工具函数触发的隐蔽副作用或原地数组排序，仍需结合单元测试与代码评审兜底。

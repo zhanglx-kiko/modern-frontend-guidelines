@@ -32,6 +32,12 @@ sources:
   - key: angular-signals-guide
     basis: 'Angular 22 官方 Signals 指南明确说明 computed() 是惰性求值且带记忆化的纯派生信号，effect() 应仅用于向非响应式外部 API 同步副作用，而不应用于同步本可派生的状态。'
     boundary: '本条适用于 Angular Signals 响应式模型，不替代 RxJS 在复杂异步事件流、重试/背压或防抖节流中的定位。'
+  - key: angular-linked-choice
+    basis: linkedSignal 的计算函数能取得源数据与前一次的选中值。
+    boundary: 选择失效后按本例约定回到第一行，空列表不选中。
+  - key: angular-effect-choice
+    basis: 需要连接非响应式 API 时可用 effect，并通过 onCleanup 释放外部资源。
+    boundary: 数据传播优先使用派生值，不以 effect 的执行时刻保证同步顺序。
   - key: lx-engineering-policy
     basis: '凌霄版禁止在 effect() 中无保护写入其他可写 signal 造成级联更新或循环重算，并要求服务对外以 asReadonly() 封装写边界。'
     boundary: '属于 Angular 工程架构强制治理约束，允许在明确需要“源变更重置且局部可覆写”时使用 linkedSignal() 替代手写 effect 同步。'
@@ -78,7 +84,7 @@ keywords:
 ## 正文规定
 
 1. **以最小权威 `signal()` 搭配纯 `computed()` 建模状态**：
-   - 组件与服务应仅将无法推导的源数据存为 `signal()`（或组件 `input()`），所有筛选结果、聚合计数、校验状态与视图映射**必须**通过纯 `computed()` 声明；
+   - 组件与服务应仅将无法推导的源数据存为 `signal()`（或组件 `input()`），在 Signals 模型内需要共享或缓存的同步筛选结果、聚合计数和视图映射使用纯 `computed()` 声明。简单模板表达式可以直接读取，已有表单校验状态不必再镜像一份；
    - `computed()` 的计算函数必须保持纯净无副作用，禁止在其中发起异步请求、修改 DOM、调用 `.set()`/`.update()` 写入其他 signal 或原地修改源数组（如 `.sort()`）。
 2. **禁止在 `effect()` 中无保护写入状态造成级联更新**：
    - 不得为了“把信号 A 的变化同步给信号 B”而编写 `effect(() => this.b.set(derive(this.a())))`；
@@ -87,7 +93,7 @@ keywords:
 3. **将 `effect()` 严格限定于非响应式外部世界同步并注册清理**：
    - `effect()` 仅用于把 Signals 状态同步至无法感知 Signals 的外部 API（如 `localStorage`、原生 DOM/Canvas 绘图、第三方图表/编辑器实例、受控审计日志）；
    - 若 `effect()` 创建了定时器、监听器或外部资源，必须通过 `effect((onCleanup) => { ... onCleanup(() => { ... }); })` 注册对称清理函数。
-4. **封装写权限与不可变更新**：服务内维护的 `WritableSignal` 应声明为 `private readonly`，通过 `.asReadonly()` 向组件暴露只读视图；更新对象/数组信号时通过 `.set()` 或 `.update()` 返回新引用，确保变更检测与相等性判定可预测。
+4. **封装写权限与不可变更新**：服务内维护的 `WritableSignal` 应声明为 `private readonly`，通过 `.asReadonly()` 向组件暴露只读视图；更新对象/数组信号时通过 `.set()` 或 `.update()` 返回新引用，确保变更检测与相等性判定可预测。`.asReadonly()` 隐藏写入方法，但不深度冻结对象。对含数组的服务还要限制元素的修改入口。
 
 ## 原因与典型错误后果
 
@@ -95,7 +101,7 @@ Angular `computed()` 是**惰性求值且带依赖记忆化**的同步派生图�
 
 反之，在 `effect()` 中写入其他可写 signal 会破坏单向派生拓扑，带来一系列隐蔽问题：
 
-- **额外变更检测周期与中间撕裂态**：`effect()` 异步调度在变更检测周期内执行，先渲染出旧的派生信号再触发二次更新，导致界面抖动或测试时序脆弱；
+- **额外变更检测周期与中间撕裂态**：用 `effect()` 再次写入状态可能让两次读取跨越不同的更新阶段，额外触发计算，测试也容易依赖调度时机；
 - **级联更新与无限循环**：信号 A 驱动 `effect` 改写信号 B，信号 B 又触发另一处 `effect` 回写信号 A，轻则性能雪崩，重则直接死循环阻塞主线程；
 - **隐藏写路径难以追踪**：服务把可写 signal 直接公开给多个组件任意 `.set()`，会彻底破坏状态归属与可调试性。
 
@@ -166,13 +172,12 @@ export class RuleBoardComponent {
   });
 
   public constructor() {
-    // 合规三：effect 仅用于向非响应式外部存储同步，并可通过 onCleanup 清理防抖定时器
+    // 在浏览器向外部监听方通知公开的匹配数量，销毁或输入变化时取消未发送的通知
     effect((onCleanup) => {
-      const currentKeyword = this.keyword();
+      if (typeof window === 'undefined') return;
+      const count = this.filteredRules().length;
       const timer = globalThis.setTimeout(() => {
-        if (typeof globalThis.localStorage !== 'undefined') {
-          globalThis.localStorage.setItem('rule-board:last-keyword', currentKeyword);
-        }
+        window.dispatchEvent(new CustomEvent('rule-count', { detail: count }));
       }, 200);
       onCleanup(() => {
         globalThis.clearTimeout(timer);
@@ -195,7 +200,7 @@ interface MutableRule {
 @Component({
   selector: 'app-unsafe-rule-board',
   standalone: true,
-  template: `<p>{{ filteredRules().length }}</p>`
+  template: `<p>{{ filteredRules().length }} / {{ brokenSorted().length }}</p>`
 })
 export class UnsafeRuleBoardComponent {
   public readonly rules = input.required<MutableRule[]>();
@@ -205,7 +210,7 @@ export class UnsafeRuleBoardComponent {
   public readonly filteredRules = signal<MutableRule[]>([]);
   public readonly auditReads = signal(0);
 
-  // 违规二：在 computed 内部原地修改输入数组并伴随外部状态写入
+  // 违规二：读取 computed 时原地修改输入数组
   public readonly brokenSorted = computed(() => {
     const sorted = this.rules().sort((a, b) => a.title.localeCompare(b.title));
     return sorted;
@@ -229,5 +234,5 @@ export class UnsafeRuleBoardComponent {
 
 ## 检查方式与覆盖边界
 
-- **当前校验状态（`manual-only`）**：本仓库当前基线未接入 Angular 编译与 `angular-eslint` 管道，本条通过人工代码评审与下游工程测试核验。
+- **当前校验状态（`manual-only`）**：`examples/angular/` 已运行独立 Angular 编译和 `angular-eslint`，其中的纯筛选和实际界面不等于本条正例的自动覆盖。单独验证选择第二行后刷新，若该行仍在，应保留选择。再删除该行，应选择首行，清空列表后为 `null`。
 - **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，避免依赖 `allowSignalWrites` 兼容历史坏味道；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。

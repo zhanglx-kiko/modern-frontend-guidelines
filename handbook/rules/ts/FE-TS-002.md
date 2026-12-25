@@ -80,6 +80,8 @@ exceptions:
 relatedRules:
   - FE-TS-001
   - FE-API-001
+  - FE-TS-003
+  - FE-TS-005
 keywords:
   zh:
     - unknown类型
@@ -100,7 +102,7 @@ keywords:
 ## 正文规定
 
 1. **未知或不可信输入必须标注为 `unknown` 并经运行期收窄后再消费**：
-   - 所有跨越进程、网络、存储或宿主边界进入应用的数据（包括 `JSON.parse()` 结果、`fetch` 响应体、`window.postMessage` 消息、`localStorage` 读取值、第三方动态回调参数与 `catch (error: unknown)` 异常对象）必须以 `unknown` 承接；
+   - 缺少可信结构的载荷（包括 `JSON.parse()` 结果、`fetch` 返回的未验证 JSON、`window.postMessage` 消息、第三方动态回调参数与捕获的未知异常）必须以 `unknown` 承接。已知为 `string | null` 的存储原文可保留精确类型，解析后仍须验证；
    - 在读取属性或调用方法前，必须通过 `typeof`、`Array.isArray`、`instanceof`、`in`、受测试覆盖的类型谓词（`value is T`）或结构化解析器将其安全收窄为具体领域类型（与 `FE-API-001` 保持一致）。
 2. **禁止在业务代码中使用显式 `any` 或无校验断言逃逸类型检查**：
    - 禁止在参数、变量、返回值、泛型实参（如 `Promise<any>`、`Record<string, any>`、`any[]`）中书写显式 `any`；
@@ -160,8 +162,8 @@ export function parseSyncMessage(payload: unknown): SyncMessage | null {
   return null;
 }
 
-function assertNever(unexpected: never): never {
-  throw new Error(`未处理的消息分支：${JSON.stringify(unexpected)}`);
+function assertNever(_unexpected: never): never {
+  throw new Error('未处理的同步消息分支');
 }
 
 export function describeSyncMessage(message: SyncMessage): string {
@@ -202,7 +204,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 ## 检查方式与覆盖边界
 
-加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。
+先给 `SyncMessage` 增加第三个变体，漏写分支时应在 `assertNever(message)` 处报类型错误。再从网络输入加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。
 
 - **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`，并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径内存探针持续验证。
 - **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。

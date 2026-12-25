@@ -1,0 +1,101 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-TEST-003",
+  "titleZh": "按可能出错的位置选择测试层次",
+  "titleEn": "Choose a test boundary that can expose the failure",
+  "summaryEn": "Pair pure data cases with component, integration and browser checks for behaviors the lower layer cannot observe.",
+  "level": "推荐",
+  "chapter": "18",
+  "chapterTitleZh": "单元测试、组件测试与端到端测试",
+  "domain": "TEST",
+  "domainNameZh": "自动化测试",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "node",
+      "browser"
+    ],
+    "phases": [
+      "test"
+    ],
+    "languages": [
+      "any"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "筛选分页、表单提示、弹窗键盘与跨页批量操作"
+    ]
+  },
+  "sections": {
+    "specification": "把失败写成用户可见的后果，再选择能使它发生的最低成本环境。用单测验证参数和集合，用组件验证事件、输入和错误关联，用集成测试验证真实适配器与契约，用浏览器验证布局、导航与焦点。只给关键跨层动作补贯通用例。\n\n定位优先用角色、名称和标签。断言操作前的可区分状态，再验证变化和不应变化的邻项。窄屏除了检查文档宽度，还要操作末列、下一步和关闭入口。",
+    "rationale": "只断言数组长度不变，无法发现排序后选中了同名的另一人。模拟 DOM 的焦点切换也无法证明真实 Tab 顺序与遮挡。",
+    "compliantExamples": "```text\n样本：两个同名客户 C7、C9，仅选 C9\n单测 → 排序与翻页后提交集合仍为 [C9]\n组件 → 表头混合选择状态随勾选改变\n集成 → 请求携带 C9，逐项拒绝可见\n浏览器 → 320px 用键盘进入确认框，反向循环、取消，还焦原行\n```",
+    "nonCompliantExamples": "```text\n单测、组件和浏览器各断言“已选 1 项”\n所有响应都由同一静态数组提供，未读请求体，也没有检查对象\n```",
+    "exceptionsDetail": "纯计算改动可以只用单测证明。涉及实际布局、焦点或网络集成时，缺少运行环境要明示未验证部分。",
+    "verificationBoundary": "在隔离副本把身份改成行号，或让取消时丢失焦点。对应层必须因选错对象或焦点错误失败，恢复后重跑正常对照。\n\n本仓样板不覆盖下游的分层设计与辅助技术体验，需核对项目用例及运行记录。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "纯计算改动可以只用单测证明。",
+    "conditions": [
+      "涉及实际布局、焦点或网络集成时，缺少运行环境要明示未验证部分"
+    ],
+    "approvalAndVerification": "逐个核实断言能观察到哪种错误，补查真实设备和辅助技术空白。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "本仓样板不覆盖下游的分层设计与辅助技术体验，需核对项目用例及运行记录。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "逐个核实断言能观察到哪种错误，补查真实设备和辅助技术空白。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "playwright-assertions",
+      "type": "TOOL",
+      "name": "Playwright Documentation — Assertions",
+      "url": "https://playwright.dev/docs/test-assertions",
+      "section": "Web-first auto-retrying assertions (user-visible text, ARIA state, focus)",
+      "appliesToVersion": "Playwright 1.66.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "浏览器断言可等待元素的可见性、焦点或属性达到预期。",
+      "boundary": "真实读屏效果和业务状态仍需其他证据。"
+    },
+    {
+      "key": "w3c-wai-test-evaluate",
+      "type": "OFFICIAL",
+      "name": "W3C WAI — Evaluating Web Accessibility Overview",
+      "url": "https://www.w3.org/WAI/test-evaluate/",
+      "section": "Easy Checks & Evaluation limits (automated checks cannot replace assistive technology testing)",
+      "appliesToVersion": "W3C WAI Living Guidance",
+      "verifiedAt": "2026-12-18",
+      "basis": "自动检查不足以确认完整可访问性。",
+      "boundary": "测试分层是工程选择。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "为每种风险选择能观察其后果的测试，不按层数重复同一条成功断言。",
+      "boundary": "纯计算改动可以只用单测证明。"
+    }
+  ],
+  "relatedRules": [
+    "FE-TEST-002",
+    "FE-A11Y-001",
+    "FE-UX-005"
+  ]
+}

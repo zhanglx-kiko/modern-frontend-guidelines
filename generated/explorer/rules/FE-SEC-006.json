@@ -1,0 +1,94 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-SEC-006",
+  "titleZh": "为第三方脚本限定权限、数据和退出路径",
+  "titleEn": "Bound third-party script privileges",
+  "summaryEn": "Review vendor code, data flows and failure behavior before loading it in a privileged page.",
+  "level": "推荐",
+  "chapter": "15",
+  "chapterTitleZh": "前端安全编码",
+  "domain": "SEC",
+  "domainNameZh": "前端安全",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "ssr",
+      "delivery"
+    ],
+    "languages": [
+      "any"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "埋点、客服窗口、图表 CDN 与标签管理器"
+    ]
+  },
+  "sections": {
+    "specification": "先列脚本能读取的页面、存储和网络，核实是否可改为最小字段事件或受限框架。按授权策略延迟加载，拒绝或撤回时停止采集与转发。明确实际执行的下游脚本来源。\n\n对可固定内容的外部资源评估版本锁定和 SRI，跨源资源同时核对 CORS。频繁变化的服务不能靠一个失效摘要维持安全，需检查变更通知、来源策略、隔离和停用方式。可选脚本拒载不得阻塞主流程。",
+    "rationale": "把订单对象原样传给分析服务会把后加的字段一起送出。页面即使删掉入口，已经注册的监听器仍可能继续采集。",
+    "compliantExamples": "```js\nfunction recordCheckout(allowed, track, itemCount) {\n  if (!allowed || !Number.isSafeInteger(itemCount) || itemCount < 1) return;\n  track('checkout', { size: itemCount > 5 ? 'large' : 'small' });\n}\n```",
+    "nonCompliantExamples": "```js\nfunction recordCheckout(track, order) {\n  track('checkout', { ...order, url: location.href });\n}\n```",
+    "exceptionsDetail": "支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。仅在策略允许的页面和时机采集获准字段。",
+    "verificationBoundary": "在测试环境拒绝加载脚本、撤销授权并重复进出页面，检查请求、队列、监听器与主流程。新增订单字段后复查实际外发体。\n\n本仓没有接入第三方采集服务，实际授权与网络行为需在目标应用验收。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。",
+    "conditions": [
+      "仅在策略允许的页面和时机采集获准字段"
+    ],
+    "approvalAndVerification": "查明谁能改脚本、如何停用及停用后哪些步骤仍能完成。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "本仓没有接入第三方采集服务，实际授权与网络行为需在目标应用验收。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "查明谁能改脚本、如何停用及停用后哪些步骤仍能完成。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "owasp-third-party",
+      "type": "INDUSTRY",
+      "name": "OWASP · Third Party JavaScript Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html",
+      "section": "Major risks / Subresource Integrity",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "basis": "页面内第三方脚本可接触页面数据，完整性校验和隔离有不同作用。",
+      "boundary": "子资源完整性只核验指定资源的内容，不能审查运行时数据用途。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "对可选脚本记录负责人、触发条件和停用后的核心链路。",
+      "boundary": "支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。"
+    }
+  ],
+  "relatedRules": [
+    "FE-ENG-003",
+    "FE-SEC-002",
+    "FE-PERF-004"
+  ]
+}

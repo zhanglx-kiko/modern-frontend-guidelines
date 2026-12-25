@@ -1,0 +1,103 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-ENG-004",
+  "titleZh": "从最终部署清单核对环境值和源码映射",
+  "titleEn": "Verify public configuration and source maps at delivery",
+  "summaryEn": "Build with explicit modes, parse public settings and inspect served files as well as source map references.",
+  "level": "强制",
+  "chapter": "16",
+  "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
+  "domain": "ENG",
+  "domainNameZh": "工程环境与构建",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "node"
+    ],
+    "phases": [
+      "authoring",
+      "build",
+      "test",
+      "delivery"
+    ],
+    "languages": [
+      "any"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "多环境构建、同包推广与错误监控符号化"
+    ]
+  },
+  "sections": {
+    "specification": "记录执行命令、模式、变量来自构建还是运行环境及其消费者。解析布尔、数字与枚举，必需值缺失或非法时明确失败。切换服务器环境不会改写已经内联的客户端常量。同包跨环境部署时检查运行时公开配置的加载顺序、缓存和版本。\n\n按分发策略分别列出页面、分块、静态资源和 Source Map。私有映射与实际构建标识对应，留在受控符号化通道，核对公开清单、旧缓存及直接访问结果。禁止以删掉引用注释作为保密依据。",
+    "rationale": "字符串 `false` 在条件判断中为真。测试环境看似关闭的支付入口，可能在生产包中意外启用。隐藏引用的映射文件也可能随整目录复制而公开。",
+    "compliantExamples": "```ts\nfunction parseFeature(value: string | undefined): boolean {\n  if (value === 'true') return true;\n  if (value === 'false') return false;\n  throw new Error('Invalid public feature setting');\n}\n// 发布作业另核公开目录与受控映射清单\n```",
+    "nonCompliantExamples": "```ts\nconst enabled = Boolean('false');\n// 已设置 sourcemap: 'hidden'，直接把整个输出目录作为公开资源\n```",
+    "exceptionsDetail": "公开源码项目可以明确允许发布映射。即使源码开放，也要复查是否夹带私有路径、配置或未获准分发的源码。",
+    "verificationBoundary": "用缺值、拼写错误和显式 false 构建对照，检查实际入口。以隔离静态站点按清单提供文件，核对私有映射未下发，同时用匹配构建还原一条测试堆栈。\n\n需要目标流水线与静态托管的实物，类型检查不能验证 CDN 或映射访问权限。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "公开源码项目可以明确允许发布映射。",
+    "conditions": [
+      "即使源码开放，也要复查是否夹带私有路径、配置或未获准分发的源码"
+    ],
+    "approvalAndVerification": "审查构建标识、公开文件、缓存更新和符号化权限。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "需要目标流水线与静态托管的实物，类型检查不能验证 CDN 或映射访问权限。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "审查构建标识、公开文件、缓存更新和符号化权限。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "vite-env",
+      "type": "TOOL",
+      "name": "Vite · Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode",
+      "section": "Env Variables / Modes",
+      "appliesToVersion": "Vite 8",
+      "verifiedAt": "2026-12-18",
+      "basis": "Vite 暴露的用户环境值是字符串，模式与 NODE_ENV 分开。",
+      "boundary": "其他构建器和服务端运行时按各自注入机制核对。"
+    },
+    {
+      "key": "vite-sourcemap",
+      "type": "TOOL",
+      "name": "Vite · Build Options",
+      "url": "https://vite.dev/config/build-options.html#build-sourcemap",
+      "section": "build.sourcemap",
+      "appliesToVersion": "Vite 8",
+      "verifiedAt": "2026-12-18",
+      "basis": "hidden 会生成映射但省略产物中的映射注释。",
+      "boundary": "是否公开映射取决于发布清单、缓存与访问策略。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "显式验证必要配置，区分构建时固化与运行时注入，按分发策略核对实物。",
+      "boundary": "公开源码项目可以明确允许发布映射。"
+    }
+  ],
+  "relatedRules": [
+    "FE-ENG-002",
+    "FE-SEC-002",
+    "FE-GATE-003"
+  ]
+}

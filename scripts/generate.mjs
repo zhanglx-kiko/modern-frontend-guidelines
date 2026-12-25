@@ -1,12 +1,5 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  buildExpectedArtifacts,
-  checkGeneratedArtifacts,
-  writeGeneratedArtifacts
-} from './lib/generator-core.mjs';
-import { validateHandbook } from './lib/rule-validator.mjs';
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -16,6 +9,10 @@ if (args.length && !checkOnly) {
   process.exit(1);
 }
 
+// 非法参数不应触发规则解析或初始化生成器。
+const { validateHandbook } = await import('./lib/rule-validator.mjs');
+const { buildExpectedArtifacts, checkGeneratedArtifacts, writeGeneratedArtifacts } =
+  await import('./lib/generator-core.mjs');
 const validation = validateHandbook(repoRoot);
 if (!validation.valid) {
   console.error(`Handbook validation FAILED with ${validation.errors.length} error(s):`);

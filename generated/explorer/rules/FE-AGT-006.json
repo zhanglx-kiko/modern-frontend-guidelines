@@ -1,0 +1,94 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-AGT-006",
+  "titleZh": "让独立审核、授权修复与复验各有依据",
+  "titleEn": "Keep independent review distinct from repair",
+  "summaryEn": "Review the specified candidate in read-only mode, reproduce the cause and retest authorized fixes against the original expectations.",
+  "level": "强制",
+  "chapter": "19",
+  "chapterTitleZh": "AI 智能体协同编码专项",
+  "domain": "AGT",
+  "domainNameZh": "AI 智能体协同",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "universal",
+      "browser",
+      "node"
+    ],
+    "phases": [
+      "authoring",
+      "test",
+      "delivery"
+    ],
+    "languages": [
+      "any"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "AI 代码独立审核、缺陷整改和发布前复核"
+    ]
+  },
+  "sections": {
+    "specification": "审核默认只读，先确认基线、候选差异、支持范围、必过条件及授权环境。依据需求和已确认契约独立写预期，从真实入口设计一个正常对照和一个可推翻实现的反例。不要用当前函数算期望值。\n\n按根因编号，附触发、位置、实际、预期、影响和关闭条件。区分实测缺陷、静态可证偏差、缺证与建议。尤其核对跳过用例、降低诊断、移除断言和未运行浏览器的声明。明确获准后再修，保留原例，回归原差异与影响入口。通过项只有在证据失效、相关变更或新反例出现时才重开。",
+    "rationale": "在审核中直接修改候选，后续无法说明原始行为。看到缺少读屏记录就判定读屏失败，也会把验收缺口误报为产品缺陷。",
+    "compliantExamples": "```text\nR1 · 候选 B · 列表恢复处理器\n对照：当前查询失败时可重试。反例：先查甲再查乙，乙成功后甲失败\n实测：乙被错误覆盖。预期：保留乙且没有过期提示\n关闭：重放两种顺序及甲乙甲，连同详情入口复验。未测读屏单列\n```",
+    "nonCompliantExamples": "```text\n审核时直接改了处理器，把断言改为“列表存在”\n未运行原用例，依据新构建成功宣称全部浏览器通过\n```",
+    "exceptionsDetail": "已授权的开发自查可以边查边修。结论须标明自查范围，不把作者验证写成独立复核。",
+    "verificationBoundary": "抽一项结论，按报告从原候选重放，确认失败原因一致。缺环境时说明还能静态证明什么，列出最小补证条件。\n\n审核独立性和授权范围需要核对实际过程，工具退出码无法判定。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "已授权的开发自查可以边查边修。",
+    "conditions": [
+      "结论须标明自查范围，不把作者验证写成独立复核"
+    ],
+    "approvalAndVerification": "检查初审候选、修复差异和复验记录能否分别追溯，未验证项是否被误报。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "审核独立性和授权范围需要核对实际过程，工具退出码无法判定。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "检查初审候选、修复差异和复验记录能否分别追溯，未验证项是否被误报。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "w3c-wai-test-evaluate",
+      "type": "OFFICIAL",
+      "name": "W3C WAI — Evaluating Web Accessibility Overview",
+      "url": "https://www.w3.org/WAI/test-evaluate/",
+      "section": "Easy Checks & Evaluation limits (automated checks cannot replace assistive technology testing)",
+      "appliesToVersion": "W3C WAI Living Guidance",
+      "verifiedAt": "2026-12-18",
+      "basis": "自动化工具不能独立证明完整的可访问性。",
+      "boundary": "审核权限、编号和关闭条件由项目约定。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "先固定候选与独立预期，按根因集中反馈，避免改动候选后反推初审结果。",
+      "boundary": "已授权的开发自查可以边查边修。"
+    }
+  ],
+  "relatedRules": [
+    "FE-AGT-001",
+    "FE-TEST-003",
+    "FE-TEST-004",
+    "FE-GATE-003"
+  ]
+}

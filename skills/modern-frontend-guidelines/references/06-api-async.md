@@ -2,12 +2,18 @@
 
 # 12 网络请求、API 契约与异步竞态治理
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **3** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **9** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-API-001` | 【强制】 | 12 | 使用外部响应数据前验证 HTTP 结果及数据契约 | 类型检查 + 单元测试 + 浏览器测试 + 人工评审 |
 | `FE-API-002` | 【强制】 | 12 | 非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试 | 单元测试 + 浏览器测试 + 人工评审 |
+| `FE-API-003` | 【强制】 | 12 | 让筛选、排序与翻页共用同一查询条件 | 人工评审 |
+| `FE-API-004` | 【强制】 | 12 | 往返保留标识、金额、枚举和空值的业务含义 | 人工评审 |
+| `FE-API-005` | 【强制】 | 12 | 区分认证失效与权限拒绝，阻止跨身份重放 | 人工评审 |
+| `FE-API-006` | 【强制】 | 12 | 批量写入逐项核对，单独恢复失败项 | 人工评审 |
+| `FE-API-007` | 【强制】 | 12 | 上传按文件跟踪，区分传输、处理与可用 | 人工评审 |
+| `FE-API-008` | 【强制】 | 12 | 交付下载前核对响应，移除入口时回收对象 URL | 浏览器测试 + 人工评审 |
 | `FE-ASYNC-001` | 【强制】 | 12 | 过期异步结果不得覆盖当前有效状态 | 单元测试 + 浏览器测试 + 人工评审 |
 
 ## 第 12 章 网络请求、API 契约、异常处理与前后端协同
@@ -15,18 +21,21 @@
 ### FE-API-001【强制】使用外部响应数据前验证 HTTP 结果及数据契约
 
 - **English**: Validate HTTP outcomes and runtime data contracts before consuming external responses
-- **Summary**: Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status contracts, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
+- **Summary**: Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status and media type checks, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：ssr / client-runtime / test；语言：typescript / javascript（ES2022+ / TypeScript 6.0 (strict)）；场景：Fetch API 与外部 JSON 接口响应消费；同源静态索引与按需详情 JSON 读取
 - **验证与门禁**：类型检查 + 单元测试 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-TS-001`、`FE-ASYNC-001`、`FE-UX-001`
+- **关联规则**：`FE-TS-001`、`FE-ASYNC-001`、`FE-UX-001`、`FE-API-004`、`FE-API-005`、`FE-API-008`
 
 #### 正文规定
+
+先核对端点允许的 HTTP 状态、媒体类型和空体约定，再解析载荷、校验业务字段及其关系。把解析后的业务结果交给页面。`200` 可能携带业务拒绝，`202` 可能只表示任务已受理。清单为空、校验不通过、暂未完成和明确成功，必须有各自的判定依据。下载按 `FE-API-008` 处理。
 
 1. 使用 `fetch()` 消费外部数据时，**必须依据 WHATWG Fetch 与 DOM 规范中可可靠观察的执行阶段分层处理错误**，禁止依赖浏览器或 Node 英文错误消息正则作为平台契约（下列错误分类标识为凌霄版工程约定，非 WHATWG 强制枚举）：
    - **请求构造与参数错误（`request-error`）**：先校验业务参数（如规则编号格式），再显式执行 `new Request(url, init)`。在 Request 构造阶段抛出的异常（非法 URL 如 `http://[`、禁用或非法 HTTP 方法如 `TRACE`/`BAD METHOD`、`GET`/`HEAD` 携带 `body`、非法请求头等）统一归类为 `request-error`；
    - **主动取消（保留 `AbortSignal` 原始 `reason`）**：按 WHATWG Fetch `#dom-global-fetch` 步骤，在 `new Request(...)` 之后、发包之前及 `fetch()`/`response.text()` 异常分支检查 `signal.aborted`，原样上抛 `signal.reason`（支持 `AbortSignal.abort(new Error('...'))`、字符串等任意自定义 reason 以及默认 `AbortError`），**禁止将自定义 abort reason 误报为网络故障或请求构造错误**；
    - **请求发送与传输失败（`network`）**：`new Request(url, init)` 成功且未中止的前提下，`fetch(request)` 仍以非中止异常拒绝时（断网、DNS 失败、TLS 握手失败、连接重置、CORS 或 CSP 阻断），统一归类为 `network`。依据 WHATWG Fetch 规范，平台故意对上述故障返回不透明 `TypeError`，JS 无法可靠细分具体传输子因，不得通过匹配引擎英文消息文本伪造细分归类；
    - **HTTP 非预期状态（`http`）**：不得将所有非 `200` 一概视为错误（如 `201`、`204` 依契约判定）；但对要求返回 JSON 响应体的接口，必须显式校验 `response.ok`（`200–299`）并拒绝 `204`、`205`、`304` 等 _null body status_；
+   - **媒体类型不合约（`invalid-contract`）**：状态通过后、读体前检查 `Content-Type`。Rule Explorer 的 `index.json` 与 `rules/<id>.json` 只接受 `application/json`，可带一个 `charset=utf-8` 参数（值可加双引号，大小写不敏感）。缺头、其他类型或额外参数均拒绝，即使字节恰好是合法 JSON 也不能展示或缓存。两个读取入口用 `cache: 'no-store'` 绕过浏览器 HTTP 缓存，让重试能取回修正后的响应。这是样板的端点约定，其他接口应按各自契约判定。
    - **响应体读取失败（`body-read`）**：收到预期 HTTP 响应后，单独执行 `await response.text()` 读取响应体；若流中断或 body 不可用抛出非中止异常，归类为 `body-read`，**不得将其误报为“非法 JSON”**；
    - **JSON 语法错误（`invalid-json`）**：响应体完整读出后单独执行 `JSON.parse(rawText)`，解析失败归类为 `invalid-json`；
    - **数据结构与业务不变量不符（`invalid-contract`）**：先视为 `unknown`，经分层的运行期解析器校验后再进入状态层：
@@ -34,9 +43,19 @@
      - **凌霄版额外业务约束层**（`lx-engineering-policy`，并在源文档校验 `scripts/lib/rule-validator.mjs`、生成器 `scripts/lib/generator-core.mjs` 与运行时 `examples/rule-explorer/src/contracts.ts` 三端同步执行）：拒绝纯空白字符串（含 ASCII 空白、全角空格 `U+3000` 等，覆盖 `verification.checkers[].ruleKey` 等标识与文本字段）且要求带长度阈值字段 `trim()` 后的有效内容仍达到至少对应阈值个 Unicode 码点（例如 `titleZh`/`titleEn` 至少 4、`summaryEn` 至少 12、`chapterTitleZh`/`domainNameZh` 至少 2、`sections.*` 至少 10），同时校验索引 ID 唯一性、`compactId`/`detailPath` 规范对齐、非负整数 `levelCounts` 实际分布对齐，以及详情 `payload.id === expectedRuleId`。
 2. **禁止仅用 TypeScript 的 `as` 类型断言替代运行时校验**；任何正式 JSON Schema 判为无效的数据**不得**由运行期解析器接受，也不得为了迁就宽松解析器而削弱正式 Schema；同时任何违反额外非空白业务约束的源数据必须在生成阶段即被拒绝，确保合法生成产物在运行时与浏览器中均可稳定加载。
 
+#### 原因与典型错误后果
+
+按 WHATWG Fetch 标准（`2.2.3 Statuses`、`5.3 Body mixin`、`5.4 Request class`、`5.5 Response class`、`5.6 Fetch methods`）与 WHATWG DOM 标准（`AbortSignal`）：
+
+- `fetch(input, init)` 在发包前第一步就会调用 `new Request(input, init)`；若不显式分出 `Request` 构造阶段，而是把 `fetch()` 抛出的所有 `TypeError` 用英文错误消息正则去猜“是不是 URL 或方法错了”，会因不同浏览器/Node 版本的英文文案差异产生误判（例如遗漏 `TRACE` 或非法方法名），把调用方编程错误混成“网络异常”；
+- `AbortSignal.abort(new Error('test'))` 产生的拒绝原因是一个普通 `Error`（`name === 'Error'` 而非 `'AbortError'`）；若仅检查 `error.name === 'AbortError'` 而忽略 `signal.aborted` / `signal.reason`，会把正常取消误报为网络故障；
+- 收到 `404` 或 `500` 时 `fetch()` 仍会 resolve，而 `204`/`205`/`304` 属于无响应体状态，直接 `response.json()` 会混入语法错或空体错；
+- 调用 `response.json()` 会把流读取中断（`TypeError`）与字节流非法 JSON（`SyntaxError`）耦合在同一步；
+- TypeScript 的 `as RuleDetailDocument` 在编译后完全擦除；若运行时长度校验误用 `String.length`（UTF-16 码元数），包含补充平面字符的 `"𠮷规则"`（3 码点、UTF-16 长度 4）或 `"😀😀"`（2 码点、UTF-16 长度 4）会被 Ajv Schema 拒绝却被运行时误接受；反之，若只在客户端追加 `trim()` 非空白长度约束而未在源文档与生成器同步校验，带前导空格的 `" 规则检"`（原始 4 码点、trim 后 3 码点）会通过生成阶段却在浏览器运行期加载失败。
+
 #### 正例
 
-以下代码节选自本仓生产实现 `examples/rule-explorer/src/loader.ts` 中的 `fetchJsonChecked` 与 `fetchRuleDetailChecked`（仅省略端点路径适配器 `resolveEndpointUrl` 与 `createHttpRuleDataLoader`），并直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
+下例改编自本仓 `examples/rule-explorer/src/loader.ts`，将超时控制简化到调用层，假定传入的传输实现遵守取消信号。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
 
 ```ts
 import { RULE_ID_RE, parseRuleDetailDocument } from './contracts.js';
@@ -125,6 +144,20 @@ export async function fetchJsonChecked(
     );
   }
 
+  // 两个静态端点只接受 application/json，可附一个 UTF-8 charset 参数。
+  const contentType = response.headers.get('Content-Type');
+  if (
+    !contentType ||
+    !/^application\/json(?:[ \t]*;[ \t]*charset=(?:utf-8|"utf-8"))?$/i.test(contentType)
+  ) {
+    // 放弃未读流，清理失败不应覆盖原始契约错误。
+    response.body?.cancel().catch(() => undefined);
+    const target = targetId ? `规则 ${targetId} 详情` : '规则索引';
+    throw new RuleDataError('invalid-contract', `${target}的 Content-Type 缺失或不符合 JSON 契约`, {
+      targetId
+    });
+  }
+
   // 阶段 5：读取响应体文本（分离流中断 TypeError 与后续 JSON 语法 SyntaxError，同时保留中止语义）
   let rawText: string;
   try {
@@ -183,7 +216,7 @@ export async function fetchRuleDetailChecked(
     const payload = await fetchJsonChecked(
       fetchImpl,
       url,
-      { signal: controller.signal },
+      { signal: controller.signal, cache: 'no-store' },
       expectedRuleId
     );
     return parseRuleDetailDocument(payload, expectedRuleId);
@@ -200,7 +233,7 @@ export async function fetchRuleDetailChecked(
 export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocument> {
   // 违规一：未分出 Request 构造阶段，且忽略 AbortSignal 自定义 reason
   const response = await fetch(url);
-  // 违规二：未检查 response.ok 与 204/205/304 无响应体边界
+  // 违规二：跳过 HTTP 状态、空体边界和 Content-Type 检查，连标为 text/html 的 JSON 也会接收
   // 违规三：未分离读流错误与 JSON 语法错误，且仅靠 TypeScript as 断言跳过完整 Schema 约束与 ID 匹配校验
   const data = (await response.json()) as RuleDetailDocument;
   return data;
@@ -209,19 +242,33 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 
 #### 例外与检查边界
 
-- 明确约定返回 `204 No Content`（如删除成功）、`205 Reset Content` 或 `304 Not Modified` 的接口，应由契约显式放行对应状态码并跳过 JSON 体解析。
+- 约定返回 `204 No Content`（如删除成功）或 `205 Reset Content` 的接口，应由契约显式放行对应状态码并跳过 JSON 体解析。若应用自行处理条件读取并直接收到 `304 Not Modified`，只能在存在匹配的可复用表示时结合缓存恢复数据。缺少缓存时应重新获取或报告异常，不得把 `304` 当成新的 JSON 或空列表。
 - 经构建工具静态打包内联进代码且已有构建期 Schema 校验的本地常量，不属于运行期外部网络响应；但通过同源 HTTP 请求按需读取的静态 JSON（如本仓 `index.json` 与 `rules/<id>.json`）仍属于外部响应，必须遵守本条。
 
 - **静态类型检查（`type`）**：`tsconfig.app.json`（`strict: true`）配合 `examples/rule-explorer/src/contracts.ts` 与 `loader.ts`，在编译期防止未收窄的 `unknown` 响应载荷直接流入业务状态与视图层。
 - **单元测试与文档正例编译执行（`unit`）**：
-  - `tests/unit/contracts.test.ts` 直接调用生产详情解析器 `parseRuleDetailDocument`（覆盖 **11 个详情字段位置**）与生产索引解析器 `parseRuleIndexDocument`（覆盖 **5 个索引字段位置**），合计覆盖全部 **16 个**长度阈值字段位置的 Ajv 8.20.0 `minLength` Unicode 码点边界、非空白业务约束与业务不变量；同时从生成的 `generated/explorer/rules/FE-API-001.json` 提取并编译执行本条正例（仅调用详情加载函数 `fetchRuleDetailChecked`），验证其阶段错误分类与上述 **11 个详情字段位置** 与生产实现一致（本条详情正例不直接覆盖 5 个索引字段位置）。
+  - `tests/unit/contracts.test.ts` 直接调用生产详情解析器 `parseRuleDetailDocument`（覆盖 **11 个详情字段位置**）与生产索引解析器 `parseRuleIndexDocument`（覆盖 **5 个索引字段位置**），合计覆盖全部 **16 个**长度阈值字段位置的 Ajv 8.20.0 `minLength` Unicode 码点边界、非空白业务约束与业务不变量；同时从生成的 `generated/explorer/rules/FE-API-001.json` 提取并编译执行本条正例（索引走 `fetchJsonChecked`，详情走 `fetchRuleDetailChecked`），验证其阶段错误分类与上述 **11 个详情字段位置** 与生产实现一致（本条详情正例不直接覆盖 5 个索引字段位置）。
   - `tests/unit/handbook-validation.test.ts` 验证 `scripts/lib/rule-validator.mjs` 与 `scripts/lib/generator-core.mjs` 在源文档校验和生成阶段同步拒绝非空白业务长度违规（含纯空白 `verification.checkers[].ruleKey` 等字段），并与运行时解析器保持双向一致。
 - **真实浏览器测试（`browser`）**：
   - **正常真实生成文件加载**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Playwright Chromium（无网络 Mock，默认 `Desktop Chrome` `1280×720` 视口及 `1280px`/`320px` 响应式重排用例）中通过同源 HTTP 加载项目实际生成的 `index.json` 与全部正式规则 `rules/*.json`；
+  - **媒体类型与缓存**：`tests/e2e/rule-explorer.async.spec.ts` 让本地 HTTP 服务返回可缓存的相同合法字节，分别检查索引和详情拒绝 `text/html` 或缺头响应，重试确实再次请求并接受 `application/json; charset=utf-8`。单测还执行本条反例，确认它会误收这两种响应。
   - **双视口受控异常注入与重试恢复（`320px` 与 `1280px`）**：`tests/e2e/rule-explorer.async.spec.ts` 在 `320px` 与 `1280px` 双视口分别向索引与 `FE-API-001` 详情注入补充平面非法长度标题（`"𠮷规则"`、`"😀😀"`），验证拒绝展示且不保留为有效状态，并在真实重试收到合法响应后恢复显示；
   - **默认视口受控异常注入与重试恢复（`Desktop Chrome` `1280×720`）**：同文件在默认视口验证初始索引 HTTP 500、重复 ID 索引、普通短标题（`"X"`）索引与 `FE-API-001` 详情、以及 `FE-API-001` 详情 HTTP 500 的拒绝展示、上下文保留与点击/键盘重试恢复；
   - **默认视口受控异常注入——仅验证错误归类与拒绝（`Desktop Chrome` `1280×720`）**：同文件在默认视口验证含未声明额外字段的 `FE-JS-001` 详情（`additionalProperties: false`）、非法 JSON、HTTP 204、HTTP 200 响应体流读取中断与目标 ID 错配响应的错误分类与拒绝展示（上述 5 项用例聚焦错误归类与拒绝，未逐项扩展双视口或重试恢复断言）。
 - **人工评审边界（`manual`）**：静态类型检查与现有单元/浏览器测试无法自动识别外部业务接口是否遗漏特定状态码或跨字段领域语义，仍需结合接口契约文档评审。
+
+#### 依据与边界
+
+- STANDARD · WHATWG Fetch Standard（2026-12-20）。WHATWG Fetch Standard（2.2.3 Statuses、5.3 Body mixin、5.4 Request class、5.5 Response class、5.6 Fetch methods / #dom-global-fetch / #abort-fetch）规定：fetch(input, init) 先调用 Request 构造器解析 URL、方法、请求头与 body（失败则拒绝），再检查 signal.aborted 并以 signal.reason 拒绝；构造成功后发包阶段的断网、DNS、TLS、CORS 或 CSP 阻断均以不透明 TypeError 拒绝；收到 4xx/5xx 时正常 resolve 且 response.ok 仅判定 200-299；204/205/304 属于 null body status；读取/解析 body 可能因流错误或 body 不可用抛出 TypeError、因中止以 reason 拒绝或因非法 JSON 抛出 SyntaxError。 Fetch 标准并不定义统一的业务错误分类枚举（将各阶段归类为 request-error/network/http/body-read/invalid-json/invalid-contract 是凌霄版工程约定，不是 WHATWG 强制要求）；Fetch 标准也不在 JS 层细分 DNS/TLS/CORS/断网等传输故障，因此禁止用浏览器或 Node 英文错误消息正则伪造细分契约；具体状态码与空响应体规则须由接口契约界定。
+- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-18）。WHATWG DOM Living Standard（AbortSignal #dom-abortsignal-aborted / #dom-abortsignal-reason / #dom-abortsignal-abort）规定：AbortSignal.abort(reason) 允许传入任意自定义 reason（如普通 Error 或字符串），仅在未提供 reason 时默认构造 AbortError DOMException。 数据访问层接收外部 AbortSignal 时必须基于 signal.aborted 识别取消并保留原始 signal.reason，不得因 reason.name !== "AbortError" 而将其误归类为网络失败或请求构造错误。
+- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-18）。TypeScript 官方手册 Everyday Types 明确指出：类型断言（as）在编译期会被完全擦除，不会生成任何运行期检查。 TypeScript strict 编译检查仅保障程序内部类型一致，无法约束外部网络或静态文件实际返回的字节内容。
+- OFFICIAL · TypeScript Handbook — Narrowing（2026-12-18）。TypeScript 官方手册 Narrowing 说明应通过运行期类型守卫（typeof、in、类型谓词与显式检查函数）将外部 unknown 载荷安全收窄为强类型领域对象。 该来源仅界定 TypeScript 编译期类型收窄与运行期类型守卫模式本身；JSON Schema minLength 长度语义由 JSON Schema Draft-07 与 Ajv 来源界定，纯空白拒绝、trim() 有效长度与生成前一致性等额外要求归属凌霄版 LX 工程约束。
+- STANDARD · JSON Schema Validation (Draft-07) — draft-handrews-json-schema-validation-01（2026-12-18）。JSON Schema Validation Draft-07（draft-handrews-json-schema-validation-01，§6.3.2 minLength、§6.1.2 enum、§6.3.3 pattern、§6.5.3 required、§6.5.6 additionalProperties）规定：minLength 的字符串长度按 RFC 7159 定义的 Unicode 字符（码点）数量计算，而非 UTF-16 码元数量（JS String.length）。 JSON Schema Draft-07 仅规定结构契约与原始字符串 Unicode 码点长度下限，并不要求拒绝纯空白字符串或校验 trim() 后的有效长度；超出 Schema 的非空白业务约束与业务不变量属于凌霄版 LX 工程要求，不可包装为 JSON Schema 强制规定。
+- TOOL · Ajv JSON Schema Documentation — maxLength / minLength（2026-12-18）。Ajv 官方 JSON Schema 文档（#maxlength-minlength）明确说明：minLength/maxLength 将 Unicode 代理对计为单个字符，并将由多个码点组成的字素簇（grapheme clusters）按码点数计为多个字符。 用于明确字素簇不合并与代理对按码点计数的工具行为口径；仅对应 Schema 长度关键词校验，不涵盖业务层非空白校验或数据不变量。
+- TOOL · Ajv v8.20.0 Runtime Source — lib/runtime/ucs2length.ts（2026-12-18）。经核对 Ajv v8.20.0 源码（lib/runtime/ucs2length.ts 与 lib/vocabularies/validation/limitLength.ts）及本仓锁定安装的 node_modules/ajv@8.20.0：默认选项下 minLength 调用 ucs2length，将合法 UTF-16 高/低代理对（0xD800–0xDBFF + 0xDC00–0xDFFF）计为 1、BMP 字符与孤立代理码元各计为 1，不执行 Unicode 归一化或字素簇折叠。 本仓运行期解析器与源校验器据此与锁定的 Ajv 8.20.0 保持精确一致；该源码行为属于特定校验器版本实现细节，不替代业务非空白约束或跨版本假设。
+- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-20）。RFC 9110 §8.3 说明 Content-Type 指明表示的媒体类型，缺少时接收方可视为二进制或检查数据。§15.4.5 的 304 表示条件请求可复用已有表示，§15.3.3 的 202 表示接受处理而非处理完成。 HTTP 并未要求所有端点拒绝缺少 Content-Type 的响应。状态码也无法替代端点的业务回执。
+- STANDARD · IETF RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format（2026-12-20）。RFC 8259 §8.1 和 §11 规定开放系统间交换的 JSON 采用 UTF-8，注册媒体类型为 application/json，未定义 charset 参数。 本样板接受常见的 UTF-8 参数写法，不要求服务器附带该参数。其他 JSON 媒体类型能否使用由具体端点约定。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版在 WHATWG Fetch、TypeScript Narrowing 与 JSON Schema 之上附加三类自主工程业务约束：（1）按可观察阶段区分错误，并在读取前拒绝缺失或不符合索引、详情契约的媒体类型；（2）拒绝纯空白字符串（含 ASCII 空白与全角空格 U+3000 等）、要求带阈值字段在 trim() 后仍至少包含阈值个 Unicode 码点且不静默归一化或篡改原始文本，并在源文档校验（scripts/lib/rule-validator.mjs）、生成器（scripts/lib/generator-core.mjs）与运行时（examples/rule-explorer/src/contracts.ts）三端同步执行；（3）索引 ID 唯一性、compactId/detailPath 对齐、levelCounts 分布对齐及详情返回 ID 与请求目标一致。 上述额外业务约束与生成前一致性治理属于凌霄版自主工程要求，并非 WHATWG Fetch、JSON Schema 或 TypeScript 的普遍强制规定；任何源数据在生成阶段即须满足全部业务约束，禁止生成运行时无法加载的派生文件。
 
 #### 人工评审要点
 
@@ -229,6 +276,7 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 - 确认传入自定义 AbortSignal.abort(reason) 时原样保留 reason，不会误报为网络中断或非法请求
 - 确认运行时解析器按 Unicode 码点（与 Ajv 8.20.0 minLength 一致，不用 String.length UTF-16 码元计数）拒绝正式 JSON Schema 判为无效的数据（含 minLength、additionalProperties: false 与嵌套字段），且未用 response.json() as DomainType 绕过校验
 - 确认源文档校验与生成器同步执行“trim 后至少 N 个非空白 Unicode 码点”等额外业务约束，不会产出客户端拒绝加载的派生 JSON
+- 核对状态通过后、读取前是否校验 Content-Type。用合法字节配错类型或缺头，确认拒绝展示，修复后能绕过错误缓存重试。
 - 确认接口契约允许无响应体（如 204/205）时不会无条件解析 JSON，而要求 JSON 的接口显式拒绝 204/205/304
 
 ---
@@ -258,6 +306,12 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
    - **取消等待不撤销业务写入**。调用前信号已中止则不发请求。调用传输层后停止等待，服务端可能已写入，必须保留原始 `reason` 并提示结果未确认。
 
 **区分按钮解锁和业务可重发。** 订单超时后允许回到可操作界面，但结果不明时先提供按业务流水查询的入口。若查询仍在处理，保留原意图与核对入口。只有服务端明确支持同一意图幂等重放时才按契约复用原键和原载荷。用户改了商品或数量后要重新确认。
+
+#### 原因与典型错误后果
+
+- **把 `503` 或断连误报为“确定未提交”导致双重下单**：反代或网关在应用节点落库扣款后发生上游断开，浏览器收到 `503` 或网络错误；若前端将其归类为 `rejected` 并提示“提交失败，请重试”，用户再次点击将直接产生两笔订单或双重扣款；
+- **仅在 `fetch()` 阶段计时导致响应体慢读永久卡死**：服务端快速吐出 HTTP 200 响应头后响应体流卡住，若 `clearTimeout` 在 `await fetch()` 结束时就执行，应用将永远卡在 `await response.text()` 与忙碌态，迫使用户刷新重提；
+- **仅凭携带幂等键请求头就放行重试**：若后端接口并未真正持久化并比对 `Idempotency-Key`，前端盲目把“带了头”当作“已幂等”，重发请求同样会造成重复写入。
 
 #### 正例
 
@@ -586,12 +640,425 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
   - 本仓 `Rule Explorer`（`examples/rule-explorer/src/loader.ts`）与四大框架样板分别针对只读拉取超时、提交防重入锁定及表单/API 契约进行了对齐实现与真实 Chromium 验证。
 - **人工评审边界**：静态代码分析无法自动证实远端服务端接口是否真正实现了幂等存储与并发唯一约束，必须在跨端接口契约评审与联调测试中核实。
 
+#### 依据与边界
+
+- STANDARD · WHATWG Fetch Standard（2026-12-20）。WHATWG Fetch Standard（5.6 Fetch methods）未为 fetch() 规定默认的应用层超时时间，且同一 AbortSignal 贯穿请求发送与响应体读取阶段；若在 fetch() 返回响应头后立即清除超时定时器，响应体流挂起时将失去超时保护。 Fetch 标准仅提供基于 AbortSignal 的中止通道，不定义业务层防重复提交锁、接口成功状态码契约或后端幂等保障语义。
+- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-18）。WHATWG DOM Living Standard（AbortSignal）定义了 signal.aborted、signal.reason 与 AbortController.abort(reason)，支持在组合外部取消信号与内部超时信号时原样保留调用方取消原因，与超时中止及传输中断明确分离。 组合外部 signal 与内部超时定时器时须在响应体读取完成后于 finally 释放定时器与事件监听器，避免监听器泄漏。
+- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-20）。RFC 9110 §9.2.2 限制非幂等请求的自动重试，§15.3.2 的 201 表示已创建资源，§15.5.21 的 422 表示无法处理内容中的指令。 状态码本身不能证明订单库是否写入。以下库存拒绝回执及无副作用保证是示例接口约定，冲突或无法确认时先核实是凌霄版要求。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版基于线上资损与重复下单事故经验，确立四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。 前端防重入锁与幂等键传参是前端侧必要防线，不能替代后端服务端真正的幂等存储校验、数据库唯一约束或分布式锁。
+
 #### 人工评审要点
 
 - 核查所有非幂等写操作是否在首个 await 之前设置同步逻辑层在途锁（inFlight），且在 finally 中可靠释放，不只依赖延迟生效的按钮 disabled 样式
 - 核查网络请求封装是否明确界定了响应头超时与整次请求/响应体读取超时范围，并在响应体读取结束的 finally 中释放定时器与外部 AbortSignal 监听器
 - 核查无服务端幂等契约保障的 POST 遇到 503、其他 5xx、连接断开、超时或不符合接口契约的 204/畸形 2xx 时，是否归类为“结果未确认”并引导先核查状态，绝不误报为“确定已拒绝”或诱导盲重试
 - 核查使用 Idempotency-Key 时是否以明确服务端幂等契约（而非仅凭存在请求头）作为重试前提，且同一意图复用同键、修改内容/新意图更换新键
+
+---
+
+### FE-API-003【强制】让筛选、排序与翻页共用同一查询条件
+
+- **English**: Keep filters, ordering and continuation tokens in the same query
+- **Summary**: Carry a cursor only within its query. Reset pagination when the query changes and use the API’s end signal even for short or empty pages.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：typescript / javascript；场景：按时间筛选的订单列表和支持游标续查的搜索结果
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-ASYNC-001`、`FE-UX-005`、`FE-API-001`
+
+#### 正文规定
+
+把筛选、排序字段及方向、可见数据范围和分页位置组成一次查询。改变条件或清空筛选时，先将页号归到约定起点或取消游标，再发新请求。旧数据、总数和选择范围按新条件一起核对，迟到响应按 `FE-ASYNC-001` 处理。
+
+- 页号接口要约定从 0 还是 1 开始。若删除使末页越界，按新总数请求合法页，避免无限回退。总数缺失或只是估计值时，不显示虚构的精确页数。
+- 游标接口按原值传回服务端发出的令牌，禁止拆解拼装。按契约判断末页。令牌过期时保留条件，提示从头刷新，不能把新首页接在旧结果之后。连续重复令牌应停止自动加载并报告异常。
+- 数据可变时与服务端约定稳定的次序，例如 `createdAt DESC, id DESC`。要求全量不重不漏的导出另约快照边界，唯一排序本身无法冻结期间的增删。
+
+#### 原因与典型错误后果
+
+按时间排序时，多笔订单可能落在同一秒。换筛选后沿用上一组的续查位置，会跳过新结果的前几页。页面看似有数据，用户却无法找到刚创建的订单。
+
+#### 正例
+
+此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。
+
+```ts
+type Filter = { state: 'open' | 'paid'; order: 'newest' | 'oldest' };
+function firstPage({ state, order }: Filter) {
+  return { state, order };
+}
+function continuePage(query: Filter, page: { next?: string | null }) {
+  if (page.next == null) return null;
+  return { ...firstPage(query), cursor: page.next };
+}
+```
+
+#### 反例
+
+```js
+// 换了订单状态却复用上一页的游标，且错误地将不足 20 行当成末页。
+const changed = { ...previousRequest, state: 'paid' };
+const atEnd = response.rows.length < 20;
+```
+
+#### 例外与检查边界
+
+本地完整小集合可在内存中排序分页。服务端若按 AIP-158 支持续查时改变页大小，可保留令牌。不能据此推断另一个接口也支持。
+
+给第一页返回空数组和有效令牌，下一页返回两条时间相同的记录。核对续查请求带原令牌且两条记录均可达。切换筛选后再放回旧请求，核对新请求不带旧令牌、列表和计数不回退。此项需要有对应契约的服务联调。
+
+#### 依据与边界
+
+- INDUSTRY · Google API Improvement Proposals — Pagination（2026-12-18）。Google AIP-158 约定页令牌不透明，允许短页或空页后继续返回令牌，除页大小外续查参数须一致。 这是一种接口约定。末页标记、页大小变化和过期策略以业务接口为准。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。将查询条件、可见范围与翻页位置一起维护，重置无效位置，避免跨条件混页。 唯一排序键及快照稳定性需要服务端协作，前端去重无法补回遗漏项。
+
+#### 人工评审要点
+
+- 切换条件后的第一个请求是否仍携带旧游标？
+- 空页有下一页标记时，用户能否继续？
+
+---
+
+### FE-API-004【强制】往返保留标识、金额、枚举和空值的业务含义
+
+- **English**: Preserve IDs, money, enum values and field presence on the wire
+- **Summary**: Agree on units, precision and omitted versus null fields. Keep identifiers lossless and handle unknown enum values before offering actions.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：typescript / javascript；场景：含长整型主键、金额字段或部分更新语义的详情与编辑接口
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-API-001`、`FE-GEN-001`、`FE-TS-002`
+
+#### 正文规定
+
+在请求适配层列清每个字段的传输名称、类型、单位、精度、可空性和读写方向。对照真实服务样本走通“读取 → 修改一项 → 提交 → 回读”，不能只对照 TypeScript 接口。
+
+- 标识按契约保持原值，包括前导零和大小写。超出安全整数范围的 ID 与服务端约定用文本等无损表示，禁止把已经舍入的数字转成字符串补救。
+- 金额明确币种和小数位，分开显示格式与提交值。使用最小单位整数时，先确认范围安全。日期要区分日历日、带偏移的时刻与业务时区。
+- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。
+
+#### 原因与典型错误后果
+
+两个相邻订单号转成同一数字，可能把甲的退款提交给乙。把未修改字段补成空串，会在只改备注时一并删除联系人。
+
+#### 正例
+
+本接口把不传备注解释为保持原值，`null` 表示清除，空串可保存。记录标识由接口直接给出文本。
+
+```ts
+type NoteEdit = { kind: 'keep' } | { kind: 'clear' } | { kind: 'replace'; text: string };
+function toPatch(id: string, note: NoteEdit) {
+  if (note.kind === 'keep') return { id };
+  return { id, note: note.kind === 'clear' ? null : note.text };
+}
+```
+
+#### 反例
+
+```js
+const id = String(JSON.parse('{"id":9007199254740993}').id);
+// 二进制双精度解析后得到 "9007199254740992"。
+const patch = { id, note: draft.note || '', amount: draft.amount || previous.amount };
+const canApprove = state !== 'closed'; // 未识别的新状态也被放行
+```
+
+#### 例外与检查边界
+
+有完整范围保证的整数无需一律改成字符串。采用专用编解码时也要让接口文档、客户端、网关、测试夹具和日志脱敏策略一致。
+
+使用 `"0007"` 和 `"9007199254740993"` 两个标识。将金额改为零，分别保持和清空备注，再注入未知状态。比对请求原文与回读值，确认未知状态未开放审批。通用 Schema 不能推断这些业务意图。
+
+#### 依据与边界
+
+- STANDARD · IETF RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format（2026-12-20）。RFC 8259 §6 提醒以二进制双精度交换数字时存在范围和精度限制，§4 讨论对象成员名唯一性。 JSON 不指定金额单位、主键类型或缺字段的更新行为。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按传输契约逐项验证、无损保留与回传，禁止把无法识别的枚举静默映射为可操作状态。 金额可用约定的十进制文本或安全范围内的最小货币单位整数。
+
+#### 人工评审要点
+
+- 是否在 JSON 解析之前就约定长 ID 的无损编码？
+- 未修改、主动清空、合法零值和未知枚举能否分别识别？
+
+---
+
+### FE-API-005【强制】区分认证失效与权限拒绝，阻止跨身份重放
+
+- **English**: Distinguish authentication failures from denied access
+- **Summary**: Refresh credentials only under an explicit contract. Bound replays, ignore responses from earlier sessions and never resend a write as a different user.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：typescript / javascript；场景：会话到期、并发刷新、账号或租户切换时的请求恢复
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-API-002`、`FE-ASYNC-001`、`FE-SEC-004`、`FE-UX-001`
+
+#### 正文规定
+
+遇到 `401`，先按认证挑战与业务契约决定能否续期。允许续期时，同一会话的并发失败共享一次进行中的刷新，给刷新设置截止时间，刷新接口本身不得进入同一重试流程。失败时结束所有等待，集中引导登录。续期成功只对仍属原会话、契约允许且尚未重放的请求进行有界恢复。
+
+`403` 表示服务端理解但拒绝履行。给出可行的返回路径或经确认的申请入口，禁止用相同凭据不停重试。切换账号、角色范围或租户时立即撤销旧会话的显示和重放资格，刷新结果本身也要重新核对会话。敏感页面按安全策略撤下已无权展示的内容。
+
+不得把网络断开、跨域阻断或隐藏资源存在性的 `404` 一律当作登录失效。写操作转 `FE-API-002` 核对结果，不能在换号后代替前一用户重发。
+
+#### 原因与典型错误后果
+
+多次并发刷新会让单次有效的续期凭据相互冲突。最危险的情形是旧标签页排队保存，登录切换后队列用另一人的凭据继续写入。
+
+#### 正例
+
+下例只做恢复分流。每次登录或切换授权范围都会创建新的会话对象。调用方在共享刷新完成和最终提交结果前再核对一次对象身份。
+
+```ts
+function recovery(status: number, sameSession: boolean, canRenew: boolean, replayed: boolean) {
+  if (!sameSession) return 'discard';
+  if (status === 403) return 'denied';
+  if (status !== 401) return 'other';
+  return canRenew && !replayed ? 'join-refresh' : 'sign-in';
+}
+```
+
+#### 反例
+
+```js
+if (response.status === 401 || response.status === 403) {
+  await refresh(); // 刷新失败也走这一拦截器
+  return send(original); // 未核对写入意图、账号或重放次数
+}
+```
+
+#### 例外与检查边界
+
+统一登录跳转或不可续期会话可直接进入重新认证。在 HTTP 之外用业务错误码表达过期的旧接口，由适配层按明确文档映射，保留原状态供排查。
+
+让两个读请求同时返回过期挑战，验证只产生一次刷新。依次让刷新失败、返回后再收 `401`、刷新中切换身份。核对无无限等待、退出后无旧数据、无跨用户写入。对照 `403` 时刷新次数为零。需在项目身份环境核验。
+
+#### 依据与边界
+
+- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-20）。RFC 9110 §15.5.2 至 §15.5.5 区分缺少有效认证、拒绝履行和资源未找到，403 可与凭据无关。 状态码不能单独推导令牌是否可刷新，也不能证明用户可申请某项权限。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。刷新任务、重放队列和可见数据按会话隔离，退出或切换主体即使旧代失效。 是否启用续期由身份系统决定，前端不得自行发明刷新协议。
+
+#### 人工评审要点
+
+- 刷新失败后排队请求是否全部结束等待？
+- 旧身份的响应能否覆盖新身份或将旧写入带给新用户？
+
+---
+
+### FE-API-006【强制】批量写入逐项核对，单独恢复失败项
+
+- **English**: Reconcile batch writes against the submitted IDs
+- **Summary**: Match each item to the original submission. Separate confirmed success, explicit rejection, pending work and unknown outcomes before offering recovery.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：javascript / typescript；场景：审批、批量导入与逐项返回处理结果的任务
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-UX-005`、`FE-API-002`、`FE-API-001`
+
+#### 正文规定
+
+发送前冻结业务 ID、操作类型、版本和本次请求标识。一个实体可在同一批次出现多次时，为每项分配独立操作标识。响应按原标识配对，禁止依赖数组顺序、当前页或仍勾选的记录推断结果。
+
+1. 明确成功的项更新为权威状态并退出待操作集合。明确未执行的项展示原因，修正后再按权限重试。
+2. 受理中的项保留任务号及查询入口。结果缺失、同项回执冲突、传输中断都要保留核对入口，不得归入可盲重试的失败项。发现无关标识时拒绝用它更新当前数据并报告契约异常。
+3. 汇总数必须能对上原提交数。返回列表或刷新后仍应能依任务标识查到结果，不能只弹一个瞬时的“处理成功”。
+
+#### 原因与典型错误后果
+
+审批十项，八项完成、一项拒绝、一项仍在队列中。若页面仅判断 HTTP 成功，用户会漏掉待办。若给出“重试全部”，又可能重复执行已完成的八项。
+
+#### 正例
+
+下例只处理已校验类型、状态枚举和任务归属的回执，`ids` 为本次不重复的项标识。重复回执一律转人工或服务端核对。
+
+```js
+function reconcile(ids, receipts) {
+  const result = new Map(ids.map((id) => [id, 'unknown']));
+  const seen = new Set();
+  for (const { id, status } of receipts) {
+    if (!result.has(id)) throw new Error('回执包含本批次之外的记录，请核对任务');
+    result.set(id, seen.has(id) ? 'unknown' : status);
+    seen.add(id);
+  }
+  return result;
+}
+```
+
+#### 反例
+
+```js
+// 回执顺序与列表不同，而且缺少的回执被当作失败，可能导致重复审批。
+const retry = visibleRows.filter((row, i) => !results[i]?.success);
+await approveAgain(retry);
+```
+
+#### 例外与检查边界
+
+真正全有或全无的事务可按整批确认。若仅返回任务号或成功总数，不能猜测某一行是否成功，应获取明细或刷新有权威状态的记录后再允许后续操作。
+
+提交甲、乙、丙，依次返回丙成功、甲明确拒绝并漏掉乙。应仅允许修正甲，乙待核实，丙不再发送。再让两份甲回执冲突，检查甲也转入核实。联调时对照最终记录与实际副作用次数。
+
+#### 依据与边界
+
+- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-20）。RFC 9110 §15.3.3 的 202 表示已接受处理，处理可能尚未完成。 批量项的分组、状态、事务性与查询入口由接口定义。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。提交时保存操作与实体的对应关系，按原提交清单对账。 只对允许部分成功的接口逐项结算，原子接口按整体回执判断。
+
+#### 人工评审要点
+
+- 重复、无关、缺少的条目能否引发对账提示？
+- 恢复请求是否错误地包含成功或结果未确认项？
+
+---
+
+### FE-API-007【强制】上传按文件跟踪，区分传输、处理与可用
+
+- **English**: Track uploads through transfer, processing and availability
+- **Summary**: Give each upload an identity independent of its filename. Wait for server acceptance, handle cancellation and verify that the final object can actually be used.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：html / javascript / typescript；场景：多附件编辑、同名重传、分片合并和异步扫描
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-API-006`、`FE-API-002`、`FE-SEC-005`、`FE-ASYNC-001`
+
+#### 正文规定
+
+为每个待传文件分配本地项标识和当前尝试标识。展示排队、传输、服务端处理和可用状态。失败分清可修正、可续传与需核实。禁止用文件名作为唯一键，也不能把读完本地文件或发送进度到达 100% 当成已可用。
+
+- 对浏览器原生 `FormData` 直交 `fetch` 的请求，让浏览器生成包含边界的 `Content-Type`。复用 JSON 请求封装时检查它没有强制写入默认 JSON 请求头。
+- 仅凭 `202` 或已收齐分片不能确认入库。保存任务号，按截止时间、退避和取消约定查询，直到取得匹配的文件标识与可用状态。提交业务表单时重新核对附件归属。
+- 移除或重传只使对应尝试失效。中止本地等待后核实远端是否仍在处理，按协议取消任务或回收未关联文件。文件内容和授权检查见 `FE-SEC-005`。
+
+#### 原因与典型错误后果
+
+用户连续选择两个同名发票，第一份扫描较慢。按名称写回会覆盖第二份。用户随后删除第一份时，真实关联与页面显示可能已经相反。
+
+#### 正例
+
+```js
+// upload 在请求层处理截止时间、状态与回执校验，返回受理中或已可用的对象。
+const data = new FormData();
+data.append('attachment', file, file.name);
+const receipt = await upload(data, attempt.signal);
+if (attempts.get(rowId) === attempt) {
+  showReceipt(rowId, receipt);
+} else {
+  // 交给任务管理器核实孤立对象，不能把旧文件重新塞回表单。
+  await reconcileDetachedUpload(receipt);
+}
+```
+
+#### 反例
+
+```js
+const body = new FormData();
+body.append('attachment', file);
+await fetch('/attachments', {
+  method: 'POST',
+  headers: { 'Content-Type': 'multipart/form-data' }, // 缺少实际 boundary
+  body
+});
+rows[file.name].state = 'ready'; // HTTP 失败或仍待扫描也显示成功
+```
+
+#### 例外与检查边界
+
+预签名直传可能要求指定媒体类型和原始字节。允许提交“待扫描”附件的产品应在后续流程阻止把它当成可用文件，并提供处理失败后的替换入口。
+
+并行上传不同内容的同名文件，中途撤销一项并重选。让旧回执最后到达，另一项由受理转为扫描失败。检查每项状态、业务保存载荷、服务端实际关联及未引用对象回收。只测文件选择框不足以确认上传成功。
+
+#### 依据与边界
+
+- STANDARD · WHATWG Fetch Standard（2026-12-20）。Fetch 的 BodyInit 提取算法为 FormData 生成 multipart 边界并给出对应媒体类型。 浏览器编码表单不证明服务端已保存、完成扫描或允许下载。
+- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-20）。202 表示请求已获接受，后续处理仍可能失败。 服务端回传的任务和文件状态按业务契约定义。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。文件身份、取消范围、上传代次与最终可用性分别核对。 分片大小、清理时限及断点恢复均由具体上传协议决定。
+
+#### 人工评审要点
+
+- 同名文件并行或取消重传时，旧响应是否串到新行？
+- 业务保存是否只关联满足契约的文件标识？
+
+---
+
+### FE-API-008【强制】交付下载前核对响应，移除入口时回收对象 URL
+
+- **English**: Validate the file response and release temporary download URLs
+- **Summary**: Reject error documents before creating a download link. Keep the URL alive while the user can use it and revoke it on replacement or disposal.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：javascript / html；场景：小型报表下载、二进制响应和浏览器内的临时 Blob 链接
+- **验证与门禁**：浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-API-001`、`FE-SEC-005`、`FE-PERF-003`、`FE-ASYNC-001`
+
+#### 正文规定
+
+发布下载入口前，按接口核对状态码、响应类型、完整读体和必要的内容约束。对错误页、错误 JSON、未获授权或意外空文件，给出恢复入口。生成任务尚未完成时显示进度或任务号。拿到文件可提示“可下载”，禁止只因触发点击就显示“已保存到磁盘”。
+
+用 `URL.createObjectURL` 暴露临时数据时，指定唯一持有者。链接仍可用或预览仍依赖该地址时保持地址有效，替换、关闭或卸载时撤下入口并撤销旧地址。不要靠猜测的延时回收。若允许多次请求，按 `FE-ASYNC-001` 拦住迟到结果。未经审核的内容不得直接作为同源活动文档预览。
+
+#### 原因与典型错误后果
+
+网关把过期会话重定向到登录页，最终返回 `200 text/html`。无条件下载就会把登录页保存成报表。另一种故障是刚生成链接就撤销地址，用户点击时文件已经不可读。
+
+#### 正例
+
+示例展示已授权的小型纯文本报表。服务端限制体积，契约为 `200 text/plain` 且字节非空。调用方在发起新查询时先 `clear()`，用请求层控制超时、重定向和取消。只将当代响应传入 `show`，失败时显示错误，卸载时调用 `clear()`。此例不提供通用预览能力。
+
+```html
+<a id="report" download="report.txt" hidden>下载报表</a>
+```
+
+```js
+function bindReport(link) {
+  let current = null;
+  let revision = 0;
+  function clear() {
+    revision += 1;
+    link.hidden = true;
+    link.removeAttribute('href');
+    if (current !== null) URL.revokeObjectURL(current);
+    current = null;
+  }
+  async function show(response) {
+    clear();
+    const mine = revision;
+    const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+    if (response.status !== 200 || type !== 'text/plain') {
+      throw new Error('报表响应不符合约定');
+    }
+    const file = await response.blob();
+    if (mine !== revision) return false;
+    if (!file.size) throw new Error('报表内容为空');
+    current = URL.createObjectURL(file);
+    link.href = current;
+    link.hidden = false;
+    return true;
+  }
+  return { show, clear };
+}
+```
+
+#### 反例
+
+下例在相同的链接上把错误页也交给用户，链接撤下后对象 URL 仍能重新读取。
+
+```js
+function bindReport(link) {
+  return {
+    async show(response) {
+      link.href = URL.createObjectURL(await response.blob());
+      link.hidden = false;
+      return true;
+    },
+    clear() {
+      link.hidden = true;
+      link.removeAttribute('href');
+    }
+  };
+}
+```
+
+#### 例外与检查边界
+
+大文件优先采用已授权的直链或流式交付，避免将整个对象读入浏览器内存。支持零字节文件、分段响应或校验和的端点须按各自契约判定。媒体类型只是筛选条件，不是内容安全证明。
+
+`tests/e2e/business-examples.spec.ts` 从本条提取代码，在 Chromium 中读取实际下载字节，替换和清理后再次访问旧地址应失败。对照反例能下载登录页，清理后地址仍可读取。产品另验权限变化、流中断、预览隔离及大文件内存占用。
+
+#### 依据与边界
+
+- STANDARD · WHATWG Fetch Standard（2026-12-20）。Fetch 的 Response 暴露状态和响应头，读取 blob() 是单独的异步步骤。 接口允许的状态、媒体类型与文件内容由项目定义。
+- STANDARD · W3C File API — Blob URLs（2026-12-18）。File API 草案规定对象 URL 的映射和撤销，撤销后新的解引用应按网络错误处理。 草案不提供文件已落盘的确认。资源由谁持有、何时替换由应用定义。
+- STANDARD · WHATWG HTML — Downloading resources（2026-12-18）。HTML 的 download 属性表达下载意图，并可给出建议文件名。 浏览器仍可调整文件名或阻止下载。不能从链接点击推断用户已保存。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。仅发布核对过的文件入口，随所有者更新和退出对称回收。 预览支持的格式、体积限制和安全隔离需要额外的业务策略。
+
+#### 人工评审要点
+
+- 文件流、错误页与告知用户的状态是否一致？
+- 预览、下载共享同一地址时，是否确认最后一个消费者已释放？
 
 ---
 
@@ -617,6 +1084,15 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 `FE-VUE-002` 中每次侦听回调各自创建的 `active` 也可充当代次令牌。条件是新一轮开始前与作用域退出时使上一轮永久失效，且成功、失败、收尾均验证本轮令牌。多轮共享一个可重新置真的标志会让早期请求再次生效。单独调用取消 API 同样不足以证明代次正确。
 
 **把一次查询的所有可见结果放在同一代。** 筛选、排序、页码或身份任一变化都可能使旧结果失效。响应头到达后，解析正文和补充查询仍可能耗时。在最后一次等待之后、写入列表、总数、错误、忙碌状态或播报之前重新校验代次。
+
+#### 原因与典型错误后果
+
+网络延迟具有天然不确定性，先发出的请求完全可能晚于后发出的请求返回。只靠“收到响应就 `setState`”或在 `finally` 中无条件写 `loading = false` 的代码，在真实弱网、代理重试或用户快速点击下会出现：
+
+- 界面标题或选中项已是规则 B，但详情正文却在半秒后被旧请求 A 覆盖，造成严重数据错配；
+- B 已成功渲染，迟到的 A 报错把整个详情区替换成错误页；
+- B 仍在请求中，A 先结束把加载态提前关掉，页面呈现空白或闪烁；
+- 用户清空详情后，旧响应突然重新把旧详情塞回页面。
 
 #### 正例
 
@@ -705,6 +1181,11 @@ export class UnsafeDetailLoader<T> {
 - **确定性单元测试（`unit`）**：`tests/unit/async-controller.test.ts` 直接测试生产控制器 `examples/rule-explorer/src/controller.ts`，使用可控 Promise 构造无法取消/取消过晚条件下的全部 6 个场景（A 先发 B 后发 B 先成 A 后成、A 随后失败、A 先结束不关 B 加载态、清空后 A 迟到、失败保留上下文并重试、A-B-A 连续切换）。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.async.spec.ts` 通过 Playwright 网络拦截显式控制请求到达与放行顺序，在真实 Chromium 中验证最终展示内容、加载态与清空态。
 - **人工评审边界（`manual`）**：静态工具无法自动识别某次异步请求是否属于单视图最新结果语义，需在评审时核对并发业务语义与所有状态写回点。
+
+#### 依据与边界
+
+- FRAMEWORK · Vue.js Guide — Watchers (Side Effect Cleanup)（2026-12-18）。Vue 官方文档在 Watchers 清理章节中以 AbortController 演示在参数变更时清理旧请求，佐证参数驱动视图存在过期请求竞态问题。 框架清理钩子与 AbortController 主要用于释放网络资源，属于可选优化手段；即使底层无法取消或取消过晚，状态层仍须通过不可复用的请求代次判定过期结果，不能仅依赖框架特定 API。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将单视图最新结果场景下的过期成功、过期失败、过期加载态关闭、清空回填及 A-B-A 重复切换保护列为强制正确性边界。 仅限定于“当前视图只应展示最近一次有效选择或查询”的场景；严禁把“最后一次请求优先”推广到所有并发请求（如独立后台上传、多条并行提交任务等）。
 
 #### 人工评审要点
 

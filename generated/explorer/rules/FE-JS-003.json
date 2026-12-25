@@ -1,0 +1,108 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-JS-003",
+  "titleZh": "明确闭包读取的时点和共享对象的修改权",
+  "titleEn": "Define snapshot timing and mutation ownership",
+  "summaryEn": "Capture submission values before deferral. Do not sort a borrowed array in place or mutate nested references shared with another view.",
+  "level": "强制",
+  "chapter": "04",
+  "chapterTitleZh": "JavaScript 现代语法与运行机制",
+  "domain": "JS",
+  "domainNameZh": "JavaScript",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "worker",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "languageVersion": "ES2022+",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "异步确认、延迟执行、排序和可变行数据"
+    ]
+  },
+  "sections": {
+    "specification": "回调应明确读取操作发生时的值，还是执行时的最新值。确认框、批量请求等绑定某次操作时，提前提取所需字段。循环内为每个回调建立独立绑定，避免共享一个不断变化的下标。\n\n未获修改权不得原地排序输入数组或改写其中的对象。复制外层数组只隔离顺序，修改嵌套字段还要沿变化路径创建新对象。",
+    "rationale": "`const` 保证绑定不被重新赋值，无法固定对象内部的数量。确认时是两件，用户继续编辑为五件，晚执行的回调就可能送出从未确认的五件。",
+    "compliantExamples": "```js\nexport function prepareLines(rows) {\n  const sorted = [...rows].sort((a, b) => a.rank - b.rank);\n  return sorted.map(({ id, detail: { quantity } }) => () => ({ id, quantity }));\n}\n```",
+    "nonCompliantExamples": "```js\nexport function prepareLines(rows) {\n  rows.sort((a, b) => a.rank - b.rank);\n  return rows.map((row) => () => ({ id: row.id, quantity: row.detail.quantity }));\n}\n```",
+    "exceptionsDetail": "需要实时读取的订阅可以保留引用。明确归本函数独占的工作数组允许就地排序，须确保没有共享的可变元素被连带修改。",
+    "verificationBoundary": "给第二行更小的排序值，生成回调后把它的数量由 2 改为 5。第一个回调仍应返回该行和 2，原数组顺序保持不变。\n\n本仓没有通用引用分析，需核对实际调用顺序和对象共享关系。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "需要实时读取的订阅可以保留引用。",
+    "conditions": [
+      "明确归本函数独占的工作数组允许就地排序，须确保没有共享的可变元素被连带修改。"
+    ],
+    "approvalAndVerification": "标明每层数据的所有者和预期读取时点。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "本仓没有通用引用分析，需核对实际调用顺序和对象共享关系。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "给第二行更小的排序值，生成回调后把它的数量由 2 改为 5。第一个回调仍应返回该行和 2，原数组顺序保持不变。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "ecma-function-environment",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Function definitions",
+      "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-functions-and-classes.html#sec-function-definitions",
+      "section": "15.2 InstantiateOrdinaryFunctionExpression / 15.3 InstantiateArrowFunctionExpression",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "basis": "闭包通过词法环境解析外层绑定。",
+      "boundary": "创建回调不会自动冻结它访问的对象。"
+    },
+    {
+      "key": "ecma-in-place-sort",
+      "type": "STANDARD",
+      "name": "ECMA-262 — Array.prototype.sort",
+      "url": "https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.prototype.sort",
+      "section": "23.1.3.30 Array.prototype.sort",
+      "appliesToVersion": "ECMA-262 17th edition (2026)",
+      "verifiedAt": "2026-12-18",
+      "basis": "sort 会对原数组执行写入。",
+      "boundary": "在副本上排序是保留输入顺序的一种方式。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "借用对象只读，修改权和读取时点需要明确。",
+      "boundary": "不要求无差别深拷贝。"
+    }
+  ],
+  "relatedRules": [
+    "FE-CMP-001",
+    "FE-CMP-004",
+    "FE-ASYNC-001"
+  ]
+}

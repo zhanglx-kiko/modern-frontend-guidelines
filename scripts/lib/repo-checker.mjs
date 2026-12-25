@@ -599,6 +599,8 @@ function collectMarkdownSlugs(absPath, cache) {
       activeFence = opened;
       continue;
     }
+    const explicit = line.match(/^<a id="((?:chapter-\d{2}|fe-[a-z0-9]+-\d{3}))"><\/a>$/);
+    if (explicit) slugs.add(explicit[1]);
     const m = line.match(/^#{1,6}\s+(.+)$/);
     if (m) {
       const baseSlug = githubSlug(m[1]);

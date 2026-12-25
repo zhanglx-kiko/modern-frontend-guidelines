@@ -1,0 +1,115 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-A11Y-004",
+  "titleZh": "按任务选择菜单、下拉选择或可编辑组合框",
+  "titleEn": "Distinguish command menus, selects and editable comboboxes",
+  "summaryEn": "Choose semantics from the task. Keep menu commands, persistent selections and editable suggestions distinct, with matching focus, keyboard and dismissal behavior.",
+  "level": "推荐",
+  "chapter": "13",
+  "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+  "domain": "A11Y",
+  "domainNameZh": "无障碍可访问性",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "html",
+      "javascript"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "表格行操作、下拉选择、搜索建议和导航展开"
+    ]
+  },
+  "sections": {
+    "specification": "先区分“执行命令”“保存一个值”和“输入时找候选项”。三者即使都画成向下箭头，按键和提交时机也不同。\n\n- **命令菜单**。触发按钮有名称、`aria-haspopup=\"menu\"` 与真实展开状态。按 APG 模式，用 Enter 或空格打开并进入首项，纵向菜单用上下键移动，Enter 执行，Escape 收起并返回触发点。不要把 Tab 当逐项菜单导航。\n- **固定候选值**。优先使用带标签的原生 `select`，保留平台键盘和移动端选择行为。选择值与执行不可逆操作分开。\n- **可编辑建议**。明确允许任意文本还是只能选列表项。采用列表弹层时可把 DOM 焦点留在输入框，通过 `aria-controls`、`aria-expanded` 和指向可见选项的 `aria-activedescendant` 同步活动项。上下键浏览，Enter 确认，Escape 收起。别拦截正常编辑、粘贴或输入法选词。过滤后先核对活动项仍存在。",
+    "rationale": "把城市选择做成一组菜单命令会丢掉当前值的含义。每按一次向下键就自动提交，用户仅想浏览候选项却不断发送请求。",
+    "compliantExamples": "配送方式只允许固定值，发票下载则直接提供独立命令。\n\n```html\n<label for=\"delivery\">配送方式</label>\n<select id=\"delivery\" name=\"delivery\">\n  <option value=\"pickup\">门店自取</option>\n  <option value=\"courier\">快递</option>\n</select>\n<a href=\"/invoices/latest.pdf\" download>下载最近一张发票</a>\n```",
+    "nonCompliantExamples": "```html\n<!-- 用户需要选择一个配送值，下面只有两个不可聚焦的命令，也没有选中值。 -->\n<div role=\"menu\" aria-label=\"配送方式\">\n  <div role=\"menuitem\">门店自取</div>\n  <div role=\"menuitem\">快递</div>\n</div>\n```",
+    "exceptionsDetail": "普通导航可以用展开按钮和链接，不必引入菜单。若组合框弹出的是对话框，按对话框模式移动焦点，不能让 `aria-activedescendant` 指向任意弹层。",
+    "verificationBoundary": "分别用键盘打开命令、浏览后取消、选择并提交表单，再用输入法快速改写查询。核对展开状态、当前值、活动项和请求次数，复查辅助技术实际读出的名称与选中信息。只看到下拉层出现不能据此判定通过。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "普通导航展开可以保留原生链接与 Tab 顺序。",
+    "conditions": [
+      "只展示一组链接时无需仿照桌面菜单的方向键模型。"
+    ],
+    "approvalAndVerification": "确认触发器反映展开状态，而且收起时焦点有合理去向。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "需结合组件实际行为核对按键、焦点与可访问树，文字标记不能证明行为。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "按 Escape 会触发不应提交的业务值吗？",
+      "活动建议被新结果替换时辅助技术是否仍指向已移除的 ID？"
+    ]
+  },
+  "sources": [
+    {
+      "key": "w3c-aria-apg-menu-button",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Menu Button Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+      "section": "Keyboard Interaction / WAI-ARIA Roles, States, and Properties",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "basis": "APG 菜单按钮模式给出 Enter、空格打开菜单并进入第一项的建议。",
+      "boundary": "适用真正的命令菜单，不要求普通导航使用 menu。"
+    },
+    {
+      "key": "w3c-aria-apg-menu",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Menu and Menubar Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/",
+      "section": "Keyboard Interaction / Menu and Menubar Pattern",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "basis": "APG 给出菜单内方向键移动和 Escape 返回调用处的约定。",
+      "boundary": "横向菜单栏、子菜单与普通纵向弹出菜单有不同按键。"
+    },
+    {
+      "key": "w3c-aria-apg-combobox",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Combobox Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+      "section": "Combobox Keyboard Interaction / Listbox Popup Keyboard Interaction",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "basis": "APG 说明带列表弹层的可编辑组合框可保留输入焦点并用 aria-activedescendant 指示活动项。",
+      "boundary": "对话框弹层的焦点管理不同，不能把列表模式套到所有组合框。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "依据交互目的选用原生选择或经过验证的复合控件。",
+      "boundary": "具体业务是否允许自由输入与何时提交由产品定义。"
+    }
+  ],
+  "relatedRules": [
+    "FE-A11Y-001",
+    "FE-ASYNC-001",
+    "FE-HTML-002"
+  ]
+}

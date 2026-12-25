@@ -16,11 +16,19 @@ For offline use, choose slices in [SKILL.md](./SKILL.md). The [dictionary](./ref
 
 查 `FE-AGT-002`、`FE-ARCH-001`。例如仓库根和子包使用不同工具时，先找真正构建该页面的脚本。
 
+**可复制实例** · `FE-ARCH-003` · `FE-AGT-005`
+
+> 只读接手 [库存子包]，目标是在不改调拨页的前提下给库存列表增加仓库筛选。按 [路由、接口样本、锁文件] 找已有选择器与查询客户端，输出入口图、最小改动范围和回归表。若地址与缓存各存一份筛选值，先列冲突。验收要能解释刷新、后退和调拨页各会请求哪个仓库。
+
 ### 新功能与方案设计
 
 > 在 [允许修改的模块] 为 [角色] 实现 [目标]，遵循 [业务契约和排除项]。先写可观察的成功条件、权限边界和一个反例，确定谁拥有状态、谁裁决写入、失败后如何恢复。复用现有组件和客户端，说明方案取舍后在授权范围内实现并测试。关键业务决定缺失时列出待确认项，勿编造接口。交付变更路径、正常与失败用例、真实副作用及未验证项。
 
 查 `FE-CMP-001`、`FE-API-002`。例如批量批准部分失败时，核对每项结果和剩余选择，避免重发已成功项。
+
+**可复制实例** · `FE-API-003` · `FE-API-006` · `FE-UX-005`
+
+> 按 [订单列表契约、审批权限、隔离样本] 只改订单页与测试，实现搜索、分页和批量批准。换条件回首页，旧响应迟到不能改结果。让 A 批准、B 冲突、C 回执丢失，按 ID 分别回查，不重发成功项或未知项。交付变更和逐项证据。缺查询能力时将 C 留在待核实状态。
 
 ### 页面实现
 
@@ -28,11 +36,19 @@ For offline use, choose slices in [SKILL.md](./SKILL.md). The [dictionary](./ref
 
 查 `FE-AGT-003`、`FE-CMP-002`。例如保存后重新打开记录，核实内容，单看提示无法确认写入。
 
+**可复制实例** · `FE-CMP-004` · `FE-UX-002` · `FE-TEST-004`
+
+> 依据 [客户字段、创建与更新接口、并发版本]，只改 [实际表单路径] 及测试。新增不带旧 ID，编辑保留版本。切换客户时隔离草稿，校验失败聚焦首错，拒绝后保留可重填值。用回车加点击验证一次写入，重开回读 ID 与字段。输出两条路径和拒绝证据，超时先查结果。
+
 ### 代码独立审核
 
-> 只读审核 [基线到候选的差异] 和受影响调用方，依据 [需求和测试范围] 独立写出预期。沿真实入口检查正常对照、非法输入、资源清理和异步乱序。按根因编号，列规则、文件行号、触发条件、实际与预期、影响和关闭条件。分清实测缺陷、静态可证问题、建议和缺证。无法运行时列复验步骤，无发现时说明覆盖范围。不要修改代码。
+> 只读审核 [基线到候选的差异] 和受影响调用方，依据 [需求和测试范围] 独立写出预期。所有方括号占位符须先替换为实际路径、接口、样本和环境，不得直接把占位符当作执行授权。沿真实入口检查正常对照、非法输入、资源清理和异步乱序。按根因编号，列规则、文件行号、触发条件、实际与预期、影响和关闭条件。分清实测缺陷、静态可证问题、建议和缺证。无法运行时列复验步骤，无发现时说明覆盖范围。不要修改代码。
 
 查 `FE-AGT-001`、`FE-TEST-002`。例如组件卸载后让旧请求失败，核实错误和加载标记均未回写。
+
+**可复制实例** · `FE-AGT-006` · `FE-PERF-003`
+
+> 只读检查 [面板差异、入口和销毁契约]。从列表与详情各开关两次，核对监听、旧请求和对象 URL 的归属。输出按根因编号的证据，要求关闭后零回写、重开只响应一次。没有运行环境时仅给静态结论和复验步骤，不代为修复。
 
 ### UI 与交互审核
 
@@ -40,11 +56,19 @@ For offline use, choose slices in [SKILL.md](./SKILL.md). The [dictionary](./ref
 
 查 `FE-A11Y-001`、`FE-UX-001`、`FE-AGT-003`。例如弹窗确认后触发行消失，检查焦点是否落到下一处合理操作。
 
+**可复制实例** · `FE-AGT-004` · `FE-A11Y-008` · `FE-UX-003`
+
+> 只读审核 [AI 生成的报表页、授权样本和支持视口]。用键盘筛选、开关抽屉并导出。比对真实文件与所选行，拒绝时不得出现成功提示。交付焦点轨迹、文件内容核验和缺陷编号。无法取得文件时列缺证，区分操作受阻、无障碍要求和卡片风格建议。
+
 ### 接口一致性审核
 
 > 只读对照 [接口版本或契约]、[前端调用路径] 与 [脱敏实录]。逐字段列请求、响应、空值、枚举、权限、分页和异常映射，追到最终显示或写入。比较正常、无内容、错误和超时后结果未知的处理。注明请求次序、重试依据和证据出处。输出差异表、影响、修复责任与复验条件。仅有 Mock 时单列未联调范围，禁止据此认定服务端行为。
 
 查 `FE-API-001`、`FE-API-002`、`FE-TS-002`。例如库存是 0 时，核对响应、解析和展示，避免错误回退到默认值。
+
+**可复制实例** · `FE-API-004` · `FE-API-005`
+
+> 只读对照 [库存页调用、服务端字段定义与脱敏回执]。追踪库存 0、缺失、未知状态和高精度金额，分别验证未登录和无权限。交付字段差异、显示后果与责任方。只有模拟值时列出缺少的实录。验收要求单位、枚举和可提交值逐项一致。
 
 ### 缺陷整改
 
@@ -52,17 +76,29 @@ For offline use, choose slices in [SKILL.md](./SKILL.md). The [dictionary](./ref
 
 查 `FE-ASYNC-001`、`FE-TEST-001`。例如让乙先成功、甲后失败，核对乙的数据、加载态和提示，记录真实完成顺序。
 
+**可复制实例** · `FE-API-002` · `FE-TEST-004`
+
+> 仅修 [订单编辑器和测试] 中的竞态与重复提交，依据 [失败顺序、幂等契约] 先留反例。让甲读晚于乙返回，再用回车和点击同时提交乙。核对乙的输入、错误和在途标记，按操作号只产生一次写入。回执丢失先核实。交付修前修后证据及正常对照。
+
 ### 重构与回归
 
 > 在 [模块边界] 内重构 [目标]，保留 [公开契约与支持范围]。先固定输入、可见行为、请求和持久副作用，建立相同场景的前后对照。检查空值、键盘操作、失败恢复和依赖方向。出现差异时区分授权变化与回归，未确认的破坏性改动先暂停。给出影响路径、对照结果、回退办法与未测范围。
 
 查 `FE-ARCH-001`、`FE-CMP-002`。例如替换表单组件后，核对按回车仍只提交一次，取消不会提交。
 
+**可复制实例** · `FE-CSS-004` · `FE-A11Y-007` · `FE-ARCH-004`
+
+> 按 [既有桌面流程、长译文、移动视口] 只改采购单布局和测试。保留桌面键盘顺序，窄屏逐项触达末列、数量与提交。软键盘弹出后验证首错可见。禁止整页裁剪。输出前后对照与回退方式，缺真机时分列模拟结果和待测设备。
+
 ### 发布前检查
 
 > 只读检查 [候选修订、产物、目标环境和发布条件]。核对本次命令、退出码、产物来源和关键路径证据，分列格式、静态、类型、单测、构建、真实浏览器结果。区分实测、转述和未执行项。列出阻断项、解除条件、回退触发点和部署后才可收集的证据。给出各阶段结论，缺证时不要宣称已通过，不执行发布或部署。
 
 查 `FE-GATE-002`、`FE-AGT-001`。例如前一候选的构建通过，本次产物来源仍需核对。
+
+**可复制实例** · `FE-GATE-003` · `FE-AGT-006`
+
+> 只读复核 [候选、构建标识、必测浏览器、门禁记录]，禁止发布。查用例发现与实际执行、跳过、重试、分片和旧产物。抽查拒绝与回读。缺一个必测环境就标出受影响的验收阶段和补证办法。输出逐项结论，可发布判断只依据该候选的必要条件。
 
 ## 从反例推导验收
 
@@ -85,11 +121,19 @@ Replace the brackets and copy one quote. Supply permitted paths, redacted sample
 
 See `FE-AGT-002` and `FE-ARCH-001`. Find the script that builds the page when a package and its parent use different tools.
 
+**Worked prompt** · `FE-ARCH-003` · `FE-AGT-005`
+
+> Inspect [inventory package] read-only before adding a warehouse filter. Use [route, API sample, lockfile] to locate the selector and query client. Return an entry map, focused change and regression table. Flag conflicts between URL and cache. Predict the warehouse queried on refresh, Back and the untouched transfer page.
+
 ### Design and build a feature
 
 > Implement [goal] for [role] in [allowed modules] within [contract and exclusions]. Define observable success, permissions and a counterexample first. Identify who owns state, confirms writes and handles recovery. Explain tradeoffs, reuse existing clients and components, then implement and test within scope. Flag missing decisions without inventing APIs. Report changed paths, controls, failures, side effects and gaps.
 
 See `FE-CMP-001` and `FE-API-002`. On partial approval, verify individual results and avoid resending successful items.
+
+**Worked prompt** · `FE-API-003` · `FE-API-006` · `FE-UX-005`
+
+> Using [order contract, permissions, isolated records], change only the orders page and tests. Add search, paging and bulk approval. Reset paging on filter changes and reject stale results. Approve A, conflict on B and lose C’s receipt. Return changes and per-ID evidence. Never replay A or C. Keep C unresolved if no lookup exists.
 
 ### Implement a page
 
@@ -97,11 +141,19 @@ See `FE-CMP-001` and `FE-API-002`. On partial approval, verify individual result
 
 See `FE-AGT-003` and `FE-CMP-002`. Reopen a saved record to check its contents.
 
+**Worked prompt** · `FE-CMP-004` · `FE-UX-002` · `FE-TEST-004`
+
+> Use [customer fields, create/update APIs, version contract]. Edit only the shared form and tests. Omit the previous ID on create, preserve the version on edit and isolate drafts. Focus the first error. Retain safe fields on rejection. Combine Enter and click, verify one write and reopen by ID. Report both paths and rejection evidence. Reconcile timeouts first.
+
 ### Independent code review
 
 > Review [baseline to candidate diff] and affected callers in read-only mode against [requirements and test scope]. Define independent expectations. Trace controls, invalid input, cleanup and out-of-order responses. Group by cause with stable IDs, rules, line numbers, trigger, expected and actual results, impact and closure criteria. Separate reproductions, static proof, advice and gaps. Provide retest steps when blocked. State coverage even if no findings.
 
 See `FE-AGT-001` and `FE-TEST-002`. Fail an old request after unmount and check for stale error and loading state.
+
+**Worked prompt** · `FE-AGT-006` · `FE-PERF-003`
+
+> Review [panel diff, entry points, disposal contract] read-only. Open and close twice from list and detail. Trace listeners, late requests and object URLs. Report causes and evidence. Require no writes after close and one reaction on reopen. Without a runtime, give static findings and retest steps only.
 
 ### UI and interaction review
 
@@ -109,11 +161,19 @@ See `FE-AGT-001` and `FE-TEST-002`. Fail an old request after unmount and check 
 
 See `FE-A11Y-001`, `FE-UX-001` and `FE-AGT-003`. Find where focus lands if confirmation removes the triggering row.
 
+**Worked prompt** · `FE-AGT-004` · `FE-A11Y-008` · `FE-UX-003`
+
+> Review [AI report page, approved samples, supported widths] read-only. Filter by keyboard, toggle the drawer and export. Compare file contents to selected rows and reject false success on refusal. Return the focus trace, file evidence and issue IDs. Flag unavailable files and separate blocked tasks, accessibility requirements and card preferences.
+
 ### API consistency review
 
 > Compare [API contract and version], [frontend callers] and [redacted observations] in read-only mode. Trace fields, optional values, enums, permissions, pagination and errors to rendering or writes. Compare normal, no-content, failure and uncertain timeout outcomes. Record ordering and retry authority. Return a discrepancy table with evidence, impact, owner and retest criteria. Mark mock-only coverage and leave real integration unverified.
 
 See `FE-API-001`, `FE-API-002` and `FE-TS-002`. Trace zero inventory through decoding and rendering to catch an unintended default.
+
+**Worked prompt** · `FE-API-004` · `FE-API-005`
+
+> Compare [stock callers, server schema, redacted receipts] read-only. Trace zero, absent stock, unknown states and precise amounts. Distinguish unauthenticated and denied access. Return field mismatches, consequences and owners. List missing real responses for mock-only cases. Check units, enums and submittable values individually.
 
 ### Fix a defect
 
@@ -121,17 +181,29 @@ See `FE-API-001`, `FE-API-002` and `FE-TS-002`. Trace zero inventory through dec
 
 See `FE-ASYNC-001` and `FE-TEST-001`. Complete B first, then fail A. Check B's data, loading state and feedback. Record completion order.
 
+**Worked prompt** · `FE-API-002` · `FE-TEST-004`
+
+> Fix races and double submits only in [order editor and tests]. Preserve [failure order and idempotency contract]. Return A after B, then combine Enter and click on B. Check B’s fields, errors and pending state, with one write per operation. Reconcile lost receipts. Report before/after evidence and a control.
+
 ### Refactor and compare
 
 > Refactor [target] inside [module boundary] while preserving [public contracts and support]. Capture inputs, visible behavior, requests and persistent effects before and after. Compare missing values, keyboard actions, recovery and dependency direction. Separate authorized differences from regressions. Pause unapproved breaking changes. Return impacted paths, comparisons, rollback steps and unchecked cases.
 
 See `FE-ARCH-001` and `FE-CMP-002`. Verify that Enter still submits once and Cancel never submits.
 
+**Worked prompt** · `FE-CSS-004` · `FE-A11Y-007` · `FE-ARCH-004`
+
+> Adapt only the purchase layout and tests using [desktop flow, translations, mobile sizes]. Preserve desktop keyboard order. Reach the last column, quantity and submit at narrow widths. Check the first error with the soft keyboard open. Avoid page clipping. Return comparisons and rollback steps. Separate emulation from missing device evidence.
+
 ### Check release readiness
 
 > Review [candidate, artifacts, environment and release criteria] in read-only mode. Verify provenance, commands, exit codes and key path evidence. Separate format, static checks, types, units, builds and real browsers. Identify observed, reported and untested results. List blockers, closure criteria, rollback triggers and evidence available only after deployment. Give a decision by stage. Withhold unsupported claims. Do not publish or deploy.
 
 See `FE-GATE-002` and `FE-AGT-001`. Check the current artifact even if the previous build passed.
+
+**Worked prompt** · `FE-GATE-003` · `FE-AGT-006`
+
+> Check [candidate, build ID, required browsers, gate records] read-only. Do not release. Compare discovery with runs, skips, retries, shards and stale builds. Sample rejection and read-back. For a missing required environment identify the affected stage and evidence needed. Return separate decisions against that candidate’s required conditions.
 
 ## Turn counterexamples into checks
 

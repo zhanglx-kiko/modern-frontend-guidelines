@@ -1,0 +1,93 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-CSS-005",
+  "titleZh": "先找浮层的层叠上下文和裁剪祖先",
+  "titleEn": "Diagnose stacking contexts before raising z-index",
+  "summaryEn": "Compare sibling stacking contexts and clipping ancestors. Choose an overlay host that preserves both visibility and focus ownership.",
+  "level": "推荐",
+  "chapter": "03",
+  "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
+  "domain": "CSS",
+  "domainNameZh": "CSS 样式",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "css"
+    ],
+    "languageVersion": "CSS positioning / stacking contexts",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "在滚动表格、吸顶导航和模态框中放置浮层"
+    ]
+  },
+  "sections": {
+    "specification": "浮层被遮挡时，沿 DOM 向上找创建层叠上下文的祖先，在最近共同层级比较先后。再检查滚动与裁剪祖先、实际包含块和浮层坐标。单独调大后代 `z-index` 解决不了祖先层级落后或裁剪。\n\n常规浮层可挂到同一视图内、裁剪区外的宿主。模态内的选择器仍要留在可交互和可聚焦的范围内。采用浏览器顶层机制时，分别核对打开顺序、关闭行为和焦点恢复。",
+    "rationale": "表格正文和工具栏分别处于第 1 和第 2 层。正文菜单即使设为 9999 也随正文一起绘制。把模态框内的菜单随意移到 `body` 下，又可能落到模态框背后。",
+    "compliantExamples": "```css\n/* 三个兄弟节点。浮层与工具栏位于滚动区之外。 */\n.report__body {\n  position: relative;\n  z-index: 1;\n  overflow: auto;\n}\n.report__toolbar {\n  position: relative;\n  z-index: 2;\n}\n.report__overlay {\n  position: absolute;\n  z-index: 3;\n  inset: 0 auto auto 0;\n}\n.report {\n  position: relative;\n}\n```",
+    "nonCompliantExamples": "```css\n.report__body {\n  position: relative;\n  z-index: 1;\n  overflow: hidden;\n}\n.report__toolbar {\n  position: relative;\n  z-index: 2;\n}\n.report__body .menu {\n  position: absolute;\n  z-index: 9999;\n}\n```",
+    "exceptionsDetail": "仅在局部叠放的标记可留在原容器。需要随滚动内容裁剪的标注，应明确跟随目标滚动和消失的条件。",
+    "verificationBoundary": "在首行和末行打开浮层，滚动并缩放。浮层应重新对准目标或按设计关闭。检查可见项能否点击，关闭后焦点是否回到调用点。\n\n示例仅展示绘制关系。锚点定位、碰撞避让和键盘行为需要实际页面验证。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "仅在局部叠放的标记可留在原容器。",
+    "conditions": [
+      "需要随滚动内容裁剪的标注，应明确跟随目标滚动和消失的条件。"
+    ],
+    "approvalAndVerification": "检查挂载位置、滚动及焦点三者的一致性。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "示例仅展示绘制关系。锚点定位、碰撞避让和键盘行为需要实际页面验证。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "在首行和末行打开浮层，滚动并缩放。浮层应重新对准目标或按设计关闭。检查可见项能否点击，关闭后焦点是否回到调用点。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "w3c-css-stacking",
+      "type": "STANDARD",
+      "name": "W3C CSS 2.1 — Visual formatting model",
+      "url": "https://www.w3.org/TR/CSS2/visuren.html#layers",
+      "section": "9.9.1 Specifying the stack level",
+      "appliesToVersion": "CSS 2.1 Recommendation",
+      "verifiedAt": "2026-12-18",
+      "basis": "父层绘制时将子层叠上下文视作整体。",
+      "boundary": "不能通过比较任意两个后代的 z-index 推断全局先后。"
+    },
+    {
+      "key": "w3c-css-top-layer",
+      "type": "STANDARD",
+      "name": "W3C CSS Positioned Layout Level 4",
+      "url": "https://www.w3.org/TR/css-position-4/",
+      "section": "3 Top Layer / 3.1 Top Layer Styling",
+      "appliesToVersion": "Working Draft (2025-10-07)",
+      "verifiedAt": "2026-12-18",
+      "basis": "浏览器顶层的元素脱离普通祖先的裁剪与绘制限制。",
+      "boundary": "普通挂载节点不会自动变成浏览器顶层。"
+    }
+  ],
+  "relatedRules": [
+    "FE-CSS-003",
+    "FE-A11Y-001",
+    "FE-HTML-005"
+  ]
+}

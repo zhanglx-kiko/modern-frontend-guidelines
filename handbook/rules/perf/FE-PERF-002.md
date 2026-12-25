@@ -29,6 +29,9 @@ scope:
     - 首屏核心内容加载（LCP）、交互响应延迟（INP）与视觉布局稳定性（CLS）评估
     - 线上 RUM 指标监控、本地实验室诊断与资源加载优先级优化
 sources:
+  - key: webdev-cls
+    basis: CLS 取会话窗口中最大的意外布局偏移分数。
+    boundary: 单次实验室记录不能推断现场分位数。
   - key: webdev-core-web-vitals
     basis: 'web.dev Core Web Vitals 官方文档定义了三项核心用户体验指标：LCP（最大内容绘制，良好 <= 2.5s）、INP（下次绘制交互延迟，良好 <= 200ms，已正式取代旧指标 FID）与 CLS（累积布局偏移，良好 <= 0.1），并明确了真实用户现场数据（RUM / p75）与实验室测量（Lighthouse 等）的职责差异。'
     boundary: 'Core Web Vitals 是业界广泛采用的官方用户体验度量基准，而非 W3C 强制标准；实验室单次跑分不能反映真实用户的网络波动、低端设备性能以及完整页面生命周期交互（尤其是 INP）。'
@@ -55,6 +58,8 @@ exceptions:
     - '以 WebGL/Canvas 实时交互为主的图形或音视频工作台，应补充帧率、输入延迟与内存占用等专项指标，而非仅看传统文档流 LCP/CLS'
   approvalAndVerification: '在性能报告或评审记录中如实披露测量方式（现场 RUM 或实验室环境参数）、设备/网络前提以及未采集的指标范围。'
 relatedRules:
+  - FE-PERF-004
+  - FE-PERF-005
   - FE-PERF-001
   - FE-PERF-003
 keywords:
@@ -83,9 +88,9 @@ keywords:
 1. **围绕 Core Web Vitals 建立结构化体验视角**：
    - **加载体验（LCP，Largest Contentful Paint）**：关注视口内最大可见内容元素渲染完成时间（官方良好阈值 `<= 2.5s`）；
    - **交互响应（INP，Interaction to Next Paint）**：关注用户整个页面停留周期内点击、轻触与按键交互到下一帧视觉绘制完成的延迟（官方良好阈值 `<= 200ms`；**`INP` 已正式取代历史指标 `FID`**，不再以仅测首次输入的 `FID` 作为交互响应主指标）；
-   - **视觉稳定性（CLS，Cumulative Layout Shift）**：关注页面生命周期内意外布局偏移累积值（官方良好阈值 `<= 0.1`）。
+   - **视觉稳定性（CLS，Cumulative Layout Shift）**：取意外布局偏移得分最高的会话窗口。相邻偏移间隔小于 1 秒，窗口最长 5 秒（官方良好阈值 `<= 0.1`）。
 2. **严格区分现场数据（RUM）与实验室测量（Lab）**：
-   - **真实用户现场数据（Field Data / RUM）**采集自真实用户的设备、网络与完整交互路径，通常以第 75 百分位（`p75`）评估，是衡量线上真实体验的最终依据；
+   - **真实用户现场数据（Field Data / RUM）**采集自真实用户的设备、网络与完整交互路径，按移动端、桌面端分别以第 75 百分位（`p75`）评估，是衡量线上真实体验的最终依据；
    - **实验室测量（Lab Data，如 Lighthouse、Chrome DevTools Performance 限速模拟）**运行在固定受控环境，适合在开发和回归阶段复现并剖析瓶颈，但受模拟脚本覆盖有限影响，无法完整反映真实多步交互下的 `INP` 与真实用户长尾网络表现；
    - 严禁把开发机上的一次 Lighthouse 高分等同于线上用户体验达标。
 3. **按量化瓶颈优先优化渲染与资源加载**：

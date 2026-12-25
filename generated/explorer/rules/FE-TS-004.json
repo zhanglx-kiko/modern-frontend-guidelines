@@ -1,0 +1,96 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-TS-004",
+  "titleZh": "用可选属性表达更新意图，区分省略、清空和赋值",
+  "titleEn": "Encode omission, clearing and assignment separately",
+  "summaryEn": "Build a patch by intent. Do not collapse an omitted field, a deliberate null and an empty string into one fallback.",
+  "level": "推荐",
+  "chapter": "05",
+  "chapterTitleZh": "TypeScript 类型系统与工程实践",
+  "domain": "TS",
+  "domainNameZh": "TypeScript",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "worker",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "languageVersion": "TypeScript 6.0.3",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "编辑表单按需更新字段、区分恢复默认值与显式空串"
+    ]
+  },
+  "sections": {
+    "specification": "先约定请求体中缺键、`null`、`\"\"` 分别意味着什么。用明确意图构造更新对象，避免把整个表单默认值散入请求。用 `Partial` 描述所有可选字段，不能自动限制哪些字段允许修改。\n\n需要拒绝给可选属性显式赋 `undefined` 时，评估单独启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根应用配置未启用此项，下面的构造函数不依赖该开关。",
+    "rationale": "保留原值、恢复模板、主动清空和填写新内容是四种操作。`value || null` 会把空串送成恢复模板，在整单更新中还可能覆盖用户从未编辑的字段。",
+    "compliantExamples": "```ts\ntype Edit = { kind: 'keep' } | { kind: 'inherit' } | { kind: 'set'; value: string };\ntype Patch = { note?: string | null };\n\nexport function notePatch(edit: Edit): Patch {\n  switch (edit.kind) {\n    case 'keep':\n      return {};\n    case 'inherit':\n      return { note: null };\n    case 'set':\n      return { note: edit.value }; // 空串表示不显示备注\n  }\n}\n```",
+    "nonCompliantExamples": "```ts\nexport function notePatch(value?: string) {\n  return { note: value || null }; // 未编辑和主动清空都变成恢复模板\n}\n```",
+    "exceptionsDetail": "整单替换契约可能要求每个字段都出现。若后端禁止 null 或不区分空串与缺失，应调整类型和界面选项，不能擅自引入第三种编码。",
+    "verificationBoundary": "分别保持原值、恢复模板、清空、输入新文案。核对发送对象依次缺少 note、含 null、含空串、含新文本，刷新后仍保留各自效果。\n\n本仓未对接真实备注服务，类型检查无法验证远端更新语义。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "整单替换契约可能要求每个字段都出现。",
+    "conditions": [
+      "若后端禁止 null 或不区分空串与缺失，应调整类型和界面选项，不能擅自引入第三种编码。"
+    ],
+    "approvalAndVerification": "审查字段映射表、网络载荷和回读值。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "本仓未对接真实备注服务，类型检查无法验证远端更新语义。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "分别保持原值、恢复模板、清空、输入新文案。核对发送对象依次缺少 note、含 null、含空串、含新文本，刷新后仍保留各自效果。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "ts-exact-optional",
+      "type": "OFFICIAL",
+      "name": "TypeScript TSConfig Reference — exactOptionalPropertyTypes",
+      "url": "https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html",
+      "section": "exactOptionalPropertyTypes / absent key vs undefined",
+      "appliesToVersion": "TypeScript 6.0.3",
+      "verifiedAt": "2026-12-18",
+      "basis": "启用 exactOptionalPropertyTypes 可让可选属性的写入遵循明示值域。",
+      "boundary": "读取一个可选字段仍须处理缺失。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "依接口契约区分未改、恢复模板、主动清空和赋值。",
+      "boundary": "null 和空字符串的含义由双方约定。"
+    }
+  ],
+  "relatedRules": [
+    "FE-GEN-001",
+    "FE-API-001",
+    "FE-CMP-004"
+  ]
+}

@@ -144,6 +144,12 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
 
     // 1. 根中文手册规则字典表与来源登记表
     const fullManual = artifacts.get('现代前端开发手册（凌霄版）.md')!;
+    expect(fullManual).toContain('\n###### 正例一（独立 Vue');
+    expect(fullManual).toContain('\n### 交付验证摘要（合规模板');
+    expect(artifacts.get('site/guide/ch08.md')).toContain('\n#### 正例二（独立 Vue');
+    expect(
+      artifacts.get('skills/modern-frontend-guidelines/references/04-vue-angular-svelte.md')
+    ).toContain('\n##### 正例一（独立 Vue');
     const dictRows = extractFirstTableAfterHeading(
       fullManual,
       '## 附录：可执行规则字典与自动化质量门禁映射'
@@ -189,7 +195,7 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
     }
 
     // 3. Skill 全量字典表（11-gate-dictionary.md）与 10 份领域切片目录表
-    const skillDict = artifacts.get(
+    const skillDict: string = artifacts.get(
       'skills/modern-frontend-guidelines/references/11-gate-dictionary.md'
     )!;
     const skillDictRows = extractFirstTableAfterHeading(
@@ -197,10 +203,17 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
       '# 全量规则与可执行门禁离线速查字典'
     );
     expect(skillDictRows).toHaveLength(data.rules.length);
+    const keywordRows = skillDict.split('\n').filter((line) => line.startsWith('- [FE-'));
+    expect(keywordRows).toHaveLength(data.rules.length);
     for (let i = 0; i < data.rules.length; i += 1) {
       const exp = data.rules[i]!.metadata;
       const row = skillDictRows[i]!;
       expect(row, `Skill dictionary row ${exp.id} col count`).toHaveLength(8);
+      const slice = renderVisibleCellText(row[7]!).text;
+      expect(keywordRows[i]).toMatch(`- [${exp.id}](${slice}) · `);
+      expect(renderVisibleCellText(keywordRows[i]!).text).toBe(
+        [`- ${exp.id}`, ...exp.keywords.zh, ...exp.keywords.en].join(' · ')
+      );
       const titleCell = renderVisibleCellText(row[4]!);
       expect(titleCell.text).toBe(exp.titleZh);
       expect(titleCell.hasUnescapedEmphasis).toBe(false);
@@ -234,9 +247,9 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
     fs.cpSync(path.join(repoRoot, 'handbook'), path.join(tmpDir, 'handbook'), { recursive: true });
     fs.cpSync(path.join(repoRoot, 'schemas'), path.join(tmpDir, 'schemas'), { recursive: true });
 
-    // 添加一条含多种特殊字符的第 51 条合法规则，验证转义 + 动态数量响应（无写死 50）
+    // 添加一条含多种特殊字符的隔离合法规则，验证转义 + 动态数量响应（无写死 50）
     const extraRule = `---
-id: FE-GEN-003
+id: FE-GEN-999
 titleZh: '处理 || 与 | 及 VITE_* 和 <button> 与 {{expr}} 的安全转义测试条款'
 titleEn: 'Handle ||, Promise | Context, VITE_* / NEXT_PUBLIC_*, <button>, and {{expr}} cleanly'
 summaryEn: 'Verify that ||, Promise | Context, VITE_*, NEXT_PUBLIC_*, <button>, and {{expr}} render intact across all generated Markdown and VitePress tables.'
@@ -306,19 +319,21 @@ export const bad = false;
 
 由单元测试调用生成器并解析派生表格确认无错列与无硬编码统计漂移。
 `;
-    fs.writeFileSync(path.join(tmpDir, 'handbook/rules/gen/FE-GEN-003.md'), extraRule, 'utf8');
+    fs.writeFileSync(path.join(tmpDir, 'handbook/rules/gen/FE-GEN-999.md'), extraRule, 'utf8');
 
     const res = validateHandbook(tmpDir, { checkFileRefs: false });
     expect(res.errors).toEqual([]);
     expect(res.valid).toBe(true);
     const data = res.data!;
     const expectedTotal = data.rules.length;
-    expect(expectedTotal).toBeGreaterThan(50);
+    const baseline = validateHandbook(repoRoot, { checkFileRefs: false });
+    expect(baseline.valid).toBe(true);
+    expect(expectedTotal).toBe(baseline.data!.rules.length + 1);
 
     const artifacts = buildExpectedArtifacts(data);
     const sourceStats = summarizeSources(data.sourcesRegistry.sources);
 
-    // 确认动态统计（而非写死 50 / 54）
+    // 确认动态统计，不把当前事实源数量写死在测试中
     const appendixMd = artifacts.get('site/guide/appendix-gates.md')!;
     expect(appendixMd).toContain(`全部 ${expectedTotal} 条正式规则`);
     expect(appendixMd).toContain(`${sourceStats.external} 条外部资料`);
@@ -327,8 +342,8 @@ export const bad = false;
     const enSiteMd = artifacts.get('site/en/rule-reference.md')!;
     expect(enSiteMd).toContain(`Rule Quick Reference (${expectedTotal} Rules)`);
     expect(enSiteMd).toContain(`all ${expectedTotal} active rules`);
-    expect(enSiteMd).toContain('### FE-GEN-003 — ');
-    expect(enSiteMd).toContain('{#fe-gen-003}');
+    expect(enSiteMd).toContain('### FE-GEN-999 — ');
+    expect(enSiteMd).toContain('{#fe-gen-999}');
     expect(enSiteMd).not.toContain('{{expr}}');
 
     // 确认特殊字符行在站点 ch01 与英文速查表中完整保留 4/7 列且零斜体误解析
@@ -336,7 +351,7 @@ export const bad = false;
     expect(ch01Md).toContain('特殊字符转义夹具');
     expect(ch01Md).toContain('special char escaping fixture');
     const ch01Rows = extractFirstTableAfterHeading(ch01Md, '# 第 01 章');
-    const extraCh01Row = ch01Rows.find((r) => renderVisibleCellText(r[0]!).text === 'FE-GEN-003');
+    const extraCh01Row = ch01Rows.find((r) => renderVisibleCellText(r[0]!).text === 'FE-GEN-999');
     expect(extraCh01Row).toBeDefined();
     expect(extraCh01Row).toHaveLength(4);
     const titleDecoded = renderVisibleCellText(extraCh01Row![2]!);
@@ -346,7 +361,7 @@ export const bad = false;
     expect(titleDecoded.hasUnescapedEmphasis).toBe(false);
 
     const enRows = extractFirstTableAfterHeading(enSiteMd, '# Rule Quick Reference');
-    const extraEnRow = enRows.find((r) => renderVisibleCellText(r[0]!).text === 'FE-GEN-003');
+    const extraEnRow = enRows.find((r) => renderVisibleCellText(r[0]!).text === 'FE-GEN-999');
     expect(extraEnRow).toBeDefined();
     expect(extraEnRow).toHaveLength(7);
     const summaryDecoded = renderVisibleCellText(extraEnRow![4]!);

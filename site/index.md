@@ -24,7 +24,7 @@ hero:
 
 features:
   - title: 唯一事实源与确定性派生
-    details: 全部 50 条正式规则与 68 条来源登记（外部 67 条，已核验 67 条，内部 LX 1 条）统一维护在 handbook/，自动生成完整手册、门禁字典、Explorer 数据、离线 Skill 切片与本站全部二十章页面，零漂移门禁守卫。
+    details: 全部 122 条正式规则与 168 条来源登记（外部 167 条，已核验 167 条，内部 LX 1 条）统一维护在 handbook/，自动生成完整手册、门禁字典、Explorer 数据、离线 Skill 切片与本站全部二十章页面，零漂移门禁守卫。
   - title: 真实静态门禁与正反例探针
     details: 覆盖 ESLint 10、typescript-eslint 8.76、Stylelint 18、React Hooks 与 Vue SFC 规则，拒绝假通过——用配对正反例夹具与生产配置内存探针验证普通与 CI 环境一致生效。
   - title: 原生 TS 与四大框架/SSR 样板

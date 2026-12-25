@@ -26,8 +26,14 @@ scope:
     - 移动端窄屏、400% 缩放与含长标识/代码块的响应式布局重排
 sources:
   - key: w3c-css-cascade-5
-    basis: 'W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写的简写会按源码顺序覆盖此前声明的相关长写。'
+    basis: 'W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写且优先级相同的简写会按源码顺序覆盖此前声明的相关长写。'
     boundary: 'CSS 语法层面并不禁止在长写之后书写简写属性；禁止同块简写覆盖前序长写属于工程防误覆盖规范，不得把该约定误述为 CSS 语法错误。'
+  - key: w3c-flex-sizing
+    basis: 主轴自动最小尺寸在满足条件时会受内容影响。
+    boundary: 不必给每个子项强制设置零最小尺寸。
+  - key: w3c-grid-layout
+    basis: 网格项目自动最小尺寸还取决于所跨轨道。
+    boundary: 应结合实际轨道和内容核对。
   - key: stylelint-no-shorthand-overrides
     basis: 'Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。'
     boundary: '该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。'
@@ -73,6 +79,8 @@ exceptions:
 relatedRules:
   - FE-CSS-001
   - FE-A11Y-003
+  - FE-CSS-004
+  - FE-CSS-007
 keywords:
   zh:
     - 简写覆盖长写
@@ -95,7 +103,7 @@ keywords:
 1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。
 2. **现代流式布局与 320px 响应式重排**：
    - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；
-   - 包含长文本、连续无空格标识（如长 URL、规则 ID）或 `<pre>` 代码块的 Flex/Grid 子项必须设置 `min-width: 0`（防止默认 `min-width: auto` 拒绝收缩），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
+   - 若 Flex/Grid 子项因自动最小尺寸被长文本、连续标识或 `<pre>` 代码块撑宽，应允许其收缩（例如 `min-width: 0`），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
    - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`），核心操作按钮与文本内容不得被裁切或推离视口。
 
 **窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。

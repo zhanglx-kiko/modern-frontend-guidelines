@@ -279,7 +279,7 @@ test.describe('Rule Explorer real-data browser verification (no network mocks)',
     await expect(page.locator('#detail-status')).toContainText('已加载 FE-HTML-001');
 
     // 5. 键盘导航至详情内的关联规则按钮 FE-A11Y-001 并按 Enter 打开，验证焦点未落入 BODY（R5）
-    await tabUntilFocused(page, 'button[data-related-rule-id="FE-A11Y-001"]', 80);
+    await tabUntilFocused(page, 'button[data-related-rule-id="FE-A11Y-001"]', TOTAL_RULES + 20);
     const a11yDetailResp = page.waitForResponse(
       (res) => res.url().endsWith('/rules/FE-A11Y-001.json') && res.status() === 200
     );
@@ -357,7 +357,7 @@ test.describe('Rule Explorer real-data browser verification (no network mocks)',
     expect(chapterSelectBox).not.toBeNull();
     expect((chapterSelectBox?.x ?? 0) + (chapterSelectBox?.width ?? 0)).toBeLessThanOrEqual(320);
 
-    // 窄屏 320px 下逐条真实同源加载全部 50 条规则，确认标题、来源区完整且零横向溢出
+    // 窄屏 320px 下逐条真实同源加载全部正式规则，确认标题、来源区完整且零横向溢出
     for (const ruleId of ALL_RULE_IDS) {
       const detailResponse = page.waitForResponse(
         (res) => res.url().endsWith(`/rules/${ruleId}.json`) && res.status() === 200

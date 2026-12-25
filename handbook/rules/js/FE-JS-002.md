@@ -51,6 +51,7 @@ sources:
 verification:
   methods:
     - static
+    - browser
     - unit
     - manual
   coverage: partial
@@ -79,7 +80,7 @@ verification:
     - tests/unit/doc-examples.test.ts
   manualReviewPoints:
     - '检查判空输入是否可能包含 document.all，其余比较包括 typeof 均优先使用严格比较'
-    - '核对并发任务选用 Promise.all（全成功原子语义）还是 Promise.allSettled（部分成功容错语义）是否与业务需求一致，且 Promise.all 失败时已评估是否需取消其余未完成请求'
+    - '核对并发任务选用 Promise.all（全部成功才采用结果，不能回滚）还是 Promise.allSettled（部分成功容错语义）是否与业务需求一致，且 Promise.all 失败时已评估是否需取消其余未完成请求'
     - '核对 Promise.allSettled 消费端是否遍历并处理了 status === "rejected" 的条目（上报、告警或界面降级提示），未只过滤 fulfilled 而静默丢弃错误'
     - '核对所有 try/catch 与 .catch(...) 分支是否存在空回调或无痕吞错，确认异常要么向上传播、要么进入可观测的降级恢复路径'
 exceptions:
@@ -94,6 +95,7 @@ relatedRules:
   - FE-JS-001
   - FE-TS-001
   - FE-ASYNC-001
+  - FE-JS-004
 keywords:
   zh:
     - 严格相等
@@ -143,9 +145,11 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
     return [];
   }
 
-  const tasks = panelIds.map((panelId) => {
+  // 使用独立编号快照。async 回调也会把任务创建阶段的同步抛错转为拒绝。
+  const ids = [...panelIds];
+  const tasks = ids.map(async (panelId) => {
     if (typeof panelId !== 'string' || panelId.trim() === '') {
-      return Promise.reject(new TypeError('panelId 必须为非空字符串'));
+      throw new TypeError('panelId 必须为非空字符串');
     }
     return fetchPanel(panelId);
   });
@@ -160,7 +164,7 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
     if (outcome.status === 'fulfilled') {
       loadedPanels.push(outcome.value);
     } else {
-      failures.push({ panelId: panelIds[index], reason: outcome.reason });
+      failures.push({ panelId: ids[index], reason: outcome.reason });
     }
   }
 
@@ -200,7 +204,7 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 
 ## 检查方式与覆盖边界
 
-让一项先拒绝，另一项延迟成功。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
+让一项在创建任务时同步抛错，另一项延迟成功。再用异步拒绝重做一次。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
 
 - **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。
 - **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义或 `.catch(...)` 是否属于静默吞错，必须通过异步失败分支单元测试与代码评审持续校验。

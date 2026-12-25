@@ -36,18 +36,18 @@
     ]
   },
   "sections": {
-    "specification": "本条涉及三类不同效力的技术依据，工程评审中必须清晰区分：**WCAG 2.2 正式规范条款（SC 1.4.10 Reflow，AA 级规范性要求）**、**WAI Understanding SC 1.4.10（非规范性解释文档）**与 **CSS Media Queries Level 5 `prefers-reduced-motion`（浏览器媒体查询机制）**。\n\n1. **320 CSS 像素窄屏无二维滚动重排**：\n   - 核心垂直滚动页面在 `320px` CSS 视口宽度（对应常见 `1280px` 视口下浏览器 `400%` 缩放场景）下，应重排为清晰的单维垂直流，不丢失核心信息与交互功能，且整页不产生横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`）；\n   - 在 CSS Grid / Flex 布局中优先使用 `minmax(0, 1fr)`、百分比宽度、`flex-wrap: wrap` 与 `min-width: 0`，避免对主容器或按钮写死大于 `320px` 的固定 `width` / `min-width`；\n   - 对可能出现长英文标识、URL 或规则编号的文本节点使用 `overflow-wrap: anywhere`，避免单个长串撑破整页布局。\n2. **禁止阻断浏览器缩放**：\n   - 严禁在 `<meta name=\"viewport\">` 中声明 `user-scalable=no` 或将 `maximum-scale` 限制为 `1`，确保低视力用户能够自由放大页面。\n3. **收敛局部二维内容的滚动范围**：\n   - 代码块、宽表格或流程图等确需横向展开的区域，应限制在 `max-width: 100%; overflow-x: auto;` 的局部滚动容器内，避免牵连外层文档产生整页二维滚动。\n4. **尊重 `prefers-reduced-motion` 用户偏好**：\n   - 凡包含位移、缩放、视差、持续旋转、弹性入场或 `scroll-behavior: smooth` 的 CSS 动效，应在 `@media (prefers-reduced-motion: reduce)` 中显式降级（关闭位移与平滑滚动、缩短或取消非必要过渡）；\n   - 由 JavaScript 触发的滚动或帧动画（如 `element.scrollIntoView`、`requestAnimationFrame` 动效），同样应先通过 `window.matchMedia('(prefers-reduced-motion: reduce)').matches` 检测用户偏好并回退为即时切换。",
+    "specification": "优先让内容随可用宽度重排，保留完整信息和功能。按 WCAG 2.2 AA 验收时，1.4.10 适用于全部相关内容，不能仅因本条工程建议标为“推荐”就免除。理解文档提供非规范性说明。响应减少动效偏好是另一项设计要求，单独检验。\n\n1. **320 CSS 像素窄屏无二维滚动重排**：\n   - 核心垂直滚动页面在 `320px` CSS 视口宽度（对应常见 `1280px` 视口下浏览器 `400%` 缩放场景）下，应重排为清晰的单维垂直流，不丢失信息与交互功能，且整页不产生横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`）；\n   - 在 CSS Grid / Flex 布局中优先使用 `minmax(0, 1fr)`、百分比宽度、`flex-wrap: wrap` 与 `min-width: 0`，避免对主容器或按钮写死大于 `320px` 的固定 `width` / `min-width`；\n   - 对可能出现长英文标识、URL 或规则编号的文本节点使用 `overflow-wrap: anywhere`，避免单个长串撑破整页布局。\n2. **禁止阻断浏览器缩放**：\n   - 严禁在 `<meta name=\"viewport\">` 中声明 `user-scalable=no` 或将 `maximum-scale` 限制为 `1`，确保低视力用户能够自由放大页面。\n3. **收敛局部二维内容的滚动范围**：\n   - 必须保留二维关系的代码、表格或流程图区域，应限制在 `max-width: 100%; overflow-x: auto;` 的局部滚动容器内，避免牵连外层文档产生整页二维滚动。\n4. **尊重 `prefers-reduced-motion` 用户偏好**：\n   - 凡包含位移、缩放、视差、持续旋转、弹性入场或 `scroll-behavior: smooth` 的 CSS 动效，应在 `@media (prefers-reduced-motion: reduce)` 中显式降级（关闭位移与平滑滚动、缩短或取消非必要过渡）；\n   - 由 JavaScript 触发的滚动或帧动画（如 `element.scrollIntoView`、`requestAnimationFrame` 动效），同样应先通过 `window.matchMedia('(prefers-reduced-motion: reduce)').matches` 检测用户偏好并回退为即时切换。",
     "rationale": "根据 WCAG 2.2 正式条款 `1.4.10 Reflow` 及其 Understanding 解释文档，低视力用户经常在桌面浏览器开启 `400%` 缩放，此时 `1280px` 屏幕的等效内容宽度正是 `320px` CSS 像素；若页面仍维持刚性多栏或固定像素宽度，用户每读一行文字都需要左右往返拖动滚动条，极易迷失阅读位置。同时，对于前庭功能敏感或易晕动用户，未响应 `prefers-reduced-motion: reduce` 的大范围平移、缩放与视差动效会直接引发眩晕与不适。\n\n常见违规后果包括：\n\n- 多栏布局未在窄屏折为单列，或未设置 `min-width: 0`，导致右侧详情区和“清空/提交”按钮被推到 `320px` 视口之外；\n- 单个长链接或代码块没有局部 `overflow-x: auto` 与断词策略，把整个页面撑出数百像素横向滚动条；\n- 页面顶部或抽屉面板写死长时位移动画与 `scroll-behavior: smooth`，用户即使已在操作系统中勾选“减少动态效果”，仍被迫承受剧烈滑动动画。",
     "compliantExamples": "```css\n/* 流式网格与 min-width: 0 配合窄屏断点，保证 320px 下单列重排且无整页横向溢出 */\n.workspace-grid {\n  display: grid;\n  grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);\n  gap: 1rem;\n}\n\n.panel-card {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.code-block {\n  max-width: 100%;\n  overflow-x: auto;\n}\n\n@media (max-width: 820px) {\n  .workspace-grid {\n    grid-template-columns: minmax(0, 1fr);\n  }\n}\n\n/* 常规平滑过渡仅在未开启减少动效时启用，并显式提供 reduce 降级 */\nhtml {\n  scroll-behavior: smooth;\n}\n\n.drawer-panel {\n  transition:\n    transform 200ms ease-out,\n    opacity 180ms ease-out;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  html {\n    scroll-behavior: auto;\n  }\n\n  .drawer-panel {\n    transition: opacity 0.01ms linear;\n    transform: none;\n  }\n}\n```\n\n```ts\nexport function scrollTargetIntoView(target: HTMLElement): void {\n  const prefersReducedMotion =\n    typeof window !== 'undefined' &&\n    typeof window.matchMedia === 'function' &&\n    window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n  target.scrollIntoView({\n    behavior: prefersReducedMotion ? 'auto' : 'smooth',\n    block: 'nearest'\n  });\n}\n```",
     "nonCompliantExamples": "```html\n<!-- 违规：禁用用户双指与浏览器缩放 -->\n<meta\n  name=\"viewport\"\n  content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\"\n/>\n```\n\n```css\n/* 违规一：固定像素宽度与禁止换行导致 320px 下必然产生整页横向溢出 */\n.workspace-grid {\n  display: flex;\n  width: 960px;\n}\n\n.toolbar-button {\n  min-width: 360px;\n  white-space: nowrap;\n}\n\n/* 违规二：持续大幅位移动画未响应 prefers-reduced-motion: reduce */\n.hero-banner {\n  animation: slide-bounce 2.4s ease-in-out infinite;\n}\n\n@keyframes slide-bounce {\n  0%,\n  100% {\n    transform: translateY(0);\n  }\n  50% {\n    transform: translateY(-28px);\n  }\n}\n```",
-    "exceptionsDetail": "- 根据 WCAG 2.2 `SC 1.4.10`，数据表格、地图、图表、矢量画布、代码编辑区与复杂公式等本质上需要二维空间布局才能表达含义的内容属于明确豁免项；工程上应将其滚动边界收敛在组件自身容器内，避免外层页面产生整页横向滚动。\n- 开启 `prefers-reduced-motion: reduce` 并不意味着禁用一切视觉反馈：非位移、非闪烁的状态文案、焦点轮廓与静态加载指示应继续保持清晰可见。",
-    "verificationBoundary": "- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中验证 `Rule Explorer` 在桌面 `1280px` 与窄屏 `320px` CSS 宽度下均满足 `document.documentElement.scrollWidth <= window.innerWidth`，并在 `320px` 视口下完成搜索过滤、详情加载以及核对关键操作按钮边界未超出 `320px`。\n- **未覆盖边界与人工评审（`manual`）**：`Rule Explorer` 样板当前未引入位移动画，因此 `tests/e2e/rule-explorer.real.spec.ts` **未覆盖** `prefers-reduced-motion: reduce` 媒体查询降级实测，也未覆盖真实 `400%` 浏览器缩放、Firefox、Safari 或实体移动设备；含动效与复杂排版的业务页面须另行补充 `reducedMotion: 'reduce'` 浏览器用例与人工多端走查。"
+    "exceptionsDetail": "- WCAG 2.2 的 `SC 1.4.10` 仅豁免必须借助二维布局才能保留含义或操作的部分。例如需横向比较的表格，单元格内普通说明文字仍应重排。代码有语义缩进或空间对齐要求时需保留其意义，普通长串不能只因写在代码块中就豁免。将必要的横向滚动限制在局部，并验证键盘可达。\n- 开启 `prefers-reduced-motion: reduce` 并不意味着禁用一切视觉反馈：非位移、非闪烁的状态文案、焦点轮廓与静态加载指示应继续保持清晰可见。",
+    "verificationBoundary": "- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中验证 `Rule Explorer` 在桌面 `1280px` 与窄屏 `320px` CSS 宽度下均满足 `document.documentElement.scrollWidth <= window.innerWidth`，并在 `320px` 视口下完成搜索过滤、详情加载以及核对关键操作按钮边界未超出 `320px`。\n- **人工补查信息是否丢失**。放入长译文、错误摘要和只在最后几位不同的两个编号。检查能否获取完整值、完成修改并看到结果。整页没有横向滚动仍可能是被裁掉了内容。\n- **未覆盖边界与人工评审（`manual`）**：`Rule Explorer` 样板当前未引入位移动画，因此 `tests/e2e/rule-explorer.real.spec.ts` **未覆盖** `prefers-reduced-motion: reduce` 媒体查询降级实测，也未覆盖真实 `400%` 浏览器缩放、Firefox、Safari 或实体移动设备；含动效与复杂排版的业务页面须另行补充 `reducedMotion: 'reduce'` 浏览器用例与人工多端走查。"
   },
   "exceptions": {
     "allowed": true,
     "summary": "本质上必须依赖二维空间关系才能表达或操作的内容受 WCAG 2.2 SC 1.4.10 明确豁免，但应将横向滚动隔离在局部组件容器内而非撑破整页。",
     "conditions": [
-      "多列数据表、地图、拓扑图表、画布编辑器、音视频时间轴与长代码段等本质二维区域，允许在其独立容器内提供局部横向滚动",
+      "仅对依赖二维布局才能保留含义或功能的部分允许局部横向滚动，如需横向比对的数据表或具有语义缩进的代码",
       "在 prefers-reduced-motion: reduce 环境下，保留无大幅位移的静态状态说明或极简不透明度渐变以维持操作反馈可理解性"
     ],
     "approvalAndVerification": "采用局部二维滚动豁免时须验证外层页面在 320px 下依然无横向溢出且局部容器可键盘访问；含动效模块需在开启系统减少动效设置后人工走查。"
@@ -76,7 +76,7 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
       "verifiedAt": "2026-12-18",
       "basis": "WCAG 2.2 正式推荐标准成功准则 1.4.10 Reflow（AA 级）规定：垂直滚动内容在等效 320 CSS 像素宽度（水平滚动内容在 256 CSS 像素高度）下，不得丢失信息或功能，且不得要求用户同时在两个维度滚动。",
@@ -99,8 +99,8 @@
       "name": "MDN Web Docs — prefers-reduced-motion CSS media feature",
       "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
       "section": "@media (prefers-reduced-motion: reduce) syntax and accessibility guidance",
-      "appliesToVersion": "CSS Media Queries Level 5 (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "CSS Media Queries Level 5 (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "basis": "MDN CSS Media Queries Level 5 文档说明 @media (prefers-reduced-motion: reduce) 用于检测用户在操作系统或浏览器中开启的减少动态效果偏好，以便对位移、缩放和长时动画执行降级。",
       "boundary": "prefers-reduced-motion 是 CSS 媒体查询能力（及 JS matchMedia 接口），用于减少可能诱发前庭不适的非必要动效，并不要求移除必要的状态文字或进度反馈。"
     }

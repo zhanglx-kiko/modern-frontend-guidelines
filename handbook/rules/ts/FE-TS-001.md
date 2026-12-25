@@ -32,8 +32,11 @@ sources:
   - key: ts-eslint-no-floating-promises
     basis: 'typescript-eslint 8.76.0 的类型感知规则 @typescript-eslint/no-floating-promises 可识别未 await、未 return 且未附带拒绝处理的 Promise 表达式；本手册显式配置 ignoreVoid: false。'
     boundary: '工具默认配置将 ignoreVoid 设为 true，本手册基于工程可靠性主动收紧为 false；该规则仅保证语法与类型层面对 Promise 进行了挂载处理，不能证明业务异常恢复逻辑正确或完整。'
+  - key: ecma-promise-combinators
+    basis: then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝。
+    boundary: 这是链式处理的运行语义，类型感知规则只能覆盖部分调用形态。
   - key: lx-engineering-policy
-    basis: '单纯使用 void promise() 只消除编译器或 linter 告警，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。'
+    basis: '单纯使用 void promise() 可能让部分 lint 配置放行，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。'
     boundary: '适用于开启类型感知检查的 TypeScript 源码；纯 JavaScript 文件无法获得同等类型推导覆盖。'
 verification:
   methods:
@@ -80,6 +83,7 @@ relatedRules:
   - FE-JS-001
   - FE-API-001
   - FE-ASYNC-001
+  - FE-JS-002
 keywords:
   zh:
     - 悬空Promise
@@ -100,13 +104,13 @@ keywords:
 1. 在 TypeScript 代码中调用返回 `Promise` 的函数或表达式时，**必须明确处理其执行结果与拒绝路径**，包括以下合法方式之一：
    - 在 `async` 函数中使用 `await` 等待并在适当边界捕获异常；
    - 将该 `Promise` `return` 给上层调用者，由上层负责统一处理；
-   - 在无法 `await` 的回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 或 `.then(onFulfilled, onRejected)` 处理拒绝。
+   - 在同步回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 处理拒绝。`.then(onFulfilled, onRejected)` 的第二个参数只处理上游拒绝，不能接住同一次调用中 `onFulfilled` 抛出的错误。还需处理返回的新 Promise。
 2. **禁止裸调用返回 `Promise` 的函数而不处理其结果**，也**禁止仅使用 `void someAsyncTask()` 丢弃 Promise**。
-3. ESLint 配置必须接入真实的 TypeScript 类型信息，并将 `@typescript-eslint/no-floating-promises` 的 `ignoreVoid` 选项显式设为 `false`。
+3. 本仓受检 TypeScript 项目的 ESLint 配置必须接入真实的 TypeScript 类型信息，并将 `@typescript-eslint/no-floating-promises` 的 `ignoreVoid` 选项显式设为 `false`。
 
 ## 原因与典型错误后果
 
-当一个 `Promise` 既没有 `await`、没有 `return`，也没有挂载拒绝处理器时，若其异步操作失败，浏览器会触发 `unhandledrejection` 事件，Node.js 在默认策略下甚至可能直接终止进程。
+当一个 `Promise` 既没有 `await`、没有 `return`，也没有挂载拒绝处理器时，若其异步操作失败，可能成为宿主报告的未处理拒绝。
 
 许多团队习惯沿用 `typescript-eslint` 默认的 `ignoreVoid: true`，用 `void loadRuleDetail(id)` 消除告警。然而 `void` 运算符只是在语法层面求值并丢弃表达式结果，**完全不会附加任何拒绝处理逻辑**。一旦请求失败或解析报错，该拒绝仍然会逃逸为未处理异常，且界面可能永远卡在加载态或保持陈旧错误状态。
 
@@ -127,7 +131,7 @@ export function triggerRuleLoadInEvent(
   id: string,
   onError: (reason: unknown) => void
 ): void {
-  // 合法方式二：在同步事件边界显式挂载拒绝处理
+  // 约定 loadDetail 为异步函数，onError 是不会抛错的同步处理器
   loadDetail(id).catch((error: unknown) => {
     onError(error);
   });
@@ -157,9 +161,11 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 ## 例外与不适用条件
 
 - 本条不禁止“不阻塞当前同步回调的异步启动”，但要求必须在启动点或封装函数内部显式消化拒绝（例如 `task().catch(handleError)`），而不是裸调或裸 `void`。
-- 纯 JavaScript 文件（无类型服务）无法运行 `@typescript-eslint/no-floating-promises`，需结合运行期 `unhandledrejection` 监控与代码评审把关。
+- 未接入类型服务的 JavaScript 文件无法运行 `@typescript-eslint/no-floating-promises`，需结合运行期 `unhandledrejection` 监控与代码评审把关。
 
 ## 检查方式与覆盖边界
+
+分别让请求拒绝、成功回调抛错、错误上报失败。检查哪些错误进入恢复界面，哪一段还会产生新的拒绝。仅通过 `ignoreVoid: false` 不能证明整条链安全。
 
 - **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。
 - **覆盖边界（`manual`）**：静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。

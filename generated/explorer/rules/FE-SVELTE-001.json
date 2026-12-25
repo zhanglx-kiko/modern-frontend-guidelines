@@ -43,12 +43,12 @@
     ]
   },
   "sections": {
-    "specification": "1. **统一采用 Svelte 5 Runes 建模状态与派生**：\n   - 新建与已迁移的 Svelte 5 组件及响应式模块（`.svelte.ts` / `.svelte.js`）**必须**使用 `$props()` 声明属性、`$state`（或针对大体积不可变整体替换数据使用 `$state.raw`）声明最小源状态，并使用 `$derived(expr)` 或 `$derived.by(() => { ... })` 表达所有派生状态。\n2. **保持 `$derived` / `$derived.by` 纯净无副作用**：\n   - `$derived` 与 `$derived.by` 内部**严禁**修改任何其他 `$state` 变量（Svelte 5 运行期会主动抛出 `state_unsafe_mutation` 错误）、发起异步请求、修改 DOM 或原地变更上游数组/对象（如 `items.sort()`）；\n   - 需要排序、反转或分组时，必须先基于副本（如 `items.toSorted(...)` 或 `[...items]`）计算并返回新派生值。\n3. **严格区分 Runes 模式与旧版模式边界，禁止混用**：\n   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置（Svelte 独立工程的 `svelte.config.js` 或 SvelteKit 3 的 `vite.config.ts`）开启 `compilerOptions: { runes: true }`，该组件即进入 **Runes 模式**；\n   - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`、`createEventDispatcher`）；\n   - 对存量 Svelte 4 组件执行渐进迁移时，必须以**单组件完整迁移**为最小交付单位，禁止半迁移混写。",
-    "rationale": "Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶层生效，容易因间接函数调用丢失依赖追踪，且在对象属性修改与条件执行时语义隐晦。Svelte 5 的 Runes（`$state` / `$derived`）改用细粒度运行期信号图，具备跨 `.svelte.ts` 文件复用、懒计算与精确追踪能力。\n\n若混用两套模式或破坏 `$derived` 纯度，会导致：\n\n- **编译失败与语义冲突**：在 Runes 模式组件里书写 `$:` 或 `export let` 会直接触发 Svelte 5 编译器错误，导致构建中断或团队心智分裂；\n- **运行期 `state_unsafe_mutation` 崩溃**：在 `$derived` 计算过程中顺手修改另一个 `$state` 会破坏信号依赖图的拓扑一致性，直接抛出运行期异常；\n- **静默污染上游数据源**：在 `$derived` 内调用 `rules.sort(...)` 原地改写 `$state` 数组会触发多余依赖失效甚至引发渲染死循环。",
-    "compliantExamples": "```svelte\n<script lang=\"ts\">\n  export interface RuleSummary {\n    readonly id: string;\n    readonly title: string;\n    readonly priority: number;\n  }\n\n  interface Props {\n    rules: readonly RuleSummary[];\n    onSelect: (ruleId: string) => void;\n  }\n\n  // 合规：统一采用 Svelte 5 Runes ($props / $state / $derived / $derived.by)\n  let { rules, onSelect }: Props = $props();\n  let keyword = $state('');\n  let sortAsc = $state(true);\n\n  const normalizedKeyword = $derived(keyword.trim().toLowerCase());\n\n  // 合规：$derived.by 保持纯净无副作用，使用不可变副本排序\n  const visibleRules = $derived.by(() => {\n    const filtered = rules.filter((item) =>\n      item.title.toLowerCase().includes(normalizedKeyword)\n    );\n    return filtered.toSorted((a, b) =>\n      sortAsc ? a.priority - b.priority : b.priority - a.priority\n    );\n  });\n</script>\n\n<section>\n  <input type=\"search\" bind:value={keyword} placeholder=\"筛选规则\" />\n  <button type=\"button\" onclick={() => (sortAsc = !sortAsc)}>\n    排序：{sortAsc ? '升序' : '降序'}（共 {visibleRules.length} 条）\n  </button>\n  <ul>\n    {#each visibleRules as rule (rule.id)}\n      <li>\n        <button type=\"button\" onclick={() => onSelect(rule.id)}>{rule.title}</button>\n      </li>\n    {/each}\n  </ul>\n</section>\n```",
+    "specification": "1. **统一采用 Svelte 5 Runes 建模状态与派生**：\n   - 新建与已迁移的 Svelte 5 组件用 `$props()` 声明输入。组件与 `.svelte.ts` / `.svelte.js` 响应式模块使用 `$state` 或 `$state.raw` 管理源状态，用 `$derived(expr)` 或 `$derived.by(() => { ... })` 表达派生值。普通模块不能调用组件专属的 `$props()`。\n2. **保持 `$derived` / `$derived.by` 纯净无副作用**：\n   - `$derived` 与 `$derived.by` 内部**严禁**修改任何其他 `$state` 变量（Svelte 5 运行期会主动抛出 `state_unsafe_mutation` 错误）、发起异步请求、修改 DOM 或原地变更上游数组/对象（如 `items.sort()`）；\n   - 需要排序、反转或分组时，必须先基于副本（如 `[...items].sort(...)`）计算并返回新派生值。\n3. **严格区分 Runes 模式与旧版模式边界，禁止混用**：\n   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置（Svelte 独立工程的 `svelte.config.js` 或 SvelteKit 3 的 `vite.config.ts`）开启 `compilerOptions: { runes: true }`，该组件即进入 **Runes 模式**；\n   - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`）。`createEventDispatcher` 在 Svelte 5 已弃用，凌霄版新组件使用回调属性。这项选择与编译器禁止 `$:` 的性质不同。\n   - 对存量 Svelte 4 组件执行渐进迁移时，必须以**单组件完整迁移**为最小交付单位，禁止半迁移混写。",
+    "rationale": "Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶层生效，容易因间接函数调用丢失依赖追踪，且在对象属性修改与条件执行时语义隐晦。Svelte 5 的 Runes（`$state` / `$derived`）改用细粒度运行期信号图，具备跨 `.svelte.ts` 文件复用、懒计算与精确追踪能力。\n\n若混用两套模式或破坏 `$derived` 纯度，会导致：\n\n- **编译失败与语义冲突**：在 Runes 模式组件里书写 `$:` 或 `export let` 会直接触发 Svelte 5 编译器错误，导致构建中断或团队心智分裂；\n- **运行期 `state_unsafe_mutation` 崩溃**：在 `$derived` 计算过程中写入其他信号可能触发运行期异常。反例中更早发生的语法错误会阻止执行，应单独移除旧语法并读取派生值，再核查运行时错误；\n- **静默污染上游数据源**：在 `$derived` 内调用 `rules.sort(...)` 原地改写 `$state` 数组会触发多余依赖失效甚至引发渲染死循环。",
+    "compliantExamples": "```svelte\n<script lang=\"ts\">\n  interface RuleSummary {\n    readonly id: string;\n    readonly title: string;\n    readonly priority: number;\n  }\n\n  interface Props {\n    rules: readonly RuleSummary[];\n    onSelect: (ruleId: string) => void;\n  }\n\n  // 合规：统一采用 Svelte 5 Runes ($props / $state / $derived / $derived.by)\n  let { rules, onSelect }: Props = $props();\n  let keyword = $state('');\n  let sortAsc = $state(true);\n\n  const normalizedKeyword = $derived(keyword.trim().toLowerCase());\n\n  // 合规：$derived.by 保持纯净无副作用，使用不可变副本排序\n  const visibleRules = $derived.by(() => {\n    const filtered = rules.filter((item) =>\n      item.title.toLowerCase().includes(normalizedKeyword)\n    );\n    return filtered.sort((a, b) =>\n      sortAsc ? a.priority - b.priority : b.priority - a.priority\n    );\n  });\n</script>\n\n<section>\n  <label>筛选规则<input type=\"search\" bind:value={keyword} /></label>\n  <button type=\"button\" onclick={() => (sortAsc = !sortAsc)}>\n    排序：{sortAsc ? '升序' : '降序'}（共 {visibleRules.length} 条）\n  </button>\n  <ul>\n    {#each visibleRules as rule (rule.id)}\n      <li>\n        <button type=\"button\" onclick={() => onSelect(rule.id)}>{rule.title}</button>\n      </li>\n    {/each}\n  </ul>\n</section>\n```",
     "nonCompliantExamples": "```svelte\n<script lang=\"ts\">\n  interface MutableRule {\n    id: string;\n    title: string;\n    priority: number;\n  }\n\n  // 违规一：同一组件混用 Svelte 4 旧版 export let 与 Svelte 5 $state Runes\n  export let rules: MutableRule[] = [];\n\n  let keyword = $state('');\n  let computeCount = $state(0);\n\n  // 违规二：在已启用 Runes 的组件中继续书写旧版 $: 反应式语句\n  $: filteredLegacy = rules.filter((item) => item.title.includes(keyword));\n\n  // 违规三：$derived.by 中原地修改入参数组并写入外部 $state（触发 state_unsafe_mutation）\n  const impureRules = $derived.by(() => {\n    computeCount += 1;\n    return rules.sort((a, b) => a.priority - b.priority);\n  });\n</script>\n\n<p>{filteredLegacy.length} / {impureRules.length} / {computeCount}</p>\n```",
     "exceptionsDetail": "- **渐进迁移期间的存量 Svelte 4 组件**：从 Svelte 4 升级到 Svelte 5 的大型存量项目，在未全局强制 `compilerOptions.runes: true` 的过渡阶段，允许尚未改动的旧组件整文件维持 `export let` 与 `$:` 旧模式；一旦修改该组件引入任意 Rune，必须同步完成整文件迁移。\n- **不适用非 Svelte 5 版本**：停留在 Svelte 4 的历史仓库不存在 Runes 语法，应按 Svelte 4 官方文档维护并单独制定升级计划。",
-    "verificationBoundary": "- **当前校验状态（`manual-only`）**：本仓库在隔离依赖子项目 `examples/svelte-kit/`（Svelte `5.61.1` + SvelteKit `3.5.2`）中接入了 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1` 并通过 `scripts/verify-examples.mjs` 验收；根仓默认 `npm run lint` 不直接检查 `.svelte` 文件，全仓基线仍以人工评审与子项目门禁结合落实。\n- **下游工程补充手段与覆盖边界**：下游 Svelte 5 工程应视迁移进度开启 `compilerOptions: { runes: true }`、运行 `svelte-check` 并接入 `eslint-plugin-svelte`；编译器可拦截语法混用及运行期直接状态写入，但难以静态识别通过外部工具函数触发的隐蔽副作用或原地数组排序，仍需结合单元测试与代码评审兜底。"
+    "verificationBoundary": "- **当前校验状态（`manual-only`）**：本仓库在隔离依赖子项目 `examples/svelte-kit/`（Svelte `5.61.1` + SvelteKit `3.5.2`）中接入了 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1` 并通过 `scripts/verify-examples.mjs` 验收；根仓默认 `npm run lint` 不直接检查 `.svelte` 文件，全仓基线仍以人工评审与子项目门禁结合落实。\n- **下游工程补充手段与覆盖边界**：下游 Svelte 5 工程应视迁移进度开启 `compilerOptions: { runes: true }`、运行 `svelte-check` 并接入 `eslint-plugin-svelte`；编译器可拦截语法混用，运行时可能拒绝派生过程中的信号写入，但难以静态识别通过外部工具函数触发的隐蔽副作用或原地数组排序，仍需结合单元测试与代码评审兜底。"
   },
   "exceptions": {
     "allowed": true,
@@ -81,18 +81,40 @@
       "type": "FRAMEWORK",
       "name": "Svelte 5 Official Docs — $derived & Runes",
       "url": "https://svelte.dev/docs/svelte/$derived",
-      "section": "$derived / $derived.by pure reactive derivations & Svelte 5 Runes mode",
+      "section": "$derived / $derived.by / Overriding derived values",
       "appliesToVersion": "Svelte 5.61",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "Svelte 5 官方 $derived 与 Runes 文档明确要求 $derived / $derived.by 表达式保持纯净无副作用，且组件启用 Runes 模式后不再允许使用旧版 $: 反应式语句与 export let。",
       "boundary": "适用于 Svelte 5 Runes 模式组件及 .svelte.ts / .svelte.js 模块；尚未迁移的存量 Svelte 4 旧模式组件须整文件保持单一模式，不得在同一文件内混写两套响应式语义。"
+    },
+    {
+      "key": "svelte-callback-props",
+      "type": "FRAMEWORK",
+      "name": "Svelte — Svelte 5 migration guide",
+      "url": "https://svelte.dev/docs/svelte/v5-migration-guide",
+      "section": "Event changes / Component events / Reaction syntax changes",
+      "appliesToVersion": "Svelte 5.x",
+      "verifiedAt": "2026-12-18",
+      "basis": "Runes 下使用回调属性。createEventDispatcher 在 Svelte 5 中已弃用。",
+      "boundary": "弃用不等于编译器禁止。是否迁移已有组件由项目确定。"
+    },
+    {
+      "key": "svelte-state-raw",
+      "type": "FRAMEWORK",
+      "name": "Svelte — $state",
+      "url": "https://svelte.dev/docs/svelte/$state",
+      "section": "Deep state / $state.raw / $state.snapshot",
+      "appliesToVersion": "Svelte 5.x",
+      "verifiedAt": "2026-12-18",
+      "basis": "大批只读数据可按整体赋值的方式组织。",
+      "boundary": "不把 raw 当作对象冻结，取舍见 FE-SVELTE-005。"
     },
     {
       "key": "lx-engineering-policy",
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版要求新写 Svelte 5 组件统一采用 Runes 模式与纯净派生，对旧版 Svelte 4 存量代码实行按组件粒度的整体迁移策略。",

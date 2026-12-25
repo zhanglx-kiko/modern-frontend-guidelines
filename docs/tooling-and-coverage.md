@@ -10,7 +10,7 @@
 
 - **Node.js 主验证版本**：`24.24.0` LTS（`package.json` 声明 `engines.node: "^24.15.0"`，满足 Stylelint 18.2、Vitest 5.1 与 Nuxt 4.7 的共同交集，不包含不受支持的 Node 25）。
 - **npm 版本**：`11.21.3`（使用 `npm ci` 复现安装，严禁 `--force` 或 `--legacy-peer-deps`）。
-- **锁文件策略**：根仓库与 5 个隔离子项目（`site/`、`examples/react-next/`、`examples/vue-nuxt/`、`examples/angular/`、`examples/svelte-kit/`）各自锁定独立 `package.json` 与 `package-lock.json`（均为 `private: true`、`license: "Apache-2.0"`），彻底隔离 Vite 5/Vite 8 与各框架 CLI 的真实 peerDependencies 差异。
+- **锁文件策略**：根仓库与 5 个隔离子项目（`site/`、`examples/react-next/`、`examples/vue-nuxt/`、`examples/angular/`、`examples/svelte-kit/`）各自锁定独立 `package.json` 与 `package-lock.json`。各 `package.json` 声明 `private: true` 与 `license: "Apache-2.0"`，对应 lockfile 使用 lockfileVersion 3 并保持包名、版本和许可证元数据一致，彻底隔离 Vite 5/Vite 8 与各框架 CLI 的真实 peerDependencies 差异。
 
 ### 根目录直接开发依赖（精确版本锁定）
 
@@ -39,7 +39,7 @@
 ## 2. 工具职责分离与正式规则映射边界
 
 1. **格式归 Prettier，质量归 ESLint / Stylelint**：Prettier 独占排版职责，`eslint.config.mjs` 末尾加载 `eslint-config-prettier`，Stylelint 18 不启用纯排版规则，消除保存循环与冲突。
-2. **根仓已映射正式手册条款（9 条正式规则、10 个检查器键、21 份成对夹具）**：
+2. **根仓已映射正式手册条款（9 条正式规则、10 个检查器键、21 份夹具，其中正例 10 份、反例 11 份）**：
    - `FE-JS-001` -> ESLint `no-unsafe-finally`（`error`）
    - `FE-JS-002` -> ESLint `eqeqeq`（`['error', 'smart']`，按语法豁免 `null`、`typeof` 和同类型字面量比较，无法排除装箱值转换。`document.all` 要用严格双判）
    - `FE-TS-001` -> typescript-eslint `@typescript-eslint/no-floating-promises`（`error`, `ignoreVoid: false`, `ignoreIIFE: false`）
@@ -61,8 +61,22 @@
 
 ## 3. 编译目标与实测边界
 
+[`business-examples.spec.ts`](../tests/e2e/business-examples.spec.ts) 从生成的规则详情中读取代码块。运行 `npm run test:e2e` 可复核下列行为。实际覆盖随规则的 `verification` 字段进入门禁映射表，静态检查器数量单独统计。
+
+| 规则           | Chromium 与本地 HTTP 可观察的结果                                              | 需要在业务环境复核         |
+| -------------- | ------------------------------------------------------------------------------ | -------------------------- |
+| `FE-UX-002`    | 字段无效时不请求，冲突后保留输入，写入后回执中断不重发。反例重复提交并清空输入 | 邮件投递、服务端跨设备幂等 |
+| `FE-UX-005`    | 勾选后键盘排序，正例保持同一业务 ID，反例按位置错选                            | 跨页授权与批量写入终态     |
+| `FE-REACT-001` | 冻结输入后排序，切换前后名称稳定，焦点移开后仍有“已选”标记                     | 其他组件的渲染副作用       |
+| `FE-HTML-005`  | 文字、图标和键盘每次只触发一次收藏，忽略嵌套列表和无关按钮，标题链接正常导航   | 服务端写入与 Shadow DOM    |
+| `FE-A11Y-005`  | 方向键只移动焦点，空格和回车手动激活，离组保留可见标记，再进入回到选中项       | 动态面板、读屏与慢响应     |
+| `FE-API-008`   | 核对文件字节和旧对象 URL 的释放，反例误下载登录页并保留地址                    | 大文件、权限过期与预览隔离 |
+
+- [接口契约单测](../tests/unit/contracts.test.ts)执行 `FE-API-001` 的正反例，检查读取前拒绝不合约的媒体类型。[浏览器测试](../tests/e2e/rule-explorer.async.spec.ts)用可缓存的真实 HTTP 响应验证索引和详情失败后能重新请求。
+- `FE-SSR-003` 的正文单测复现处理器签名差异，并执行首次载荷匹配与固定键刷新逻辑。Nuxt 4.2.0 的静态缓存行为按对应源码复现。锁定的 Nuxt 4.7.1 样板单独验证 `useFetch` 水合复用、超时和恢复。预渲染入口的客户端导航、分页、筛选和迟到响应需通过运行实际列表复核。
+- [正文示例单测](../tests/unit/doc-examples.test.ts)另从 `FE-UX-008` 提取提示函数，核对有无筛选条件时的空首页、续查和后续空末页。真实分页服务和恢复按钮仍需联调。
 - **TypeScript 与构建基线**：`target: "ES2022"`、`strict: true`、`noUncheckedIndexedAccess: true`；Vite 生产构建参考 Chrome 111、Edge 111、Firefox 114、Safari 16.4。
-- **真实浏览器实测边界**：所有 E2E（Rule Explorer、VitePress 文档站与四大框架/SSR 样板）均在 **Playwright Chromium（1280px 与 320px）** 中实测；Firefox / Safari、真实移动设备、真实读屏器 均诚实列为未验证项。
+- **真实浏览器实测边界**：浏览器门禁使用 **Playwright Chromium**，其中 Rule Explorer 遍历 1280px 和 320px 下的全部规则；Firefox / Safari、真实移动设备、真实读屏器 均诚实列为未验证项。
 
 ---
 

@@ -29,7 +29,12 @@ const md = await createMarkdownRenderer(process.cwd(), {
 });
 md.disable('snippet');
 md.renderer.rules.fence = plainFence;
-const body = md.render(source.replace(/^<!-- AUTO-GENERATED FILE: .*? -->/, ''));
+// Only generated, standalone destination markers become heading IDs. Keep raw HTML disabled.
+const body = md.render(
+  source
+    .replace(/^<!-- AUTO-GENERATED FILE: .*? -->/, '')
+    .replace(/^<a id="(?:chapter-\d{2}|fe-[a-z0-9]+-\d{3})"><\/a>$/gm, '')
+);
 disposeMdItInstance();
 
 const styles = `
@@ -51,11 +56,14 @@ const styles = `
   h2, h3.chapter { break-before: page; margin-top: 0; color: #086367; font-size: 18pt; }
   h2 + h3.chapter { break-before: auto; margin-top: .8em; }
   h3, h5, h6 { color: #086367; font-size: 12pt; }
-  h4 { font-size: 14pt; padding-block: .4em; border-bottom: 1pt solid #8bb8bb; }
+  h4 { font-size: 14pt; text-wrap: balance; padding-block: .4em; border-bottom: 1pt solid #8bb8bb; }
   p, ul, ol { margin: .4em 0; orphans: 3; widows: 3; }
   li + li { margin-top: .25em; }
   ul, ol { padding-left: 1.55em; }
+  blockquote { margin: .25em 0 .65em; color: #345b67; font-size: 10pt; break-after: avoid; }
   h4 + ul { font-size: 9.5pt; color: #374e64; }
+  /* Keep each rule's return links with the preceding source, even at a chapter break. */
+  ul + p:has(> a[href^="#chapter-"]) { break-before: avoid; font-size: 9.5pt; }
   hr { display: none; }
   a { color: #035680; text-underline-offset: .18em; }
   nav { margin-top: 7mm; }
@@ -67,6 +75,7 @@ const styles = `
     border-left: 2pt solid #73a7aa; background: #f1f6f8; font: 9.5pt/1.45 monospace;
     orphans: 4; widows: 4; box-decoration-break: clone;
   }
+  pre.short { break-inside: avoid; }
   pre code { color: #142d43; }
   table { border-collapse: collapse; width: 100%; font-size: 8.5pt; line-height: 1.4; table-layout: fixed; }
   thead { display: table-header-group; background: #d9ebee; }
@@ -122,7 +131,7 @@ try {
           seenChapters.push(chapter[1]);
           toc.append(reference(heading.id, label));
         } else if (heading.tagName === 'H4' && rule) {
-          heading.id = rule[1];
+          heading.id = rule[1].toLowerCase();
           seenRules.push(rule[1]);
         } else if (seenRules.length && heading.tagName !== 'H2') {
           // 单条规则的子标题嵌入手册后，不能与章节或规则标题争用同一级书签。
@@ -142,7 +151,7 @@ try {
       }
       for (const code of doc.querySelectorAll('li code, .gates td:first-child code')) {
         if (!code.closest('pre, a') && ruleIds.includes(code.textContent)) {
-          code.replaceWith(reference(code.textContent, code.textContent));
+          code.replaceWith(reference(code.textContent.toLowerCase(), code.textContent));
         }
       }
       const rows = [...doc.querySelectorAll('.sources tbody tr')];
@@ -159,10 +168,12 @@ try {
       );
       if (gateIds.join() !== ruleIds.join()) throw new Error('门禁附录缺少规则链接');
       for (const link of doc.querySelectorAll('a[href^="#"]')) {
-        if (!doc.getElementById(link.getAttribute('href').slice(1)))
+        if (!doc.getElementById(decodeURIComponent(link.getAttribute('href').slice(1))))
           throw new Error('PDF 内链无落点');
       }
       await doc.fonts.ready;
+      for (const pre of doc.querySelectorAll('pre'))
+        if (pre.offsetHeight < 275) pre.classList.add('short');
       return {
         chapters: seenChapters.length,
         rules: seenRules.length,

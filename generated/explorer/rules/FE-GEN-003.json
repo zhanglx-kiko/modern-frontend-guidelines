@@ -1,0 +1,97 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-GEN-003",
+  "titleZh": "让判断可重复执行，把写入留给明确的操作入口",
+  "titleEn": "Separate repeatable decisions from commands",
+  "summaryEn": "Keep eligibility checks repeatable. Trigger writes once at the action boundary and distinguish failed follow-up work from the original outcome.",
+  "level": "推荐",
+  "chapter": "01",
+  "chapterTitleZh": "通用编程规约",
+  "domain": "GEN",
+  "domainNameZh": "通用编程",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "worker",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "languageVersion": "ES2022+ / TypeScript 6.0",
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "预览和提交共用校验，提交成功后还需刷新列表"
+    ]
+  },
+  "sections": {
+    "specification": "按钮可用性、预览和最终提交若依赖同一条件，提取只读判断。时间、权限快照等会改变结果的输入由调用方明确提供。判断函数不应清草稿、发请求、消费额度或弹通知。\n\n把写入放在意图明确的入口。若写入已有成功回执，后续列表刷新失败只重试读取。写入自身超时按 `FE-API-002` 查证结果。",
+    "rationale": "渲染和表单校验都可能多次执行。把扣减放进 `canReserve`，打开预览就可能耗尽库存。把写入和刷新包进同一层失败提示，会引导用户重复下单。",
+    "compliantExamples": "```ts\nexport function canReserve(remaining: number, amount: number) {\n  return Number.isSafeInteger(amount) && amount > 0 && amount <= remaining;\n}\n\n// 调用方已按 FE-API-002 限制并发，reserve 只在确认成功时兑现。\nexport async function reserveAndRefresh(\n  reserve: () => Promise<string>,\n  reload: () => Promise<void>\n) {\n  const receipt = await reserve();\n  try {\n    await reload();\n    return { receipt, stale: false };\n  } catch {\n    return { receipt, stale: true }; // 显示回执，提供“刷新列表”\n  }\n}\n```",
+    "nonCompliantExamples": "```ts\nfunction canReserve(stock: { remaining: number }, amount: number) {\n  if (stock.remaining < amount) return false;\n  stock.remaining -= amount; // 每次评估按钮状态都会扣减\n  return true;\n}\n```",
+    "exceptionsDetail": "同一操作可以在一个短函数内完成。读写确需联动时，在命令内部执行并标明效果，避免多个入口分别实现。",
+    "verificationBoundary": "连续运行预览与校验，库存应不变。让写入成功后刷新失败，再点恢复，写入仍应只有一次。\n\n本仓未自动判定业务函数是否会写入，需追踪调用方和实际副作用。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "同一操作可以在一个短函数内完成。",
+    "conditions": [
+      "读写确需联动时，在命令内部执行并标明效果，避免多个入口分别实现。"
+    ],
+    "approvalAndVerification": "评审时标出所有写入、失败出口和可重试步骤。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "本仓未自动判定业务函数是否会写入，需追踪调用方和实际副作用。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "连续运行预览与校验，库存应不变。让写入成功后刷新失败，再点恢复，写入仍应只有一次。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "google-ts-styleguide",
+      "type": "INDUSTRY",
+      "name": "Google TypeScript Style Guide",
+      "url": "https://google.github.io/styleguide/tsguide.html",
+      "section": "Naming / Comments / Keep try blocks focused / Module exports",
+      "appliesToVersion": "Google TypeScript Style Guide (unversioned)",
+      "verifiedAt": "2026-12-18",
+      "basis": "Google 建议缩小可能抛错的 try 块，便于识别故障来源。",
+      "boundary": "企业风格参考，不限制函数行数。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "把可重算的判断与写操作分开，按实际完成阶段决定恢复动作。",
+      "boundary": "按副作用归属拆分，允许同一入口负责编排。"
+    }
+  ],
+  "relatedRules": [
+    "FE-GEN-002",
+    "FE-CMP-001",
+    "FE-API-002"
+  ]
+}

@@ -161,7 +161,7 @@ async function verifyRenderedTablesAgainstHandbook(page, baseUrl, handbookData) 
     rulesByChapter.get(ch).push(r.metadata);
   }
 
-  // 1. 核对全部 20 章目录表的每一行（覆盖全部 50 条中文标题、等级、检查方式非空、锚点链接、无斜体误解析与无多余反斜线）
+  // 1. 核对全部 20 章目录表的每一行（覆盖事实源中的全部中文标题、等级、检查方式非空、锚点链接、无斜体误解析与无多余反斜线）
   let verifiedZhChapterRows = 0;
   for (const ch of handbookData.chaptersRegistry.chapters) {
     const expectedRules = rulesByChapter.get(ch.code) ?? [];
@@ -230,7 +230,7 @@ async function verifyRenderedTablesAgainstHandbook(page, baseUrl, handbookData) 
     `  ✓ [docs-html-tables:zh-chapters] Verified all ${verifiedZhChapterRows} rule rows & #anchors across ${handbookData.chaptersRegistry.chapters.length} chapters`
   );
 
-  // 2. 核对 /guide/appendix-gates.html 的门禁映射表（50 行）与规范来源登记表（全部来源）
+  // 2. 核对 /guide/appendix-gates.html 的门禁映射表与规范来源登记表（全部来源）
   await page.goto(`${baseUrl}/guide/appendix-gates.html`, { waitUntil: 'load' });
   const appendixTables = await page.evaluate(() => {
     const tables = [...globalThis.document.querySelectorAll('.vp-doc table')];
@@ -309,7 +309,7 @@ async function verifyRenderedTablesAgainstHandbook(page, baseUrl, handbookData) 
     `  ✓ [docs-html-tables:appendix] Verified ${gateRows.length} gate rows + ${sourceRows.length} source rows (including ||, *, <, >)`
   );
 
-  // 3. 核对 /en/rule-reference.html 英文速查总表（50 行）与 50 个逐条英文锚点卡片
+  // 3. 核对 /en/rule-reference.html 英文速查总表与逐条英文锚点卡片
   await page.goto(`${baseUrl}/en/rule-reference.html`, { waitUntil: 'load' });
   const enPageInfo = await page.evaluate(() => {
     const table = globalThis.document.querySelector('.vp-doc table');
@@ -631,7 +631,7 @@ async function main() {
     );
     assert(!homeOverflow1280, 'Docs home page overflowed horizontally at 1280px');
 
-    // R7-A: 中文站全部 50 条完整 ID 与 50 条紧凑 ID 检索（首项精准命中对应章节锚点）
+    // R7-A: 中文站全部完整 ID 与紧凑 ID 检索（首项精准命中对应章节锚点）
     for (const rule of handbookData.rules) {
       const meta = rule.metadata;
       const expectedHrefPart = `/guide/ch${meta.chapter}.html#${meta.id.toLowerCase()}`;
@@ -707,6 +707,30 @@ async function main() {
         chapter: '07'
       },
       {
+        label: 'ai-fake-export',
+        query: '假导出',
+        expectedRuleId: 'FE-AGT-004',
+        chapter: '19'
+      },
+      {
+        label: 'file-preview',
+        query: '文件预览',
+        expectedRuleId: 'FE-SEC-005',
+        chapter: '15'
+      },
+      {
+        label: 'source-map',
+        query: '源码映射',
+        expectedRuleId: 'FE-ENG-004',
+        chapter: '16'
+      },
+      {
+        label: 'partial-success',
+        query: '部分成功',
+        expectedRuleId: 'FE-API-006',
+        chapter: '12'
+      },
+      {
         label: 'framework-api',
         query: 'onWatcherCleanup',
         expectedRuleId: 'FE-VUE-002',
@@ -733,8 +757,11 @@ async function main() {
       );
       console.log(`  ✓ [docs-search:${tc.label}] "${tc.query}" -> ${matchedItem.href}`);
 
-      if (tc.verifyOwnerViaNavigation) {
-        // 真实点击跳转并断言落点锚点确实属于 FE-VUE-002 小节，而非第 08 章其他条款
+      if (
+        tc.verifyOwnerViaNavigation ||
+        ['ai-fake-export', 'file-preview', 'source-map', 'partial-success'].includes(tc.label)
+      ) {
+        // 同时验证地址和正文，避免只跳到正确的章节。
         const expectedUrl = new URL(matchedItem.href, page.url());
         assert(
           expectedUrl.origin === origin &&
@@ -747,7 +774,9 @@ async function main() {
         console.log(
           `  ✓ [docs-search:${tc.label}:owner] Landed URL ${page.url()} verified under #${tc.expectedRuleId.toLowerCase()}`
         );
-        await verifyDelayedSearchLanding(page, baseUrl, tc, matchedItem.href, expectedUrl);
+        if (tc.verifyOwnerViaNavigation) {
+          await verifyDelayedSearchLanding(page, baseUrl, tc, matchedItem.href, expectedUrl);
+        }
       }
     }
 
@@ -790,7 +819,9 @@ async function main() {
       { label: 'en-kw-ts', query: 'floating promises', expectedRuleId: 'FE-TS-001' },
       { label: 'en-api-vue', query: 'onWatcherCleanup', expectedRuleId: 'FE-VUE-002' },
       { label: 'en-ssot-kw', query: 'watchEffect teardown', expectedRuleId: 'FE-VUE-002' },
-      { label: 'en-zero-bug', query: 'zero value bug', expectedRuleId: 'FE-GEN-001' }
+      { label: 'en-zero-bug', query: 'zero value bug', expectedRuleId: 'FE-GEN-001' },
+      { label: 'en-fake-export', query: 'fake export', expectedRuleId: 'FE-AGT-004' },
+      { label: 'en-file-preview', query: 'file preview', expectedRuleId: 'FE-SEC-005' }
     ];
 
     for (const tc of enSearchCases) {
@@ -801,6 +832,11 @@ async function main() {
         `EN search [${tc.label}] ("${tc.query}") must hit exact rule anchor "${exactEnAnchor}" as top result (not page top). Actual: ${JSON.stringify(res.items.slice(0, 4))}`
       );
       console.log(`  ✓ [docs-search:${tc.label}] "${tc.query}" -> ${res.items[0].href}`);
+      if (tc.label === 'en-fake-export' || tc.label === 'en-file-preview') {
+        const expectedUrl = new URL(res.items[0].href, page.url());
+        await clickSearchResult(page, res.items[0].href, expectedUrl);
+        await assertTargetAnchorBelongsToRule(page, tc.expectedRuleId, expectedUrl);
+      }
     }
 
     // 英文站点击精确搜索结果 -> 落地 #fe-vue-002 -> 点击英文卡片内的权威中文条款直达链接 -> 落地 /guide/ch08.html#fe-vue-002

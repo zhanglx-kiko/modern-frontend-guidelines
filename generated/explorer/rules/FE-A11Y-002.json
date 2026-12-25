@@ -76,7 +76,7 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
       "verifiedAt": "2026-12-18",
       "basis": "WCAG 2.2 成功准则 4.1.3 Status Messages（AA 级）要求：使用标记语言实现的内容中，状态消息必须能通过角色或属性以编程方式确定，以便辅助技术在不接收焦点的情况下向用户呈现。",
@@ -89,7 +89,7 @@
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
       "section": "Intent & Techniques (role=status, role=alert, without taking focus)",
       "appliesToVersion": "WCAG 2.2 Understanding Docs",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "WAI Understanding SC 4.1.3 界定了状态消息的两个判定条件：向用户传达操作成功/结果、应用等待状态、进度或错误存在；且不通过上下文切换或抢占焦点传递。",
       "boundary": "并非页面每一次视觉重排都是状态消息；过度使用 aria-live 或将大段静态正文放入 live region 会造成读屏器播报噪音。"
     },
@@ -100,7 +100,7 @@
       "url": "https://www.w3.org/WAI/test-evaluate/",
       "section": "Easy Checks & Evaluation limits (automated checks cannot replace assistive technology testing)",
       "appliesToVersion": "W3C WAI Living Guidance",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "W3C WAI 评估指南强调自动检查 DOM 与 ARIA 属性仅能验证语义标记是否存在，无法代替真实辅助技术（如 NVDA、VoiceOver、JAWS）的播报体验评估。",
       "boundary": "未经真实读屏器实测时，严禁将自动化 DOM/ARIA 测试包装为“读屏器体验已全面通过”。"
     }

@@ -1,0 +1,94 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-SEC-003",
+  "titleZh": "把登录回跳和跳转参数限制在获准目标内",
+  "titleEn": "Restrict return destinations",
+  "summaryEn": "Map untrusted return keys to approved destinations and reauthorize the resolved resource.",
+  "level": "强制",
+  "chapter": "15",
+  "chapterTitleZh": "前端安全编码",
+  "domain": "SEC",
+  "domainNameZh": "前端安全",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "ssr",
+      "delivery"
+    ],
+    "languages": [
+      "any"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "登录后回跳、通知深链、跨系统导航"
+    ]
+  },
+  "sections": {
+    "specification": "优先传目的地标识，由接收方映射固定路由。必须接收 URL 时，基于可信基址解析，核对允许的协议、完整源、路径与参数，按通过的字段重新构造目的地。禁止只比较域名片段、路径前缀或协议。未知目标回到站内安全入口。\n\n登录完成后按新身份重新鉴权。只带必要的业务标识，禁止把凭据、上一次查询的完整地址或任意嵌套跳转继续转发。",
+    "rationale": "站外地址也可能使用 HTTPS。同源回跳也可能落到会继续转发的中间页，或者把用户带回前一账号的详情。",
+    "compliantExamples": "```js\nconst destinations = new Map([\n  ['orders', '/orders'],\n  ['profile', '/account']\n]);\nfunction returnPath(query) {\n  const keys = query.getAll('returnTo');\n  return keys.length === 1 ? (destinations.get(keys[0]) ?? '/') : '/';\n}\n```",
+    "nonCompliantExamples": "```js\nfunction returnPath(query) {\n  const target = query.get('returnTo');\n  return target?.startsWith('https:') ? target : '/';\n}\n```",
+    "exceptionsDetail": "开放互联网书签允许用户自主选择站外地址，需明确显示目的地。身份协议的回调 URI 按已注册契约匹配，不能借用通用书签逻辑。",
+    "verificationBoundary": "对照合法键、重复键、未登记键和身份已变的合法键。记录最终路径，拒绝目标不得进入历史或继续转发，受限详情仍由服务端拒绝。\n\n本仓不具备业务路由白名单，需在项目回调链上核验。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "开放互联网书签允许用户自主选择站外地址，需明确显示目的地。",
+    "conditions": [
+      "身份协议的回调 URI 按已注册契约匹配，不能借用通用书签逻辑"
+    ],
+    "approvalAndVerification": "审查每次跳转的解析基址、允许参数和目标授权结果。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "本仓不具备业务路由白名单，需在项目回调链上核验。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "审查每次跳转的解析基址、允许参数和目标授权结果。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "owasp-redirects",
+      "type": "INDUSTRY",
+      "name": "OWASP · Unvalidated Redirects and Forwards",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html",
+      "section": "Preventing Unvalidated Redirects and Forwards",
+      "appliesToVersion": "OWASP Cheat Sheet Series",
+      "verifiedAt": "2026-12-18",
+      "basis": "使用短标识映射受信目标能避免直接信任输入 URL。",
+      "boundary": "客户端映射只约束界面入口，服务端重定向也要执行自己的校验。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "跳转目标与访问权限分别校验，限制转发参数。",
+      "boundary": "开放互联网书签允许用户自主选择站外地址，需明确显示目的地。"
+    }
+  ],
+  "relatedRules": [
+    "FE-SEC-001",
+    "FE-SEC-002",
+    "FE-API-005"
+  ]
+}

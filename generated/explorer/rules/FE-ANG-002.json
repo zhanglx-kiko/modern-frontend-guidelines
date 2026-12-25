@@ -107,7 +107,7 @@
       "url": "https://angular.dev/reference/versions",
       "section": "Actively supported versions matrix (Angular 22.x.x: Node ^22.22.3 || ^24.15.0 || ^26.0.0, TypeScript >=6.0.0 <6.1.0, RxJS ^6.5.3 || ^7.4.0)",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript >=6.0.0 <6.1.0 与 RxJS ^6.5.3 || ^7.4.0。",
       "boundary": "本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。"
     },
@@ -116,7 +116,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版要求开启模板严格类型检查（strictTemplates: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。",

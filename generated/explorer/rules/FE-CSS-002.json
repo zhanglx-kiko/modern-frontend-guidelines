@@ -34,7 +34,7 @@
     ]
   },
   "sections": {
-    "specification": "1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。\n2. **现代流式布局与 320px 响应式重排**：\n   - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；\n   - 包含长文本、连续无空格标识（如长 URL、规则 ID）或 `<pre>` 代码块的 Flex/Grid 子项必须设置 `min-width: 0`（防止默认 `min-width: auto` 拒绝收缩），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；\n   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`），核心操作按钮与文本内容不得被裁切或推离视口。\n\n**窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。",
+    "specification": "1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。\n2. **现代流式布局与 320px 响应式重排**：\n   - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；\n   - 若 Flex/Grid 子项因自动最小尺寸被长文本、连续标识或 `<pre>` 代码块撑宽，应允许其收缩（例如 `min-width: 0`），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；\n   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`），核心操作按钮与文本内容不得被裁切或推离视口。\n\n**窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。",
     "rationale": "根据 W3C CSS Cascading and Inheritance Level 5，简写属性并不是“仅更新提到的那一项”，而是会一次性展开其包含的**全部长写子属性**，把未列出的子属性重置为规范初始值：\n\n- 开发者先写 `background-color: #f6f8fa;`，随后追加 `background: url('/grid.svg') no-repeat;`，后写的 `background` 简写会把 `background-color` 静默重置为 `transparent`；\n- 先写 `padding-left: 1.5rem;` 再写 `padding: 0.75rem;`，左侧留白直接失效，且因为不是语法错误，排障极耗时间。\n\n在响应式布局中，常见的 320px 重排破坏来自两类隐蔽问题：\n\n- 给侧栏或详情容器硬编码 `width: 720px` 或 `grid-template-columns: 320px 1fr` 却未在窄屏媒体查询中折叠为单列；\n- 忘记 Grid/Flex 子项的默认最小尺寸是 `min-width: auto`，导致一段稍长的代码块 `<pre>` 或长英文标题把整个 `1fr` 轨道撑宽到 `480px`，触发整页横向滚动条，移动端与低视力放大用户必须频繁左右拖屏才能阅读每一行文字。",
     "compliantExamples": "```css\n/* 合规一：简写属性在前初始化基准，长写属性在后精准微调，无静默覆盖 */\n.rule-detail-card {\n  padding: 1rem;\n  padding-inline-start: 1.25rem;\n  background: #ffffff;\n  background-clip: padding-box;\n  border: 1px solid #d0d7de;\n  border-top-width: 3px;\n}\n\n/* 合规二：桌面双栏 + 窄屏单栏重排，且通过 min-width: 0 与局部滚动守卫 320px 视口 */\n.explorer-layout {\n  display: grid;\n  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);\n  gap: 1rem;\n  max-width: 100%;\n}\n\n.explorer-main {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.explorer-code-block {\n  max-width: 100%;\n  overflow-x: auto;\n}\n\n@media (max-width: 48rem) {\n  .explorer-layout {\n    grid-template-columns: minmax(0, 1fr);\n  }\n}\n```",
     "nonCompliantExamples": "```css\n/* 违规一：后写 padding 与 background 简写，静默覆盖前面的 padding-left 与 background-color */\n.rule-detail-card-bad {\n  padding-left: 1.5rem;\n  padding: 1rem;\n  background-color: #f6f8fa;\n  background: url('/pattern.svg') no-repeat;\n}\n\n/* 违规二：固定双列像素宽度、缺失 min-width: 0 且代码块未限宽，在 320px 视口触发整页横向溢出 */\n.explorer-layout-bad {\n  display: grid;\n  grid-template-columns: 320px 640px;\n  width: 980px;\n}\n\n.explorer-code-block-bad {\n  white-space: pre;\n}\n```",
@@ -95,11 +95,33 @@
       "type": "STANDARD",
       "name": "W3C CSS Cascading and Inheritance Level 5",
       "url": "https://www.w3.org/TR/css-cascade-5/",
-      "section": "Cascade and declaration order resolution",
+      "section": "3 Shorthand Properties / 6.1 Cascade Sorting Order / 6.4.3 Layer Ordering",
       "appliesToVersion": "W3C Candidate Recommendation Snapshot (2022-01-13)",
-      "verifiedAt": "2026-12-15",
-      "basis": "W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写的简写会按源码顺序覆盖此前声明的相关长写。",
+      "verifiedAt": "2026-12-18",
+      "basis": "W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写且优先级相同的简写会按源码顺序覆盖此前声明的相关长写。",
       "boundary": "CSS 语法层面并不禁止在长写之后书写简写属性；禁止同块简写覆盖前序长写属于工程防误覆盖规范，不得把该约定误述为 CSS 语法错误。"
+    },
+    {
+      "key": "w3c-flex-sizing",
+      "type": "STANDARD",
+      "name": "W3C CSS Flexible Box Layout Level 1",
+      "url": "https://www.w3.org/TR/css-flexbox-1/#min-size-auto",
+      "section": "4.5 Automatic Minimum Size of Flex Items / 5.2 Flex line wrapping",
+      "appliesToVersion": "Candidate Recommendation Draft (2025-10-14)",
+      "verifiedAt": "2026-12-18",
+      "basis": "主轴自动最小尺寸在满足条件时会受内容影响。",
+      "boundary": "不必给每个子项强制设置零最小尺寸。"
+    },
+    {
+      "key": "w3c-grid-layout",
+      "type": "STANDARD",
+      "name": "W3C CSS Grid Layout Level 2",
+      "url": "https://www.w3.org/TR/css-grid-2/",
+      "section": "4 Reordering and Accessibility / 6.6 Automatic Minimum Size / 7.2.3 repeat()",
+      "appliesToVersion": "Candidate Recommendation Draft (2025-03-26)",
+      "verifiedAt": "2026-12-18",
+      "basis": "网格项目自动最小尺寸还取决于所跨轨道。",
+      "boundary": "应结合实际轨道和内容核对。"
     },
     {
       "key": "stylelint-no-shorthand-overrides",
@@ -108,7 +130,7 @@
       "url": "https://stylelint.io/user-guide/rules/declaration-block-no-shorthand-property-overrides/",
       "section": "Rule Details (shorthand properties overriding related longhand properties)",
       "appliesToVersion": "Stylelint 18.2.0",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。",
       "boundary": "该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。"
     },
@@ -126,6 +148,8 @@
   ],
   "relatedRules": [
     "FE-CSS-001",
-    "FE-A11Y-003"
+    "FE-A11Y-003",
+    "FE-CSS-004",
+    "FE-CSS-007"
   ]
 }

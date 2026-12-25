@@ -97,7 +97,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版强制要求 Server -> Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫，防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。",

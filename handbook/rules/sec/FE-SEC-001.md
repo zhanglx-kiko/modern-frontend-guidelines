@@ -28,6 +28,9 @@ scope:
     - 用户输入、URL 查询参数、API 响应文案与 Markdown 摘要渲染
     - 受控富文本片段展示与动态外部链接 href 绑定
 sources:
+  - key: owasp-html-sanitization
+    basis: 富文本净化依赖最终输出上下文，净化后再修改可能使保护失效。
+    boundary: 仅允许明确定义的富文本子集，普通文本使用文本节点。
   - key: mdn-element-innerhtml
     basis: 'MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。'
     boundary: 'MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。'
@@ -58,6 +61,8 @@ exceptions:
     - '构建期由仓库受审代码静态生成且绝不拼接任何运行期不可信字符串的受控只读内容（如经评审的静态内联图标资源）'
   approvalAndVerification: '每处豁免须在安全评审中登记数据来源与允许标签/属性白名单，并编写单元测试验证非白名单标签、内联事件属性与危险协议会被稳定剔除或拒绝。'
 relatedRules:
+  - FE-SEC-003
+  - FE-SEC-005
   - FE-HTML-002
   - FE-API-001
   - FE-SEC-002
@@ -92,6 +97,7 @@ keywords:
    - 即使接口数据“来自自家后端”，只要其中可能包含用户提交内容、历史导入数据或第三方同步文本，同样不得跳过净化直接注入 HTML。
 3. **受控富文本必须采用集中式 DOM 级白名单净化**：
    - 业务确需渲染富文本时，必须通过经安全评审、持续维护的 DOM 解析级白名单净化器统一清洗，明确收敛允许的标签集、属性集与 URL 协议；
+   - Markdown 转换、自动补链接或高亮等会改写 HTML 的步骤完成后，再按最终输出位置净化。禁止净化后重新拼入原始标签或不受控属性。库或策略升级后复测允许排版和拒绝项；
    - **严禁手写正则表达式黑名单**（例如试图用正则删除特定标签或属性）替代正规 HTML 净化器。
 4. **动态链接与资源地址必须执行协议白名单校验**：
    - 将不可信字符串赋值给 `<a>` 的 `href`、表单 `action` 或 `window.open` 目标地址前，必须通过 `new URL(...)` 解析并校验 `protocol` 处于受控白名单内（例如仅允许 `https:` 与 `http:`，或严格限定的站内相对路径），拒绝未登记协议。
@@ -121,12 +127,12 @@ export interface CommentItem {
 const ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);
 
 /**
- * 显式协议白名单校验：仅允许受控 https/http 外部链接，拒绝未知或不可信协议。
+ * 显式协议白名单校验：评论区允许公开站外主页，登录回跳另按 FE-SEC-003 限定目标，拒绝未知或不可信协议。
  */
 export function normalizeSafeExternalUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl.trim());
-    if (!ALLOWED_LINK_PROTOCOLS.has(parsed.protocol)) {
+    if (parsed.username || parsed.password || !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol)) {
       return null;
     }
     return parsed.href;

@@ -35,12 +35,12 @@
     ]
   },
   "sections": {
-    "specification": "AI Coding Agent 生成、补全或改版前端用户界面时，必须交付**真实可运行、状态闭环、键盘可达且文案克制**的完整实现：\n\n1. **禁止无动作按钮与虚假保存**：\n   - 界面上呈现的每一个按钮、表单提交、筛选器、重置与关闭控件都必须绑定真实的事件处理与状态更新逻辑；**禁止交付未绑事件、空函数 `() => {}`、仅打印 `console.log` 或永远停留在 `TODO` 的无动作按钮**；\n   - 保存、提交、删除等写操作必须在真实异步请求或持久化返回成功结果后，才允许更新数据并反馈成功状态；**严禁在未发起真实请求或忽略失败响应的情况下弹出“保存成功”提示**。若某项功能当前没有后端或数据源支撑，不得渲染假装可用的按钮。\n2. **完整覆盖界面五态**：\n   - 对涉及数据拉取、筛选或异步提交的流程，必须逐项核对五态，完整实现业务可达的状态及转换，说明不适用项：\n     - **加载中（Loading）**：清晰告知正在加载，防止重复误提交或无反馈冻结；\n     - **正常态（Ready）**：准确呈现目标数据与主操作；\n     - **空态（Empty）**：区分“当前条件无匹配结果”与“业务尚无数据”，提供清空筛选或新建等明确指引；\n     - **失败态（Error）**：明确告知失败原因摘要，不伪装成空列表，并尽可能保留必要输入/筛选上下文；\n     - **恢复态（Recovery）**：提供无需刷新整页的重试或条件重置按钮，并在恢复成功后彻底清除旧错误提示。\n3. **内置基础键盘可访问性与合理焦点**：\n   - 核心交互优先使用原生 `<button type=\"submit|button|reset\">`、`<a href>` 与显式关联 `<label>` 的表单控件，确保支持自然 `Tab` 导航、`Enter`/`Space` 激活、无键盘陷阱与可见 `:focus-visible` 焦点轮廓；\n   - 通过 `role=\"status\"` 或 `role=\"alert\"` 暴露异步加载、保存结果与错误提示，且状态更新不得无故抢占用户正在输入或浏览的焦点。\n4. **坚持去装饰化功能文案**：\n   - UI 文案只服务于明确任务、字段含义、操作后果、状态变化与错误恢复；\n   - 删除堆砌的营销口号、重复性副标题、无意义徽章与“祝贺/极致体验”类废话；不得靠不断追加冗长说明文字去掩盖糟糕的布局或模糊的按钮命名。\n\n5. **区分真实结果与演示数据**。接口未接通时，明确标示样本来源、覆盖分支和缺失能力。请求失败后禁止回填固定排名、库存或交易记录冒充实时结果。演示开关不得悄悄改变正式环境的失败路径。只在任务有对应状态时展示，例如单次保存不需要虚构“空列表”，恢复可以是从错误返回加载再进入正常或空态的动作。\n6. **审核意见给出操作和后果**。例如“320 像素下确认键被遮住，键盘无法到达”可以复现。单纯偏好另一种卡片样式应列为建议。检查既有组件、主题和移动端约束，保留必要的单位、费用、风险及撤销条件。",
+    "specification": "AI Coding Agent 生成、补全或改版前端用户界面时，必须交付**真实可运行、状态闭环、键盘可达且文案克制**的完整实现：\n\n1. **禁止无动作按钮与虚假保存**：\n   - 界面上呈现的每一个按钮、表单提交、筛选器、重置与关闭控件都必须通向可核实的结果。先检查原生默认行为、委托处理器和框架动作，不能仅据元素没有显式事件属性下结论；**禁止交付未绑事件、空函数 `() => {}`、仅打印 `console.log` 或永远停留在 `TODO` 的无动作按钮**；\n   - 保存、提交、删除等写操作必须在真实异步请求或持久化返回成功结果后，才允许标记最终成功。乐观界面须区分待确认、已拒绝和结果未知；**严禁在未发起真实请求或忽略失败响应的情况下弹出“保存成功”提示**。若某项功能当前没有后端或数据源支撑，不得渲染假装可用的按钮。\n2. **完整覆盖界面五态**：\n   - 对涉及数据拉取、筛选或异步提交的流程，必须逐项核对五态，完整实现业务可达的状态及转换，说明不适用项：\n     - **加载中（Loading）**：清晰告知正在加载，防止重复误提交或无反馈冻结；\n     - **正常态（Ready）**：准确呈现目标数据与主操作；\n     - **空态（Empty）**：区分“当前条件无匹配结果”与“业务尚无数据”，提供清空筛选或新建等明确指引；\n     - **失败态（Error）**：明确告知失败原因摘要，不伪装成空列表，并尽可能保留必要输入/筛选上下文；\n     - **恢复态（Recovery）**：提供无需刷新整页的重试或条件重置按钮，并在恢复成功后彻底清除旧错误提示。\n3. **内置基础键盘可访问性与合理焦点**：\n   - 核心交互优先使用原生 `<button type=\"submit|button|reset\">`、`<a href>` 与显式关联 `<label>` 的表单控件，确保支持自然 `Tab` 导航、`Enter`/`Space` 激活、无键盘陷阱与可见 `:focus-visible` 焦点轮廓；\n   - 按紧急程度选用 `role=\"status\"`、`role=\"alert\"` 或等效语义暴露异步加载、保存结果与错误提示，且状态更新不得无故抢占用户正在输入或浏览的焦点。\n4. **坚持去装饰化功能文案**：\n   - UI 文案只服务于明确任务、字段含义、操作后果、状态变化与错误恢复；\n   - 删除堆砌的营销口号、重复性副标题、无意义徽章与“祝贺/极致体验”类废话；不得靠不断追加冗长说明文字去掩盖糟糕的布局或模糊的按钮命名。\n\n5. **区分真实结果与演示数据**。接口未接通时，明确标示样本来源、覆盖分支和缺失能力。请求失败后禁止回填固定排名、库存或交易记录冒充实时结果。演示开关不得悄悄改变正式环境的失败路径。只在任务有对应状态时展示，例如单次保存不需要虚构“空列表”，恢复可以是从错误返回加载再进入正常或空态的动作。\n6. **审核意见给出操作和后果**。例如“320 像素下确认键被遮住，键盘无法到达”可以复现。单纯偏好另一种卡片样式应列为建议。检查既有组件、主题和移动端约束，保留必要的单位、费用、风险及撤销条件。",
     "rationale": "AI 界面生成最常见的质量陷阱是“第一眼好看，上手即崩”：\n\n- 界面摆满“导出 CSV”“保存偏好”“高级筛选”等按钮，点下去却毫无反应，或点击“保存”后用 `setTimeout` 假装成功，刷新页面后数据全部丢失；\n- 仅实现数据正常返回时的“理想路径”，一旦接口返回空数组或 `500`，页面要么白屏报错，要么永久卡在骨架屏且没有重试入口；\n- 用 `<div onClick>` 冒充按钮并关闭焦点边框，导致键盘与辅助技术用户完全无法操作；同时在表单周围塞满大段空洞的装饰文案，稀释关键错误信息与操作后果提示。",
     "compliantExamples": "用一次只读任务搜索演示五态。调用 `mountSearch` 时传入已校验响应、设置超时并在失败时拒绝的查询函数，返回标题字符串数组。组件在原位置重用输入框和状态区，页面卸载时调用返回的清理函数。写入回执与防重另见 `FE-API-002`。\n\n```html\n<form id=\"tasks\">\n  <label for=\"term\">任务名称</label>\n  <input id=\"term\" type=\"search\" />\n  <button type=\"submit\">查询</button>\n  <button type=\"button\" id=\"reset\" hidden>清空筛选</button>\n  <button type=\"button\" id=\"retry\" hidden>重试查询</button>\n</form>\n<p role=\"status\" id=\"notice\"></p>\n<ul id=\"matches\"></ul>\n```\n\n```js\nfunction mountSearch(search) {\n  const form = document.querySelector('#tasks');\n  const input = document.querySelector('#term');\n  const reset = document.querySelector('#reset');\n  const retry = document.querySelector('#retry');\n  const notice = document.querySelector('#notice');\n  const list = document.querySelector('#matches');\n  const lifetime = new AbortController();\n  const options = { signal: lifetime.signal };\n  let generation = 0;\n  let active;\n\n  async function run() {\n    const mine = ++generation;\n    active?.abort();\n    active = new AbortController();\n    const query = input.value.trim();\n    if (reset === document.activeElement || retry === document.activeElement) input.focus();\n    reset.hidden = retry.hidden = true;\n    list.replaceChildren();\n    notice.textContent = '正在查询…';\n    try {\n      const titles = await search(query, active.signal);\n      if (mine !== generation) return;\n      for (const title of titles) {\n        const item = document.createElement('li');\n        item.textContent = title;\n        list.append(item);\n      }\n      reset.hidden = !query;\n      notice.textContent = titles.length\n        ? `找到 ${titles.length} 项`\n        : query\n          ? '没有匹配的任务'\n          : '暂无任务';\n    } catch {\n      if (mine !== generation) return;\n      notice.textContent = '查询失败，已保留输入，请重试';\n      retry.hidden = false;\n    }\n  }\n\n  form.addEventListener(\n    'submit',\n    (event) => {\n      event.preventDefault();\n      void run();\n    },\n    options\n  );\n  retry.addEventListener('click', () => void run(), options);\n  reset.addEventListener(\n    'click',\n    () => {\n      input.value = '';\n      void run();\n    },\n    options\n  );\n  void run();\n  return () => {\n    generation++;\n    active?.abort();\n    lifetime.abort();\n  };\n}\n```\n\n检查时让早期请求忽略取消并迟到，再制造一次失败。按键重试后应回到可继续输入的位置，加载完成时若已主动移焦则不再抢回。演示注入的查询只能证明视图行为。真实数据契约另验。",
     "nonCompliantExamples": "```html\n<!-- 违规 1：堆砌无信息量的装饰性口号；违规 2：用 div 代替按钮且不可键盘聚焦 -->\n<section class=\"hero-card\">\n  <span class=\"badge\">AI 智能赋能 · 极速丝滑工作台</span>\n  <p>在这里开启前所未有的高效协作之旅，轻松掌控每一份灵感与数据！</p>\n\n  <!-- 违规 3：虚假保存，未发起任何请求且忽略失败直接提示成功 -->\n  <div class=\"fake-btn\" onclick=\"alert('保存成功！')\">保存更改</div>\n\n  <!-- 违规 4：无动作死按钮，点击毫无实际业务行为 -->\n  <button onclick=\"console.log('TODO: export')\">导出报表</button>\n</section>\n```\n\n上述反例充斥装饰性宣传废话，缺少加载态、空态、错误态与重试恢复机制，用不可键盘访问的 `<div>` 伪造“保存成功”，并留下了仅打印日志的死按钮。",
     "exceptionsDetail": "- 纯静态信息展示页面（不涉及异步请求、筛选或表单提交）不强制构造无实际意义的加载态、空态与重试按钮，但仍须遵守语义化 HTML、键盘可用性与文案克制要求。\n- 若需求方明确要求先输出不可交互的低保真静态布局草图，必须在交付说明及界面显著位置声明“静态草图，尚未接入真实交互与持久化”，且不得把静态草图作为已完成功能交付。",
-    "verificationBoundary": "- **仅人工审核（`manual-only`）**：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。\n- 建议结合真实浏览器手工走查与 Playwright E2E 断言（覆盖正常流、空结果、失败注入、点击/键盘恢复与保存结果验证）共同验收。"
+    "verificationBoundary": "- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。\n- 建议结合真实浏览器手工走查与 Playwright E2E 断言（覆盖正常流、空结果、失败注入、点击/键盘恢复与保存结果验证）共同验收。"
   },
   "exceptions": {
     "allowed": true,
@@ -53,13 +53,16 @@
   },
   "verification": {
     "methods": [
+      "browser",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "按钮是否接入真实逻辑而非空回调、保存反馈是否基于真实异步结果、五态覆盖是否完整以及文案是否去装饰化，无法通过静态语法检查器判定，需通过代码评审结合真实浏览器交互走查与 E2E 断言逐项验证。",
+    "coverage": "partial",
+    "coverageSummary": "Chromium 提取本条查询正例验证五态、焦点、过期回调和卸载。注入查询不证明后端联通、真实写入或文案质量。",
     "checkers": [],
     "fixtures": [],
-    "tests": [],
+    "tests": [
+      "tests/e2e/handbook-examples.spec.ts"
+    ],
     "manualReviewPoints": [
       "切断数据源后不得自动切换成未标注的样本，记录数据来源、验证范围和未接入部分",
       "逐一验证界面上每一个可见按钮、筛选、提交、清空与关闭控件均绑定真实处理逻辑，不存在空回调、仅 console.log 或点击无反应的“死按钮”",
@@ -74,7 +77,7 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
       "verifiedAt": "2026-12-18",
       "basis": "W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。",
@@ -85,9 +88,9 @@
       "type": "OFFICIAL",
       "name": "W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern",
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
-      "section": "Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
+      "section": "About This Pattern / Toggle button / aria-pressed, Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-20",
       "basis": "W3C WAI-ARIA APG Button 模式明确按钮需支持 Enter 与 Space 键盘激活，并在上下文变化或动态控件移除后合理归置焦点，避免焦点跌落至页面空白处。",
       "boundary": "APG 是官方交互模式参考指南而非规范标准本身，聚焦按钮按键与焦点管理，不涵盖业务状态机五态建模与文案精简准则。"
     },
@@ -96,7 +99,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版 AI 界面交付质量红线：要求 AI 输出的界面全部控件真实可用、数据视图覆盖加载/正常/空态/失败/恢复五态、基础键盘可访问且文案克制直指任务，杜绝空壳交互与虚假保存。",
@@ -104,6 +107,8 @@
     }
   ],
   "relatedRules": [
+    "FE-AGT-004",
+    "FE-AGT-005",
     "FE-AGT-001",
     "FE-AGT-002",
     "FE-UX-001",

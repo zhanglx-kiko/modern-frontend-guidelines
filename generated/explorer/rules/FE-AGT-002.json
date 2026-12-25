@@ -31,7 +31,7 @@
     ]
   },
   "sections": {
-    "specification": "AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**必须先完成改动前环境核对（Step-0）**，以目标仓库真实文件为唯一依据，禁止凭猜测或默认偏好直接动笔：\n\n1. **核对包管理器、锁文件与运行环境**：\n   - 先读取目标根目录及子工程的 `package.json`、实际锁文件（`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` / `bun.lock`）以及 `engines` / `.nvmrc` / `packageManager`；\n   - 严格沿用项目既定包管理器与脚本命令，**未经项目所有者明确批准不得新增第三方依赖、升级主版本或替换锁文件**。\n2. **核对框架主版本、编译配置与渲染边界**：\n   - 读取 `tsconfig*.json`、构建配置、Lint 配置与真实入口源码，明确项目所处框架及版本（如原生 TypeScript、React 19、Vue 3.5、Angular 22、Svelte 5、Next.js App Router、Nuxt 4、SvelteKit）、渲染模式（CSR / SSR / SSG）及浏览器基线；\n   - 信息缺失时按保守兼容方式处理，禁止擅自假设目标环境为最高版本，亦不得在旧版或异构项目中套用不兼容的 API。\n3. **盘点并复用既有组件库、请求封装与设计变量**：\n   - 改动 UI 或新增功能前，先检索仓库既有基础组件、表单控件、状态/API 封装与 CSS 自定义属性（design tokens）；\n   - **必须优先复用既有组件与设计变量，严禁私自引入第二套组件库、额外 CSS 原子化框架或在业务样式中硬编码一套脱离主题变量的平行色板与间距体系**。\n4. **守住工作区与指令文件边界**：\n   - 优先阅读目标仓库的 `AGENTS.md` 与已配置的 Agent Skill 约束；改动前检查现有工作区差异，不覆盖或清理他人未提交代码。\n\n**未投用项目只维护当前基线。** 仅当用户明确确认尚未正式投用、原有数据可舍弃且无需支持旧版本时启用。未确认时遵守已有支持承诺。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。\n\n- 直接修订当前需求、契约、模型、配置、初始化定义和种子，允许破坏性调整。一次更新所有受控调用方。删除只为旧版保留的入口、接口、字段、别名、配置、协议与解析、探测、兼容分支、双读双写、桥接、回退及运行时补结构逻辑。\n- 删除跨版本升级、迁移、回填、补录、接管、转换、旧数据校正及恢复旧结构的脚本、参数、命令、依赖和入口。同步清理各端、数据库、SDK、生成代码、示例、测试、夹具、模拟数据、模板、部署、CI、质量检查、打包和交付物。删除旧样本与跨版专项验收，禁止用改名、注释、空壳、废弃标记、开关或归档保留旧实现。\n- 正式文档只写现行设计、契约、操作和验收。清理旧架构、迁移路线、版本对照、旧版兼容矩阵、旧命令和格式说明及其目录和引用。无需不兼容声明或删除清单，后续任务不得要求恢复。保留当前业务所需的审计、操作记录、幂等、权限、事务、密钥轮换、重试、补偿与同版本恢复，严禁削弱功能、安全和断言。\n- 核对源码、调用链和实际产物，按影响验证干净首装、当前种子、同版本中断恢复、重复保护、非法输入拒绝与业务终态，无需验证旧版升级或导入。清库、删卷、删除外部资料、改写 Git 历史与实际重建须另获授权。先查目标、归属、使用方及影响，遇真实数据、共享资源或归属不清时停止对应操作。安装器不得默认清空数据。\n\n前端按业务版本判断。例如，淘汰一个未投用的表单字段时，核对表单、请求、生成客户端、模拟数据与最终构建包。浏览器支持范围、无障碍要求和仍在使用的离线数据须单独核对。",
+    "specification": "AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**必须先完成改动前环境核对（Step-0）**，以目标仓库真实文件、实际运行版本及有效业务契约为依据，禁止凭猜测或默认偏好直接动笔：\n\n1. **核对包管理器、锁文件与运行环境**：\n   - 先读取目标根目录及子工程的 `package.json`、实际锁文件（`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` / `bun.lock`）以及 `engines` / `.nvmrc` / `packageManager`；\n   - 严格沿用项目既定包管理器与脚本命令，**未经项目所有者明确批准不得新增第三方依赖、升级主版本或替换锁文件**。\n2. **核对框架主版本、编译配置与渲染边界**：\n   - 读取 `tsconfig*.json`、构建配置、Lint 配置与真实入口源码，明确项目所处框架及版本（如原生 TypeScript、React 19、Vue 3.5、Angular 22、Svelte 5、Next.js App Router、Nuxt 4、SvelteKit）、渲染模式（CSR / SSR / SSG）及浏览器基线；\n   - 信息缺失时按保守兼容方式处理，禁止擅自假设目标环境为最高版本，亦不得在旧版或异构项目中套用不兼容的 API。\n3. **盘点并复用既有组件库、请求封装与设计变量**：\n   - 改动 UI 或新增功能前，先检索仓库既有基础组件、表单控件、状态/API 封装与 CSS 自定义属性（design tokens）；\n   - **必须优先复用既有组件与设计变量，严禁私自引入第二套组件库、额外 CSS 原子化框架或在业务样式中硬编码一套脱离主题变量的平行色板与间距体系**。\n4. **对照后端契约**。从页面调用追到适配器、生成类型和当前接口定义，核对权限、单位、空值、枚举与写入回执。遇到冲突列出双方路径和待裁决字段，不能偷偷补默认值让页面看起来正常。\n5. **守住工作区与指令文件边界**：\n   - 优先阅读目标仓库的 `AGENTS.md` 与已配置的 Agent Skill 约束；改动前检查现有工作区差异，不覆盖或清理他人未提交代码。\n\n**未投用项目只维护当前基线。** 仅当用户明确确认尚未正式投用、原有数据可舍弃且无需支持旧版本时启用。未确认时遵守已有支持承诺。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。\n\n- 直接修订当前需求、契约、模型、配置、初始化定义和种子，允许破坏性调整。一次更新所有受控调用方。删除只为旧版保留的入口、接口、字段、别名、配置、协议与解析、探测、兼容分支、双读双写、桥接、回退及运行时补结构逻辑。\n- 删除跨版本升级、迁移、回填、补录、接管、转换、旧数据校正及恢复旧结构的脚本、参数、命令、依赖和入口。同步清理各端、数据库、SDK、生成代码、示例、测试、夹具、模拟数据、模板、部署、CI、质量检查、打包和交付物。删除旧样本与跨版专项验收，禁止用改名、注释、空壳、废弃标记、开关或归档保留旧实现。\n- 正式文档只写现行设计、契约、操作和验收。清理旧架构、迁移路线、版本对照、旧版兼容矩阵、旧命令和格式说明及其目录和引用。无需不兼容声明或删除清单，后续任务不得要求恢复。保留当前业务所需的审计、操作记录、幂等、权限、事务、密钥轮换、重试、补偿与同版本恢复，严禁削弱功能、安全和断言。\n- 核对源码、调用链和实际产物，按影响验证干净首装、当前种子、同版本中断恢复、重复保护、非法输入拒绝与业务终态，无需验证旧版升级或导入。清库、删卷、删除外部资料、改写 Git 历史与实际重建须另获授权。先查目标、归属、使用方及影响，遇真实数据、共享资源或归属不清时停止对应操作。安装器不得默认清空数据。\n\n前端按业务版本判断。例如，淘汰一个未投用的表单字段时，核对表单、请求、生成客户端、模拟数据与最终构建包。浏览器支持范围、无障碍要求和仍在使用的离线数据须单独核对。",
     "rationale": "AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，极易制造难以收拾的工程污染：\n\n- 在原生 CSS 变量驱动的工程里擅自引入 Tailwind 类名或大段内联样式，形成互相打架的两套主题体系，暗黑模式与响应式断点全面失效；\n- 在使用 `pnpm-lock.yaml` 的仓库里直接执行 `npm install`，引入冲突的 `package-lock.json` 并污染工作区；\n- 在 React 项目里引入与主版本冲突的旧版状态库，或在原生 TypeScript 演示工程中偷偷装入额外 UI 框架，造成包体积激增、风格割裂与高昂评审返工成本。",
     "compliantExamples": "```markdown\n### AI 改动前环境核对记录（Step-0）\n\n- **包管理器与锁文件**：根目录存在 `package-lock.json` 与 `engines.node: \"^24.15.0\"` -> 仅使用 `npm`，不新增依赖。\n- **技术栈与渲染模式**：读取 `package.json` 与 `examples/rule-explorer/src/main.ts`，确认为无框架 TypeScript 6.0 strict + Vite 8 客户端应用。\n- **既有设计变量与控件**：读取 `examples/rule-explorer/src/styles.css`，复用既有 `--color-surface`、`--color-border`、`--color-accent` 与 `.secondary-btn` 样式，不新建平行变量体系。\n```\n\n```css\n/* 正例：直接复用项目既有语义化设计变量，保持视觉、焦点轮廓与主题一致 */\n.rule-reset-banner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--space-sm, 0.75rem);\n  padding: var(--space-md, 1rem);\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  color: var(--color-text);\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规：未核对目标工程为原生 TS + 既有 CSS 变量体系，擅自引入新依赖、硬编码平行色板并绕开项目既有封装\nimport axios from 'axios'; // 原仓库未使用 axios，却私自新增依赖\nimport 'bootstrap/dist/css/bootstrap.min.css'; // 引入与原设计体系冲突的第二套样式库\n\nexport async function loadRules(): Promise<unknown> {\n  const res = await axios.get('/index.json');\n  return res.data;\n}\n\nexport function renderCard(title: string): string {\n  // 硬编码平行色值与字体，无视原主题 CSS 变量与既有按钮组件\n  return `<div style=\"background:#1e293b;color:#f8fafc;padding:19px;border-radius:14px\">${title}</div>`;\n}\n```\n\n上述反例在未核对仓库现状的情况下引入了重复网络库与平行 CSS 框架，并用硬编码内联色值彻底破坏了原工程的设计一致性与依赖纪律。",
@@ -71,8 +71,8 @@
       "name": "Agent Skills Open Specification",
       "url": "https://agentskills.io/specification",
       "section": "Directory structure, SKILL.md YAML frontmatter (name/description/license) & progressive disclosure references/",
-      "appliesToVersion": "Agent Skills Specification (Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "Agent Skills Specification (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "basis": "Agent Skills 开放规范通过结构化 SKILL.md 元数据与 references/ 渐进披露机制引导智能体按需读取真实工作区上下文，强调先读取目标环境事实而非凭预训练印象盲目套模板。",
       "boundary": "Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。"
     },
@@ -81,7 +81,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版 AI 协同强制条款（Step-0 环境核对）：在动笔编写或修改前端代码前核实目标工程真实配置与设计系统，是防止错套技术栈、破坏锁文件与拼凑平行样式体系的首要防线。",
@@ -89,6 +89,8 @@
     }
   ],
   "relatedRules": [
+    "FE-AGT-005",
+    "FE-API-004",
     "FE-AGT-001",
     "FE-AGT-003",
     "FE-CMP-002",

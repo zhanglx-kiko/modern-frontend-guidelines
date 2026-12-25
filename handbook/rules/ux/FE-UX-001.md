@@ -25,6 +25,9 @@ scope:
     - 数据检索、详情加载与表单提交的可恢复错误反馈
     - 空结果状态与错误状态区分
 sources:
+  - key: rfc-9110-http-semantics
+    basis: 'RFC 9110 §15.5.2、§15.5.4、§15.5.5、§15.5.11 分别说明认证、拒绝、未找到和资源已不再可用的语义。'
+    boundary: '404 未说明缺失持续多久，也可能是服务端不愿披露资源存在。用户能否申请权限或查看列表由业务决定。'
   - key: lx-engineering-policy
     basis: '凌霄版交互可靠性建议：在瞬时网络抖动、服务端 5xx 或可重试读取失败场景下，保留用户当前输入与选择上下文并提供显式重试入口，可显著降低用户重复劳动与误判。'
     boundary: '本条为【推荐】级工程实践，须结合业务幂等性与安全策略判断是否允许自动/手动重试以及是否保留敏感输入。'
@@ -50,7 +53,7 @@ exceptions:
   summary: '当错误不可重试、写操作非幂等或输入包含敏感凭据时，不应提供盲目重试或继续在界面保留敏感内容。'
   conditions:
     - '认证失效（401）或权限不足（403）应引导重新认证或申请权限，而非反复原样重试失败接口'
-    - '目标资源已被永久删除（404/410）时应引导返回列表或刷新目录，而非无限重试'
+    - '资源未找到（404）或不再可用（410）时按契约引导回到有权访问的目录，不能单凭 404 判断永久删除'
     - '支付扣款、发券等非幂等写请求结果不明时，不得提供无幂等键保护的盲重试按钮'
     - '密码、一次性验证码（OTP）、银行卡安全码等敏感输入在失败后按安全要求不应明文留存或持久化'
   approvalAndVerification: '采用例外时需在交互设计或接口契约中明确错误码分类（可重试与不可重试），并通过浏览器测试核对对应分支提示。'
@@ -59,6 +62,8 @@ relatedRules:
   - FE-API-001
   - FE-ASYNC-001
   - FE-A11Y-002
+  - FE-API-005
+  - FE-UX-008
 keywords:
   zh:
     - 错误恢复
@@ -96,7 +101,7 @@ keywords:
 
 ## 正例
 
-以下摘自本仓实际运行的 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 恢复逻辑（重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`）：
+下例简化了 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 的恢复逻辑，省略焦点意图记录、错误容器复用及样式处理（重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`）：
 
 ```ts
 // 1. 详情加载失败分支：保留 state.query、state.levelFilter 与 state.selectedRuleId，提供可键盘触发的重试按钮
@@ -104,6 +109,7 @@ function renderDetailErrorPanel(
   container: HTMLElement,
   state: ExplorerState,
   controller: RuleExplorerController,
+  detailHeading: HTMLElement,
   onUnexpectedError: (error: unknown, context: string) => void
 ): void {
   if (state.detailError === null) {
@@ -120,6 +126,8 @@ function renderDetailErrorPanel(
   retryBtn.type = 'button';
   retryBtn.textContent = '重试加载当前规则';
   retryBtn.addEventListener('click', () => {
+    // 目标标题使用 tabindex="-1"。只在原控件即将消失且仍持有焦点时接续。
+    if (document.activeElement === retryBtn) detailHeading.focus();
     controller.retrySelectedRule().catch((error: unknown) => {
       onUnexpectedError(error, 'retry-detail');
     });
@@ -164,7 +172,7 @@ catch {
 
 ## 例外与不适用条件
 
-- 认证过期（`401`）、权限拒绝（`403`）或资源永久删除（`404` / `410`）不属于简单原地重试可恢复的错误，应提供重新登录或返回列表入口。
+- 认证挑战（`401`）与拒绝访问（`403`）分流处理，见 `FE-API-005`。`404` 可能是资源未找到或服务端不愿披露，不能断言永久删除。`410` 表示资源已不再可用且情况很可能是永久性的。按权限和契约选择返回列表等路径。
 - 未具备幂等键保障的资金/提交类写接口，发生超时或未知响应时不应提供一键盲重试，需先核查操作结果。
 - 密码、短信验证码、私钥等敏感输入字段按安全约束在校验失败后可主动清空，不应为了保留上下文而明文残留或写入本地存储。
 

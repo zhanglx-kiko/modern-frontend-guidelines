@@ -41,7 +41,7 @@ verification:
     - browser
     - manual
   coverage: partial
-  coverageSummary: 'P1 阶段未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。'
+  coverageSummary: '本仓未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。'
   checkers: []
   fixtures: []
   tests:
@@ -61,6 +61,7 @@ exceptions:
 relatedRules:
   - FE-A11Y-001
   - FE-UX-001
+  - FE-HTML-006
 keywords:
   zh:
     - 按钮类型
@@ -141,4 +142,6 @@ keywords:
 ## 检查方式与覆盖边界
 
 - **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。
-- **人工评审（`manual`）**：本阶段未引入独立 HTML/模板静态检查器，业务工程中除样板外的其他表单、JSX/模板组件需通过代码审查核对 `type` 属性及 `form` 归属关系。
+  将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。
+
+- **人工评审（`manual`）**：本仓未引入独立 HTML/模板静态检查器，业务工程中除样板外的其他表单、JSX/模板组件需通过代码审查核对 `type` 属性及 `form` 归属关系。

@@ -34,10 +34,19 @@ sources:
     basis: 'Vue 3.5+ 官方 Computed Properties 指南明确规定 computed getter 必须纯净无副作用，不得在其中发起异步请求、操作 DOM 或修改其他响应式状态，也不应原地修改依赖数组。'
     boundary: '本条属于 Vue 响应式系统与单文件组件设计契约，不冒充 ECMAScript 语言标准。'
   - key: vue-style-guide
-    basis: 'Vue 官方风格指南与组件契约要求子组件保持单向数据流，不得直接修改父级传入的 props，应通过显式事件向状态拥有者派发变更意图。'
-    boundary: '适用于 Vue 组件树通信；对确需双向绑定的受控输入组件，Vue 3.4+/3.5+ 的 defineModel 宏底层仍编译为 prop + update:* emit 的单向协议。'
+    basis: Vue 以四级优先级组织风格建议，允许团队按具体场景取舍。
+    boundary: 不把风格等级映射为运行时约束。当前契约以下列 Props 与组件模型文档为准。
+  - key: vue-props-guide
+    basis: Props 单向下行，子级仍可能通过共享引用修改对象内部字段。
+    boundary: 对业务组件禁止隐式改写嵌套字段是本手册的约束，框架并不深度冻结对象。
+  - key: vue-model-expansion
+    basis: 命名模型展开为同名 prop 和 update 事件。
+    boundary: 适用于支持 defineModel 的组件，详见 FE-VUE-004。
+  - key: eslint-vue-mutating-props
+    basis: vue/no-mutating-props 检查可识别的 prop 修改。
+    boundary: 不能证明所有外部工具函数都保持入参不变。
   - key: eslint-plugin-vue-rules
-    basis: 'eslint-plugin-vue 10.x 提供 vue/no-side-effects-in-computed-properties 与 vue/no-mutating-props 规则，可在 .vue 单文件组件中拦截典型静态违规。'
+    basis: 'eslint-plugin-vue 10.x 提供 vue/no-side-effects-in-computed-properties 规则，可在 .vue 单文件组件中拦截典型静态违规。'
     boundary: '静态规则仅能识别直接赋值与常见原地变更，无法完全追踪经由工具函数间接修改深层对象 props 或隐蔽外部副作用，仍需评审与测试补充。'
 verification:
   methods:
@@ -92,6 +101,7 @@ relatedRules:
   - FE-CMP-001
   - FE-CMP-002
   - FE-VUE-002
+  - FE-VUE-004
 keywords:
   zh:
     - Vue计算属性纯净
@@ -113,19 +123,19 @@ keywords:
 
 1. **保持 `computed` getter 纯净无副作用**：
    - `computed()` 的计算函数必须仅根据其读取的响应式依赖返回派生值，**严禁**在其中发起网络请求、修改 DOM、触发事件或修改其他 `ref`/`reactive` 状态；
-   - **严禁**在 `computed()` 内对依赖数组或对象调用原地变更方法（如 `.sort()`、`.reverse()`、`.splice()`、`.push()`）；需要排序或反转时必须先基于浅拷贝（如 `[...props.rules].sort(...)` 或 `props.rules.toSorted(...)`）计算新数组。
+   - **严禁**在 `computed()` 内对依赖数组或对象调用原地变更方法（如 `.sort()`、`.reverse()`、`.splice()`、`.push()`）；需要排序或反转时必须先基于浅拷贝（如 `[...props.rules].sort(...)`）计算新数组。
 2. **禁止在子组件中直接修改 `props`**：
    - 子组件不得对 `props.foo` 重新赋值，也**不得直接修改对象/数组类型 prop 的内部嵌套属性**（包括将 `v-model` 直接绑定到 `props.filter.keyword`）；
    - 当子组件需要编辑来自父级的对象数据时，必须将编辑态收归为受控回调上报，或在本地显式拷贝为草稿态，待确认后以新对象形式派发给父级。
-3. **使用类型化 `defineEmits`（或 `defineModel`）显式声明上行契约**：所有子组件向父组件发出的状态变更意图都必须通过 `defineEmits<{ ... }>()` 声明事件名与载荷类型；受控输入组件若具备天然双向绑定语义，可使用 Vue 3.4+/3.5+ 的 `defineModel()` 宏替代手写 `modelValue` + `update:modelValue` 样板代码。
+3. **使用类型化 `defineEmits`（或 `defineModel`）显式声明上行契约**：所有子组件向父组件发出的状态变更意图都必须通过 `defineEmits<{ ... }>()` 声明事件名与载荷类型；受控输入组件若具备天然双向绑定语义，可使用 Vue 3.4+ 的 `defineModel()` 宏替代手写 `modelValue` + `update:modelValue` 样板代码。
 
 ## 原因与典型错误后果
 
 Vue 的 `computed` 采用**惰性求值与依赖缓存**机制：只有当被依赖的响应式源变更且有人读取该计算属性时，getter 才会重新执行。如果在 `computed` 里埋入状态写入或异步副作用，会造成：
 
 - **执行时机完全不可预测**：某段业务逻辑会因为模板是否渲染该字段、或开发者在调试工具中查看一次值而意外触发；
-- **无限重算或视图滞后**：原地调用 `props.items.sort()` 会直接触发父级响应式数组变更，引起父子组件循环重渲染；
-- **状态所有权失控**：子组件悄悄改写 `props.filter.keyword` 虽不会立刻触发 JS 报错（因为修改的是对象引用内部字段），却会导致父组件在未收到任何事件的情况下状态突变形变，甚至在父组件重新传入新对象引用后覆盖掉子组件未保存的修改。
+- **无限重算或视图滞后**：原地调用 `props.items.sort()` 可能修改父级响应式数组的顺序，使其他视图也跟着变动；
+- **状态所有权失控**：子组件悄悄改写 `props.filter.keyword` 虽不会立刻触发 JS 报错（因为修改的是对象引用内部字段），却会导致父组件在未收到任何事件的情况下状态突变，甚至在父组件重新传入新对象引用后覆盖掉子组件未保存的修改。
 
 ## 正例
 
@@ -133,7 +143,7 @@ Vue 的 `computed` 采用**惰性求值与依赖缓存**机制：只有当被依
 <script setup lang="ts">
 import { computed } from 'vue';
 
-export interface RuleItem {
+interface RuleItem {
   readonly id: string;
   readonly title: string;
   readonly priority: number;
@@ -154,7 +164,7 @@ const sortedFilteredRules = computed<readonly RuleItem[]>(() => {
   const normalized = props.keyword.trim().toLowerCase();
   return props.rules
     .filter((item) => item.title.toLowerCase().includes(normalized))
-    .toSorted((a, b) => a.priority - b.priority);
+    .sort((a, b) => a.priority - b.priority);
 });
 
 function handleKeywordInput(event: Event): void {
@@ -166,7 +176,7 @@ function handleKeywordInput(event: Event): void {
 
 <template>
   <section>
-    <input type="search" :value="props.keyword" @input="handleKeywordInput" />
+    <label>关键字<input type="search" :value="props.keyword" @input="handleKeywordInput" /></label>
     <ul>
       <li v-for="rule in sortedFilteredRules" :key="rule.id">
         <button type="button" @click="emit('select', rule.id)">

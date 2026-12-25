@@ -72,11 +72,22 @@
   },
   "sources": [
     {
+      "key": "eslint-debug",
+      "type": "TOOL",
+      "name": "ESLint · Debug Your Configuration",
+      "url": "https://eslint.org/docs/latest/use/configure/debug",
+      "section": "Print a File’s Calculated Configuration",
+      "appliesToVersion": "ESLint 10",
+      "verifiedAt": "2026-12-18",
+      "basis": "用实际文件路径核对最终生效的 ESLint 配置。",
+      "boundary": "仍需用正反例验证具体规则和退出状态。"
+    },
+    {
       "key": "lx-engineering-policy",
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版质量门禁防伪强制条款：质量门禁自身必须接受正反双向验证——同时验证成对正反例精确诊断、生产路径上的最终有效配置以及遇错返回真实非零退出码，杜绝配置失效或吞退出码制造的“假绿灯”。",
@@ -89,12 +100,13 @@
       "url": "https://eslint.org/docs/latest/rules/no-unsafe-finally",
       "section": "Rule Details (ESLint 10.17.0 AST sentinel behavior for return/throw/break/continue)",
       "appliesToVersion": "ESLint 10.17.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "以 ESLint 10.17.0 的 no-unsafe-finally 官方文档与 AST 哨兵行为为例：静态规则对合法写法与违规写法具有明确诊断边界（如放行 finally 内局部函数 return、拦截逃出 finally 的控制流），必须依赖成对正反例与生产路径探针证明配置真实命中且无意外诊断。",
       "boundary": "eslint-no-unsafe-finally 仅作为本条门禁防伪机制的典型静态规则佐证实例，不代表本条仅适用于该单条 ESLint 规则。"
     }
   ],
   "relatedRules": [
+    "FE-GATE-003",
     "FE-GATE-001",
     "FE-TEST-002",
     "FE-AGT-001"

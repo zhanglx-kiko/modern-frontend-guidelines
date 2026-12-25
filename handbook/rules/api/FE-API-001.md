@@ -2,7 +2,7 @@
 id: FE-API-001
 titleZh: 使用外部响应数据前验证 HTTP 结果及数据契约
 titleEn: Validate HTTP outcomes and runtime data contracts before consuming external responses
-summaryEn: Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status contracts, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
+summaryEn: Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status and media type checks, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
 level: 强制
 chapter: '12'
 domain: API
@@ -49,8 +49,14 @@ sources:
   - key: ajv-ucs2length-source
     basis: '经核对 Ajv v8.20.0 源码（lib/runtime/ucs2length.ts 与 lib/vocabularies/validation/limitLength.ts）及本仓锁定安装的 node_modules/ajv@8.20.0：默认选项下 minLength 调用 ucs2length，将合法 UTF-16 高/低代理对（0xD800–0xDBFF + 0xDC00–0xDFFF）计为 1、BMP 字符与孤立代理码元各计为 1，不执行 Unicode 归一化或字素簇折叠。'
     boundary: '本仓运行期解析器与源校验器据此与锁定的 Ajv 8.20.0 保持精确一致；该源码行为属于特定校验器版本实现细节，不替代业务非空白约束或跨版本假设。'
+  - key: rfc-9110-http-semantics
+    basis: 'RFC 9110 §8.3 说明 Content-Type 指明表示的媒体类型，缺少时接收方可视为二进制或检查数据。§15.4.5 的 304 表示条件请求可复用已有表示，§15.3.3 的 202 表示接受处理而非处理完成。'
+    boundary: 'HTTP 并未要求所有端点拒绝缺少 Content-Type 的响应。状态码也无法替代端点的业务回执。'
+  - key: rfc-8259-json
+    basis: RFC 8259 §8.1 和 §11 规定开放系统间交换的 JSON 采用 UTF-8，注册媒体类型为 application/json，未定义 charset 参数。
+    boundary: 本样板接受常见的 UTF-8 参数写法，不要求服务器附带该参数。其他 JSON 媒体类型能否使用由具体端点约定。
   - key: lx-engineering-policy
-    basis: '凌霄版在 WHATWG Fetch、TypeScript Narrowing 与 JSON Schema 之上附加三类自主工程业务约束：（1）按可观察 Fetch 阶段划分的 RuleDataError.kind 错误枚举；（2）拒绝纯空白字符串（含 ASCII 空白与全角空格 U+3000 等）、要求带阈值字段在 trim() 后仍至少包含阈值个 Unicode 码点且不静默归一化或篡改原始文本，并在源文档校验（scripts/lib/rule-validator.mjs）、生成器（scripts/lib/generator-core.mjs）与运行时（examples/rule-explorer/src/contracts.ts）三端同步执行；（3）索引 ID 唯一性、compactId/detailPath 对齐、levelCounts 分布对齐及详情返回 ID 与请求目标一致。'
+    basis: '凌霄版在 WHATWG Fetch、TypeScript Narrowing 与 JSON Schema 之上附加三类自主工程业务约束：（1）按可观察阶段区分错误，并在读取前拒绝缺失或不符合索引、详情契约的媒体类型；（2）拒绝纯空白字符串（含 ASCII 空白与全角空格 U+3000 等）、要求带阈值字段在 trim() 后仍至少包含阈值个 Unicode 码点且不静默归一化或篡改原始文本，并在源文档校验（scripts/lib/rule-validator.mjs）、生成器（scripts/lib/generator-core.mjs）与运行时（examples/rule-explorer/src/contracts.ts）三端同步执行；（3）索引 ID 唯一性、compactId/detailPath 对齐、levelCounts 分布对齐及详情返回 ID 与请求目标一致。'
     boundary: '上述额外业务约束与生成前一致性治理属于凌霄版自主工程要求，并非 WHATWG Fetch、JSON Schema 或 TypeScript 的普遍强制规定；任何源数据在生成阶段即须满足全部业务约束，禁止生成运行时无法加载的派生文件。'
 verification:
   methods:
@@ -59,7 +65,7 @@ verification:
     - browser
     - manual
   coverage: partial
-  coverageSummary: 'TypeScript strict（type）防止未收窄的 unknown 直接消费；单元测试（unit）直接执行生产 loader.ts / contracts.ts，覆盖 Request 构造错误、AbortSignal 自定义 reason、fetch 传输拒绝、HTTP 500/204/205/304、流读取中断、非法 JSON、业务不变量与全部 16 个长度阈值字段位置（11 个详情位置 + 5 个索引位置）的 Ajv 8.20.0 Unicode 码点与非空白边界，同时提取编译本条正例验证阶段错误分类与上述 11 个详情字段位置，并在源/生成校验测试中验证向运行时的双向一致；真实 Chromium 测试（browser）包含无 Mock 真实生成文件加载（real.spec.ts），以及受控异常注入（async.spec.ts）——其中 Unicode 非法长度（"𠮷规则"/"😀😀"）在 320px/1280px 双视口验证拒绝与重试恢复，索引/详情 HTTP 500、重复 ID 索引与普通短标题在默认 1280×720 视口验证拒绝与重试恢复，额外字段详情、非法 JSON、HTTP 204、流读取中断与 ID 错配在默认视口验证错误分类与拒绝；跨服务全量接口契约完整性仍需人工评审（manual）。'
+  coverageSummary: 'TypeScript strict（type）防止未收窄的 unknown 直接消费；单元测试（unit）直接执行生产 loader.ts / contracts.ts，覆盖 Request 构造错误、AbortSignal 自定义 reason、fetch 传输拒绝、HTTP 500/204/205/304、读体前的媒体类型核验、流读取中断、非法 JSON、业务不变量与全部 16 个长度阈值字段位置（11 个详情位置 + 5 个索引位置）的 Ajv 8.20.0 Unicode 码点与非空白边界，同时提取编译本条正例验证阶段错误分类与上述 11 个详情字段位置，并在源/生成校验测试中验证向运行时的双向一致；真实 Chromium 测试（browser）包含无 Mock 真实生成文件加载（real.spec.ts）、真实 HTTP 索引与详情媒体类型拒绝和重试（async.spec.ts），以及受控异常注入（async.spec.ts）——其中 Unicode 非法长度（"𠮷规则"/"😀😀"）在 320px/1280px 双视口验证拒绝与重试恢复，索引/详情 HTTP 500、重复 ID 索引与普通短标题在默认 1280×720 视口验证拒绝与重试恢复，额外字段详情、非法 JSON、HTTP 204、流读取中断与 ID 错配在默认视口验证错误分类与拒绝；跨服务全量接口契约完整性仍需人工评审（manual）。'
   checkers: []
   fixtures: []
   tests:
@@ -72,6 +78,7 @@ verification:
     - 确认传入自定义 AbortSignal.abort(reason) 时原样保留 reason，不会误报为网络中断或非法请求
     - '确认运行时解析器按 Unicode 码点（与 Ajv 8.20.0 minLength 一致，不用 String.length UTF-16 码元计数）拒绝正式 JSON Schema 判为无效的数据（含 minLength、additionalProperties: false 与嵌套字段），且未用 response.json() as DomainType 绕过校验'
     - 确认源文档校验与生成器同步执行“trim 后至少 N 个非空白 Unicode 码点”等额外业务约束，不会产出客户端拒绝加载的派生 JSON
+    - 核对状态通过后、读取前是否校验 Content-Type。用合法字节配错类型或缺头，确认拒绝展示，修复后能绕过错误缓存重试。
     - 确认接口契约允许无响应体（如 204/205）时不会无条件解析 JSON，而要求 JSON 的接口显式拒绝 204/205/304
 exceptions:
   allowed: true
@@ -84,11 +91,15 @@ relatedRules:
   - FE-TS-001
   - FE-ASYNC-001
   - FE-UX-001
+  - FE-API-004
+  - FE-API-005
+  - FE-API-008
 keywords:
   zh:
     - 数据契约
     - 运行时校验
     - HTTP状态码
+    - 媒体类型
     - 请求构造
     - 响应体读取
     - AbortSignal
@@ -99,6 +110,8 @@ keywords:
     - data contract
     - runtime validation
     - fetch response
+    - Content-Type
+    - media type
     - request construction
     - abort reason
     - body read error
@@ -109,11 +122,14 @@ keywords:
 
 ## 正文规定
 
+先核对端点允许的 HTTP 状态、媒体类型和空体约定，再解析载荷、校验业务字段及其关系。把解析后的业务结果交给页面。`200` 可能携带业务拒绝，`202` 可能只表示任务已受理。清单为空、校验不通过、暂未完成和明确成功，必须有各自的判定依据。下载按 `FE-API-008` 处理。
+
 1. 使用 `fetch()` 消费外部数据时，**必须依据 WHATWG Fetch 与 DOM 规范中可可靠观察的执行阶段分层处理错误**，禁止依赖浏览器或 Node 英文错误消息正则作为平台契约（下列错误分类标识为凌霄版工程约定，非 WHATWG 强制枚举）：
    - **请求构造与参数错误（`request-error`）**：先校验业务参数（如规则编号格式），再显式执行 `new Request(url, init)`。在 Request 构造阶段抛出的异常（非法 URL 如 `http://[`、禁用或非法 HTTP 方法如 `TRACE`/`BAD METHOD`、`GET`/`HEAD` 携带 `body`、非法请求头等）统一归类为 `request-error`；
    - **主动取消（保留 `AbortSignal` 原始 `reason`）**：按 WHATWG Fetch `#dom-global-fetch` 步骤，在 `new Request(...)` 之后、发包之前及 `fetch()`/`response.text()` 异常分支检查 `signal.aborted`，原样上抛 `signal.reason`（支持 `AbortSignal.abort(new Error('...'))`、字符串等任意自定义 reason 以及默认 `AbortError`），**禁止将自定义 abort reason 误报为网络故障或请求构造错误**；
    - **请求发送与传输失败（`network`）**：`new Request(url, init)` 成功且未中止的前提下，`fetch(request)` 仍以非中止异常拒绝时（断网、DNS 失败、TLS 握手失败、连接重置、CORS 或 CSP 阻断），统一归类为 `network`。依据 WHATWG Fetch 规范，平台故意对上述故障返回不透明 `TypeError`，JS 无法可靠细分具体传输子因，不得通过匹配引擎英文消息文本伪造细分归类；
    - **HTTP 非预期状态（`http`）**：不得将所有非 `200` 一概视为错误（如 `201`、`204` 依契约判定）；但对要求返回 JSON 响应体的接口，必须显式校验 `response.ok`（`200–299`）并拒绝 `204`、`205`、`304` 等 _null body status_；
+   - **媒体类型不合约（`invalid-contract`）**：状态通过后、读体前检查 `Content-Type`。Rule Explorer 的 `index.json` 与 `rules/<id>.json` 只接受 `application/json`，可带一个 `charset=utf-8` 参数（值可加双引号，大小写不敏感）。缺头、其他类型或额外参数均拒绝，即使字节恰好是合法 JSON 也不能展示或缓存。两个读取入口用 `cache: 'no-store'` 绕过浏览器 HTTP 缓存，让重试能取回修正后的响应。这是样板的端点约定，其他接口应按各自契约判定。
    - **响应体读取失败（`body-read`）**：收到预期 HTTP 响应后，单独执行 `await response.text()` 读取响应体；若流中断或 body 不可用抛出非中止异常，归类为 `body-read`，**不得将其误报为“非法 JSON”**；
    - **JSON 语法错误（`invalid-json`）**：响应体完整读出后单独执行 `JSON.parse(rawText)`，解析失败归类为 `invalid-json`；
    - **数据结构与业务不变量不符（`invalid-contract`）**：先视为 `unknown`，经分层的运行期解析器校验后再进入状态层：
@@ -133,7 +149,7 @@ keywords:
 
 ## 正例
 
-以下代码节选自本仓生产实现 `examples/rule-explorer/src/loader.ts` 中的 `fetchJsonChecked` 与 `fetchRuleDetailChecked`（仅省略端点路径适配器 `resolveEndpointUrl` 与 `createHttpRuleDataLoader`），并直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
+下例改编自本仓 `examples/rule-explorer/src/loader.ts`，将超时控制简化到调用层，假定传入的传输实现遵守取消信号。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
 
 ```ts
 import { RULE_ID_RE, parseRuleDetailDocument } from './contracts.js';
@@ -222,6 +238,20 @@ export async function fetchJsonChecked(
     );
   }
 
+  // 两个静态端点只接受 application/json，可附一个 UTF-8 charset 参数。
+  const contentType = response.headers.get('Content-Type');
+  if (
+    !contentType ||
+    !/^application\/json(?:[ \t]*;[ \t]*charset=(?:utf-8|"utf-8"))?$/i.test(contentType)
+  ) {
+    // 放弃未读流，清理失败不应覆盖原始契约错误。
+    response.body?.cancel().catch(() => undefined);
+    const target = targetId ? `规则 ${targetId} 详情` : '规则索引';
+    throw new RuleDataError('invalid-contract', `${target}的 Content-Type 缺失或不符合 JSON 契约`, {
+      targetId
+    });
+  }
+
   // 阶段 5：读取响应体文本（分离流中断 TypeError 与后续 JSON 语法 SyntaxError，同时保留中止语义）
   let rawText: string;
   try {
@@ -280,7 +310,7 @@ export async function fetchRuleDetailChecked(
     const payload = await fetchJsonChecked(
       fetchImpl,
       url,
-      { signal: controller.signal },
+      { signal: controller.signal, cache: 'no-store' },
       expectedRuleId
     );
     return parseRuleDetailDocument(payload, expectedRuleId);
@@ -297,7 +327,7 @@ export async function fetchRuleDetailChecked(
 export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocument> {
   // 违规一：未分出 Request 构造阶段，且忽略 AbortSignal 自定义 reason
   const response = await fetch(url);
-  // 违规二：未检查 response.ok 与 204/205/304 无响应体边界
+  // 违规二：跳过 HTTP 状态、空体边界和 Content-Type 检查，连标为 text/html 的 JSON 也会接收
   // 违规三：未分离读流错误与 JSON 语法错误，且仅靠 TypeScript as 断言跳过完整 Schema 约束与 ID 匹配校验
   const data = (await response.json()) as RuleDetailDocument;
   return data;
@@ -306,17 +336,18 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 
 ## 例外与不适用条件
 
-- 明确约定返回 `204 No Content`（如删除成功）、`205 Reset Content` 或 `304 Not Modified` 的接口，应由契约显式放行对应状态码并跳过 JSON 体解析。
+- 约定返回 `204 No Content`（如删除成功）或 `205 Reset Content` 的接口，应由契约显式放行对应状态码并跳过 JSON 体解析。若应用自行处理条件读取并直接收到 `304 Not Modified`，只能在存在匹配的可复用表示时结合缓存恢复数据。缺少缓存时应重新获取或报告异常，不得把 `304` 当成新的 JSON 或空列表。
 - 经构建工具静态打包内联进代码且已有构建期 Schema 校验的本地常量，不属于运行期外部网络响应；但通过同源 HTTP 请求按需读取的静态 JSON（如本仓 `index.json` 与 `rules/<id>.json`）仍属于外部响应，必须遵守本条。
 
 ## 检查方式与覆盖边界
 
 - **静态类型检查（`type`）**：`tsconfig.app.json`（`strict: true`）配合 `examples/rule-explorer/src/contracts.ts` 与 `loader.ts`，在编译期防止未收窄的 `unknown` 响应载荷直接流入业务状态与视图层。
 - **单元测试与文档正例编译执行（`unit`）**：
-  - `tests/unit/contracts.test.ts` 直接调用生产详情解析器 `parseRuleDetailDocument`（覆盖 **11 个详情字段位置**）与生产索引解析器 `parseRuleIndexDocument`（覆盖 **5 个索引字段位置**），合计覆盖全部 **16 个**长度阈值字段位置的 Ajv 8.20.0 `minLength` Unicode 码点边界、非空白业务约束与业务不变量；同时从生成的 `generated/explorer/rules/FE-API-001.json` 提取并编译执行本条正例（仅调用详情加载函数 `fetchRuleDetailChecked`），验证其阶段错误分类与上述 **11 个详情字段位置** 与生产实现一致（本条详情正例不直接覆盖 5 个索引字段位置）。
+  - `tests/unit/contracts.test.ts` 直接调用生产详情解析器 `parseRuleDetailDocument`（覆盖 **11 个详情字段位置**）与生产索引解析器 `parseRuleIndexDocument`（覆盖 **5 个索引字段位置**），合计覆盖全部 **16 个**长度阈值字段位置的 Ajv 8.20.0 `minLength` Unicode 码点边界、非空白业务约束与业务不变量；同时从生成的 `generated/explorer/rules/FE-API-001.json` 提取并编译执行本条正例（索引走 `fetchJsonChecked`，详情走 `fetchRuleDetailChecked`），验证其阶段错误分类与上述 **11 个详情字段位置** 与生产实现一致（本条详情正例不直接覆盖 5 个索引字段位置）。
   - `tests/unit/handbook-validation.test.ts` 验证 `scripts/lib/rule-validator.mjs` 与 `scripts/lib/generator-core.mjs` 在源文档校验和生成阶段同步拒绝非空白业务长度违规（含纯空白 `verification.checkers[].ruleKey` 等字段），并与运行时解析器保持双向一致。
 - **真实浏览器测试（`browser`）**：
   - **正常真实生成文件加载**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Playwright Chromium（无网络 Mock，默认 `Desktop Chrome` `1280×720` 视口及 `1280px`/`320px` 响应式重排用例）中通过同源 HTTP 加载项目实际生成的 `index.json` 与全部正式规则 `rules/*.json`；
+  - **媒体类型与缓存**：`tests/e2e/rule-explorer.async.spec.ts` 让本地 HTTP 服务返回可缓存的相同合法字节，分别检查索引和详情拒绝 `text/html` 或缺头响应，重试确实再次请求并接受 `application/json; charset=utf-8`。单测还执行本条反例，确认它会误收这两种响应。
   - **双视口受控异常注入与重试恢复（`320px` 与 `1280px`）**：`tests/e2e/rule-explorer.async.spec.ts` 在 `320px` 与 `1280px` 双视口分别向索引与 `FE-API-001` 详情注入补充平面非法长度标题（`"𠮷规则"`、`"😀😀"`），验证拒绝展示且不保留为有效状态，并在真实重试收到合法响应后恢复显示；
   - **默认视口受控异常注入与重试恢复（`Desktop Chrome` `1280×720`）**：同文件在默认视口验证初始索引 HTTP 500、重复 ID 索引、普通短标题（`"X"`）索引与 `FE-API-001` 详情、以及 `FE-API-001` 详情 HTTP 500 的拒绝展示、上下文保留与点击/键盘重试恢复；
   - **默认视口受控异常注入——仅验证错误归类与拒绝（`Desktop Chrome` `1280×720`）**：同文件在默认视口验证含未声明额外字段的 `FE-JS-001` 详情（`additionalProperties: false`）、非法 JSON、HTTP 204、HTTP 200 响应体流读取中断与目标 ID 错配响应的错误分类与拒绝展示（上述 5 项用例聚焦错误归类与拒绝，未逐项扩展双视口或重试恢复断言）。

@@ -19,7 +19,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **试一次部分成功。** 在允许逐项处理的接口上，让一条成功、另一条因版本冲突被拒。只更新成功行，保留失败对象及原因，刷新后再决定能否重试。若出现“已全部批准”的提示、整批重发或焦点掉回页首，记录对应缺陷。重新打开两条详情，核对各自最终状态及操作记录。若契约规定整批原子执行，改验冲突后本次请求未写入任何一条。
 
-参阅 [FE-CMP-002](./guide/ch06.md#fe-cmp-002)、[FE-A11Y-001](./guide/ch13.md#fe-a11y-001)、[FE-API-002](./guide/ch12.md#fe-api-002)。
+参阅 [FE-CMP-002](./guide/ch06.md#fe-cmp-002)、[FE-A11Y-001](./guide/ch13.md#fe-a11y-001)、[FE-A11Y-004](./guide/ch13.md#fe-a11y-004)、[FE-API-002](./guide/ch12.md#fe-api-002)、[FE-API-006](./guide/ch12.md#fe-api-006)。
 
 ## 列表搜索、筛选与分页 {#search}
 
@@ -27,7 +27,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **制造乱序。** 先发 A 再发 B，让 B 先成功，分别让 A 迟到成功和失败。只显示 B 的数据、状态与页码。再让 A 在 B 加载中结束，确认加载提示仍在。若 B 失败，保留条件供重试，明确标出仍展示的旧数据。把超时显示为“没有订单”会误导用户停止处理。另测末页唯一记录移除后按契约回到有效页。
 
-参阅 [FE-ASYNC-001](./guide/ch12.md#fe-async-001)、[FE-UX-001](./guide/ch13.md#fe-ux-001)、[FE-TEST-001](./guide/ch18.md#fe-test-001)。
+参阅 [FE-ASYNC-001](./guide/ch12.md#fe-async-001)、[FE-API-003](./guide/ch12.md#fe-api-003)、[FE-UX-001](./guide/ch13.md#fe-ux-001)、[FE-UX-008](./guide/ch13.md#fe-ux-008)、[FE-TEST-001](./guide/ch18.md#fe-test-001)。
 
 **动手验收** · 在 [Rule Explorer](./examples.md) 的“检索规则”框输入 `fehtml001`，应只剩一条对应规则。改为“不可能存在的规则词XYZ”，用 Tab 到“清空筛选并恢复列表”，按 Enter，检查列表恢复且焦点回到检索框。详情乱序与重试可对照 `tests/e2e/rule-explorer.async.spec.ts` 的受控请求。样板在本地筛选目录，服务端分页另验。把结果记入[审核清单](#review)。
 
@@ -37,7 +37,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **验拒绝与未知结果。** 先让服务端拒绝一个字段，检查错误能从该字段找到，其他安全输入仍在。改正后快速按两次提交，核对只发起一次写入。再模拟写入后回执丢失，提示“保存结果待确认”，按契约查操作结果或重新读取详情。没有可靠的查询或幂等约定时，保留核对入口，避免再次发送。只弹“已保存”却刷新后丢失是失败。
 
-参阅 [FE-HTML-001](./guide/ch02.md#fe-html-001)、[FE-UX-002](./guide/ch13.md#fe-ux-002)、[FE-API-002](./guide/ch12.md#fe-api-002)。
+参阅 [FE-HTML-001](./guide/ch02.md#fe-html-001)、[FE-UX-002](./guide/ch13.md#fe-ux-002)、[FE-UX-004](./guide/ch13.md#fe-ux-004)、[FE-API-002](./guide/ch12.md#fe-api-002)。
 
 **样板边界** · [React/Next 与 SvelteKit](./examples.md) 的清单校验可观察快速重复提交时的 POST 次数和回执。浏览器本地收藏与服务端校验分开看，业务数据库写入需另有证据。
 
@@ -47,7 +47,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **试一次换序。** 选中订单甲，按金额重排，再翻页返回。检查焦点、勾选、提示数量和实际请求目标。用行号保存选择会在重排后误操作订单乙。若刷新发现甲已失效，更新选择并说明变化，再让用户确认剩余目标。仅需二维阅读的宽表可在表格区域内滚动，核对键盘能到最后一列并离开表格。
 
-参阅 [FE-CMP-001](./guide/ch06.md#fe-cmp-001)、[FE-HTML-002](./guide/ch02.md#fe-html-002)、[FE-A11Y-003](./guide/ch13.md#fe-a11y-003)。
+参阅 [FE-CMP-001](./guide/ch06.md#fe-cmp-001)、[FE-HTML-002](./guide/ch02.md#fe-html-002)、[FE-A11Y-003](./guide/ch13.md#fe-a11y-003)、[FE-UX-005](./guide/ch13.md#fe-ux-005)、[FE-API-006](./guide/ch12.md#fe-api-006)。
 
 ## 文件上传、下载与预览 {#files}
 
@@ -55,7 +55,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **逐项核验。** 让一个文件被拒，另一个完成，检查成功项仍可用。中断后先查上传状态，按协议续传或重新选择。预览只走项目允许的安全路径，文件名按文本展示，切换文件后清除旧预览并释放临时资源。让下载链接过期，确认页面提示重新获取且重新校验权限。对照下载内容与已知样本，防止把登录页当文件保存。
 
-参阅 [FE-API-001](./guide/ch12.md#fe-api-001)、[FE-SEC-001](./guide/ch15.md#fe-sec-001)、[FE-PERF-003](./guide/ch14.md#fe-perf-003)。
+参阅 [FE-API-001](./guide/ch12.md#fe-api-001)、[FE-API-007](./guide/ch12.md#fe-api-007)、[FE-API-008](./guide/ch12.md#fe-api-008)、[FE-SEC-001](./guide/ch15.md#fe-sec-001)、[FE-PERF-003](./guide/ch14.md#fe-perf-003)。
 
 ## 登录、权限与会话 {#session}
 
@@ -63,7 +63,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **交替使用两个测试账号。** 用有权限账号打开详情，退出后换成无权限账号，尝试从历史记录返回。检查旧内容、缓存、迟到响应和服务端首屏均未暴露前一账号的数据。再用过期会话触发多个读取请求，核对只需完成一次登录，允许的读取能恢复，写入没有自动重放，日志中没有凭据。
 
-参阅 [FE-SEC-002](./guide/ch15.md#fe-sec-002)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)、[FE-API-002](./guide/ch12.md#fe-api-002)。
+参阅 [FE-SEC-002](./guide/ch15.md#fe-sec-002)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)、[FE-SSR-005](./guide/ch11.md#fe-ssr-005)、[FE-API-002](./guide/ch12.md#fe-api-002)。
 
 **样板边界** · [Next、Nuxt 与 SvelteKit](./examples.md) 用不同演示视角检查并发 SSR 响应隔离。演示视角不提供身份认证，登录和授权要在业务环境另验。
 
@@ -89,7 +89,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **换一种输入再走一次。** 用键盘关闭抽屉并确认焦点回到触发位置，再用触摸完成相同任务。网络失败后仍能修改条件并重试。真机另查软键盘展开、旋转及底部固定栏遮挡，开启减少动态效果后仍应看得出状态变化。
 
-参阅 [FE-CSS-002](./guide/ch03.md#fe-css-002)、[FE-A11Y-001](./guide/ch13.md#fe-a11y-001)、[FE-A11Y-003](./guide/ch13.md#fe-a11y-003)。[原生样板](./examples.md) 可复查窄屏检索和空态恢复，视口模拟不能证明真机键盘表现。
+参阅 [FE-CSS-002](./guide/ch03.md#fe-css-002)、[FE-CSS-005](./guide/ch03.md#fe-css-005)、[FE-A11Y-001](./guide/ch13.md#fe-a11y-001)、[FE-A11Y-007](./guide/ch13.md#fe-a11y-007)、[FE-A11Y-003](./guide/ch13.md#fe-a11y-003)。[原生样板](./examples.md) 可复查窄屏检索和空态恢复，视口模拟不能证明真机键盘表现。
 
 ## 国际化与主题切换 {#i18n}
 
@@ -97,7 +97,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **带着错误切换。** 用跨日时刻、零金额和长译文，在表单报错后切语言和深浅主题。检查输入、错误关联、按钮、焦点轮廓和提交值。模拟缺词条时按项目约定回退到可读文本。SSR 页面再对照首次响应和水合后的语言、时区与主题，排查首屏内容跳变。
 
-参阅 [FE-CSS-003](./guide/ch03.md#fe-css-003)、[FE-GEN-001](./guide/ch01.md#fe-gen-001)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)。
+参阅 [FE-CSS-003](./guide/ch03.md#fe-css-003)、[FE-GEN-001](./guide/ch01.md#fe-gen-001)、[FE-UX-007](./guide/ch13.md#fe-ux-007)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)。
 
 ## 前后端联调 {#integration}
 
@@ -105,7 +105,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **打破一个假设。** 分别送回有效详情、错 ID、损坏的 JSON 和不符合该接口约定的空响应。记录哪一步发现问题，确认无错误数据进入缓存，恢复有效响应后能重试。把所有 2xx 都显示为成功，或仅凭类型断言接收，会漏掉这些差异。
 
-参阅 [FE-API-001](./guide/ch12.md#fe-api-001)、[FE-TS-002](./guide/ch05.md#fe-ts-002)、[FE-TEST-002](./guide/ch18.md#fe-test-002)。
+参阅 [FE-API-001](./guide/ch12.md#fe-api-001)、[FE-API-004](./guide/ch12.md#fe-api-004)、[FE-TS-002](./guide/ch05.md#fe-ts-002)、[FE-TEST-002](./guide/ch18.md#fe-test-002)。
 
 **对照样板** · [Rule Explorer](./examples.md) 的 `tests/e2e/rule-explorer.real.spec.ts` 读取真实生成文件，异步套件另行注入故障。[Angular](./examples.md) 可检查加载失败与“重试加载”。将这些结果与业务服务的真实联调记录分开。
 
@@ -115,7 +115,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **一次替换一个边界。** 先用同一组链接和数据跑原路径，再换组件重跑。刻意让一次读取失败，核对重试、返回及离开页面后的请求清理。若参数丢失或重复订阅，隔离改动并恢复可用实现再定位。只看新组件截图或顺手改依赖版本会失去对照。退役旧入口前核实支持承诺与数据保护要求。
 
-参阅 [FE-AGT-002](./guide/ch19.md#fe-agt-002)、[FE-ARCH-002](./guide/ch17.md#fe-arch-002)、[FE-PERF-003](./guide/ch14.md#fe-perf-003)。
+参阅 [FE-AGT-002](./guide/ch19.md#fe-agt-002)、[FE-AGT-005](./guide/ch19.md#fe-agt-005)、[FE-ARCH-002](./guide/ch17.md#fe-arch-002)、[FE-ARCH-004](./guide/ch17.md#fe-arch-004)、[FE-PERF-003](./guide/ch14.md#fe-perf-003)。
 
 ## 开发清单 {#development}
 

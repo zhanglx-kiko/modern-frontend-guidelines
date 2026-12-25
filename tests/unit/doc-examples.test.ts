@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { ESLint } from 'eslint';
 import ts from 'typescript';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchJsonChecked, type FetchLike } from '../../examples/rule-explorer/src/loader.js';
 import {
   parseSafeMarkdownBlocks,
@@ -78,6 +78,186 @@ async function flushMicrotasks(rounds = 8): Promise<void> {
     await Promise.resolve();
   }
 }
+
+describe('FE-UX-008 list feedback from the handbook', () => {
+  it.each([false, true])(
+    'distinguishes an empty page from an empty query (filtered=%s)',
+    (filtered) => {
+      const blocks = extractPositiveCodeBlocks('FE-UX-008');
+      expect(blocks.map((block) => block.lang)).toEqual(['js']);
+      const describeList = new Function(`${blocks[0]!.text}\nreturn describeList;`)() as (
+        state: Record<string, unknown>
+      ) => string;
+      const first = { kind: 'loaded', rows: [], filtered, firstPage: true };
+      const later = { ...first, firstPage: false };
+      for (const empty of [first, later]) {
+        expect(describeList({ ...empty, next: 't' })).toBe('本页暂无账单，可继续加载');
+        expect(describeList({ ...empty, rows: [12, 13], next: 't' })).toBe('本页显示 2 笔');
+      }
+      expect(describeList({ ...later, next: null })).toBe('本页没有更多账单');
+      expect(describeList(first)).toBe(filtered ? '当前条件没有匹配的账单' : '本账期还没有账单');
+      expect(describeList({ kind: 'loading' })).toBe('正在查询账单…');
+      expect(describeList({ kind: 'error', publicMessage: '无法查看账单' })).toBe('无法查看账单');
+    }
+  );
+});
+
+describe('FE-SSR-003 Nuxt handler and key contracts', () => {
+  const detail = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'generated/explorer/rules/FE-SSR-003.json'), 'utf8')
+  ) as {
+    sections: { compliantExamples: string };
+    verification: { manualReviewPoints: string[] };
+    sources: { type: string; basis: string }[];
+  };
+
+  it('bounds the detail example to the two-argument handler and forwards its signal', async () => {
+    const block = extractPositiveCodeBlocks('FE-SSR-003').find((b) => b.lang === 'vue');
+    const script = block?.text.match(/<script setup lang="ts">([\s\S]*?)<\/script>/)?.[1];
+    if (!script) throw new Error('Missing Nuxt detail setup');
+    // 只复现签名。框架的真实 SSR、水合、截止时间与重试由 verify:examples 独立验证。
+    const vueRequire = createRequire(path.join(repoRoot, 'examples/vue-nuxt/package.json'));
+    const setup = compileTsCodeBlock(
+      script.replace(
+        'const route = useRoute();',
+        'export async function setup(route, useAsyncData, $fetch) {'
+      ) + '\n}',
+      (id) => {
+        if (id === 'vue') return vueRequire(id) as unknown;
+        throw new Error(`Unexpected import: ${id}`);
+      }
+    ).setup as (route: unknown, useAsyncData: unknown, fetch: unknown) => Promise<void>;
+    type Handler = (app: object, context?: { signal: AbortSignal }) => Promise<unknown>;
+    const register = vi.fn<
+      (key: () => string, handler: Handler, options: { timeout: number }) => object
+    >(() => ({}));
+    const rule = { id: 'FE-JS-001', title: '规则一', summary: '公开摘要' };
+    const fetch = vi.fn(async () => rule);
+    const { reactive } = vueRequire('vue') as { reactive: <T extends object>(value: T) => T };
+    const route = reactive({ params: { id: rule.id } });
+    await setup(route, register, fetch);
+    const [key, handler, options] = register.mock.calls[0]!;
+    expect(key()).toBe('rule-detail-FE-JS-001');
+    expect(options.timeout).toBe(8_000);
+    await expect(handler({})).rejects.toBeInstanceOf(TypeError);
+    expect(fetch).not.toHaveBeenCalled();
+    const { signal } = new AbortController();
+    await expect(handler({}, { signal })).resolves.toEqual(rule);
+    expect(fetch).toHaveBeenCalledWith('/api/rules/FE-JS-001', { signal, retry: 0 });
+    route.params.id = 'FE-JS-002';
+    expect(key()).toBe('rule-detail-FE-JS-002');
+    await expect(handler({}, { signal })).rejects.toThrow('详情与目标不匹配');
+    expect(detail.sections.compliantExamples.split('```vue')[0]).toContain('4.2.0');
+  });
+
+  it('reuses only matching initial payload for the fixed-key list and fetches on refresh', async () => {
+    const block = extractPositiveCodeBlocks('FE-SSR-003').find((item) => item.lang === 'ts');
+    if (!block) throw new Error('Missing fixed-key list example');
+
+    type Result = { page: number; filter: string };
+    type Cache = Record<string, Result>;
+    type CacheApp = { isHydrating: boolean; payload: { data: Cache }; static: { data: Cache } };
+    type Cause = 'initial' | 'watch' | 'refresh:manual' | 'refresh:hook';
+    type Options = {
+      timeout: number;
+      dedupe: string;
+      getCachedData?: (key: string, app: CacheApp, context: { cause: Cause }) => Result | undefined;
+    };
+    const page = { value: 1 };
+    const filter = { value: 'all' };
+    const state = {
+      data: { value: undefined as Result | undefined },
+      status: { value: 'idle' },
+      refresh: vi.fn(async () => undefined)
+    };
+    const watch = vi.fn<(inputs: object[], callback: () => Promise<void>) => void>();
+    const register = vi.fn<
+      (
+        key: string,
+        handler: (app: CacheApp, ctx: { signal: AbortSignal }) => Result,
+        options: Options
+      ) => typeof state
+    >(() => state);
+    const readPage = vi.fn<(page: number, filter: string, signal: AbortSignal) => Result>(
+      (page, filter) => ({ page, filter })
+    );
+    const setup = compileTsCodeBlock(
+      'export async function setup(page, filter, useAsyncData, readPage, computed, watch) {\n' +
+        block.text +
+        '\nreturn visiblePage;\n}',
+      (id) => {
+        throw new Error(`Unexpected import: ${id}`);
+      }
+    ).setup as (
+      page: object,
+      filter: object,
+      register: unknown,
+      readPage: unknown,
+      computed: (read: () => unknown) => { readonly value: unknown },
+      watch: unknown
+    ) => Promise<{ readonly value: unknown }>;
+    const visible = await setup(
+      page,
+      filter,
+      register,
+      readPage,
+      (read) => ({
+        get value() {
+          return read();
+        }
+      }),
+      watch
+    );
+
+    const [key, handler, options] = register.mock.calls[0]!;
+    const initial = { page: 1, filter: 'all' };
+    const payload = { data: { [key]: initial } };
+    const staticPayload = { data: { [key]: { ...initial } } };
+    const app = { isHydrating: true, payload, static: staticPayload };
+    expect(options.getCachedData?.(key, app, { cause: 'initial' })).toBe(initial);
+    app.isHydrating = false;
+    expect(options.getCachedData?.(key, app, { cause: 'initial' })).toBe(staticPayload.data[key]);
+    expect(
+      options.getCachedData?.(key, { ...app, static: { data: {} } }, { cause: 'initial' })
+    ).toBeUndefined();
+    for (const cause of ['watch', 'refresh:manual', 'refresh:hook'] as const) {
+      expect(options.getCachedData?.(key, app, { cause })).toBeUndefined();
+    }
+
+    state.data.value = initial;
+    state.status.value = 'success';
+    expect(visible.value).toEqual(initial);
+    page.value = 2;
+    expect(options.getCachedData?.(key, app, { cause: 'initial' })).toBeUndefined();
+    expect(visible.value).toBeNull();
+    filter.value = 'open';
+    const { signal } = new AbortController();
+    state.data.value = handler(app, { signal });
+    expect(readPage).toHaveBeenCalledExactlyOnceWith(2, 'open', signal);
+    for (const status of ['pending', 'error']) {
+      state.status.value = status;
+      expect(visible.value).toBeNull();
+    }
+    state.status.value = 'success';
+    expect(visible.value).toEqual({ page: 2, filter: 'open' });
+    expect(options).toMatchObject({ timeout: 8_000, dedupe: 'cancel' });
+    expect(options).not.toHaveProperty('watch');
+    expect(watch).toHaveBeenCalledExactlyOnceWith([page, filter], expect.any(Function));
+    expect(state.refresh).not.toHaveBeenCalled();
+    await watch.mock.calls[0]![1]();
+    expect(state.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('distinguishes independent results from a refreshed single list in policy and review points', () => {
+    for (const text of [
+      detail.sources.find((source) => source.type === 'LX')?.basis,
+      detail.verification.manualReviewPoints.join(' ')
+    ]) {
+      expect(text).toContain('独立');
+      expect(text).toMatch(/固定键.*(监听|watch).*刷新/);
+    }
+  });
+});
 
 describe('R4-A FE-VUE-002 executable positive examples (Vue 3.5+ and Vue 3.0-3.4 compat modules)', () => {
   const vueNuxtNodeModules = path.join(repoRoot, 'examples/vue-nuxt/node_modules');
@@ -873,6 +1053,7 @@ describe('R4-C FE-API-002 extracted positive example & Rule Explorer loader time
           ({
             ok: true,
             status: 200,
+            headers: new Headers({ 'content-type': 'application/json' }),
             text: () =>
               new Promise<string>((_res, rej) => {
                 init?.signal?.addEventListener('abort', () => rej(init.signal?.reason));

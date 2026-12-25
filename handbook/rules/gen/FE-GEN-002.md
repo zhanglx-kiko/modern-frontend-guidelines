@@ -58,6 +58,8 @@ exceptions:
 relatedRules:
   - FE-GEN-001
   - FE-ARCH-001
+  - FE-GEN-003
+  - FE-GEN-004
 keywords:
   zh:
     - 语义化命名
@@ -83,11 +85,12 @@ keywords:
 2. **收敛魔法常量**：
    - 对承载业务规则、协议约束、防抖/超时阈值或跨处复用的原始数字与字符串字面量，提取为具名常量（集中定义于模块顶部或领域常量模块），使修改点唯一且意图自明。
 3. **控制分支嵌套与函数职责**：
-   - 在前置校验、权限拦截与边界退化场景优先使用**卫语句（早返回 / `continue`）**，将核心主流程保持在低缩进层级（常规业务函数建议不超过 3 层有效分支嵌套）；当单个分支混合多个不相关职责时提取具名纯辅助函数。
+   - 在前置校验、权限拦截与边界退化场景优先使用**卫语句（早返回 / `continue`）**，将核心主流程保持在低缩进层级；当单个分支混合多个不相关职责时提取具名纯辅助函数。
 4. **注释说明意图、不变量与边界，而非复述代码**：
    - 优先通过清晰的命名与结构实现自解释；当代码包含非显而易见的平台差异、并发时序不变量、安全边界、性能权衡或特意保留的兼容行为时，使用简短注释说明**为什么（Why）**以及**前提/边界**。
    - 重构逻辑时必须同步更新或删除失效注释，严禁保留与实现相矛盾的注释。
-5. **来源效力界定**：本条借鉴了 Google TypeScript Style Guide（标注为 `INDUSTRY` 业界工程参考）的命名与注释原则，并结合凌霄版 `LX` 工程实践整理为【推荐】条款；该参考并非 ECMAScript 或 TypeScript 语言标准。
+
+**区分展示值和协议单位。** 同样写“5 MB”，产品可能指 5,000,000 字节，也可能指 5 × 1024² 字节。先核对服务端上限，再统一常量、提示、边界样本。
 
 ## 原因与典型错误后果
 
@@ -127,8 +130,12 @@ export function validateAttachmentCandidate(candidate: UploadCandidate | null): 
     return { ok: false, reason: `不支持的文件类型：${candidate.mimeType}` };
   }
 
-  if (candidate.sizeBytes <= 0 || candidate.sizeBytes > MAX_ATTACHMENT_BYTES) {
-    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MB' };
+  if (
+    !Number.isSafeInteger(candidate.sizeBytes) ||
+    candidate.sizeBytes <= 0 ||
+    candidate.sizeBytes > MAX_ATTACHMENT_BYTES
+  ) {
+    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MiB' };
   }
 
   return { ok: true };

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isFenceClose, parseFenceOpen } from './handbook-loader.mjs';
 import { CONTRACT_MIN_LENGTHS, checkContractStringLength } from './rule-validator.mjs';
 
 export const GENERATED_BY = 'scripts/generate.mjs';
@@ -265,6 +266,25 @@ function buildIndexRecord(details, data) {
   };
 }
 
+// 正文的 H3/H4 在各阅读入口下属于规则小节。示例中的 Markdown 必须原样保留。
+function nestSection(markdown, parentLevel) {
+  let fence = null;
+  return markdown
+    .split('\n')
+    .map((line) => {
+      if (fence) {
+        if (isFenceClose(line, fence.char, fence.length)) fence = null;
+        return line;
+      }
+      fence = parseFenceOpen(line);
+      return line.replace(
+        /^( {0,3})(#{3,4})(?=[ \t])/,
+        (_, indent, marks) => indent + '#'.repeat(Math.min(6, parentLevel + marks.length - 2))
+      );
+    })
+    .join('\n');
+}
+
 function renderFullChineseHandbook(details, indexRecord, data) {
   const totalChapters = data.chaptersRegistry.chapters.length;
   const implementedChapters = data.chaptersRegistry.chapters.filter(
@@ -297,11 +317,11 @@ function renderFullChineseHandbook(details, indexRecord, data) {
   lines.push('---');
   lines.push('');
   lines.push(
-    '离线阅读可从目录选章或搜索完整编号。遇到列表旧响应覆盖新结果，先查 `FE-ASYNC-001`，再查 `FE-UX-001` 设计失败恢复。每条先核适用范围和例外，再用正反例与检查方式验收。'
+    '从[章节目录](#按章节查阅)选章，或直接查动作。列表闪回旧数据看 [FE-ASYNC-001](#fe-async-001)，批量批准只成功一部分看 [FE-API-006](#fe-api-006)，审核导出有没有真正完成看 [FE-AGT-004](#fe-agt-004)。先核适用场景，再按正反例重现。'
   );
   lines.push('');
   lines.push(
-    '仓库另附任务与开发、审核清单 `site/scenarios.md`、双语提示词 `skills/modern-frontend-guidelines/workflows.md` 和本地打印指南 `docs/print.md`。阅读本手册无需安装工具。'
+    '还可按[业务场景](./site/scenarios.md)对照验收清单、选择[双语提示词](./skills/modern-frontend-guidelines/workflows.md)或[导出 PDF](./docs/print.md)。阅读无需安装工具。'
   );
   lines.push('');
   lines.push('## 凡例、三级约束与多维作用域');
@@ -341,7 +361,7 @@ function renderFullChineseHandbook(details, indexRecord, data) {
   lines.push('');
   lines.push('---');
   lines.push('');
-  lines.push('## 二十章总体建设结构与当前完成范围');
+  lines.push('## 按章节查阅');
   lines.push('');
   if (plannedChapters.length === 0) {
     lines.push(
@@ -365,7 +385,7 @@ function renderFullChineseHandbook(details, indexRecord, data) {
     const count = countByChapter.get(ch.code) ?? 0;
     const statusLabel = ch.status === 'implemented' ? '已建立首版规则' : '计划建设';
     lines.push(
-      `| ${ch.code} | ${ch.titleZh} | ${ch.titleEn} | ${statusLabel} | ${ch.plannedPhase} | ${count} |`
+      `| ${ch.code} | ${count ? `[${ch.titleZh}](#chapter-${ch.code})` : ch.titleZh} | ${ch.titleEn} | ${statusLabel} | ${ch.plannedPhase} | ${count} |`
     );
   }
 
@@ -387,12 +407,46 @@ function renderFullChineseHandbook(details, indexRecord, data) {
     const chapterRules = byChapter.get(ch.code);
     if (!chapterRules || chapterRules.length === 0) continue;
 
+    lines.push(`<a id="chapter-${ch.code}"></a>`, '');
     lines.push(`### 第 ${ch.code} 章 ${ch.titleZh}`);
+    lines.push('', escapeMarkdownInlineText(ch.summaryZh), '');
+    for (const entry of chapterRules) {
+      lines.push(
+        `- [${entry.id}](#${entry.id.toLowerCase()}) · ${escapeMarkdownInlineText(entry.titleZh)}`
+      );
+    }
     lines.push('');
 
     for (const detail of chapterRules) {
+      lines.push(`<a id="${detail.id.toLowerCase()}"></a>`, '');
       lines.push(`#### ${detail.id}【${detail.level}】${escapeMarkdownInlineText(detail.titleZh)}`);
       lines.push('');
+      lines.push(`> ${escapeMarkdownInlineText(detail.scope.scenarios[0])}`, '');
+      lines.push('##### 正文规定');
+      lines.push('');
+      lines.push(nestSection(detail.sections.specification, 5));
+      lines.push('');
+      lines.push('##### 原因与典型错误后果');
+      lines.push('');
+      lines.push(nestSection(detail.sections.rationale, 5));
+      lines.push('');
+      lines.push('##### 正例');
+      lines.push('');
+      lines.push(nestSection(detail.sections.compliantExamples, 5));
+      lines.push('');
+      lines.push('##### 反例');
+      lines.push('');
+      lines.push(nestSection(detail.sections.nonCompliantExamples, 5));
+      lines.push('');
+      lines.push('##### 例外与不适用条件');
+      lines.push('');
+      lines.push(nestSection(detail.sections.exceptionsDetail, 5));
+      lines.push('');
+      lines.push('##### 检查方式与覆盖边界');
+      lines.push('');
+      lines.push(nestSection(detail.sections.verificationBoundary, 5));
+      lines.push('');
+      lines.push('##### 适用范围与核验依据', '');
       lines.push(`- **英文标题**：${escapeMarkdownInlineText(detail.titleEn)}`);
       lines.push(`- **英文摘要**：${escapeMarkdownInlineText(detail.summaryEn)}`);
       lines.push(
@@ -405,34 +459,11 @@ function renderFullChineseHandbook(details, indexRecord, data) {
         `- **验证方式**：${escapeMarkdownInlineText(formatPrimaryGateZh(detail.verification))} | **覆盖程度**：${COVERAGE_LABEL_ZH.get(detail.verification.coverage)}`
       );
       if (detail.relatedRules.length > 0) {
-        lines.push(`- **关联规则**：${detail.relatedRules.map((id) => `\`${id}\``).join('、')}`);
+        lines.push(
+          `- **关联规则**：${detail.relatedRules.map((id) => `[\`${id}\`](#${id.toLowerCase()})`).join('、')}`
+        );
       }
       lines.push('');
-      lines.push('##### 正文规定');
-      lines.push('');
-      lines.push(detail.sections.specification);
-      lines.push('');
-      lines.push('##### 原因与典型错误后果');
-      lines.push('');
-      lines.push(detail.sections.rationale);
-      lines.push('');
-      lines.push('##### 正例');
-      lines.push('');
-      lines.push(detail.sections.compliantExamples);
-      lines.push('');
-      lines.push('##### 反例');
-      lines.push('');
-      lines.push(detail.sections.nonCompliantExamples);
-      lines.push('');
-      lines.push('##### 例外与不适用条件');
-      lines.push('');
-      lines.push(detail.sections.exceptionsDetail);
-      lines.push('');
-      lines.push('##### 检查方式与覆盖边界');
-      lines.push('');
-      lines.push(detail.sections.verificationBoundary);
-      lines.push('');
-      lines.push('##### 来源依据与边界');
       lines.push('');
       for (const src of detail.sources) {
         const refLink = src.url
@@ -446,6 +477,7 @@ function renderFullChineseHandbook(details, indexRecord, data) {
         );
       }
       lines.push('');
+      lines.push(`[返回本章](#chapter-${ch.code}) · [章节目录](#按章节查阅)`, '');
       lines.push('---');
       lines.push('');
     }
@@ -499,7 +531,7 @@ function renderEnglishRuleReference(details, indexRecord, data) {
   );
   lines.push('');
   lines.push(
-    'Pick a task in the [scenario guide](../site/en/scenarios.md), choose a [prompt](../skills/modern-frontend-guidelines/workflows.md), or look up a full rule ID in the offline Chinese manual.'
+    'Pick a task in the [scenario guide](../site/en/scenarios.md), choose a [prompt](../skills/modern-frontend-guidelines/workflows.md), or select a summary below for the Chinese clause, examples and exceptions.'
   );
   lines.push('');
   const totalChapters = data.chaptersRegistry.chapters.length;
@@ -530,7 +562,7 @@ function renderEnglishRuleReference(details, indexRecord, data) {
   for (const detail of details) {
     const levelEn = LEVEL_EN_MAP.get(detail.level);
     lines.push(
-      `| \`${detail.id}\` | ${levelEn} | ${detail.chapter} | \`${detail.domain}\` | ${escapeMarkdownTableCell(detail.summaryEn)} | ${escapeMarkdownTableCell(formatScopeSummaryEn(detail.scope))} | ${escapeMarkdownTableCell(formatPrimaryGateEn(detail.verification))} |`
+      `| \`${detail.id}\` | ${levelEn} | ${detail.chapter} | \`${detail.domain}\` | [${escapeMarkdownTableCell(detail.summaryEn)}](../现代前端开发手册（凌霄版）.md#${detail.id.toLowerCase()}) | ${escapeMarkdownTableCell(formatScopeSummaryEn(detail.scope))} | ${escapeMarkdownTableCell(formatPrimaryGateEn(detail.verification))} |`
     );
   }
   lines.push('');
@@ -827,23 +859,30 @@ function renderSkillReferenceSlice(sliceDef, details, data) {
       lines.push('');
       lines.push('#### 正文规定');
       lines.push('');
-      lines.push(detail.sections.specification);
+      lines.push(nestSection(detail.sections.specification, 4));
       lines.push('');
+      lines.push('#### 原因与典型错误后果', '', nestSection(detail.sections.rationale, 4), '');
       lines.push('#### 正例');
       lines.push('');
-      lines.push(detail.sections.compliantExamples);
+      lines.push(nestSection(detail.sections.compliantExamples, 4));
       lines.push('');
       lines.push('#### 反例');
       lines.push('');
-      lines.push(detail.sections.nonCompliantExamples);
+      lines.push(nestSection(detail.sections.nonCompliantExamples, 4));
       lines.push('');
       lines.push('#### 例外与检查边界');
       lines.push('');
-      lines.push(detail.sections.exceptionsDetail);
+      lines.push(nestSection(detail.sections.exceptionsDetail, 4));
       lines.push('');
-      lines.push(detail.sections.verificationBoundary);
+      lines.push(nestSection(detail.sections.verificationBoundary, 4));
       lines.push('');
-      lines.push('#### 人工评审要点');
+      lines.push('#### 依据与边界', '');
+      for (const src of detail.sources) {
+        lines.push(
+          `- ${src.type} · ${escapeMarkdownInlineText(src.name)}（${src.verifiedAt}）。${escapeMarkdownInlineText(src.basis)} ${escapeMarkdownInlineText(src.boundary)}`
+        );
+      }
+      lines.push('', '#### 人工评审要点');
       lines.push('');
       for (const point of detail.verification.manualReviewPoints) {
         lines.push(`- ${point}`);
@@ -885,6 +924,14 @@ function renderSkillGateDictionary(details, indexRecord, data) {
     lines.push(
       `| \`${detail.id}\` | 【${detail.level}】 | ${detail.chapter} | \`${detail.domain}\` | ${escapeMarkdownTableCell(detail.titleZh)} | ${escapeMarkdownTableCell(formatPrimaryGateZh(detail.verification))} | ${COVERAGE_LABEL_ZH.get(detail.verification.coverage)} | ${sliceLink} |`
     );
+  }
+  // 保持门禁表的列宽，另按一行一条组织双语检索词，便于离线全文查找。
+  lines.push('', '## 按业务词查找 / Find by keyword', '');
+  for (const rule of indexRecord.rules) {
+    const terms = [...rule.keywordsZh, ...rule.keywordsEn].map((term) =>
+      escapeMarkdownInlineText(term)
+    );
+    lines.push(`- [${rule.id}](${chapterToSlice.get(rule.chapter)}) · ${terms.join(' · ')}`);
   }
   lines.push('');
   return `${lines.join('\n')}`;
@@ -966,7 +1013,7 @@ function renderSiteChapterPage(chapter, chapterRules, ruleToChapter, keywordsByR
   lines.push(`# 第 ${chapter.code} 章 ${escapeVitePressInlineText(chapter.titleZh)}`);
   lines.push('');
   lines.push(
-    `> **${escapeVitePressInlineText(chapter.titleEn)}** — 本章收录 **${chapterRules.length}** 条正式规则（v${data.handbookVersion} 首版基线）。`
+    `> ${escapeVitePressInlineText(chapter.summaryZh)} · 共 ${chapterRules.length} 条 · v${data.handbookVersion} · [全部章节](./overview)`
   );
   lines.push('');
   lines.push('| 规则 ID | 约束等级 | 规则标题 | 检查方式与工具键 |');
@@ -990,6 +1037,9 @@ function renderSiteChapterPage(chapter, chapterRules, ruleToChapter, keywordsByR
       `## ${detail.id}【${detail.level}】${escapeVitePressInlineText(detail.titleZh)} {#${anchor}}`
     );
     lines.push('');
+    lines.push(`> ${escapeVitePressInlineText(detail.scope.scenarios[0])}`, '');
+    lines.push(nestSection(detail.sections.specification, 3), '');
+    lines.push('::: details 适用范围、英文摘要与验证方式', '');
     lines.push(`- **英文标题**：${escapeVitePressInlineText(detail.titleEn)}`);
     lines.push(`- **英文摘要**：${escapeVitePressInlineText(detail.summaryEn)}`);
     lines.push(
@@ -1009,39 +1059,29 @@ function renderSiteChapterPage(chapter, chapterRules, ruleToChapter, keywordsByR
         `- **检索关键词**：${allKeywords.map((kw) => escapeVitePressInlineText(kw)).join(' · ')}`
       );
     }
-    if (detail.relatedRules.length > 0) {
-      const links = detail.relatedRules.map((relId) => {
-        const relCh = ruleToChapter.get(relId);
-        return relCh ? `[\`${relId}\`](./ch${relCh}#${relId.toLowerCase()})` : `\`${relId}\``;
-      });
-      lines.push(`- **关联规则**：${links.join('、')}`);
-    }
     lines.push('');
-    lines.push('### 正文规定');
-    lines.push('');
-    lines.push(detail.sections.specification);
-    lines.push('');
+    lines.push(':::', '');
     lines.push('### 原因与典型错误后果');
     lines.push('');
-    lines.push(detail.sections.rationale);
+    lines.push(nestSection(detail.sections.rationale, 3));
     lines.push('');
     lines.push('### 正例');
     lines.push('');
-    lines.push(detail.sections.compliantExamples);
+    lines.push(nestSection(detail.sections.compliantExamples, 3));
     lines.push('');
     lines.push('### 反例');
     lines.push('');
-    lines.push(detail.sections.nonCompliantExamples);
+    lines.push(nestSection(detail.sections.nonCompliantExamples, 3));
     lines.push('');
     lines.push('### 例外与不适用条件');
     lines.push('');
-    lines.push(detail.sections.exceptionsDetail);
+    lines.push(nestSection(detail.sections.exceptionsDetail, 3));
     lines.push('');
     lines.push('### 检查方式与覆盖边界');
     lines.push('');
-    lines.push(detail.sections.verificationBoundary);
+    lines.push(nestSection(detail.sections.verificationBoundary, 3));
     lines.push('');
-    lines.push('### 来源依据与边界');
+    lines.push('::: details 来源依据与边界');
     lines.push('');
     for (const src of detail.sources) {
       const refLink = src.url
@@ -1055,6 +1095,16 @@ function renderSiteChapterPage(chapter, chapterRules, ruleToChapter, keywordsByR
       );
     }
     lines.push('');
+    lines.push(':::', '');
+    if (detail.relatedRules.length) {
+      lines.push(
+        '继续阅读 · ' +
+          detail.relatedRules
+            .map((id) => `[${id}](./ch${ruleToChapter.get(id)}#${id.toLowerCase()})`)
+            .join(' · '),
+        ''
+      );
+    }
     lines.push('---');
     lines.push('');
   }
@@ -1184,10 +1234,13 @@ function renderSiteEnglishRuleReference(details, indexRecord, keywordsByRuleId, 
       const enKeywords = ruleKeywords?.en ?? [];
       lines.push(`### ${detail.id} — ${escapeVitePressInlineText(detail.titleEn)} {#${anchor}}`);
       lines.push('');
+      lines.push(escapeVitePressInlineText(detail.summaryEn), '');
       lines.push(
         `- **ID**: \`${detail.id}\` (\`${compactId}\`) · **Level**: ${levelEn} · **Chapter**: Ch${detail.chapter} (${escapeVitePressInlineText(ch.titleEn)}) · **Domain**: \`${detail.domain}\``
       );
-      lines.push(`- **Summary**: ${escapeVitePressInlineText(detail.summaryEn)}`);
+      lines.push(
+        `- **Related rules**: ${detail.relatedRules.map((id) => `[${id}](#${id.toLowerCase()})`).join(', ') || '—'}`
+      );
       lines.push(`- **Scope**: ${escapeVitePressInlineText(formatScopeSummaryEn(detail.scope))}`);
       lines.push(
         `- **Verification**: ${escapeVitePressInlineText(formatPrimaryGateEn(detail.verification))}`

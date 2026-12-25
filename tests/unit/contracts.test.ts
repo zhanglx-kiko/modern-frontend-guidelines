@@ -3,7 +3,7 @@ import path from 'node:path';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as contractsModule from '../../examples/rule-explorer/src/contracts.js';
 import {
   CONTRACT_MIN_LENGTHS,
@@ -68,18 +68,18 @@ interface CompiledFeApi001Example {
   ) => Promise<RuleDetailDocument>;
 }
 
-/**
- * 直接从生成的 generated/explorer/rules/FE-API-001.json 提取“正例”代码块并编译执行，
- * 确保手册正式正例代码真实可运行，且错误分类与 Schema 边界拒绝行为与生产代码严格一致（D）。
- */
-function loadCompiledFeApi001DocExample(): CompiledFeApi001Example {
+// 编译正式代码块，反例的全局 fetch 由测试传入，避免访问外部服务。
+function compileFeApi001Section(
+  section: 'compliantExamples' | 'nonCompliantExamples',
+  fetchImpl: FetchLike
+): Record<string, unknown> {
   const detail = loadRealDetailRaw('FE-API-001') as {
-    sections: { compliantExamples: string };
+    sections: Record<typeof section, string>;
   };
-  const blocks = parseSafeMarkdownBlocks(detail.sections.compliantExamples);
+  const blocks = parseSafeMarkdownBlocks(detail.sections[section]);
   const codeBlock = blocks.find((b) => b.kind === 'code' && b.lang === 'ts');
   if (!codeBlock || codeBlock.kind !== 'code') {
-    throw new Error('Failed to extract TypeScript code block from FE-API-001 compliantExamples');
+    throw new Error(`Failed to extract TypeScript code block from FE-API-001 ${section}`);
   }
 
   const transpiled = ts.transpileModule(codeBlock.text, {
@@ -97,12 +97,17 @@ function loadCompiledFeApi001DocExample(): CompiledFeApi001Example {
     throw new Error(`Unexpected import in FE-API-001 doc example: ${specifier}`);
   };
 
-  const runner = new Function('require', 'exports', transpiled.outputText) as (
+  const runner = new Function('require', 'exports', 'fetch', transpiled.outputText) as (
     req: (spec: string) => unknown,
-    exp: Record<string, unknown>
+    exp: Record<string, unknown>,
+    fetch: FetchLike
   ) => void;
-  runner(localRequire, exportsObj);
+  runner(localRequire, exportsObj, fetchImpl);
+  return exportsObj;
+}
 
+function loadCompiledFeApi001DocExample(): CompiledFeApi001Example {
+  const exportsObj = compileFeApi001Section('compliantExamples', globalThis.fetch);
   if (
     typeof exportsObj.fetchJsonChecked !== 'function' ||
     typeof exportsObj.fetchRuleDetailChecked !== 'function'
@@ -150,6 +155,87 @@ describe('FE-API-001 & D: HTTP stages, AbortSignal reasons, Schema parity, and e
       const detail = parseRuleDetailDocument(rawDetail, item.id);
       expect(detail.id).toBe(item.id);
       expect(detail.level).toBe(item.level);
+    }
+  });
+
+  for (const endpoint of ['index', 'detail'] as const) {
+    it.each(['loader', 'doc example'])(
+      `checks ${endpoint} Content-Type before reading identical valid JSON bytes in %s`,
+      async (implementation) => {
+        const id = 'FE-API-001';
+        const index = endpoint === 'index';
+        const payload = index ? loadRealIndexRaw() : loadRealDetailRaw(id);
+        // 字符串会让 Response 自动补 text/plain。使用字节才能覆盖真正缺失的响应头。
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        const doc = loadCompiledFeApi001DocExample();
+        const load = (fetch: FetchLike) => {
+          if (implementation === 'loader') {
+            const loader = createHttpRuleDataLoader(fetch);
+            return index ? loader.loadIndex() : loader.loadRuleDetail(id);
+          }
+          return index
+            ? doc.fetchJsonChecked(fetch, 'https://example.invalid/index.json', {
+                cache: 'no-store'
+              })
+            : doc.fetchRuleDetailChecked(fetch, `https://example.invalid/rules/${id}.json`, id);
+        };
+
+        for (const type of [
+          'application/json',
+          'application/json; charset=utf-8',
+          'Application/JSON; Charset="UTF-8"'
+        ]) {
+          const response = new Response(bytes, { headers: { 'Content-Type': type } });
+          await expect(
+            load(async () => response),
+            type
+          ).resolves.toEqual(payload);
+        }
+
+        for (const type of [
+          'text/html',
+          null,
+          'application/jsonp',
+          'application/problem+json',
+          'application/json; charset=iso-8859-1',
+          'application/json; charset=utf-8; charset=utf-8',
+          'application/json, text/html'
+        ]) {
+          const headers = new Headers();
+          if (type !== null) headers.set('Content-Type', type);
+          const response = new Response(bytes, { headers });
+          const text = vi.spyOn(response, 'text');
+          const json = vi.spyOn(response, 'json');
+          const error = await load(async () => response).then(
+            () => null,
+            (reason: unknown) => reason
+          );
+          const label = type ?? 'missing Content-Type';
+          expect(text, label).not.toHaveBeenCalled();
+          expect(json, label).not.toHaveBeenCalled();
+          expect(error, label).toBeInstanceOf(RuleDataError);
+          expect(error, label).toMatchObject({
+            kind: 'invalid-contract',
+            targetId: index ? undefined : id,
+            message: expect.stringContaining('Content-Type')
+          });
+        }
+      }
+    );
+  }
+
+  it('reproduces the FE-API-001 counterexample accepting HTML or missing Content-Type', async () => {
+    const detail = loadRealDetailRaw('FE-API-001');
+    const bytes = new TextEncoder().encode(JSON.stringify(detail));
+    for (const headers of [new Headers({ 'Content-Type': 'text/html' }), new Headers()]) {
+      const example = compileFeApi001Section(
+        'nonCompliantExamples',
+        async () => new Response(bytes, { headers })
+      );
+      const unsafe = example.fetchRuleDetailUnsafe as (url: string) => Promise<unknown>;
+      await expect(unsafe('https://example.invalid/rules/FE-API-001.json')).resolves.toEqual(
+        detail
+      );
     }
   });
 
@@ -330,6 +416,10 @@ describe('FE-API-001 & D: HTTP stages, AbortSignal reasons, Schema parity, and e
         const httpFetch: FetchLike = async () =>
           new Response(status === 500 ? 'Internal error' : null, { status });
         await expect(
+          impl.fetchJson(httpFetch, 'https://example.invalid/index.json'),
+          `${impl.name}: index HTTP ${status} takes precedence over Content-Type`
+        ).rejects.toMatchObject({ kind: 'http', httpStatus: status });
+        await expect(
           impl.fetchDetail(
             httpFetch,
             'https://example.invalid/rules/FE-API-001.json',
@@ -366,7 +456,8 @@ describe('FE-API-001 & D: HTTP stages, AbortSignal reasons, Schema parity, and e
       );
 
       // 13. 非法 JSON -> invalid-json
-      const badJsonFetch: FetchLike = async () => new Response('{not-valid-json', { status: 200 });
+      const badJsonFetch: FetchLike = async () =>
+        new Response('{not-valid-json', { headers: { 'Content-Type': 'application/json' } });
       await expect(
         impl.fetchDetail(
           badJsonFetch,

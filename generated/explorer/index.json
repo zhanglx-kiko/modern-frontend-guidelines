@@ -1,11 +1,11 @@
 {
   "generatedBy": "scripts/generate.mjs",
   "handbookVersion": "0.1.0",
-  "totalRules": 50,
+  "totalRules": 122,
   "levelCounts": {
-    "强制": 38,
-    "推荐": 9,
-    "参考": 3
+    "强制": 67,
+    "推荐": 47,
+    "参考": 8
   },
   "rules": [
     {
@@ -76,6 +76,98 @@
       "detailPath": "rules/FE-GEN-002.json"
     },
     {
+      "id": "FE-GEN-003",
+      "compactId": "fegen003",
+      "titleZh": "让判断可重复执行，把写入留给明确的操作入口",
+      "titleEn": "Separate repeatable decisions from commands",
+      "summaryEn": "Keep eligibility checks repeatable. Trigger writes once at the action boundary and distinguish failed follow-up work from the original outcome.",
+      "level": "推荐",
+      "chapter": "01",
+      "chapterTitleZh": "通用编程规约",
+      "domain": "GEN",
+      "domainNameZh": "通用编程",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "函数职责",
+        "纯函数",
+        "副作用",
+        "重复执行",
+        "刷新失败"
+      ],
+      "keywordsEn": [
+        "pure function",
+        "side effect",
+        "command",
+        "failed refresh"
+      ],
+      "detailPath": "rules/FE-GEN-003.json"
+    },
+    {
+      "id": "FE-GEN-004",
+      "compactId": "fegen004",
+      "titleZh": "按变化原因复用逻辑，避免无意义包装",
+      "titleEn": "Share policies that change together",
+      "summaryEn": "Extract shared decisions when callers have the same contract. Keep similar-looking policies separate if they can change independently.",
+      "level": "推荐",
+      "chapter": "01",
+      "chapterTitleZh": "通用编程规约",
+      "domain": "GEN",
+      "domainNameZh": "通用编程",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "重复逻辑",
+        "过度抽象",
+        "无意义包装",
+        "重复造轮子"
+      ],
+      "keywordsEn": [
+        "duplicate logic",
+        "overengineering",
+        "wrapper",
+        "shared policy"
+      ],
+      "detailPath": "rules/FE-GEN-004.json"
+    },
+    {
+      "id": "FE-GEN-005",
+      "compactId": "fegen005",
+      "titleZh": "关键前置条件缺失时停止操作并区分原因",
+      "titleEn": "Stop when a required decision is missing",
+      "summaryEn": "Keep unresolved, denied and allowed states distinct before consequential actions. Never let a missing field authorize a write.",
+      "level": "强制",
+      "chapter": "01",
+      "chapterTitleZh": "通用编程规约",
+      "domain": "GEN",
+      "domainNameZh": "通用编程",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "防御性编程",
+        "可选链",
+        "权限未加载",
+        "缺失字段",
+        "默认放行"
+      ],
+      "keywordsEn": [
+        "defensive programming",
+        "optional chaining",
+        "missing permission",
+        "fail closed"
+      ],
+      "detailPath": "rules/FE-GEN-005.json"
+    },
+    {
       "id": "FE-HTML-001",
       "compactId": "fehtml001",
       "titleZh": "普通业务表单中的按钮必须明确声明操作类型",
@@ -129,6 +221,8 @@
         "语义化HTML",
         "原生按钮",
         "表单label",
+        "重复ID",
+        "标签关联错误",
         "伪按钮",
         "可访问名称",
         "placeholder陷阱"
@@ -137,11 +231,138 @@
         "semantic html",
         "native button",
         "form label",
+        "duplicate id",
         "div button antipattern",
         "accessible name",
         "placeholder"
       ],
       "detailPath": "rules/FE-HTML-002.json"
+    },
+    {
+      "id": "FE-HTML-003",
+      "compactId": "fehtml003",
+      "titleZh": "按内容层次组织标题，让页面可以按结构阅读",
+      "titleEn": "Use headings to expose the page structure",
+      "summaryEn": "Choose heading levels in the context of the host page. Keep the reading order meaningful when panels collapse or sidebars move.",
+      "level": "推荐",
+      "chapter": "02",
+      "chapterTitleZh": "HTML、语义化与 DOM",
+      "domain": "HTML",
+      "domainNameZh": "HTML 与 DOM",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "标题层级",
+        "页面大纲",
+        "文档结构",
+        "阅读顺序"
+      ],
+      "keywordsEn": [
+        "heading hierarchy",
+        "document outline",
+        "reading order"
+      ],
+      "detailPath": "rules/FE-HTML-003.json"
+    },
+    {
+      "id": "FE-HTML-004",
+      "compactId": "fehtml004",
+      "titleZh": "按图片用途和媒体内容提供等价信息",
+      "titleEn": "Provide alternatives that preserve the purpose of media",
+      "summaryEn": "Describe the action of an image-only link, omit redundant narration for decoration, and expose data and speech in usable alternatives.",
+      "level": "强制",
+      "chapter": "02",
+      "chapterTitleZh": "HTML、语义化与 DOM",
+      "domain": "HTML",
+      "domainNameZh": "HTML 与 DOM",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "替代文本",
+        "装饰图",
+        "图片链接",
+        "图表",
+        "视频字幕",
+        "音频文字稿"
+      ],
+      "keywordsEn": [
+        "alt text",
+        "decorative image",
+        "chart data",
+        "captions",
+        "audio description"
+      ],
+      "detailPath": "rules/FE-HTML-004.json"
+    },
+    {
+      "id": "FE-HTML-005",
+      "compactId": "fehtml005",
+      "titleZh": "把行导航与独立操作分开，区分事件传播和默认行为",
+      "titleEn": "Keep row links separate from actions",
+      "summaryEn": "Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.",
+      "level": "强制",
+      "chapter": "02",
+      "chapterTitleZh": "HTML、语义化与 DOM",
+      "domain": "HTML",
+      "domainNameZh": "HTML 与 DOM",
+      "status": "active",
+      "verificationMethods": [
+        "browser",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "交互嵌套",
+        "事件冒泡",
+        "事件委托",
+        "默认行为",
+        "整行点击"
+      ],
+      "keywordsEn": [
+        "nested interactive elements",
+        "event delegation",
+        "stopPropagation",
+        "preventDefault"
+      ],
+      "detailPath": "rules/FE-HTML-005.json"
+    },
+    {
+      "id": "FE-HTML-006",
+      "compactId": "fehtml006",
+      "titleZh": "让鼠标、回车和外部提交按钮共用表单入口",
+      "titleEn": "Route submission through the form",
+      "summaryEn": "Use a shared submit handler and preserve the submitter and native validation when submitting from another control.",
+      "level": "推荐",
+      "chapter": "02",
+      "chapterTitleZh": "HTML、语义化与 DOM",
+      "domain": "HTML",
+      "domainNameZh": "HTML 与 DOM",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "原生表单",
+        "回车提交",
+        "表单归属",
+        "外置按钮",
+        "提交者"
+      ],
+      "keywordsEn": [
+        "form owner",
+        "implicit submission",
+        "requestSubmit",
+        "submitter",
+        "native validation"
+      ],
+      "detailPath": "rules/FE-HTML-006.json"
     },
     {
       "id": "FE-CSS-001",
@@ -217,7 +438,7 @@
       "compactId": "fecss003",
       "titleZh": "使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器",
       "titleEn": "Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors",
-      "summaryEn": "Express theme and design tokens via semantic CSS custom properties (--*), isolate component styles using scoped conventions or cascade layers, and avoid escalating specificity with !important or fragile deeply nested selectors.",
+      "summaryEn": "Express theme and design tokens via semantic CSS custom properties (--*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.",
       "level": "推荐",
       "chapter": "03",
       "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
@@ -245,6 +466,136 @@
         "cascade layers"
       ],
       "detailPath": "rules/FE-CSS-003.json"
+    },
+    {
+      "id": "FE-CSS-004",
+      "compactId": "fecss004",
+      "titleZh": "按内容选择 Flex 或 Grid，先验证最长的那一行",
+      "titleEn": "Choose layout from content constraints",
+      "summaryEn": "Wrap independent controls with Flexbox and align shared tracks with Grid. Preserve distinguishing text when translations or identifiers grow.",
+      "level": "推荐",
+      "chapter": "03",
+      "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
+      "domain": "CSS",
+      "domainNameZh": "CSS 样式",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "弹性布局",
+        "网格",
+        "长译文",
+        "长文本截断",
+        "溢出",
+        "文件名"
+      ],
+      "keywordsEn": [
+        "flex wrap",
+        "grid tracks",
+        "long translation",
+        "ellipsis",
+        "overflow"
+      ],
+      "detailPath": "rules/FE-CSS-004.json"
+    },
+    {
+      "id": "FE-CSS-005",
+      "compactId": "fecss005",
+      "titleZh": "先找浮层的层叠上下文和裁剪祖先",
+      "titleEn": "Diagnose stacking contexts before raising z-index",
+      "summaryEn": "Compare sibling stacking contexts and clipping ancestors. Choose an overlay host that preserves both visibility and focus ownership.",
+      "level": "推荐",
+      "chapter": "03",
+      "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
+      "domain": "CSS",
+      "domainNameZh": "CSS 样式",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "浮层遮挡",
+        "层叠上下文",
+        "弹层被裁剪",
+        "定位",
+        "层级"
+      ],
+      "keywordsEn": [
+        "stacking context",
+        "z-index",
+        "top layer",
+        "clipping",
+        "overlay"
+      ],
+      "detailPath": "rules/FE-CSS-005.json"
+    },
+    {
+      "id": "FE-CSS-006",
+      "compactId": "fecss006",
+      "titleZh": "让交互状态在换肤、触控和减少动效时仍可辨认",
+      "titleEn": "Keep controls legible across themes and input methods",
+      "summaryEn": "Make focus, pressed and disabled states distinct. Add motion only as an enhancement and verify state changes without animation events.",
+      "level": "推荐",
+      "chapter": "03",
+      "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
+      "domain": "CSS",
+      "domainNameZh": "CSS 样式",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "主题切换",
+        "禁用状态",
+        "悬停",
+        "聚焦",
+        "减少动效",
+        "深浅主题"
+      ],
+      "keywordsEn": [
+        "dark mode",
+        "disabled state",
+        "focus visible",
+        "hover",
+        "reduced motion"
+      ],
+      "detailPath": "rules/FE-CSS-006.json"
+    },
+    {
+      "id": "FE-CSS-007",
+      "compactId": "fecss007",
+      "titleZh": "移动端按视口变化与安全区域布置底部操作",
+      "titleEn": "Allow for viewport changes and safe areas",
+      "summaryEn": "Use viewport units and safe insets as enhancements. Preserve a scroll path to the final field and action while the keyboard is open.",
+      "level": "参考",
+      "chapter": "03",
+      "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
+      "domain": "CSS",
+      "domainNameZh": "CSS 样式",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "动态视口",
+        "安全区域",
+        "软键盘遮挡",
+        "底部按钮",
+        "移动端布局"
+      ],
+      "keywordsEn": [
+        "dynamic viewport",
+        "safe area",
+        "virtual keyboard",
+        "dvh",
+        "sticky footer"
+      ],
+      "detailPath": "rules/FE-CSS-007.json"
     },
     {
       "id": "FE-JS-001",
@@ -296,6 +647,7 @@
       "status": "active",
       "verificationMethods": [
         "static",
+        "browser",
         "unit",
         "manual"
       ],
@@ -317,6 +669,168 @@
         "swallowed error"
       ],
       "detailPath": "rules/FE-JS-002.json"
+    },
+    {
+      "id": "FE-JS-003",
+      "compactId": "fejs003",
+      "titleZh": "明确闭包读取的时点和共享对象的修改权",
+      "titleEn": "Define snapshot timing and mutation ownership",
+      "summaryEn": "Capture submission values before deferral. Do not sort a borrowed array in place or mutate nested references shared with another view.",
+      "level": "强制",
+      "chapter": "04",
+      "chapterTitleZh": "JavaScript 现代语法与运行机制",
+      "domain": "JS",
+      "domainNameZh": "JavaScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "闭包",
+        "作用域",
+        "引用语义",
+        "原地排序",
+        "浅拷贝",
+        "快照"
+      ],
+      "keywordsEn": [
+        "closure",
+        "lexical scope",
+        "mutation",
+        "shallow copy",
+        "sort in place"
+      ],
+      "detailPath": "rules/FE-JS-003.json"
+    },
+    {
+      "id": "FE-JS-004",
+      "compactId": "fejs004",
+      "titleZh": "按任务边界控制并发，别用微任务等待画面刷新",
+      "titleEn": "Bound concurrency and plan when to yield",
+      "summaryEn": "Start work in bounded groups. Awaiting an already fulfilled promise resumes in a microtask and does not guarantee a paint or an opportunity for input.",
+      "level": "推荐",
+      "chapter": "04",
+      "chapterTitleZh": "JavaScript 现代语法与运行机制",
+      "domain": "JS",
+      "domainNameZh": "JavaScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "微任务",
+        "事件循环",
+        "并发上限",
+        "批量加载",
+        "卡顿"
+      ],
+      "keywordsEn": [
+        "event loop",
+        "microtask",
+        "bounded concurrency",
+        "yielding"
+      ],
+      "detailPath": "rules/FE-JS-004.json"
+    },
+    {
+      "id": "FE-JS-005",
+      "compactId": "fejs005",
+      "titleZh": "按约定精度处理金额，守住安全整数边界",
+      "titleEn": "Respect monetary precision and safe integer limits",
+      "summaryEn": "Agree on scale and rounding before computation. Check both inputs and results and preserve large identifiers as strings.",
+      "level": "强制",
+      "chapter": "04",
+      "chapterTitleZh": "JavaScript 现代语法与运行机制",
+      "domain": "JS",
+      "domainNameZh": "JavaScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "金额精度",
+        "浮点误差",
+        "大整数",
+        "舍入",
+        "分转元",
+        "订单号"
+      ],
+      "keywordsEn": [
+        "currency precision",
+        "floating point",
+        "safe integer",
+        "rounding",
+        "large ID"
+      ],
+      "detailPath": "rules/FE-JS-005.json"
+    },
+    {
+      "id": "FE-JS-006",
+      "compactId": "fejs006",
+      "titleZh": "区分日历日期、时间点和带时区的业务时间",
+      "titleEn": "Keep dates, instants and zoned schedules distinct",
+      "summaryEn": "Preserve date-only values without a zone shift. Exchange instants with an offset or explicit epoch unit and use the business time zone for display.",
+      "level": "强制",
+      "chapter": "04",
+      "chapterTitleZh": "JavaScript 现代语法与运行机制",
+      "domain": "JS",
+      "domainNameZh": "JavaScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "时区",
+        "日期偏移",
+        "跨日",
+        "夏令时",
+        "时间戳",
+        "日期筛选"
+      ],
+      "keywordsEn": [
+        "date-only",
+        "time zone",
+        "timestamp",
+        "daylight saving",
+        "calendar day"
+      ],
+      "detailPath": "rules/FE-JS-006.json"
+    },
+    {
+      "id": "FE-JS-007",
+      "compactId": "fejs007",
+      "titleZh": "由使用方启动和释放模块资源",
+      "titleEn": "Give module resources an explicit owner",
+      "summaryEn": "Keep reusable module imports safe in every supported host. Allocate per-instance subscriptions on demand and provide a matching disposer.",
+      "level": "推荐",
+      "chapter": "04",
+      "chapterTitleZh": "JavaScript 现代语法与运行机制",
+      "domain": "JS",
+      "domainNameZh": "JavaScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "模块副作用",
+        "初始化",
+        "导入即执行",
+        "监听器泄漏",
+        "卸载清理"
+      ],
+      "keywordsEn": [
+        "module side effects",
+        "initialization",
+        "import time",
+        "dispose",
+        "subscription"
+      ],
+      "detailPath": "rules/FE-JS-007.json"
     },
     {
       "id": "FE-TS-001",
@@ -390,6 +904,100 @@
       "detailPath": "rules/FE-TS-002.json"
     },
     {
+      "id": "FE-TS-003",
+      "compactId": "fets003",
+      "titleZh": "用真实工程检查空值，断言必须有可核对的前提",
+      "titleEn": "Check nullability in the real project before asserting",
+      "summaryEn": "Check the effective configuration and source list. Verify values at runtime before dereferencing optional elements or indexed results.",
+      "level": "强制",
+      "chapter": "05",
+      "chapterTitleZh": "TypeScript 类型系统与工程实践",
+      "domain": "TS",
+      "domainNameZh": "TypeScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "严格模式",
+        "非空断言",
+        "类型断言",
+        "索引越界",
+        "配置未命中"
+      ],
+      "keywordsEn": [
+        "strict mode",
+        "non-null assertion",
+        "strictNullChecks",
+        "noUncheckedIndexedAccess",
+        "tsconfig"
+      ],
+      "detailPath": "rules/FE-TS-003.json"
+    },
+    {
+      "id": "FE-TS-004",
+      "compactId": "fets004",
+      "titleZh": "用可选属性表达更新意图，区分省略、清空和赋值",
+      "titleEn": "Encode omission, clearing and assignment separately",
+      "summaryEn": "Build a patch by intent. Do not collapse an omitted field, a deliberate null and an empty string into one fallback.",
+      "level": "推荐",
+      "chapter": "05",
+      "chapterTitleZh": "TypeScript 类型系统与工程实践",
+      "domain": "TS",
+      "domainNameZh": "TypeScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "可选属性",
+        "清空字段",
+        "增量更新",
+        "空字符串",
+        "字段缺失"
+      ],
+      "keywordsEn": [
+        "optional property",
+        "partial update",
+        "exactOptionalPropertyTypes",
+        "omitted field",
+        "null vs undefined"
+      ],
+      "detailPath": "rules/FE-TS-004.json"
+    },
+    {
+      "id": "FE-TS-005",
+      "compactId": "fets005",
+      "titleZh": "让泛型表达调用者需要的类型关系",
+      "titleEn": "Use type parameters for relationships callers need",
+      "summaryEn": "Infer the item type from the input. Remove caller-selected return types that are unsupported by a decoder or an input relationship.",
+      "level": "推荐",
+      "chapter": "05",
+      "chapterTitleZh": "TypeScript 类型系统与工程实践",
+      "domain": "TS",
+      "domainNameZh": "TypeScript",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "泛型推导",
+        "类型体操",
+        "泛型滥用",
+        "接口解码"
+      ],
+      "keywordsEn": [
+        "generic inference",
+        "type parameter",
+        "type gymnastics",
+        "decoder"
+      ],
+      "detailPath": "rules/FE-TS-005.json"
+    },
+    {
       "id": "FE-CMP-001",
       "compactId": "fecmp001",
       "titleZh": "坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本",
@@ -443,6 +1051,7 @@
         "单一职责",
         "单向数据流",
         "组件契约",
+        "公共组件API",
         "禁止修改props",
         "组件复用",
         "避免平行封装"
@@ -458,6 +1067,133 @@
       "detailPath": "rules/FE-CMP-002.json"
     },
     {
+      "id": "FE-CMP-003",
+      "compactId": "fecmp003",
+      "titleZh": "让列表状态跟随业务对象，拒绝按行号提交",
+      "titleEn": "Bind row state and actions to a stable identity",
+      "summaryEn": "Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.",
+      "level": "强制",
+      "chapter": "06",
+      "chapterTitleZh": "组件设计、状态管理与数据流",
+      "domain": "CMP",
+      "domainNameZh": "组件与状态",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "列表稳定身份",
+        "行号错位",
+        "批量选择",
+        "分页勾选",
+        "虚拟列表"
+      ],
+      "keywordsEn": [
+        "stable key",
+        "row identity",
+        "bulk selection",
+        "selection drift",
+        "virtual list"
+      ],
+      "detailPath": "rules/FE-CMP-003.json"
+    },
+    {
+      "id": "FE-CMP-004",
+      "compactId": "fecmp004",
+      "titleZh": "区分受控值、初始值和带版本的编辑草稿",
+      "titleEn": "Separate controlled values from versioned drafts",
+      "summaryEn": "Choose an owner for each field. Initialize a draft once per editing session and reconcile background changes without overwriting dirty input.",
+      "level": "推荐",
+      "chapter": "06",
+      "chapterTitleZh": "组件设计、状态管理与数据流",
+      "domain": "CMP",
+      "domainNameZh": "组件与状态",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "受控组件",
+        "非受控",
+        "未保存草稿",
+        "表单回填",
+        "编辑冲突"
+      ],
+      "keywordsEn": [
+        "controlled input",
+        "uncontrolled",
+        "default value",
+        "dirty draft",
+        "background refresh"
+      ],
+      "detailPath": "rules/FE-CMP-004.json"
+    },
+    {
+      "id": "FE-CMP-005",
+      "compactId": "fecmp005",
+      "titleZh": "缓存键覆盖结果依赖，写入后按影响范围刷新",
+      "titleEn": "Key cached results by scope and invalidate affected views",
+      "summaryEn": "Include identity, filters, sorting and pagination in cache identity. Invalidate affected lists and summaries after writes and guard in-flight refreshes.",
+      "level": "推荐",
+      "chapter": "06",
+      "chapterTitleZh": "组件设计、状态管理与数据流",
+      "domain": "CMP",
+      "domainNameZh": "组件与状态",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "缓存失效",
+        "查询键",
+        "切换账号",
+        "列表刷新",
+        "脏数据"
+      ],
+      "keywordsEn": [
+        "cache invalidation",
+        "query key",
+        "refetch",
+        "stale count",
+        "account switch"
+      ],
+      "detailPath": "rules/FE-CMP-005.json"
+    },
+    {
+      "id": "FE-CMP-006",
+      "compactId": "fecmp006",
+      "titleZh": "乐观更新要能撤回自己的改动，保留未知结果",
+      "titleEn": "Reconcile optimistic changes by operation",
+      "summaryEn": "Keep confirmed data separate from pending intent. Revert only the rejected operation and reconcile unknown outcomes before retrying.",
+      "level": "推荐",
+      "chapter": "06",
+      "chapterTitleZh": "组件设计、状态管理与数据流",
+      "domain": "CMP",
+      "domainNameZh": "组件与状态",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "乐观更新",
+        "回滚覆盖",
+        "结果未知",
+        "失败恢复",
+        "并发写入"
+      ],
+      "keywordsEn": [
+        "optimistic update",
+        "rollback",
+        "unknown outcome",
+        "reconciliation"
+      ],
+      "detailPath": "rules/FE-CMP-006.json"
+    },
+    {
       "id": "FE-REACT-001",
       "compactId": "fereact001",
       "titleZh": "保持 React 组件与自定义 Hook 渲染纯度",
@@ -470,9 +1206,10 @@
       "domainNameZh": "React",
       "status": "active",
       "verificationMethods": [
+        "browser",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "React渲染纯度",
         "幂等渲染",
@@ -564,6 +1301,97 @@
       "detailPath": "rules/FE-REACT-003.json"
     },
     {
+      "id": "FE-REACT-004",
+      "compactId": "fereact004",
+      "titleZh": "用组件类型和同级 key 界定 React 草稿的寿命",
+      "titleEn": "Tie React draft state to component type and sibling keys",
+      "summaryEn": "Keep component types stable and key editable rows by persistent IDs. Decide what survives removal before resetting a subtree.",
+      "level": "强制",
+      "chapter": "07",
+      "chapterTitleZh": "React 专项",
+      "domain": "REACT",
+      "domainNameZh": "React",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "React列表错位",
+        "行内编辑",
+        "草稿丢失",
+        "组件重挂载"
+      ],
+      "keywordsEn": [
+        "react row identity",
+        "preserve draft",
+        "key reset",
+        "nested component"
+      ],
+      "detailPath": "rules/FE-REACT-004.json"
+    },
+    {
+      "id": "FE-REACT-005",
+      "compactId": "fereact005",
+      "titleZh": "React 受控输入同步回写，耗时结果单独更新",
+      "titleEn": "Update controlled React inputs synchronously and defer expensive results separately",
+      "summaryEn": "Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.",
+      "level": "强制",
+      "chapter": "07",
+      "chapterTitleZh": "React 专项",
+      "domain": "REACT",
+      "domainNameZh": "React",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "React受控输入",
+        "输入回跳",
+        "复选框",
+        "异步回填"
+      ],
+      "keywordsEn": [
+        "controlled input",
+        "uncontrolled input",
+        "caret jump",
+        "checked",
+        "useDeferredValue"
+      ],
+      "detailPath": "rules/FE-REACT-005.json"
+    },
+    {
+      "id": "FE-REACT-006",
+      "compactId": "fereact006",
+      "titleZh": "为慢组件使用 memo 前核对重新渲染的原因",
+      "titleEn": "Profile slow React children before introducing memo",
+      "summaryEn": "Measure a representative interaction and compare render costs. Include function props in custom comparisons to avoid stale event closures.",
+      "level": "参考",
+      "chapter": "07",
+      "chapterTitleZh": "React 专项",
+      "domain": "REACT",
+      "domainNameZh": "React",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "React表格卡顿",
+        "闭包过期",
+        "自定义比较",
+        "重复渲染"
+      ],
+      "keywordsEn": [
+        "React memo",
+        "stale callback",
+        "custom comparator",
+        "render profiling"
+      ],
+      "detailPath": "rules/FE-REACT-006.json"
+    },
+    {
       "id": "FE-VUE-001",
       "compactId": "fevue001",
       "titleZh": "保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约",
@@ -636,6 +1464,95 @@
       "detailPath": "rules/FE-VUE-002.json"
     },
     {
+      "id": "FE-VUE-003",
+      "compactId": "fevue003",
+      "titleZh": "为 Vue 的整组行节点设置键，按行传递变化的属性",
+      "titleEn": "Key Vue row groups and pass stable row props",
+      "summaryEn": "Key the template when a record renders multiple siblings. Derive row-specific flags in the parent before optimizing large lists.",
+      "level": "推荐",
+      "chapter": "08",
+      "chapterTitleZh": "Vue 专项",
+      "domain": "VUE",
+      "domainNameZh": "Vue",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Vue列表错位",
+        "分组行",
+        "列表重排",
+        "属性稳定"
+      ],
+      "keywordsEn": [
+        "template v-for",
+        "keyed fragments",
+        "Vue props stability"
+      ],
+      "detailPath": "rules/FE-VUE-003.json"
+    },
+    {
+      "id": "FE-VUE-004",
+      "compactId": "fevue004",
+      "titleZh": "Vue 命名模型由父级初始化，保持回填、清空与提交一致",
+      "titleEn": "Initialize named Vue models in the parent",
+      "summaryEn": "Match the v-model argument to the prop and update event. Avoid child-only defaults when the parent can still hold an undefined value.",
+      "level": "推荐",
+      "chapter": "08",
+      "chapterTitleZh": "Vue 专项",
+      "domain": "VUE",
+      "domainNameZh": "Vue",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Vue双向绑定",
+        "首次提交为空",
+        "默认值不同步",
+        "命名模型"
+      ],
+      "keywordsEn": [
+        "defineModel",
+        "named v-model",
+        "model default desync",
+        "update event"
+      ],
+      "detailPath": "rules/FE-VUE-004.json"
+    },
+    {
+      "id": "FE-VUE-005",
+      "compactId": "fevue005",
+      "titleZh": "在 KeepAlive 停用时暂停仅属于可见页的工作",
+      "titleEn": "Pause view-owned work when a Vue KeepAlive instance deactivates",
+      "summaryEn": "Pair activation and deactivation for cached views. Start once, release on removal and guard late asynchronous results across reactivation.",
+      "level": "推荐",
+      "chapter": "08",
+      "chapterTitleZh": "Vue 专项",
+      "domain": "VUE",
+      "domainNameZh": "Vue",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Vue页面缓存",
+        "停用不卸载",
+        "后台轮询",
+        "重复监听"
+      ],
+      "keywordsEn": [
+        "KeepAlive",
+        "onActivated",
+        "onDeactivated",
+        "cached instance"
+      ],
+      "detailPath": "rules/FE-VUE-005.json"
+    },
+    {
       "id": "FE-ANG-001",
       "compactId": "feang001",
       "titleZh": "使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态",
@@ -706,6 +1623,97 @@
       "detailPath": "rules/FE-ANG-002.json"
     },
     {
+      "id": "FE-ANG-003",
+      "compactId": "feang003",
+      "titleZh": "Angular 的 @for 按行身份跟踪，显式处理编辑器重置",
+      "titleEn": "Track Angular @for views by row identity and reset editors explicitly",
+      "summaryEn": "Track an immutable, unique line ID. Do not rely on mutating a tracked property to recreate a child editor.",
+      "level": "推荐",
+      "chapter": "09",
+      "chapterTitleZh": "Angular 专项",
+      "domain": "ANG",
+      "domainNameZh": "Angular",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Angular列表复用",
+        "订单明细",
+        "重复商品",
+        "跟踪键"
+      ],
+      "keywordsEn": [
+        "Angular @for track",
+        "duplicate keys",
+        "view reuse",
+        "line identity"
+      ],
+      "detailPath": "rules/FE-ANG-003.json"
+    },
+    {
+      "id": "FE-ANG-004",
+      "compactId": "feang004",
+      "titleZh": "Angular 控件用 model 回传值，确认动作单独发出",
+      "titleEn": "Use Angular model for editable values and a separate output for confirmation",
+      "summaryEn": "Bind a writable signal directly to a model input. Keep immediate value changes distinct from commands that require confirmation.",
+      "level": "推荐",
+      "chapter": "09",
+      "chapterTitleZh": "Angular 专项",
+      "domain": "ANG",
+      "domainNameZh": "Angular",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Angular双向绑定",
+        "模型输入",
+        "重复提交",
+        "父子通信"
+      ],
+      "keywordsEn": [
+        "Angular model input",
+        "two-way binding",
+        "valueChange",
+        "writable signal"
+      ],
+      "detailPath": "rules/FE-ANG-004.json"
+    },
+    {
+      "id": "FE-ANG-005",
+      "compactId": "feang005",
+      "titleZh": "Angular 查询流切换到最新请求，单次失败后仍可继续",
+      "titleEn": "Switch Angular reads to the latest request and recover inside the inner stream",
+      "summaryEn": "Send empty input through switchMap to cancel pending reads. Handle per-request failures inside it and bind teardown to the complete subscription.",
+      "level": "推荐",
+      "chapter": "09",
+      "chapterTitleZh": "Angular 专项",
+      "domain": "ANG",
+      "domainNameZh": "Angular",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Angular搜索失效",
+        "清空后回显",
+        "切换请求",
+        "错误后重试"
+      ],
+      "keywordsEn": [
+        "switchMap",
+        "catchError",
+        "RxJS cancellation",
+        "HttpClient",
+        "search after error"
+      ],
+      "detailPath": "rules/FE-ANG-005.json"
+    },
+    {
       "id": "FE-SVELTE-001",
       "compactId": "fesvelte001",
       "titleZh": "在 Svelte 5 Runes 模式下使用 $state 与纯净 $derived 建模并禁止混用旧版 $:",
@@ -772,6 +1780,92 @@
         "abort controller"
       ],
       "detailPath": "rules/FE-SVELTE-002.json"
+    },
+    {
+      "id": "FE-SVELTE-003",
+      "compactId": "fesvelte003",
+      "titleZh": "Svelte 用带键 each 保留行实例，用 key 块限定重建区域",
+      "titleEn": "Preserve Svelte rows with keyed each and scope resets with key blocks",
+      "summaryEn": "Use a stable per-row key for moves and a key block only where a changed identity should destroy and recreate local state.",
+      "level": "推荐",
+      "chapter": "10",
+      "chapterTitleZh": "Svelte 专项",
+      "domain": "SVELTE",
+      "domainNameZh": "Svelte",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Svelte附件排序",
+        "重建预览",
+        "局部重置"
+      ],
+      "keywordsEn": [
+        "keyed each",
+        "Svelte key block",
+        "remount preview"
+      ],
+      "detailPath": "rules/FE-SVELTE-003.json"
+    },
+    {
+      "id": "FE-SVELTE-004",
+      "compactId": "fesvelte004",
+      "titleZh": "只给允许父子同步编辑的 Svelte 属性声明 $bindable",
+      "titleEn": "Opt into Svelte bindings only for shared editable values",
+      "summaryEn": "Expose a narrow bindable value for an input. Keep cancellation separate from submitted state and send explicit commands through callbacks.",
+      "level": "推荐",
+      "chapter": "10",
+      "chapterTitleZh": "Svelte 专项",
+      "domain": "SVELTE",
+      "domainNameZh": "Svelte",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Svelte表单取消",
+        "双向绑定",
+        "组件回调",
+        "误改父级"
+      ],
+      "keywordsEn": [
+        "$bindable",
+        "Svelte callback props",
+        "cancel edit",
+        "prop ownership"
+      ],
+      "detailPath": "rules/FE-SVELTE-004.json"
+    },
+    {
+      "id": "FE-SVELTE-005",
+      "compactId": "fesvelte005",
+      "titleZh": "大批只读数据可用 $state.raw 并整体替换",
+      "titleEn": "Use $state.raw for measured bulk reads with replacement updates",
+      "summaryEn": "Use raw state for replace-only snapshots when proxy overhead matters. Keep frequently edited fields reactive and reassign the container on changes.",
+      "level": "参考",
+      "chapter": "10",
+      "chapterTitleZh": "Svelte 专项",
+      "domain": "SVELTE",
+      "domainNameZh": "Svelte",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Svelte大表格",
+        "原地修改不刷新",
+        "深层代理"
+      ],
+      "keywordsEn": [
+        "$state.raw",
+        "replace snapshot",
+        "Svelte deep reactivity"
+      ],
+      "detailPath": "rules/FE-SVELTE-005.json"
     },
     {
       "id": "FE-SSR-001",
@@ -846,7 +1940,7 @@
       "compactId": "fessr003",
       "titleZh": "Nuxt 4 通用渲染页面使用 useFetch / useAsyncData 复用 SSR Payload 避免重复请求",
       "titleEn": "Use useFetch or useAsyncData with deterministic keys in Nuxt 4 universal rendering to reuse SSR payloads",
-      "summaryEn": "Fetch initial SSR data in Nuxt 4 universal page setup via useFetch or useAsyncData with deterministic keys to reuse serialized payloads across hydration, while reserving raw $fetch for client user events and server-only routes.",
+      "summaryEn": "Reuse SSR data across hydration in Nuxt 4. Give independent results distinct keys. A single current list can use a fixed key. Reuse matching payload on initial load only and refresh the existing instance when inputs change. The useAsyncData signal and timeout example requires Nuxt 4.2.0 or later.",
       "level": "强制",
       "chapter": "11",
       "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
@@ -854,15 +1948,19 @@
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
       "verificationMethods": [
+        "unit",
+        "browser",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "Nuxt 4数据获取",
         "useFetch",
         "useAsyncData",
         "SSR Payload复用",
         "避免重复请求",
+        "固定键",
+        "监听刷新",
         "$fetch边界"
       ],
       "keywordsEn": [
@@ -871,6 +1969,8 @@
         "useAsyncData",
         "ssr payload reuse",
         "double fetching",
+        "shared state",
+        "reactive keys",
         "$fetch boundary"
       ],
       "detailPath": "rules/FE-SSR-003.json"
@@ -912,11 +2012,104 @@
       "detailPath": "rules/FE-SSR-004.json"
     },
     {
+      "id": "FE-SSR-005",
+      "compactId": "fessr005",
+      "titleZh": "区分请求内复用、共享缓存与浏览器保留的个性化页面",
+      "titleEn": "Separate request reuse, shared caches and personal page state",
+      "summaryEn": "Check each cache boundary for personalized HTML and navigation payloads. Isolate account changes independently of HTTP response directives.",
+      "level": "强制",
+      "chapter": "11",
+      "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
+      "domain": "SSR",
+      "domainNameZh": "服务端渲染与元框架",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "SSR缓存串号",
+        "切换账号",
+        "个性化页面",
+        "私有缓存",
+        "共享缓存"
+      ],
+      "keywordsEn": [
+        "SSR cache isolation",
+        "cross-user data",
+        "private cache",
+        "no-store",
+        "account switch"
+      ],
+      "detailPath": "rules/FE-SSR-005.json"
+    },
+    {
+      "id": "FE-SSR-006",
+      "compactId": "fessr006",
+      "titleZh": "Next.js 页面按异步参数解析导航目标，加载期间保留退路",
+      "titleEn": "Resolve Next.js page parameters before using a navigation target",
+      "summaryEn": "Await App Router page parameters, validate repeated or invalid query values and keep shared navigation usable during segment loading.",
+      "level": "推荐",
+      "chapter": "11",
+      "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
+      "domain": "SSR",
+      "domainNameZh": "服务端渲染与元框架",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "Next路由参数",
+        "重复页码",
+        "页面加载",
+        "站内导航"
+      ],
+      "keywordsEn": [
+        "Next.js searchParams",
+        "loading.tsx",
+        "route segment",
+        "interruptible navigation"
+      ],
+      "detailPath": "rules/FE-SSR-006.json"
+    },
+    {
+      "id": "FE-SSR-007",
+      "compactId": "fessr007",
+      "titleZh": "写入确认后按数据依赖刷新列表、详情与汇总",
+      "titleEn": "Refresh dependent SSR views after a confirmed write",
+      "summaryEn": "Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.",
+      "level": "推荐",
+      "chapter": "11",
+      "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
+      "domain": "SSR",
+      "domainNameZh": "服务端渲染与元框架",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "保存后列表没更新",
+        "缓存失效",
+        "汇总过期",
+        "写后回读"
+      ],
+      "keywordsEn": [
+        "stale list after save",
+        "invalidate",
+        "refreshNuxtData",
+        "revalidatePath",
+        "read after write"
+      ],
+      "detailPath": "rules/FE-SSR-007.json"
+    },
+    {
       "id": "FE-API-001",
       "compactId": "feapi001",
       "titleZh": "使用外部响应数据前验证 HTTP 结果及数据契约",
       "titleEn": "Validate HTTP outcomes and runtime data contracts before consuming external responses",
-      "summaryEn": "Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status contracts, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.",
+      "summaryEn": "Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status and media type checks, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.",
       "level": "强制",
       "chapter": "12",
       "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
@@ -934,6 +2127,7 @@
         "数据契约",
         "运行时校验",
         "HTTP状态码",
+        "媒体类型",
         "请求构造",
         "响应体读取",
         "AbortSignal",
@@ -945,6 +2139,8 @@
         "data contract",
         "runtime validation",
         "fetch response",
+        "Content-Type",
+        "media type",
         "request construction",
         "abort reason",
         "body read error",
@@ -993,6 +2189,208 @@
         "abortsignal"
       ],
       "detailPath": "rules/FE-API-002.json"
+    },
+    {
+      "id": "FE-API-003",
+      "compactId": "feapi003",
+      "titleZh": "让筛选、排序与翻页共用同一查询条件",
+      "titleEn": "Keep filters, ordering and continuation tokens in the same query",
+      "summaryEn": "Carry a cursor only within its query. Reset pagination when the query changes and use the API’s end signal even for short or empty pages.",
+      "level": "强制",
+      "chapter": "12",
+      "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "domain": "API",
+      "domainNameZh": "网络与契约",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "游标分页",
+        "空页续查",
+        "列表筛选",
+        "稳定排序",
+        "清空筛选",
+        "末页",
+        "分页查询"
+      ],
+      "keywordsEn": [
+        "cursor pagination",
+        "query filters",
+        "sort order",
+        "page token",
+        "empty page"
+      ],
+      "detailPath": "rules/FE-API-003.json"
+    },
+    {
+      "id": "FE-API-004",
+      "compactId": "feapi004",
+      "titleZh": "往返保留标识、金额、枚举和空值的业务含义",
+      "titleEn": "Preserve IDs, money, enum values and field presence on the wire",
+      "summaryEn": "Agree on units, precision and omitted versus null fields. Keep identifiers lossless and handle unknown enum values before offering actions.",
+      "level": "强制",
+      "chapter": "12",
+      "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "domain": "API",
+      "domainNameZh": "网络与契约",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "前后端契约",
+        "金额精度",
+        "长整型",
+        "空值",
+        "枚举",
+        "部分更新",
+        "字段映射"
+      ],
+      "keywordsEn": [
+        "integer precision",
+        "wire contract",
+        "unknown enum",
+        "patch semantics",
+        "missing fields"
+      ],
+      "detailPath": "rules/FE-API-004.json"
+    },
+    {
+      "id": "FE-API-005",
+      "compactId": "feapi005",
+      "titleZh": "区分认证失效与权限拒绝，阻止跨身份重放",
+      "titleEn": "Distinguish authentication failures from denied access",
+      "summaryEn": "Refresh credentials only under an explicit contract. Bound replays, ignore responses from earlier sessions and never resend a write as a different user.",
+      "level": "强制",
+      "chapter": "12",
+      "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "domain": "API",
+      "domainNameZh": "网络与契约",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "登录失效",
+        "会话过期",
+        "权限拒绝",
+        "并发刷新",
+        "权限不足",
+        "401",
+        "403"
+      ],
+      "keywordsEn": [
+        "session expiry",
+        "unauthorized",
+        "forbidden",
+        "token refresh",
+        "permission denied"
+      ],
+      "detailPath": "rules/FE-API-005.json"
+    },
+    {
+      "id": "FE-API-006",
+      "compactId": "feapi006",
+      "titleZh": "批量写入逐项核对，单独恢复失败项",
+      "titleEn": "Reconcile batch writes against the submitted IDs",
+      "summaryEn": "Match each item to the original submission. Separate confirmed success, explicit rejection, pending work and unknown outcomes before offering recovery.",
+      "level": "强制",
+      "chapter": "12",
+      "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "domain": "API",
+      "domainNameZh": "网络与契约",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "批量操作",
+        "部分成功",
+        "批量审批",
+        "失败重试",
+        "结果未知",
+        "批量导入"
+      ],
+      "keywordsEn": [
+        "partial success",
+        "batch update",
+        "item reconciliation",
+        "pending job",
+        "failed rows"
+      ],
+      "detailPath": "rules/FE-API-006.json"
+    },
+    {
+      "id": "FE-API-007",
+      "compactId": "feapi007",
+      "titleZh": "上传按文件跟踪，区分传输、处理与可用",
+      "titleEn": "Track uploads through transfer, processing and availability",
+      "summaryEn": "Give each upload an identity independent of its filename. Wait for server acceptance, handle cancellation and verify that the final object can actually be used.",
+      "level": "强制",
+      "chapter": "12",
+      "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "domain": "API",
+      "domainNameZh": "网络与契约",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "文件上传",
+        "分片上传",
+        "上传失败",
+        "上传进度",
+        "附件",
+        "取消上传"
+      ],
+      "keywordsEn": [
+        "file upload",
+        "multipart boundary",
+        "attachment",
+        "upload cancellation",
+        "resumable upload"
+      ],
+      "detailPath": "rules/FE-API-007.json"
+    },
+    {
+      "id": "FE-API-008",
+      "compactId": "feapi008",
+      "titleZh": "交付下载前核对响应，移除入口时回收对象 URL",
+      "titleEn": "Validate the file response and release temporary download URLs",
+      "summaryEn": "Reject error documents before creating a download link. Keep the URL alive while the user can use it and revoke it on replacement or disposal.",
+      "level": "强制",
+      "chapter": "12",
+      "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "domain": "API",
+      "domainNameZh": "网络与契约",
+      "status": "active",
+      "verificationMethods": [
+        "browser",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "文件下载",
+        "下载失败",
+        "导出报表",
+        "对象URL",
+        "资源释放",
+        "文件预览"
+      ],
+      "keywordsEn": [
+        "file download",
+        "export report",
+        "blob URL",
+        "revokeObjectURL",
+        "file preview"
+      ],
+      "detailPath": "rules/FE-API-008.json"
     },
     {
       "id": "FE-ASYNC-001",
@@ -1142,6 +2540,171 @@
       "detailPath": "rules/FE-A11Y-003.json"
     },
     {
+      "id": "FE-A11Y-004",
+      "compactId": "fea11y004",
+      "titleZh": "按任务选择菜单、下拉选择或可编辑组合框",
+      "titleEn": "Distinguish command menus, selects and editable comboboxes",
+      "summaryEn": "Choose semantics from the task. Keep menu commands, persistent selections and editable suggestions distinct, with matching focus, keyboard and dismissal behavior.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "A11Y",
+      "domainNameZh": "无障碍可访问性",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "下拉框",
+        "菜单按钮",
+        "组合框",
+        "搜索建议",
+        "键盘操作",
+        "下拉菜单"
+      ],
+      "keywordsEn": [
+        "menu button",
+        "dropdown",
+        "combobox",
+        "autocomplete",
+        "keyboard navigation"
+      ],
+      "detailPath": "rules/FE-A11Y-004.json"
+    },
+    {
+      "id": "FE-A11Y-005",
+      "compactId": "fea11y005",
+      "titleZh": "选项卡分开处理键盘焦点、激活与内容加载",
+      "titleEn": "Separate tab focus, activation and panel loading",
+      "summaryEn": "Use one tab stop to enter a tab list and arrow keys to explore it. Activate slow panels explicitly and keep selection, panel visibility and focus in sync.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "A11Y",
+      "domainNameZh": "无障碍可访问性",
+      "status": "active",
+      "verificationMethods": [
+        "browser",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "选项卡",
+        "标签页",
+        "方向键",
+        "键盘焦点",
+        "面板切换"
+      ],
+      "keywordsEn": [
+        "tabs",
+        "tablist",
+        "manual activation",
+        "arrow keys",
+        "tabpanel"
+      ],
+      "detailPath": "rules/FE-A11Y-005.json"
+    },
+    {
+      "id": "FE-A11Y-006",
+      "compactId": "fea11y006",
+      "titleZh": "让名称、状态与对比度在不同主题下都可辨",
+      "titleEn": "Keep accessible names, states and contrast clear in every theme",
+      "summaryEn": "Match visible labels to accessible names, expose state without color alone and check text and non-text contrast under each supported theme.",
+      "level": "强制",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "A11Y",
+      "domainNameZh": "无障碍可访问性",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "可访问名称",
+        "对比度",
+        "深色模式",
+        "颜色",
+        "图标按钮",
+        "读屏"
+      ],
+      "keywordsEn": [
+        "accessible name",
+        "contrast ratio",
+        "dark mode",
+        "label in name",
+        "icon button"
+      ],
+      "detailPath": "rules/FE-A11Y-006.json"
+    },
+    {
+      "id": "FE-A11Y-007",
+      "compactId": "fea11y007",
+      "titleZh": "让触控目标可命中，软键盘出现后仍能完成任务",
+      "titleEn": "Keep touch targets usable when the virtual keyboard opens",
+      "summaryEn": "Check target size or spacing, provide a non-drag alternative and verify the active field, errors and submit controls on a real phone.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "A11Y",
+      "domainNameZh": "无障碍可访问性",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "触控目标",
+        "移动端适配",
+        "软键盘",
+        "窄屏",
+        "底部操作栏",
+        "拖拽排序"
+      ],
+      "keywordsEn": [
+        "touch target",
+        "virtual keyboard",
+        "mobile form",
+        "dragging alternative",
+        "sticky footer"
+      ],
+      "detailPath": "rules/FE-A11Y-007.json"
+    },
+    {
+      "id": "FE-A11Y-008",
+      "compactId": "fea11y008",
+      "titleZh": "按背景是否可操作决定抽屉焦点与关闭行为",
+      "titleEn": "Choose drawer focus behavior based on background availability",
+      "summaryEn": "Use modal behavior only when background interaction is blocked. Keep non-modal panels reachable without trapping focus and return focus safely on dismissal.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "A11Y",
+      "domainNameZh": "无障碍可访问性",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "抽屉",
+        "焦点接续",
+        "侧栏",
+        "弹窗",
+        "模态与非模态",
+        "还焦"
+      ],
+      "keywordsEn": [
+        "drawer",
+        "focus restoration",
+        "non-modal panel",
+        "modal dialog",
+        "breakpoint"
+      ],
+      "detailPath": "rules/FE-A11Y-008.json"
+    },
+    {
       "id": "FE-UX-001",
       "compactId": "feux001",
       "titleZh": "可恢复错误应尽量保留必要上下文并提供恢复入口",
@@ -1188,9 +2751,10 @@
       "domainNameZh": "交互与错误恢复",
       "status": "active",
       "verificationMethods": [
+        "browser",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "表单校验",
         "错误定位",
@@ -1210,6 +2774,207 @@
         "business form"
       ],
       "detailPath": "rules/FE-UX-002.json"
+    },
+    {
+      "id": "FE-UX-003",
+      "compactId": "feux003",
+      "titleZh": "让页面层级和操作名称服务当前任务",
+      "titleEn": "Make the current task, object and next action easy to identify",
+      "summaryEn": "Name the object and effect of each action. Keep required conditions and consequences visible and remove decoration that obscures the decision.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "UX",
+      "domainNameZh": "交互与错误恢复",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "信息层级",
+        "主次操作",
+        "按钮文案",
+        "冗余说明",
+        "卡片",
+        "视觉干扰"
+      ],
+      "keywordsEn": [
+        "visual hierarchy",
+        "primary action",
+        "button copy",
+        "clutter",
+        "dashboard"
+      ],
+      "detailPath": "rules/FE-UX-003.json"
+    },
+    {
+      "id": "FE-UX-004",
+      "compactId": "feux004",
+      "titleZh": "按草稿是否真正变化处理取消和离开",
+      "titleEn": "Protect unsaved edits when users cancel or leave",
+      "summaryEn": "Compare the editable values with the last confirmed snapshot. Cover in-app navigation and dismissal paths, and use browser unload prompts only as a limited fallback.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "UX",
+      "domainNameZh": "交互与错误恢复",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "未保存离开",
+        "取消编辑",
+        "草稿恢复",
+        "离开提醒",
+        "返回拦截"
+      ],
+      "keywordsEn": [
+        "unsaved changes",
+        "dirty form",
+        "discard draft",
+        "beforeunload",
+        "navigation guard"
+      ],
+      "detailPath": "rules/FE-UX-004.json"
+    },
+    {
+      "id": "FE-UX-005",
+      "compactId": "feux005",
+      "titleZh": "让表格选中项跟随业务记录，明确批量操作范围",
+      "titleEn": "Bind selection to records and show the scope of bulk actions",
+      "summaryEn": "Keep selected IDs stable through sorting. Tell users whether they selected the current page or all matches and verify the final target set before acting.",
+      "level": "强制",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "UX",
+      "domainNameZh": "交互与错误恢复",
+      "status": "active",
+      "verificationMethods": [
+        "browser",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "批量选择",
+        "表格排序",
+        "列表稳定身份",
+        "跨页全选",
+        "勾选错位",
+        "批量操作"
+      ],
+      "keywordsEn": [
+        "bulk selection",
+        "sortable table",
+        "select all",
+        "row identity",
+        "cross-page selection"
+      ],
+      "detailPath": "rules/FE-UX-005.json"
+    },
+    {
+      "id": "FE-UX-006",
+      "compactId": "feux006",
+      "titleZh": "按后果设计确认、撤销和最终反馈",
+      "titleEn": "Choose confirmation or undo according to the actual consequences",
+      "summaryEn": "Show the affected records and irreversible effects before committing. Offer undo only when the original outcome can really be reversed and confirm the final state.",
+      "level": "强制",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "UX",
+      "domainNameZh": "交互与错误恢复",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "危险操作",
+        "删除确认",
+        "撤销",
+        "成功反馈",
+        "二次确认",
+        "不可逆"
+      ],
+      "keywordsEn": [
+        "destructive action",
+        "undo",
+        "confirmation",
+        "delete record",
+        "irreversible"
+      ],
+      "detailPath": "rules/FE-UX-006.json"
+    },
+    {
+      "id": "FE-UX-007",
+      "compactId": "feux007",
+      "titleZh": "让翻译、方向与主题变化保留操作含义",
+      "titleEn": "Preserve meaning across locales, text directions and themes",
+      "summaryEn": "Use complete translated messages, isolate mixed-direction identifiers and keep values and actions intact when the locale, theme or content changes.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "UX",
+      "domainNameZh": "交互与错误恢复",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "国际化",
+        "多语言",
+        "双向文本",
+        "长译文",
+        "主题切换",
+        "长文本"
+      ],
+      "keywordsEn": [
+        "internationalization",
+        "localization",
+        "RTL",
+        "bidirectional text",
+        "long translation",
+        "theme switching"
+      ],
+      "detailPath": "rules/FE-UX-007.json"
+    },
+    {
+      "id": "FE-UX-008",
+      "compactId": "feux008",
+      "titleZh": "按当前任务区分等待、空结果、失败和完成",
+      "titleEn": "Make loading, empty, failed and completed states unambiguous",
+      "summaryEn": "Tie feedback to a task and a verified outcome. Distinguish first use from empty filters and temporary failures, then provide an action that can actually help.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "UX",
+      "domainNameZh": "交互与错误恢复",
+      "status": "active",
+      "verificationMethods": [
+        "unit",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "加载状态",
+        "空状态",
+        "首次使用",
+        "无结果",
+        "任务进度",
+        "操作反馈",
+        "失败恢复"
+      ],
+      "keywordsEn": [
+        "empty state",
+        "loading state",
+        "success feedback",
+        "progress",
+        "error recovery"
+      ],
+      "detailPath": "rules/FE-UX-008.json"
     },
     {
       "id": "FE-PERF-001",
@@ -1320,6 +3085,68 @@
       "detailPath": "rules/FE-PERF-003.json"
     },
     {
+      "id": "FE-PERF-004",
+      "compactId": "feperf004",
+      "titleZh": "让首屏关键资源尽早被发现，延后屏外开销",
+      "titleEn": "Prioritize the actual first view",
+      "summaryEn": "Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load.",
+      "level": "推荐",
+      "chapter": "14",
+      "chapterTitleZh": "浏览器兼容性、性能优化、资源与内存管理",
+      "domain": "PERF",
+      "domainNameZh": "性能与资源",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "图片",
+        "字体",
+        "首屏",
+        "懒加载",
+        "预加载"
+      ],
+      "keywordsEn": [
+        "LCP image",
+        "font swap",
+        "lazy loading",
+        "resource priority"
+      ],
+      "detailPath": "rules/FE-PERF-004.json"
+    },
+    {
+      "id": "FE-PERF-005",
+      "compactId": "feperf005",
+      "titleZh": "把输入延迟追到长任务、列表渲染或模块加载",
+      "titleEn": "Locate the work behind delayed input",
+      "summaryEn": "Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows.",
+      "level": "参考",
+      "chapter": "14",
+      "chapterTitleZh": "浏览器兼容性、性能优化、资源与内存管理",
+      "domain": "PERF",
+      "domainNameZh": "性能与资源",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "长任务",
+        "大列表",
+        "虚拟滚动",
+        "代码拆分",
+        "包体积"
+      ],
+      "keywordsEn": [
+        "long task",
+        "virtual list",
+        "code splitting",
+        "bundle size"
+      ],
+      "detailPath": "rules/FE-PERF-005.json"
+    },
+    {
       "id": "FE-SEC-001",
       "compactId": "fesec001",
       "titleZh": "不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点",
@@ -1392,6 +3219,127 @@
       "detailPath": "rules/FE-SEC-002.json"
     },
     {
+      "id": "FE-SEC-003",
+      "compactId": "fesec003",
+      "titleZh": "把登录回跳和跳转参数限制在获准目标内",
+      "titleEn": "Restrict return destinations",
+      "summaryEn": "Map untrusted return keys to approved destinations and reauthorize the resolved resource.",
+      "level": "强制",
+      "chapter": "15",
+      "chapterTitleZh": "前端安全编码",
+      "domain": "SEC",
+      "domainNameZh": "前端安全",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "登录回跳",
+        "开放重定向",
+        "外链",
+        "白名单"
+      ],
+      "keywordsEn": [
+        "return URL",
+        "open redirect",
+        "deep link"
+      ],
+      "detailPath": "rules/FE-SEC-003.json"
+    },
+    {
+      "id": "FE-SEC-004",
+      "compactId": "fesec004",
+      "titleZh": "区分登录凭据、跨站写入防护与资源授权",
+      "titleEn": "Separate session transport, CSRF and authorization",
+      "summaryEn": "Keep session identifiers out of local storage and verify cross-site defenses independently of CORS and object authorization.",
+      "level": "强制",
+      "chapter": "15",
+      "chapterTitleZh": "前端安全编码",
+      "domain": "SEC",
+      "domainNameZh": "前端安全",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "会话",
+        "跨域",
+        "权限",
+        "本地存储",
+        "跨站请求"
+      ],
+      "keywordsEn": [
+        "CSRF",
+        "CORS",
+        "HttpOnly",
+        "session cookie",
+        "localStorage"
+      ],
+      "detailPath": "rules/FE-SEC-004.json"
+    },
+    {
+      "id": "FE-SEC-005",
+      "compactId": "fesec005",
+      "titleZh": "对文件接收、读取和预览分别设防",
+      "titleEn": "Authorize file access and isolate previews",
+      "summaryEn": "Treat type hints as untrusted, check access on each read and isolate active content from the application origin.",
+      "level": "强制",
+      "chapter": "15",
+      "chapterTitleZh": "前端安全编码",
+      "domain": "SEC",
+      "domainNameZh": "前端安全",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "附件",
+        "文件预览",
+        "下载授权",
+        "上传安全"
+      ],
+      "keywordsEn": [
+        "file preview",
+        "attachment",
+        "content type",
+        "upload security"
+      ],
+      "detailPath": "rules/FE-SEC-005.json"
+    },
+    {
+      "id": "FE-SEC-006",
+      "compactId": "fesec006",
+      "titleZh": "为第三方脚本限定权限、数据和退出路径",
+      "titleEn": "Bound third-party script privileges",
+      "summaryEn": "Review vendor code, data flows and failure behavior before loading it in a privileged page.",
+      "level": "推荐",
+      "chapter": "15",
+      "chapterTitleZh": "前端安全编码",
+      "domain": "SEC",
+      "domainNameZh": "前端安全",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "第三方脚本",
+        "埋点",
+        "供应链",
+        "完整性"
+      ],
+      "keywordsEn": [
+        "third party script",
+        "analytics",
+        "SRI",
+        "CSP"
+      ],
+      "detailPath": "rules/FE-SEC-006.json"
+    },
+    {
       "id": "FE-ENG-001",
       "compactId": "feeng001",
       "titleZh": "锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装",
@@ -1460,6 +3408,66 @@
       "detailPath": "rules/FE-ENG-002.json"
     },
     {
+      "id": "FE-ENG-003",
+      "compactId": "feeng003",
+      "titleZh": "按实际安装边界评估依赖和升级",
+      "titleEn": "Evaluate dependencies at their installation boundary",
+      "summaryEn": "Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.",
+      "level": "推荐",
+      "chapter": "16",
+      "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
+      "domain": "ENG",
+      "domainNameZh": "工程环境与构建",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "依赖治理",
+        "许可证",
+        "升级",
+        "锁文件"
+      ],
+      "keywordsEn": [
+        "dependency review",
+        "license",
+        "peer dependencies",
+        "upgrade"
+      ],
+      "detailPath": "rules/FE-ENG-003.json"
+    },
+    {
+      "id": "FE-ENG-004",
+      "compactId": "feeng004",
+      "titleZh": "从最终部署清单核对环境值和源码映射",
+      "titleEn": "Verify public configuration and source maps at delivery",
+      "summaryEn": "Build with explicit modes, parse public settings and inspect served files as well as source map references.",
+      "level": "强制",
+      "chapter": "16",
+      "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
+      "domain": "ENG",
+      "domainNameZh": "工程环境与构建",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "环境变量",
+        "源码映射",
+        "生产构建",
+        "产物"
+      ],
+      "keywordsEn": [
+        "source map",
+        "sourcemap",
+        "production build",
+        "environment variable"
+      ],
+      "detailPath": "rules/FE-ENG-004.json"
+    },
+    {
       "id": "FE-ARCH-001",
       "compactId": "fearch001",
       "titleZh": "明确领域模块边界、单向依赖与稳定公共导出入口",
@@ -1526,6 +3534,66 @@
         "repository topology"
       ],
       "detailPath": "rules/FE-ARCH-002.json"
+    },
+    {
+      "id": "FE-ARCH-003",
+      "compactId": "fearch003",
+      "titleZh": "把地址、请求和页面状态的裁决分开",
+      "titleEn": "Assign route, request and view decisions once",
+      "summaryEn": "Give route parsing, response validation and visible state transitions explicit owners across navigation and refresh.",
+      "level": "推荐",
+      "chapter": "17",
+      "chapterTitleZh": "工程架构、模块边界与大型项目治理",
+      "domain": "ARCH",
+      "domainNameZh": "工程架构",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "路由",
+        "页面组织",
+        "请求层",
+        "状态层",
+        "历史回退"
+      ],
+      "keywordsEn": [
+        "routing",
+        "request layer",
+        "view state",
+        "browser history"
+      ],
+      "detailPath": "rules/FE-ARCH-003.json"
+    },
+    {
+      "id": "FE-ARCH-004",
+      "compactId": "fearch004",
+      "titleZh": "以消费者行为约束设计系统的变更",
+      "titleEn": "Review design-system changes through consumers",
+      "summaryEn": "Trace shared component behavior across consumers, including focus, theming and failure recovery, before rolling out a change.",
+      "level": "推荐",
+      "chapter": "17",
+      "chapterTitleZh": "工程架构、模块边界与大型项目治理",
+      "domain": "ARCH",
+      "domainNameZh": "工程架构",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "设计系统",
+        "公共组件",
+        "跨入口",
+        "回归"
+      ],
+      "keywordsEn": [
+        "design system",
+        "shared component",
+        "consumer regression"
+      ],
+      "detailPath": "rules/FE-ARCH-004.json"
     },
     {
       "id": "FE-TEST-001",
@@ -1597,6 +3665,97 @@
         "playwright"
       ],
       "detailPath": "rules/FE-TEST-002.json"
+    },
+    {
+      "id": "FE-TEST-003",
+      "compactId": "fetest003",
+      "titleZh": "按可能出错的位置选择测试层次",
+      "titleEn": "Choose a test boundary that can expose the failure",
+      "summaryEn": "Pair pure data cases with component, integration and browser checks for behaviors the lower layer cannot observe.",
+      "level": "推荐",
+      "chapter": "18",
+      "chapterTitleZh": "单元测试、组件测试与端到端测试",
+      "domain": "TEST",
+      "domainNameZh": "自动化测试",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "测试分层",
+        "组件测试",
+        "集成测试",
+        "焦点循环",
+        "窄屏"
+      ],
+      "keywordsEn": [
+        "test pyramid",
+        "component test",
+        "integration test",
+        "focus trap"
+      ],
+      "detailPath": "rules/FE-TEST-003.json"
+    },
+    {
+      "id": "FE-TEST-004",
+      "compactId": "fetest004",
+      "titleZh": "用独立读回验证写入和重复副作用",
+      "titleEn": "Check writes through independent observations",
+      "summaryEn": "Correlate the submitted operation with a fresh read, its version and downstream effects, including lost receipts.",
+      "level": "强制",
+      "chapter": "18",
+      "chapterTitleZh": "单元测试、组件测试与端到端测试",
+      "domain": "TEST",
+      "domainNameZh": "自动化测试",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "真实写入",
+        "业务终态",
+        "回执丢失",
+        "副作用"
+      ],
+      "keywordsEn": [
+        "postcondition",
+        "read back",
+        "lost receipt",
+        "side effect"
+      ],
+      "detailPath": "rules/FE-TEST-004.json"
+    },
+    {
+      "id": "FE-TEST-005",
+      "compactId": "fetest005",
+      "titleZh": "分开控制页面时钟和请求完成顺序",
+      "titleEn": "Control the clock independently of network completion",
+      "summaryEn": "Install a page clock before timers are created and drive response order separately from debounce deadlines.",
+      "level": "参考",
+      "chapter": "18",
+      "chapterTitleZh": "单元测试、组件测试与端到端测试",
+      "domain": "TEST",
+      "domainNameZh": "自动化测试",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "防抖",
+        "时钟",
+        "固定等待",
+        "乱序"
+      ],
+      "keywordsEn": [
+        "debounce",
+        "fake timers",
+        "clock",
+        "race condition"
+      ],
+      "detailPath": "rules/FE-TEST-005.json"
     },
     {
       "id": "FE-AGT-001",
@@ -1678,9 +3837,10 @@
       "domainNameZh": "AI 智能体协同",
       "status": "active",
       "verificationMethods": [
+        "browser",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "AI生成界面",
         "完整五态",
@@ -1698,6 +3858,106 @@
         "concise ui copy"
       ],
       "detailPath": "rules/FE-AGT-003.json"
+    },
+    {
+      "id": "FE-AGT-004",
+      "compactId": "feagt004",
+      "titleZh": "逐个追踪真实动作、数据来源和完成凭据",
+      "titleEn": "Trace controls to actual effects",
+      "summaryEn": "Trace each promised action through the real client, response contract and independent result. Identify simulated data and uncertain writes.",
+      "level": "强制",
+      "chapter": "19",
+      "chapterTitleZh": "AI 智能体协同编码专项",
+      "domain": "AGT",
+      "domainNameZh": "AI 智能体协同",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "假保存",
+        "假上传",
+        "假删除",
+        "假导出",
+        "假数据",
+        "无效按钮",
+        "业务结果"
+      ],
+      "keywordsEn": [
+        "fake save",
+        "fake upload",
+        "fake export",
+        "dead button",
+        "mock data",
+        "false success"
+      ],
+      "detailPath": "rules/FE-AGT-004.json"
+    },
+    {
+      "id": "FE-AGT-005",
+      "compactId": "feagt005",
+      "titleZh": "先查复用和影响范围，再接受生成的改动",
+      "titleEn": "Bound generated changes by reuse and impact",
+      "summaryEn": "Locate existing clients, components and design tokens, then compare affected entry points against explicit acceptance criteria.",
+      "level": "强制",
+      "chapter": "19",
+      "chapterTitleZh": "AI 智能体协同编码专项",
+      "domain": "AGT",
+      "domainNameZh": "AI 智能体协同",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "重复封装",
+        "内联样式",
+        "过度重构",
+        "裁剪页面",
+        "徽章",
+        "版本错配"
+      ],
+      "keywordsEn": [
+        "scope creep",
+        "duplicate client",
+        "inline style",
+        "clipping",
+        "design tokens"
+      ],
+      "detailPath": "rules/FE-AGT-005.json"
+    },
+    {
+      "id": "FE-AGT-006",
+      "compactId": "feagt006",
+      "titleZh": "让独立审核、授权修复与复验各有依据",
+      "titleEn": "Keep independent review distinct from repair",
+      "summaryEn": "Review the specified candidate in read-only mode, reproduce the cause and retest authorized fixes against the original expectations.",
+      "level": "强制",
+      "chapter": "19",
+      "chapterTitleZh": "AI 智能体协同编码专项",
+      "domain": "AGT",
+      "domainNameZh": "AI 智能体协同",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "独立审核",
+        "只读",
+        "复验",
+        "关闭条件",
+        "弱化断言",
+        "虚假通过"
+      ],
+      "keywordsEn": [
+        "read-only review",
+        "retest",
+        "weakened assertions",
+        "evidence"
+      ],
+      "detailPath": "rules/FE-AGT-006.json"
     },
     {
       "id": "FE-GATE-001",
@@ -1768,6 +4028,37 @@
         "no silent ignore"
       ],
       "detailPath": "rules/FE-GATE-002.json"
+    },
+    {
+      "id": "FE-GATE-003",
+      "compactId": "fegate003",
+      "titleZh": "把检查结果绑定到候选、范围和执行条件",
+      "titleEn": "Tie each gate result to the candidate and scope",
+      "summaryEn": "Record the actual candidate, discovered tests, filters, retries and exclusions before reporting a gate as passed.",
+      "level": "强制",
+      "chapter": "20",
+      "chapterTitleZh": "可执行规则字典与自动化质量门禁",
+      "domain": "GATE",
+      "domainNameZh": "质量门禁治理",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "质量门禁",
+        "选择性测试",
+        "跳过",
+        "断言弱化",
+        "假通过"
+      ],
+      "keywordsEn": [
+        "test filtering",
+        "false green",
+        "test discovery",
+        "quality gate"
+      ],
+      "detailPath": "rules/FE-GATE-003.json"
     }
   ]
 }

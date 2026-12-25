@@ -73,7 +73,7 @@ exceptions:
   summary: '传统 Hooks 的顶层无条件调用不允许例外；唯一官方条件/循环调用例外是 React 19 内置 use(Promise | Context) API，且其仍须在组件或自定义 Hook 内调用。'
   conditions:
     - 'React 19 的 use(Context) 与 use(Promise) 允许出现在条件判断（if）、循环以及早退 return 语句之后，但仍不得在事件处理函数、普通工具函数或类组件中调用'
-    - '若需要按条件启用某段包含传统 Hook 的逻辑，须将该逻辑拆分为独立子组件并通过条件渲染挂载，而不是在条件语句内调用 Hook'
+    - '若需要按条件启用某段包含传统 Hook 的逻辑，可把条件移到 Hook 内部处理，或拆分为独立子组件并通过条件渲染挂载，而不是在条件语句内调用 Hook'
   approvalAndVerification: '任何使用 React 19 use(Promise) 的路径须通过组件与浏览器测试验证正常渲染、Suspense 降级与 Promise 拒绝时的 Error Boundary 恢复行为。'
 relatedRules:
   - FE-REACT-001
@@ -108,9 +108,9 @@ keywords:
 
 ## 原因与典型错误后果
 
-React 在 Fiber 节点上通过**单向链表按调用顺序**为每个传统 Hook 分配状态槽位。如果在某次渲染中因为 `if` 条件或循环次数变化导致某个 Hook 被跳过或新增，后续所有 Hook 的槽位都会整体错位，轻则触发 React 运行时报错（`Rendered more/fewer hooks than during the previous render`）导致页面白屏崩溃，重则在槽位恰好数量一致时把 `useState` A 的值错读为 `useState` B，引发难以定位的数据污染。
+React 依靠调用顺序关联各次渲染中的状态。若条件分支跳过或新增一次 `useState`，后续状态可能读错位置，也可能触发 Hook 数量不一致的运行时错误。首次访问正常不能证明切换条件后仍然安全。
 
-而 React 19 的 `use()` 不依赖固定位置的状态槽位来持久化本地状态，因此官方明确允许它在条件与循环中读取 `Context` 或 `Promise`。如果团队误把两条规则混为一谈，要么在旧习惯下不敢合理使用 `use()`，要么错误地以为 React 19 取消了传统 Hooks 的顶层约束，从而直接引发线上渲染崩溃。
+React 19 允许在条件与循环中通过 `use()` 读取 Context 或 Promise，但不能把 `use()` 包在 `try/catch` 里。挂起与失败交给外层边界，也可先在资源层将预期拒绝转换为可展示的业务结果。
 
 ## 正例
 
@@ -126,6 +126,7 @@ const DensityContext = createContext<DensityContextValue>({ compact: false });
 interface RuleDetail {
   readonly id: string;
   readonly summary: string;
+  readonly body: string;
 }
 
 interface RulePreviewCardProps {
@@ -149,9 +150,10 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
   return (
     <article data-compact={compact}>
       <p>{detail.summary}</p>
-      <button type="button" onClick={() => setExpanded((prev) => !prev)}>
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)}>
         {expanded ? '收起' : '展开'}
       </button>
+      {expanded && <p>{detail.body}</p>}
     </article>
   );
 }
@@ -203,7 +205,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 
 ## 例外与不适用条件
 
-- **传统 Hooks 无例外**：`useState`、`useEffect`、`useMemo`、`useCallback`、`useRef`、`useContext` 及一切自定义 Hook 不接受任何“条件调用”或“循环调用”豁免；需要按条件启用 Hook 时，必须拆出独立子组件进行条件渲染。
+- **传统 Hooks 无例外**：`useState`、`useEffect`、`useMemo`、`useCallback`、`useRef`、`useContext` 及一切自定义 Hook 不接受任何“条件调用”或“循环调用”豁免；需要按条件启用时，可让顶层 Hook 在内部处理条件，或拆出独立子组件进行条件渲染。
 - **React 19 `use()` 仅放宽条件与循环约束**：不放宽“必须在组件/自定义 Hook 内调用”的约束，也不适用于早于 React 19 的版本（React 18 及更早版本不存在 `use()` API）。
 - **跨框架不适用**：Vue Composables、Svelte Runes 或 Angular Signals 拥有各自的上下文绑定规则，不得将本条机械套用到非 React 项目。
 

@@ -1,0 +1,93 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-UX-003",
+  "titleZh": "让页面层级和操作名称服务当前任务",
+  "titleEn": "Make the current task, object and next action easy to identify",
+  "summaryEn": "Name the object and effect of each action. Keep required conditions and consequences visible and remove decoration that obscures the decision.",
+  "level": "推荐",
+  "chapter": "13",
+  "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+  "domain": "UX",
+  "domainNameZh": "交互与错误恢复",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "html",
+      "css"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "审批页、工作台、详情页与具有多个操作区域的编辑页"
+    ]
+  },
+  "sections": {
+    "specification": "先标出用户正在处理的对象、当前状态和下一步可做的事。把影响决策的金额、范围、限制和后果放在对应动作附近。区分页面、分组、单行三种操作范围，避免同时出现多个无法辨认目标的“确定”。\n\n- 主操作用业务动词，例如“提交复核”。保存草稿、取消和删除分别说明后果，不让危险操作与最常用操作难以区分。\n- 保留字段标签、单位、必填与失败恢复提示。删除复述按钮的句子、无状态含义的徽章和把连续内容拆散的装饰性分组。指标、卡片和徽章有比较、分组或状态识别价值时可以保留。\n- 审核时区分任务缺陷、可访问性问题、设计系统约定和个人喜好。指出“两个保存按钮无法分辨会提交哪些订单”及复现路径；偏好圆角或某种配色不能单独定为缺陷。",
+    "rationale": "编辑页顶部和弹窗底部都写“保存”。用户以为仅改备注，却把整单送审。补一段说明也很难让匆忙操作的人稳定分辨两个入口。",
+    "compliantExamples": "```html\n<form action=\"/orders/A17\" method=\"post\" aria-labelledby=\"review\">\n  <h2 id=\"review\">订单 A17 · 待提交</h2>\n  <p>提交后进入财务复核，复核期间不能修改明细。</p>\n  <button type=\"submit\" name=\"intent\" value=\"draft\" formnovalidate>保存草稿</button>\n  <button type=\"submit\" name=\"intent\" value=\"review\">提交复核</button>\n</form>\n```\n\n按钮归属于同一表单。服务端按意图区分草稿与送审，分别校验允许缺失的字段和操作权限。涉及送审确认时需另核对默认提交行为。",
+    "nonCompliantExamples": "```html\n<h2>智能操作中心</h2>\n<p>请点击下方按钮完成您希望进行的操作。</p>\n<button type=\"button\">确定</button>\n<button type=\"button\">确定</button>\n```",
+    "exceptionsDetail": "并列任务可各有一个明确的行动入口。熟练用户的高密度操作台可保留紧凑布局，但不能仅靠悬停说明区分关键操作。",
+    "verificationBoundary": "给首次使用者“只保存草稿，不要送审”和“把 A17 送交财务”两个任务。记录其能否在执行前说清对象和后果，再核对真实状态。此评估依赖业务流程，不能按卡片数量或截图风格裁决。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "多任务工作台可以呈现多个独立操作组。",
+    "conditions": [
+      "并列任务都有清晰对象与作用范围时，无需强行缩成唯一主按钮。"
+    ],
+    "approvalAndVerification": "让目标用户在不依赖口头解释的情况下完成各组任务。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "人工用业务任务走查信息顺序、操作可辨识度与误操作风险。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "隐藏装饰后，用户能否说清当前对象和操作后果？",
+      "不同作用域中同名的保存操作是否可区分？"
+    ]
+  },
+  "sources": [
+    {
+      "key": "w3c-wcag22",
+      "type": "STANDARD",
+      "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "appliesToVersion": "WCAG 2.2 W3C Recommendation",
+      "verifiedAt": "2026-12-18",
+      "basis": "WCAG 2.2 的 2.4.6 要求已有标题和标签描述主题或用途。",
+      "boundary": "该准则不指定每页按钮数量、颜色、圆角或卡片样式。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "以当前任务、对象、条件和操作结果决定信息顺序。",
+      "boundary": "主次操作的视觉权重和文案密度需结合用户任务及项目设计系统评审。"
+    }
+  ],
+  "relatedRules": [
+    "FE-A11Y-006",
+    "FE-UX-006",
+    "FE-AGT-003"
+  ]
+}

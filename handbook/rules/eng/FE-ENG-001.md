@@ -24,8 +24,11 @@ scope:
     - 前端工程初始化、依赖升级与跨成员开发环境对齐
     - CI/CD 流水线干净安装与可复现构建交付
 sources:
+  - key: node-releases
+    basis: 核对发布表中实际维护阶段和支持期限。
+    boundary: 从 Node 27 起发布节奏调整，不能永久用奇偶性推断 LTS。
   - key: npm-cli-ci
-    basis: 'npm 11.21 官方文档明确定义 npm ci 严格依据 package-lock.json 执行干净安装，不改写锁文件并在 package.json 与锁文件不一致时直接失败退出，是 CI 与团队环境可复现安装的官方机制。'
+    basis: 'npm CLI 11 官方文档明确定义 npm ci 严格依据 package-lock.json 执行干净安装，不改写锁文件并在 package.json 与锁文件不一致时直接失败退出，是 CI 与团队环境可复现安装的官方机制。'
     boundary: 'npm ci 文档仅界定 npm 包管理器的干净安装命令行为（pnpm 对应 --frozen-lockfile、Yarn 对应 --immutable）；锁定受支持 Node LTS 交集范围以及禁止使用 --force 与 --legacy-peer-deps 掩盖依赖冲突属于凌霄版工程治理要求。'
   - key: lx-engineering-policy
     basis: '凌霄版工程环境强制治理条款：显式收敛 Node.js LTS 与包管理器兼容范围、保持单一权威锁文件并从根源解决 peerDependencies 冲突，可避免本地与 CI 解析出不同依赖树或运行时隐性崩溃。'
@@ -51,6 +54,7 @@ exceptions:
     - '因框架主版本冲突而按独立子工程隔离的遗留目录，可在各自独立子目录持有独立锁文件，但同一目录内严禁混存多种包管理器锁文件'
   approvalAndVerification: '需在仓库工程文档中记录 Node 与核心工具链版本交集计算依据，并在删除 node_modules 后的干净环境执行锁文件安装验证通过。'
 relatedRules:
+  - FE-ENG-003
   - FE-ENG-002
   - FE-GATE-002
 keywords:
@@ -74,7 +78,7 @@ keywords:
 
 1. **锁定受支持的 Node.js LTS 与包管理器兼容范围**：
    - 必须在 `package.json` 的 `engines.node`（并可配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 范围，且该范围须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
-   - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的奇数非 LTS 主版本或未来破坏性主版本被默认放行。
+   - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的运行时或未来破坏性主版本被默认放行。
 2. **提交并维护单一权威锁文件**：
    - 每个独立安装的工程根目录必须且只能提交一份与所选包管理器匹配的权威锁文件（`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 或 `bun.lock` 之一）；
    - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`（面向外部发布且不承载应用构建的纯库包仅在遵循特定策略时另行评估）。
@@ -96,6 +100,8 @@ keywords:
 - 用 `--force` 或 `--legacy-peer-deps` 压制依赖解析错误并不会消除真正的不兼容，反而会把问题推迟到运行期或构建期，引发重复打包两份框架实例、TypeScript 类型服务崩溃或静态规则插件静默失效。
 
 ## 正例
+
+下列片段分别展示清单和安装作业。完整项目还需定义 `verify` 脚本。`packageManager` 是声明，流水线应另核实际运行的 npm 版本和 Node 路径。
 
 ```json
 {
@@ -122,8 +128,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
           cache: npm

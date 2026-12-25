@@ -20,6 +20,8 @@ alwaysApply: false
 - Use semantic controls and explicit form button types. Check keyboard access, focus after dialog dismissal, status messages and reflow at 320 CSS pixels (`FE-HTML-001`, `FE-A11Y-001`, `FE-CSS-002`).
 - Keep a single state owner and isolate SSR requests. Validate HTTP outcomes and unknown inputs, handle rejections and release resources. Guard against stale responses and duplicate submissions. Resolve uncertain writes before retrying. Render text safely, keep secrets off clients and redact logs (`FE-CMP-001`, `FE-SSR-001`, `FE-API-001`, `FE-API-002`, `FE-ASYNC-001`, `FE-SEC-001`, `FE-SEC-002`).
 
+- Trace each action to the real contract and observable outcome. Reopen the affected ID or inspect exported bytes. Compare adjacent callers and distinguish static proof, runtime failures and design preferences (`FE-AGT-004`, `FE-AGT-005`).
+
 ## Review and delivery
 
 Derive expectations from contracts and verify final effects. Group findings by cause with stable IDs, triggers, expected and actual outcomes, locations, impact and closure criteria. Separate observations, static reasoning, gaps and suggestions. Save failing cases and rerun them with controls and affected paths. After two failed fixes, minimize the case and inspect state ownership. Reopen passes only on relevant changes, invalid evidence or new counterexamples.

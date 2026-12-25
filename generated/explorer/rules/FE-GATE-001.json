@@ -75,7 +75,7 @@
       "url": "https://www.w3.org/WAI/test-evaluate/",
       "section": "Easy Checks & Evaluation limits (automated checks cannot replace assistive technology testing)",
       "appliesToVersion": "W3C WAI Living Guidance",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "W3C WAI Evaluating Web Accessibility Overview 明确指出自动化评估工具只能检测部分可形式化判定的规则，无法替代人工评审与真实辅助技术验证，是“存在工具检查不等于整条规范已完整覆盖”的权威实证依据。",
       "boundary": "W3C WAI 文档聚焦无障碍评估局限；将检查器映射统一收口至唯一事实源（SSoT）、禁止平行映射表以及三档覆盖度枚举（full-for-scoped-condition / partial / manual-only）属于凌霄版工程治理强制要求。"
     },
@@ -84,7 +84,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版质量门禁治理强制条款：检查器键、配置文件路径、目标作用范围、覆盖度级别与人工评审点必须统一定义在唯一事实源中并确定性派生门禁矩阵，彻底消除文档承诺与真实拦截能力之间的脱节。",

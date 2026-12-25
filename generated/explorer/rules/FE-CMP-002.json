@@ -36,7 +36,7 @@
     ]
   },
   "sections": {
-    "specification": "1. **保持组件单一职责与清晰分层**：\n   - 将**可复用展示/基础交互组件**（聚焦视觉结构、键盘无障碍与受控事件输出）与**业务容器/编排层**（负责数据请求、状态机协调、路由与权限判断）合理分离；\n   - 单个组件不应同时承担网络请求、复杂数据格式化、多路表单校验、全局状态写回与多区块 DOM 拼装，当组件职责膨胀时按独立业务单元或纯辅助函数拆分。\n2. **坚持单向数据流输入输出契约**：\n   - 数据自上而下通过只读输入（`props` / `input()` / 构造参数）传入，变更意图自下而上通过语义化回调或显式事件（`onFilterChange`、`emit('select', id)`）交回状态所有者处理；\n   - **禁止子组件直接修改父级传入的输入值或原地篡改其嵌套对象/数组字段**，确保状态变更路径唯一且可追踪。\n3. **优先复用既有基础组件，避免平行封装**：\n   - 在编写新页面、表单或弹层前（尤其是 AI 协同编码时，联动 `FE-AGT-002`），必须先检索当前仓库已有的基础 UI 组件与设计系统原语并优先复用；\n   - 严禁在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）。\n4. **来源效力界定**：本条引用 `vue-style-guide` 作为 Vue 生态下单向 `props`/`emits` 契约的框架级佐证（`FRAMEWORK`）；跨框架组件单一职责分层与基础组件优先复用原则属于凌霄版自主工程实践（`LX`），不冒充语言或跨框架统一标准。\n\n**用一个真实任务决定复用范围。** 接到“给详情页加删除确认”时，先找列表页已有弹窗，核对标题关联、危险动作、等待中防重、失败保留和关闭还焦。只差按钮文字时传入文案。需要不同权限或批量部分成功时，把业务分支放在调用方。",
+    "specification": "1. **保持组件单一职责与清晰分层**：\n   - 将**可复用展示/基础交互组件**（聚焦视觉结构、键盘无障碍与受控事件输出）与**业务容器/编排层**（负责数据请求、状态机协调、路由与权限判断）合理分离；\n   - 单个组件不应同时承担网络请求、复杂数据格式化、多路表单校验、全局状态写回与多区块 DOM 拼装，当组件职责膨胀时按独立业务单元或纯辅助函数拆分。\n2. **坚持单向数据流输入输出契约**：\n   - 数据自上而下通过只读输入（`props` / `input()` / 构造参数）传入，变更意图自下而上通过语义化回调或显式事件（`onFilterChange`、`emit('select', id)`）交回状态所有者处理；\n   - **禁止子组件直接修改父级传入的输入值或原地篡改其嵌套对象/数组字段**，确保状态变更路径唯一且可追踪。\n3. **优先复用既有基础组件，避免平行封装**：\n   - 在编写新页面、表单或弹层前（尤其是 AI 协同编码时，联动 `FE-AGT-002`），必须先检索当前仓库已有的基础 UI 组件与设计系统原语并优先复用；\n   - 严禁在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）。\n4. **设计公共 API 时先写两个调用点**。明确输入默认值、何时触发事件、载荷是否为快照、外部更新是否回发事件、禁用时哪些动作停止。互斥模式用带判别字段的输入类型表达，不靠多个相互矛盾的开关。\n\n**用一个真实任务决定复用范围。** 接到“给详情页加删除确认”时，先找列表页已有弹窗，核对标题关联、危险动作、等待中防重、失败保留和关闭还焦。只差按钮文字时传入文案。需要不同权限或批量部分成功时，把业务分支放在调用方。",
     "rationale": "- **隐式反向修改破坏可预测性**：子组件直接执行 `props.filters.keyword = ''` 会绕过父级状态机、校验逻辑与日志钩子，导致相邻兄弟组件或派生计算出现偶发不同步，排障时根本找不到是谁改了数据；\n- **巨石组件难以测试与演进**：把 `fetch`、防抖、错误重试、权限判断和 500 行模板全部揉进一个组件后，单元测试被迫构造整套网络与全局环境，微小 UI 调整也可能牵动核心业务回归；\n- **平行封装分裂体验与无障碍基线**：不同页面各自手写一套按钮、弹窗或搜索栏，不仅成倍增加样式与维护体积，更会让已修复好的焦点管理、键盘支持与 `320px` 重排在新建平行组件中全部退化。",
     "compliantExamples": "```ts\nexport interface FilterBarInput {\n  readonly query: string;\n  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';\n  readonly disabled?: boolean;\n}\n\nexport interface FilterBarEvents {\n  readonly onQueryChange: (nextQuery: string) => void;\n  readonly onLevelChange: (nextLevel: FilterBarInput['activeLevel']) => void;\n  readonly onReset: () => void;\n}\n\n// 合规：基础展示组件只接收只读输入并派发清晰语义回调，不直接发请求、不原地修改入参\nexport function bindFilterBarView(\n  elements: {\n    readonly input: HTMLInputElement;\n    readonly resetButton: HTMLButtonElement;\n    readonly levelButtons: readonly HTMLButtonElement[];\n  },\n  initialInput: FilterBarInput,\n  events: FilterBarEvents\n): { readonly update: (nextInput: FilterBarInput) => void; readonly dispose: () => void } {\n  const controller = new AbortController();\n\n  const applyView = (input: FilterBarInput): void => {\n    if (elements.input.value !== input.query) {\n      elements.input.value = input.query;\n    }\n    elements.input.disabled = Boolean(input.disabled);\n    elements.resetButton.disabled = Boolean(input.disabled);\n\n    for (const btn of elements.levelButtons) {\n      const level = btn.dataset.level;\n      btn.setAttribute('aria-pressed', String(level === input.activeLevel));\n      btn.disabled = Boolean(input.disabled);\n    }\n  };\n\n  elements.input.addEventListener(\n    'input',\n    () => {\n      events.onQueryChange(elements.input.value);\n    },\n    { signal: controller.signal }\n  );\n\n  elements.resetButton.addEventListener(\n    'click',\n    () => {\n      events.onReset();\n    },\n    { signal: controller.signal }\n  );\n\n  const VALID_LEVELS: ReadonlySet<string> = new Set(['ALL', '强制', '推荐', '参考']);\n  const isValidLevel = (value: string | undefined): value is FilterBarInput['activeLevel'] =>\n    value !== undefined && VALID_LEVELS.has(value);\n\n  for (const btn of elements.levelButtons) {\n    btn.addEventListener(\n      'click',\n      () => {\n        const nextLevel = btn.dataset.level;\n        if (isValidLevel(nextLevel)) {\n          events.onLevelChange(nextLevel);\n        }\n      },\n      { signal: controller.signal }\n    );\n  }\n\n  applyView(initialInput);\n\n  return {\n    update: applyView,\n    dispose: () => controller.abort()\n  };\n}\n```",
     "nonCompliantExamples": "```ts\nexport interface MutableFilterState {\n  query: string;\n  activeLevel: string;\n  results: unknown[];\n}\n\n// 违规一：基础筛选控件原地篡改父级传入的可变状态对象，破坏单向数据流\n// 违规二：在展示控件内直接耦合网络请求，导致组件无法复用且难以隔离测试\nexport function mountCoupledFilterBarBad(\n  inputEl: HTMLInputElement,\n  parentState: MutableFilterState\n): void {\n  inputEl.addEventListener('input', () => {\n    parentState.query = inputEl.value;\n    void fetch(`/api/rules?q=${encodeURIComponent(parentState.query)}`)\n      .then((res) => res.json())\n      .then((data) => {\n        parentState.results = data as unknown[];\n      });\n  });\n}\n```",
@@ -75,18 +75,29 @@
       "type": "FRAMEWORK",
       "name": "Vue.js Official Style Guide",
       "url": "https://vuejs.org/style-guide/",
-      "section": "Priority A Essential Rules & Component Props/Emits unidirectional contract",
-      "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-16",
-      "basis": "Vue.js Official Style Guide（FRAMEWORK 框架佐证）在 Essential 规则与组件通信约定中明确要求子组件遵循单向数据流契约：通过显式 props 接收数据、通过 emits 通知父级变更，禁止直接修改父级传入的 props。",
-      "boundary": "vue-style-guide 仅作为 Vue 体系下单向 props/events 契约的框架级佐证，并非跨框架语言标准；跨框架的组件单一职责拆分与优先复用既有基础组件治理原则归属凌霄版 LX 工程建议。"
+      "section": "Rule Categories / Priority A–D",
+      "appliesToVersion": "Vue 3 style guide",
+      "verifiedAt": "2026-12-18",
+      "basis": "Vue 风格指南将建议区分为不同优先级。",
+      "boundary": "风格分类不能直接决定本手册的规则等级，输入行为另查 Vue Props 指南。"
+    },
+    {
+      "key": "vue-props-guide",
+      "type": "FRAMEWORK",
+      "name": "Vue — Props",
+      "url": "https://vuejs.org/guide/components/props",
+      "section": "One-Way Data Flow / Mutating Object and Array Props",
+      "appliesToVersion": "Vue 3 (sample 3.5.47)",
+      "verifiedAt": "2026-12-18",
+      "basis": "Vue 的 prop 绑定单向下传，但子组件技术上可以改写共享引用的嵌套属性。官方建议通常通过事件通知父级处理。",
+      "boundary": "限制跨组件的隐式修改是这里的工程约定，不能假定框架自动冻结嵌套对象。"
     },
     {
       "key": "lx-engineering-policy",
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版将“展示与业务解耦、单向输入输出契约、新增功能前优先检索复用仓库既有基础组件”制定为跨框架【推荐】级组件工程实践，同时防止人工与 AI 协作时产生大量平行重复封装。",
@@ -96,6 +107,8 @@
   "relatedRules": [
     "FE-CMP-001",
     "FE-ARCH-001",
-    "FE-AGT-002"
+    "FE-AGT-002",
+    "FE-CMP-004",
+    "FE-TS-002"
   ]
 }

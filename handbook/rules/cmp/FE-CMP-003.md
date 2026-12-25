@@ -1,0 +1,107 @@
+---
+id: FE-CMP-003
+titleZh: 让列表状态跟随业务对象，拒绝按行号提交
+titleEn: Bind row state and actions to a stable identity
+summaryEn: Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
+level: 强制
+chapter: '06'
+domain: CMP
+status: active
+introducedIn: 0.1.0
+scope:
+  hosts:
+    - browser
+    - universal
+  phases:
+    - authoring
+    - ssr
+    - client-runtime
+    - test
+  languages:
+    - javascript
+    - typescript
+  languageVersion: ES2022+ / TypeScript 6.0
+  frameworks: []
+  metaFrameworks: []
+  scenarios:
+    - 排序、筛选、虚拟列表和批量勾选操作
+sources:
+  - key: react-rendering-lists
+    basis: React 用稳定的兄弟节点 key 匹配重排前后的条目。
+    boundary: 组件 key 不会自动成为提交参数或 DOM id。
+  - key: lx-engineering-policy
+    basis: 可移动行的选中、草稿和提交对象均以稳定身份关联。
+    boundary: 选择仅限本页还是跨页保留由产品定义。
+verification:
+  methods:
+    - manual
+  coverage: manual-only
+  coverageSummary: 本例只演示可见选中项的计算，不能据此推断框架实例、跨页选择和后端授权均已验证。
+  checkers: []
+  fixtures: []
+  tests: []
+  manualReviewPoints:
+    - 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
+exceptions:
+  allowed: true
+  summary: 完全固定的无状态展示项可以按位置渲染。
+  conditions:
+    - 一旦允许插入、重排、编辑或选择，重新评估键的稳定性和业务标识。
+  approvalAndVerification: 用同名记录、重排及分页核验目标身份。
+relatedRules:
+  - FE-CMP-001
+  - FE-HTML-002
+  - FE-API-002
+keywords:
+  zh:
+    - 列表稳定身份
+    - 行号错位
+    - 批量选择
+    - 分页勾选
+    - 虚拟列表
+  en:
+    - stable key
+    - row identity
+    - bulk selection
+    - selection drift
+    - virtual list
+---
+
+## 正文规定
+
+能插入、重排或复用的行，必须用稳定且在对应集合内唯一的身份关联组件状态、草稿与操作对象。不得用当前下标、可变名称或每次渲染新生成的随机数承担这一职责。编号只在租户内唯一时，还要隔离租户。
+
+区分三种标识。渲染键用于匹配实例，业务标识用于读写，DOM 标识用于标签和说明关联。新增未保存行可在创建时分配本地键，收到服务器编号后明确如何保留编辑状态。
+
+## 原因与典型错误后果
+
+先选第二行，再按名称倒序。若只存下标，勾选可能跳到另一条记录。即使渲染键正确，按下标构造批量请求仍会处理错误对象。
+
+## 正例
+
+```js
+// 已校验同一租户中的唯一业务编号。此操作明确只处理可见选中行。
+export function selectedVisibleIds(rows, selectedIds) {
+  return rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id);
+}
+const selected = new Set(['B']);
+selectedVisibleIds([{ id: 'B' }, { id: 'A' }], selected); // ['B']
+```
+
+## 反例
+
+```js
+const checkedIndexes = new Set([1]); // 初始顺序 A、B
+const sorted = [{ id: 'B' }, { id: 'A' }];
+const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
+```
+
+## 例外与不适用条件
+
+完全固定的无状态展示项可以按位置渲染。一旦允许插入、重排、编辑或选择，重新评估键的稳定性和业务标识。
+
+## 检查方式与覆盖边界
+
+在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
+
+本例只演示可见选中项的计算，不能据此推断框架实例、跨页选择和后端授权均已验证。

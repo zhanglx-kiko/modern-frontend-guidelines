@@ -27,6 +27,9 @@ scope:
     - ESLint、typescript-eslint 与 Stylelint 规则配置维护及回归防伪
     - 本地统一验证命令（verify）与 CI 阻断流水线的真实失败传播治理
 sources:
+  - key: eslint-debug
+    basis: 用实际文件路径核对最终生效的 ESLint 配置。
+    boundary: 仍需用正反例验证具体规则和退出状态。
   - key: lx-engineering-policy
     basis: '凌霄版质量门禁防伪强制条款：质量门禁自身必须接受正反双向验证——同时验证成对正反例精确诊断、生产路径上的最终有效配置以及遇错返回真实非零退出码，杜绝配置失效或吞退出码制造的“假绿灯”。'
     boundary: '本条约束门禁真实性与防伪机制，不限定具体采用哪一版校验脚本封装，但要求所有阻断型检查具备负向验证与真实失败退出行为。'
@@ -55,6 +58,7 @@ exceptions:
     - '教学反例夹具目录（如 fixtures/lint/violations/**）允许在日常 lint 命令中排除以避免污染正常开发反馈，但必须由专项防伪校验命令（如 verify:fixtures）强制执行并断言精确命中目标违规诊断'
   approvalAndVerification: '通过 npm run verify:fixtures 与 tests/unit/handbook-validation.test.ts 的负向篡改子进程回归验证门禁遇错必返非零退出码，并在每次调整工具配置或 CI 脚本时人工复核配置文件差异。'
 relatedRules:
+  - FE-GATE-003
   - FE-GATE-001
   - FE-TEST-002
   - FE-AGT-001

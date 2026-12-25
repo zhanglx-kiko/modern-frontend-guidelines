@@ -23,7 +23,7 @@
 ### ADR-03：原生 TypeScript `Rule Explorer` 作为核心参考样板
 
 - **背景**：核心规范体系需要一个零框架依赖、可直接验证 JSON Schema 契约、Unicode 码点校验、过期异步令牌、URL 历史回退、320px 响应式重排与键盘焦点恢复的参考实现。
-- **决策**：采用原生 TypeScript + HTML + CSS + Vite 8（`examples/rule-explorer/`），通过 `publicDir: generated/explorer` 直接托管真实派生索引与 50 份详情 JSON。
+- **决策**：采用原生 TypeScript + HTML + CSS + Vite 8（`examples/rule-explorer/`），通过 `publicDir: generated/explorer` 直接托管真实派生索引与 122 份详情 JSON。
 
 ### ADR-04（P1 历史决策）与 ADR-05（P2–P4 演进）：根仓与多框架/文档站采用显式独立锁文件隔离
 
@@ -31,12 +31,12 @@
 - **P2–P4 实测冲突依据（2026-12-16 核验）**：
   - VitePress `1.6.4` 依赖 `vite@^5.4.14`，与根仓及 SvelteKit 3.5 所使用的 `vite@8.4.3` 存在主版本冲突；
   - Next.js `16.5.2`、Nuxt `4.7.1`、Angular CLI `22.3.1`（`angular-eslint@22.8.0`）与 SvelteKit `3.5.2`（`eslint-plugin-svelte@3.24.1`）各自携带不同的构建插件、类型生成与编译器依赖。
-- **决策（ADR-05）**：根目录继续保留轻量、快速的单根工具链（含 ESLint 10 + `eslint-plugin-react-hooks` + `eslint-plugin-vue` 供全仓正反例门禁使用），而 `site/`、`examples/react-next/`、`examples/vue-nuxt/`、`examples/angular/`、`examples/svelte-kit/` 五个子项目各自维护独立 `package.json` 与精确 `package-lock.json`（均标为 `private: true`、`license: "Apache-2.0"`），通过根目录 `npm run ci:all`、`npm run verify:all`、`npm run docs:build`、`npm run verify:docs`、`npm run verify:examples` 统一编排安装与验证，零 `--force` / `--legacy-peer-deps`。
+- **决策（ADR-05）**：根目录继续保留轻量、快速的单根工具链（含 ESLint 10 + `eslint-plugin-react-hooks` + `eslint-plugin-vue` 供全仓正反例门禁使用），而 `site/`、`examples/react-next/`、`examples/vue-nuxt/`、`examples/angular/`、`examples/svelte-kit/` 五个子项目各自维护独立 `package.json` 与精确 `package-lock.json`。各 `package.json` 标为 `private: true`、`license: "Apache-2.0"`，对应 lockfile 使用 lockfileVersion 3 并保持包名、版本和许可证元数据一致，通过根目录 `npm run ci:all`、`npm run verify:all`、`npm run docs:build`、`npm run verify:docs`、`npm run verify:examples` 统一编排安装与验证，零 `--force` / `--legacy-peer-deps`。
 
 ### ADR-06：文档站采用 VitePress 1.6 + 构建/客户端共享 MiniSearch 分词器
 
 - **背景**：VitePress 默认本地搜索对中文双字检索、去连字符规则编号（如 `fereact002`）以及含斜杠/连字符的工具规则键（如 `no-unsafe-finally`、`react-hooks/rules-of-hooks`）召回率不足，且构建期 `JSON.stringify(siteData)` 会剥离函数型 `tokenize` 配置。
-- **决策**：编写独立的 `site/.vitepress/search-tokenizer.mjs`，在 `site/.vitepress/config.mts`（构建期建索引）与 `site/.vitepress/theme/index.ts`（客户端 `enhanceApp` 解包挂载）共享同一配置，并为所有 50 条规则生成固定 `{#fe-xxx-nnn}` 锚点，默认配置 `/modern-frontend-guidelines/` 子路径并通过 Chromium 实测 8 类查询与 `320px` 移动端导航。
+- **决策**：编写独立的 `site/.vitepress/search-tokenizer.mjs`，在 `site/.vitepress/config.mts`（构建期建索引）与 `site/.vitepress/theme/index.ts`（客户端 `enhanceApp` 解包挂载）共享同一配置，并为每条正式规则生成固定 `{#fe-xxx-nnn}` 锚点，默认配置 `/modern-frontend-guidelines/` 子路径并通过 Chromium 实测双语完整和紧凑 ID、业务词与工具键查询与 `320px` 移动端导航。
 
 ### ADR-07：Agent Skill 与多 AI 工具模板采用“短规则常驻 + 离线切片按需加载”双层架构
 
@@ -51,7 +51,7 @@
 - **已确认许可证**：项目所有者已明确决定本项目采用 **Apache License 2.0**，与同系列 `modern-java-guidelines` 保持一致。
 - **当前落地状态**：
   - 仓库根目录已创建标准 [`LICENSE`](../LICENSE)，正文与 Apache 官方标准文本（`https://www.apache.org/licenses/LICENSE-2.0.txt`）及 Java 参考仓 `LICENSE` 逐段核对一致，保留标准附录中的通用占位文字（`Copyright [yyyy] [name of copyright owner]`），未自行虚构版权主体、年份或无关法律声明。
-  - 根 `package.json`、`package-lock.json` 以及全部五个隔离子项目均统一声明 `"license": "Apache-2.0"` 与 `"private": true`，由 `npm run verify:repo` 与 `npm run verify:release-readiness` 持续核验一致性。
+  - 根目录及全部五个隔离子项目的 `package.json` 均统一声明 `"license": "Apache-2.0"` 与 `"private": true`；对应 `package-lock.json` 使用 lockfileVersion 3，并保持包名、版本和许可证元数据一致。`npm run verify:repo` 与 `npm run verify:release-readiness` 持续核验这些关系。
   - 当前仓库全部规则说明与示例均为原创表达，无需要独立转述的第三方版权通知，因此不创建无实际内容的空 `NOTICE` 文件。
 - **发布边界声明**：确认开源许可证**不代表授权正式发布**；当前仍处于未发布的 `0.1.0` 开发与独立审核阶段，禁止擅自升版、提交推送、打标签、发布 GitHub Release、发布 npm 包或启用 GitHub Pages。
 

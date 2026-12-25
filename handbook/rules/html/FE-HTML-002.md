@@ -28,10 +28,10 @@ scope:
     - 搜索栏、筛选表单、登录与设置页表单输入控件
 sources:
   - key: whatwg-html-forms-label
-    basis: 'WHATWG HTML Living Standard 4.10.4（The label element）定义 <label> 通过 for/id 显式关联或直接包裹表单控件，点击标签可激活/聚焦关联控件；同时原生 <button>、<a href> 与 <input>/<select>/<textarea> 内置了可聚焦、激活与表单参与语义。'
+    basis: 'WHATWG HTML Living Standard 4.10.4（The label element）定义 <label> 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。'
     boundary: 'HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 <div>/<span> 拼装伪控件替代。'
   - key: w3c-wcag22
-    basis: 'W3C WCAG 2.2（2.1.1 Keyboard、2.4.7 Focus Visible 等准则）要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。'
+    basis: 'W3C WCAG 2.2（2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value 等准则）要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。'
     boundary: '采用原生语义标签与关联 <label> 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。'
 verification:
   methods:
@@ -45,7 +45,7 @@ verification:
     - tests/e2e/rule-explorer.real.spec.ts
   manualReviewPoints:
     - 核查模板与 JSX 中是否存在绑定 click 事件的 <div>、<span> 或 <p> 伪按钮，改为原生 <button type="button|submit"> 或 <a href>
-    - 核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同页 id 唯一，或显式包裹），未仅用 placeholder 充当标签
+    - 核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签
     - 核查纯图标按钮（如关闭、清除、复制图标）是否提供了可编程无障碍名称（aria-label 或视觉隐藏文本）
     - 核查页面跳转与页内动作语义是否清晰分离（带目标 URL 的导航用 <a href>，页内操作用 <button>）
 exceptions:
@@ -59,11 +59,15 @@ relatedRules:
   - FE-HTML-001
   - FE-A11Y-001
   - FE-UX-002
+  - FE-HTML-005
+  - FE-CMP-003
 keywords:
   zh:
     - 语义化HTML
     - 原生按钮
     - 表单label
+    - 重复ID
+    - 标签关联错误
     - 伪按钮
     - 可访问名称
     - placeholder陷阱
@@ -71,6 +75,7 @@ keywords:
     - semantic html
     - native button
     - form label
+    - duplicate id
     - div button antipattern
     - accessible name
     - placeholder
@@ -83,11 +88,11 @@ keywords:
    - 执行跳转到目标 URL、锚点定位或支持右键“在新标签页打开”的**导航**，必须使用带合法 `href` 的 `<a href="...">`，不得使用 `<a href="#">` 或无 `href` 的 `<a>` 充当按钮；
    - 选择、输入、开关等表单交互优先使用原生 `<input>`、`<select>`、`<textarea>` 及 `<fieldset>`/`<legend>` 组合。
 2. **表单输入控件必须与 `<label>` 建立可编程关联**：
-   - 优先使用显式关联（`<label for="field-id">` 搭配同页面唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；
+   - 优先使用显式关联（`<label for="field-id">` 搭配同一树中唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；
    - 同一组件在页面中多次渲染（例如多行列表表单或微前端/SSR 复数实例）时，必须生成唯一 `id`（如框架 `useId` 或作用域前缀），防止 `for`/`id` 冲突导致点击第二行标签却聚焦第一行输入框；
    - **禁止仅使用 `placeholder` 替代 `<label>`**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
 
-**同一行结构重复出现时。** 列表中每行都写“编辑”会让读者难以判断对象。保留可见动作词，用行标题补足名称，例如“编辑 4 月报表”。多实例输入框要各有唯一的 `id`，不要让第二行的 `label` 指向首行。
+**先检查渲染结果。** `for` 按同一树中首个匹配 `id` 的元素解析。若首个匹配是普通 `div`，后面同名的输入框也不会被关联。列表中每行都写“编辑”会让读者难以判断对象。保留可见动作词，用行标题补足名称，例如“编辑 4 月报表”。多实例输入框要各有唯一的 `id`，不要让第二行的 `label` 指向首行。
 
 ## 原因与典型错误后果
 
@@ -95,7 +100,7 @@ keywords:
 
 - **键盘用户完全无法操作**：`<div onclick="...">` 默认既不在 `Tab` 焦点序列中，也不响应 `Enter`/`Space` 激活，更不支持 `disabled` 属性阻止激活，直接违反 WCAG 2.2 SC 2.1.1；
 - **辅助技术角色与名称缺失**：读屏器与语音控制软件无法把裸 `<div>` 识别为可点击按钮，也无法向视障用户播报无关联 `<label>` 的输入框用途；
-- **点击热区退化**：依据 WHATWG HTML 4.10.4，关联 `<label>` 后点击标签文本即可直接聚焦输入框或切换复选框/单选框；缺少关联时，移动端和精细运动障碍用户被迫精确瞄准微小的勾选框；
+- **点击热区退化**：依据 WHATWG HTML 4.10.4，关联 `<label>` 后浏览器可按平台惯例聚焦输入框或切换复选框/单选框；缺少关联时，移动端和精细运动障碍用户被迫精确瞄准微小的勾选框；
 - **`placeholder` 不可替代标签**：用户输入首个字符后 `placeholder` 立即消失，导致校对时忘记字段含义，且默认对比度往往不足。
 
 ## 正例

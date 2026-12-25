@@ -54,11 +54,13 @@ exceptions:
   conditions:
     - '布尔条件短路组合（例如 isOwner || hasReviewerRole）属于逻辑运算而非空值默认值回退，应使用 ||，禁止强行改为 ??'
     - '业务展示文案明确要求把空字符串或纯空白字符串回退为占位文本时（例如 title.trim() || "未命名规则"），允许使用 ||'
-    - '业务上 0 明确属于非法配置（例如正整数分页大小或最小重试间隔）时，应优先使用显式范围校验（Number.isFinite(n) && n > 0 ? n : defaultSize），或在注释清晰的情况下使用 ||'
+    - '业务上 0 明确属于非法配置（例如正整数分页大小或最小重试间隔）时，应优先使用显式范围校验（Number.isSafeInteger(n) && n > 0 ? n : defaultSize），不能只用 || 过滤负数和小数'
   approvalAndVerification: '在代码评审中核对字段合法值域，并在单元测试中覆盖 0、false、""、null、undefined 与 NaN 等边界输入。'
 relatedRules:
   - FE-JS-002
   - FE-TS-002
+  - FE-GEN-005
+  - FE-TS-004
 keywords:
   zh:
     - 空值合并
@@ -77,10 +79,10 @@ keywords:
 
 ## 正文规定
 
-1. 当逻辑意图是“仅在值为 `null` 或 `undefined` 时采用默认值”，**必须使用空值合并运算符 `??`（或空值赋值 `??=`）**，不得使用逻辑或 `||`，确保合法的 `0`、`false` 与空字符串 `""` 不会被静默覆盖。
+1. 当逻辑意图是“仅在值为 `null` 或 `undefined` 时采用默认值”，必须使用 `??` 或在允许写回时使用 `??=`，不得使用逻辑或 `||` 代替，确保合法的 `0`、`false` 与空字符串 `""` 不会被静默覆盖。
 2. 当逻辑意图是布尔条件短路，或业务明确要求将空字符串 `""`、数字 `0` 等假值一并回退时，**允许且应当使用 `||` 或显式条件判断**；**严禁机械禁止 `||`，严禁盲目将布尔表达式或有意过滤空串的 `||` 批量替换为 `??`**。
 3. 需要对外部或解析得到的数值提供默认值时，须注意 `??` **不会**拦截 `NaN`；若输入可能产生 `NaN`，必须通过 `Number.isFinite(value)` 等显式数值校验后再回退。
-4. `??` 与 `||`、`&&` 出现在同一表达式时，必须使用括号明确分组（符合 ECMA-262 语法约束并提升可读性）。
+4. 直接混用 `??` 与 `||`、`&&` 时必须加括号明确分组。使用 `??=` 前确认目标环境或编译链支持该语法。它可能写回原对象，读取只读配置时使用 `??`。
 
 **先写清空值的含义。** 导出份数允许为 `0` 时，`count ?? 1` 保留禁用导出的选择。昵称若禁止空白，应先校验 `trim()` 的结果。把两个字段都写成 `value || fallback` 会悄悄改变请求，全部换成 `??` 又会让空白昵称通过。
 
@@ -117,14 +119,10 @@ export interface NormalizedSearchOptions {
   displayTitle: string;
 }
 
-export function normalizeSearchOptions(
-  input: SearchOptions,
-  isAdmin: boolean,
-  hasAuditPermission: boolean
-): NormalizedSearchOptions {
+export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOptions {
   // 合规一：仅缺失时回退，保留合法的 0、false 与空字符串 ""
   const rawPage = input.pageIndex ?? 0;
-  const pageIndex = Number.isFinite(rawPage) && rawPage >= 0 ? rawPage : 0;
+  const pageIndex = Number.isSafeInteger(rawPage) && rawPage >= 0 ? rawPage : 0;
 
   const rawDebounce = input.debounceMs ?? 200;
   const debounceMs = Number.isFinite(rawDebounce) && rawDebounce >= 0 ? rawDebounce : 200;
@@ -135,18 +133,6 @@ export function normalizeSearchOptions(
   // 合规二：明确要求过滤空白字符串回退默认标题时，保留 || 语义清晰
   const trimmedTitle = (input.displayTitle ?? '').trim();
   const displayTitle = trimmedTitle || '默认检索视图';
-
-  // 合规三：布尔权限短路必须继续使用 ||，不强行改为 ??
-  const canInspectMetrics = isAdmin || hasAuditPermission;
-  if (!canInspectMetrics && debounceMs === 0) {
-    return {
-      pageIndex,
-      debounceMs: 100,
-      enableHighlight,
-      emptyPlaceholder,
-      displayTitle
-    };
-  }
 
   return {
     pageIndex,

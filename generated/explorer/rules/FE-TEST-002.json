@@ -102,7 +102,7 @@
       "url": "https://vitest.dev/guide/learn/async",
       "section": "Testing Asynchronous Code (async/await, Promise control, deterministic unit assertions)",
       "appliesToVersion": "Vitest 5.1.2",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "Vitest 5.1.2 异步测试指南支持针对 Promise 结算、异常传播与纯逻辑边界编写毫秒级确定性单元测试。",
       "boundary": "纯 Node 或仿真 DOM 环境的单元测试无法替代真实浏览器渲染、真实 HTTP 请求、键盘焦点顺序与窄屏布局重排验证。"
     },
@@ -111,7 +111,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版强制测试质量红线：自动化测试必须围绕用户可见行为与真实契约断言、保证用例严格隔离、严禁宣称纯 Mock 或纯截图证明真实集成通过，并严禁在网络路由回调中吞掉测试错误伪装成客户端取消。",

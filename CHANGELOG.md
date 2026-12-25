@@ -17,6 +17,9 @@
 
 ### Added
 
+- 二十章扩充至 122 条规则，补充异步写入、批量选择、可访问交互、四框架版本边界及 AI 审核方法。新增双语任务实例、规则间导航和业务词检索。
+- 新增直接读取手册代码的 Chromium 测试，覆盖邀请表单、排序后选择、选项卡键盘操作和实际文件下载。
+
 - **二十章完整首版规范体系（`handbook/`）**：完成全部 20 个正式章节、22 个受控领域、50 条正式规则（38 条【强制】、9 条【推荐】、3 条【参考】）与 62 条来源登记（61 条经实际打开核验的外部一手资料 + 1 条内部工程决策 `LX`）。
 - **确定性派生产物生成与零漂移门禁**：`npm run generate` / `npm run check:generated` 从唯一事实源 `handbook/` 同步生成根目录中文完整手册、`generated/`（规则字典、门禁矩阵、英文规则速查、Explorer 索引与 50 份详情 JSON）、`skills/modern-frontend-guidelines/references/`（11 份离线切片）以及 `site/guide/` 与 `site/en/rule-reference.md`（VitePress 全部 20 章与英文速查页）。
 - **静态门禁与正反例探针**：基于 ESLint 10.17.0、typescript-eslint 8.76.0、Stylelint 18.2.0、Prettier 3.10.3、eslint-plugin-react-hooks 7.1.1、eslint-plugin-vue 10.13.0，建立跨 JS / TS / CSS / React TSX / Vue SFC 的配对正反例夹具与普通/`CI=true` 双环境内存探针验证。

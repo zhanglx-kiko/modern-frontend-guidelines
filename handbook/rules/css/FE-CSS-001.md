@@ -25,8 +25,11 @@ scope:
     - 渐进增强下的浏览器属性回退声明
 sources:
   - key: w3c-css-cascade-5
-    basis: 'W3C CSS Cascading and Inheritance Level 5 定义了同一声明块内后写声明按源码顺序覆盖前写声明，以及浏览器忽略无法解析声明而保留前序有效声明的渐进增强机制。'
+    basis: 'W3C CSS Cascading and Inheritance Level 5 定义了同一声明块内优先级相同时后写的有效声明按源码顺序覆盖前写声明，以及浏览器忽略无法解析声明而保留前序有效声明的渐进增强机制。'
     boundary: 'CSS 标准本身并不禁止重复属性声明；禁止无意义重复属于工程可维护性规则，不能把工具约束误述为 CSS 语法错误。'
+  - key: w3c-css-variables-1
+    basis: 自定义属性替换后，声明可能在计算值阶段才变为无效。
+    boundary: 这与解析时丢弃不支持的声明不同。
   - key: stylelint-no-duplicate-properties
     basis: "Stylelint 18 的 declaration-block-no-duplicate-properties 规则配合 ignore: ['consecutive-duplicates-with-different-values'] 选项，可阻断同值重复与非连续重复，同时放行相邻不同值的回退声明。"
     boundary: '静态工具无法判断连续不同值声明是否真为有效浏览器回退，也无法完整评估预处理器变量或嵌套展开后的最终重复情况。'
@@ -70,6 +73,7 @@ exceptions:
   approvalAndVerification: '连续回退声明须通过 Stylelint 检查且在评审时说明目标兼容特性；严禁使用非连续重复或相同值重复充当“回退”。'
 relatedRules:
   - FE-A11Y-001
+  - FE-CSS-007
 keywords:
   zh:
     - 重复属性
@@ -88,7 +92,7 @@ keywords:
 ## 正文规定
 
 1. 在同一个普通 CSS 声明块内，**禁止出现相同值的重复属性声明**，也**禁止出现被其他属性隔开的非连续重复属性声明**。
-2. 当确有必要为旧浏览器提供渐进增强回退（如 `100vh` 回退到 `100dvh`、普通色值回退到 `color-mix()`）时，回退声明与目标声明**必须紧邻书写且取值不同**，并保持回退值在前、现代语法在后。
+2. 当确有必要为旧浏览器提供渐进增强回退（如不支持 `100dvh` 时回退到 `100vh`、不支持 `color-mix()` 时回退到普通色值）时，回退声明与目标声明**必须紧邻书写且取值不同**，并保持回退值在前、现代语法在后。
 3. 本仓在 Stylelint 18 中通过 `declaration-block-no-duplicate-properties` 并配置 `ignore: ['consecutive-duplicates-with-different-values']` 执行自动化检查。
 
 ## 原因与典型错误后果
@@ -143,6 +147,8 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 - `@supports` 或媒体查询分块中的同名属性位于不同声明块内，不受本条单块重复检查限制。
 
 ## 检查方式与覆盖边界
+
+保留连续声明后，再检查目标浏览器实际采用的计算值。两条声明都能解析时，后写值通常获胜。若自定义属性替换后才导致值无效，不能指望浏览器重新选回前一条声明。
 
 - **静态检查（`static`）**：`stylelint.config.mjs` 在 Stylelint 18.2.0 上启用 `declaration-block-no-duplicate-properties`（`ignore: ['consecutive-duplicates-with-different-values']`），并由 `scripts/verify-fixtures.mjs` 通过 Stylelint Node API 核验合规样板（含连续回退）、同值重复反例与非连续重复反例。
 - **覆盖边界与人工评审（`manual`）**：Stylelint 无法判断作者连续书写两个不同值（例如 `font-size: 14px; font-size: 16px;`）是有意兼容回退还是重构遗留错误；同时预处理器变量展开结果不在源码级 CSS 检查覆盖范围内，仍需人工代码审查确认。

@@ -1,4 +1,6 @@
+import { once } from 'node:events';
 import fs from 'node:fs';
+import { createServer, get } from 'node:http';
 import path from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { validateHandbook } from '../../scripts/lib/rule-validator.mjs';
@@ -88,6 +90,88 @@ async function shiftTabUntilFocused(
 }
 
 test.describe('Rule Explorer deterministic async ordering, error recovery, focus & contract guards', () => {
+  for (const endpoint of ['index', 'detail']) {
+    for (const invalidType of ['text/html', undefined]) {
+      test(`rejects ${endpoint} Content-Type ${invalidType ?? 'missing'} and retries over real HTTP without cache pollution`, async ({
+        page,
+        baseURL
+      }) => {
+        if (!baseURL) throw new Error('Missing Vite preview URL');
+        const unexpectedErrors = await attachErrorGuards(page);
+        const index = endpoint === 'index';
+        const target = index ? '/index.json' : '/rules/FE-API-001.json';
+        const bytes = Buffer.from(
+          index ? readGeneratedIndexJson() : readGeneratedRuleJson('FE-API-001')
+        );
+        const validType = 'application/json; charset=utf-8';
+        let attempts = 0;
+
+        // page.route 会禁用 HTTP 缓存。用同源临时服务保留浏览器缓存行为，页面和其他资源仍由 Vite 提供。
+        const server = createServer((request, response) => {
+          if (request.url === target) {
+            const type = ++attempts === 1 ? invalidType : validType;
+            response.setHeader('Cache-Control', 'public, max-age=3600');
+            if (type) response.setHeader('Content-Type', type);
+            response.end(bytes);
+            return;
+          }
+          get(baseURL, { path: request.url }, (source) => {
+            response.writeHead(source.statusCode ?? 502, source.headers);
+            source.pipe(response);
+          }).on('error', (error) => response.destroy(error));
+        });
+        server.listen(0, '127.0.0.1');
+        try {
+          await once(server, 'listening');
+          const address = server.address();
+          if (!address || typeof address === 'string') throw new Error('Missing test port');
+          const origin = `http://127.0.0.1:${address.port}`;
+          const received: Array<[number, string | undefined]> = [];
+          page.on('response', (response) => {
+            if (response.url() === origin + target) {
+              received.push([response.status(), response.headers()['content-type']]);
+            }
+          });
+          await page.goto(origin);
+          if (!index) await page.locator('.rule-card-btn[data-rule-id="FE-API-001"]').click();
+          const error = page.locator(`#${endpoint}-error-region`);
+          await expect(error).toBeVisible();
+          await expect(error).toContainText('Content-Type');
+          expect(received).toEqual([[200, invalidType]]);
+          if (index) {
+            await expect(page.locator('.rule-card-btn')).toHaveCount(0);
+            await expect(page.locator('#results-status')).toContainText('规则索引加载失败');
+          } else {
+            await expect(page.locator('#detail-rule-title')).toHaveCount(0);
+            await expect(page.locator('#detail-status')).toContainText('未能加载 FE-API-001 详情');
+          }
+
+          await page.locator(`#retry-${endpoint}-btn`).click();
+          if (index) {
+            await expect(page.locator('.rule-card-btn')).toHaveCount(TOTAL_RULES);
+          } else {
+            await expect(page.locator('#detail-status')).toContainText('已加载 FE-API-001');
+            await expect(page.locator('#detail-rule-title')).toHaveText(
+              '使用外部响应数据前验证 HTTP 结果及数据契约'
+            );
+          }
+          await expect(error).toBeHidden();
+          expect(attempts).toBe(2);
+          expect(received).toEqual([
+            [200, invalidType],
+            [200, validType]
+          ]);
+          expect(unexpectedErrors).toEqual([]);
+        } finally {
+          const closed = once(server, 'close');
+          server.close();
+          server.closeAllConnections();
+          await closed;
+        }
+      });
+    }
+  }
+
   test('recovers focus via keyboard after initial index HTTP 500 retry (R5)', async ({ page }) => {
     const unexpectedErrors = await attachErrorGuards(page);
     let attempts = 0;
@@ -220,7 +304,7 @@ test.describe('Rule Explorer deterministic async ordering, error recovery, focus
     );
 
     // 键盘 Tab 至详情重试按钮并按 Enter，验证重试成功、清除错误且焦点落于详情标题而非 BODY
-    await tabUntilFocused(page, '#retry-detail-btn', 80);
+    await tabUntilFocused(page, '#retry-detail-btn', TOTAL_RULES + 20);
     const retryResp = page.waitForResponse(
       (res) => res.url().endsWith('/rules/FE-API-001.json') && res.status() === 200
     );
@@ -572,7 +656,7 @@ test.describe('Rule Explorer deterministic async ordering, error recovery, focus
     await page.locator('button.rule-card-btn[data-rule-id="FE-HTML-001"]').click();
     await expect(page.locator('#retry-detail-btn')).toBeVisible();
 
-    await tabUntilFocused(page, '#retry-detail-btn', 80);
+    await tabUntilFocused(page, '#retry-detail-btn', TOTAL_RULES + 20);
     await page.keyboard.press('Enter');
     await secondArrived.promise;
 
@@ -639,7 +723,7 @@ test.describe('Rule Explorer deterministic async ordering, error recovery, focus
     await expect(page.locator('#rule-detail-container')).not.toContainText('正在读取');
 
     // 通过键盘触发“重试渲染当前视图”完成恢复，且缓存未被污染
-    await tabUntilFocused(page, '#retry-render-btn', 80);
+    await tabUntilFocused(page, '#retry-render-btn', TOTAL_RULES + 20);
     await page.keyboard.press('Enter');
 
     await expect(alertRegion).toBeHidden();

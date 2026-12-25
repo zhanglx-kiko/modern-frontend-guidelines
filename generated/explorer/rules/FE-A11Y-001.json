@@ -80,7 +80,7 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA)",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
       "verifiedAt": "2026-12-18",
       "basis": "WCAG 2.2 成功准则 2.1.1 Keyboard（A 级）要求内容的全部功能均可通过键盘接口操作（仅豁免底层依赖用户连续运动路径而非端点的功能）；2.1.2 No Keyboard Trap（A 级）禁止键盘陷阱；2.4.7 Focus Visible（AA 级）要求键盘焦点具备可见指示。",
@@ -91,9 +91,9 @@
       "type": "OFFICIAL",
       "name": "W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern",
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
-      "section": "Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
+      "section": "About This Pattern / Toggle button / aria-pressed, Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-20",
       "basis": "WAI-ARIA APG Button Pattern 说明按钮控件通过 Enter 和 Space 激活，且激活后焦点归属取决于动作语义：若按钮关闭或替换当前上下文（如清除选择、关闭错误重试条或打开新内容），焦点应返回原触发元素或移至新上下文的合理起始位置；若不改变上下文，焦点保持在按钮上。",
       "boundary": "APG 模式针对具体控件角色提供交互约定，不得强行规定链接、单选组、选项卡和按钮采用完全相同的按键行为。"
     },
@@ -124,7 +124,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版采用 APG 的双向循环约定，要求在首尾各按一次相应按键就到达另一端，并验证关闭后的焦点落点。",
@@ -137,7 +137,7 @@
       "url": "https://www.w3.org/WAI/test-evaluate/",
       "section": "Easy Checks & Evaluation limits (automated checks cannot replace assistive technology testing)",
       "appliesToVersion": "W3C WAI Living Guidance",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "W3C WAI 评估指南指出自动化检查只能发现部分无障碍问题，键盘可用性与焦点清晰度需要结合真实键盘走查与人工评估。",
       "boundary": "本仓浏览器测试抽查 Rule Explorer 的键盘流程和双按钮弹窗正例，仍需多设备与辅助技术人工验收。"
     }

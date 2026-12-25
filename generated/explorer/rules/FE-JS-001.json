@@ -41,10 +41,10 @@
   "sections": {
     "specification": "1. `finally` 代码块仅用于执行收尾与资源清理（例如关闭句柄、清除计时器、记录收尾状态），**严禁在 `finally` 块中编写会导致非正常完成记录逃出 `finally` 的控制流语句**（包括直接 `return`、直接向外传播的 `throw`、以及跳出外层循环或外层标签的 `break` / `continue`）。\n2. 函数的正常返回值必须在 `try`、`catch` 或 `try...finally` 语句之后统一返回；需要向上传播的异常不得被 `finally` 中的跳转或清理函数意外抛错静默覆盖。\n3. 须清晰区分 **ECMAScript 运行期语义**、**团队工程禁令** 与 **ESLint 10.17.0 工具行为**：\n   - `finally` 内定义的嵌套函数、箭头函数或类方法内部的 `return`，仅作用于该子函数自身，合法且 ESLint 放行；\n   - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；\n   - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；\n   - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。",
     "rationale": "根据 ECMA-262 第 17 版（`14.15.3 Runtime Semantics: Evaluation`），引擎求值 `try ... finally` 时，会先保存 `try`（或 `catch`）产生的完成记录 `B`，再求值 `finally` 产生完成记录 `F`。**只有当 `F.[[Type]]` 不是 `normal` 时（即非正常完成记录最终逃出了 `finally` 块），引擎才会丢弃 `B` 并改用 `F`**；若 `F.[[Type]]` 为 `normal`，引擎会恢复原始的 `B`。\n\n需要注意：**在 `finally` 中写 `return` / `throw` 并非 ECMAScript 语法错误**，代码可正常解析和执行，因此缺陷极具隐蔽性：\n\n- `try` 中抛出的真实业务错误或网络异常被 `finally` 的 `return` 完全吞没，调用方误以为操作成功；\n- `try` 中计算出的有效返回值被 `finally` 的默认值或 `throw` 覆盖，导致静默返回错误数据或掩盖根因；\n- `finally` 中指向外层循环或标签的 `break` / `continue` 绕过原本挂起的异常抛出；\n- `finally` 调用的清理函数在运行期意外抛错，同样会以 `throw` 完成记录逃出 `finally` 覆盖 `try` 原异常。",
-    "compliantExamples": "```js\nexport function parseRuleTag(rawInput, onCleanup) {\n  let result = 'UNKNOWN';\n  try {\n    const trimmed = rawInput.trim();\n    if (!trimmed) {\n      throw new Error('Rule tag must not be empty');\n    }\n    result = trimmed.toUpperCase();\n    return result;\n  } finally {\n    // 合规 1：内部辅助函数自身的 return 不影响外层 finally 完成记录\n    const formatCleanupNote = (tag) => `cleaned:${tag}`;\n\n    // 合规 2：finally 内部循环的局部 break 在内部消费，不逃出 finally（ESLint 10.17.0 放行）\n    for (const step of ['flush', 'done']) {\n      if (step === 'done') {\n        break;\n      }\n    }\n\n    onCleanup(formatCleanupNote(result));\n  }\n}\n```",
+    "compliantExamples": "```js\nexport function parseRuleTag(rawInput, onCleanup) {\n  let result = 'UNKNOWN';\n  try {\n    const trimmed = rawInput.trim();\n    if (!trimmed) {\n      throw new Error('Rule tag must not be empty');\n    }\n    result = trimmed.toUpperCase();\n    return result;\n  } finally {\n    // 合规 1：内部辅助函数自身的 return 不影响外层 finally 完成记录\n    const formatCleanupNote = (tag) => `cleaned:${tag}`;\n\n    // 合规 2：finally 内部循环的局部 break 在内部消费，不逃出 finally（ESLint 10.17.0 放行）\n    for (const step of ['flush', 'done']) {\n      if (step === 'done') {\n        break;\n      }\n    }\n\n    try {\n      onCleanup(formatCleanupNote(result)); // 同步观察器\n    } catch {\n      // 只记录失败类别，保留原始解析结果或异常\n      console.warn('规则清理记录失败');\n    }\n  }\n}\n```",
     "nonCompliantExamples": "```js\nexport function parseRuleTagUnsafe(rawInput) {\n  try {\n    if (!rawInput.trim()) {\n      throw new Error('Rule tag must not be empty');\n    }\n    return rawInput.trim().toUpperCase();\n  } finally {\n    // 违规一：直接 return 会产生逃出 finally 的 abrupt completion，吞掉 try 的 Error 并覆盖返回值\n    return 'FALLBACK';\n  }\n}\n\nexport function maskOriginalOutcomeWithThrow(rawInput) {\n  try {\n    return rawInput.trim().toUpperCase();\n  } finally {\n    // 违规二：直接向外传播的 throw 覆盖 try 原本正常的返回值或原始异常\n    throw new Error('Cleanup failure masked original outcome');\n  }\n}\n```",
     "exceptionsDetail": "- 会导致非正常完成记录逃出 `finally` 的 `return`、`throw` 与外层 `break` / `continue` **不设业务例外**。\n- `finally` 内声明的箭头函数、普通函数或类方法内部的 `return`，以及 `finally` 内部循环/`switch` 内的局部 `break`/`continue` 属于内部局部控制流，不会改变外层 `finally` 完成类型，不属于本条禁止对象。\n- 若清理逻辑确需内部容错，应封装为独立的无外泄异常辅助函数（在辅助函数体内完成 `try/catch`），避免在 `finally` 块中直接嵌套 `throw` 触发 ESLint 保守告警并降低可读性。",
-    "verificationBoundary": "- **静态检查（`static`）**：`eslint.config.mjs` 在 ESLint 10.17.0 中对 JS/MJS/TS 生产源码与夹具均启用 `no-unsafe-finally: 'error'`，由 `scripts/verify-fixtures.mjs` 核验默认生产路径探针与成对正反例夹具。\n- **行为与工具边界单元测试（`unit`）**：`tests/unit/rule-behaviors.test.ts` 在运行期实测证明 `finally` 直接 `return`/`throw` 与清理函数运行期抛错会覆盖原结果，并实测验证 ESLint 10.17.0 对内部循环 `break`（放行）、嵌套函数 `return`（放行）与内嵌 `try/catch` 局部 `throw`（保守报错）的真实行为差异。\n- **覆盖边界与人工评审（`manual`）**：由于静态 AST 规则无法阻止被调用的清理函数在运行期抛错，且对局部捕获的 `throw` 采取保守策略，本条覆盖程度准确标为 `partial`，清理函数的运行期异常防护仍需单元测试与人工评审兜底。"
+    "verificationBoundary": "把同步观察器替换成一个直接抛错的函数。有效标签仍应返回大写，空标签仍应抛出原始校验错误。若观察器返回 Promise，还需要在异步边界等待并接住拒绝，同步 `try` 不会捕获稍后发生的拒绝。\n\n- **静态检查（`static`）**：`eslint.config.mjs` 在 ESLint 10.17.0 中对 JS/MJS/TS 生产源码与夹具均启用 `no-unsafe-finally: 'error'`，由 `scripts/verify-fixtures.mjs` 核验默认生产路径探针与成对正反例夹具。\n- **行为与工具边界单元测试（`unit`）**：`tests/unit/rule-behaviors.test.ts` 在运行期实测证明 `finally` 直接 `return`/`throw` 与清理函数运行期抛错会覆盖原结果，并实测验证 ESLint 10.17.0 对内部循环 `break`（放行）、嵌套函数 `return`（放行）与内嵌 `try/catch` 局部 `throw`（保守报错）的真实行为差异。\n- **覆盖边界与人工评审（`manual`）**：由于静态 AST 规则无法阻止被调用的清理函数在运行期抛错，且对局部捕获的 `throw` 采取保守策略，本条覆盖程度准确标为 `partial`，清理函数的运行期异常防护仍需单元测试与人工评审兜底。"
   },
   "exceptions": {
     "allowed": false,
@@ -106,7 +106,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-statements-and-declarations.html#sec-try-statement",
       "section": "14.15 The try Statement & 14.15.3 Runtime Semantics: Evaluation (#sec-try-statement)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "ECMA-262（第 17 版，ECMAScript 2026）14.15.3 规定：执行完 try/catch 产生完成记录 B 后执行 finally 产生 F；仅当 F 的完成类型不是 normal（即 return/throw/break/continue 最终逃出 finally 块）时，F 才会覆盖 B。",
       "boundary": "finally 中使用控制流语句在 ECMAScript 中属于合法语法而非语法错误；在 finally 内部循环中消费的 break/continue 或内部 try/catch 局部捕获的 throw 不会导致 finally 以非正常完成结束。禁止不安全的 finally 控制流属于工程正确性规约。"
     },
@@ -117,13 +117,14 @@
       "url": "https://eslint.org/docs/latest/rules/no-unsafe-finally",
       "section": "Rule Details (ESLint 10.17.0 AST sentinel behavior for return/throw/break/continue)",
       "appliesToVersion": "ESLint 10.17.0",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "经核对本仓锁定的 ESLint 10.17.0 源码（lib/rules/no-unsafe-finally.js）与官方文档：该规则拦截直接离开 finally 块的 return、throw、外层 break/continue，放行嵌套函数/类内的 return 及嵌套循环/switch 内的局部 break/continue，但对 finally 内嵌 try/catch 局部捕获的 throw 仍会保守报错。",
       "boundary": "ESLint no-unsafe-finally 属于静态 AST 检查，存在两类与运行期语义的差异：（1）对 finally 内部 try/catch 局部捕获的 throw 会保守报错；（2）无法静态阻止 finally 调用的清理辅助函数在运行期意外抛出新异常覆盖原结果。因此自动化覆盖定级为 partial，不夸大为完整覆盖。"
     }
   ],
   "relatedRules": [
     "FE-TS-001",
-    "FE-ASYNC-001"
+    "FE-ASYNC-001",
+    "FE-JS-007"
   ]
 }

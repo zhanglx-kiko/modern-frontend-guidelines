@@ -36,12 +36,12 @@
     ]
   },
   "sections": {
-    "specification": "1. **清晰的标签与可理解校验**：\n   - 每个业务输入控件必须通过显式 `<label for=\"...\">`（或等效可访问名称）标明字段含义，严禁仅依赖 `placeholder` 充当唯一标签；\n   - 校验提示必须以明确文字指出“哪一项未通过”以及“应如何修正”（例如“请输入包含 `@` 的有效工作邮箱”），禁止仅改变边框颜色或仅弹出模糊的“格式错误 / 提交失败”。\n2. **字段级错误关联与定位**：\n   - 校验未通过的控件必须设置 `aria-invalid=\"true\"`，并通过 `aria-describedby`（或等效可访问描述）将其与对应错误文本节点建立编程关联；校验恢复有效后及时清除 `aria-invalid` 与旧错误信息；\n   - 表单提交触发整体校验失败时，应将键盘焦点移至错误摘要区域或首个无效输入控件，帮助键盘与低视力用户快速定位修正。\n3. **提交中状态反馈与可修正上下文保留**：\n   - 提交请求发出后必须立即向用户展示明确的提交中状态（如按钮文案切换为“提交中…”并配合 `role=\"status\"` 或 `aria-busy=\"true\"`）；\n   - 校验失败或发生可恢复的网络/服务端错误时，必须保留用户已填写的非敏感字段值，禁止整表清空迫使用户重新录入。\n4. **重复提交防护与安全释锁**：\n   - 表单提交控制器必须维护受控在途状态（如 `isSubmitting` 提交锁），在请求未结束前直接拦截由快速双击或连续按 `Enter` 引发的重复提交；\n   - 建议在提交中同步设置 `aria-disabled=\"true\"`（若采用原生 `disabled` 属性，须在恢复后确保焦点未异常丢失）并在 `try ... finally` 中无条件释放提交锁，避免异常路径导致按钮永久锁死；\n   - 对于支付、下单、创建资源等非幂等写操作，前端提交锁仅作为交互层护栏，必须配合服务端幂等键与防重机制（参见 `FE-API-002`）。\n5. **守住客户端与服务端校验边界**：\n   - 客户端校验仅用于即时反馈与减少无效请求，**不得视作安全防线**；服务端仍须独立执行完整规则与权限校验，前端必须能够接收并渲染服务端返回的字段级及表单级校验错误。",
-    "rationale": "业务表单是用户录入信息与触发数据变更的核心入口。缺少清晰的错误关联、状态反馈与防重机制时，会直接引发高发线上体验与数据事故：\n\n- 仅靠红色边框或顶部一句“参数不合法”报错，视障、色觉障碍及长表单用户根本找不到哪一个输入框有误；\n- 弱网下点击“保存”毫无加载反馈，用户误以为没点中而连续点击三四次，若前端无提交锁且后端未做幂等防护，便会产生重复订单或脏数据；\n- 服务端因某个字段业务冲突返回 `422` 或网络抖动超时，前端直接调用 `form.reset()` 清空整张表单，导致用户填写数分钟的内容全部丢失；\n- 提交失败时在 `catch` 分支遗漏重置 `isSubmitting`，提交按钮永久不可用，用户只能刷新页面重试。",
-    "compliantExamples": "```html\n<form id=\"member-invite-form\" novalidate>\n  <div class=\"field\">\n    <label for=\"invite-email\">工作邮箱（必填）</label>\n    <input\n      id=\"invite-email\"\n      name=\"email\"\n      type=\"email\"\n      autocomplete=\"email\"\n      aria-describedby=\"invite-email-error\"\n      aria-invalid=\"false\"\n    />\n    <p id=\"invite-email-error\" class=\"field-error\" role=\"alert\" hidden></p>\n  </div>\n\n  <div class=\"actions\">\n    <button id=\"invite-submit-btn\" type=\"submit\">发送邀请</button>\n    <button id=\"invite-cancel-btn\" type=\"button\">取消</button>\n  </div>\n\n  <p id=\"invite-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p>\n</form>\n```\n\n```ts\nexport interface InviteSubmitResult {\n  ok: boolean;\n  fieldErrors?: { email?: string };\n  message?: string;\n}\n\nexport function bindInviteForm(\n  form: HTMLFormElement,\n  emailInput: HTMLInputElement,\n  emailErrorEl: HTMLElement,\n  submitBtn: HTMLButtonElement,\n  statusEl: HTMLElement,\n  sendInvite: (email: string) => Promise<InviteSubmitResult>\n): () => void {\n  let isSubmitting = false;\n\n  const setEmailError = (message: string | null): void => {\n    if (message === null) {\n      emailInput.setAttribute('aria-invalid', 'false');\n      emailErrorEl.textContent = '';\n      emailErrorEl.hidden = true;\n      return;\n    }\n    emailInput.setAttribute('aria-invalid', 'true');\n    emailErrorEl.textContent = message;\n    emailErrorEl.hidden = false;\n  };\n\n  const handleSubmit = async (event: SubmitEvent): Promise<void> => {\n    event.preventDefault();\n    if (isSubmitting) return;\n\n    const email = emailInput.value.trim();\n    if (email.length === 0 || !email.includes('@')) {\n      setEmailError('请输入包含 @ 的有效工作邮箱，例如 name@example.com');\n      statusEl.textContent = '表单存在 1 处校验错误，请修正工作邮箱后再提交。';\n      emailInput.focus();\n      return;\n    }\n\n    setEmailError(null);\n    isSubmitting = true;\n    form.setAttribute('aria-busy', 'true');\n    submitBtn.setAttribute('aria-disabled', 'true');\n    submitBtn.textContent = '正在发送…';\n    statusEl.textContent = '正在发送邀请，请稍候…';\n\n    try {\n      const result = await sendInvite(email);\n      if (!result.ok) {\n        if (result.fieldErrors?.email) {\n          setEmailError(result.fieldErrors.email);\n          emailInput.focus();\n        }\n        statusEl.textContent = result.message ?? '提交未成功，请核对输入后重试。';\n        return;\n      }\n      statusEl.textContent = '邀请已发送。';\n    } catch {\n      statusEl.textContent = '网络连接异常，已保留您的输入，请稍后重试。';\n    } finally {\n      isSubmitting = false;\n      form.removeAttribute('aria-busy');\n      submitBtn.removeAttribute('aria-disabled');\n      submitBtn.textContent = '发送邀请';\n    }\n  };\n\n  const onSubmit = (event: SubmitEvent): void => {\n    void handleSubmit(event);\n  };\n  form.addEventListener('submit', onSubmit);\n  return () => {\n    form.removeEventListener('submit', onSubmit);\n  };\n}\n```",
-    "nonCompliantExamples": "```html\n<!-- 违规：缺少 <label> 与错误关联属性，按钮未显式声明 type，且无状态播报区 -->\n<form id=\"unsafe-invite-form\">\n  <input id=\"unsafe-email\" placeholder=\"请输入邮箱\" />\n  <button>发送邀请</button>\n</form>\n```\n\n```ts\n// 违规：无提交防重锁、仅靠红框与泛泛提示报错、失败时清空用户输入\nfunction bindUnsafeForm(\n  form: HTMLFormElement,\n  emailInput: HTMLInputElement,\n  postInvite: (email: string) => Promise<Response>\n): void {\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    if (!emailInput.value.includes('@')) {\n      emailInput.style.borderColor = 'red';\n      window.alert('参数不合法');\n      return;\n    }\n\n    try {\n      const res = await postInvite(emailInput.value);\n      if (!res.ok) {\n        form.reset();\n      }\n    } catch {\n      form.reset();\n    }\n  });\n}\n```",
+    "specification": "首次填写先说明格式和必填条件。邮箱、证件号等需输入完整才有意义的值，在离开字段或尝试提交时提示。修正已有错误时可即时反馈。异步校验只写回仍对应当前值的结果，提交时重新核对整组字段和跨字段约束。\n\n1. **清晰的标签与可理解校验**：\n   - 每个业务输入控件必须通过显式 `<label for=\"...\">`（或等效可访问名称）标明字段含义，严禁仅依赖 `placeholder` 充当唯一标签；\n   - 校验提示必须以明确文字指出“哪一项未通过”以及“应如何修正”（例如“请输入包含 `@` 的有效工作邮箱”），禁止仅改变边框颜色或仅弹出模糊的“格式错误 / 提交失败”。\n2. **字段级错误关联与定位**：\n   - 使用自定义校验时，校验未通过的控件必须设置 `aria-invalid=\"true\"`，并通过 `aria-describedby`（或等效可访问描述）将其与对应错误文本节点建立编程关联；校验恢复有效后及时清除 `aria-invalid` 与旧错误信息；\n   - 表单提交触发整体校验失败时，应将键盘焦点移至错误摘要区域或首个无效输入控件，帮助键盘与低视力用户快速定位修正。\n3. **提交中状态反馈与可修正上下文保留**：\n   - 提交请求发出后必须立即向用户展示明确的提交中状态（如按钮文案切换为“提交中…”并配合 `role=\"status\"` 或 `aria-busy=\"true\"`）；\n   - 校验失败或发生可恢复的网络/服务端错误时，必须保留用户已填写的非敏感字段值，禁止整表清空迫使用户重新录入。若提交中允许继续编辑，回执须绑定提交时的快照，不能用迟到的字段错误覆盖新草稿。\n4. **重复提交防护与安全释锁**：\n   - 表单提交控制器必须维护受控在途状态（如 `isSubmitting` 提交锁），在请求未结束前直接拦截由快速双击或连续按 `Enter` 引发的重复提交；\n   - 建议在提交中同步设置 `aria-disabled=\"true\"`（若采用原生 `disabled` 属性，须在恢复后确保焦点未异常丢失）并在 `try ... finally` 中无条件释放提交锁，避免异常路径导致按钮永久锁死；\n   - 释放在途锁后，已成功或结果未知的写入仍要阻止误重发。支付、下单等高风险操作应与服务端约定防重机制。未确认时先核实记录，再按 `FE-API-002` 决定能否重试。\n5. **守住客户端与服务端校验边界**：\n   - 客户端校验仅用于即时反馈与减少无效请求，**不得视作安全防线**；服务端仍须独立执行完整规则与权限校验，前端必须能够接收并渲染服务端返回的字段级及表单级校验错误。",
+    "rationale": "业务表单是用户录入信息与触发数据变更的核心入口。缺少清晰的错误关联、状态反馈与防重机制时，会直接引发高发线上体验与数据事故：\n\n- 仅靠红色边框或顶部一句“参数不合法”报错，视障、色觉障碍及长表单用户根本找不到哪一个输入框有误；\n- 弱网下点击“保存”毫无加载反馈，用户误以为没点中而连续点击三四次，若前端无提交锁且后端未做幂等防护，便会产生重复订单或脏数据；\n- 服务端因字段冲突返回 `422` 或网络抖动超时，前端直接调用 `form.reset()` 清空整张表单，导致用户填写数分钟的内容全部丢失；\n- 提交失败时在 `catch` 分支遗漏重置 `isSubmitting`，提交按钮永久不可用，用户只能刷新页面重试。",
+    "compliantExamples": "邀请页只有一个实例。请求适配器 `sendInvite(email)` 按 `FE-API-001`、`FE-API-002` 处理身份、超时和数据校验。确认记录已创建时返回 `{ kind: 'created' }`，服务端明确未执行时返回 `{ kind: 'rejected', emailError?, message? }`。提示只使用向用户公开的文案。其余结果一律先看邀请记录。此例在发送中冻结本次邮箱，另设永久可达的查询入口。\n\n```html\n<form id=\"invite\" novalidate>\n  <label for=\"email\">工作邮箱（必填）</label>\n  <input\n    id=\"email\"\n    name=\"email\"\n    type=\"email\"\n    required\n    autocomplete=\"email\"\n    aria-describedby=\"email-error\"\n  />\n  <p id=\"email-error\" hidden></p>\n  <button type=\"submit\">发送邀请</button>\n</form>\n<p id=\"feedback\" role=\"status\"></p>\n<a href=\"/invitations\">查看邀请记录</a>\n```\n\n```js\nfunction bindInviteForm(form, sendInvite) {\n  const email = form.elements.namedItem('email');\n  const error = form.querySelector('#email-error');\n  const submit = form.querySelector('button[type=\"submit\"]');\n  const status = document.querySelector('#feedback');\n  let busy = false;\n  let canSend = true;\n  let active = true;\n\n  function describe(message) {\n    error.hidden = !message;\n    error.textContent = message;\n    if (message) email.setAttribute('aria-invalid', 'true');\n    else email.removeAttribute('aria-invalid');\n  }\n  function edit() {\n    if (busy || !canSend) return;\n    describe('');\n    status.textContent = '';\n  }\n  async function save(event) {\n    event.preventDefault();\n    if (busy || !canSend) return;\n    if (!email.validity.valid) {\n      describe('请输入工作邮箱，例如 name@example.com');\n      email.focus();\n      return;\n    }\n    describe('');\n    busy = true;\n    canSend = false;\n    email.readOnly = true;\n    form.setAttribute('aria-busy', 'true');\n    submit.setAttribute('aria-disabled', 'true');\n    status.textContent = '正在发送邀请…';\n    const pending = '发送结果未确认，请先查看邀请记录。';\n    try {\n      const result = await sendInvite(email.value);\n      if (!active) return;\n      if (result.kind === 'created') {\n        status.textContent = '邀请已创建，可查看邀请记录。';\n      } else if (result.kind === 'rejected') {\n        canSend = true;\n        status.textContent = result.message || '未发送，请核对输入。';\n        if (result.emailError) {\n          describe(result.emailError);\n          if (form.contains(document.activeElement)) email.focus();\n        }\n      } else {\n        status.textContent = pending;\n      }\n    } catch {\n      if (active) status.textContent = pending;\n    } finally {\n      busy = false;\n      if (active) {\n        form.removeAttribute('aria-busy');\n        email.readOnly = !canSend;\n        if (canSend) submit.removeAttribute('aria-disabled');\n      }\n    }\n  }\n  email.addEventListener('input', edit);\n  form.addEventListener('submit', save);\n  return () => {\n    active = false;\n    email.removeEventListener('input', edit);\n    form.removeEventListener('submit', save);\n  };\n}\n```\n\n这里只演示一次邀请。收到明确拒绝才允许修改重提。结果不明时，调查原记录和发起下一次独立邀请属于后续流程，不能通过清空表单推断邀请未创建。",
+    "nonCompliantExamples": "即使沿用同一份 HTML，以下处理也会让连续提交触发多次写入。明确被拒后丢失输入，网络故障还会诱导重发。\n\n```js\nfunction bindInviteForm(form, sendInvite) {\n  form.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    const status = document.querySelector('#feedback');\n    try {\n      const result = await sendInvite(form.elements.namedItem('email').value);\n      if (result.kind === 'rejected') {\n        form.reset();\n        status.textContent = '参数错误';\n      }\n    } catch {\n      status.textContent = '发送失败，请重新发送';\n    }\n  });\n}\n```",
     "exceptionsDetail": "- 无写副作用的即时搜索框或筛选条件栏无需设置提交防重锁，但应遵循 `FE-ASYNC-001` 防止过期查询覆盖当前筛选结果。\n- 密码、短信/邮件一次性验证码（OTP）、支付安全码等安全敏感字段在校验或提交失败后，允许且通常应当遵循安全策略主动清空，而不强行保留明文输入。\n- 若使用原生浏览器约束校验气泡作为极简内部工具默认方案，仍须评估其可定制性、辅助技术可读性与自定义服务端错误回显能力。",
-    "verificationBoundary": "- **仅人工评审与业务级交互验收（`manual-only`）**：本仓未针对通用业务表单配置静态检查器，也未在示例工程中包含多字段写提交表单。\n- **落地验收建议**：在业务项目中应结合组件/E2E 浏览器测试覆盖“空值或非法值提交定位首个错误并核对 `aria-invalid`/`aria-describedby`”“提交中连续双击仅发出 1 次请求”“服务端返回字段错误保留用户输入且释放提交锁”四条核心链路；涉及读屏器听觉播报时须补充真实辅助技术实测。"
+    "verificationBoundary": "`tests/e2e/business-examples.spec.ts` 从本条提取表单和处理逻辑。Chromium 对照校验失败不发包、连续提交只发一次、字段拒绝后保留原值、修正后确认创建、回执丢失后禁止重发。反例出现两次写请求和输入丢失。测试使用本地 HTTP 接口，不实际投递邮件。\n\n产品验收另查跨字段错误摘要、用户离开后的焦点归属、跨标签页防重、服务端实际记录和真实读屏体验。"
   },
   "exceptions": {
     "allowed": true,
@@ -54,13 +54,16 @@
   },
   "verification": {
     "methods": [
+      "browser",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "业务表单的错误文案清晰度、字段错误关联、首个错误焦点定位、提交防重锁及前后端校验协同强依赖具体业务流程，本仓未针对泛化业务表单配置静态检查器，须由人工评审与各业务工程的浏览器交互测试验收。",
+    "coverage": "partial",
+    "coverageSummary": "Chromium 直接运行邀请表单正反例，检查字段关联、校验定位、防重入、拒绝后恢复与结果未知。实际发信、跨设备去重和读屏体验需另验。",
     "checkers": [],
     "fixtures": [],
-    "tests": [],
+    "tests": [
+      "tests/e2e/business-examples.spec.ts"
+    ],
     "manualReviewPoints": [
       "核查每个输入控件是否均关联显式 <label for>（或等效可访问名称），校验失败时是否设置 aria-invalid=\"true\" 并通过 aria-describedby 指向具体错误文案节点",
       "核查校验错误是否明确指出错在哪一字段以及如何修正，未仅靠边框变红或笼统提示“参数错误”，且失败后未清空用户已填的非敏感内容",
@@ -87,16 +90,38 @@
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
       "section": "Intent & Techniques (role=status, role=alert, without taking focus)",
       "appliesToVersion": "WCAG 2.2 Understanding Docs",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "WAI Understanding SC 4.1.3 界定了状态消息的适用场景：在不引发上下文切换的前提下向用户传达提交等待态、提交结果或校验错误，需通过 role=\"status\"、role=\"alert\" 或等效 ARIA 语义使辅助技术可编程识别。",
       "boundary": "Understanding 文档属于 WCAG 2.2 的非规范性理解指导而非独立标准；具体实现可结合字段级 aria-describedby、表单错误摘要与状态区组合完成，且不能替代真实辅助技术测试。"
+    },
+    {
+      "key": "w3c-wcag22",
+      "type": "STANDARD",
+      "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "appliesToVersion": "WCAG 2.2 W3C Recommendation",
+      "verifiedAt": "2026-12-18",
+      "basis": "3.3.1、3.3.2 与 3.3.3 分别约束错误识别、标签或说明和已知纠正建议。",
+      "boundary": "安全或目的可能受损时，纠正建议存在例外。校验时机与处理结果未知的策略按业务风险确定。"
+    },
+    {
+      "key": "w3c-wai-form-notifications",
+      "type": "OFFICIAL",
+      "name": "W3C WAI Forms Tutorial — User Notification",
+      "url": "https://www.w3.org/WAI/tutorials/forms/notifications/",
+      "section": "Listing errors / In-line feedback / During typing / On focus change",
+      "appliesToVersion": "WAI Forms Tutorial",
+      "verifiedAt": "2026-12-18",
+      "basis": "WAI 表单通知教程示范字段与错误描述的关联、首个错误定位、输入时与失焦后的反馈。",
+      "boundary": "该教程提供可选技巧，不能据此要求所有字段逐字校验。"
     },
     {
       "key": "lx-engineering-policy",
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版将表单校验可理解性、字段与错误编程关联、提交中状态反馈、在途防重护栏及保留可修正输入列为业务表单交互的强制底线。",

@@ -1,0 +1,110 @@
+---
+id: FE-PERF-004
+titleZh: 让首屏关键资源尽早被发现，延后屏外开销
+titleEn: Prioritize the actual first view
+summaryEn: Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load.
+level: 推荐
+chapter: '14'
+domain: PERF
+status: active
+introducedIn: 0.1.0
+scope:
+  hosts:
+    - browser
+  phases:
+    - authoring
+    - client-runtime
+  languages:
+    - html
+    - css
+    - javascript
+    - typescript
+  frameworks: []
+  metaFrameworks: []
+  scenarios:
+    - 商品详情、新闻封面和首屏含大图的活动页
+sources:
+  - key: webdev-lcp
+    basis: LCP 图片等待脚本或懒加载会推迟资源请求。
+    boundary: 只有实际首屏候选才有优先加载的理由。
+  - key: webdev-fonts
+    basis: 字体发现和渲染策略会改变文本出现时间及布局。
+    boundary: 字体回退与字宽匹配需要检查具体语言。
+  - key: lx-engineering-policy
+    basis: 用冷缓存请求瀑布决定优先级，单独验字体替换前后的阅读与布局。
+    boundary: 纯文本首屏不需要虚构关键图片。
+verification:
+  methods:
+    - manual
+  coverage: manual-only
+  coverageSummary: 本仓未测下游页面的资源优先级和真实用户分布，需结合性能记录复核。
+  checkers: []
+  fixtures: []
+  tests: []
+  manualReviewPoints:
+    - 记录首屏元素、设备和请求瀑布，对照资源失败时的可读性。
+exceptions:
+  allowed: true
+  summary: 纯文本首屏不需要虚构关键图片。
+  conditions:
+    - 多语言站按实际字符集检查字形覆盖，带宽受限时可以优先系统字体
+  approvalAndVerification: 记录首屏元素、设备和请求瀑布，对照资源失败时的可读性。
+relatedRules:
+  - FE-PERF-002
+  - FE-HTML-002
+keywords:
+  zh:
+    - 图片
+    - 字体
+    - 首屏
+    - 懒加载
+    - 预加载
+  en:
+    - LCP image
+    - font swap
+    - lazy loading
+    - resource priority
+---
+
+## 正文规定
+
+先从目标设备的性能记录确定最大内容元素。首屏主图让浏览器从初始 HTML 发现，提供尺寸和匹配布局的候选图。不要给它加 `loading="lazy"`。只有请求确实被延迟时再提高优先级。屏外图可以按接近视口的时间加载。
+
+检查关键字重的发现时间、回退字体宽度和替换时的换行。预加载只给本页会用、请求参数匹配的关键资源。推迟无关统计与非首屏脚本，同时检查同意策略和初始化顺序。
+
+## 原因与典型错误后果
+
+首图等脚本执行后才赋值，下载就排在脚本之后。给整套字体和每张缩略图同样的高优先级，又会让主图争用带宽。
+
+## 正例
+
+```html
+<img
+  src="/cover-720.webp"
+  srcset="/cover-720.webp 720w, /cover-1440.webp 1440w"
+  sizes="(max-width: 720px) 100vw, 720px"
+  width="720"
+  height="480"
+  alt="竹编提篮的内部分隔"
+/>
+<!-- 下方是首屏以外的细节图 -->
+<img loading="lazy" src="/handle.webp" width="360" height="240" alt="提手缝线" />
+```
+
+## 反例
+
+```html
+<!-- 这里的封面已被测为首屏最大内容元素 -->
+<img loading="lazy" src="/cover-1440.webp" alt="竹编提篮的内部分隔" />
+<link rel="preload" as="font" href="/unused-display.woff2" crossorigin />
+```
+
+## 例外与不适用条件
+
+纯文本首屏不需要虚构关键图片。多语言站按实际字符集检查字形覆盖，带宽受限时可以优先系统字体。
+
+## 检查方式与覆盖边界
+
+对同一路由固定视口、像素比和限速，冷启动比较主图发现时间、重复下载与 LCP。阻断字体后检查价格、单位和购买按钮，再恢复字体检查布局偏移。
+
+本仓未测下游页面的资源优先级和真实用户分布，需结合性能记录复核。

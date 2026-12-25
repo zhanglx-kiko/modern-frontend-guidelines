@@ -12,7 +12,7 @@ No installation is required to read or adopt the text. Pick a [scenario](./scena
 ## 1. Adopting in a Downstream Frontend Project
 
 1. **Inspect your existing stack first (`FE-AGT-002`)**: Keep your repository's existing package manager, lockfile, Node baseline, and framework versions. Never bypass peer conflicts with `--force` or `--legacy-peer-deps` (`FE-ENG-001`).
-2. **Browse applicable rules**: Start from the [50-Rule Quick Reference](./rule-reference) and jump into the exact normative Chinese chapters for your stack (TypeScript, React/Next.js, Vue/Nuxt, Angular, Svelte/SvelteKit, API contracts, accessibility, security, testing).
+2. **Browse applicable rules**: Start from the [122-Rule Quick Reference](./rule-reference) and jump into the exact normative Chinese chapters for your stack (TypeScript, React/Next.js, Vue/Nuxt, Angular, Svelte/SvelteKit, API contracts, accessibility, security, testing).
 3. **Choose [AI task prompts](./ai) or optional templates**:
    - Copy `ai/AGENTS.en.md` (or `ai/AGENTS.md`), `ai/CLAUDE.md`, `ai/.cursor/rules/lingxiao-frontend.en.mdc`, `ai/.github/copilot-instructions.md`, or `ai/.junie/guidelines.md` into your application repo.
    - Load the standalone offline Agent Skill at `skills/modern-frontend-guidelines/` if your agent supports the Agent Skills specification.

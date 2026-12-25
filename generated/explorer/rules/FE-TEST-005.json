@@ -1,0 +1,100 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-TEST-005",
+  "titleZh": "分开控制页面时钟和请求完成顺序",
+  "titleEn": "Control the clock independently of network completion",
+  "summaryEn": "Install a page clock before timers are created and drive response order separately from debounce deadlines.",
+  "level": "参考",
+  "chapter": "18",
+  "chapterTitleZh": "单元测试、组件测试与端到端测试",
+  "domain": "TEST",
+  "domainNameZh": "自动化测试",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "node",
+      "browser"
+    ],
+    "phases": [
+      "test"
+    ],
+    "languages": [
+      "any"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "搜索防抖、会话倒计时、到期刷新和请求竞态"
+    ]
+  },
+  "sections": {
+    "specification": "时间本身是需求时，在应用创建计时器前安装可控时钟。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。\n\n要验证乱序，先确认两个请求都已实际发出再释放响应。覆盖取消被忽略的迟到成功与失败。恢复时钟、路由和共享状态，避免影响后续用例。",
+    "rationale": "只填两次然后等待最终结果，可能第一次请求从未发出。这样的测试在删除代次保护后仍能通过。",
+    "compliantExamples": "```ts\n// 独立页面已安装并暂停时钟，搜索约定静默 300 ms 后发出。\n// sent 由真实请求层的同步调度探针记录，网络回执另行控制。\nawait search.fill('甲');\nawait page.clock.runFor(299);\nexpect(sent).toEqual([]);\nawait search.fill('乙');\nawait page.clock.runFor(299);\nexpect(sent).toEqual([]);\nawait page.clock.runFor(1);\nexpect(sent).toEqual(['乙']);\n```",
+    "nonCompliantExamples": "```ts\nawait search.fill('甲');\nawait search.fill('乙');\nawait page.waitForTimeout(1000);\nexpect(await results.count()).toBeGreaterThan(0);\n```",
+    "exceptionsDetail": "没有计时契约的查询用可控响应和自动重试断言即可。服务器过期判断需独立控制服务时间或使用专用测试数据。",
+    "verificationBoundary": "将防抖改为立即执行或不清理旧定时器，检查第一个或第二个空集断言失败。对竞态另记录先发后至的完成顺序。\n\n此处是测试设计片段，未在仓内接入带防抖契约的业务页面。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "没有计时契约的查询用可控响应和自动重试断言即可。",
+    "conditions": [
+      "服务器过期判断需独立控制服务时间或使用专用测试数据"
+    ],
+    "approvalAndVerification": "检查时钟覆盖的宿主、测试隔离及证明确实发生的事件。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "此处是测试设计片段，未在仓内接入带防抖契约的业务页面。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "检查时钟覆盖的宿主、测试隔离及证明确实发生的事件。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "pw-clock",
+      "type": "TOOL",
+      "name": "Playwright · Clock",
+      "url": "https://playwright.dev/docs/clock",
+      "section": "Install the clock / Fast-forward time",
+      "appliesToVersion": "Playwright 1.66",
+      "verifiedAt": "2026-12-18",
+      "basis": "页面时钟须在使用受控计时 API 前安装。",
+      "boundary": "它不改变服务器、测试进程和真实网络的时间。"
+    },
+    {
+      "key": "vitest-testing-async",
+      "type": "TOOL",
+      "name": "Vitest Guide — Testing Asynchronous Code",
+      "url": "https://vitest.dev/guide/learn/async",
+      "section": "Testing Asynchronous Code (async/await, Promise control, deterministic unit assertions)",
+      "appliesToVersion": "Vitest 5.1.2",
+      "verifiedAt": "2026-12-18",
+      "basis": "测试要返回或等待异步工作。",
+      "boundary": "运行器无法自动证明目标分支确实触发。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "分别证明触发时间、实际发出与回执归属。",
+      "boundary": "没有计时契约的查询用可控响应和自动重试断言即可。"
+    }
+  ],
+  "relatedRules": [
+    "FE-TEST-001",
+    "FE-ASYNC-001"
+  ]
+}

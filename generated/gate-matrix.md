@@ -8,54 +8,126 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `FE-GEN-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前规则尚未绑定专用静态检查器或自动化夹具；判断是否应仅针对 null/undefined 回退还是针对空字符串/布尔假值回退依赖业务语义，须通过代码评审与边界值单元测试核对。 |
 | `FE-GEN-002` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 命名语义准确度、常量抽象是否适度以及注释是否真实解释设计意图无法通过静态 linter 可靠判定，须由代码评审结合上下文把关。 |
-| `FE-HTML-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | P1 阶段未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。 |
+| `FE-GEN-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未自动判定业务函数是否会写入，需追踪调用方和实际副作用。 |
+| `FE-GEN-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 重复度工具不能判断规则是否同源，本仓依赖场景评审。 |
+| `FE-GEN-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未连接业务权限服务，需要人工核实状态与请求记录。 |
+| `FE-HTML-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | 本仓未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。 |
 | `FE-HTML-002` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | Playwright 真实 Chromium 测试（tests/e2e/rule-explorer.real.spec.ts）通过 getByLabel 断言 Rule Explorer 检索框与 &lt;label&gt; 正确关联，并从页面入口通过 Tab/Space/Enter 验证全部筛选与规则卡片原生 &lt;button&gt; 键盘可达与激活；本仓未引入独立 HTML/模板静态检查器，其他业务页面的标签语义与 id 唯一性须由人工评审把关。 |
+| `FE-HTML-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有自动判断内容从属关系的检查器，需对照文案和无障碍树。 |
+| `FE-HTML-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。 |
+| `FE-HTML-005` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 验证文字、图标、键盘激活次数和链接导航，排除同级无关按钮与嵌套 ul、ol。未覆盖服务端收藏和 Shadow DOM。 |
+| `FE-HTML-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 已有非提交按钮测试不覆盖此处的多入口提交，需要在业务页核验。 |
 | `FE-CSS-001` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | Stylelint: `declaration-block-no-duplicate-properties` (stylelint.config.mjs) | `fixtures/lint/compliant/fe-css-001-clean-and-fallback.css`<br>`fixtures/lint/violations/fe-css-001-duplicate-same-value.css`<br>`fixtures/lint/violations/fe-css-001-duplicate-nonconsecutive.css`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/handbook-validation.test.ts` | Stylelint 18.2.0 在普通 CSS 声明块中自动拦截同值重复与非连续重复；连续不同值回退的合理性、CSS 自定义属性覆写意图以及预处理器编译后产物需人工核对。 |
 | `FE-CSS-002` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | Stylelint: `declaration-block-no-shorthand-property-overrides` (stylelint.config.mjs) | `fixtures/lint/compliant/fe-css-002-no-shorthand-override.css`<br>`fixtures/lint/violations/fe-css-002-shorthand-override.css`<br>`scripts/verify-fixtures.mjs`<br>`tests/e2e/rule-explorer.real.spec.ts` | Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides（static）自动拦截同块内后写简写覆盖前写长写，已绑定正反例夹具与生产 CSS 探针；Playwright 真实 Chromium 测试（tests/e2e/rule-explorer.real.spec.ts，browser）实测 Rule Explorer 在 1280px 与 320px 视口下无整页横向溢出；跨选择器级联覆盖与其他业务页面的响应式重排须结合人工评审补充核验（manual）。 |
 | `FE-CSS-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样式令牌语义分层是否合理、组件作用域边界是否清晰以及 !important 是否属于极少数合法豁免无法仅靠通用 linter 判定，须通过代码评审与主题切换实测验证。 |
+| `FE-CSS-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓样板的宽度断言不能证明其他页面信息完整，需要人工检查。 |
+| `FE-CSS-005` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 示例仅展示绘制关系。锚点定位、碰撞避让和键盘行为需要实际页面验证。 |
+| `FE-CSS-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有业务主题状态矩阵的自动截图或读屏验证，需评审实际控件。 |
+| `FE-CSS-007` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 桌面模拟窄屏不能替代实机软键盘、刘海和系统手势区域验证，本仓未覆盖这些设备。 |
 | `FE-JS-001` | 【强制】 | `static`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-unsafe-finally` (eslint.config.mjs) | `fixtures/lint/compliant/fe-js-001-safe-finally.js`<br>`fixtures/lint/violations/fe-js-001-unsafe-finally.js`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/rule-behaviors.test.ts` | ESLint 10.17.0 的 no-unsafe-finally 自动拦截 finally 中直接 return/throw 与逃出 finally 的 break/continue（同时会保守拦截内嵌 try/catch 中的 throw），但无法静态拦截清理函数在运行期抛出的异常；须结合行为单测与人工评审确保清理逻辑自身安全。 |
-| `FE-JS-002` | 【强制】 | `static`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `eqeqeq` (eslint.config.mjs) | `fixtures/lint/compliant/fe-js-002-strict-equality.js`<br>`fixtures/lint/violations/fe-js-002-loose-equality.js`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/doc-examples.test.ts` | 生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换。Chromium 回归覆盖 document.all 和装箱字符串。Promise 选型及拒绝处理仍须评审。 |
+| `FE-JS-002` | 【强制】 | `static`, `browser`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `eqeqeq` (eslint.config.mjs) | `fixtures/lint/compliant/fe-js-002-strict-equality.js`<br>`fixtures/lint/violations/fe-js-002-loose-equality.js`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/doc-examples.test.ts` | 生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换。Chromium 回归覆盖 document.all 和装箱字符串。Promise 选型及拒绝处理仍须评审。 |
+| `FE-JS-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有通用引用分析，需核对实际调用顺序和对象共享关系。 |
+| `FE-JS-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未自动采集业务峰值和帧时间，需分别用可控任务与浏览器性能记录验证。 |
+| `FE-JS-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未验证任何支付实现，示例仅覆盖同币种整数乘法。 |
+| `FE-JS-006` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未跨时区运行实际预约流程，需要控制运行环境与业务时区分别核对。 |
+| `FE-JS-007` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有自动检测任意导入链副作用的工具，需在目标宿主核验。 |
 | `FE-TS-001` | 【强制】 | `static`, `type`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | typescript-eslint: `@typescript-eslint/no-floating-promises` (eslint.config.mjs) | `fixtures/lint/compliant/fe-ts-001-handled-promises.ts`<br>`fixtures/lint/violations/fe-ts-001-floating-promises.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/handbook-validation.test.ts` | 通过 TypeScript strict 与 typescript-eslint 8.76.0 类型感知规则 @typescript-eslint/no-floating-promises（ignoreVoid: false）拦截未处理和仅 void 丢弃的 Promise；业务异常是否合理恢复、上报或呈现给用户仍需测试与人工评审。 |
 | `FE-TS-002` | 【强制】 | `static`, `type`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | typescript-eslint: `@typescript-eslint/no-explicit-any` (eslint.config.mjs) | `fixtures/lint/compliant/fe-ts-002-unknown-narrowing.ts`<br>`fixtures/lint/violations/fe-ts-002-explicit-any.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/contracts.test.ts` | typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any（static）拦截显式 any 注解，已绑定正反例夹具与生产配置探针；TypeScript strict（type）拦截隐式 any 并要求消费 unknown 前收窄；单元测试（tests/unit/contracts.test.ts，unit）验证外部 unknown 载荷的运行期收窄；双重断言绕过与可辨识联合建模完整性仍须人工评审（manual）。 |
+| `FE-TS-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。 |
+| `FE-TS-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未对接真实备注服务，类型检查无法验证远端更新语义。 |
+| `FE-TS-005` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 通用复杂度指标不能裁决 API 可读性，本仓未设置泛型层数门禁。 |
 | `FE-CMP-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 判断某份状态是必要的权威源状态还是可由其他状态/输入派生的冗余副本依赖领域建模语义，静态工具无法通用识别，须通过架构与代码评审及状态联动单元测试核验。 |
 | `FE-CMP-002` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 组件职责粒度是否合理、输入输出契约是否清晰以及是否重复造轮子无法通过静态工具通用判定，须通过架构设计与代码评审结合仓库现有组件盘点把关（Vue 单文件组件中直接修改 props 的静态拦截见专项条款 FE-VUE-001）。 |
-| `FE-REACT-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前手册基线将本条登记为人工与运行期行为核验；下游 React 工程可结合 React StrictMode 开发态双重渲染与代码评审识别隐蔽原地变更及渲染期副作用。 |
+| `FE-CMP-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本例只演示可见选中项的计算，不能据此推断框架实例、跨页选择和后端授权均已验证。 |
+| `FE-CMP-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本例只处理一条刷新通知，调用方保存已发现的冲突，直至明确解决。本仓未自动验证业务表单生命周期。 |
+| `FE-CMP-005` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未安装示例所述查询库，键和前缀为设计示例，匹配和重取行为需对照实际实现。 |
+| `FE-CMP-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 示例只裁决单行回执，未执行查证请求。本仓未自动验证业务回滚与跨对象并发。 |
+| `FE-REACT-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 用冻结的输入执行正例，核对排序、切换和焦点移开后的可见标记。其他渲染副作用需结合 StrictMode 和代码评审识别。 |
 | `FE-REACT-002` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | eslint-plugin-react-hooks: `react-hooks/rules-of-hooks` (eslint.config.mjs) | `fixtures/lint/compliant/fe-react-002-top-level-hooks.tsx`<br>`fixtures/lint/violations/fe-react-002-conditional-hook.tsx`<br>`scripts/verify-fixtures.mjs`<br>`scripts/verify-examples.mjs` | 根仓 eslint.config.mjs 已接入 eslint-plugin-react-hooks 7.1.1 的 react-hooks/rules-of-hooks（error），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；React 19 use(promise) 的缓存与 Suspense/Error Boundary 边界仍须结合浏览器样板验证与人工评审把关。 |
 | `FE-REACT-003` | 【推荐】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | eslint-plugin-react-hooks: `react-hooks/exhaustive-deps` (eslint.config.mjs) | `fixtures/lint/compliant/fe-react-003-exhaustive-deps.tsx`<br>`fixtures/lint/violations/fe-react-003-missing-dep.tsx`<br>`scripts/verify-fixtures.mjs`<br>`scripts/verify-examples.mjs` | 根仓 eslint.config.mjs 已启用 eslint-plugin-react-hooks 7.1.1 的 react-hooks/exhaustive-deps（warn），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；是否滥用 Effect 同步派生值及异步清理的乱序保护仍须结合浏览器验证与人工评审核验。 |
+| `FE-REACT-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 目录样板有带键列表，没有覆盖带局部草稿的插入、重排与移除。 |
+| `FE-REACT-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 现有筛选样板未覆盖父组件异步回填与输入模式切换。 |
+| `FE-REACT-006` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 没有固定设备或数据集可替代应用自身的渲染成本测量。 |
 | `FE-VUE-001` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | eslint-plugin-vue: `vue/no-side-effects-in-computed-properties` (eslint.config.mjs)<br>eslint-plugin-vue: `vue/no-mutating-props` (eslint.config.mjs) | `fixtures/lint/compliant/fe-vue-001-pure-computed.vue`<br>`fixtures/lint/violations/fe-vue-001-computed-side-effect.vue`<br>`fixtures/lint/compliant/fe-vue-001-emit-instead-of-mutate.vue`<br>`fixtures/lint/violations/fe-vue-001-mutating-props.vue`<br>`scripts/verify-fixtures.mjs`<br>`scripts/verify-examples.mjs` | 根仓 eslint.config.mjs 已接入 eslint-plugin-vue 10.13.0 与 vue-eslint-parser 10.5.1，启用 vue/no-side-effects-in-computed-properties 与 vue/no-mutating-props（均为 error），并绑定两对正反例 .vue 夹具及 examples/vue-nuxt/ 生产路径探针；深层嵌套对象 props 间接修改与跨函数隐蔽副作用仍须测试与人工评审兜底。 |
 | `FE-VUE-002` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/doc-examples.test.ts`<br>`scripts/verify-examples.mjs` | 本仓通过 tests/unit/doc-examples.test.ts 直接提取并运行本条两个独立正例代码块（基于锁定 Vue 3.5.47），覆盖响应体延迟、A→B、A→B→A 乱序、畸形字段载荷、目标清空与 effectScope 销毁；同时在 examples/vue-nuxt/ 样板中通过 Chromium 验证 onWatcherCleanup 清理定时器。Vue 3.0-3.4 真实旧版运行环境未实测。 |
+| `FE-VUE-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样板使用单节点列表，尚未自动验证多节点重排和焦点保留。 |
+| `FE-VUE-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样板演示显式 emits，未自动验证本条宏展开后的默认值场景。 |
+| `FE-VUE-005` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | Nuxt 目录未配置此类缓存切换。需要使用目标路由的真实缓存策略验证。 |
 | `FE-ANG-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前手册基线将本条登记为人工代码评审与行为验证；静态工具难以自动识别隐蔽跨服务调用链中在 effect() 内触发的间接状态写入，须通过代码评审与组件单元测试核查。 |
 | `FE-ANG-002` | 【强制】 | `type`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `scripts/verify-examples.mjs` | 根仓隔离样板 examples/angular/ 已锁定 Angular 22.3.3、TypeScript 6.0.3、angular-eslint 22.8.0 与 strictTemplates: true，并在 scripts/verify-examples.mjs 中验证 DestroyRef/takeUntilDestroyed、构建与 Chromium 行为；静态工具仍无法自动发现所有遗漏的手动 .subscribe() 清理，须结合销毁单测与人工评审兜底。 |
+| `FE-ANG-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样板只按规则 ID 跟踪，未自动覆盖临时 ID、复制行和回填。 |
+| `FE-ANG-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样板使用显式 input 与 output。尚无自动化覆盖本例的双向模型。 |
+| `FE-ANG-005` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 现有样板只验证本地去抖查询。此处切换和恢复需带可控 HTTP 响应的组件测试。 |
 | `FE-SVELTE-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前手册基线将本条登记为人工代码评审与行为核验；下游 Svelte 5 工程应开启编译器 runes 模式校验与 svelte-check，同时结合评审确认 $derived.by 内部无隐蔽状态写入或外部副作用。 |
 | `FE-SVELTE-002` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前手册基线将本条登记为人工代码评审与行为验收；静态规则难以判断某段 $effect 逻辑是否本可由 $derived 替代，也难以自动验证 await 之后的依赖追踪盲区与过期竞态保护，须通过单测与评审兜底。 |
+| `FE-SVELTE-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样板只覆盖带键清单，未验证预览器重建及行内草稿保留。 |
+| `FE-SVELTE-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 现有样板使用原生 input 绑定，没有自动覆盖此处的组件绑定与取消。 |
+| `FE-SVELTE-005` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 没有以目标报表规模测量代理或整体复制的成本。 |
 | `FE-SSR-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前手册基线将本条登记为人工代码评审、并发压测与真实浏览器水合核验；跨请求内存串号与时区/视口导致的水合错配无法仅靠单文件静态 linter 穷尽检测。 |
 | `FE-SSR-002` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前手册基线将本条登记为人工评审、构建产物分析与浏览器载荷核验；下游 Next.js 16 App Router 工程需结合构建检查、server-only 守卫与 RSC Payload 审计共同验证。 |
-| `FE-SSR-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 当前手册基线将本条登记为人工评审与真实浏览器网络核验；下游 Nuxt 4 工程须通过浏览器 Network 抓包/Playwright 请求计数断言确认首屏水合不重复请求同一接口。 |
+| `FE-SSR-003` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/doc-examples.test.ts`<br>`scripts/verify-examples.mjs`<br>`scripts/lib/example-network-checks.mjs` | 正文单测核对处理器签名、首次载荷匹配及刷新跳过缓存。Nuxt 4.7.1 样板验证 useFetch 水合复用、超时和重试。实际部署的预渲染入口、查询组合和同键消费者需按业务复核。 |
 | `FE-SSR-004` | 【强制】 | `type`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/doc-examples.test.ts`<br>`scripts/verify-examples.mjs` | 本仓一方面在隔离样板 examples/svelte-kit/（Svelte 5.61.1 + SvelteKit 3.5.2）中通过 svelte-check、eslint-plugin-svelte、构建与并发 SSR/Chromium 验收；另一方面通过 tests/unit/doc-examples.test.ts 直接提取本条正例三段源码在锁定 @sveltejs/kit@3.5.2 最小工程中执行真实 svelte-check（零告警）与 vite build。深层工具文件隐蔽模块写入仍须代码评审兜底。 |
-| `FE-API-001` | 【强制】 | `type`, `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/contracts.test.ts`<br>`tests/unit/handbook-validation.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | TypeScript strict（type）防止未收窄的 unknown 直接消费；单元测试（unit）直接执行生产 loader.ts / contracts.ts，覆盖 Request 构造错误、AbortSignal 自定义 reason、fetch 传输拒绝、HTTP 500/204/205/304、流读取中断、非法 JSON、业务不变量与全部 16 个长度阈值字段位置（11 个详情位置 + 5 个索引位置）的 Ajv 8.20.0 Unicode 码点与非空白边界，同时提取编译本条正例验证阶段错误分类与上述 11 个详情字段位置，并在源/生成校验测试中验证向运行时的双向一致；真实 Chromium 测试（browser）包含无 Mock 真实生成文件加载（real.spec.ts），以及受控异常注入（async.spec.ts）——其中 Unicode 非法长度（"𠮷规则"/"😀😀"）在 320px/1280px 双视口验证拒绝与重试恢复，索引/详情 HTTP 500、重复 ID 索引与普通短标题在默认 1280×720 视口验证拒绝与重试恢复，额外字段详情、非法 JSON、HTTP 204、流读取中断与 ID 错配在默认视口验证错误分类与拒绝；跨服务全量接口契约完整性仍需人工评审（manual）。 |
+| `FE-SSR-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 直接请求样板可核对演示身份，不能证明真实反向代理、边缘节点或浏览器返回路径已隔离。 |
+| `FE-SSR-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样板读取异步查询，但没有多路由慢导航和页码异常输入的完整测试。 |
+| `FE-SSR-007` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 样板的服务端清单校验无持久化写入，不能证明业务写入和跨页刷新。 |
+| `FE-API-001` | 【强制】 | `type`, `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/contracts.test.ts`<br>`tests/unit/handbook-validation.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | TypeScript strict（type）防止未收窄的 unknown 直接消费；单元测试（unit）直接执行生产 loader.ts / contracts.ts，覆盖 Request 构造错误、AbortSignal 自定义 reason、fetch 传输拒绝、HTTP 500/204/205/304、读体前的媒体类型核验、流读取中断、非法 JSON、业务不变量与全部 16 个长度阈值字段位置（11 个详情位置 + 5 个索引位置）的 Ajv 8.20.0 Unicode 码点与非空白边界，同时提取编译本条正例验证阶段错误分类与上述 11 个详情字段位置，并在源/生成校验测试中验证向运行时的双向一致；真实 Chromium 测试（browser）包含无 Mock 真实生成文件加载（real.spec.ts）、真实 HTTP 索引与详情媒体类型拒绝和重试（async.spec.ts），以及受控异常注入（async.spec.ts）——其中 Unicode 非法长度（"𠮷规则"/"😀😀"）在 320px/1280px 双视口验证拒绝与重试恢复，索引/详情 HTTP 500、重复 ID 索引与普通短标题在默认 1280×720 视口验证拒绝与重试恢复，额外字段详情、非法 JSON、HTTP 204、流读取中断与 ID 错配在默认视口验证错误分类与拒绝；跨服务全量接口契约完整性仍需人工评审（manual）。 |
 | `FE-API-002` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/doc-examples.test.ts`<br>`tests/unit/contracts.test.ts`<br>`scripts/verify-examples.mjs` | 本仓通过 tests/unit/doc-examples.test.ts 直接提取并运行本条正例，覆盖 201、204、422、业务明确拒绝、503、不确定 5xx、连接断开、响应头超时、响应体慢读超时、调用方自定义 AbortSignal 取消、重复提交拦截、解锁、同键重试意图与恢复；同时在 Rule Explorer 与框架样板中对常规请求施加显式超时或防重入保护。服务端真实幂等实现与生产接口语义仍须跨端契约评审兜底。 |
+| `FE-API-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 手工核对请求序列、实际响应与列表记录，仓库未接入分页服务。 |
+| `FE-API-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 依赖真实接口输入、回显与保存后的服务端权威记录比对。 |
+| `FE-API-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需在隔离的身份服务上观察挑战、刷新次数及重放主体。 |
+| `FE-API-006` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 仓库未接入批量处理服务，须核对回执与实际写入明细。 |
+| `FE-API-007` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需在授权的隔离文件服务核对上传对象、临时分片、关联状态和访问控制。 |
+| `FE-API-008` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 执行正文正反例，核对协议异常、真实下载内容、替换和清理后的对象 URL。生产权限与大文件传输另验。 |
 | `FE-ASYNC-001` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/async-controller.test.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | Vitest 可控 Promise 测试覆盖全部 6 类乱序/清空/A-B-A 场景（含无法取消与迟到响应）；Playwright 在真实 Chromium 中拦截网络验证用户可见结果；其他业务页面的并发语义仍需按场景人工确认。 |
 | `FE-A11Y-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts`<br>`tests/e2e/handbook-examples.spec.ts` | Playwright 在 Chromium 中验证 Rule Explorer 的键盘检索、筛选、详情与关联跳转、索引与详情失败重试、空结果恢复、清除选择和异步不抢焦点。另直接运行双按钮弹窗正例，验证可访问名称、初始聚焦取消、Tab 与 Shift+Tab 单次首尾循环、背景点击受阻、Escape 与取消还焦、确认移除后聚焦列表标题。整站和真实辅助技术仍需人工评估。 |
 | `FE-A11Y-002` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | Playwright 在真实 Chromium 中核对结果计数、加载态、空结果与错误提示的 role='status'/role='alert'/aria-live 语义更新，并验证状态变化期间不抢占键盘焦点；未经真实读屏器软件实测，辅助技术听觉体验须由人工专项验证。 |
 | `FE-A11Y-003` | 【推荐】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | Playwright 在真实 Chromium 中验证 Rule Explorer 在 1280px 桌面宽度与 320px 窄屏宽度下无整页横向溢出（scrollWidth &lt;= innerWidth）且检索、详情查看与核心按钮均位于 320px 视口内；prefers-reduced-motion 动效降级、真实 400% 缩放与 Firefox/Safari/实体移动设备表现仍需专项测试与人工评审。 |
+| `FE-A11Y-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需结合组件实际行为核对按键、焦点与可访问树，文字标记不能证明行为。 |
+| `FE-A11Y-005` | 【推荐】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 执行固定面板正例，验证焦点轮廓、可见选中标记、名称、手动激活、键盘回绕和再次进入。慢响应、动态删除与读屏需另验。 |
+| `FE-A11Y-006` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 每个主题的实际渲染、名称计算和状态变化都需结合页面复核。 |
+| `FE-A11Y-007` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 依赖设备、软键盘和实际任务。桌面浏览器视口模拟不能证明真机可用。 |
+| `FE-A11Y-008` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓双按钮模态样例只覆盖 FE-A11Y-001，抽屉断点切换和业务草稿另行验收。 |
 | `FE-UX-001` | 【推荐】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/async-controller.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | 单元测试与 Playwright E2E 验证 Rule Explorer 在详情加载失败时保留搜索词、筛选条件与选中规则，提供重试按钮且重试成功后清除错误，并区分空结果与请求失败；具体业务的重试安全与隐私保留策略需人工评审。 |
-| `FE-UX-002` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 业务表单的错误文案清晰度、字段错误关联、首个错误焦点定位、提交防重锁及前后端校验协同强依赖具体业务流程，本仓未针对泛化业务表单配置静态检查器，须由人工评审与各业务工程的浏览器交互测试验收。 |
+| `FE-UX-002` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 直接运行邀请表单正反例，检查字段关联、校验定位、防重入、拒绝后恢复与结果未知。实际发信、跨设备去重和读屏体验需另验。 |
+| `FE-UX-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 人工用业务任务走查信息顺序、操作可辨识度与误操作风险。 |
+| `FE-UX-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需人工结合路由、草稿存储与实际浏览器核验丢失风险。 |
+| `FE-UX-005` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 运行正文正反例，核对键盘排序前后的勾选项与清单。跨页和服务端批量执行需业务验收。 |
+| `FE-UX-006` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 实际撤销、权限变化和恢复时限须由业务联调确认。 |
+| `FE-UX-007` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需对真实翻译、文本方向、主题和输入状态组合人工走查。 |
+| `FE-UX-008` | 【推荐】 | `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/doc-examples.test.ts` | 单测从正例提取列表提示函数，覆盖筛选、空首末页、续查和失败。恢复动作与数据终态仍需按实际业务核对。 |
 | `FE-PERF-001` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 打包器 target 配置仅约束语法转译范围，既不会自动验证所有浏览器运行时 API/CSS 支持度，也不等价于多引擎真机通过；需结合目标浏览器基线文档、特性探测代码评审及目标引擎实测共同验收。 |
 | `FE-PERF-002` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 真实渲染性能取决于目标设备硬件、网络延迟、资源体量与实际用户交互序列，静态 linter 无法直接度量 LCP/INP/CLS；需结合线上 RUM 采样、本地 DevTools/Lighthouse 剖析与人工评审共同评估。 |
 | `FE-PERF-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 跨函数与跨生命周期的监听器、定时器、Observer 及异步控制器是否对称释放，无法由单一通用静态规则完整判定；需结合人工代码评审、组件卸载单元测试以及浏览器堆快照与反复路由切换验证。 |
+| `FE-PERF-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未测下游页面的资源优先级和真实用户分布，需结合性能记录复核。 |
+| `FE-PERF-005` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 这些方案需按目标设备实测，本仓未给虚拟化或分片设统一性能门槛。 |
 | `FE-SEC-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 危险 HTML 注入点的数据来源可信度、动态链接协议白名单及富文本净化器策略难以由本仓当前通用静态规则完整判定，须结合全仓关键词检索、人工安全评审及针对性单元测试共同验证。 |
 | `FE-SEC-002` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 环境变量是否属于敏感凭据、构建产物及日志/遥测是否夹带密钥与认证头需结合业务语义与运行时边界判断，本仓未内置通用秘密扫描门禁，须通过人工安全评审、构建产物排查与项目 CI 秘密扫描工具协同验证。 |
+| `FE-SEC-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓不具备业务路由白名单，需在项目回调链上核验。 |
+| `FE-SEC-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。 |
+| `FE-SEC-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需要存储与鉴权服务配合，前端资源回收测试仅能证明本地行为。 |
+| `FE-SEC-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有接入第三方采集服务，实际授权与网络行为需在目标应用验收。 |
 | `FE-ENG-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | Node 版本范围是否与全部核心工具链支持矩阵取交集、仓库是否仅维护单一权威锁文件以及 CI 脚本是否绕过锁文件或滥用强装参数，需结合 package.json、锁文件列表、CI 工作流与依赖解析日志进行人工审查。 |
 | `FE-ENG-002` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 构建配置与兼容性口径是否混淆、前端公开环境变量是否混入敏感凭据以及新增依赖的许可证和维护健康度评估，需结合构建配置、构建产物审查与依赖变更评审记录人工核验。 |
+| `FE-ENG-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓锁对账只能验证仓内清单，项目取舍、维护状态和许可需单独审查。 |
+| `FE-ENG-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需要目标流水线与静态托管的实物，类型检查不能验证 CDN 或映射访问权限。 |
 | `FE-ARCH-001` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓库当前未默认内置架构边界或循环依赖静态插件，领域模块归属、单向依赖方向与公共导出收敛需通过架构评审与代码 diff 人工核对（大型业务项目可按需接入依赖图门禁工具）。 |
 | `FE-ARCH-002` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 单包、Workspace 与独立子工程隔离的拓扑取舍及存量迁移节奏属于架构权衡决策，无法由静态工具判定，需在技术方案评审（RFC/ADR）中对照复用成本、依赖冲突与回滚能力人工评估。 |
+| `FE-ARCH-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有通用路由分层检查器，架构取舍要结合入口与导航记录判断。 |
+| `FE-ARCH-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 组件快照不能证明各入口的焦点、权限与恢复，需结合消费者走查。 |
 | `FE-TEST-001` | 【参考】 | `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/deferred.ts`<br>`tests/unit/async-controller.test.ts` | tests/unit/deferred.ts 与 tests/unit/async-controller.test.ts 实际运行并验证全部 6 项确定性乱序与恢复场景；团队在具体测试中选用何种异步控制机制属于评审权衡项。 |
 | `FE-TEST-002` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/route-control.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts` | tests/unit/route-control.test.ts 验证受控 Playwright 路由拦截绝不吞掉文件读取失败、载荷构造报错或无客户端取消证据的异常；tests/e2e/rule-explorer.real.spec.ts 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选与键盘焦点行为；具体业务测试的隔离性与替身边界声明仍需人工评审。 |
+| `FE-TEST-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓样板不覆盖下游的分层设计与辅助技术体验，需核对项目用例及运行记录。 |
+| `FE-TEST-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有业务审批与通知服务，需由接入方提供隔离环境的终态证据。 |
+| `FE-TEST-005` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 此处是测试设计片段，未在仓内接入带防抖契约的业务页面。 |
 | `FE-AGT-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 交付口径的真实性无法通过静态代码 linter 自动判定，必须通过人工审核交付报告与复核实际命令日志、测试代码和工作区差异完成验证。 |
 | `FE-AGT-002` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | AI 在改动前是否真实核对目标仓库配置文件、是否沿用既有包管理器与框架版本以及是否复用现有组件和设计变量，无法单靠静态语法检查器判定，必须通过核对 git diff、依赖清单与交付核查记录人工审查。 |
-| `FE-AGT-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 按钮是否接入真实逻辑而非空回调、保存反馈是否基于真实异步结果、五态覆盖是否完整以及文案是否去装饰化，无法通过静态语法检查器判定，需通过代码评审结合真实浏览器交互走查与 E2E 断言逐项验证。 |
+| `FE-AGT-003` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/handbook-examples.spec.ts` | Chromium 提取本条查询正例验证五态、焦点、过期回调和卸载。注入查询不证明后端联通、真实写入或文案质量。 |
+| `FE-AGT-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 自动检查无法推断产品承诺和数据权威性，须对照需求与实际结果。 |
+| `FE-AGT-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 代码相似度与截图均不足以决定复用价值，需结合真实调用链和任务优先级审查。 |
+| `FE-AGT-006` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 审核独立性和授权范围需要核对实际过程，工具退出码无法判定。 |
 | `FE-GATE-001` | 【强制】 | `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/handbook-validation.test.ts` | tests/unit/handbook-validation.test.ts 自动验证规则 Frontmatter 中 verification 结构的完整性、static 方法必须具备 checker 与夹具、manual-only 禁止宣称 checker、以及由事实源派生 gate-matrix.md 与规则字典的零漂移一致性；coverage 定级与 coverageSummary 表述是否忠实反映工具真实静态边界仍需人工评审。 |
 | `FE-GATE-002` | 【强制】 | `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/handbook-validation.test.ts` | tests/unit/handbook-validation.test.ts 通过独立子进程与副本篡改回归验证：降级规则为 warn、改坏关键选项、扩大 ignores 屏蔽生产路径、夹具多出意外诊断或缺失配置时，门禁均精准拦截并返回非零退出码；外部 CI 编排文件是否存在吞退出码写法仍需人工评审复核。 |
+| `FE-GATE-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未替外部 CI 核对分片完整性，命令退出状态和覆盖声明需人工对账。 |
 
 ## 人工评审要点汇总
 
@@ -73,6 +145,18 @@
 - 核对存在多层嵌套 if/else 的函数是否可通过卫语句（早返回）或拆分子函数降低认知负担
 - 核对注释是否说明“为什么这样做”与关键边界条件，而非机械翻译代码语法或残留已过时的注释
 
+### FE-GEN-003（让判断可重复执行，把写入留给明确的操作入口）
+
+- 连续运行预览与校验，库存应不变。让写入成功后刷新失败，再点恢复，写入仍应只有一次。
+
+### FE-GEN-004（按变化原因复用逻辑，避免无意义包装）
+
+- 仅把报表上限调至 4 MiB，检查 3 MiB 文件在头像处仍被拒绝，在报表预览和发送处均获放行。
+
+### FE-GEN-005（关键前置条件缺失时停止操作并区分原因）
+
+- 依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。
+
 ### FE-HTML-001（普通业务表单中的按钮必须明确声明操作类型）
 
 - 核查 <form> 内部以及通过 form 属性关联到表单的全部 <button> 是否显式声明了 type="submit"、type="button" 或 type="reset"
@@ -82,9 +166,25 @@
 ### FE-HTML-002（交互控件优先使用原生语义标签，表单输入必须关联明确 label）
 
 - 核查模板与 JSX 中是否存在绑定 click 事件的 <div>、<span> 或 <p> 伪按钮，改为原生 <button type="button|submit"> 或 <a href>
-- 核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同页 id 唯一，或显式包裹），未仅用 placeholder 充当标签
+- 核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签
 - 核查纯图标按钮（如关闭、清除、复制图标）是否提供了可编程无障碍名称（aria-label 或视觉隐藏文本）
 - 核查页面跳转与页内动作语义是否清晰分离（带目标 URL 的导航用 <a href>，页内操作用 <button>）
+
+### FE-HTML-003（按内容层次组织标题，让页面可以按结构阅读）
+
+- 只读标题和级别，确认“首次付款”属于“付款记录”。收起付款区再展开，检查“配送地址”仍与付款区平级。
+
+### FE-HTML-004（按图片用途和媒体内容提供等价信息）
+
+- 关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。
+
+### FE-HTML-005（把行导航与独立操作分开，区分事件传播和默认行为）
+
+- 检查动作标识和所属行。点击文字、图标或用键盘激活时，只有目标按钮切换一次，焦点离开后仍能辨认状态。
+
+### FE-HTML-006（让鼠标、回车和外部提交按钮共用表单入口）
+
+- 空值单击应被原生校验拦下。填入 A17 后分别单击、在支持隐式提交的浏览器按回车和调用带按钮的 requestSubmit，每次只发出一次含正确动作的请求。
 
 ### FE-CSS-001（避免无意义的重复普通属性声明）
 
@@ -102,9 +202,25 @@
 ### FE-CSS-003（使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器）
 
 - 核查组件样式是否消费语义化自定义属性（如 --color-surface、--color-focus-ring）而非在各处硬编码散落色值或仅用物理色名（--blue-500）耦合暗色主题
-- 核查组件样式是否具备清晰的作用域隔离（CSS Modules、SFC scoped、组件前缀类或 @layer），未向全局元素选择器（如 div、span、button）随意注入破坏性样式
+- 核查组件样式是否具备清晰的作用域隔离（CSS Modules、SFC scoped、组件前缀类），未向全局元素选择器（如 div、span、button）随意注入破坏性样式
 - 核查新增的 !important 是否属于无障碍兜底、工具状态类或第三方内联覆盖的明确豁免并附带注释，杜绝通过 !important 解决自家选择器权重冲突
 - 核查选择器是否保持扁平（常规不超过 3 层复合嵌套、避免用 #id 选择器写样式），不与具体深层 DOM 标签结构强绑定
+
+### FE-CSS-004（按内容选择 Flex 或 Grid，先验证最长的那一行）
+
+- 并列两个只有尾号不同的文件，换成两倍长度的按钮译文。从宽屏连续缩到 320 CSS 像素，确认能分辨并打开正确文件。
+
+### FE-CSS-005（先找浮层的层叠上下文和裁剪祖先）
+
+- 在首行和末行打开浮层，滚动并缩放。浮层应重新对准目标或按设计关闭。检查可见项能否点击，关闭后焦点是否回到调用点。
+
+### FE-CSS-006（让交互状态在换肤、触控和减少动效时仍可辨认）
+
+- 在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
+
+### FE-CSS-007（移动端按视口变化与安全区域布置底部操作）
+
+- 在横竖屏分别聚焦最后一项，呼出键盘并触发两行错误，再收起工具栏。确认能看到错误、改值并提交，且底部没有重复留白。
 
 ### FE-JS-001（防止 finally 中的控制流覆盖既有执行结果）
 
@@ -115,9 +231,29 @@
 ### FE-JS-002（默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错）
 
 - 检查判空输入是否可能包含 document.all，其余比较包括 typeof 均优先使用严格比较
-- 核对并发任务选用 Promise.all（全成功原子语义）还是 Promise.allSettled（部分成功容错语义）是否与业务需求一致，且 Promise.all 失败时已评估是否需取消其余未完成请求
+- 核对并发任务选用 Promise.all（全部成功才采用结果，不能回滚）还是 Promise.allSettled（部分成功容错语义）是否与业务需求一致，且 Promise.all 失败时已评估是否需取消其余未完成请求
 - 核对 Promise.allSettled 消费端是否遍历并处理了 status === "rejected" 的条目（上报、告警或界面降级提示），未只过滤 fulfilled 而静默丢弃错误
 - 核对所有 try/catch 与 .catch(...) 分支是否存在空回调或无痕吞错，确认异常要么向上传播、要么进入可观测的降级恢复路径
+
+### FE-JS-003（明确闭包读取的时点和共享对象的修改权）
+
+- 给第二行更小的排序值，生成回调后把它的数量由 2 改为 5。第一个回调仍应返回该行和 2，原数组顺序保持不变。
+
+### FE-JS-004（按任务边界控制并发，别用微任务等待画面刷新）
+
+- 给出五项、上限二，先暂停首批任务，确认仅两项启动。拒绝一项并完成另一项，再检查后续批次与五项结果。另用大量同步命中测量输入延迟。
+
+### FE-JS-005（按约定精度处理金额，守住安全整数边界）
+
+- 检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。
+
+### FE-JS-006（区分日历日期、时间点和带时区的业务时间）
+
+- 让客户端时区分别为 UTC 和洛杉矶，生日始终为 1 月 1 日，示例的上海业务日也应是 2026 年 1 月 1 日。
+
+### FE-JS-007（由使用方启动和释放模块资源）
+
+- 无 window 的环境导入正例不应失败。启动两次，释放一份，再触发 resize，仅剩另一份响应。全部释放后不再响应。
 
 ### FE-TS-001（明确处理 Promise 的执行结果和拒绝）
 
@@ -132,6 +268,18 @@
 - 核查自定义类型谓词（value is T）内部是否确实逐项校验了必填字段类型，未仅靠宽松 truthy 判断放行畸形对象
 - 核查互斥业务状态（加载中/成功/失败、不同事件类型）是否采用带字面量判别字段的可辨识联合并配合 never 穷尽检查
 
+### FE-TS-003（用真实工程检查空值，断言必须有可核对的前提）
+
+- 用 `tsc -p tsconfig.app.json --showConfig` 核对目标文件和选项。分别放入按钮、链接、空容器，只有按钮可被禁用，另外两种须报告结构错误。
+
+### FE-TS-004（用可选属性表达更新意图，区分省略、清空和赋值）
+
+- 分别保持原值、恢复模板、清空、输入新文案。核对发送对象依次缺少 note、含 null、含空串、含新文本，刷新后仍保留各自效果。
+
+### FE-TS-005（让泛型表达调用者需要的类型关系）
+
+- 用订单行与成员行分别调用正例，检查各自字段可推导。传入无 id 的行应报类型错误，查询不存在的编号应返回 undefined。
+
 ### FE-CMP-001（坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本）
 
 - 核查状态结构中是否同时存储了源集合与可计算副本（如同时存 items 与 filteredItems、filteredCount、selectedItem 整对象副本）
@@ -145,6 +293,22 @@
 - 核查新增展示组件是否将远程请求、路由跳转或全局存储读写耦合进底层 UI 原语，导致组件无法独立测试与复用
 - 核查新增按钮、输入框、筛选条、空态卡片或弹窗前，是否已检索仓库既有基础组件并优先复用，避免平行封装相似组件
 - 核查组件对外接口（props/inputs 与 events/callbacks）是否精简明确、语义单一，避免透传含糊的万能 config 对象
+
+### FE-CMP-003（让列表状态跟随业务对象，拒绝按行号提交）
+
+- 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
+
+### FE-CMP-004（区分受控值、初始值和带版本的编辑草稿）
+
+- 编辑甲的版本 3 并输入新名称，再推送版本 4。检查名称和基准版本 3 都保留，同时提示冲突。未修改的对照组应显示版本 4。
+
+### FE-CMP-005（缓存键覆盖结果依赖，写入后按影响范围刷新）
+
+- 相同筛选切换账号，两次响应逆序完成，旧数据不得出现。归档一项后检查原列表、目标列表和计数，再返回未激活的旧分页。
+
+### FE-CMP-006（乐观更新要能撤回自己的改动，保留未知结果）
+
+- 让乙先成功、甲后拒绝，乙的新名称必须保留。将甲改为超时，应显示待核对且保留操作标识，查证确认后再消除标记。
 
 ### FE-REACT-001（保持 React 组件与自定义 Hook 渲染纯度）
 
@@ -167,6 +331,18 @@
 - 核对监听、定时器、第三方实例与异步请求类 Effect 是否均返回对称清理函数（含 AbortController 或局部 ignore 过期保护标志）
 - 核对在 React StrictMode 下挂载 -> 清理 -> 重挂载循环中，不会出现重复监听器、泄露定时器或过期响应覆盖新状态
 
+### FE-REACT-004（用组件类型和同级 key 界定 React 草稿的寿命）
+
+- 行组件是否在父组件外定义，键是否在显示顺序变化时保持稳定？
+
+### FE-REACT-005（React 受控输入同步回写，耗时结果单独更新）
+
+- 状态拥有者是否在输入事件内更新？是否从接口默认值覆盖了用户已改动的字段？
+
+### FE-REACT-006（为慢组件使用 memo 前核对重新渲染的原因）
+
+- 比较函数放过权限、回调、币种或地区变化时，渲染和点击结果还正确吗？
+
 ### FE-VUE-001（保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约）
 
 - 核对所有 computed() getter 内部是否仅做纯计算，无异步请求、DOM 操作、其他 ref/reactive 写入，也无 .sort()/.reverse()/.splice() 等原地变更
@@ -182,6 +358,18 @@
 - 核对异步请求类侦听器是否在 fetch 之后与 res.json() 之后等全部异步提交点均检查 active 失效标志，且对 unknown 载荷执行运行期结构及 ID 匹配校验，未使用 unchecked as 断言
 - 核对 catch、finally、目标置空及组件/effectScope 销毁分支均能正确清理资源、避免过期错误覆盖新视图或提前关闭新加载态
 
+### FE-VUE-003（为 Vue 的整组行节点设置键，按行传递变化的属性）
+
+- 一个记录对应几个兄弟节点？用户编辑的值和展开按钮能否跟着记录一起移动？
+
+### FE-VUE-004（Vue 命名模型由父级初始化，保持回填、清空与提交一致）
+
+- 首次不编辑直接提交与清空后提交的父级值分别是什么？
+
+### FE-VUE-005（在 KeepAlive 停用时暂停仅属于可见页的工作）
+
+- 重新激活会不会叠加监听，停用期间的结果能否在恢复后误写？
+
 ### FE-ANG-001（使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态）
 
 - 核对所有可由现有 signal/input 推导的展示值是否使用纯 computed()，不存在额外定义冗余 writable signal 再由 effect() 同步写入的写法
@@ -196,6 +384,18 @@
 - 核对 tsconfig.json 的 angularCompilerOptions 是否显式开启 strictTemplates: true 与 strictInjectionParameters: true，未降级关闭
 - 核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0）
 
+### FE-ANG-003（Angular 的 @for 按行身份跟踪，显式处理编辑器重置）
+
+- 草稿行保存后是否换了键？复制行能否得到独立的行标识？
+
+### FE-ANG-004（Angular 控件用 model 回传值，确认动作单独发出）
+
+- 一次增减是否引起重复请求？父级程序化重置是否也误发了确认操作？
+
+### FE-ANG-005（Angular 查询流切换到最新请求，单次失败后仍可继续）
+
+- 输入清空能否立刻解除旧订阅？一次 HTTP 失败后同一输入框还能继续查吗？
+
 ### FE-SVELTE-001（在 Svelte 5 Runes 模式下使用 $state 与纯净 $derived 建模并禁止混用旧版 $:）
 
 - 核对所有新建及已迁移 Svelte 5 组件是否统一使用 $props()、$state 与 $derived/$derived.by，未与 export let、$: 或 $$props 混用
@@ -209,6 +409,18 @@
 - 核对每个创建监听器、定时器、Observer、第三方实例或发起请求的 $effect 是否均返回对称清理函数（teardown）
 - 核对异步请求型 $effect 是否在同步主体顶部读取了所有依赖 Rune（未把首次读取藏在 await 或 setTimeout 之后导致依赖丢失）
 - 核对异步 $effect 的清理函数是否同时执行 controller.abort() 与局部失效标记置位，保护数据与加载态不被过期响应覆盖
+
+### FE-SVELTE-003（Svelte 用带键 each 保留行实例，用 key 块限定重建区域）
+
+- 预览目标改变时，哪些组件应释放资源？哪些输入必须保留？
+
+### FE-SVELTE-004（只给允许父子同步编辑的 Svelte 属性声明 $bindable）
+
+- 上层绑定的是草稿字段还是已保存记录？取消后谁负责恢复？
+
+### FE-SVELTE-005（大批只读数据可用 $state.raw 并整体替换）
+
+- 是否仍有代码依赖原地 push 或深层字段赋值自动刷新界面？
 
 ### FE-SSR-001（严格隔离服务端请求上下文与模块可变状态并保证水合输出一致）
 
@@ -227,9 +439,12 @@
 ### FE-SSR-003（Nuxt 4 通用渲染页面使用 useFetch / useAsyncData 复用 SSR Payload 避免重复请求）
 
 - 核对通用渲染页面的 <script setup> 顶层是否存在直接 await $fetch(...) 导致服务端渲染与客户端水合双发同一请求
-- 核对 useAsyncData 与动态路由/查询参数的 useFetch 是否提供了包含动态参数的确定性 key（禁止静态死 key 覆盖动态参数或使用随机 key）
-- 核对按钮点击、表单提交等客户端事件处理器是否直接使用 $fetch（而非误调用依赖组件 setup 上下文的 useFetch / useAsyncData）
-- 核对返回大对象或含内部多余字段的接口是否使用 pick 或 transform 裁剪，避免将无关字段全量序列化进 SSR HTML Payload
+- 独立结果是否按所有影响结果的公开参数分键？单列表使用固定键时，是否监听全部相关参数并刷新，拒绝迟到结果？
+- 从另一条路由进入预渲染页时，固定键是否只复用匹配当前查询的首次载荷？分别改页码和筛选，核对每次新请求、最终结果和失败重试。
+- 同键调用是否确实要共享状态，处理器和处理选项是否一致？并排打开两项后，只刷新其中一项验证隔离。
+- 使用处理器第二参 signal 和 timeout 的 useAsyncData 示例要求 Nuxt 4.2.0 起。两端是否支持 AbortSignal.timeout，旧版请求层能否取消并限制等待时间？
+- 核对按钮点击和提交回调是否复用请求层或触发既有读取实例，避免临时创建 useFetch / useAsyncData 实例。
+- 核对接口是否先在服务端完成字段授权，再由处理器或 pick、transform 裁剪展示字段。检查切换路由时不能显示上一个目标。
 
 ### FE-SSR-004（SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态）
 
@@ -238,12 +453,25 @@
 - 核对 SvelteKit 3 路由与工具模块是否采用有效相对路径或已在 package.json 配置的 #lib 映射，未残留已移除的 $lib 默认导入
 - 核对通过 setContext 注入的页面状态在同路由复用（如 URL 查询参数或 viewer 变化）时是否通过响应式 getter 或显式重置策略跟随新 data 更新，避免 state_referenced_locally 导致旧数据残留
 
+### FE-SSR-005（区分请求内复用、共享缓存与浏览器保留的个性化页面）
+
+- 同一路径在第二个会话访问时，首次 HTML、水合状态、预取和导航响应会分别命中哪份缓存？
+
+### FE-SSR-006（Next.js 页面按异步参数解析导航目标，加载期间保留退路）
+
+- 重复、空、非法和过大页码是否在直接访问和站内导航中使用同一策略？
+
+### FE-SSR-007（写入确认后按数据依赖刷新列表、详情与汇总）
+
+- 哪些路由或异步键展示同一笔写入？写已确认但读回失败时，恢复入口会不会重复写入？
+
 ### FE-API-001（使用外部响应数据前验证 HTTP 结果及数据契约）
 
 - 确认 fetch 封装通过显式 new Request(url, init) 阶段而非浏览器/Node 英文错误消息正则区分请求构造错误与传输拒绝
 - 确认传入自定义 AbortSignal.abort(reason) 时原样保留 reason，不会误报为网络中断或非法请求
 - 确认运行时解析器按 Unicode 码点（与 Ajv 8.20.0 minLength 一致，不用 String.length UTF-16 码元计数）拒绝正式 JSON Schema 判为无效的数据（含 minLength、additionalProperties: false 与嵌套字段），且未用 response.json() as DomainType 绕过校验
 - 确认源文档校验与生成器同步执行“trim 后至少 N 个非空白 Unicode 码点”等额外业务约束，不会产出客户端拒绝加载的派生 JSON
+- 核对状态通过后、读取前是否校验 Content-Type。用合法字节配错类型或缺头，确认拒绝展示，修复后能绕过错误缓存重试。
 - 确认接口契约允许无响应体（如 204/205）时不会无条件解析 JSON，而要求 JSON 的接口显式拒绝 204/205/304
 
 ### FE-API-002（非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试）
@@ -252,6 +480,36 @@
 - 核查网络请求封装是否明确界定了响应头超时与整次请求/响应体读取超时范围，并在响应体读取结束的 finally 中释放定时器与外部 AbortSignal 监听器
 - 核查无服务端幂等契约保障的 POST 遇到 503、其他 5xx、连接断开、超时或不符合接口契约的 204/畸形 2xx 时，是否归类为“结果未确认”并引导先核查状态，绝不误报为“确定已拒绝”或诱导盲重试
 - 核查使用 Idempotency-Key 时是否以明确服务端幂等契约（而非仅凭存在请求头）作为重试前提，且同一意图复用同键、修改内容/新意图更换新键
+
+### FE-API-003（让筛选、排序与翻页共用同一查询条件）
+
+- 切换条件后的第一个请求是否仍携带旧游标？
+- 空页有下一页标记时，用户能否继续？
+
+### FE-API-004（往返保留标识、金额、枚举和空值的业务含义）
+
+- 是否在 JSON 解析之前就约定长 ID 的无损编码？
+- 未修改、主动清空、合法零值和未知枚举能否分别识别？
+
+### FE-API-005（区分认证失效与权限拒绝，阻止跨身份重放）
+
+- 刷新失败后排队请求是否全部结束等待？
+- 旧身份的响应能否覆盖新身份或将旧写入带给新用户？
+
+### FE-API-006（批量写入逐项核对，单独恢复失败项）
+
+- 重复、无关、缺少的条目能否引发对账提示？
+- 恢复请求是否错误地包含成功或结果未确认项？
+
+### FE-API-007（上传按文件跟踪，区分传输、处理与可用）
+
+- 同名文件并行或取消重传时，旧响应是否串到新行？
+- 业务保存是否只关联满足契约的文件标识？
+
+### FE-API-008（交付下载前核对响应，移除入口时回收对象 URL）
+
+- 文件流、错误页与告知用户的状态是否一致？
+- 预览、下载共享同一地址时，是否确认最后一个消费者已释放？
 
 ### FE-ASYNC-001（过期异步结果不得覆盖当前有效状态）
 
@@ -278,6 +536,32 @@
 - 核查弹性/网格容器是否配合 min-width: 0、minmax(0, 1fr)、overflow-wrap: anywhere 以及代码块/数据表局部 overflow-x: auto，避免长词或宽元素撑破整页
 - 核查所有 CSS transition、@keyframes、scroll-behavior: smooth 及 JS 驱动动画是否在 prefers-reduced-motion: reduce 下降级，且未在 viewport 元标签禁用用户缩放
 
+### FE-A11Y-004（按任务选择菜单、下拉选择或可编辑组合框）
+
+- 按 Escape 会触发不应提交的业务值吗？
+- 活动建议被新结果替换时辅助技术是否仍指向已移除的 ID？
+
+### FE-A11Y-005（选项卡分开处理键盘焦点、激活与内容加载）
+
+- 焦点移到未选项或离开整组后，能否不靠颜色判断当前项？
+- 向右移动焦点时是否误提交或反复发起昂贵请求？
+- 已隐藏面板的控件是否仍在键盘顺序中？
+
+### FE-A11Y-006（让名称、状态与对比度在不同主题下都可辨）
+
+- 仅凭按钮名称能否区分多行操作？
+- 去掉颜色后能否区分选中、无效与正常？
+
+### FE-A11Y-007（让触控目标可命中，软键盘出现后仍能完成任务）
+
+- 软键盘出现后，当前错误与下一步操作还能滚动到吗？
+- 不用拖动能否完成同一业务变化？
+
+### FE-A11Y-008（按背景是否可操作决定抽屉焦点与关闭行为）
+
+- 视觉收起后是否还有隐藏的可聚焦项？
+- 切换布局时是否残留遮罩、背景锁或重复控件？
+
 ### FE-UX-001（可恢复错误应尽量保留必要上下文并提供恢复入口）
 
 - 确认请求失败不会清空用户已输入的搜索关键词、筛选条件或表单草稿
@@ -290,6 +574,36 @@
 - 核查校验错误是否明确指出错在哪一字段以及如何修正，未仅靠边框变红或笼统提示“参数错误”，且失败后未清空用户已填的非敏感内容
 - 核查提交触发后是否立即进入受控提交态（给出可见与可编程状态反馈、拦截双击与回车连按重复提交、无论成功或失败均在 finally 释放提交锁）
 - 核查表单是否能够承接并回显服务端返回的字段级与表单级错误，且非幂等写表单已协同服务端幂等防重机制
+
+### FE-UX-003（让页面层级和操作名称服务当前任务）
+
+- 隐藏装饰后，用户能否说清当前对象和操作后果？
+- 不同作用域中同名的保存操作是否可区分？
+
+### FE-UX-004（按草稿是否真正变化处理取消和离开）
+
+- 改回原值还会重复提醒吗？
+- 保存进行中继续编辑，旧回执会把新修改标成已保存吗？
+
+### FE-UX-005（让表格选中项跟随业务记录，明确批量操作范围）
+
+- 筛选、翻页或权限改变后，用户能否看清实际影响范围？
+- 批量执行请求中的标识是否与确认时的清单一致？
+
+### FE-UX-006（按后果设计确认、撤销和最终反馈）
+
+- 操作对象在确认期间改变后能否被误操作？
+- 超时或撤销被拒后，原状态和正确恢复入口是否可见？
+
+### FE-UX-007（让翻译、方向与主题变化保留操作含义）
+
+- 双向文本中的编号、负号和标点是否仍对应正确对象？
+- 主题或语言改变时草稿、焦点与已选项是否保留？
+
+### FE-UX-008（按当前任务区分等待、空结果、失败和完成）
+
+- 尚未查询和查询为空是否被混为一谈？
+- 任务受理、已完成与可交付是否各有准确提示和入口？
 
 ### FE-PERF-001（依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强）
 
@@ -310,6 +624,14 @@
 - 核查组件卸载或控制器 dispose() 时是否中止在途 fetch 请求，并阻断迟到回调继续修改已销毁状态或已脱离文档树的 DOM
 - 核查重复挂载或往返切换路由（含开发期严格模式二次执行）不会叠加产生多份重复监听器与重复轮询定时器
 
+### FE-PERF-004（让首屏关键资源尽早被发现，延后屏外开销）
+
+- 记录首屏元素、设备和请求瀑布，对照资源失败时的可读性。
+
+### FE-PERF-005（把输入延迟追到长任务、列表渲染或模块加载）
+
+- 复核样本规模、冷暖缓存、焦点是否随回收行丢失及过期提交次数。
+
 ### FE-SEC-001（不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点）
 
 - 检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点
@@ -323,6 +645,22 @@
 - 核查依赖私有密钥或高权限令牌的第三方 API 调用是否已收敛至受控后端或服务端路由（BFF），浏览器仅调用经认证鉴权的自有接口
 - 核查所有使用 target="_blank" 打开外部站点的链接及 window.open 外链调用是否显式配置 rel="noopener noreferrer"（或 noopener,noreferrer 特性参数）
 - 核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数，且缺少配置时明确报错而非回退硬编码默认值
+
+### FE-SEC-003（把登录回跳和跳转参数限制在获准目标内）
+
+- 审查每次跳转的解析基址、允许参数和目标授权结果。
+
+### FE-SEC-004（区分登录凭据、跨站写入防护与资源授权）
+
+- 核验登录切换、拒绝分支零业务副作用和 Cookie 属性，证据中去掉真实凭据。
+
+### FE-SEC-005（对文件接收、读取和预览分别设防）
+
+- 检查下载是否重新授权，短期访问地址的有效期与撤销能力是否符合业务约定。
+
+### FE-SEC-006（为第三方脚本限定权限、数据和退出路径）
+
+- 查明谁能改脚本、如何停用及停用后哪些步骤仍能完成。
 
 ### FE-ENG-001（锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装）
 
@@ -338,6 +676,14 @@
 - 核对带客户端暴露前缀的环境变量（如 VITE_*、NEXT_PUBLIC_*、NUXT_PUBLIC_*、PUBLIC_*）仅包含可公开配置，不含密钥、私密令牌、数据库地址或内部签名凭据
 - 核对新增第三方依赖均给出不可替代用途、开源许可证类型（与本项目许可兼容）、传递依赖与包体影响及近期维护状态评估
 
+### FE-ENG-003（按实际安装边界评估依赖和升级）
+
+- 逐项解释锁文件变更与许可处置，核实有可恢复的构建组合。
+
+### FE-ENG-004（从最终部署清单核对环境值和源码映射）
+
+- 审查构建标识、公开文件、缓存更新和符号化权限。
+
 ### FE-ARCH-001（明确领域模块边界、单向依赖与稳定公共导出入口）
 
 - 核对跨领域模块的 import 路径仅指向目标模块的稳定公共入口（如模块 index 导出或 package.json 的 exports 子路径），未穿透访问对方 internal/、private/ 或深层内部文件
@@ -351,6 +697,14 @@
 - 核对存在不可调和的框架大版本、TypeScript 主版本或构建工具冲突的子工程是否采用独立目录与独立锁文件隔离，未通过强装参数或关闭类型检查硬合依赖树
 - 核对存量系统升级或架构改造方案是否拆分为可独立交付、可等价验证且支持回滚的渐进切片，而非无验证基线的长周期整体重写
 
+### FE-ARCH-003（把地址、请求和页面状态的裁决分开）
+
+- 画出谁可改写地址、谁能提交结果，排查重复请求与回写循环。
+
+### FE-ARCH-004（以消费者行为约束设计系统的变更）
+
+- 核对所有消费者和默认行为的差异，说明回退为何能保留业务状态。
+
 ### FE-TEST-001（使用可控 Promise 构造稳定的异步时序测试）
 
 - 确认异步竞态测试将可控 Promise 真正接入了数据加载器并驱动生产控制器，而非声明未连接的孤立变量
@@ -363,6 +717,18 @@
 - 核对每个测试用例独立初始化并回收全部副作用（临时目录、全局状态、监听器与拦截器），单跑、乱序或重复执行均稳定通过
 - 核对真实浏览器 E2E 核心主流程走真实渲染与真实 HTTP 链路，使用 page.route() 或测试替身的故障注入用例已明确标注边界，未将 Mock 绿灯宣称为真实外部服务已联通
 - 核对 Playwright 路由拦截回调未用宽泛 catch {} 吞掉夹具缺失、JSON 解析错误或载荷构造异常（仅当实际观测到客户端 requestfailed 且包含 ERR_ABORTED 证据时才视为客户端取消）
+
+### FE-TEST-003（按可能出错的位置选择测试层次）
+
+- 逐个核实断言能观察到哪种错误，补查真实设备和辅助技术空白。
+
+### FE-TEST-004（用独立读回验证写入和重复副作用）
+
+- 核对数据基线、授权环境、独立读回和副作用计数是否相互对应。
+
+### FE-TEST-005（分开控制页面时钟和请求完成顺序）
+
+- 检查时钟覆盖的宿主、测试隔离及证明确实发生的事件。
 
 ### FE-AGT-001（AI 交付必须区分已验证结果和未验证行为）
 
@@ -388,6 +754,18 @@
 - 核对数据驱动视图完整实现加载中、正常展示、空结果、请求失败与恢复入口（重试或重置条件）五种状态，且不将请求失败混写成“暂无数据”
 - 核对交互控件优先采用原生语义元素（button/a/label/input），可通过 Tab、Enter、Space 完成核心操作且焦点清晰可见；界面文案仅服务任务、状态与错误恢复，无空洞宣传语或重复装饰说明
 
+### FE-AGT-004（逐个追踪真实动作、数据来源和完成凭据）
+
+- 比对操作承诺和实际终态，标出只能证明发起或受理的分支。
+
+### FE-AGT-005（先查复用和影响范围，再接受生成的改动）
+
+- 核对每处扩大范围的理由、用户授权和受影响入口的回归结果。
+
+### FE-AGT-006（让独立审核、授权修复与复验各有依据）
+
+- 检查初审候选、修复差异和复验记录能否分别追溯，未验证项是否被误报。
+
 ### FE-GATE-001（自动化检查器映射必须由唯一事实源驱动并如实标注覆盖程度）
 
 - 核对门禁矩阵文档、夹具校验脚本与规则字典中的自动化映射均直接由 handbook/ 唯一事实源派生，仓库中不存在手工维护的第二套平行静态规则列表
@@ -401,3 +779,7 @@
 - 核对默认生产配置在真实应用源码、脚本、测试与样式路径上的有效配置（Effective Config）已真实启用目标规则、严重级别与必需选项，未被后续预设覆盖或被 ignores 静默跳过
 - 核对 package.json 脚本、验证入口与 CI 流水线中不存在 || true、滥用 continue-on-error: true 或静默吞异常后以退出码 0 结束的假通过写法
 - 核对修复门禁报错时未通过关闭规则、将 error 降级为 warn、扩大忽略路径或删减断言来绕过检查
+
+### FE-GATE-003（把检查结果绑定到候选、范围和执行条件）
+
+- 比对候选、实际产物、执行范围及首轮失败处置。

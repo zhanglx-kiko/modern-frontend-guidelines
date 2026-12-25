@@ -36,7 +36,7 @@
     ]
   },
   "sections": {
-    "specification": "凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：\n\n1. **事件监听器对称解绑**：\n   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；\n   - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。\n2. **定时器与动画帧显式取消**：\n   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；\n   - 递归式 `setTimeout` 或帧循环在回调入口必须检查销毁/中止标记，防止清理调用后再次续排下一次任务。\n3. **Observer 与长连接彻底断开**：\n   - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；\n   - `WebSocket`、`EventSource`、`BroadcastChannel` 与 `Worker` 必须调用 `close()` 或 `terminate()`。\n4. **在途请求中止与僵尸回调防护**：\n   - 离开当前作用域时必须调用 `AbortController.abort()` 取消不再需要的在途网络请求，释放浏览器并发连接与带宽；\n   - 在异步回调与 `catch` / `finally` 分支中须先核对 `signal.aborted` 或销毁标记（配合 `FE-ASYNC-001` 的请求代次守卫），严禁向已销毁组件状态或已脱离文档树的 DOM 写入数据，也不得把主动卸载引发的中止误报为用户错误。\n5. **清理逻辑必须幂等**：\n   - 多次调用 `dispose()` / 清理函数不得抛出异常；组件重复挂载或框架开发期严格模式二次执行时，不得残留旧句柄导致监听器或轮询成倍叠加。\n\n**明确资源属于哪次打开。** 面板每次打开创建独立的取消控制器。关闭时清理该次监听、观察器和定时器。重开时复用已中止的信号会让监听失效。应用级共享订阅应由所有者释放，单个视图只撤销自己的订阅。",
+    "specification": "凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：\n\n1. **事件监听器对称解绑**：\n   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；\n   - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。\n2. **定时器与动画帧显式取消**：\n   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；\n   - 递归式 `setTimeout` 或帧循环在回调入口必须检查销毁/中止标记，防止清理调用后再次续排下一次任务。\n3. **Observer 与长连接彻底断开**：\n   - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；\n   - `WebSocket`、`EventSource`、`BroadcastChannel` 与 `Worker` 必须调用 `close()` 或 `terminate()`。\n4. **在途请求中止与僵尸回调防护**：\n   - 离开当前作用域时必须调用 `AbortController.abort()` 请求取消支持该信号且不再需要的在途工作。取消不能证明服务端停止执行。对不支持取消的任务仍需拦住迟到回写；\n   - 在异步回调与 `catch` / `finally` 分支中须先核对 `signal.aborted` 或销毁标记（配合 `FE-ASYNC-001` 的请求代次守卫），严禁向已销毁组件状态或已脱离文档树的 DOM 写入数据，也不得把主动卸载引发的中止误报为用户错误。\n5. **清理逻辑必须幂等**：\n   - 多次调用 `dispose()` / 清理函数不得抛出异常；组件重复挂载或框架开发期严格模式二次执行时，不得残留旧句柄导致监听器或轮询成倍叠加。\n\n6. **为对象 URL 指定最后一个消费者**。预览替换、清空或面板销毁时，先解除旧资源引用，再调用 `URL.revokeObjectURL()`。预览和下载共用时要等所有消费者结束，不能仅凭触发点击就立即撤销。按 `FE-API-008` 验证实际文件内容与回收时机。\n\n**明确资源属于哪次打开。** 面板每次打开创建独立的取消控制器。关闭时清理该次监听、观察器和定时器。重开时复用已中止的信号会让监听失效。应用级共享订阅应由所有者释放，单个视图只撤销自己的订阅。",
     "rationale": "单页应用（SPA）的页面会话往往持续数小时甚至全天。如果每次打开抽屉、切换标签页或往返路由都只“注册”不“释放”，宿主对象会持续持有回调函数闭包以及闭包引用的整棵组件状态与分离 DOM 节点（Detached DOM），垃圾回收器无法回收这些内存：\n\n- 反复切换路由十余次后，单个 `resize` 或 `scroll` 事件会同时触发十几个旧回调，页面越来越卡顿甚至标签页内存溢出崩溃；\n- 未关闭的 `setInterval` 轮询在页面离开后继续按秒向后端发请求，既浪费流量又在控制台不断刷出“操作已卸载节点”的异常；\n- 旧视图在途请求的响应在组件销毁后返回，若未中止且未校验销毁状态，僵尸回调会错误弹窗或污染共享存储。",
     "compliantExamples": "```ts\nexport interface LiveMonitorOptions {\n  target: HTMLElement;\n  endpoint: string;\n  pollIntervalMs: number;\n  onResize: (width: number) => void;\n  onData: (payload: unknown) => void;\n}\n\n/**\n * 统一托管事件监听、ResizeObserver、轮询定时器与在途请求，返回幂等的 dispose 清理函数。\n */\nexport function mountLiveMonitor(options: LiveMonitorOptions): () => void {\n  const lifecycle = new AbortController();\n  const { signal } = lifecycle;\n  let disposed = false;\n\n  const refresh = async (): Promise<void> => {\n    if (signal.aborted) return;\n    try {\n      const response = await fetch(options.endpoint, { signal });\n      if (!response.ok || signal.aborted) return;\n      const payload: unknown = await response.json();\n      if (!signal.aborted) {\n        options.onData(payload);\n      }\n    } catch {\n      if (signal.aborted) return;\n    }\n  };\n\n  const handleOnline = (): void => {\n    void refresh();\n  };\n  window.addEventListener('online', handleOnline, { signal });\n\n  const observer = new ResizeObserver((entries) => {\n    if (signal.aborted) return;\n    const width = entries[0]?.contentRect.width;\n    if (typeof width === 'number') {\n      options.onResize(width);\n    }\n  });\n  observer.observe(options.target);\n\n  const timerId = globalThis.setInterval(() => {\n    void refresh();\n  }, options.pollIntervalMs);\n\n  void refresh();\n\n  return () => {\n    if (disposed) return;\n    disposed = true;\n    lifecycle.abort();\n    observer.disconnect();\n    globalThis.clearInterval(timerId);\n  };\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规：匿名全局监听、ResizeObserver、setInterval 与在途 fetch 均无清理出口，反复挂载将叠加泄漏\nexport function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {\n  window.addEventListener('resize', () => {\n    target.dataset.viewport = String(window.innerWidth);\n  });\n\n  const observer = new ResizeObserver(() => {\n    target.dataset.observed = 'true';\n  });\n  observer.observe(target);\n\n  globalThis.setInterval(() => {\n    void fetch(endpoint)\n      .then((res) => res.json())\n      .then((data: unknown) => {\n        target.textContent = JSON.stringify(data);\n      });\n  }, 5000);\n}\n```",
@@ -70,6 +70,17 @@
   },
   "sources": [
     {
+      "key": "mdn-revoke",
+      "type": "OFFICIAL",
+      "name": "MDN · URL.revokeObjectURL()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static",
+      "section": "Description / Syntax",
+      "appliesToVersion": "浏览器 Window",
+      "verifiedAt": "2026-12-18",
+      "basis": "对象 URL 结束使用后应撤销。",
+      "boundary": "触发点击不证明下载消费者已经接管。"
+    },
+    {
       "key": "whatwg-dom-abortsignal",
       "type": "STANDARD",
       "name": "WHATWG DOM Living Standard — AbortSignal",
@@ -85,7 +96,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版将事件监听、定时器、Observer、长连接及在途请求的对称释放列为强制工程可靠性条款，用于消除单页应用长期运行后的内存泄漏、重复订阅累加与已销毁视图上的僵尸回调。",
@@ -93,6 +104,7 @@
     }
   ],
   "relatedRules": [
+    "FE-API-008",
     "FE-ASYNC-001",
     "FE-REACT-003",
     "FE-VUE-002",

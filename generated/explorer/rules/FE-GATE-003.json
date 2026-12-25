@@ -1,0 +1,103 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-GATE-003",
+  "titleZh": "把检查结果绑定到候选、范围和执行条件",
+  "titleEn": "Tie each gate result to the candidate and scope",
+  "summaryEn": "Record the actual candidate, discovered tests, filters, retries and exclusions before reporting a gate as passed.",
+  "level": "强制",
+  "chapter": "20",
+  "chapterTitleZh": "可执行规则字典与自动化质量门禁",
+  "domain": "GATE",
+  "domainNameZh": "质量门禁治理",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "test",
+      "delivery"
+    ],
+    "languages": [
+      "any"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "本地自检、增量回归、CI 分片与发布候选复核"
+    ]
+  },
+  "sections": {
+    "specification": "记录实际候选（包括未提交差异）、运行目录、环境、命令、退出码及产物。核对发现的项目和用例、筛选器、独占标记、跳过、重试与分片汇总。缺少必跑任务或没有命中预期样本时，不能将整项标为通过。\n\n审查配置和测试差异，追到被删断言原来保护的后果。禁止通过放宽断言、扩大忽略范围、改写退出码或换候选消除失败。修复后重跑原反例和正常对照。仅在变更或环境影响证据时重验对应范围。",
+    "rationale": "命令退出零可能只运行了一个项目。重试后变绿也可能掩盖一次真实竞态。用旧构建测试新源码，结论无法归到待交付版本。",
+    "compliantExamples": "```text\n候选含未提交表单改动，使用本次构建\n定向运行 Chromium 表单用例，首次失败，重试成功\n结论：检测到不稳定，保留首次失败分支；其余项目未运行\n复核：恢复缺失的拒绝断言，重放迟到回执，再跑受影响入口\n```",
+    "nonCompliantExamples": "```text\n只选成功用例，删除操作次数断言\n复用上次的静态包，列表显示用例已发现\n结论：全量端到端与生产发布通过\n```",
+    "exceptionsDetail": "排障时允许定向选择。若交付条件明确只要求该子集，仍须说明范围，不推断其他浏览器和环境。",
+    "verificationBoundary": "在隔离副本引入只运行单例的标记，比较用例发现、实际执行与应跑集合。另让关键断言失败，核对执行器、包装命令和汇总层均能暴露失败。\n\n本仓未替外部 CI 核对分片完整性，命令退出状态和覆盖声明需人工对账。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "排障时允许定向选择。",
+    "conditions": [
+      "若交付条件明确只要求该子集，仍须说明范围，不推断其他浏览器和环境"
+    ],
+    "approvalAndVerification": "比对候选、实际产物、执行范围及首轮失败处置。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "本仓未替外部 CI 核对分片完整性，命令退出状态和覆盖声明需人工对账。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "比对候选、实际产物、执行范围及首轮失败处置。"
+    ]
+  },
+  "sources": [
+    {
+      "key": "pw-cli",
+      "type": "TOOL",
+      "name": "Playwright · Test CLI",
+      "url": "https://playwright.dev/docs/test-cli",
+      "section": "Common options / All options",
+      "appliesToVersion": "Playwright 1.66",
+      "verifiedAt": "2026-12-18",
+      "basis": "Playwright 支持列出测试、选择项目、按模式筛选及拒绝独占标记。",
+      "boundary": "选项能力不等于项目已经开启，也不能用列举代替执行。"
+    },
+    {
+      "key": "eslint-debug",
+      "type": "TOOL",
+      "name": "ESLint · Debug Your Configuration",
+      "url": "https://eslint.org/docs/latest/use/configure/debug",
+      "section": "Print a File’s Calculated Configuration",
+      "appliesToVersion": "ESLint 10",
+      "verifiedAt": "2026-12-18",
+      "basis": "按文件打印计算后的配置有助于排查目标路径漏检。",
+      "boundary": "还需能触发预期诊断的反例。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "报告检查范围和遗漏，证据失效时重跑受影响部分。",
+      "boundary": "排障时允许定向选择。"
+    }
+  ],
+  "relatedRules": [
+    "FE-GATE-001",
+    "FE-GATE-002",
+    "FE-TEST-004",
+    "FE-AGT-001"
+  ]
+}

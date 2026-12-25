@@ -2,7 +2,7 @@
 id: FE-CSS-003
 titleZh: 使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器
 titleEn: Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors
-summaryEn: Express theme and design tokens via semantic CSS custom properties (--*), isolate component styles using scoped conventions or cascade layers, and avoid escalating specificity with !important or fragile deeply nested selectors.
+summaryEn: Express theme and design tokens via semantic CSS custom properties (--*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.
 level: 推荐
 chapter: '03'
 domain: CSS
@@ -32,8 +32,8 @@ sources:
     basis: 'W3C CSS Cascading and Inheritance Level 5 定义了来源、!important、级联层（@layer）、选择器特异度与源码顺序的层叠裁决顺序，说明 !important 会反转正常层叠优先级、高特异度选择器会锁定覆盖成本。'
     boundary: '规范说明了层叠裁决机制本身，并未禁止书写高特异度选择器或 !important；限制两者滥用属于凌霄版工程治理推荐规范。'
   - key: lx-engineering-policy
-    basis: '凌霄版推荐采用“基础色板 -> 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀或 @layer 管理作用域，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。'
-    boundary: '本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀或 @layer）由项目技术栈按需选用，不强绑单一工具。'
+    basis: '凌霄版推荐采用“基础色板 -> 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀限定选择器，通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。'
+    boundary: '本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀）由项目技术栈按需选用，不强绑单一工具。'
 verification:
   methods:
     - manual
@@ -44,7 +44,7 @@ verification:
   tests: []
   manualReviewPoints:
     - 核查组件样式是否消费语义化自定义属性（如 --color-surface、--color-focus-ring）而非在各处硬编码散落色值或仅用物理色名（--blue-500）耦合暗色主题
-    - 核查组件样式是否具备清晰的作用域隔离（CSS Modules、SFC scoped、组件前缀类或 @layer），未向全局元素选择器（如 div、span、button）随意注入破坏性样式
+    - 核查组件样式是否具备清晰的作用域隔离（CSS Modules、SFC scoped、组件前缀类），未向全局元素选择器（如 div、span、button）随意注入破坏性样式
     - 核查新增的 !important 是否属于无障碍兜底、工具状态类或第三方内联覆盖的明确豁免并附带注释，杜绝通过 !important 解决自家选择器权重冲突
     - '核查选择器是否保持扁平（常规不超过 3 层复合嵌套、避免用 #id 选择器写样式），不与具体深层 DOM 标签结构强绑定'
 exceptions:
@@ -59,6 +59,8 @@ relatedRules:
   - FE-CSS-001
   - FE-CSS-002
   - FE-CMP-002
+  - FE-CSS-005
+  - FE-CSS-006
 keywords:
   zh:
     - CSS自定义属性
@@ -82,7 +84,8 @@ keywords:
    - 将颜色、表面层级、文字对比色、边框、间距、圆角、阴影与焦点环等可复用视觉属性定义为语义化自定义属性（例如 `--color-surface`、`--color-text-primary`、`--color-border-subtle`、`--color-focus-ring`、`--space-md`）；
    - 推荐区分**基础色板变量**（如 `--palette-slate-900`）与**语义令牌变量**（如 `--color-text-primary: var(--palette-slate-900)`），组件样式只消费语义令牌，使暗色模式、高对比度或品牌换肤只需覆写根节点或容器子树上的语义令牌。
 2. **使用受控样式作用域管理层叠顺序**：
-   - 组件样式必须通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀或 CSS `@layer` 分层），严禁在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。
+   - 组件样式必须通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀），严禁在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。
+   - `@layer` 排定级联优先级，不会缩小选择器的匹配范围。例如在 `@layer orders` 中写 `button { ... }` 仍会命中订单区外的按钮。把层名当作命名空间会污染其他页面。
 3. **禁止滥用 `!important` 与高耦合深层选择器**：
    - 严禁通过添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
    - 选择器应优先基于扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。
@@ -93,7 +96,7 @@ keywords:
 
 依照 W3C CSS Cascading and Inheritance Level 5，层叠裁决中 `!important` 与高特异度选择器会破坏“源码后写覆盖前写”的直觉预期：
 
-- **`!important` 军备竞赛**：一处为了图省事加入 `!important`，下一位开发者覆盖它时只能使用更高特异度加 `!important` 甚至内联样式，最终整个项目的样式表演变为不可预测的“权重黑洞”；
+- **`!important` 军备竞赛**：一处为了图省事加入 `!important`，后续普通声明即使提高特异度也可能无法覆盖它。重要声明在级联层之间优先级反转，不能简单靠把覆盖规则移到最后一层解决；
 - **深层 DOM 耦合脆断**：形如 `#app .panel > div > ul > li > button` 的选择器将样式死死绑定在某一代 HTML 结构上，一旦为了无障碍或布局微调增删一层包裹 `<div>`，样式即刻大面积失效；
 - **硬编码色值阻碍主题演进**：在几十个样式文件中散落 `#1f2328`、`#ffffff` 而未通过 W3C CSS Custom Properties（`--*`）抽离语义令牌，引入暗色模式或强制高对比度适配时不得不逐文件排查替换，极易遗漏对比度缺陷。
 

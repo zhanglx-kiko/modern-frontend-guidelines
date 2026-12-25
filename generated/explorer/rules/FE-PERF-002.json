@@ -38,7 +38,7 @@
     ]
   },
   "sections": {
-    "specification": "1. **围绕 Core Web Vitals 建立结构化体验视角**：\n   - **加载体验（LCP，Largest Contentful Paint）**：关注视口内最大可见内容元素渲染完成时间（官方良好阈值 `<= 2.5s`）；\n   - **交互响应（INP，Interaction to Next Paint）**：关注用户整个页面停留周期内点击、轻触与按键交互到下一帧视觉绘制完成的延迟（官方良好阈值 `<= 200ms`；**`INP` 已正式取代历史指标 `FID`**，不再以仅测首次输入的 `FID` 作为交互响应主指标）；\n   - **视觉稳定性（CLS，Cumulative Layout Shift）**：关注页面生命周期内意外布局偏移累积值（官方良好阈值 `<= 0.1`）。\n2. **严格区分现场数据（RUM）与实验室测量（Lab）**：\n   - **真实用户现场数据（Field Data / RUM）**采集自真实用户的设备、网络与完整交互路径，通常以第 75 百分位（`p75`）评估，是衡量线上真实体验的最终依据；\n   - **实验室测量（Lab Data，如 Lighthouse、Chrome DevTools Performance 限速模拟）**运行在固定受控环境，适合在开发和回归阶段复现并剖析瓶颈，但受模拟脚本覆盖有限影响，无法完整反映真实多步交互下的 `INP` 与真实用户长尾网络表现；\n   - 严禁把开发机上的一次 Lighthouse 高分等同于线上用户体验达标。\n3. **按量化瓶颈优先优化渲染与资源加载**：\n   - **优化 LCP**：确保首屏核心图片与关键样式可尽早发现，**不要给首屏 LCP 主图添加 `loading=\"lazy\"`**，按需使用 `fetchpriority=\"high\"` 与精简阻塞渲染脚本；\n   - **优化 CLS**：为图片、视频、图表占位容器及异步加载卡片显式声明 `width` / `height` 或 CSS `aspect-ratio`，避免异步内容在已有文本上方无预留空间地突然插入；\n   - **优化 INP**：拆解交互回调中的同步长任务、减少单次输入引发的同步强制回流（layout thrashing）和大面积无效重渲染，让关键视觉反馈尽早进入下一帧绘制。",
+    "specification": "1. **围绕 Core Web Vitals 建立结构化体验视角**：\n   - **加载体验（LCP，Largest Contentful Paint）**：关注视口内最大可见内容元素渲染完成时间（官方良好阈值 `<= 2.5s`）；\n   - **交互响应（INP，Interaction to Next Paint）**：关注用户整个页面停留周期内点击、轻触与按键交互到下一帧视觉绘制完成的延迟（官方良好阈值 `<= 200ms`；**`INP` 已正式取代历史指标 `FID`**，不再以仅测首次输入的 `FID` 作为交互响应主指标）；\n   - **视觉稳定性（CLS，Cumulative Layout Shift）**：取意外布局偏移得分最高的会话窗口。相邻偏移间隔小于 1 秒，窗口最长 5 秒（官方良好阈值 `<= 0.1`）。\n2. **严格区分现场数据（RUM）与实验室测量（Lab）**：\n   - **真实用户现场数据（Field Data / RUM）**采集自真实用户的设备、网络与完整交互路径，按移动端、桌面端分别以第 75 百分位（`p75`）评估，是衡量线上真实体验的最终依据；\n   - **实验室测量（Lab Data，如 Lighthouse、Chrome DevTools Performance 限速模拟）**运行在固定受控环境，适合在开发和回归阶段复现并剖析瓶颈，但受模拟脚本覆盖有限影响，无法完整反映真实多步交互下的 `INP` 与真实用户长尾网络表现；\n   - 严禁把开发机上的一次 Lighthouse 高分等同于线上用户体验达标。\n3. **按量化瓶颈优先优化渲染与资源加载**：\n   - **优化 LCP**：确保首屏核心图片与关键样式可尽早发现，**不要给首屏 LCP 主图添加 `loading=\"lazy\"`**，按需使用 `fetchpriority=\"high\"` 与精简阻塞渲染脚本；\n   - **优化 CLS**：为图片、视频、图表占位容器及异步加载卡片显式声明 `width` / `height` 或 CSS `aspect-ratio`，避免异步内容在已有文本上方无预留空间地突然插入；\n   - **优化 INP**：拆解交互回调中的同步长任务、减少单次输入引发的同步强制回流（layout thrashing）和大面积无效重渲染，让关键视觉反馈尽早进入下一帧绘制。",
     "rationale": "脱离测量盲目“微优化”（例如把清晰易读的循环手写成晦涩位运算），往往对真实用户体感毫无帮助，反而抬高维护成本；而忽视真实加载与主线程瓶颈，则会让页面在真实移动设备和弱网下表现糟糕：\n\n- 给首屏 Hero 大图顺手加了 `loading=\"lazy\"`，且未写 `width`/`height`，导致浏览器延迟发起图片请求（拉高 `LCP`），图片下载完后又把正文猛地往下推（引发严重 `CLS` 误触）；\n- 在搜索框输入或筛选按钮点击回调里同步执行上万条数据的复杂排序与 DOM 重建，主线程阻塞超过数百毫秒，用户感觉点击无响应（`INP` 显著恶化）；\n- 仅在高端桌面开发机跑一次本地 Lighthouse 看到高分就宣布“性能完美”，上线后真实中低端移动设备用户依然卡顿。",
     "compliantExamples": "```html\n<!-- 首屏核心 LCP 图片：显式声明宽高防止 CLS，避免使用 loading=\"lazy\"，并提升加载优先级 -->\n<img\n  src=\"/assets/handbook-hero.webp\"\n  alt=\"现代前端工程架构总览图\"\n  width=\"1200\"\n  height=\"630\"\n  decoding=\"async\"\n  fetchpriority=\"high\"\n/>\n\n<!-- 非首屏折叠区下方图片：保留显式尺寸占位，使用原生懒加载节约首屏带宽 -->\n<img\n  src=\"/assets/workflow-diagram.webp\"\n  alt=\"质量门禁工作流示意图\"\n  width=\"960\"\n  height=\"540\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>\n```\n\n```ts\n/**\n * 拆解大列表筛选后的非紧急批量工作，先让当前交互状态绘制到下一帧，降低主线程长阻塞对 INP 的影响。\n */\nexport function scheduleDeferredWork<T>(\n  items: readonly T[],\n  batchSize: number,\n  processItem: (item: T) => void,\n  signal: AbortSignal\n): void {\n  let index = 0;\n\n  const runChunk = (): void => {\n    if (signal.aborted) return;\n    const end = Math.min(index + batchSize, items.length);\n    for (; index < end; index += 1) {\n      const current = items[index];\n      if (current !== undefined) {\n        processItem(current);\n      }\n    }\n    if (index < items.length) {\n      globalThis.setTimeout(runChunk, 0);\n    }\n  };\n\n  globalThis.requestAnimationFrame(() => {\n    if (!signal.aborted) {\n      runChunk();\n    }\n  });\n}\n```",
     "nonCompliantExamples": "```html\n<!-- 违规：首屏主图错误添加 loading=\"lazy\" 延迟 LCP，且缺失尺寸属性导致加载后剧烈 CLS 跳动 -->\n<img src=\"/assets/handbook-hero.webp\" alt=\"现代前端工程架构总览图\" loading=\"lazy\" />\n```\n\n```ts\n// 违规：在点击交互中同步执行高耗时重排与密集计算，阻塞主线程导致下一帧绘制明显卡顿（INP 恶化）\nexport function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: string): number {\n  let visibleCount = 0;\n  for (const row of rows) {\n    const matched = row.textContent?.includes(keyword) ?? false;\n    row.style.display = matched ? 'block' : 'none';\n    // 紧接写入后同步读取布局几何属性，在循环中反复触发强制同步回流\n    if (row.getBoundingClientRect().height > 0) {\n      visibleCount += 1;\n    }\n  }\n  return visibleCount;\n}\n```",
@@ -71,13 +71,24 @@
   },
   "sources": [
     {
+      "key": "webdev-cls",
+      "type": "OFFICIAL",
+      "name": "web.dev · Cumulative Layout Shift",
+      "url": "https://web.dev/articles/cls",
+      "section": "What is CLS? / Session windows",
+      "appliesToVersion": "Core Web Vitals",
+      "verifiedAt": "2026-12-18",
+      "basis": "CLS 取会话窗口中最大的意外布局偏移分数。",
+      "boundary": "单次实验室记录不能推断现场分位数。"
+    },
+    {
       "key": "webdev-core-web-vitals",
       "type": "OFFICIAL",
       "name": "web.dev — Web Vitals (LCP, INP, CLS)",
       "url": "https://web.dev/articles/vitals",
       "section": "Core Web Vitals thresholds and Field (RUM) vs Lab measurement distinction",
-      "appliesToVersion": "Core Web Vitals (INP replacing FID, Verified 2026-12-16)",
-      "verifiedAt": "2026-12-16",
+      "appliesToVersion": "Core Web Vitals (INP replacing FID, Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
       "basis": "web.dev Core Web Vitals 官方文档定义了三项核心用户体验指标：LCP（最大内容绘制，良好 <= 2.5s）、INP（下次绘制交互延迟，良好 <= 200ms，已正式取代旧指标 FID）与 CLS（累积布局偏移，良好 <= 0.1），并明确了真实用户现场数据（RUM / p75）与实验室测量（Lighthouse 等）的职责差异。",
       "boundary": "Core Web Vitals 是业界广泛采用的官方用户体验度量基准，而非 W3C 强制标准；实验室单次跑分不能反映真实用户的网络波动、低端设备性能以及完整页面生命周期交互（尤其是 INP）。"
     },
@@ -86,7 +97,7 @@
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
-      "section": "P1 工程可靠性、交互恢复与 AI 交付真实性基线",
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
       "appliesToVersion": "0.1.0",
       "verifiedAt": "2026-12-18",
       "basis": "凌霄版将本条定为【参考】级实践，强调先量化再优化、优先解决真实瓶颈，杜绝脱离测量数据的盲目微优化或将本地高分当作线上性能承诺。",
@@ -94,6 +105,8 @@
     }
   ],
   "relatedRules": [
+    "FE-PERF-004",
+    "FE-PERF-005",
     "FE-PERF-001",
     "FE-PERF-003"
   ]

@@ -38,12 +38,12 @@
     ]
   },
   "sections": {
-    "specification": "1. **未知或不可信输入必须标注为 `unknown` 并经运行期收窄后再消费**：\n   - 所有跨越进程、网络、存储或宿主边界进入应用的数据（包括 `JSON.parse()` 结果、`fetch` 响应体、`window.postMessage` 消息、`localStorage` 读取值、第三方动态回调参数与 `catch (error: unknown)` 异常对象）必须以 `unknown` 承接；\n   - 在读取属性或调用方法前，必须通过 `typeof`、`Array.isArray`、`instanceof`、`in`、受测试覆盖的类型谓词（`value is T`）或结构化解析器将其安全收窄为具体领域类型（与 `FE-API-001` 保持一致）。\n2. **禁止在业务代码中使用显式 `any` 或无校验断言逃逸类型检查**：\n   - 禁止在参数、变量、返回值、泛型实参（如 `Promise<any>`、`Record<string, any>`、`any[]`）中书写显式 `any`；\n   - 禁止用“把 `: any` 机械替换成 `as TargetType` 或 `as unknown as TargetType`”的方式糊弄静态检查，因为依据 TypeScript Everyday Types，类型断言在编译后完全擦除，不产生任何运行期防护。\n3. **使用可辨识联合（Discriminated Unions）与 `never` 穷尽性检查建模互斥状态**：\n   - 对异步加载态（`idle` / `loading` / `ready` / `error`）、错误分类或事件消息分发，应使用带字面量判别键（如 `kind` 或 `status`）的联合类型替代多个彼此独立的布尔标志位，并在 `switch` 默认分支使用 `never` 辅助函数保证新增分支在编译期即被发现。\n\n**把形状检查和业务判断分开。** 网络返回 `{ kind: \"ready\", rows: [null] }` 时，识别 `kind`、验证 `Array.isArray(rows)` 仍不够。逐项检查对象非空、必填字段与数值范围，区分合法空数组和无法解析的响应。",
+    "specification": "1. **未知或不可信输入必须标注为 `unknown` 并经运行期收窄后再消费**：\n   - 缺少可信结构的载荷（包括 `JSON.parse()` 结果、`fetch` 返回的未验证 JSON、`window.postMessage` 消息、第三方动态回调参数与捕获的未知异常）必须以 `unknown` 承接。已知为 `string | null` 的存储原文可保留精确类型，解析后仍须验证；\n   - 在读取属性或调用方法前，必须通过 `typeof`、`Array.isArray`、`instanceof`、`in`、受测试覆盖的类型谓词（`value is T`）或结构化解析器将其安全收窄为具体领域类型（与 `FE-API-001` 保持一致）。\n2. **禁止在业务代码中使用显式 `any` 或无校验断言逃逸类型检查**：\n   - 禁止在参数、变量、返回值、泛型实参（如 `Promise<any>`、`Record<string, any>`、`any[]`）中书写显式 `any`；\n   - 禁止用“把 `: any` 机械替换成 `as TargetType` 或 `as unknown as TargetType`”的方式糊弄静态检查，因为依据 TypeScript Everyday Types，类型断言在编译后完全擦除，不产生任何运行期防护。\n3. **使用可辨识联合（Discriminated Unions）与 `never` 穷尽性检查建模互斥状态**：\n   - 对异步加载态（`idle` / `loading` / `ready` / `error`）、错误分类或事件消息分发，应使用带字面量判别键（如 `kind` 或 `status`）的联合类型替代多个彼此独立的布尔标志位，并在 `switch` 默认分支使用 `never` 辅助函数保证新增分支在编译期即被发现。\n\n**把形状检查和业务判断分开。** 网络返回 `{ kind: \"ready\", rows: [null] }` 时，识别 `kind`、验证 `Array.isArray(rows)` 仍不够。逐项检查对象非空、必填字段与数值范围，区分合法空数组和无法解析的响应。",
     "rationale": "- **`any` 的传染性失明**：与安全顶层类型 `unknown` 不同，`any` 会同时关闭入参与出参的双向类型检查，并沿着函数返回值和解构赋值默默传染至下游模块，使本可在编译期暴露的字段更名、空引用与参数错序沦为线上 `TypeError: Cannot read properties of undefined`。\n- **脆弱的多布尔状态包**：若用 `{ isLoading: boolean; error?: string; data?: Rule }` 建模状态，类型系统允许同时出现 `isLoading: true`、`error: '超时'` 与 `data: oldRule` 的矛盾组合，渲染层只能靠层层防御性 `if` 猜状态；改用可辨识联合后，非法状态在类型层面即不可构造。\n- **伪安全类型断言**：将 `const data: any = JSON.parse(raw)` 仅改为 `const data = JSON.parse(raw) as UserProfile` 虽能逃过 `no-explicit-any`，但外部缺失字段时依旧会在运行期崩溃。",
-    "compliantExamples": "```ts\nexport type SyncMessage =\n  | { readonly kind: 'rule-updated'; readonly ruleId: string; readonly version: number }\n  | { readonly kind: 'sync-failed'; readonly retryable: boolean; readonly reason: string };\n\nfunction isRecord(value: unknown): value is Record<string, unknown> {\n  return typeof value === 'object' && value !== null && !Array.isArray(value);\n}\n\nexport function parseSyncMessage(payload: unknown): SyncMessage | null {\n  if (!isRecord(payload) || typeof payload.kind !== 'string') {\n    return null;\n  }\n\n  if (\n    payload.kind === 'rule-updated' &&\n    typeof payload.ruleId === 'string' &&\n    typeof payload.version === 'number' &&\n    Number.isInteger(payload.version)\n  ) {\n    return {\n      kind: 'rule-updated',\n      ruleId: payload.ruleId,\n      version: payload.version\n    };\n  }\n\n  if (\n    payload.kind === 'sync-failed' &&\n    typeof payload.retryable === 'boolean' &&\n    typeof payload.reason === 'string'\n  ) {\n    return {\n      kind: 'sync-failed',\n      retryable: payload.retryable,\n      reason: payload.reason\n    };\n  }\n\n  return null;\n}\n\nfunction assertNever(unexpected: never): never {\n  throw new Error(`未处理的消息分支：${JSON.stringify(unexpected)}`);\n}\n\nexport function describeSyncMessage(message: SyncMessage): string {\n  switch (message.kind) {\n    case 'rule-updated':\n      return `规则 ${message.ruleId} 已更新至 v${message.version}`;\n    case 'sync-failed':\n      return message.retryable\n        ? `同步失败（可重试）：${message.reason}`\n        : `同步失败：${message.reason}`;\n    default:\n      return assertNever(message);\n  }\n}\n```",
+    "compliantExamples": "```ts\nexport type SyncMessage =\n  | { readonly kind: 'rule-updated'; readonly ruleId: string; readonly version: number }\n  | { readonly kind: 'sync-failed'; readonly retryable: boolean; readonly reason: string };\n\nfunction isRecord(value: unknown): value is Record<string, unknown> {\n  return typeof value === 'object' && value !== null && !Array.isArray(value);\n}\n\nexport function parseSyncMessage(payload: unknown): SyncMessage | null {\n  if (!isRecord(payload) || typeof payload.kind !== 'string') {\n    return null;\n  }\n\n  if (\n    payload.kind === 'rule-updated' &&\n    typeof payload.ruleId === 'string' &&\n    typeof payload.version === 'number' &&\n    Number.isInteger(payload.version)\n  ) {\n    return {\n      kind: 'rule-updated',\n      ruleId: payload.ruleId,\n      version: payload.version\n    };\n  }\n\n  if (\n    payload.kind === 'sync-failed' &&\n    typeof payload.retryable === 'boolean' &&\n    typeof payload.reason === 'string'\n  ) {\n    return {\n      kind: 'sync-failed',\n      retryable: payload.retryable,\n      reason: payload.reason\n    };\n  }\n\n  return null;\n}\n\nfunction assertNever(_unexpected: never): never {\n  throw new Error('未处理的同步消息分支');\n}\n\nexport function describeSyncMessage(message: SyncMessage): string {\n  switch (message.kind) {\n    case 'rule-updated':\n      return `规则 ${message.ruleId} 已更新至 v${message.version}`;\n    case 'sync-failed':\n      return message.retryable\n        ? `同步失败（可重试）：${message.reason}`\n        : `同步失败：${message.reason}`;\n    default:\n      return assertNever(message);\n  }\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规一：显式 any 关闭全部类型检查，字段拼写错误与空值访问在编译期完全静默\nexport function handleSyncMessageBad(payload: any): string {\n  if (payload.kind === 'rule-updated') {\n    return `规则 ${payload.ruleId.toUpperCase()} 版本 ${payload.verison}`;\n  }\n  return payload.reason.trim();\n}\n\n// 违规二：用无校验 as 断言假装替代 any，编译擦除后对畸形输入同样在运行期崩溃\nexport function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; ruleId: string } {\n  return JSON.parse(raw) as { kind: 'rule-updated'; ruleId: string };\n}\n```",
     "exceptionsDetail": "- 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。\n- 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-002`）与单元测试兜底。",
-    "verificationBoundary": "加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。\n\n- **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`，并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径内存探针持续验证。\n- **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。\n- **单元测试（`unit`）**：`tests/unit/contracts.test.ts` 对外部 `unknown` 载荷的运行期收窄解析器进行正向与畸形边界输入测试，证明运行期类型守卫真实有效。\n- **人工评审边界（`manual`）**：自定义类型谓词 `value is T` 内部逻辑的严密性、双重断言绕过检查与可辨识联合的状态建模质量，仍须由单元测试与人工评审持续把关。"
+    "verificationBoundary": "先给 `SyncMessage` 增加第三个变体，漏写分支时应在 `assertNever(message)` 处报类型错误。再从网络输入加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。\n\n- **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`，并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径内存探针持续验证。\n- **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。\n- **单元测试（`unit`）**：`tests/unit/contracts.test.ts` 对外部 `unknown` 载荷的运行期收窄解析器进行正向与畸形边界输入测试，证明运行期类型守卫真实有效。\n- **人工评审边界（`manual`）**：自定义类型谓词 `value is T` 内部逻辑的严密性、双重断言绕过检查与可辨识联合的状态建模质量，仍须由单元测试与人工评审持续把关。"
   },
   "exceptions": {
     "allowed": true,
@@ -104,7 +104,7 @@
       "url": "https://typescript-eslint.io/rules/no-explicit-any/",
       "section": "Rule Details (prefer unknown or specific union types over any)",
       "appliesToVersion": "typescript-eslint 8.76.0",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any 规则用于拦截源码中直接书写显式 any 类型注解，促使开发者在未知输入边界改用 unknown、具体联合类型或受约束泛型。",
       "boundary": "该规则仅拦截显式书写的 any 注解，无法防止开发者通过未经运行期校验的双重断言（as unknown as Target）绕过类型收窄，也不能自动验证可辨识联合建模是否消除非法状态组合。"
     },
@@ -113,7 +113,7 @@
       "type": "OFFICIAL",
       "name": "TypeScript Handbook — Narrowing",
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
-      "section": "Type guards, typeof/in narrowing, and type predicates",
+      "section": "Type predicates / Discriminated unions / The never type / Exhaustiveness checking",
       "appliesToVersion": "TypeScript 6.0.3",
       "verifiedAt": "2026-12-18",
       "basis": "TypeScript 官方手册 Narrowing 系统说明了基于控制流分析的类型收窄机制：包括 typeof、Array.isArray、instanceof、in 运算符、用户自定义类型谓词（value is T）、可辨识联合（discriminated unions）以及基于 never 的穷尽性检查。",
@@ -124,15 +124,17 @@
       "type": "OFFICIAL",
       "name": "TypeScript Handbook — Everyday Types (Type Assertions)",
       "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
-      "section": "Type Assertions (compile-time erasure without runtime checking)",
+      "section": "Type Assertions / Non-null Assertion Operator (Postfix !)",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-15",
+      "verifiedAt": "2026-12-18",
       "basis": "TypeScript 官方手册 Everyday Types 明确指出：类型断言（as Type）与显式 any 均属于编译期行为，不会在运行期生成任何类型校验代码。",
       "boundary": "开启 TypeScript strict（含 noImplicitAny 与 useUnknownInCatchVariables）只能保护编译期类型传播，不能替代外部不可信数据的运行期守卫。"
     }
   ],
   "relatedRules": [
     "FE-TS-001",
-    "FE-API-001"
+    "FE-API-001",
+    "FE-TS-003",
+    "FE-TS-005"
   ]
 }

@@ -1,0 +1,94 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-A11Y-007",
+  "titleZh": "让触控目标可命中，软键盘出现后仍能完成任务",
+  "titleEn": "Keep touch targets usable when the virtual keyboard opens",
+  "summaryEn": "Check target size or spacing, provide a non-drag alternative and verify the active field, errors and submit controls on a real phone.",
+  "level": "推荐",
+  "chapter": "13",
+  "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+  "domain": "A11Y",
+  "domainNameZh": "无障碍可访问性",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "html",
+      "css",
+      "javascript"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "移动端长表单、固定操作栏、拖动排序和密集行操作"
+    ]
+  },
+  "sections": {
+    "specification": "移动页面应让用户无需缩小页面就能选中正确操作。触发区域看实际命中范围，不看图标边长。长表单允许滚动到最后一个字段、错误说明和提交动作。固定底栏随可用空间调整，不能把焦点或必需操作封在其下。\n\n按 WCAG 2.2 AA 验收时，逐项判断以下条件，不能因本条的工程建议等级而降低适用准则。\n\n- 2.5.8 的指针目标通常至少 `24 × 24` CSS 像素。采用间距例外时，以每个偏小目标外接框中心画直径 24 CSS 像素的圆，不得与其他目标或其他偏小目标的同类圆相交。另有等效控件、行内、浏览器控制与必要性例外。\n- 2.5.7 对依赖拖动的功能要求提供单指针无拖动的实现，如上移、下移按钮。仅支持键盘快捷键不能代替这一路径。\n- 2.4.11 要求获得键盘焦点的组件不被作者创建的内容完全遮住。工程走查再覆盖软键盘弹出、候选词栏、横竖屏切换与放大显示，争取完整露出操作与错误。",
+    "rationale": "固定底栏压住最后一行，桌面截图里控件仍在视口内，手机唤起输入法后却无法滚动到提交按钮。靠近的图标还可能把“修改”误点为“删除”。",
+    "compliantExamples": "以下提供可聚焦的排序入口。动作绑定到和拖动相同的排序逻辑，首尾按钮分别按可用性处理。\n\n```html\n<button type=\"button\" class=\"move\" aria-label=\"上移 发票 B\">上移</button>\n<button type=\"button\" class=\"move\" aria-label=\"下移 发票 B\">下移</button>\n```\n\n```css\n.move {\n  min-inline-size: 2.75rem;\n  min-block-size: 2.75rem;\n}\n```",
+    "nonCompliantExamples": "```css\n/* 此处假定相邻的独立操作仅能点击紧挨的 14px 方块，没有等效入口。 */\n.row-actions {\n  display: flex;\n  gap: 0;\n}\n.row-actions button {\n  width: 14px;\n  height: 14px;\n  padding: 0;\n}\n.edit-screen {\n  height: 100vh;\n  overflow: hidden;\n}\n```",
+    "exceptionsDetail": "若拖动对功能本身不可或缺，或由用户代理决定且作者未修改，按 2.5.7 相应例外核对。正例的尺寸仅为项目选值，不能把 `2.75rem` 当成固定像素的通用标准。",
+    "verificationBoundary": "选择目标设备和输入法，滚动到最后一项，输入一段长文本并触发错误，再修正和提交。分别用拖动及单击调整顺序，核对同一记录的位置。记录设备、浏览器、屏幕方向和实际命中区域。只测 320 像素视口不能替代上述步骤。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "目标尺寸与拖动替代按各自准则的例外判定。",
+    "conditions": [
+      "行内链接或符合间距要求的较小目标可按 2.5.8 例外核对。"
+    ],
+    "approvalAndVerification": "检查实际可点击区域、相邻目标和触控流程，保留适用条件。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "依赖设备、软键盘和实际任务。桌面浏览器视口模拟不能证明真机可用。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "软键盘出现后，当前错误与下一步操作还能滚动到吗？",
+      "不用拖动能否完成同一业务变化？"
+    ]
+  },
+  "sources": [
+    {
+      "key": "w3c-wcag22",
+      "type": "STANDARD",
+      "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "appliesToVersion": "WCAG 2.2 W3C Recommendation",
+      "verifiedAt": "2026-12-18",
+      "basis": "WCAG 2.2 AA 的 2.5.8 约束指针目标尺寸及例外，2.5.7 要求拖动具备单指针非拖动替代，2.4.11 约束键盘焦点不被作者内容完全遮住。",
+      "boundary": "不能仅凭按钮小于某一尺寸判定，也不能把操作系统键盘本身归为作者创建的内容。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "以真实设备完成填写、纠错和提交为触控可用性依据。",
+      "boundary": "设备与输入法矩阵由产品确定，视口模拟仅能验证部分布局。"
+    }
+  ],
+  "relatedRules": [
+    "FE-A11Y-003",
+    "FE-A11Y-001",
+    "FE-UX-002"
+  ]
+}

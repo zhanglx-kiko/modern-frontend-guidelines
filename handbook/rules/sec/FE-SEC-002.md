@@ -30,6 +30,12 @@ scope:
     - 前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发
     - 外部链接新窗口打开（target="_blank"）与前端日志/错误遥测敏感头脱敏
 sources:
+  - key: html-noopener
+    basis: HTML 区分新窗口 opener 和来源信息的传递。
+    boundary: 显式同时设置两项属于本手册的外链策略。
+  - key: nuxt-runtime-config
+    basis: Nuxt 4 的 public 运行时配置对客户端可见。
+    boundary: 是否公开取决于最终下发范围。
   - key: lx-engineering-policy
     basis: '凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、新窗口外链显式标注 rel="noopener noreferrer"、前端日志与遥测强制脱敏 Authorization/Cookie 等凭据”确立为强制安全红线。'
     boundary: '属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。'
@@ -57,6 +63,8 @@ exceptions:
     - '确需通过 window.opener 建立双向通信的严格同源弹窗，经安全评审并实施严格 origin 校验后可按同源协作方案处理；跨站外部链接仍须保持 rel="noopener noreferrer"'
   approvalAndVerification: '涉及公开客户端标识或同源协作窗口时，须在安全评审记录中写明权限边界，并通过检查打包产物与抓包日志确认未泄露任何私有凭据或认证头。'
 relatedRules:
+  - FE-SEC-003
+  - FE-SEC-004
   - FE-SEC-001
   - FE-SSR-001
   - FE-SSR-002
@@ -84,11 +92,12 @@ keywords:
 
 1. **前端构建产物与公开环境变量均视为公开只读**：
    - 所有下发至浏览器的 HTML、JavaScript、CSS、Source Map 及客户端可读配置均对任意终端用户透明，**严禁在前端源码或静态资源中硬编码或内联任何私有密钥、API Secret、签名私钥、数据库连接串或内部管理凭据**；
-   - 构建工具与元框架向浏览器暴露的公开前缀环境变量（如 Vite `VITE_*`、Next.js `NEXT_PUBLIC_*`、Nuxt `NUXT_PUBLIC_*`、SvelteKit `PUBLIC_*`）在构建期会被静态替换或注入至客户端包体，**仅允许存放公开非敏感信息**（如站点标题、公开接口前缀、非敏感功能展示开关）。
+   - 构建工具与元框架向浏览器暴露的公开前缀环境变量（如 Vite `VITE_*`、Next.js `NEXT_PUBLIC_*`、Nuxt `NUXT_PUBLIC_*`、SvelteKit `PUBLIC_*`）可能在构建时被替换，也可能作为运行时公开配置随页面下发，**仅允许存放公开非敏感信息**（如站点标题、公开接口前缀、非敏感功能展示开关）。
 2. **私有凭据严格留存服务端**：
    - 凡需携带第三方私有密钥、OAuth Client Secret、支付签名密钥或内部服务令牌才能访问的能力，必须经由受控后端服务或元框架纯服务端路由（如 BFF / Server Route）代为调用，并在服务端完成用户身份认证与最小权限校验；
    - 服务端缺少必要配置时应明确报错失败，严禁在代码中写入硬编码默认凭据兜底。
 3. **守住外部链接新窗口边界**：
+   - 现代 HTML 链接的 `_blank` 在通常情况下已有隐式 `noopener` 行为。为明确旧宿主策略并控制来源传递，本手册采用更严格的显式约定。
    - 所有使用 `target="_blank"` 打开外部站点的 `<a>` 链接，必须显式声明 `rel="noopener noreferrer"`；
    - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样必须显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。
 4. **前端日志、错误上报与诊断输出强制脱敏**：
@@ -107,6 +116,8 @@ keywords:
 
 ## 正例
 
+这里只示范同源传输与日志投影。接口前缀来自受控部署，服务端按 `FE-SEC-004` 验证来源、会话和对象权限。调用方按 `FE-API-002` 处理防重、截止时间和结果未知。
+
 ```ts
 // 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力
 const PUBLIC_API_PREFIX = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
@@ -120,22 +131,9 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
   });
 }
 
-// 2. 客户端日志与错误遥测统一脱敏敏感请求头，绝不输出 Authorization / Cookie 原文
-const SENSITIVE_HEADER_NAMES = new Set([
-  'authorization',
-  'proxy-authorization',
-  'cookie',
-  'set-cookie',
-  'x-api-key'
-]);
-
-export function redactHeadersForLog(headers: Headers): Record<string, string> {
-  const safeRecord: Record<string, string> = {};
-  headers.forEach((value, key) => {
-    const normalized = key.toLowerCase();
-    safeRecord[key] = SENSITIVE_HEADER_NAMES.has(normalized) ? '[REDACTED]' : value;
-  });
-  return safeRecord;
+// 2. 只记录允许的动作和状态码，不复制请求头、原始错误或响应体。
+export function checkoutDiagnostic(response: Response) {
+  return { action: 'createCheckout', status: response.status };
 }
 ```
 

@@ -1,0 +1,111 @@
+---
+id: FE-API-003
+titleZh: 让筛选、排序与翻页共用同一查询条件
+titleEn: Keep filters, ordering and continuation tokens in the same query
+summaryEn: Carry a cursor only within its query. Reset pagination when the query changes and use the API’s end signal even for short or empty pages.
+level: 强制
+chapter: '12'
+domain: API
+status: active
+introducedIn: 0.1.0
+scope:
+  hosts:
+    - browser
+  phases:
+    - authoring
+    - client-runtime
+    - test
+  languages:
+    - typescript
+    - javascript
+  frameworks: []
+  metaFrameworks: []
+  scenarios:
+    - 按时间筛选的订单列表和支持游标续查的搜索结果
+sources:
+  - key: google-aip-158
+    basis: Google AIP-158 约定页令牌不透明，允许短页或空页后继续返回令牌，除页大小外续查参数须一致。
+    boundary: 这是一种接口约定。末页标记、页大小变化和过期策略以业务接口为准。
+  - key: lx-engineering-policy
+    basis: 将查询条件、可见范围与翻页位置一起维护，重置无效位置，避免跨条件混页。
+    boundary: 唯一排序键及快照稳定性需要服务端协作，前端去重无法补回遗漏项。
+verification:
+  methods:
+    - manual
+  coverage: manual-only
+  coverageSummary: 手工核对请求序列、实际响应与列表记录，仓库未接入分页服务。
+  checkers: []
+  fixtures: []
+  tests: []
+  manualReviewPoints:
+    - 切换条件后的第一个请求是否仍携带旧游标？
+    - 空页有下一页标记时，用户能否继续？
+exceptions:
+  allowed: true
+  summary: 页号、偏移量和续查令牌不互相换算。
+  conditions:
+    - 接口声明允许沿用游标调整每页数量时可保留位置。
+  approvalAndVerification: 核对分页契约并用相同排序值跨页的记录复查。
+relatedRules:
+  - FE-ASYNC-001
+  - FE-UX-005
+  - FE-API-001
+keywords:
+  zh:
+    - 游标分页
+    - 空页续查
+    - 列表筛选
+    - 稳定排序
+    - 清空筛选
+    - 末页
+    - 分页查询
+  en:
+    - cursor pagination
+    - query filters
+    - sort order
+    - page token
+    - empty page
+---
+
+## 正文规定
+
+把筛选、排序字段及方向、可见数据范围和分页位置组成一次查询。改变条件或清空筛选时，先将页号归到约定起点或取消游标，再发新请求。旧数据、总数和选择范围按新条件一起核对，迟到响应按 `FE-ASYNC-001` 处理。
+
+- 页号接口要约定从 0 还是 1 开始。若删除使末页越界，按新总数请求合法页，避免无限回退。总数缺失或只是估计值时，不显示虚构的精确页数。
+- 游标接口按原值传回服务端发出的令牌，禁止拆解拼装。按契约判断末页。令牌过期时保留条件，提示从头刷新，不能把新首页接在旧结果之后。连续重复令牌应停止自动加载并报告异常。
+- 数据可变时与服务端约定稳定的次序，例如 `createdAt DESC, id DESC`。要求全量不重不漏的导出另约快照边界，唯一排序本身无法冻结期间的增删。
+
+## 原因与典型错误后果
+
+按时间排序时，多笔订单可能落在同一秒。换筛选后沿用上一组的续查位置，会跳过新结果的前几页。页面看似有数据，用户却无法找到刚创建的订单。
+
+## 正例
+
+此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。
+
+```ts
+type Filter = { state: 'open' | 'paid'; order: 'newest' | 'oldest' };
+function firstPage({ state, order }: Filter) {
+  return { state, order };
+}
+function continuePage(query: Filter, page: { next?: string | null }) {
+  if (page.next == null) return null;
+  return { ...firstPage(query), cursor: page.next };
+}
+```
+
+## 反例
+
+```js
+// 换了订单状态却复用上一页的游标，且错误地将不足 20 行当成末页。
+const changed = { ...previousRequest, state: 'paid' };
+const atEnd = response.rows.length < 20;
+```
+
+## 例外与不适用条件
+
+本地完整小集合可在内存中排序分页。服务端若按 AIP-158 支持续查时改变页大小，可保留令牌。不能据此推断另一个接口也支持。
+
+## 检查方式与覆盖边界
+
+给第一页返回空数组和有效令牌，下一页返回两条时间相同的记录。核对续查请求带原令牌且两条记录均可达。切换筛选后再放回旧请求，核对新请求不带旧令牌、列表和计数不回退。此项需要有对应契约的服务联调。

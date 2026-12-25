@@ -30,7 +30,7 @@ function getAbortReason(signal: AbortSignal, fallbackCause?: unknown): unknown {
  *    禁用/非法方法（如 TRACE）、GET/HEAD 携带 body 及非法请求头（request-error），不依赖英文错误消息正则；
  * 2. 检查 signal.aborted 并保留原始 abort reason（含自定义 Error/字符串 reason）；
  * 3. 调用 fetchImpl(request)，将构造成功后的非中止拒绝归类为传输/发送失败（network）；
- * 4. 校验 2xx JSON 契约（拒绝非 2xx 及 204/205/304 无响应体状态）；
+ * 4. 先核对 HTTP 状态，再按静态端点契约校验 Content-Type，缺失或不符归入 invalid-contract；
  * 5. 分离 response.text()（body-read）与 JSON.parse()（invalid-json）。
  */
 export async function fetchJsonChecked(
@@ -145,6 +145,24 @@ export async function fetchJsonChecked(
       );
     }
 
+    // 两个静态端点只接受 application/json，可附一个 UTF-8 charset 参数。
+    const contentType = response.headers.get('Content-Type');
+    if (
+      !contentType ||
+      !/^application\/json(?:[ \t]*;[ \t]*charset=(?:utf-8|"utf-8"))?$/i.test(contentType)
+    ) {
+      // 放弃未读流，清理失败不应覆盖原始契约错误。
+      response.body?.cancel().catch(() => undefined);
+      const target = targetId ? `规则 ${targetId} 详情` : '规则索引';
+      throw new RuleDataError(
+        'invalid-contract',
+        `${target}的 Content-Type 缺失或不符合 JSON 契约`,
+        {
+          targetId
+        }
+      );
+    }
+
     // 阶段 5：读取响应体文本（分离流中断 TypeError 与后续 JSON 语法 SyntaxError，同时保留中止与总超时语义）
     timeoutStage = 'body';
     let rawText: string;
@@ -200,7 +218,7 @@ export async function fetchJsonChecked(
 
 /**
  * FE-API-001 正例对应生产函数：完成参数校验、Request 构造、AbortSignal 语义保持、
- * HTTP 状态核验、响应体读取、JSON 解析，并调用 parseRuleDetailDocument 执行 Schema 码点约束与凌霄版业务约束。
+ * HTTP 状态与媒体类型核验、响应体读取、JSON 解析，并调用 parseRuleDetailDocument 执行 Schema 码点约束与凌霄版业务约束。
  */
 export async function fetchRuleDetailChecked(
   fetchImpl: FetchLike,
@@ -217,7 +235,7 @@ export async function fetchRuleDetailChecked(
   const payload = await fetchJsonChecked(
     fetchImpl,
     url,
-    signal ? { signal } : undefined,
+    { signal, cache: 'no-store' },
     expectedRuleId,
     timeoutMs
   );
@@ -255,7 +273,7 @@ export function createHttpRuleDataLoader(
       const payload = await fetchJsonChecked(
         fetchImpl,
         resolveEndpointUrl(basePath, 'index.json'),
-        signal ? { signal } : undefined,
+        { signal, cache: 'no-store' },
         undefined,
         timeoutMs
       );

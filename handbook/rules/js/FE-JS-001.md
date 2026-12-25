@@ -79,6 +79,7 @@ exceptions:
 relatedRules:
   - FE-TS-001
   - FE-ASYNC-001
+  - FE-JS-007
 keywords:
   zh:
     - finally控制流
@@ -140,7 +141,12 @@ export function parseRuleTag(rawInput, onCleanup) {
       }
     }
 
-    onCleanup(formatCleanupNote(result));
+    try {
+      onCleanup(formatCleanupNote(result)); // 同步观察器
+    } catch {
+      // 只记录失败类别，保留原始解析结果或异常
+      console.warn('规则清理记录失败');
+    }
   }
 }
 ```
@@ -177,6 +183,8 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 - 若清理逻辑确需内部容错，应封装为独立的无外泄异常辅助函数（在辅助函数体内完成 `try/catch`），避免在 `finally` 块中直接嵌套 `throw` 触发 ESLint 保守告警并降低可读性。
 
 ## 检查方式与覆盖边界
+
+把同步观察器替换成一个直接抛错的函数。有效标签仍应返回大写，空标签仍应抛出原始校验错误。若观察器返回 Promise，还需要在异步边界等待并接住拒绝，同步 `try` 不会捕获稍后发生的拒绝。
 
 - **静态检查（`static`）**：`eslint.config.mjs` 在 ESLint 10.17.0 中对 JS/MJS/TS 生产源码与夹具均启用 `no-unsafe-finally: 'error'`，由 `scripts/verify-fixtures.mjs` 核验默认生产路径探针与成对正反例夹具。
 - **行为与工具边界单元测试（`unit`）**：`tests/unit/rule-behaviors.test.ts` 在运行期实测证明 `finally` 直接 `return`/`throw` 与清理函数运行期抛错会覆盖原结果，并实测验证 ESLint 10.17.0 对内部循环 `break`（放行）、嵌套函数 `return`（放行）与内嵌 `try/catch` 局部 `throw`（保守报错）的真实行为差异。

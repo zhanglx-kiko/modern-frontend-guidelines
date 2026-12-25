@@ -1,0 +1,97 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-UX-005",
+  "titleZh": "让表格选中项跟随业务记录，明确批量操作范围",
+  "titleEn": "Bind selection to records and show the scope of bulk actions",
+  "summaryEn": "Keep selected IDs stable through sorting. Tell users whether they selected the current page or all matches and verify the final target set before acting.",
+  "level": "强制",
+  "chapter": "13",
+  "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+  "domain": "UX",
+  "domainNameZh": "交互与错误恢复",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime",
+      "test"
+    ],
+    "languages": [
+      "html",
+      "javascript"
+    ],
+    "frameworks": [],
+    "metaFrameworks": [],
+    "scenarios": [
+      "待审批表格、跨页多选与筛选后批量操作"
+    ]
+  },
+  "sections": {
+    "specification": "勾选一笔记录后，无论升降序或刷新如何改变行位置，仍要选中原记录。用稳定、作用域内唯一的业务标识保存集合。让复选框名称包含可区分的对象，表头表明排序列和方向。普通数据表优先保留原生表头关联，排序动作提供键盘可达的按钮。\n\n- 区分“选中本页 20 项”和“选中全部 327 条匹配结果”。前者只操作当前可选项，部分选中时正确表达混合状态。后者要有可核实的服务端查询范围、排除项和总数语义。\n- 翻页、重筛和可见权限变化时，按约定清空或显式标出仍保留的选择数及取消入口。已失去授权的项不得作为有效目标继续提交。\n- 执行前核对对象和数量。提交时冻结范围。若执行时才计算匹配集合，明确会包含之后匹配的记录。部分成功按 `FE-API-006` 处理。",
+    "rationale": "用户选中第一行的订单 B，又按编号排序。若系统只记住“第一行”，确认框仍显示“一项”，真正被批量关闭的却成了订单 A。",
+    "compliantExamples": "以下是单页、单实例的待选清单。订单号唯一，预览按当前可见顺序列出标识。两行 DOM 被移动时，复选框与记录一起移动。\n\n```html\n<table id=\"orders\">\n  <caption>\n    待复核订单\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">选择</th>\n      <th scope=\"col\" aria-sort=\"descending\"><button type=\"button\">订单号</button></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><input type=\"checkbox\" value=\"B\" aria-label=\"选择订单 B\" /></td>\n      <th scope=\"row\">B</th>\n    </tr>\n    <tr>\n      <td><input type=\"checkbox\" value=\"A\" aria-label=\"选择订单 A\" /></td>\n      <th scope=\"row\">A</th>\n    </tr>\n  </tbody>\n</table>\n<p role=\"status\" id=\"selection\">本页未选择</p>\n```\n\n```js\nfunction mountSelection(table, output) {\n  const selected = new Set();\n  const body = table.tBodies[0];\n  const header = table.querySelector('[aria-sort]');\n  const boxes = () => [...body.querySelectorAll('input')];\n  function sync() {\n    const ids = [];\n    for (const box of boxes()) {\n      box.checked = selected.has(box.value);\n      if (box.checked) ids.push(box.value);\n    }\n    output.textContent = ids.length ? '本页已选 ' + ids.join('、') : '本页未选择';\n  }\n  body.onchange = ({ target }) => {\n    if (target.checked) selected.add(target.value);\n    else selected.delete(target.value);\n    sync();\n  };\n  header.querySelector('button').onclick = () => {\n    const asc = header.getAttribute('aria-sort') === 'descending';\n    const rows = [...body.rows];\n    rows.sort((a, b) => a.cells[1].textContent.localeCompare(b.cells[1].textContent));\n    body.append(...(asc ? rows : rows.reverse()));\n    header.setAttribute('aria-sort', asc ? 'ascending' : 'descending');\n    sync();\n  };\n}\n```",
+    "nonCompliantExamples": "复用同一表格。下面的实现将勾选位置带到新的排序结果，视觉勾选与待处理对象一起换成另一笔订单。\n\n```js\nfunction mountSelection(table, output) {\n  const body = table.tBodies[0];\n  const boxes = () => [...body.querySelectorAll('input')];\n  let positions = [];\n  body.onchange = () => {\n    positions = boxes().map((box) => box.checked);\n  };\n  table.querySelector('button').onclick = () => {\n    body.append(...[...body.rows].reverse());\n    boxes().forEach((box, i) => (box.checked = positions[i]));\n    const ids = boxes()\n      .filter((box) => box.checked)\n      .map((box) => box.value);\n    output.textContent = '本页已选 ' + ids.join('、');\n  };\n}\n```",
+    "exceptionsDetail": "没有批量操作的明细表不必引入复选框。支持全量选择的远程集合可使用服务端选择令牌加排除项，范围变化或令牌过期时要求重新确认。",
+    "verificationBoundary": "`tests/e2e/business-examples.spec.ts` 在 Chromium 中用键盘勾选 B 并排序，核对行次序、表头状态、实际选中值和可见清单。反例在同样操作后错选 A。产品还须翻页、换筛选、撤权后核对最终请求与服务端受影响记录。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "纯只读列表可以省略选择功能。",
+    "conditions": [
+      "无排序或批量能力的表格仅需满足实际表格语义。"
+    ],
+    "approvalAndVerification": "依据功能范围检查表头、行名称、可达性和排序结果。"
+  },
+  "verification": {
+    "methods": [
+      "browser",
+      "manual"
+    ],
+    "coverage": "partial",
+    "coverageSummary": "Chromium 运行正文正反例，核对键盘排序前后的勾选项与清单。跨页和服务端批量执行需业务验收。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [
+      "tests/e2e/business-examples.spec.ts"
+    ],
+    "manualReviewPoints": [
+      "筛选、翻页或权限改变后，用户能否看清实际影响范围？",
+      "批量执行请求中的标识是否与确认时的清单一致？"
+    ]
+  },
+  "sources": [
+    {
+      "key": "w3c-aria-apg-sortable-table",
+      "type": "OFFICIAL",
+      "name": "W3C WAI-ARIA APG — Sortable Table Example",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/",
+      "section": "About This Example / Keyboard Support / Role, Property, State, and Tabindex Attributes",
+      "appliesToVersion": "WAI-ARIA APG (Living Guide)",
+      "verifiedAt": "2026-12-18",
+      "basis": "APG 可排序表格示例使用原生表格、列头内按钮和当前排序列的 aria-sort。",
+      "boundary": "这是演示可访问排序的一种方式，排序结果和选择策略由产品定义。"
+    },
+    {
+      "key": "lx-engineering-policy",
+      "type": "LX",
+      "name": "现代前端开发手册（凌霄版）工程治理决策",
+      "url": null,
+      "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
+      "appliesToVersion": "0.1.0",
+      "verifiedAt": "2026-12-18",
+      "basis": "选择应绑定业务标识和有效范围，实际发送对象与确认信息一致。",
+      "boundary": "本页选择、跨页保留或服务端全量选择可以分别设计，不默认互换。"
+    }
+  ],
+  "relatedRules": [
+    "FE-CMP-003",
+    "FE-API-003",
+    "FE-API-006",
+    "FE-UX-006"
+  ]
+}

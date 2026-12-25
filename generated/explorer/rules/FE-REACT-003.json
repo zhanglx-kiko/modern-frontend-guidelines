@@ -113,7 +113,7 @@
       "url": "https://react.dev/reference/eslint-plugin-react-hooks",
       "section": "lints/rules-of-hooks & lints/exhaustive-deps",
       "appliesToVersion": "eslint-plugin-react-hooks 7.1.1 (ESLint 10)",
-      "verifiedAt": "2026-12-16",
+      "verifiedAt": "2026-12-18",
       "basis": "官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。",
       "boundary": "exhaustive-deps 只能检查依赖是否齐全，无法判断某段逻辑是否本就不该写入 useEffect，也无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。"
     }

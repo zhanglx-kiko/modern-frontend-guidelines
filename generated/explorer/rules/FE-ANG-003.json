@@ -1,0 +1,86 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-ANG-003",
+  "titleZh": "Angular 的 @for 按行身份跟踪，显式处理编辑器重置",
+  "titleEn": "Track Angular @for views by row identity and reset editors explicitly",
+  "summaryEn": "Track an immutable, unique line ID. Do not rely on mutating a tracked property to recreate a child editor.",
+  "level": "推荐",
+  "chapter": "09",
+  "chapterTitleZh": "Angular 专项",
+  "domain": "ANG",
+  "domainNameZh": "Angular",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "client-runtime"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "languageVersion": "TypeScript 6.0 / ES2022+",
+    "frameworks": [
+      {
+        "name": "Angular",
+        "version": "22.x"
+      }
+    ],
+    "metaFrameworks": [],
+    "scenarios": [
+      "订单明细中多行属于同一商品，允许重排、复制与服务端回填"
+    ]
+  },
+  "sections": {
+    "specification": "用 `@for` 渲染动态明细时，为每条明细提供唯一且稳定的跟踪字段。同一商品可以有多条记录，不能把商品编号当作行号。新建行在加入草稿时分配一次本地键，服务端回填的持久 ID 存在另一字段，复制行则分配新键。\n\n切换编辑目标时由父级显式提供新值，或由编辑器按确定的输入变化处理草稿。不要原地改变跟踪字段来强制销毁并重建组件。",
+    "rationale": "重复的键会使多行对应同一身份。按对象引用跟踪时，接口重新构造整批记录又可能导致整表重建。Angular 的 `@for` 还可能在对象引用不变时复用行视图，导致依赖构造器清空的校验错误残留。",
+    "compliantExamples": "`lineKey` 在创建行时确定，`lineId` 可在首次保存后回填。\n\n```html\n@for (line of lines(); track line.lineKey) {\n<app-quantity [line]=\"line\" (changed)=\"edit(line.lineKey, $event)\" />\n} @empty {\n<p>尚未添加明细</p>\n}\n```",
+    "nonCompliantExamples": "```html\n@for (line of lines(); track line.productId) {\n<app-quantity [line]=\"line\" (changed)=\"edit(line.productId, $event)\" />\n}\n```",
+    "exceptionsDetail": "只展示固定列名的集合可用 `$index`。若关闭编辑器应丢弃输入，应先完成离开确认，再主动清除草稿和校验结果。",
+    "verificationBoundary": "同一商品按两个仓库添加两行，各输入不同数量。交换顺序后保存，记录服务端返回新 ID 时的行组件与焦点。确认第二个仓库仍获得自己的数量，再复制一行，编辑副本不改变原行。需在业务模板运行。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "内容和顺序均不变的固定位置可以按下标跟踪。",
+    "conditions": [
+      "不支持重排、插入或删除，没有跨位置保留的状态。"
+    ],
+    "approvalAndVerification": "检查重复商品、复制、保存回填和删除后焦点与草稿归属。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "样板只按规则 ID 跟踪，未自动覆盖临时 ID、复制行和回填。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "草稿行保存后是否换了键？复制行能否得到独立的行标识？"
+    ]
+  },
+  "sources": [
+    {
+      "key": "angular-for-track",
+      "type": "FRAMEWORK",
+      "name": "Angular — Control flow",
+      "url": "https://angular.dev/guide/templates/control-flow",
+      "section": "Why is track in @for blocks important? / View reuse",
+      "appliesToVersion": "Angular 22.x",
+      "verifiedAt": "2026-12-18",
+      "basis": "@for 使用 track 对应数据与视图。当前 Angular 可在对象引用不变而跟踪字段改变时复用视图。",
+      "boundary": "用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 *ngFor。"
+    }
+  ],
+  "relatedRules": [
+    "FE-ANG-001",
+    "FE-CMP-001",
+    "FE-UX-002"
+  ]
+}

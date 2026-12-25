@@ -27,6 +27,9 @@ scope:
     - window/document 全局事件监听、定时器、ResizeObserver/IntersectionObserver/MutationObserver 生命周期管理
     - 组件卸载、路由切换与控制器销毁时的在途异步请求中止与僵尸回调防护
 sources:
+  - key: mdn-revoke
+    basis: 对象 URL 结束使用后应撤销。
+    boundary: 触发点击不证明下载消费者已经接管。
   - key: whatwg-dom-abortsignal
     basis: 'WHATWG DOM 标准定义了 AbortController 与 AbortSignal（含 aborted、reason 语义），可作为统一取消信号协同解除 addEventListener({ signal }) 事件监听并中止 fetch 等支持信号传播的异步操作。'
     boundary: 'DOM 标准提供取消信号原语，但不会在组件卸载或作用域退出时自动触发 abort()，也无法自动回收未绑定信号的定时器、Observer 或长连接；对称清理仍须由应用代码与框架清理钩子显式落实。'
@@ -54,6 +57,7 @@ exceptions:
     - '绑定在局部短生命周期节点上且使用 { once: true } 的一次性事件监听（若该事件可能长期不触发且闭包持有大对象，仍应配合 signal 显式清理）'
   approvalAndVerification: '单例级常驻资源须在模块注释中注明生命周期归属与防重机制，并通过单元测试确认多次初始化不会叠加注册。'
 relatedRules:
+  - FE-API-008
   - FE-ASYNC-001
   - FE-REACT-003
   - FE-VUE-002
@@ -92,10 +96,12 @@ keywords:
    - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；
    - `WebSocket`、`EventSource`、`BroadcastChannel` 与 `Worker` 必须调用 `close()` 或 `terminate()`。
 4. **在途请求中止与僵尸回调防护**：
-   - 离开当前作用域时必须调用 `AbortController.abort()` 取消不再需要的在途网络请求，释放浏览器并发连接与带宽；
+   - 离开当前作用域时必须调用 `AbortController.abort()` 请求取消支持该信号且不再需要的在途工作。取消不能证明服务端停止执行。对不支持取消的任务仍需拦住迟到回写；
    - 在异步回调与 `catch` / `finally` 分支中须先核对 `signal.aborted` 或销毁标记（配合 `FE-ASYNC-001` 的请求代次守卫），严禁向已销毁组件状态或已脱离文档树的 DOM 写入数据，也不得把主动卸载引发的中止误报为用户错误。
 5. **清理逻辑必须幂等**：
    - 多次调用 `dispose()` / 清理函数不得抛出异常；组件重复挂载或框架开发期严格模式二次执行时，不得残留旧句柄导致监听器或轮询成倍叠加。
+
+6. **为对象 URL 指定最后一个消费者**。预览替换、清空或面板销毁时，先解除旧资源引用，再调用 `URL.revokeObjectURL()`。预览和下载共用时要等所有消费者结束，不能仅凭触发点击就立即撤销。按 `FE-API-008` 验证实际文件内容与回收时机。
 
 **明确资源属于哪次打开。** 面板每次打开创建独立的取消控制器。关闭时清理该次监听、观察器和定时器。重开时复用已中止的信号会让监听失效。应用级共享订阅应由所有者释放，单个视图只撤销自己的订阅。
 

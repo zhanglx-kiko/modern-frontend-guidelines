@@ -1,0 +1,132 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "id": "FE-SSR-007",
+  "titleZh": "写入确认后按数据依赖刷新列表、详情与汇总",
+  "titleEn": "Refresh dependent SSR views after a confirmed write",
+  "summaryEn": "Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.",
+  "level": "推荐",
+  "chapter": "11",
+  "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
+  "domain": "SSR",
+  "domainNameZh": "服务端渲染与元框架",
+  "status": "active",
+  "introducedIn": "0.1.0",
+  "scope": {
+    "hosts": [
+      "browser",
+      "node",
+      "universal"
+    ],
+    "phases": [
+      "authoring",
+      "ssr",
+      "hydration",
+      "client-runtime"
+    ],
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "languageVersion": "TypeScript 6.0 / ES2022+",
+    "frameworks": [],
+    "metaFrameworks": [
+      {
+        "name": "Next.js",
+        "version": "16.x (App Router)"
+      },
+      {
+        "name": "Nuxt",
+        "version": "4.x"
+      },
+      {
+        "name": "SvelteKit",
+        "version": "3.x"
+      }
+    ],
+    "scenarios": [
+      "保存后详情已变，返回列表、角标或汇总页仍显示旧数据"
+    ]
+  },
+  "sections": {
+    "specification": "先核对写入的业务回执，列出会变化的详情、筛选结果、总数与汇总。按各自的数据读取方式刷新，验证更新后的版本。已确认保存但读回失败时提示“已保存，列表刷新失败”，提供只读重试。写入结果未知时先查证，不能以刷新动作本身判定写入成功。\n\n- Next.js App Router 的 `revalidatePath` 由服务端调用。其他路径复用同一数据时，另行核对共享标签。Route Handler 标记路径并不代表浏览器已经取到新值。\n- Nuxt 优先刷新已取得的异步数据实例，需要跨组件刷新时用与读取端一致的键。不要对每个局部变更都全站重取。\n- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效。确认默认表单增强是否已经刷新，避免重复执行。",
+    "rationale": "一张待审批订单完成审批后，详情状态变了，还应离开待审批列表并减少角标。若失效范围只含详情路径，运营人员返回队列时还可能重复操作。",
+    "compliantExamples": "SvelteKit 页面和布局的两个读取函数分别登记 `depends('orders:queue')`。下面是页面端的例子，`readQueue` 对当前身份做授权并返回最小字段。\n\n```ts\n// +page.server.ts\nimport type { PageServerLoad } from './$types';\nimport { readQueue } from './queue.server';\n\nexport const load: PageServerLoad = async ({ depends, locals }) => {\n  depends('orders:queue');\n  return { queue: await readQueue(locals) };\n};\n```\n\n浏览器在收到审批成功回执后触发刷新。调用方还需核对页面的加载结果与回执版本，失败时只重试读取。\n\n```ts\nimport { invalidate } from '$app/navigation';\n\nexport function refreshQueue() {\n  return invalidate('orders:queue');\n}\n```",
+    "nonCompliantExamples": "当前页只声明队列依赖，刷新详情标识不会命中队列。\n\n```ts\nawait invalidate('orders:detail');\n```",
+    "exceptionsDetail": "没有持久写入的格式校验无需广播失效。允许延迟一致的报表应标明统计截止点和刷新条件，不能将旧版本说成当前版本。",
+    "verificationBoundary": "用同一订单同时观察详情、队列和角标。确认审批只提交一次，再让首次队列读回失败。点击重试应新增读取且不增加审批请求。恢复后订单从队列移除，角标减少一，后退和刷新结果一致。需要接入真实业务读写路径验证。"
+  },
+  "exceptions": {
+    "allowed": true,
+    "summary": "没有派生消费者且服务端返回权威快照时，可直接替换当前视图。",
+    "conditions": [
+      "没有其他路由、缓存条目或统计依赖该变更。"
+    ],
+    "approvalAndVerification": "说明覆盖的消费者，保存后直达、后退并触发一次读取失败。"
+  },
+  "verification": {
+    "methods": [
+      "manual"
+    ],
+    "coverage": "manual-only",
+    "coverageSummary": "样板的服务端清单校验无持久化写入，不能证明业务写入和跨页刷新。",
+    "checkers": [],
+    "fixtures": [],
+    "tests": [],
+    "manualReviewPoints": [
+      "哪些路由或异步键展示同一笔写入？写已确认但读回失败时，恢复入口会不会重复写入？"
+    ]
+  },
+  "sources": [
+    {
+      "key": "nextjs-revalidate-path",
+      "type": "FRAMEWORK",
+      "name": "Next.js App Router — revalidatePath",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidatePath",
+      "section": "Usage / Relationship with revalidateTag and updateTag",
+      "appliesToVersion": "Next.js 16.x App Router",
+      "verifiedAt": "2026-12-18",
+      "basis": "revalidatePath 针对服务端路径。Route Handler 标记后在后续访问时重验，其他路径上的同一数据需要单独考虑。",
+      "boundary": "仅针对 App Router，不能假定不同入口和其他页面同时更新。"
+    },
+    {
+      "key": "nuxt-refresh-data",
+      "type": "FRAMEWORK",
+      "name": "Nuxt 4 — refreshNuxtData",
+      "url": "https://nuxt.com/docs/4.x/api/utils/refresh-nuxt-data",
+      "section": "Refresh Specific Data",
+      "appliesToVersion": "Nuxt 4.7.1",
+      "verifiedAt": "2026-12-18",
+      "basis": "可用 refreshNuxtData 按键触发刷新，持有原实例时优先用对应 refresh。",
+      "boundary": "刷新 Nuxt 数据并不自动清理上游代理缓存。"
+    },
+    {
+      "key": "sveltekit-load-and-lib",
+      "type": "FRAMEWORK",
+      "name": "SvelteKit — Loading data",
+      "url": "https://svelte.dev/docs/kit/load",
+      "section": "Universal vs server / Rerunning load functions / Manual invalidation",
+      "appliesToVersion": "SvelteKit 3.5.2",
+      "verifiedAt": "2026-12-18",
+      "basis": "load 可用 depends 声明依赖，客户端使用匹配的 invalidate 使相关加载函数重跑。",
+      "boundary": "用于当前页面的加载依赖，不能替代服务端缓存清理。"
+    },
+    {
+      "key": "sveltekit-form-actions",
+      "type": "FRAMEWORK",
+      "name": "SvelteKit — Form actions",
+      "url": "https://svelte.dev/docs/kit/form-actions",
+      "section": "Named actions, Progressive enhancement, Custom event listener",
+      "appliesToVersion": "SvelteKit 3.5.2",
+      "verifiedAt": "2026-12-18",
+      "basis": "SvelteKit 默认表单增强在成功后执行失效处理。",
+      "boundary": "自定义回调需要核对是否保留了默认行为，避免重复刷新。"
+    }
+  ],
+  "relatedRules": [
+    "FE-SSR-003",
+    "FE-SSR-004",
+    "FE-API-002",
+    "FE-UX-001"
+  ]
+}

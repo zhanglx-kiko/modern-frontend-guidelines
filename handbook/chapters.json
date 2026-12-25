@@ -8,8 +8,8 @@
       "titleEn": "General Programming Conventions",
       "status": "implemented",
       "plannedPhase": "P2",
-      "summaryZh": "命名、代码组织、注释、常量与复杂度控制等跨语言通用编码规约。",
-      "summaryEn": "Cross-language conventions for naming, structure, comments, constants, and complexity."
+      "summaryZh": "先把业务名、单位和缺失含义说清，再决定如何组织函数、安排副作用与复用逻辑。",
+      "summaryEn": "Name business concepts, distinguish missing values and decide where to place effects and shared logic."
     },
     {
       "code": "02",
@@ -18,8 +18,8 @@
       "titleEn": "HTML, Semantics, and DOM",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "文档语义、原生表单控件行为、DOM 操作安全与事件语义。",
-      "summaryEn": "Document semantics, native form control behavior, safe DOM manipulation, and event semantics."
+      "summaryZh": "从标题、链接、图片和媒体到原生表单，核对浏览器默认行为与重复实例的关联。",
+      "summaryEn": "Check headings, media alternatives, form defaults, event handling and repeated control identities."
     },
     {
       "code": "03",
@@ -28,8 +28,8 @@
       "titleEn": "CSS, Modern Layout, Responsive Design, and Styling Engineering",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "级联与声明质量、现代布局、响应式重排与样式工程边界。",
-      "summaryEn": "Cascade and declaration quality, modern layout, responsive reflow, and styling engineering."
+      "summaryZh": "从真实内容选择布局，检查长译文、浮层、主题状态、减少动效与移动视口。",
+      "summaryEn": "Choose layouts for real content, overlays, themes, motion preferences and mobile viewports."
     },
     {
       "code": "04",
@@ -38,8 +38,8 @@
       "titleEn": "Modern JavaScript Syntax and Runtime Mechanics",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "ESM、控制流、异常传播、异步微任务与标准内建 API 行为。",
-      "summaryEn": "ESM, control flow, exception propagation, async microtasks, and standard built-in behavior."
+      "summaryZh": "跟踪闭包与引用的变化，处理并发、金额精度、日期时区与模块初始化。",
+      "summaryEn": "Reason about closures, mutation, scheduling, money, time zones and module initialization."
     },
     {
       "code": "05",
@@ -48,8 +48,8 @@
       "titleEn": "TypeScript Type System and Engineering Practices",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "严格模式、类型收窄、异步类型安全与编译期/运行期边界。",
-      "summaryEn": "Strict mode, type narrowing, async type safety, and compile-time vs. runtime boundaries."
+      "summaryZh": "把外部数据当作未知值，借助收窄、泛型和编译配置保留契约差异。",
+      "summaryEn": "Narrow unknown data and use inference, generics and compiler settings to preserve API distinctions."
     },
     {
       "code": "06",
@@ -58,8 +58,8 @@
       "titleEn": "Component Design, State Management, and Data Flow",
       "status": "implemented",
       "plannedPhase": "P2",
-      "summaryZh": "跨框架组件职责划分、状态归属、派生状态与单向数据流。",
-      "summaryEn": "Framework-agnostic component boundaries, state ownership, derived state, and unidirectional data flow."
+      "summaryZh": "定位列表身份、表单草稿与服务端快照的所有者，设计刷新与乐观更新失败后的恢复。",
+      "summaryEn": "Assign ownership for list identity, drafts, caching and recovery from optimistic changes."
     },
     {
       "code": "07",
@@ -68,8 +68,8 @@
       "titleEn": "React Specific Guidelines",
       "status": "implemented",
       "plannedPhase": "P3",
-      "summaryZh": "React 渲染纯度、Hooks 规则、Effect 清理与并发渲染边界。",
-      "summaryEn": "React render purity, Rules of Hooks, Effect cleanup, and concurrent rendering boundaries."
+      "summaryZh": "检查组件身份、受控输入、Hooks 调用位置、Effect 时序及优化依据。",
+      "summaryEn": "Review component identity, controlled inputs, Hooks, Effects and measured optimization."
     },
     {
       "code": "08",
@@ -78,8 +78,8 @@
       "titleEn": "Vue Specific Guidelines",
       "status": "implemented",
       "plannedPhase": "P3",
-      "summaryZh": "Vue 响应式边界、组件契约、侦听器清理与单文件组件工程约束。",
-      "summaryEn": "Vue reactivity boundaries, component contracts, watcher cleanup, and SFC engineering constraints."
+      "summaryZh": "检查响应式依赖、组件绑定、列表更新及侦听器失效后的状态提交。",
+      "summaryEn": "Check reactive dependencies, component bindings, list updates and stale watcher results."
     },
     {
       "code": "09",
@@ -88,8 +88,8 @@
       "titleEn": "Angular Specific Guidelines",
       "status": "implemented",
       "plannedPhase": "P3",
-      "summaryZh": "Angular Signals、依赖注入、变更检测、RxJS 取消与版本兼容约束。",
-      "summaryEn": "Angular Signals, dependency injection, change detection, RxJS teardown, and version compatibility."
+      "summaryZh": "沿模板、表单和 Signals 跟踪变更，核对列表身份、依赖注入与销毁时机。",
+      "summaryEn": "Trace templates, forms and signals through list updates, dependency injection and destruction."
     },
     {
       "code": "10",
@@ -98,8 +98,8 @@
       "titleEn": "Svelte Specific Guidelines",
       "status": "implemented",
       "plannedPhase": "P3",
-      "summaryZh": "Svelte Runes 响应式状态、副作用收敛与组件边界约束。",
-      "summaryEn": "Svelte Runes reactive state, side-effect discipline, and component boundaries."
+      "summaryZh": "区分 Runes 依赖与组件实例生命周期，核对绑定、列表身份与副作用清理。",
+      "summaryEn": "Review runes, binding boundaries, keyed lists and cleanup across component lifetimes."
     },
     {
       "code": "11",
@@ -108,8 +108,8 @@
       "titleEn": "Next.js, Nuxt, SvelteKit, and Server-Side Rendering",
       "status": "implemented",
       "plannedPhase": "P3",
-      "summaryZh": "SSR/水合一致性、请求隔离、服务端数据获取与客户端边界控制。",
-      "summaryEn": "SSR/hydration consistency, request isolation, server data fetching, and client boundary discipline."
+      "summaryZh": "查首屏取数、水合、路由切换和写后失效，区分请求内复用与跨用户共享。",
+      "summaryEn": "Trace hydration, navigation, invalidation and caching across Next.js, Nuxt and SvelteKit."
     },
     {
       "code": "12",
@@ -118,8 +118,8 @@
       "titleEn": "Networking, API Contracts, Error Handling, and Backend Integration",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "HTTP 响应核验、运行时数据契约校验、并发时序与过期结果防护。",
-      "summaryEn": "HTTP response verification, runtime contract validation, concurrency ordering, and stale-result protection."
+      "summaryZh": "从 HTTP 追到业务结果，核对字段、游标、权限、批量回执、文件和迟到响应。",
+      "summaryEn": "Follow HTTP through contract validation, paging, authorization, partial writes, files and stale responses."
     },
     {
       "code": "13",
@@ -128,8 +128,8 @@
       "titleEn": "UI Design, Interaction UX, Forms, Accessibility, and Motion",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "错误恢复上下文、键盘可用性、可见焦点、辅助技术状态播报与窄屏重排。",
-      "summaryEn": "Error recovery context, keyboard operability, visible focus, status announcements, and responsive reflow."
+      "summaryZh": "用真实任务检查信息层级、表单、复合控件、焦点、触控、国际化和失败恢复。",
+      "summaryEn": "Test forms, composite widgets, focus, touch, localization and recovery through user tasks."
     },
     {
       "code": "14",
@@ -138,8 +138,8 @@
       "titleEn": "Browser Compatibility, Performance, Resources, and Memory",
       "status": "implemented",
       "plannedPhase": "P2",
-      "summaryZh": "Baseline 能力核对、加载性能、Core Web Vitals、事件与定时器内存回收。",
-      "summaryEn": "Baseline feature checks, loading performance, Core Web Vitals, and event/timer memory cleanup."
+      "summaryZh": "按目标浏览器确定降级方式，用性能记录定位资源竞争、长任务与生命周期泄漏。",
+      "summaryEn": "Use target browsers and traces to diagnose resource contention, long tasks and leaks."
     },
     {
       "code": "15",
@@ -148,8 +148,8 @@
       "titleEn": "Frontend Secure Coding",
       "status": "implemented",
       "plannedPhase": "P2",
-      "summaryZh": "防 XSS、受控富文本、CSRF/CORS 边界、凭证存储与第三方脚本治理。",
-      "summaryEn": "XSS prevention, safe rendering, CSRF/CORS boundaries, credential handling, and third-party script governance."
+      "summaryZh": "识别不可信内容和跳转，隔离凭据、会话、预览与第三方脚本。",
+      "summaryEn": "Review untrusted content, redirects, credentials, session defenses, previews and third-party scripts."
     },
     {
       "code": "16",
@@ -158,8 +158,8 @@
       "titleEn": "Node.js Frontend Environment, Package Management, Build, and Dependencies",
       "status": "implemented",
       "plannedPhase": "P2",
-      "summaryZh": "Node LTS 锁定、锁文件可复现安装、构建目标区分与依赖许可安全。",
-      "summaryEn": "Node LTS pinning, reproducible lockfile installs, build target clarity, and dependency licensing/security."
+      "summaryZh": "核实运行时与锁文件，评估依赖成本，按最终分发内容检查配置和源码映射。",
+      "summaryEn": "Verify runtime constraints, lockfiles, dependencies, public configuration and source maps."
     },
     {
       "code": "17",
@@ -168,8 +168,8 @@
       "titleEn": "Architecture, Module Boundaries, and Large-Scale Governance",
       "status": "implemented",
       "plannedPhase": "P4",
-      "summaryZh": "目录分层、公共包契约、Monorepo 治理与渐进式存量迁移策略。",
-      "summaryEn": "Module layering, shared package contracts, monorepo governance, and incremental legacy migration."
+      "summaryZh": "沿路由、领域和公共组件追踪决策，按消费入口做渐进改造和回归。",
+      "summaryEn": "Trace decisions across routes, domains and design systems and regress each affected consumer."
     },
     {
       "code": "18",
@@ -178,8 +178,8 @@
       "titleEn": "Unit, Component, and End-to-End Testing",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "确定性异步时序测试、契约验证、真实浏览器行为断言与测试分层。",
-      "summaryEn": "Deterministic async timing tests, contract checks, real browser behavior assertions, and test layering."
+      "summaryZh": "选能暴露错误的测试层，控制时间和到达顺序，独立核对写入与副作用。",
+      "summaryEn": "Choose an observable test boundary, control time and response order and verify writes independently."
     },
     {
       "code": "19",
@@ -188,8 +188,8 @@
       "titleEn": "AI Coding Agent Collaboration",
       "status": "implemented",
       "plannedPhase": "P1",
-      "summaryZh": "AI 交付真实性边界、验证证据口径、下游 AGENTS 模板与 Agent Skill 协同。",
-      "summaryEn": "AI delivery verification honesty, evidence reporting, downstream AGENTS templates, and Agent Skill collaboration."
+      "summaryZh": "接手项目后如何识别假动作、错误版本和越界改动，并独立复核交付证据。",
+      "summaryEn": "Detect inert controls, version mistakes and scope creep, then independently review delivery claims."
     },
     {
       "code": "20",
@@ -198,8 +198,8 @@
       "titleEn": "Executable Rule Dictionary and Automated Quality Gates",
       "status": "implemented",
       "plannedPhase": "P2",
-      "summaryZh": "质量门禁真实性治理、静态/运行期/人工覆盖登记及 CI 阻断准则。",
-      "summaryEn": "Quality gate truthfulness, static/runtime/manual coverage registry, and CI blocking criteria."
+      "summaryZh": "对照规则与实际检查路径，让错误配置、选择性执行和失效断言能够被发现。",
+      "summaryEn": "Compare declared coverage with effective checks, test selection and counterexamples."
     }
   ],
   "domains": [
