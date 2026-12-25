@@ -24,7 +24,7 @@ hero:
 
 features:
   - title: Single Source of Truth (handbook/)
-    details: All 122 formal rules, 20 chapters, and 168 registered sources (167 external, 167 verified, 1 internal LX) live in handbook/ and deterministically generate the manual, JSON dictionaries, gate matrices, Skill slices, and docs pages.
+    details: All 122 formal rules, 20 chapters, and 170 registered sources (169 external, 169 verified, 1 internal LX) live in handbook/ and deterministically generate the manual, JSON dictionaries, gate matrices, Skill slices, and docs pages.
   - title: Real Static Probes & Fixtures
     details: Paired compliant/violation fixtures plus zero-side-effect in-memory production config probes verify ESLint 10, typescript-eslint 8.76, Stylelint 18, React Hooks, and Vue SFC rules in normal and CI environments.
   - title: Vanilla TS & 4 Framework/SSR Examples

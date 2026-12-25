@@ -75,11 +75,11 @@
       "type": "INDUSTRY",
       "name": "OWASP · Cross Site Scripting Prevention",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
-      "section": "HTML Sanitization / Safe Sinks",
-      "appliesToVersion": "OWASP Cheat Sheet Series",
-      "verifiedAt": "2026-12-18",
-      "basis": "富文本净化依赖最终输出上下文，净化后再修改可能使保护失效。",
-      "boundary": "仅允许明确定义的富文本子集，普通文本使用文本节点。"
+      "section": "Output Encoding; HTML Sanitization; Safe Sinks",
+      "appliesToVersion": "OWASP Cheat Sheet Series (Verified 2026-12-25)",
+      "verifiedAt": "2026-12-25",
+      "basis": "OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。",
+      "boundary": "仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。"
     },
     {
       "key": "mdn-element-innerhtml",
@@ -97,11 +97,11 @@
       "type": "INDUSTRY",
       "name": "OWASP — Cross Site Scripting (XSS) Defense Reference",
       "url": "https://owasp.org/www-community/attacks/xss/",
-      "section": "Output encoding, untrusted HTML sinks, and sanitization boundaries",
-      "appliesToVersion": "OWASP Living Guidance (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
-      "basis": "OWASP 跨站脚本（XSS）防护参考强调按输出上下文执行安全编码、最小化危险 HTML 注入点，并对确需呈现的富文本实施白名单 HTML 净化与安全响应头纵深防御。",
-      "boundary": "OWASP 属于业界权威安全工程参考（INDUSTRY），明确区别于 W3C/WHATWG 开放技术标准；客户端净化不能替代服务端输出治理与内容安全策略（CSP）。"
+      "section": "XSS overview; How to Protect Yourself and links to dedicated prevention guidance",
+      "appliesToVersion": "OWASP Community XSS overview (Verified 2026-12-25)",
+      "verifiedAt": "2026-12-25",
+      "basis": "OWASP XSS 概览页用于说明 XSS 的攻击类别、常见注入上下文和防护入口，并引导读者使用专门的防护指南。",
+      "boundary": "概览页不作为 Output Encoding、HTML Sanitization 或 Safe Sinks 具体章节的依据；这些要求以 owasp-html-sanitization 登记的防护指南为准。"
     },
     {
       "key": "lx-engineering-policy",

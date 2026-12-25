@@ -12,7 +12,7 @@ Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). S
 > **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in `handbook/rules/` (**v0.1.0**, unreleased baseline). It is **not** a word-for-word translation of the full manual. Click any rule ID in the summary table or jump to its exact English rule anchor below to open the full normative Chinese clause.
 
 - **Active Rules**: **122** total (**67 Mandatory**, **47 Recommended**, **8 Reference**)
-- **Chapters**: **20** chapters implemented (Ch01–Ch20) · **Sources**: **168** registered (**167** external + **1** internal `LX` policy)
+- **Chapters**: **20** chapters implemented (Ch01–Ch20) · **Sources**: **170** registered (**169** external + **1** internal `LX` policy)
 
 | Rule ID | Level | Chapter | Domain | English Summary | Scope | Verification & Coverage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

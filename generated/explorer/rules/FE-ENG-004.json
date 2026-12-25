@@ -68,7 +68,7 @@
       "url": "https://vite.dev/guide/env-and-mode",
       "section": "Env Variables / Modes",
       "appliesToVersion": "Vite 8",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-25",
       "basis": "Vite 暴露的用户环境值是字符串，模式与 NODE_ENV 分开。",
       "boundary": "其他构建器和服务端运行时按各自注入机制核对。"
     },

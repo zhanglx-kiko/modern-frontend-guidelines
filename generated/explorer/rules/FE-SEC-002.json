@@ -90,7 +90,7 @@
       "url": "https://nuxt.com/docs/4.x/guide/going-further/runtime-config",
       "section": "Exposing / Reading runtime config",
       "appliesToVersion": "Nuxt 4.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-25",
       "basis": "Nuxt 4 的 public 运行时配置对客户端可见。",
       "boundary": "是否公开取决于最终下发范围。"
     },

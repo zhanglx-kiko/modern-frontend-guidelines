@@ -49,10 +49,11 @@
    - `FE-REACT-002` -> `eslint-plugin-react-hooks` `react-hooks/rules-of-hooks`（`error`）
    - `FE-REACT-003` -> `eslint-plugin-react-hooks` `react-hooks/exhaustive-deps`（`warn`，匹配【推荐】等级）
    - `FE-VUE-001` -> `eslint-plugin-vue` `vue/no-side-effects-in-computed-properties`（`error`）与 `vue/no-mutating-props`（`error`）
-3. **框架子项目独立检查器**：
+3. **框架子项目检查器与边界**：React/Next 与 Vue/Nuxt 的 `.tsx`、`.vue` 静态检查由根仓 `eslint.config.mjs` 负责，两个隔离样板没有独立 `lint` 脚本；
    - `examples/angular/` 运行 `angular-eslint@22.8.0`（含模板无障碍规则）与 `strictTemplates: true`；
    - `examples/svelte-kit/` 运行 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1`；
    - `examples/vue-nuxt/` 额外运行 `nuxt typecheck`（`vue-tsc@3.4.2`）。
+   - `scripts/verify-examples.mjs` 对 Next、Nuxt、SvelteKit 执行并发 SSR 隔离与浏览器验收，Angular 只启动构建产物的静态预览并执行浏览器交互检查。
 4. **工具基础配置不计入正式规则数**：`@eslint/js` / `typescript-eslint` recommended 其余条目与 `stylelint.config.mjs` 的基础语法规则仅作工具卫生保障，不充当正式手册条款计数。
 5. **双向一致性与 `CI=true` 内存探针**：
    - `npm run verify:fixtures` 直接从 `handbook/` 读取静态检查器映射，校验 `manifest.json` 双向完整性、源码类别覆盖（`app-ts`、`unit-test-ts`、`node-js-scripts`、`app-css`、`react-tsx`、`vue-sfc`）、默认 `stylelint.config.mjs` 不得忽略合规 CSS 夹具，以及普通环境与 `CI=true` 下使用独立内存 `ts.Program` 的零落盘生产探针诊断。

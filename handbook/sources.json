@@ -632,11 +632,11 @@
       "type": "INDUSTRY",
       "name": "OWASP — Cross Site Scripting (XSS) Defense Reference",
       "url": "https://owasp.org/www-community/attacks/xss/",
-      "section": "Output encoding, untrusted HTML sinks, and sanitization boundaries",
-      "appliesToVersion": "OWASP Living Guidance (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "section": "XSS overview; How to Protect Yourself and links to dedicated prevention guidance",
+      "appliesToVersion": "OWASP Community XSS overview (Verified 2026-12-25)",
+      "verifiedAt": "2026-12-25",
       "verificationStatus": "verified",
-      "adoptionNotes": "作为业界安全工程权威参考，指导默认使用纯文本输出编码、限制危险 HTML 注入点并对受控富文本执行白名单净化与安全评审；不冒充 W3C 标准。"
+      "adoptionNotes": "仅用于说明 XSS 类别、注入上下文和防护入口；Output Encoding、HTML Sanitization 与 Safe Sinks 的具体要求引用已登记的 OWASP Cross Site Scripting Prevention Cheat Sheet，不冒充 W3C 标准。"
     },
     {
       "key": "mdn-element-innerhtml",
@@ -1646,9 +1646,31 @@
       "url": "https://vite.dev/guide/env-and-mode",
       "section": "Env Variables / Modes",
       "appliesToVersion": "Vite 8",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-25",
       "verificationStatus": "verified",
       "adoptionNotes": "区分模式、NODE_ENV 和公开变量的字符串替换，限 Vite 项目。"
+    },
+    {
+      "key": "nextjs-environment-variables",
+      "type": "FRAMEWORK",
+      "name": "Next.js · Environment Variables",
+      "url": "https://nextjs.org/docs/app/guides/environment-variables",
+      "section": "Bundling environment variables for the browser / Runtime Environment Variables",
+      "appliesToVersion": "Next.js 16 App Router",
+      "verifiedAt": "2026-12-25",
+      "verificationStatus": "verified",
+      "adoptionNotes": "NEXT_PUBLIC_* 在 next build 时内联到浏览器代码；未公开前缀的变量保留在服务端，运行时配置需经服务端代码按需下发。"
+    },
+    {
+      "key": "sveltekit-public-env",
+      "type": "FRAMEWORK",
+      "name": "SvelteKit · Environment Variables",
+      "url": "https://svelte.dev/docs/kit/environment-variables",
+      "section": "Public variables / Static variables / Prerendering",
+      "appliesToVersion": "SvelteKit 3.5.2",
+      "verifiedAt": "2026-12-25",
+      "verificationStatus": "verified",
+      "adoptionNotes": "SvelteKit 3 使用 defineEnvVars 与 $app/env/public 控制公开变量，static: true 在构建时内联，默认动态变量在应用运行时读取；$env/static/public 与 $env/dynamic/public 在 v3 已弃用、v4 移除。"
     },
     {
       "key": "node-releases",
@@ -1734,9 +1756,9 @@
       "url": "https://nuxt.com/docs/4.x/guide/going-further/runtime-config",
       "section": "Exposing / Reading runtime config",
       "appliesToVersion": "Nuxt 4.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-25",
       "verificationStatus": "verified",
-      "adoptionNotes": "客户端可读 public 配置，包括运行时注入的值。不能把所有框架都描述为仅构建期替换。"
+      "adoptionNotes": "runtimeConfig.public 可在服务端运行时由符合命名规则的 NUXT_PUBLIC_* 环境变量覆盖并向客户端公开；预渲染静态文件的值在生成时固化。"
     },
     {
       "key": "html-noopener",
@@ -1754,11 +1776,11 @@
       "type": "INDUSTRY",
       "name": "OWASP · Cross Site Scripting Prevention",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
-      "section": "HTML Sanitization / Safe Sinks",
-      "appliesToVersion": "OWASP Cheat Sheet Series",
-      "verifiedAt": "2026-12-18",
+      "section": "Output Encoding; HTML Sanitization; Safe Sinks",
+      "appliesToVersion": "OWASP Cheat Sheet Series (Verified 2026-12-25)",
+      "verifiedAt": "2026-12-25",
       "verificationStatus": "verified",
-      "adoptionNotes": "净化完成后重新拼接会破坏原保护，按最终内容和上下文处理。"
+      "adoptionNotes": "具体采用输出上下文编码、确需富文本时的 HTML Sanitization，以及 Safe Sinks 的边界；净化完成后重新拼接会破坏原保护，按最终内容和上下文处理。"
     },
     {
       "key": "nuxt-413-async-data-source",

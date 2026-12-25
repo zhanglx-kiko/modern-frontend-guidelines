@@ -39,9 +39,9 @@
     ]
   },
   "sections": {
-    "specification": "1. **严格区分构建编译目标、运行时能力与实测范围**：\n   - **构建编译目标**（如 TypeScript `target`、Vite `build.target`、CSS 降级目标）仅控制源码语法降级，**通常不会自动为缺失的浏览器 Web API 或标准库新增方法注入运行时 polyfill**；\n   - 选用浏览器运行时 API 与 CSS 特性时，参考 **Web Platform Baseline** 评估支持状态：优先采用 `Widely Available` 特性；对 `Newly Available` 或实验性能力必须显式实施运行时特性检测与渐进降级，或经评估引入受控 polyfill；\n   - 严禁把“配置了 `chrome111` / `firefox114` / `safari16.4` 构建目标”宣称为“已在上述全部浏览器实机测试通过”。\n2. **严守客户端公开环境变量与服务端凭据边界**：\n   - 凡经由前端构建器暴露给浏览器的公开前缀环境变量（如 `VITE_*`、`NEXT_PUBLIC_*`、`NUXT_PUBLIC_*`、`PUBLIC_*`）都会在构建期被明文内联至静态资源，**只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；\n   - 严禁将第三方私有 API Key、签名密钥、管理员 Token 或内部数据库连接信息通过客户端公开变量下发，亦不得在源码中硬编码默认密钥兜底；敏感调用必须由受控服务端或 BFF 代理完成。\n3. **审慎引入并持续治理第三方依赖**：\n   - 新增第三方 npm 包前，优先核实原生 Web/ES 标准能力或项目既有模块是否已能简洁满足需求；\n   - 确需引入时，必须核查四项要素并在变更说明中留痕：**必要性与可替代性**、**开源许可证与本项目兼容性**（警惕强传染性或未声明许可的包）、**维护活跃度与安全响应记录**、**传递依赖深度及客户端包体积影响**。",
+    "specification": "1. **严格区分构建编译目标、运行时能力与实测范围**：\n   - **构建编译目标**（如 TypeScript `target`、Vite `build.target`、CSS 降级目标）仅控制源码语法降级，**通常不会自动为缺失的浏览器 Web API 或标准库新增方法注入运行时 polyfill**；\n   - 选用浏览器运行时 API 与 CSS 特性时，参考 **Web Platform Baseline** 评估支持状态：优先采用 `Widely Available` 特性；对 `Newly Available` 或实验性能力必须显式实施运行时特性检测与渐进降级，或经评估引入受控 polyfill；\n   - 严禁把“配置了 `chrome111` / `firefox114` / `safari16.4` 构建目标”宣称为“已在上述全部浏览器实机测试通过”。\n2. **严守客户端公开环境变量与服务端凭据边界**：\n   - 公开前缀环境变量的下发时机必须按框架核对，不能把所有机制一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 通过 `defineEnvVars` 声明 `public: true` 的变量，再从 `$app/env/public` 读取，`static: true` 在构建时内联，默认动态变量在应用运行时读取；**无论何时下发，只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；\n   - 严禁将第三方私有 API Key、签名密钥、管理员 Token 或内部数据库连接信息通过客户端公开变量下发，亦不得在源码中硬编码默认密钥兜底；敏感调用必须由受控服务端或 BFF 代理完成。\n3. **审慎引入并持续治理第三方依赖**：\n   - 新增第三方 npm 包前，优先核实原生 Web/ES 标准能力或项目既有模块是否已能简洁满足需求；\n   - 确需引入时，必须核查四项要素并在变更说明中留痕：**必要性与可替代性**、**开源许可证与本项目兼容性**（警惕强传染性或未声明许可的包）、**维护活跃度与安全响应记录**、**传递依赖深度及客户端包体积影响**。",
     "rationale": "- **混淆编译目标与运行时能力**：在源码里调用较新的 Web API（例如某些新型标准集合方法或实验性 DOM API），构建顺利通过但旧版支持浏览器运行期直接抛出 `TypeError`，导致核心页面白屏；\n- **环境变量越界泄漏凭据**：开发者图省事给私密凭证加上 `VITE_` 或 `NEXT_PUBLIC_` 前缀后，密钥随 `assets/*.js` 公开发布到 CDN，任何用户打开开发者工具即可提取并滥用配额或入侵后端；\n- **依赖无序膨胀与供应链风险**：为几行简单格式化或校验逻辑引入多年停更、许可不明或携带数十个深层传递依赖的包，会显著增大首屏 JS 体积、拖慢构建并扩大安全漏洞与合规风险面。",
-    "compliantExamples": "```ts\n// 1. 清晰隔离客户端公开配置：缺失必需配置时显式报错，绝不硬编码私钥或敏感默认值\nexport interface PublicRuntimeConfig {\n  readonly apiBaseUrl: string;\n  readonly appEnv: 'development' | 'staging' | 'production';\n}\n\nexport function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {\n  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();\n  if (!apiBaseUrl || !/^https?:\\/\\//.test(apiBaseUrl)) {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  const rawEnv = env.VITE_APP_ENV ?? 'development';\n  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {\n    throw new Error(`Unsupported VITE_APP_ENV value: ${rawEnv}`);\n  }\n  return { apiBaseUrl, appEnv: rawEnv };\n}\n\n// 2. 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API\nexport async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {\n  if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {\n    await navigator.clipboard.writeText(url);\n    return 'copied';\n  }\n  return 'manual-fallback';\n}\n```",
+    "compliantExamples": "```ts\n// 1. 清晰隔离客户端公开配置：缺失必需配置时显式报错，绝不硬编码私钥或敏感默认值\nexport interface PublicRuntimeConfig {\n  readonly apiBaseUrl: string;\n  readonly appEnv: 'development' | 'staging' | 'production';\n}\n\nexport function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {\n  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();\n  let parsedUrl: URL;\n  try {\n    parsedUrl = new URL(apiBaseUrl ?? '');\n  } catch {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  if ((parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') || !parsedUrl.hostname) {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  const rawEnv = env.VITE_APP_ENV ?? 'development';\n  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {\n    throw new Error(`Unsupported VITE_APP_ENV value: ${rawEnv}`);\n  }\n  return { apiBaseUrl, appEnv: rawEnv };\n}\n\n// 2. 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API\nexport async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {\n  const writeText =\n    typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'\n      ? navigator.clipboard.writeText.bind(navigator.clipboard)\n      : undefined;\n  if (!writeText) {\n    return 'manual-fallback';\n  }\n  try {\n    await writeText(url);\n    return 'copied';\n  } catch (error) {\n    const errorName =\n      error && typeof error === 'object' && 'name' in error && typeof error.name === 'string'\n        ? error.name\n        : undefined;\n    if (errorName === 'NotAllowedError' || errorName === 'SecurityError') {\n      return 'manual-fallback';\n    }\n    throw error;\n  }\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规 1：将私密网关密钥放入客户端公开变量，并在缺失时硬编码默认密钥\nconst SECRET_API_KEY = import.meta.env.VITE_INTERNAL_ADMIN_SECRET || 'sk-prod-hardcoded-fallback';\n\n// 违规 2：误以为配置了现代 build.target 就一定存在对应运行时 API，不做任何能力检测直接调用\nexport async function sendSignedAudit(payload: unknown): Promise<void> {\n  await navigator.clipboard.writeText(JSON.stringify(payload));\n  await fetch('/api/audit', {\n    method: 'POST',\n    headers: { 'X-Admin-Secret': SECRET_API_KEY },\n    body: JSON.stringify(payload)\n  });\n}\n```\n\n上述反例将私有密钥明文打入前端静态包并附带硬编码后门默认值，同时未核查目标运行环境的 `navigator.clipboard` 可用性（在非安全上下文或受限宿主下会直接抛出运行期异常）。",
     "exceptionsDetail": "- 仅在受控内网固定内核容器（如明确锁死版本号的内部桌面壳）中运行的应用，可根据实测固定内核版本使用对应运行时 API，但仍须在架构文档注明适用宿主限制。\n- 面向公开客户端的敏感凭据隔离属于安全底线，不可因开发便捷性将服务端私钥注入前端公开环境变量。\n- 纯构建期 Node 开发依赖不计入浏览器首屏包体，但仍须核查开源许可证、Node 兼容范围与供应链来源可靠性。",
     "verificationBoundary": "- **仅人工审核（`manual-only`）**：构建目标声明与实际运行时能力是否匹配、公开环境变量语义是否涉密以及第三方包维护健康度与许可证业务适配性，无法由通用语法 linter 自动判定。\n- 建议结合 PR 依赖审查清单、构建产物敏感关键词检索以及浏览器真实运行测试共同把关。"
@@ -82,6 +82,50 @@
       "verifiedAt": "2026-12-18",
       "basis": "web.dev Web Platform Baseline 将跨核心浏览器引擎支持度划分为 Widely Available 与 Newly Available 等清晰状态，可作为判断 Web 平台特性可用性与渐进增强边界的客观参考。",
       "boundary": "Baseline 反映主流浏览器引擎的规范支持阶段，并不意味着打包工具的 build.target 会自动注入缺失的运行时 API polyfill，也不替代在目标真实设备与浏览器上的兼容验证。"
+    },
+    {
+      "key": "vite-env",
+      "type": "TOOL",
+      "name": "Vite · Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode",
+      "section": "Env Variables / Modes",
+      "appliesToVersion": "Vite 8",
+      "verifiedAt": "2026-12-25",
+      "basis": "Vite 官方文档说明，VITE_* 环境变量会在构建时替换进客户端源码，只有公开值可以使用该前缀。",
+      "boundary": "仅适用于 Vite 的 import.meta.env 注入机制；不能据此推断其他框架的配置下发时机。"
+    },
+    {
+      "key": "nextjs-environment-variables",
+      "type": "FRAMEWORK",
+      "name": "Next.js · Environment Variables",
+      "url": "https://nextjs.org/docs/app/guides/environment-variables",
+      "section": "Bundling environment variables for the browser / Runtime Environment Variables",
+      "appliesToVersion": "Next.js 16 App Router",
+      "verifiedAt": "2026-12-25",
+      "basis": "Next.js 官方文档说明，NEXT_PUBLIC_* 变量在 next build 时被内联到浏览器 JavaScript，未带该前缀的变量只在服务端可用。",
+      "boundary": "仅适用于 Next.js App Router 的环境变量机制；运行时服务端配置仍须通过服务端代码按需下发。"
+    },
+    {
+      "key": "nuxt-runtime-config",
+      "type": "FRAMEWORK",
+      "name": "Nuxt · Runtime Config",
+      "url": "https://nuxt.com/docs/4.x/guide/going-further/runtime-config",
+      "section": "Exposing / Reading runtime config",
+      "appliesToVersion": "Nuxt 4.x",
+      "verifiedAt": "2026-12-25",
+      "basis": "Nuxt 4 Runtime Config 将 runtimeConfig.public 作为客户端可见配置，并允许符合命名规则的 NUXT_PUBLIC_* 环境变量在服务端运行时覆盖已声明值。",
+      "boundary": "服务端运行时下发与预渲染静态文件不同；预渲染后客户端收到的公开值不能随静态文件部署环境自动改变。"
+    },
+    {
+      "key": "sveltekit-public-env",
+      "type": "FRAMEWORK",
+      "name": "SvelteKit · Environment Variables",
+      "url": "https://svelte.dev/docs/kit/environment-variables",
+      "section": "Public variables / Static variables / Prerendering",
+      "appliesToVersion": "SvelteKit 3.5.2",
+      "verifiedAt": "2026-12-25",
+      "basis": "SvelteKit 3 官方环境变量指南使用 @sveltejs/kit/env 的 defineEnvVars 显式声明变量，只有 public: true 的变量可通过 $app/env/public 读取；static: true 在构建时内联，默认动态变量在应用运行时读取。",
+      "boundary": "适用于锁定的 SvelteKit 3.x；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。"
     },
     {
       "key": "lx-engineering-policy",

@@ -29,14 +29,14 @@ scope:
     - 受控富文本片段展示与动态外部链接 href 绑定
 sources:
   - key: owasp-html-sanitization
-    basis: 富文本净化依赖最终输出上下文，净化后再修改可能使保护失效。
-    boundary: 仅允许明确定义的富文本子集，普通文本使用文本节点。
+    basis: 'OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。'
+    boundary: '仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。'
   - key: mdn-element-innerhtml
     basis: 'MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。'
     boundary: 'MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。'
   - key: owasp-xss-prevention
-    basis: 'OWASP 跨站脚本（XSS）防护参考强调按输出上下文执行安全编码、最小化危险 HTML 注入点，并对确需呈现的富文本实施白名单 HTML 净化与安全响应头纵深防御。'
-    boundary: 'OWASP 属于业界权威安全工程参考（INDUSTRY），明确区别于 W3C/WHATWG 开放技术标准；客户端净化不能替代服务端输出治理与内容安全策略（CSP）。'
+    basis: 'OWASP XSS 概览页用于说明 XSS 的攻击类别、常见注入上下文和防护入口，并引导读者使用专门的防护指南。'
+    boundary: '概览页不作为 Output Encoding、HTML Sanitization 或 Safe Sinks 具体章节的依据；这些要求以 owasp-html-sanitization 登记的防护指南为准。'
   - key: lx-engineering-policy
     basis: '凌霄版将“默认纯文本输出、禁止未净化直写 innerHTML / dangerouslySetInnerHTML / v-html / {@html}、显式校验动态链接协议白名单”确立为强制前端安全红线。'
     boundary: '仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。'

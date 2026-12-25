@@ -29,12 +29,14 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
+            examples/react-next/package-lock.json
             examples/vue-nuxt/package-lock.json
             examples/svelte-kit/package-lock.json
 
       - name: Install root and doc-example runtime dependencies cleanly
         run: |
           npm ci
+          npm --prefix examples/react-next ci
           npm --prefix examples/vue-nuxt ci
           npm --prefix examples/svelte-kit ci
 

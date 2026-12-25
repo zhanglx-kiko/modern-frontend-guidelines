@@ -711,9 +711,9 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Cross Site Scripting Prevention（2026-12-18）。富文本净化依赖最终输出上下文，净化后再修改可能使保护失效。 仅允许明确定义的富文本子集，普通文本使用文本节点。
+- INDUSTRY · OWASP · Cross Site Scripting Prevention（2026-12-25）。OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。 仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。
 - OFFICIAL · MDN Web Docs — Element.innerHTML (Security considerations)（2026-12-18）。MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。 MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。
-- INDUSTRY · OWASP — Cross Site Scripting (XSS) Defense Reference（2026-12-18）。OWASP 跨站脚本（XSS）防护参考强调按输出上下文执行安全编码、最小化危险 HTML 注入点，并对确需呈现的富文本实施白名单 HTML 净化与安全响应头纵深防御。 OWASP 属于业界权威安全工程参考（INDUSTRY），明确区别于 W3C/WHATWG 开放技术标准；客户端净化不能替代服务端输出治理与内容安全策略（CSP）。
+- INDUSTRY · OWASP — Cross Site Scripting (XSS) Defense Reference（2026-12-25）。OWASP XSS 概览页用于说明 XSS 的攻击类别、常见注入上下文和防护入口，并引导读者使用专门的防护指南。 概览页不作为 Output Encoding、HTML Sanitization 或 Safe Sinks 具体章节的依据；这些要求以 owasp-html-sanitization 登记的防护指南为准。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“默认纯文本输出、禁止未净化直写 innerHTML / dangerouslySetInnerHTML / v-html / {@html}、显式校验动态链接协议白名单”确立为强制前端安全红线。 仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。
 
 #### 人工评审要点
@@ -832,7 +832,7 @@ export async function callThirdPartyDirectlyFromBrowser(
 #### 依据与边界
 
 - STANDARD · WHATWG HTML · Link types（2026-12-18）。HTML 区分新窗口 opener 和来源信息的传递。 显式同时设置两项属于本手册的外链策略。
-- FRAMEWORK · Nuxt · Runtime Config（2026-12-18）。Nuxt 4 的 public 运行时配置对客户端可见。 是否公开取决于最终下发范围。
+- FRAMEWORK · Nuxt · Runtime Config（2026-12-25）。Nuxt 4 的 public 运行时配置对客户端可见。 是否公开取决于最终下发范围。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、新窗口外链显式标注 rel="noopener noreferrer"、前端日志与遥测强制脱敏 Authorization/Cookie 等凭据”确立为强制安全红线。 属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。
 - STANDARD · WHATWG Fetch Standard（2026-12-20）。WHATWG Fetch 标准明确浏览器发起网络请求时的请求头、请求体与凭据模式均在客户端用户代理侧构造和传输，因此任何发送自浏览器的静态密钥头均对客户端完全可见。 Fetch 标准定义的是客户端网络传输协议语义，不提供在浏览器构建产物中隐藏私有密钥或阻止终端用户查看出站请求头的能力。
 

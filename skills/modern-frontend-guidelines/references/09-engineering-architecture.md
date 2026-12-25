@@ -158,7 +158,7 @@ npm install --legacy-peer-deps
    - 选用浏览器运行时 API 与 CSS 特性时，参考 **Web Platform Baseline** 评估支持状态：优先采用 `Widely Available` 特性；对 `Newly Available` 或实验性能力必须显式实施运行时特性检测与渐进降级，或经评估引入受控 polyfill；
    - 严禁把“配置了 `chrome111` / `firefox114` / `safari16.4` 构建目标”宣称为“已在上述全部浏览器实机测试通过”。
 2. **严守客户端公开环境变量与服务端凭据边界**：
-   - 凡经由前端构建器暴露给浏览器的公开前缀环境变量（如 `VITE_*`、`NEXT_PUBLIC_*`、`NUXT_PUBLIC_*`、`PUBLIC_*`）都会在构建期被明文内联至静态资源，**只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；
+   - 公开前缀环境变量的下发时机必须按框架核对，不能把所有机制一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 通过 `defineEnvVars` 声明 `public: true` 的变量，再从 `$app/env/public` 读取，`static: true` 在构建时内联，默认动态变量在应用运行时读取；**无论何时下发，只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；
    - 严禁将第三方私有 API Key、签名密钥、管理员 Token 或内部数据库连接信息通过客户端公开变量下发，亦不得在源码中硬编码默认密钥兜底；敏感调用必须由受控服务端或 BFF 代理完成。
 3. **审慎引入并持续治理第三方依赖**：
    - 新增第三方 npm 包前，优先核实原生 Web/ES 标准能力或项目既有模块是否已能简洁满足需求；
@@ -181,7 +181,13 @@ export interface PublicRuntimeConfig {
 
 export function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {
   const apiBaseUrl = env.VITE_API_BASE_URL?.trim();
-  if (!apiBaseUrl || !/^https?:\/\//.test(apiBaseUrl)) {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(apiBaseUrl ?? '');
+  } catch {
+    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
+  }
+  if ((parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') || !parsedUrl.hostname) {
     throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
   }
   const rawEnv = env.VITE_APP_ENV ?? 'development';
@@ -193,11 +199,26 @@ export function readPublicConfig(env: Record<string, string | undefined>): Publi
 
 // 2. 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API
 export async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {
-  if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
-    await navigator.clipboard.writeText(url);
-    return 'copied';
+  const writeText =
+    typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'
+      ? navigator.clipboard.writeText.bind(navigator.clipboard)
+      : undefined;
+  if (!writeText) {
+    return 'manual-fallback';
   }
-  return 'manual-fallback';
+  try {
+    await writeText(url);
+    return 'copied';
+  } catch (error) {
+    const errorName =
+      error && typeof error === 'object' && 'name' in error && typeof error.name === 'string'
+        ? error.name
+        : undefined;
+    if (errorName === 'NotAllowedError' || errorName === 'SecurityError') {
+      return 'manual-fallback';
+    }
+    throw error;
+  }
 }
 ```
 
@@ -232,6 +253,10 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 #### 依据与边界
 
 - OFFICIAL · web.dev — Web Platform Baseline（2026-12-18）。web.dev Web Platform Baseline 将跨核心浏览器引擎支持度划分为 Widely Available 与 Newly Available 等清晰状态，可作为判断 Web 平台特性可用性与渐进增强边界的客观参考。 Baseline 反映主流浏览器引擎的规范支持阶段，并不意味着打包工具的 build.target 会自动注入缺失的运行时 API polyfill，也不替代在目标真实设备与浏览器上的兼容验证。
+- TOOL · Vite · Env Variables and Modes（2026-12-25）。Vite 官方文档说明，VITE_\* 环境变量会在构建时替换进客户端源码，只有公开值可以使用该前缀。 仅适用于 Vite 的 import.meta.env 注入机制；不能据此推断其他框架的配置下发时机。
+- FRAMEWORK · Next.js · Environment Variables（2026-12-25）。Next.js 官方文档说明，NEXT_PUBLIC_\* 变量在 next build 时被内联到浏览器 JavaScript，未带该前缀的变量只在服务端可用。 仅适用于 Next.js App Router 的环境变量机制；运行时服务端配置仍须通过服务端代码按需下发。
+- FRAMEWORK · Nuxt · Runtime Config（2026-12-25）。Nuxt 4 Runtime Config 将 runtimeConfig.public 作为客户端可见配置，并允许符合命名规则的 NUXT_PUBLIC_\* 环境变量在服务端运行时覆盖已声明值。 服务端运行时下发与预渲染静态文件不同；预渲染后客户端收到的公开值不能随静态文件部署环境自动改变。
+- FRAMEWORK · SvelteKit · Environment Variables（2026-12-25）。SvelteKit 3 官方环境变量指南使用 @sveltejs/kit/env 的 defineEnvVars 显式声明变量，只有 public: true 的变量可通过 $app/env/public 读取；static: true 在构建时内联，默认动态变量在应用运行时读取。 适用于锁定的 SvelteKit 3.x；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版构建与依赖治理建议：严格区分语法编译目标、运行时 API 能力与实测范围，严禁向客户端公开环境变量注入服务端密钥，并在引入新依赖前审查用途必要性、开源许可与维护状态。 本条属于【推荐】级工程实践；具体支持的浏览器清单、组织许可白名单与敏感配置扫描策略应结合项目安全合规基线执行。
 
 #### 人工评审要点
@@ -343,7 +368,7 @@ const enabled = Boolean('false');
 
 #### 依据与边界
 
-- TOOL · Vite · Env Variables and Modes（2026-12-18）。Vite 暴露的用户环境值是字符串，模式与 NODE_ENV 分开。 其他构建器和服务端运行时按各自注入机制核对。
+- TOOL · Vite · Env Variables and Modes（2026-12-25）。Vite 暴露的用户环境值是字符串，模式与 NODE_ENV 分开。 其他构建器和服务端运行时按各自注入机制核对。
 - TOOL · Vite · Build Options（2026-12-18）。hidden 会生成映射但省略产物中的映射注释。 是否公开映射取决于发布清单、缓存与访问策略。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。显式验证必要配置，区分构建时固化与运行时注入，按分发策略核对实物。 公开源码项目可以明确允许发布映射。
 

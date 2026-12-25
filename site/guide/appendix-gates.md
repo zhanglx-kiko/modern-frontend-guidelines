@@ -1,6 +1,6 @@
 ---
 title: 可执行门禁映射与来源登记
-description: 全部 122 条正式规则的静态检查器、夹具、测试覆盖边界与 168 条来源登记（含 167 条外部资料与 1 条内部决策 LX）。
+description: 全部 122 条正式规则的静态检查器、夹具、测试覆盖边界与 170 条来源登记（含 169 条外部资料与 1 条内部决策 LX）。
 ---
 
 <!-- AUTO-GENERATED FILE: 由 scripts/generate.mjs 从 handbook/ 唯一事实源确定性生成，请勿直接手工修改。 -->
@@ -134,9 +134,9 @@ description: 全部 122 条正式规则的静态检查器、夹具、测试覆�
 | [`FE-GATE-002`](./ch20#fe-gate-002) | 【强制】 | 第 20 章 | `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 运行期测试 / 人工评审 | tests/unit/handbook-validation.test.ts 通过独立子进程与副本篡改回归验证：降级规则为 warn、改坏关键选项、扩大 ignores 屏蔽生产路径、夹具多出意外诊断或缺失配置时，门禁均精准拦截并返回非零退出码；外部 CI 编排文件是否存在吞退出码写法仍需人工评审复核。 |
 | [`FE-GATE-003`](./ch20#fe-gate-003) | 【强制】 | 第 20 章 | `manual` | 仅人工评审 | 运行期测试 / 人工评审 | 本仓未替外部 CI 核对分片完整性，命令退出状态和覆盖声明需人工对账。 |
 
-## 二、规范来源登记表（共 168 条：外部登记 167 条 + 内部工程决策 LX 1 条）
+## 二、规范来源登记表（共 170 条：外部登记 169 条 + 内部工程决策 LX 1 条）
 
-分类统计：`STANDARD` 43 · `FRAMEWORK` 60 · `OFFICIAL` 35 · `TOOL` 20 · `INDUSTRY` 9 · `LX` 1（`LX` 为凌霄版自主工程决策，`url` 为 `null`）。
+分类统计：`STANDARD` 43 · `FRAMEWORK` 62 · `OFFICIAL` 35 · `TOOL` 20 · `INDUSTRY` 9 · `LX` 1（`LX` 为凌霄版自主工程决策，`url` 为 `null`）。
 
 | 来源键 | 类型 | 名称与官方入口 | 定位章节 | 适用版本 | 核验日期 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -197,7 +197,7 @@ description: 全部 122 条正式规则的静态检查器、夹具、测试覆�
 | `mdn-prefers-reduced-motion` | `OFFICIAL` | [MDN Web Docs — prefers-reduced-motion CSS media feature](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) | @media (prefers-reduced-motion: reduce) syntax and accessibility guidance | CSS Media Queries Level 5 (Verified 2026-12-18) | 2026-12-18 |
 | `webdev-baseline` | `OFFICIAL` | [web.dev — Web Platform Baseline](https://web.dev/baseline) | Baseline Widely Available vs Newly Available feature classification | Web Platform Baseline (Verified 2026-12-18) | 2026-12-18 |
 | `webdev-core-web-vitals` | `OFFICIAL` | [web.dev — Web Vitals (LCP, INP, CLS)](https://web.dev/articles/vitals) | Core Web Vitals thresholds and Field (RUM) vs Lab measurement distinction | Core Web Vitals (INP replacing FID, Verified 2026-12-18) | 2026-12-18 |
-| `owasp-xss-prevention` | `INDUSTRY` | [OWASP — Cross Site Scripting (XSS) Defense Reference](https://owasp.org/www-community/attacks/xss/) | Output encoding, untrusted HTML sinks, and sanitization boundaries | OWASP Living Guidance (Verified 2026-12-18) | 2026-12-18 |
+| `owasp-xss-prevention` | `INDUSTRY` | [OWASP — Cross Site Scripting (XSS) Defense Reference](https://owasp.org/www-community/attacks/xss/) | XSS overview; How to Protect Yourself and links to dedicated prevention guidance | OWASP Community XSS overview (Verified 2026-12-25) | 2026-12-25 |
 | `mdn-element-innerhtml` | `OFFICIAL` | [MDN Web Docs — Element.innerHTML (Security considerations)](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML) | Security considerations (prefer textContent or DOM APIs over innerHTML) | DOM Parsing / MDN (Verified 2026-12-18) | 2026-12-18 |
 | `npm-cli-ci` | `OFFICIAL` | [npm CLI Documentation — npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci) | Clean install strictly from package-lock.json without mutating lockfile | npm 11.21 | 2026-12-18 |
 | `google-ts-styleguide` | `INDUSTRY` | [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html) | Naming / Comments / Keep try blocks focused / Module exports | Google TypeScript Style Guide (unversioned) | 2026-12-18 |
@@ -289,7 +289,9 @@ description: 全部 122 条正式规则的静态检查器、夹具、测试覆�
 | `owasp-third-party` | `INDUSTRY` | [OWASP · Third Party JavaScript Management](https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html) | Major risks / Subresource Integrity | OWASP Cheat Sheet Series | 2026-12-18 |
 | `owasp-storage` | `INDUSTRY` | [OWASP · HTML5 Security](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) | Storage APIs / Local Storage | OWASP Cheat Sheet Series | 2026-12-18 |
 | `vite-sourcemap` | `TOOL` | [Vite · Build Options](https://vite.dev/config/build-options.html#build-sourcemap) | build.sourcemap | Vite 8 | 2026-12-18 |
-| `vite-env` | `TOOL` | [Vite · Env Variables and Modes](https://vite.dev/guide/env-and-mode) | Env Variables / Modes | Vite 8 | 2026-12-18 |
+| `vite-env` | `TOOL` | [Vite · Env Variables and Modes](https://vite.dev/guide/env-and-mode) | Env Variables / Modes | Vite 8 | 2026-12-25 |
+| `nextjs-environment-variables` | `FRAMEWORK` | [Next.js · Environment Variables](https://nextjs.org/docs/app/guides/environment-variables) | Bundling environment variables for the browser / Runtime Environment Variables | Next.js 16 App Router | 2026-12-25 |
+| `sveltekit-public-env` | `FRAMEWORK` | [SvelteKit · Environment Variables](https://svelte.dev/docs/kit/environment-variables) | Public variables / Static variables / Prerendering | SvelteKit 3.5.2 | 2026-12-25 |
 | `node-releases` | `OFFICIAL` | [Node.js · Releases](https://nodejs.org/en/about/previous-releases) | Release schedule / Production applications | Node.js 24.x | 2026-12-18 |
 | `pw-clock` | `TOOL` | [Playwright · Clock](https://playwright.dev/docs/clock) | Install the clock / Fast-forward time | Playwright 1.66 | 2026-12-18 |
 | `pw-api-testing` | `TOOL` | [Playwright · API testing](https://playwright.dev/docs/api-testing) | Writing API Test / Validate post-conditions via API | Playwright 1.66 | 2026-12-18 |
@@ -297,9 +299,9 @@ description: 全部 122 条正式规则的静态检查器、夹具、测试覆�
 | `eslint-debug` | `TOOL` | [ESLint · Debug Your Configuration](https://eslint.org/docs/latest/use/configure/debug) | Print a File’s Calculated Configuration | ESLint 10 | 2026-12-18 |
 | `mdn-revoke` | `OFFICIAL` | [MDN · URL.revokeObjectURL()](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static) | Description / Syntax | 浏览器 Window | 2026-12-18 |
 | `webdev-cls` | `OFFICIAL` | [web.dev · Cumulative Layout Shift](https://web.dev/articles/cls) | What is CLS? / Session windows | Core Web Vitals | 2026-12-18 |
-| `nuxt-runtime-config` | `FRAMEWORK` | [Nuxt · Runtime Config](https://nuxt.com/docs/4.x/guide/going-further/runtime-config) | Exposing / Reading runtime config | Nuxt 4.x | 2026-12-18 |
+| `nuxt-runtime-config` | `FRAMEWORK` | [Nuxt · Runtime Config](https://nuxt.com/docs/4.x/guide/going-further/runtime-config) | Exposing / Reading runtime config | Nuxt 4.x | 2026-12-25 |
 | `html-noopener` | `STANDARD` | [WHATWG HTML · Link types](https://html.spec.whatwg.org/multipage/links.html#link-type-noopener) | Link types noopener, noreferrer and opener | HTML Living Standard | 2026-12-18 |
-| `owasp-html-sanitization` | `INDUSTRY` | [OWASP · Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) | HTML Sanitization / Safe Sinks | OWASP Cheat Sheet Series | 2026-12-18 |
+| `owasp-html-sanitization` | `INDUSTRY` | [OWASP · Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) | Output Encoding; HTML Sanitization; Safe Sinks | OWASP Cheat Sheet Series (Verified 2026-12-25) | 2026-12-25 |
 | `nuxt-413-async-data-source` | `FRAMEWORK` | [Nuxt 4.1.3 · useAsyncData source](https://raw.githubusercontent.com/nuxt/nuxt/v4.1.3/packages/nuxt/src/app/composables/asyncData.ts) | useAsyncData overloads / createAsyncData · handler(nuxtApp) | Nuxt 4.1.3 | 2026-12-20 |
 | `nuxt-413-fetch-source` | `FRAMEWORK` | [Nuxt 4.1.3 · useFetch source](https://raw.githubusercontent.com/nuxt/nuxt/v4.1.3/packages/nuxt/src/app/composables/fetch.ts) | useFetch · opts.timeout / AbortController / timeoutLength | Nuxt 4.1.3 | 2026-12-20 |
 | `nuxt-420-async-data-source` | `FRAMEWORK` | [Nuxt 4.2.0 · useAsyncData source](https://raw.githubusercontent.com/nuxt/nuxt/v4.2.0/packages/nuxt/src/app/composables/asyncData.ts) | AsyncDataHandler / createAsyncData / getDefaultCachedData / mergeAbortSignals | Nuxt 4.2.0 | 2026-12-21 |
