@@ -88,4 +88,4 @@
 - `TOOL`：ESLint、typescript-eslint、Stylelint、Prettier、Vite、Vitest、Playwright 等工具官方文档。
 - `LX`：凌霄版自主制定的工程治理判断（`url` 固定为 `null`，**严禁伪造外部官方来源**）。
 
-每条实际引用的外部来源均记录名称、官方 URL、具体章节定位、适用版本、实际核验日期以及采用依据与边界。常规离线校验（`npm run verify:rules` 与 `npm run verify:repo`）验证来源键引用完整、URL 结构合法及本地文件和锚点有效，不要求在离线 CI 中实时访问全部外部网站。
+每条实际引用的外部来源均记录名称、官方 URL、具体章节定位、适用版本、实际核验日期以及采用依据与边界。常规离线校验（`npm run verify:rules` 与 `npm run verify:repo`）验证来源键引用完整、URL 结构合法及本地文件和锚点有效，不要求在离线 CI 中实时访问全部外部网站。需要联网复核时单独运行 `npm run verify:sources:online -- --json=target/source-online-verification.json`。该命令以低并发 GET 逐条检查非 `LX` 来源，对网络错误、403、408、425、429 和 5xx 最多重试三次，并记录最终状态与尝试次数。它只证明网络层可达，不替代 Chrome 内容可读性核验，也不并入默认离线门禁。

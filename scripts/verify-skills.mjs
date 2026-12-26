@@ -140,6 +140,30 @@ export function validateDictionaryTargets(dictText, seenInSlices) {
   return errors;
 }
 
+export function validateSkillRouteTable(skillText, seenInSlices) {
+  const errors = [];
+  const routeLines = skillText
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('|') && /`FE-[A-Z][A-Z0-9]{1,11}-\d{3}`/.test(line));
+
+  for (const line of routeLines) {
+    const ids = [...line.matchAll(/`(FE-[A-Z][A-Z0-9]{1,11}-\d{3})`/g)].map((match) => match[1]);
+    const linkedFiles = new Set(
+      [...line.matchAll(/\]\(references\/([^)#]+)(?:#[^)]+)?\)/g)].map((match) => match[1])
+    );
+    for (const id of ids) {
+      const expectedFile = seenInSlices.get(id);
+      if (!expectedFile) {
+        errors.push(`[RouteTable] ${id} is not present in the skill domain slices`);
+      } else if (!linkedFiles.has(expectedFile)) {
+        errors.push(`[RouteTable] ${id} must link to its skill slice ${expectedFile}`);
+      }
+    }
+  }
+
+  return errors;
+}
+
 function checkInternalLinksInSkillDir(skillDir, errors) {
   const canonicalRoot = path.resolve(skillDir);
   const mdFiles = listMarkdownFiles(canonicalRoot, canonicalRoot);
@@ -339,6 +363,8 @@ export function verifySkills(rootDir = repoRoot) {
           }
         }
       }
+
+      errors.push(...validateSkillRouteTable(skillText, seenInSlices));
 
       // SKILL.md 必须索引所有生成的 references/*.md
       for (const fileName of refFiles) {

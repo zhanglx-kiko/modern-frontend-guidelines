@@ -134,6 +134,7 @@ npm run verify:rules
 npm run verify:skills
 npm run verify:fixtures
 npm run verify:repo
+npm run verify:sources:online -- --json=target/source-online-verification.json
 npm run format:check
 npm run lint
 npm run typecheck

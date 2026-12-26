@@ -4,7 +4,11 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadHandbook } from '../../scripts/lib/handbook-loader.mjs';
 import { FORMAL_AI_RULE_TEMPLATES, validateAiTemplates } from '../../scripts/lib/repo-checker.mjs';
-import { validateDictionaryTargets, validateSkillGuidance } from '../../scripts/verify-skills.mjs';
+import {
+  validateDictionaryTargets,
+  validateSkillGuidance,
+  validateSkillRouteTable
+} from '../../scripts/verify-skills.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const read = (rel: string) =>
@@ -12,6 +16,17 @@ const read = (rel: string) =>
 const ids = new Set(loadHandbook(root).parsedRules.map((rule) => rule.metadata.id));
 const skill = read('skills/modern-frontend-guidelines/SKILL.md');
 const prompts = read('skills/modern-frontend-guidelines/workflows.md');
+const skillSlices = new Map<string, string>();
+for (const file of fs.readdirSync(
+  path.join(root, 'skills/modern-frontend-guidelines/references')
+)) {
+  if (!/^\d\d-.*\.md$/.test(file) || file.startsWith('11-')) continue;
+  const text = read(`skills/modern-frontend-guidelines/references/${file}`);
+  for (const match of text.matchAll(/^### (FE-[A-Z][A-Z0-9]{1,11}-\d{3})/gm)) {
+    const id = match[1];
+    if (id) skillSlices.set(id, file);
+  }
+}
 
 describe('AI project instructions', () => {
   it('keeps shared instructions consistent across hosts and rule IDs consistent across languages', () => {
@@ -56,6 +71,18 @@ describe('AI project instructions', () => {
 });
 
 describe('standalone instructions and task prompts', () => {
+  it('keeps every selected rule linked to the slice that contains its rule heading', () => {
+    expect(validateSkillRouteTable(skill, skillSlices)).toEqual([]);
+
+    const wrongSlice = skill.replaceAll(
+      'references/05-ssr-meta-frameworks.md#fe-ssr-003',
+      'references/04-vue-angular-svelte.md#fe-ssr-003'
+    );
+    expect(validateSkillRouteTable(wrongSlice, skillSlices)).toContainEqual(
+      expect.stringContaining('FE-SSR-003')
+    );
+  });
+
   it('follows the stale-response example offline and rejects a link to an unrelated existing slice', () => {
     const entries = new Map([
       ['FE-ASYNC-001', '06-api-async.md'],

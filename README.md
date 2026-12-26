@@ -91,6 +91,7 @@ npm run verify:skills            # 校验独立离线 Agent Skill（含外部临
 npm run verify:fixtures          # ESLint / typescript-eslint / Stylelint / React / Vue 正反例与生产探针校验
 npm run verify:repo              # 校验编码/LF、Git 可见交付集、版本、许可、6 套锁文件对账、统计对账与链接锚点
 npm run verify:release-readiness # 本地只读发布准备检查（不修改仓库、不触发发布）
+npm run verify:sources:online -- --json=target/source-online-verification.json # 逐条联网检查非 LX 来源，带重试，不属于离线门禁
 npm run format:check             # Prettier 只读格式检查
 npm run lint                     # ESLint + Stylelint 检查源码、脚本、测试与合规夹具
 npm run typecheck                # TypeScript strict 检查（app / node / fixtures）

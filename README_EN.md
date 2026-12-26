@@ -71,6 +71,7 @@ npm run verify:all
 npm run verify
 npm run docs:build && npm run verify:docs
 npm run verify:examples
+npm run verify:sources:online -- --json=target/source-online-verification.json
 ```
 
 ---
@@ -80,5 +81,6 @@ npm run verify:examples
 - Run `npm run test:e2e` for Rule Explorer and executable handbook examples. Chromium checks form recovery, table selection after sorting, tab focus, downloaded bytes and object URL cleanup.
 - Root static configs enforce **9 formal rules (10 rule keys)** directly (`FE-JS-001`, `FE-JS-002`, `FE-TS-001`, `FE-TS-002`, `FE-CSS-001`, `FE-CSS-002`, `FE-REACT-002`, `FE-REACT-003`, `FE-VUE-001`); Angular and Svelte examples run their respective `angular-eslint` and `eslint-plugin-svelte` checks locally.
 - Browser E2E tests run in **Playwright Chromium only** (`1280px` desktop and `320px` narrow mobile CSS viewports). Real Firefox/Safari, physical mobile hardware, real screen readers (NVDA / VoiceOver / JAWS), and remote GitHub Actions execution remain **unverified** in this local unreleased `0.1.0` baseline.
+- `npm run verify:sources:online` is an explicit network-level check for each non-`LX` source URL. It uses low concurrency and retries transient network, rate-limit, and server errors. It does not prove that a browser can read challenge pages or that a cited section exists.
 
 See [`AGENTS.md`](./AGENTS.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md) before contributing changes.

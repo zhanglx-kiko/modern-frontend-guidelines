@@ -17,6 +17,7 @@
     "verify:skills": "node ./scripts/verify-skills.mjs",
     "verify:fixtures": "node ./scripts/verify-fixtures.mjs",
     "verify:repo": "node ./scripts/verify-repo.mjs",
+    "verify:sources:online": "node ./scripts/verify-sources-online.mjs",
     "verify:release-readiness": "node ./scripts/check-release-readiness.mjs",
     "docs:pdf": "npm run check:generated && node ./scripts/export-pdf.mjs",
     "docs:build": "npm --prefix site run build",
