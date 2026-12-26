@@ -20,6 +20,8 @@
 
 ## 第 14 章 浏览器兼容性、性能优化、资源与内存管理
 
+<a id="fe-perf-001"></a>
+
 ### FE-PERF-001【推荐】依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强
 
 - **English**: Base Web platform feature adoption and progressive enhancement on Web Baseline and target browser baselines
@@ -142,6 +144,8 @@ export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
 - 核查构建说明与交付报告是否严格区分构建语法目标（如 tsconfig target / Vite build.target）与实际测试过的浏览器引擎范围，未把构建成功夸大为多浏览器实机兼容
 
 ---
+
+<a id="fe-perf-002"></a>
 
 ### FE-PERF-002【参考】使用 Core Web Vitals 区分现场数据与实验室测量并按量化瓶颈优化
 
@@ -277,6 +281,8 @@ export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: s
 - 核查高频点击与输入处理路径是否避免超长同步主线程任务阻塞渲染，且每一项性能优化均可追溯到实测火焰图或指标瓶颈
 
 ---
+
+<a id="fe-perf-003"></a>
 
 ### FE-PERF-003【强制】事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放
 
@@ -430,6 +436,8 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 ---
 
+<a id="fe-perf-004"></a>
+
 ### FE-PERF-004【推荐】让首屏关键资源尽早被发现，延后屏外开销
 
 - **English**: Prioritize the actual first view
@@ -490,6 +498,8 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 - 记录首屏元素、设备和请求瀑布，对照资源失败时的可读性。
 
 ---
+
+<a id="fe-perf-005"></a>
 
 ### FE-PERF-005【参考】把输入延迟追到长任务、列表渲染或模块加载
 
@@ -561,6 +571,8 @@ async function buildPreview(rows, formatRow, show) {
 ---
 
 ## 第 15 章 前端安全编码
+
+<a id="fe-sec-001"></a>
 
 ### FE-SEC-001【强制】不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点
 
@@ -725,6 +737,8 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ---
 
+<a id="fe-sec-002"></a>
+
 ### FE-SEC-002【强制】严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界
 
 - **English**: Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries
@@ -845,6 +859,8 @@ export async function callThirdPartyDirectlyFromBrowser(
 
 ---
 
+<a id="fe-sec-003"></a>
+
 ### FE-SEC-003【强制】把登录回跳和跳转参数限制在获准目标内
 
 - **English**: Restrict return destinations
@@ -904,6 +920,8 @@ function returnPath(query) {
 
 ---
 
+<a id="fe-sec-004"></a>
+
 ### FE-SEC-004【强制】区分登录凭据、跨站写入防护与资源授权
 
 - **English**: Separate session transport, CSRF and authorization
@@ -960,6 +978,8 @@ function returnPath(query) {
 
 ---
 
+<a id="fe-sec-005"></a>
+
 ### FE-SEC-005【强制】对文件接收、读取和预览分别设防
 
 - **English**: Authorize file access and isolate previews
@@ -1011,6 +1031,8 @@ function returnPath(query) {
 - 检查下载是否重新授权，短期访问地址的有效期与撤销能力是否符合业务约定。
 
 ---
+
+<a id="fe-sec-006"></a>
 
 ### FE-SEC-006【推荐】为第三方脚本限定权限、数据和退出路径
 

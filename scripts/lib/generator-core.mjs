@@ -843,6 +843,7 @@ function renderSkillReferenceSlice(sliceDef, details, data) {
     lines.push('');
 
     for (const detail of chRules) {
+      lines.push(`<a id="${detail.id.toLowerCase()}"></a>`, '');
       lines.push(`### ${detail.id}【${detail.level}】${escapeMarkdownInlineText(detail.titleZh)}`);
       lines.push('');
       lines.push(`- **English**: ${escapeMarkdownInlineText(detail.titleEn)}`);
@@ -920,7 +921,8 @@ function renderSkillGateDictionary(details, indexRecord, data) {
 
   for (const detail of details) {
     const sliceFile = chapterToSlice.get(detail.chapter) ?? '';
-    const sliceLink = sliceFile ? `[${sliceFile}](${sliceFile})` : '—';
+    const sliceTarget = sliceFile ? `${sliceFile}#${detail.id.toLowerCase()}` : '';
+    const sliceLink = sliceTarget ? `[${sliceFile}](${sliceTarget})` : '—';
     lines.push(
       `| \`${detail.id}\` | 【${detail.level}】 | ${detail.chapter} | \`${detail.domain}\` | ${escapeMarkdownTableCell(detail.titleZh)} | ${escapeMarkdownTableCell(formatPrimaryGateZh(detail.verification))} | ${COVERAGE_LABEL_ZH.get(detail.verification.coverage)} | ${sliceLink} |`
     );
@@ -931,7 +933,9 @@ function renderSkillGateDictionary(details, indexRecord, data) {
     const terms = [...rule.keywordsZh, ...rule.keywordsEn].map((term) =>
       escapeMarkdownInlineText(term)
     );
-    lines.push(`- [${rule.id}](${chapterToSlice.get(rule.chapter)}) · ${terms.join(' · ')}`);
+    const sliceFile = chapterToSlice.get(rule.chapter) ?? '';
+    const sliceTarget = sliceFile ? `${sliceFile}#${rule.id.toLowerCase()}` : '';
+    lines.push(`- [${rule.id}](${sliceTarget}) · ${terms.join(' · ')}`);
   }
   lines.push('');
   return `${lines.join('\n')}`;

@@ -42,11 +42,26 @@ function normalizeWhitespace(text) {
     .trim();
 }
 
+function isWithinDirectory(rootDir, candidatePath) {
+  const relative = path.relative(rootDir, candidatePath);
+  return (
+    relative === '' ||
+    (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
+  );
+}
+
 function startStaticDocsServer(rootDistDir) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const reqUrl = new URL(req.url ?? '/', 'http://127.0.0.1');
-      let pathname = decodeURIComponent(reqUrl.pathname);
+      let pathname;
+      try {
+        pathname = decodeURIComponent(reqUrl.pathname);
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Invalid URL encoding');
+        return;
+      }
 
       if (pathname === '/' || pathname === BASE_PREFIX) {
         res.writeHead(302, { Location: `${BASE_PREFIX}/` });
@@ -65,8 +80,9 @@ function startStaticDocsServer(rootDistDir) {
         relPath += 'index.html';
       }
 
-      let targetFile = path.resolve(rootDistDir, relPath);
-      if (!targetFile.startsWith(path.resolve(rootDistDir))) {
+      const distRoot = path.resolve(rootDistDir);
+      let targetFile = path.resolve(distRoot, relPath);
+      if (!isWithinDirectory(distRoot, targetFile)) {
         res.writeHead(403);
         res.end('Forbidden');
         return;
@@ -78,7 +94,7 @@ function startStaticDocsServer(rootDistDir) {
         } else if (fs.existsSync(path.join(targetFile, 'index.html'))) {
           targetFile = path.join(targetFile, 'index.html');
         } else {
-          const notFoundPage = path.join(rootDistDir, '404.html');
+          const notFoundPage = path.join(distRoot, '404.html');
           if (fs.existsSync(notFoundPage)) {
             res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
             res.end(fs.readFileSync(notFoundPage));
@@ -166,6 +182,7 @@ async function verifyRenderedTablesAgainstHandbook(page, baseUrl, handbookData) 
   for (const ch of handbookData.chaptersRegistry.chapters) {
     const expectedRules = rulesByChapter.get(ch.code) ?? [];
     await page.goto(`${baseUrl}/guide/ch${ch.code}.html`, { waitUntil: 'load' });
+    await page.locator('.vp-doc table').waitFor({ state: 'visible', timeout: 15_000 });
     const tableInfo = await page.evaluate(() => {
       const table = globalThis.document.querySelector('.vp-doc table');
       if (!table) return null;

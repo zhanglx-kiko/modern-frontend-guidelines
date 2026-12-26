@@ -27,7 +27,7 @@ description: 在前端业务项目中接入现代前端开发手册（凌霄版�
 npm run ci:all
 npx playwright install chromium
 
-# 2. 一键执行全量总门禁（核心门禁 + 双语文档站 + 四大框架/SSR 样板）
+# 2. 一键执行全量总门禁（核心门禁 + 双语文档站 + 四大框架样板与 SSR/CSR 分层验证）
 npm run verify:all
 
 # 或分步执行：

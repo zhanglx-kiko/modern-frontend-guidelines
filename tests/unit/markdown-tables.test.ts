@@ -210,7 +210,9 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
       const row = skillDictRows[i]!;
       expect(row, `Skill dictionary row ${exp.id} col count`).toHaveLength(8);
       const slice = renderVisibleCellText(row[7]!).text;
-      expect(keywordRows[i]).toMatch(`- [${exp.id}](${slice}) · `);
+      const sliceTarget = row[7]!.match(/\]\(([^)]+)\)/)?.[1];
+      expect(sliceTarget).toBe(`${slice}#${exp.id.toLowerCase()}`);
+      expect(keywordRows[i]).toMatch(`- [${exp.id}](${sliceTarget}) · `);
       expect(renderVisibleCellText(keywordRows[i]!).text).toBe(
         [`- ${exp.id}`, ...exp.keywords.zh, ...exp.keywords.en].join(' · ')
       );

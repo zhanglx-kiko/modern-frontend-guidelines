@@ -27,8 +27,8 @@ features:
     details: 全部 122 条正式规则与 170 条来源登记（外部 169 条，已核验 169 条，内部 LX 1 条）统一维护在 handbook/，自动生成完整手册、门禁字典、Explorer 数据、离线 Skill 切片与本站全部二十章页面，零漂移门禁守卫。
   - title: 真实静态门禁与正反例探针
     details: 覆盖 ESLint 10、typescript-eslint 8.76、Stylelint 18、React Hooks 与 Vue SFC 规则，拒绝假通过——用配对正反例夹具与生产配置内存探针验证普通与 CI 环境一致生效。
-  - title: 原生 TS 与四大框架/SSR 样板
-    details: 提供原生 TypeScript Rule Explorer 及 React 19 + Next.js 16、Vue 3.5 + Nuxt 4.7、Angular 22、Svelte 5 + SvelteKit 3.5 真实可运行样板与 Playwright Chromium 验证。
+  - title: 原生 TS 与四大框架样板
+    details: 提供原生 TypeScript Rule Explorer 及 React 19 + Next.js 16、Vue 3.5 + Nuxt 4.7、Angular 22、Svelte 5 + SvelteKit 3.5 真实可运行样板与 Playwright Chromium 验证。其中 Next、Nuxt、SvelteKit 验证 SSR 并发隔离，Angular 验证构建后的 CSR 静态预览。
   - title: 多 AI 工具模板与离线 Agent Skill
     details: 内置面向 Codex、Antigravity、Claude Code、Cursor、Copilot 与 Junie 的精炼规则模板，以及按领域切分、可脱离仓库独立运行的标准 Agent Skill。
 ---

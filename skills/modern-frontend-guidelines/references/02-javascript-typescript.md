@@ -21,6 +21,8 @@
 
 ## 第 04 章 JavaScript 现代语法与运行机制
 
+<a id="fe-js-001"></a>
+
 ### FE-JS-001【强制】防止 finally 中的控制流覆盖既有执行结果
 
 - **English**: Prevent control flow statements inside finally blocks from overriding try/catch outcomes
@@ -132,6 +134,8 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 - 理解 ESLint 10.17.0 对内嵌 try/catch 中 throw 的保守拦截行为，避免在 finally 内编写复杂嵌套异常流
 
 ---
+
+<a id="fe-js-002"></a>
 
 ### FE-JS-002【强制】默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错
 
@@ -253,6 +257,8 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 
 ---
 
+<a id="fe-js-003"></a>
+
 ### FE-JS-003【强制】明确闭包读取的时点和共享对象的修改权
 
 - **English**: Define snapshot timing and mutation ownership
@@ -308,6 +314,8 @@ export function prepareLines(rows) {
 - 给第二行更小的排序值，生成回调后把它的数量由 2 改为 5。第一个回调仍应返回该行和 2，原数组顺序保持不变。
 
 ---
+
+<a id="fe-js-004"></a>
 
 ### FE-JS-004【推荐】按任务边界控制并发，别用微任务等待画面刷新
 
@@ -375,6 +383,8 @@ export async function previews(ids, load) {
 
 ---
 
+<a id="fe-js-005"></a>
+
 ### FE-JS-005【强制】按约定精度处理金额，守住安全整数边界
 
 - **English**: Respect monetary precision and safe integer limits
@@ -440,6 +450,8 @@ export function toLine(orderId, yuan) {
 
 ---
 
+<a id="fe-js-006"></a>
+
 ### FE-JS-006【强制】区分日历日期、时间点和带时区的业务时间
 
 - **English**: Keep dates, instants and zoned schedules distinct
@@ -496,6 +508,8 @@ export const bookedAt = Date.parse('2026-01-01T00:30:00'); // 依赖运行机器
 - 让客户端时区分别为 UTC 和洛杉矶，生日始终为 1 月 1 日，示例的上海业务日也应是 2026 年 1 月 1 日。
 
 ---
+
+<a id="fe-js-007"></a>
 
 ### FE-JS-007【推荐】由使用方启动和释放模块资源
 
@@ -556,6 +570,8 @@ window.addEventListener('resize', () => {
 ---
 
 ## 第 05 章 TypeScript 类型系统与工程实践
+
+<a id="fe-ts-001"></a>
 
 ### FE-TS-001【强制】明确处理 Promise 的执行结果和拒绝
 
@@ -647,6 +663,8 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 - 确认所有需受检的 TypeScript 文件确实纳入对应 tsconfig 项目，而非落入无类型信息的回退解析
 
 ---
+
+<a id="fe-ts-002"></a>
 
 ### FE-TS-002【强制】未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查
 
@@ -781,6 +799,8 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 ---
 
+<a id="fe-ts-003"></a>
+
 ### FE-TS-003【强制】用真实工程检查空值，断言必须有可核对的前提
 
 - **English**: Check nullability in the real project before asserting
@@ -836,6 +856,8 @@ export function disableRetry(root: ParentNode) {
 - 用 `tsc -p tsconfig.app.json --showConfig` 核对目标文件和选项。分别放入按钮、链接、空容器，只有按钮可被禁用，另外两种须报告结构错误。
 
 ---
+
+<a id="fe-ts-004"></a>
 
 ### FE-TS-004【推荐】用可选属性表达更新意图，区分省略、清空和赋值
 
@@ -899,6 +921,8 @@ export function notePatch(value?: string) {
 - 分别保持原值、恢复模板、清空、输入新文案。核对发送对象依次缺少 note、含 null、含空串、含新文本，刷新后仍保留各自效果。
 
 ---
+
+<a id="fe-ts-005"></a>
 
 ### FE-TS-005【推荐】让泛型表达调用者需要的类型关系
 

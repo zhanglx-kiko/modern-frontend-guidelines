@@ -23,6 +23,8 @@
 
 ## 第 18 章 单元测试、组件测试与端到端测试
 
+<a id="fe-test-001"></a>
+
 ### FE-TEST-001【参考】使用可控 Promise 构造稳定的异步时序测试
 
 - **English**: Use controllable Promises to construct deterministic asynchronous ordering tests
@@ -146,6 +148,8 @@ test('fragile race test', async () => {
 - 确认在浏览器层通过 Playwright 路由拦截验证时，不把测试代码自身异常吞掉伪装为客户端取消
 
 ---
+
+<a id="fe-test-002"></a>
 
 ### FE-TEST-002【强制】自动化测试围绕用户可见行为与真实契约断言并严守 Mock 边界
 
@@ -280,6 +284,8 @@ test('fake integration check', async ({ page }) => {
 
 ---
 
+<a id="fe-test-003"></a>
+
 ### FE-TEST-003【推荐】按可能出错的位置选择测试层次
 
 - **English**: Choose a test boundary that can expose the failure
@@ -335,6 +341,8 @@ test('fake integration check', async ({ page }) => {
 
 ---
 
+<a id="fe-test-004"></a>
+
 ### FE-TEST-004【强制】用独立读回验证写入和重复副作用
 
 - **English**: Check writes through independent observations
@@ -387,6 +395,8 @@ test('fake integration check', async ({ page }) => {
 - 核对数据基线、授权环境、独立读回和副作用计数是否相互对应。
 
 ---
+
+<a id="fe-test-005"></a>
 
 ### FE-TEST-005【参考】分开控制页面时钟和请求完成顺序
 
@@ -451,6 +461,8 @@ expect(await results.count()).toBeGreaterThan(0);
 ---
 
 ## 第 19 章 AI 智能体协同编码专项
+
+<a id="fe-agt-001"></a>
 
 ### FE-AGT-001【强制】AI 交付必须区分已验证结果和未验证行为
 
@@ -551,6 +563,8 @@ AI 编码工具在缺乏严格证据约束时，常见“乐观总结”幻觉�
 - 核对是否把 Mock/拦截结果误写为真实外部后端已联通，或把构建目标误写为多浏览器实机兼容
 
 ---
+
+<a id="fe-agt-002"></a>
 
 ### FE-AGT-002【强制】AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系
 
@@ -660,6 +674,8 @@ export function renderCard(title: string): string {
 - 核对改动严格限定在任务范围内，未顺手覆盖、回滚或格式化无关模块与他人的未提交工作区内容
 
 ---
+
+<a id="fe-agt-003"></a>
 
 ### FE-AGT-003【强制】AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案
 
@@ -830,6 +846,8 @@ function mountSearch(search) {
 
 ---
 
+<a id="fe-agt-004"></a>
+
 ### FE-AGT-004【强制】逐个追踪真实动作、数据来源和完成凭据
 
 - **English**: Trace controls to actual effects
@@ -886,6 +904,8 @@ function mountSearch(search) {
 
 ---
 
+<a id="fe-agt-005"></a>
+
 ### FE-AGT-005【强制】先查复用和影响范围，再接受生成的改动
 
 - **English**: Bound generated changes by reuse and impact
@@ -938,6 +958,8 @@ function mountSearch(search) {
 - 核对每处扩大范围的理由、用户授权和受影响入口的回归结果。
 
 ---
+
+<a id="fe-agt-006"></a>
 
 ### FE-AGT-006【强制】让独立审核、授权修复与复验各有依据
 
@@ -993,6 +1015,8 @@ R1 · 候选 B · 列表恢复处理器
 ---
 
 ## 第 20 章 可执行规则字典与自动化质量门禁
+
+<a id="fe-gate-001"></a>
 
 ### FE-GATE-001【强制】自动化检查器映射必须由唯一事实源驱动并如实标注覆盖程度
 
@@ -1137,6 +1161,8 @@ const HARDCODED_GATE_RULES = [
 
 ---
 
+<a id="fe-gate-002"></a>
+
 ### FE-GATE-002【强制】质量门禁必须通过正反例夹具、有效配置探针与真实非零退出码防伪
 
 - **English**: Prevent false-green quality gates with paired fixtures, effective config probes, and real non-zero exit codes
@@ -1261,6 +1287,8 @@ export default [
 - 核对修复门禁报错时未通过关闭规则、将 error 降级为 warn、扩大忽略路径或删减断言来绕过检查
 
 ---
+
+<a id="fe-gate-003"></a>
 
 ### FE-GATE-003【强制】把检查结果绑定到候选、范围和执行条件
 

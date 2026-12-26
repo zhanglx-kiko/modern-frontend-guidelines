@@ -27,7 +27,7 @@ Requires Node.js `^24.15.0` (verified on `24.24.0 LTS` / `npm 11.21.3`):
 npm run ci:all
 npx playwright install chromium
 
-# Full unified verification (core verify + bilingual VitePress docs + all 4 framework/SSR examples)
+# Full unified verification (core verify + bilingual VitePress docs + all 4 framework examples with SSR/CSR coverage)
 npm run verify:all
 
 # Or run each gate individually:

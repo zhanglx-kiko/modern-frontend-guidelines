@@ -1247,7 +1247,7 @@ async function main() {
       'Mismatch in executed example count'
     );
     console.log(
-      `\n✓ All ${executedCount} requested framework & SSR example verifications PASSED (${targets.join(', ')}).`
+      `\n✓ All ${executedCount} requested framework example verifications PASSED (${targets.join(', ')}). SSR request-isolation checks cover Next, Nuxt, and SvelteKit; Angular uses a built CSR static preview.`
     );
   } finally {
     await browser.close();

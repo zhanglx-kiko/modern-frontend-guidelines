@@ -127,7 +127,8 @@ export function validateDictionaryTargets(dictText, seenInSlices) {
     const id = line.match(/^\|\s*`(FE-[A-Z][A-Z0-9]{1,11}-\d{3})`\s*\|/)?.[1];
     if (!id) continue;
     const fileName = seenInSlices.get(id);
-    if (!fileName || !line.includes(`](${fileName})`)) {
+    const expectedTarget = fileName ? `${fileName}#${id.toLowerCase()}` : '';
+    if (!fileName || !line.includes(`](${expectedTarget})`)) {
       errors.push(`[Dictionary] ${id} must link to the slice containing its rule heading`);
     }
     if (seen.has(id)) errors.push(`[Dictionary] Duplicate entry for ${id}`);
@@ -271,9 +272,22 @@ export function verifySkills(rootDir = repoRoot) {
         .sort();
       const sliceFiles = refFiles.filter((f) => !f.startsWith('11-'));
       const seenInSlices = new Map();
+      const anchorsInSlices = new Map();
 
       for (const fileName of sliceFiles) {
         const text = fs.readFileSync(path.join(refsDir, fileName), 'utf8');
+        const anchorRe = /^<a id="(fe-[a-z0-9]+-\d{3})"><\/a>$/gm;
+        let anchorMatch;
+        while ((anchorMatch = anchorRe.exec(text)) !== null) {
+          const anchor = anchorMatch[1];
+          if (anchorsInSlices.has(anchor)) {
+            errors.push(
+              `[Anchors] Rule anchor ${anchor} duplicated across skill slices: ${anchorsInSlices.get(anchor)} and ${fileName}`
+            );
+          } else {
+            anchorsInSlices.set(anchor, fileName);
+          }
+        }
         const headingRe = /^### (FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3})【/gm;
         let m;
         while ((m = headingRe.exec(text)) !== null) {
@@ -296,6 +310,20 @@ export function verifySkills(rootDir = repoRoot) {
       for (const id of seenInSlices.keys()) {
         if (!expectedIds.has(id)) {
           errors.push(`[Coverage] Unknown rule ${id} found in skill slice ${seenInSlices.get(id)}`);
+        }
+        const anchorFile = anchorsInSlices.get(id.toLowerCase());
+        if (!anchorFile) {
+          errors.push(`[Anchors] Rule ${id} is missing its explicit section anchor`);
+        } else if (anchorFile !== seenInSlices.get(id)) {
+          errors.push(
+            `[Anchors] Rule ${id} anchor is in ${anchorFile}, expected ${seenInSlices.get(id)}`
+          );
+        }
+      }
+      for (const [anchor, fileName] of anchorsInSlices) {
+        const id = anchor.toUpperCase();
+        if (!seenInSlices.has(id)) {
+          errors.push(`[Anchors] Unknown rule anchor ${anchor} found in ${fileName}`);
         }
       }
 

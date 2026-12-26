@@ -6,6 +6,14 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '../dist/lingxiao-angular/browser');
 
+function isWithinDirectory(rootDir, candidatePath) {
+  const relative = path.relative(rootDir, candidatePath);
+  return (
+    relative === '' ||
+    (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
+  );
+}
+
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error(
     `Missing Angular build output at ${distDir}. Run "npm run build" in examples/angular first.`
@@ -28,11 +36,18 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url ?? '/', `http://${host}:${port}`);
-  let relPath = decodeURIComponent(urlObj.pathname).replace(/^\/+/, '');
+  let relPath;
+  try {
+    relPath = decodeURIComponent(urlObj.pathname).replace(/^\/+/, '');
+  } catch {
+    res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('Invalid URL encoding');
+    return;
+  }
   if (!relPath) relPath = 'index.html';
   const filePath = path.resolve(distDir, relPath);
   if (
-    !filePath.startsWith(distDir) ||
+    !isWithinDirectory(distDir, filePath) ||
     !fs.existsSync(filePath) ||
     fs.statSync(filePath).isDirectory()
   ) {

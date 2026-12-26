@@ -21,6 +21,8 @@
 
 ## 第 06 章 组件设计、状态管理与数据流
 
+<a id="fe-cmp-001"></a>
+
 ### FE-CMP-001【强制】坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本
 
 - **English**: Maintain a single source of truth by deriving computable data instead of storing redundant state copies
@@ -163,6 +165,8 @@ export class RedundantExplorerStore {
 - 核查派生计算函数是否保持纯净无副作用，避免在 getter 或派生计算中修改源状态或发起请求
 
 ---
+
+<a id="fe-cmp-002"></a>
 
 ### FE-CMP-002【推荐】保持组件单一职责与单向数据流契约，优先复用既有基础组件
 
@@ -328,6 +332,8 @@ export function mountCoupledFilterBarBad(
 
 ---
 
+<a id="fe-cmp-003"></a>
+
 ### FE-CMP-003【强制】让列表状态跟随业务对象，拒绝按行号提交
 
 - **English**: Bind row state and actions to a stable identity
@@ -383,6 +389,8 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 - 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
 
 ---
+
+<a id="fe-cmp-004"></a>
 
 ### FE-CMP-004【推荐】区分受控值、初始值和带版本的编辑草稿
 
@@ -445,6 +453,8 @@ function overwriteDraft(draft: { name: string; dirty: boolean }, refreshedName: 
 
 ---
 
+<a id="fe-cmp-005"></a>
+
 ### FE-CMP-005【推荐】缓存键覆盖结果依赖，写入后按影响范围刷新
 
 - **English**: Key cached results by scope and invalidate affected views
@@ -502,6 +512,8 @@ export function pageKey(page: number) {
 - 相同筛选切换账号，两次响应逆序完成，旧数据不得出现。归档一项后检查原列表、目标列表和计数，再返回未激活的旧分页。
 
 ---
+
+<a id="fe-cmp-006"></a>
 
 ### FE-CMP-006【推荐】乐观更新要能撤回自己的改动，保留未知结果
 
@@ -564,6 +576,8 @@ function rejectOne<T>(list: { rows: T[] }, beforeAllWrites: T[]) {
 ---
 
 ## 第 07 章 React 专项
+
+<a id="fe-react-001"></a>
 
 ### FE-REACT-001【强制】保持 React 组件与自定义 Hook 渲染纯度
 
@@ -725,6 +739,8 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 
 ---
 
+<a id="fe-react-002"></a>
+
 ### FE-REACT-002【强制】遵守 React Hooks 调用位置规则并准确区分 React 19 use() 例外
 
 - **English**: Follow the Rules of Hooks and distinguish the React 19 use() conditional exception
@@ -864,6 +880,8 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 - 核对不调用任何 Hook 的普通工具函数是否避免了误用 use 前缀命名，以免误导静态检查器与协作者
 
 ---
+
+<a id="fe-react-003"></a>
 
 ### FE-REACT-003【推荐】仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数
 
@@ -1088,6 +1106,8 @@ export function BadEffectPanel({
 
 ---
 
+<a id="fe-react-004"></a>
+
 ### FE-REACT-004【强制】用组件类型和同级 key 界定 React 草稿的寿命
 
 - **English**: Tie React draft state to component type and sibling keys
@@ -1153,6 +1173,8 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 - 行组件是否在父组件外定义，键是否在显示顺序变化时保持稳定？
 
 ---
+
+<a id="fe-react-005"></a>
 
 ### FE-REACT-005【强制】React 受控输入同步回写，耗时结果单独更新
 
@@ -1229,6 +1251,8 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
 - 状态拥有者是否在输入事件内更新？是否从接口默认值覆盖了用户已改动的字段？
 
 ---
+
+<a id="fe-react-006"></a>
 
 ### FE-REACT-006【参考】为慢组件使用 memo 前核对重新渲染的原因
 

@@ -16,6 +16,8 @@
 
 ## 第 11 章 Next.js、Nuxt、SvelteKit 与服务端渲染
 
+<a id="fe-ssr-001"></a>
+
 ### FE-SSR-001【强制】严格隔离服务端请求上下文与模块可变状态并保证水合输出一致
 
 - **English**: Isolate per-request server state from module globals and guarantee deterministic SSR hydration output
@@ -149,6 +151,8 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 - 核对开发态与生产预发环境控制台是否出现任何 Hydration mismatch 警告，且并发模拟两个不同身份账号同时请求同一 SSR 路由时响应互不串扰
 
 ---
+
+<a id="fe-ssr-002"></a>
 
 ### FE-SSR-002【强制】Next.js App Router 默认使用 Server Components 并将客户端边界下沉至叶节点
 
@@ -312,6 +316,8 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 - 核对含数据库连接、私有密钥或鉴权逻辑的纯服务端辅助模块是否引入 import 'server-only' 防止被客户端组件误导入
 
 ---
+
+<a id="fe-ssr-003"></a>
 
 ### FE-SSR-003【强制】Nuxt 4 通用渲染页面使用 useFetch / useAsyncData 复用 SSR Payload 避免重复请求
 
@@ -517,6 +523,8 @@ await right.refresh();
 - 核对接口是否先在服务端完成字段授权，再由处理器或 pick、transform 裁剪展示字段。检查切换路由时不能显示上一个目标。
 
 ---
+
+<a id="fe-ssr-004"></a>
 
 ### FE-SSR-004【强制】SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态
 
@@ -727,6 +735,8 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 ---
 
+<a id="fe-ssr-005"></a>
+
 ### FE-SSR-005【强制】区分请求内复用、共享缓存与浏览器保留的个性化页面
 
 - **English**: Separate request reuse, shared caches and personal page state
@@ -784,6 +794,8 @@ return Response.json(myOrders, {
 - 同一路径在第二个会话访问时，首次 HTML、水合状态、预取和导航响应会分别命中哪份缓存？
 
 ---
+
+<a id="fe-ssr-006"></a>
 
 ### FE-SSR-006【推荐】Next.js 页面按异步参数解析导航目标，加载期间保留退路
 
@@ -849,6 +861,8 @@ return <Orders page={current} />;
 - 重复、空、非法和过大页码是否在直接访问和站内导航中使用同一策略？
 
 ---
+
+<a id="fe-ssr-007"></a>
 
 ### FE-SSR-007【推荐】写入确认后按数据依赖刷新列表、详情与汇总
 

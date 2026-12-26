@@ -10,7 +10,7 @@ labels: ['bug', 'tooling']
 - [ ] 规则校验 / 派生产物生成（`scripts/generate.mjs`）
 - [ ] 静态检查与正反例门禁（`eslint.config.mjs` / `stylelint.config.mjs` / `fixtures/lint/`）
 - [ ] 原生 TypeScript Rule Explorer（`examples/rule-explorer/`）
-- [ ] 框架与 SSR 样板（`react-next` / `vue-nuxt` / `angular` / `svelte-kit`）
+- [ ] 框架样板与 SSR/CSR 渲染边界（`react-next` / `vue-nuxt` / `angular` / `svelte-kit`）
 - [ ] VitePress 双语文档站与搜索（`site/`）
 - [ ] 独立 Agent Skill 或多 AI 模板（`skills/` / `ai/`）
 - [ ] 场景指南、AI 指引或本地打印

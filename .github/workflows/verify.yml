@@ -105,5 +105,5 @@ jobs:
       - name: Install Playwright Chromium browser
         run: npx playwright install --with-deps chromium
 
-      - name: Verify all 4 framework and SSR examples
+      - name: Verify all 4 framework examples with SSR/CSR coverage
         run: npm run verify:examples

@@ -28,7 +28,7 @@ Read the [English rule index](./generated/rule-reference.en.md) or save the [Chi
 3. **Deterministic Derived Artifacts & No-Write Drift Checks**: `npm run generate` generates 161 deterministic artifacts from `handbook/` — the root Chinese manual, `generated/` JSON/Markdown dictionaries and Rule Explorer data, 11 offline domain slices under `skills/modern-frontend-guidelines/references/`, and all 20 VitePress chapter pages + English quick reference under `site/`. `npm run check:generated` verifies zero drift and zero extra files without writing to disk.
 4. **Real Linter & Typecheck Toolchain with Structured Probes**: ESLint 10.17 (Flat Config), `typescript-eslint` 8.76 (real TS type info, `ignoreVoid: false`), TypeScript 6.0.3 (`strict`), Stylelint 18.2, Prettier 3.10, `eslint-plugin-react-hooks` 7.1, and `eslint-plugin-vue` 10.13 directly enforce **9 formal rules (10 rule keys)** verified against **21 fixtures (10 compliant and 11 violations)** plus zero-side-effect production config probes in both normal and `CI=true` environments (`npm run verify:fixtures`).
 5. **Upgraded Vanilla TypeScript Reference App (`Rule Explorer`)**: [`examples/rule-explorer/`](./examples/rule-explorer/) serves all 122 real generated rules with 20-chapter select filtering, level/keyword/compact-ID search, shareable URL query state & Back/Forward history sync, invalid URL fallback without 404s, clipboard copy actions, Unicode code-point contract enforcement, monotonic race protection, and `320px`/`1280px` keyboard focus recovery.
-6. **Four Runnable Framework & SSR Examples**: Isolated lockfiles avoid peer conflicts cleanly without `--force`/`--legacy-peer-deps` (see [`docs/framework-compatibility.md`](./docs/framework-compatibility.md)):
+6. **Four Runnable Framework Examples with Layered Rendering Coverage**: Isolated lockfiles avoid peer conflicts cleanly without `--force`/`--legacy-peer-deps` (see [`docs/framework-compatibility.md`](./docs/framework-compatibility.md)):
    - [`examples/react-next/`](./examples/react-next/README.md) — React `19.3.1` + Next.js `16.5.2` App Router (root ESLint covers React/TSX static checks; Server Component SSR, request isolation, leaf Client Component, browser `localStorage` persistence + stateless server checklist validation with anti-double-submit guard)
    - [`examples/vue-nuxt/`](./examples/vue-nuxt/README.md) — Vue `3.5.47` + Nuxt `4.7.1` (root ESLint covers Vue/SFC static checks; pure `computed`, `onWatcherCleanup`, `useState` + `useFetch` SSR payload reuse with zero duplicate client fetch and zero hydration warnings across query & header-only cases)
    - [`examples/angular/`](./examples/angular/README.md) — Angular `22.3.3` + `angular-eslint 22.8.0` (independent Angular lint, standalone Signals, `strictTemplates`, `DestroyRef`/`takeUntilDestroyed`, HTTP retry recovery, live derived notice & safe empty-reset focus recovery; static preview only)
@@ -64,7 +64,7 @@ Read the [English rule index](./generated/rule-reference.en.md) or save the [Chi
 npm run ci:all
 npx playwright install chromium
 
-# Full end-to-end verification (core verify + bilingual VitePress docs + all 4 framework/SSR examples)
+# Full end-to-end verification (core verify + bilingual VitePress docs + all 4 framework examples with SSR/CSR coverage)
 npm run verify:all
 
 # Or run each gate individually:

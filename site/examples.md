@@ -1,9 +1,9 @@
 ---
-title: 框架与 SSR 样板工程
-description: 原生 TypeScript Rule Explorer 与 React/Next.js、Vue/Nuxt、Angular、Svelte/SvelteKit 四大可运行样板工程说明。
+title: 框架样板与渲染验证工程
+description: 原生 TypeScript Rule Explorer 与 React/Next.js、Vue/Nuxt、Angular、Svelte/SvelteKit 四大可运行样板工程说明，并标明 SSR 与 CSR 静态预览的验证边界。
 ---
 
-# 框架与 SSR 样板工程
+# 框架样板与渲染验证工程
 
 先用原生 TypeScript 的 Rule Explorer 体验目录浏览、筛选和详情查看。四个框架样板共用同一份规则数据，还提供本地清单，方便比较不同框架如何管理状态、处理请求和恢复错误。
 
@@ -15,7 +15,7 @@ description: 原生 TypeScript Rule Explorer 与 React/Next.js、Vue/Nuxt、Angu
 
 ## 样板清单与依赖隔离策略
 
-为避免 Vite 5 / Vite 8、Next.js、Nuxt、Angular CLI 与 SvelteKit 之间的真实 peerDependencies 冲突（严禁使用 `--force` 或 `--legacy-peer-deps`），除根仓库共享的原生 `Rule Explorer` 外，四大框架样板与本文档站均采用独立 `package.json` 与独立 `package-lock.json` 隔离管理，并通过根目录 `npm run ci:all` 与 `npm run verify:examples` 编排安装与验证。
+为避免 Vite 5 / Vite 8、Next.js、Nuxt、Angular CLI 与 SvelteKit 之间的真实 peerDependencies 冲突（严禁使用 `--force` 或 `--legacy-peer-deps`），除根仓库共享的原生 `Rule Explorer` 外，四大框架样板与本文档站均采用独立 `package.json` 与独立 `package-lock.json` 隔离管理，并通过根目录 `npm run ci:all` 与 `npm run verify:examples` 编排安装与验证。Next、Nuxt、SvelteKit 的验证包含 SSR 并发隔离，Angular 采用构建后的 CSR 静态预览。
 
 | 样板目录                  | 技术栈与锁定版本                                           | 默认本地地址 / 启动命令                                                               | 重点验证的手册规则                                                                              | 真实能力与边界说明                                                                                                                         |
 | ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -31,7 +31,7 @@ description: 原生 TypeScript Rule Explorer 与 React/Next.js、Vue/Nuxt、Angu
 # 1. 从仓库根目录顺序安装全部 6 套隔离依赖
 npm run ci:all
 
-# 2. 依次验收全部四大框架样板（构建、类型/检查、真实服务与 Playwright Chromium 行为断言）
+# 2. 依次验收全部四大框架样板（构建、类型/检查、真实服务或静态预览与 Playwright Chromium 行为断言）
 npm run verify:examples
 
 # 3. 也可单独验证指定框架样板（如 --only=vue-nuxt / --only=svelte-kit）

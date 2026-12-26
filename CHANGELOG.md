@@ -24,7 +24,7 @@
 - **确定性派生产物生成与零漂移门禁**：`npm run generate` / `npm run check:generated` 从唯一事实源 `handbook/` 同步生成根目录中文完整手册、`generated/`（规则字典、门禁矩阵、英文规则速查、Explorer 索引与 50 份详情 JSON）、`skills/modern-frontend-guidelines/references/`（11 份离线切片）以及 `site/guide/` 与 `site/en/rule-reference.md`（VitePress 全部 20 章与英文速查页）。
 - **静态门禁与正反例探针**：基于 ESLint 10.17.0、typescript-eslint 8.76.0、Stylelint 18.2.0、Prettier 3.10.3、eslint-plugin-react-hooks 7.1.1、eslint-plugin-vue 10.13.0，建立跨 JS / TS / CSS / React TSX / Vue SFC 的配对正反例夹具与普通/`CI=true` 双环境内存探针验证。
 - **原生 TypeScript Rule Explorer（`examples/rule-explorer/`）**：覆盖 50 条真实规则加载、20 章筛选、等级/关键字/紧凑编号检索、URL 查询恢复与历史回退、非法 URL 降级、复制规则编号/直达链接、Unicode 码点长度契约校验、异步竞态令牌保护与 320px/1280px 键盘焦点恢复。
-- **四大主流框架与 SSR 实测样板**：
+- **四大主流框架样板与分层渲染实测**（Next、Nuxt、SvelteKit 含 SSR 并发隔离，Angular 为 CSR 静态预览）：
   - `examples/react-next/`（React 19.3.1 + Next.js 16.5.2 App Router）
   - `examples/vue-nuxt/`（Vue 3.5.47 + Nuxt 4.7.1）
   - `examples/angular/`（Angular 22.3.3 + angular-eslint 22.8.0）

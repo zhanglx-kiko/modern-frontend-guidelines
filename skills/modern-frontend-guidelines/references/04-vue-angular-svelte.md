@@ -24,6 +24,8 @@
 
 ## 第 08 章 Vue 专项
 
+<a id="fe-vue-001"></a>
+
 ### FE-VUE-001【强制】保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约
 
 - **English**: Keep Vue computed properties side-effect free and enforce unidirectional Props with explicit Emits
@@ -176,6 +178,8 @@ function clearFilterBroken(): void {
 - 核对可写 computed（含 get/set）是否仅修改其明确归属的源状态，不存在跨模块隐蔽联动写入
 
 ---
+
+<a id="fe-vue-002"></a>
 
 ### FE-VUE-002【强制】在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点
 
@@ -489,6 +493,8 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 
 ---
 
+<a id="fe-vue-003"></a>
+
 ### FE-VUE-003【推荐】为 Vue 的整组行节点设置键，按行传递变化的属性
 
 - **English**: Key Vue row groups and pass stable row props
@@ -551,6 +557,8 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 - 一个记录对应几个兄弟节点？用户编辑的值和展开按钮能否跟着记录一起移动？
 
 ---
+
+<a id="fe-vue-004"></a>
 
 ### FE-VUE-004【推荐】Vue 命名模型由父级初始化，保持回填、清空与提交一致
 
@@ -629,6 +637,8 @@ Vue 3.4 以前用 `defineProps` 与 `defineEmits` 配对声明。父表单不读
 - 首次不编辑直接提交与清空后提交的父级值分别是什么？
 
 ---
+
+<a id="fe-vue-005"></a>
 
 ### FE-VUE-005【推荐】在 KeepAlive 停用时暂停仅属于可见页的工作
 
@@ -720,6 +730,8 @@ onUnmounted(() => last?.abort());
 ---
 
 ## 第 09 章 Angular 专项
+
+<a id="fe-ang-001"></a>
 
 ### FE-ANG-001【强制】使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态
 
@@ -899,6 +911,8 @@ export class UnsafeRuleBoardComponent {
 
 ---
 
+<a id="fe-ang-002"></a>
+
 ### FE-ANG-002【强制】通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查
 
 - **English**: Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking
@@ -1073,6 +1087,8 @@ export class LeakingTickerComponent implements OnInit {
 
 ---
 
+<a id="fe-ang-003"></a>
+
 ### FE-ANG-003【推荐】Angular 的 @for 按行身份跟踪，显式处理编辑器重置
 
 - **English**: Track Angular @for views by row identity and reset editors explicitly
@@ -1126,6 +1142,8 @@ export class LeakingTickerComponent implements OnInit {
 - 草稿行保存后是否换了键？复制行能否得到独立的行标识？
 
 ---
+
+<a id="fe-ang-004"></a>
 
 ### FE-ANG-004【推荐】Angular 控件用 model 回传值，确认动作单独发出
 
@@ -1193,6 +1211,8 @@ export class CountControl {
 - 一次增减是否引起重复请求？父级程序化重置是否也误发了确认操作？
 
 ---
+
+<a id="fe-ang-005"></a>
 
 ### FE-ANG-005【推荐】Angular 查询流切换到最新请求，单次失败后仍可继续
 
@@ -1275,6 +1295,8 @@ this.terms
 ---
 
 ## 第 10 章 Svelte 专项
+
+<a id="fe-svelte-001"></a>
 
 ### FE-SVELTE-001【强制】在 Svelte 5 Runes 模式下使用 $state 与纯净 $derived 建模并禁止混用旧版 $:
 
@@ -1406,6 +1428,8 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 - 核对存量 Svelte 4 迁移 PR 是否做到单组件完整迁移，不存在半迁移状态或遗留失效 $: 块
 
 ---
+
+<a id="fe-svelte-002"></a>
 
 ### FE-SVELTE-002【强制】仅在同步外部副作用时使用 $effect 并返回清理函数
 
@@ -1608,6 +1632,8 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 
 ---
 
+<a id="fe-svelte-003"></a>
+
 ### FE-SVELTE-003【推荐】Svelte 用带键 each 保留行实例，用 key 块限定重建区域
 
 - **English**: Preserve Svelte rows with keyed each and scope resets with key blocks
@@ -1669,6 +1695,8 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 
 ---
 
+<a id="fe-svelte-004"></a>
+
 ### FE-SVELTE-004【推荐】只给允许父子同步编辑的 Svelte 属性声明 $bindable
 
 - **English**: Opt into Svelte bindings only for shared editable values
@@ -1725,6 +1753,8 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 - 上层绑定的是草稿字段还是已保存记录？取消后谁负责恢复？
 
 ---
+
+<a id="fe-svelte-005"></a>
 
 ### FE-SVELTE-005【参考】大批只读数据可用 $state.raw 并整体替换
 

@@ -38,7 +38,7 @@
   - 扩充至全部 20 章 50 条正式规则与 62 条来源登记（61 条外部资料 + 1 条内部工程决策 `LX`）；
   - 扩展静态门禁至 9 条正式规则（10 个检查器键、21 份成对夹具），涵盖 JS / TS / CSS / React TSX / Vue SFC；
   - 升级 `Rule Explorer`（20 章筛选、URL 状态与历史回退、非法 URL 降级、复制操作与 50 条真实规则加载）；
-  - 建立 React 19 + Next.js 16、Vue 3.5 + Nuxt 4.7、Angular 22、Svelte 5 + SvelteKit 3.5 四大可运行框架与 SSR 样板及并发请求隔离实测；
+  - 建立 React 19 + Next.js 16、Vue 3.5 + Nuxt 4.7、Angular 22、Svelte 5 + SvelteKit 3.5 四大可运行框架样板；其中 Next、Nuxt、SvelteKit 完成 SSR 并发请求隔离实测，Angular 完成构建后 CSR 静态预览验收；
   - 建立 VitePress 1.6 双语文档站（含自定义 MiniSearch 搜索与 `320px` 移动端抽屉）、完全离线独立 Agent Skill和多 AI 工具规则模板。
 - **P5 业务实践与验收**。补充从列表、表单、文件到共享缓存、授权和写后核对的规则。九类双语任务附带实例，表单、选中项与报表下载直接从正文提取正反例运行。
 - **后续持续演进（待独立审核通过与正式发布授权后推进）**：

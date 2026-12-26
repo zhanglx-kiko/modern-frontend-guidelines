@@ -17,6 +17,8 @@
 
 ## 第 16 章 Node.js 前端工程环境、包管理、构建与依赖治理
 
+<a id="fe-eng-001"></a>
+
 ### FE-ENG-001【强制】锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装
 
 - **English**: Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs
@@ -143,6 +145,8 @@ npm install --legacy-peer-deps
 
 ---
 
+<a id="fe-eng-002"></a>
+
 ### FE-ENG-002【推荐】明确构建编译目标、运行时能力与环境变量边界并审慎引入第三方依赖
 
 - **English**: Separate build targets, runtime capabilities, and env boundaries while governing third-party dependencies
@@ -268,6 +272,8 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 
 ---
 
+<a id="fe-eng-003"></a>
+
 ### FE-ENG-003【推荐】按实际安装边界评估依赖和升级
 
 - **English**: Evaluate dependencies at their installation boundary
@@ -321,6 +327,8 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 - 逐项解释锁文件变更与许可处置，核实有可恢复的构建组合。
 
 ---
+
+<a id="fe-eng-004"></a>
 
 ### FE-ENG-004【强制】从最终部署清单核对环境值和源码映射
 
@@ -379,6 +387,8 @@ const enabled = Boolean('false');
 ---
 
 ## 第 17 章 工程架构、模块边界与大型项目治理
+
+<a id="fe-arch-001"></a>
 
 ### FE-ARCH-001【推荐】明确领域模块边界、单向依赖与稳定公共导出入口
 
@@ -469,6 +479,8 @@ export function inspectOrderTotal(orderId: string): string {
 - 核对公共入口优先采用显式具名导出且无意外顶层副作用，避免无节制 export * 暴露内部辅助实现或破坏 Tree-Shaking
 
 ---
+
+<a id="fe-arch-002"></a>
 
 ### FE-ARCH-002【参考】按真实依赖与复用边界选择仓型隔离策略并优先渐进演进
 
@@ -582,6 +594,8 @@ commerce-platform/
 
 ---
 
+<a id="fe-arch-003"></a>
+
 ### FE-ARCH-003【推荐】把地址、请求和页面状态的裁决分开
 
 - **English**: Assign route, request and view decisions once
@@ -632,6 +646,8 @@ commerce-platform/
 - 画出谁可改写地址、谁能提交结果，排查重复请求与回写循环。
 
 ---
+
+<a id="fe-arch-004"></a>
 
 ### FE-ARCH-004【推荐】以消费者行为约束设计系统的变更
 

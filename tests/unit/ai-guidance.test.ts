@@ -69,8 +69,12 @@ describe('standalone instructions and task prompts', () => {
     expect(validateDictionaryTargets(rows, entries)).toEqual([]);
     for (const [id, file] of entries) {
       expect(read(dir + file)).toContain('### ' + id + '【');
+      expect(read(dir + file)).toContain(`<a id="${id.toLowerCase()}"></a>`);
     }
-    const redirected = rows.replace('(06-api-async.md)', '(10-testing-ai-gates.md)');
+    const redirected = rows.replace(
+      '(06-api-async.md#fe-async-001)',
+      '(10-testing-ai-gates.md#fe-async-001)'
+    );
     expect(validateDictionaryTargets(redirected, entries)).toEqual([
       expect.stringContaining('FE-ASYNC-001')
     ]);

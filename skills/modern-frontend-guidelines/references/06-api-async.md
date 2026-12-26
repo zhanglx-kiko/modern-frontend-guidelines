@@ -18,6 +18,8 @@
 
 ## 第 12 章 网络请求、API 契约、异常处理与前后端协同
 
+<a id="fe-api-001"></a>
+
 ### FE-API-001【强制】使用外部响应数据前验证 HTTP 结果及数据契约
 
 - **English**: Validate HTTP outcomes and runtime data contracts before consuming external responses
@@ -280,6 +282,8 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 - 确认接口契约允许无响应体（如 204/205）时不会无条件解析 JSON，而要求 JSON 的接口显式拒绝 204/205/304
 
 ---
+
+<a id="fe-api-002"></a>
 
 ### FE-API-002【强制】非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试
 
@@ -656,6 +660,8 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 
 ---
 
+<a id="fe-api-003"></a>
+
 ### FE-API-003【强制】让筛选、排序与翻页共用同一查询条件
 
 - **English**: Keep filters, ordering and continuation tokens in the same query
@@ -717,6 +723,8 @@ const atEnd = response.rows.length < 20;
 
 ---
 
+<a id="fe-api-004"></a>
+
 ### FE-API-004【强制】往返保留标识、金额、枚举和空值的业务含义
 
 - **English**: Preserve IDs, money, enum values and field presence on the wire
@@ -775,6 +783,8 @@ const canApprove = state !== 'closed'; // 未识别的新状态也被放行
 - 未修改、主动清空、合法零值和未知枚举能否分别识别？
 
 ---
+
+<a id="fe-api-005"></a>
 
 ### FE-API-005【强制】区分认证失效与权限拒绝，阻止跨身份重放
 
@@ -835,6 +845,8 @@ if (response.status === 401 || response.status === 403) {
 - 旧身份的响应能否覆盖新身份或将旧写入带给新用户？
 
 ---
+
+<a id="fe-api-006"></a>
 
 ### FE-API-006【强制】批量写入逐项核对，单独恢复失败项
 
@@ -898,6 +910,8 @@ await approveAgain(retry);
 - 恢复请求是否错误地包含成功或结果未确认项？
 
 ---
+
+<a id="fe-api-007"></a>
 
 ### FE-API-007【强制】上传按文件跟踪，区分传输、处理与可用
 
@@ -965,6 +979,8 @@ rows[file.name].state = 'ready'; // HTTP 失败或仍待扫描也显示成功
 - 业务保存是否只关联满足契约的文件标识？
 
 ---
+
+<a id="fe-api-008"></a>
 
 ### FE-API-008【强制】交付下载前核对响应，移除入口时回收对象 URL
 
@@ -1061,6 +1077,8 @@ function bindReport(link) {
 - 预览、下载共享同一地址时，是否确认最后一个消费者已释放？
 
 ---
+
+<a id="fe-async-001"></a>
 
 ### FE-ASYNC-001【强制】过期异步结果不得覆盖当前有效状态
 

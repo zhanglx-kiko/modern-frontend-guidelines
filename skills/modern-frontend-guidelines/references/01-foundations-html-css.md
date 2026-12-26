@@ -27,6 +27,8 @@
 
 ## 第 01 章 通用编程规约
 
+<a id="fe-gen-001"></a>
+
 ### FE-GEN-001【强制】正确区分空值合并（??）与逻辑或（||）避免误覆盖合法假值
 
 - **English**: Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values
@@ -151,6 +153,8 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 
 ---
 
+<a id="fe-gen-002"></a>
+
 ### FE-GEN-002【推荐】保持语义化命名、收敛魔法常量与分支嵌套，注释说明意图与边界
 
 - **English**: Maintain semantic naming, named constants, shallow branching, and intent-focused comments
@@ -273,6 +277,8 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 
 ---
 
+<a id="fe-gen-003"></a>
+
 ### FE-GEN-003【推荐】让判断可重复执行，把写入留给明确的操作入口
 
 - **English**: Separate repeatable decisions from commands
@@ -342,6 +348,8 @@ function canReserve(stock: { remaining: number }, amount: number) {
 
 ---
 
+<a id="fe-gen-004"></a>
+
 ### FE-GEN-004【推荐】按变化原因复用逻辑，避免无意义包装
 
 - **English**: Share policies that change together
@@ -402,6 +410,8 @@ export const fitsAvatar = genericCheck;
 
 ---
 
+<a id="fe-gen-005"></a>
+
 ### FE-GEN-005【强制】关键前置条件缺失时停止操作并区分原因
 
 - **English**: Stop when a required decision is missing
@@ -460,6 +470,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 ---
 
 ## 第 02 章 HTML、语义化与 DOM
+
+<a id="fe-html-001"></a>
 
 ### FE-HTML-001【强制】普通业务表单中的按钮必须明确声明操作类型
 
@@ -549,6 +561,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - 核对动态渲染组件是否可能被复用在父级 <form> 内，若存在该可能则显式声明 type="button"
 
 ---
+
+<a id="fe-html-002"></a>
 
 ### FE-HTML-002【强制】交互控件优先使用原生语义标签，表单输入必须关联明确 label
 
@@ -659,6 +673,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 ---
 
+<a id="fe-html-003"></a>
+
 ### FE-HTML-003【推荐】按内容层次组织标题，让页面可以按结构阅读
 
 - **English**: Use headings to expose the page structure
@@ -724,6 +740,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 ---
 
+<a id="fe-html-004"></a>
+
 ### FE-HTML-004【强制】按图片用途和媒体内容提供等价信息
 
 - **English**: Provide alternatives that preserve the purpose of media
@@ -783,6 +801,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - 关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。
 
 ---
+
+<a id="fe-html-005"></a>
 
 ### FE-HTML-005【强制】把行导航与独立操作分开，区分事件传播和默认行为
 
@@ -861,6 +881,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 ---
 
+<a id="fe-html-006"></a>
+
 ### FE-HTML-006【推荐】让鼠标、回车和外部提交按钮共用表单入口
 
 - **English**: Route submission through the form
@@ -919,6 +941,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 ---
 
 ## 第 03 章 CSS、现代布局、响应式设计与样式工程
+
+<a id="fe-css-001"></a>
 
 ### FE-CSS-001【强制】避免无意义的重复普通属性声明
 
@@ -1003,6 +1027,8 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 - 核对简写属性覆盖长写属性的风险（由正式规则 FE-CSS-002 与 Stylelint declaration-block-no-shorthand-property-overrides 协同检查）
 
 ---
+
+<a id="fe-css-002"></a>
 
 ### FE-CSS-002【强制】禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排
 
@@ -1123,6 +1149,8 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 ---
 
+<a id="fe-css-003"></a>
+
 ### FE-CSS-003【推荐】使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器
 
 - **English**: Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors
@@ -1240,6 +1268,8 @@ button {
 
 ---
 
+<a id="fe-css-004"></a>
+
 ### FE-CSS-004【推荐】按内容选择 Flex 或 Grid，先验证最长的那一行
 
 - **English**: Choose layout from content constraints
@@ -1318,6 +1348,8 @@ button {
 
 ---
 
+<a id="fe-css-005"></a>
+
 ### FE-CSS-005【推荐】先找浮层的层叠上下文和裁剪祖先
 
 - **English**: Diagnose stacking contexts before raising z-index
@@ -1395,6 +1427,8 @@ button {
 - 在首行和末行打开浮层，滚动并缩放。浮层应重新对准目标或按设计关闭。检查可见项能否点击，关闭后焦点是否回到调用点。
 
 ---
+
+<a id="fe-css-006"></a>
 
 ### FE-CSS-006【推荐】让交互状态在换肤、触控和减少动效时仍可辨认
 
@@ -1478,6 +1512,8 @@ button {
 - 在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
 
 ---
+
+<a id="fe-css-007"></a>
 
 ### FE-CSS-007【参考】移动端按视口变化与安全区域布置底部操作
 

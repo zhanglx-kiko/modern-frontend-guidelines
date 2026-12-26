@@ -79,7 +79,7 @@ export default defineConfig({
             items: [
               { text: '快速接入指南', link: '/getting-started' },
               { text: '手册总览与凡例', link: '/guide/overview' },
-              { text: '框架与 SSR 样板', link: '/examples' },
+              { text: '框架样板与渲染验证', link: '/examples' },
               { text: '场景与开发审核清单', link: '/scenarios' },
               { text: 'AI 工具模板与 Agent Skill', link: '/ai-and-skills' },
               { text: '贡献与治理流程', link: '/contributing' }
