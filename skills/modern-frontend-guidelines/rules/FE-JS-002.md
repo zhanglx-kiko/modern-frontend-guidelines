@@ -18,7 +18,7 @@
 
 ## 验证方法
 
-静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`、ESLint `no-empty`、ESLint `no-restricted-syntax`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 检查判空输入是否可能包含 document.all，其余比较包括 typeof 均优先使用严格比较
 - 核对并发任务选用 Promise.all（全部成功才采用结果，不能回滚）还是 Promise.allSettled（部分成功容错语义）是否与业务需求一致，且 Promise.all 失败时已评估是否需取消其余未完成请求

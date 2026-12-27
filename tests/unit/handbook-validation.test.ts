@@ -143,7 +143,7 @@ function createLightweightFileRefRepoCopy(): string {
     if (fs.existsSync(src)) {
       const dst = path.join(dir, relFile);
       fs.mkdirSync(path.dirname(dst), { recursive: true });
-      fs.copyFileSync(src, dst);
+      fs.cpSync(src, dst, { recursive: true });
     }
   }
   fs.cpSync(path.join(repoRoot, 'fixtures'), path.join(dir, 'fixtures'), { recursive: true });
@@ -1071,6 +1071,7 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
 });
 
 describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production config & fixture verification regressions', () => {
+  // 子进程真跑 verify:fixtures：55 份夹具 + 59 个生产目标，慢机器上要 25s 以上，超时给 60s。
   it('passes verify:fixtures in fresh subprocess under normal env (without TSESTREE_SINGLE_RUN) (A)', () => {
     const handbook = validateHandbook(repoRoot);
     expect(handbook.valid).toBe(true);
@@ -1094,7 +1095,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     );
     expect(normalProc.stdout).toContain('[default-stylelint]');
     expect(normalProc.stdout).toContain('probeHits=2');
-  }, 25_000);
+  }, 60_000);
 
   it('passes verify:fixtures in fresh subprocess under CI=true (without TSESTREE_SINGLE_RUN) (A)', () => {
     const handbook = validateHandbook(repoRoot);
@@ -1117,7 +1118,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(ciProc.stdout).toContain(`Verified ${expectedProdTargets} production target path(s)`);
     expect(ciProc.stdout).toContain('[default-stylelint]');
     expect(ciProc.stdout).toContain('probeHits=2');
-  }, 25_000);
+  }, 60_000);
 
   it('fails in isolated subprocess under normal env when production app TS rule is disabled while fixtures stay enabled (A / C)', () => {
     const tsOffRepo = createTempRepoCopy();
@@ -1136,7 +1137,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(tsOffProc.stderr).toContain('[scope=app-ts]');
     expect(tsOffProc.stderr).toContain('@typescript-eslint/no-floating-promises');
     expect(tsOffProc.stderr).toContain('severity 2');
-  }, 25_000);
+  }, 60_000);
 
   it('fails in isolated subprocess under CI=true when production app TS rule is disabled (A)', () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
@@ -1150,7 +1151,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(tsOffProc.status).not.toBe(0);
     expect(tsOffProc.stderr).toContain('[ProdConfig] FE-TS-001');
     expect(tsOffProc.stderr).toContain('[scope=app-ts]');
-  }, 25_000);
+  }, 60_000);
 
   it('fails in isolated subprocess under CI=true when TS type info is lost (A)', () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
@@ -1166,7 +1167,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(noTypeProc.stderr).toContain('[ProdConfig] FE-TS-001');
     expect(noTypeProc.stderr).toContain('[scope=app-ts]');
     expect(noTypeProc.stderr).toContain('missing TypeScript project/projectService');
-  }, 25_000);
+  }, 60_000);
 
   it('fails in isolated subprocess under CI=true when ignoreVoid is flipped to true (A)', () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
@@ -1180,7 +1181,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(ignoreVoidProc.status).not.toBe(0);
     expect(ignoreVoidProc.stderr).toContain('[ProdConfig] FE-TS-001');
     expect(ignoreVoidProc.stderr).toContain('ignoreVoid');
-  }, 25_000);
+  }, 60_000);
 
   it('fails verify:fixtures when default stylelint.config.mjs ignores fixtures/lint/compliant/** (B)', () => {
     const cssIgnoreRepo = createTempRepoCopy();
@@ -1197,7 +1198,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(failProc.status).not.toBe(0);
     expect(failProc.stderr).toContain('fixtures/lint/compliant/fe-css-001-clean-and-fallback.css');
     expect(failProc.stderr).toContain('ignored by default stylelint.config.mjs');
-  }, 25_000);
+  }, 60_000);
 
   it('fails verify:fixtures when FE-TS-001 drops app-ts targets while disabling app TS rule (C)', () => {
     const tsRuleOrig = fs.readFileSync(
@@ -1222,7 +1223,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(dropAppProc.status).not.toBe(0);
     expect(dropAppProc.stderr).toContain('[ProdScope] FE-TS-001');
     expect(dropAppProc.stderr).toContain('scope "app-ts"');
-  }, 25_000);
+  }, 60_000);
 
   it('fails verify:fixtures when FE-TS-001 drops unit-test-ts targets (C)', () => {
     const tsRuleOrig = fs.readFileSync(
@@ -1243,7 +1244,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(dropTestProc.status).not.toBe(0);
     expect(dropTestProc.stderr).toContain('[ProdScope] FE-TS-001');
     expect(dropTestProc.stderr).toContain('scope "unit-test-ts"');
-  }, 25_000);
+  }, 60_000);
 
   it('fails verify:fixtures when FE-TS-001 drops required targetScopes (C)', () => {
     const tsRuleOrig = fs.readFileSync(
@@ -1268,7 +1269,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(dropScopeProc.status).not.toBe(0);
     expect(dropScopeProc.stderr).toContain('[ProdScope] FE-TS-001');
     expect(dropScopeProc.stderr).toContain('must declare required scope "app-ts"');
-  }, 25_000);
+  }, 60_000);
 
   it('fails in isolated subprocess when production JS/MJS rule is disabled', () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
@@ -1284,7 +1285,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(jsOffProc.stderr).toContain('[scope=node-js-scripts]');
     expect(jsOffProc.stderr).toContain('no-unsafe-finally');
     expect(jsOffProc.stderr).toContain('severity 2');
-  }, 20_000);
+  }, 60_000);
 
   it('fails in isolated subprocess when production CSS rule is downgraded to warning', () => {
     const cssWarnRepo = createTempRepoCopy();
@@ -1301,7 +1302,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     const cssWarnProc = runFixtureVerifierSubprocess(cssWarnRepo);
     expect(cssWarnProc.status).not.toBe(0);
     expect(cssWarnProc.stderr).toContain('severity "error"');
-  }, 15_000);
+  }, 60_000);
 
   it('fails in isolated subprocess when critical option ignoreVoid is flipped to true', () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
@@ -1314,7 +1315,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     const ignoreVoidProc = runFixtureVerifierSubprocess(ignoreVoidRepo);
     expect(ignoreVoidProc.status).not.toBe(0);
     expect(ignoreVoidProc.stderr).toContain('ignoreVoid');
-  }, 15_000);
+  }, 60_000);
 
   it('fails when all fixtures of a rule or a single compliant fixture are deleted from manifest.json', async () => {
     const baseManifest = JSON.parse(
@@ -1682,7 +1683,7 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
       const src = path.join(gitFixture, rel);
       const dst = path.join(cleanDir, rel);
       fs.mkdirSync(path.dirname(dst), { recursive: true });
-      fs.copyFileSync(src, dst);
+      fs.cpSync(src, dst, { recursive: true });
     }
 
     const repoRes = verifyRepository(cleanDir);

@@ -16,7 +16,7 @@
 
 ## 验证方法
 
-人工评审 · 仅人工评审
+静态检查 + 人工评审（ESLint `lingxiao/no-anonymous-longlived-listener`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核查所有挂载在 window、document 或长生命周期对象上的 addEventListener 是否通过 AbortController signal 或稳定引用配合 removeEventListener 释放，未留下无法解绑的匿名监听
 - 核查所有 setInterval、长延时 setTimeout、requestAnimationFrame、ResizeObserver、IntersectionObserver、MutationObserver 及 WebSocket/EventSource 是否存在明确且幂等的清理逻辑

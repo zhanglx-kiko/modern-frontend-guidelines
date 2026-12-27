@@ -16,7 +16,7 @@
 
 ## 验证方法
 
-人工评审 · 仅人工评审
+静态检查 + 人工评审（typescript-eslint `@typescript-eslint/no-non-null-assertion`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 用 `tsc -p tsconfig.app.json --showConfig` 核对目标文件和选项。分别放入按钮、链接、空容器，只有按钮可被禁用，另外两种须报告结构错误。
 

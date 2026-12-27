@@ -789,7 +789,8 @@ describe('R4-B FE-SSR-004 extracted positive examples build cleanly on locked Sv
       );
       expect(buildRes.status, `vite build failed:\n${buildRes.stdout}\n${buildRes.stderr}`).toBe(0);
     },
-    30_000
+    // svelte-check + vite build 在慢机器上超过 30s，超时只防挂死不判性能
+    180_000
   );
 });
 

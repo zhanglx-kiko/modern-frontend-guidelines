@@ -23,7 +23,7 @@
 
 ## 验证方法
 
-浏览器测试 + 人工评审 · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核查模板与 JSX 中是否存在绑定 click 事件的 &lt;div&gt;、&lt;span&gt; 或 &lt;p&gt; 伪按钮，改为原生 &lt;button type="button|submit"&gt; 或 &lt;a href&gt;
 - 核查每个 &lt;input&gt;、&lt;select&gt;、&lt;textarea&gt; 是否具有明确关联的 &lt;label&gt;（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签

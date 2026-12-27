@@ -2,21 +2,23 @@
 
 # 14-15 浏览器性能、资源生命周期与前端安全编码
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **11** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **13** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-PERF-001` | 【推荐】 | 14 | 依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强 | 人工评审 |
 | `FE-PERF-002` | 【参考】 | 14 | 使用 Core Web Vitals 区分现场数据与实验室测量并按量化瓶颈优化 | 人工评审 |
-| `FE-PERF-003` | 【强制】 | 14 | 长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放 | 人工评审 |
+| `FE-PERF-003` | 【强制】 | 14 | 长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放 | 静态检查 + 人工评审（ESLint `lingxiao/no-anonymous-longlived-listener`） |
 | `FE-PERF-004` | 【推荐】 | 14 | 让首屏关键资源尽早被发现，延后屏外开销 | 人工评审 |
 | `FE-PERF-005` | 【参考】 | 14 | 把输入延迟追到长任务、列表渲染或模块加载 | 人工评审 |
-| `FE-SEC-001` | 【强制】 | 15 | 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点 | 人工评审 |
-| `FE-SEC-002` | 【强制】 | 15 | 严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界 | 人工评审 |
+| `FE-PERF-006` | 【推荐】 | 14 | 把长任务切成小片并让出主线程，yield 方式按浏览器可用性选 | 人工评审 |
+| `FE-SEC-001` | 【强制】 | 15 | 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`） |
+| `FE-SEC-002` | 【强制】 | 15 | 严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-SEC-003` | 【强制】 | 15 | 把登录回跳和跳转参数限制在获准目标内 | 人工评审 |
 | `FE-SEC-004` | 【强制】 | 15 | 区分登录凭据、跨站写入防护与资源授权 | 人工评审 |
 | `FE-SEC-005` | 【强制】 | 15 | 对文件接收、读取和预览分别设防 | 人工评审 |
 | `FE-SEC-006` | 【推荐】 | 15 | 为第三方脚本限定权限、数据和退出路径 | 人工评审 |
+| `FE-SEC-007` | 【推荐】 | 15 | 先以报告模式演练 CSP，再分阶段切换到强制模式 | 人工评审 |
 
 ## 第 14 章 浏览器兼容性、性能优化、资源与内存管理
 
@@ -140,9 +142,9 @@ export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
 
 #### 依据与边界
 
-- OFFICIAL · web.dev — Web Platform Baseline（2026-12-18）。Web Platform Baseline 定义了主流核心浏览器引擎（Chrome、Edge、Firefox、Safari）跨引擎支持状态：Newly Available 表示全部核心引擎最新稳定版已支持，Widely Available 表示进入全引擎支持后已稳定普及超过 30 个月，可用于客观评估 Web 平台特性的通用可用性。 Baseline 反映跨主流核心引擎的通用普及阶段，不能代替项目真实用户设备分布核查（如受控内网旧内核或嵌入式 WebView），且构建配置中的语法 target 并不等同于运行时 polyfill 覆盖或真机实测结果。
-- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-18）。AbortSignal.timeout 的可用性须运行时探测，不支持时以 AbortController 加定时器回退。 探测写法与回退策略为凌霄版工程要求。
-- STANDARD · W3C CSS Values and Units Level 4（2026-12-18）。dvh 等动态视口单位须以 vh 回退声明打底，旧引擎忽略不认识的声明而保留回退值。 回退顺序与 @supports 探测范围为凌霄版工程要求。
+- OFFICIAL · web.dev — Web Platform Baseline（2026-12-27）。Web Platform Baseline 定义了主流核心浏览器引擎（Chrome、Edge、Firefox、Safari）跨引擎支持状态：Newly Available 表示全部核心引擎最新稳定版已支持，Widely Available 表示进入全引擎支持后已稳定普及超过 30 个月，可用于客观评估 Web 平台特性的通用可用性。 Baseline 反映跨主流核心引擎的通用普及阶段，不能代替项目真实用户设备分布核查（如受控内网旧内核或嵌入式 WebView），且构建配置中的语法 target 并不等同于运行时 polyfill 覆盖或真机实测结果。
+- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。AbortSignal.timeout 的可用性须运行时探测，不支持时以 AbortController 加定时器回退。 探测写法与回退策略为凌霄版工程要求。
+- STANDARD · W3C CSS Values and Units Level 4（2026-12-27）。dvh 等动态视口单位须以 vh 回退声明打底，旧引擎忽略不认识的声明而保留回退值。 回退顺序与 @supports 探测范围为凌霄版工程要求。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版要求工程团队区分“编译/打包语法目标”“运行时 Web API 与 CSS 支持”及“实机浏览器验证结论”，禁止仅凭 build 通过就对外宣称多浏览器兼容。 本条为【推荐】级兼容治理实践；具体采用的 Baseline 年份或浏览器版本下限由各项目依据受众数据明确登记。
 
 #### 人工评审要点
@@ -283,9 +285,9 @@ export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: s
 
 #### 依据与边界
 
-- OFFICIAL · web.dev · Cumulative Layout Shift（2026-12-18）。CLS 取会话窗口中最大的意外布局偏移分数。 单次实验室记录不能推断现场分位数。
-- OFFICIAL · web.dev — Web Vitals (LCP, INP, CLS)（2026-12-18）。web.dev Core Web Vitals 官方文档定义了三项核心用户体验指标：LCP（最大内容绘制，良好 &lt;= 2.5s）、INP（下次绘制交互延迟，良好 &lt;= 200ms，已正式取代旧指标 FID）与 CLS（累积布局偏移，良好 &lt;= 0.1），并明确了真实用户现场数据（RUM / p75）与实验室测量（Lighthouse 等）的职责差异。 Core Web Vitals 是业界广泛采用的官方用户体验度量基准，而非 W3C 强制标准；实验室单次跑分不能反映真实用户的网络波动、低端设备性能以及完整页面生命周期交互（尤其是 INP）。
-- OFFICIAL · web.dev · Optimize LCP（2026-12-18）。LCP 优化专项：资源发现与优先级决定 LCP 元素渲染时机，fetchpriority 用于纠正发现过晚或优先级被低估。 INP 近最差值口径以 Core Web Vitals 文档为准，本仓无 INP 专项来源登记。
+- OFFICIAL · web.dev · Cumulative Layout Shift（2026-12-27）。CLS 取会话窗口中最大的意外布局偏移分数。 单次实验室记录不能推断现场分位数。
+- OFFICIAL · web.dev — Web Vitals (LCP, INP, CLS)（2026-12-27）。web.dev Core Web Vitals 官方文档定义了三项核心用户体验指标：LCP（最大内容绘制，良好 &lt;= 2.5s）、INP（下次绘制交互延迟，良好 &lt;= 200ms，已正式取代旧指标 FID）与 CLS（累积布局偏移，良好 &lt;= 0.1），并明确了真实用户现场数据（RUM / p75）与实验室测量（Lighthouse 等）的职责差异。 Core Web Vitals 是业界广泛采用的官方用户体验度量基准，而非 W3C 强制标准；实验室单次跑分不能反映真实用户的网络波动、低端设备性能以及完整页面生命周期交互（尤其是 INP）。
+- OFFICIAL · web.dev · Optimize LCP（2026-12-27）。LCP 优化专项：资源发现与优先级决定 LCP 元素渲染时机，fetchpriority 用于纠正发现过晚或优先级被低估。 INP 近最差值口径以 Core Web Vitals 文档为准，本仓无 INP 专项来源登记。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将本条定为【参考】级实践，强调先量化再优化、优先解决真实瓶颈，杜绝脱离测量数据的盲目微优化或将本地高分当作线上性能承诺。 作为【参考】级条款，不得默认设为阻塞所有前端仓库合并的僵化跑分门禁；团队应结合业务形态设定切合实际的监控与预算。
 
 #### 人工评审要点
@@ -303,7 +305,7 @@ export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: s
 - **English**: Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit
 - **Summary**: Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime / test；语言：typescript / javascript（ES2022+）；浏览器说明：支持 AbortController、AbortSignal 及 addEventListener signal 选项的现代浏览器与 Node.js 运行时；场景：window/document 全局事件监听、定时器、ResizeObserver/IntersectionObserver/MutationObserver 生命周期管理；组件卸载、路由切换与控制器销毁时的在途异步请求中止与僵尸回调防护
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（ESLint `lingxiao/no-anonymous-longlived-listener`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-API-008`、`FE-ASYNC-001`、`FE-REACT-003`、`FE-VUE-002`、`FE-ANG-002`、`FE-SVELTE-002`
 
 #### 正文规定
@@ -439,13 +441,14 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 连续打开、关闭再打开。每次触发同一操作，打开时只响应一次，关闭后零次。让旧异步回调迟到，确认它不会把新面板状态清空。
 
-- **仅人工评审与项目运行期验证（`manual-only`）**：通用脚本中的资源申请与释放往往跨越函数和类方法边界，通用静态检查器无法可靠保证配对释放。
+- **静态检查切片（`static`，`partial`）**：本地自定义规则 `lingxiao/no-anonymous-longlived-listener`（`scripts/eslint-rules/`）查 `window`/`document`/`globalThis` 上匿名监听且没给 `signal`、不是 `once: true` 的写法，只开应用源码与脚本，测试块关掉；命名函数、`signal`、`once`、局部元素放行，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：定时器、Observer、对象 URL、在途请求的释放跨函数跨生命周期，静态查不到，仍靠评审与运行期验证。
 - **落地验收建议**：在组件和控制器单元测试中显式断言卸载或 `dispose()` 后监听器移除、定时器不再触发、`observer.disconnect()` 与 `signal.aborted === true`；在复杂 SPA 验收阶段结合浏览器 DevTools Memory 面板反复切换路由比对堆快照，排查分离 DOM（Detached DOM）与残留定时器。
 
 #### 依据与边界
 
-- OFFICIAL · MDN · URL.revokeObjectURL()（2026-12-18）。对象 URL 结束使用后应撤销。 触发点击不证明下载消费者已经接管。
-- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-18）。WHATWG DOM 标准定义了 AbortController 与 AbortSignal（含 aborted、reason 语义），可作为统一取消信号协同解除 addEventListener({ signal }) 事件监听并中止 fetch 等支持信号传播的异步操作。 DOM 标准提供取消信号原语，但不会在组件卸载或作用域退出时自动触发 abort()，也无法自动回收未绑定信号的定时器、Observer 或长连接；对称清理仍须由应用代码与框架清理钩子显式落实。
+- OFFICIAL · MDN · URL.revokeObjectURL()（2026-12-27）。对象 URL 结束使用后应撤销。 触发点击不证明下载消费者已经接管。
+- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。WHATWG DOM 标准定义了 AbortController 与 AbortSignal（含 aborted、reason 语义），可作为统一取消信号协同解除 addEventListener({ signal }) 事件监听并中止 fetch 等支持信号传播的异步操作。 DOM 标准提供取消信号原语，但不会在组件卸载或作用域退出时自动触发 abort()，也无法自动回收未绑定信号的定时器、Observer 或长连接；对称清理仍须由应用代码与框架清理钩子显式落实。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将事件监听、定时器、Observer、长连接及在途请求的对称释放列为强制工程可靠性条款，用于消除单页应用长期运行后的内存泄漏、重复订阅累加与已销毁视图上的僵尸回调。 本条为跨框架通用资源治理原则，具体清理入口应结合 React Effect cleanup、Vue onUnmounted/onWatcherCleanup、Angular DestroyRef 或 Svelte $effect teardown 等框架机制协同落地。
 
 #### 人工评审要点
@@ -511,8 +514,8 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 #### 依据与边界
 
-- OFFICIAL · web.dev · Optimize LCP（2026-12-18）。LCP 图片等待脚本或懒加载会推迟资源请求；fetchpriority 可纠正已发现但优先级被低估的 LCP 图。 只有实际首屏候选才有优先加载的理由。
-- OFFICIAL · web.dev · Best practices for fonts（2026-12-18）。字体发现和渲染策略会改变文本出现时间及布局。 字体回退与字宽匹配需要检查具体语言。
+- OFFICIAL · web.dev · Optimize LCP（2026-12-27）。LCP 图片等待脚本或懒加载会推迟资源请求；fetchpriority 可纠正已发现但优先级被低估的 LCP 图。 只有实际首屏候选才有优先加载的理由。
+- OFFICIAL · web.dev · Best practices for fonts（2026-12-27）。字体发现和渲染策略会改变文本出现时间及布局。 字体回退与字宽匹配需要检查具体语言。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。用冷缓存请求瀑布决定优先级，单独验字体替换前后的阅读与布局。 纯文本首屏不需要虚构关键图片。
 
 #### 人工评审要点
@@ -598,12 +601,110 @@ async function buildPreview(rows, formatRow, show) {
 
 #### 依据与边界
 
-- OFFICIAL · web.dev · Optimize long tasks（2026-12-18）。主线程上超过 50 ms 的任务属于长任务，任务间隙给其他工作提供机会。 50 ms 用于诊断，不能保证单次交互达标。
+- OFFICIAL · web.dev · Optimize long tasks（2026-12-27）。主线程上超过 50 ms 的任务属于长任务，任务间隙给其他工作提供机会。 50 ms 用于诊断，不能保证单次交互达标。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。分片要能丢弃过期结果，代码拆分要验首次使用和加载失败。 短列表不必虚拟化，示例的 8 ms 只是试验起点。
 
 #### 人工评审要点
 
 - 复核样本规模、冷暖缓存、焦点是否随回收行丢失及过期提交次数。
+
+---
+
+<a id="fe-perf-006"></a>
+
+### FE-PERF-006【推荐】把长任务切成小片并让出主线程，yield 方式按浏览器可用性选
+
+- **English**: Slice long tasks and yield to the main thread, choosing the yield mechanism by availability
+- **Summary**: Break interaction-blocking work into time-boxed slices, feature-detect scheduler.yield with a setTimeout fallback, and keep stale work from committing after a yield.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：点击筛选后要处理几万行数据，按钮按下后界面半天没反应；输入框边打字边做重计算校验或高亮，INP 居高不下
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-PERF-001`、`FE-PERF-002`、`FE-PERF-005`、`FE-JS-004`
+
+#### 正文规定
+
+场景很具体：用户点了「筛选」，要处理三万行数据，按钮按下去像没按一样，过半秒界面才动。INP 量的是从交互到下一次绘制的整段时间，中间分三段——等主线程空出来的输入延迟、事件处理本身的耗时、处理完到画上屏幕的呈现延迟。FE-PERF-005 讲怎么把延迟追到具体工作，本条讲追到之后、留在主线程上的活怎么切。切分和让出主要救前两段；呈现延迟若来自 DOM 太大、布局太重，让出再多次也没用，那是另一笔账。
+
+1. **按时间切，不按条数切。** 每片给一个时间预算，片内逐项处理、超时就让出。预算取多少没有标准答案：50ms 是长任务的诊断线，单片贴着 50ms 切，输入照样要等近 50ms；实践中常从 8–16ms 起步再按低端机实测调整，这只是试验起点不是规范值。反过来也别逐项 yield——每让出一次都要排一个新任务，活没干多少，调度开销先把总时长撑长了。
+2. **yield 方式先探测、必回退。** `scheduler.yield()` 是目前最顺手的让出方式：等它返回时后续代码已经排进后续任务，浏览器在这中间能先处理排队中的输入；它的续延任务还会排在同优先级普通任务前面，恢复得比 `setTimeout` 回退快。但它还不是 Baseline——核验时 Chrome/Edge 129+、Firefox 142+ 有，Safari 没有。直接裸调用 `scheduler.yield()` 在 Safari 上会当场抛错，所以必须先探测 `globalThis.scheduler?.yield`，没有就回退到 `setTimeout(resolve, 0)`。回退路径排在任务队列尾部、嵌套定时器还可能被钳制到约 4ms，恢复慢一点是正常的，功能不能因此打折。两个常见误会要避开：`await Promise.resolve()` 只是排微任务，微任务会在浏览器处理输入和绘制之前被一口气跑完，等于没让；`requestAnimationFrame` 是等下一帧绘制前回调，页面隐藏时可能长期不触发，它不是通用的让出手段。
+3. **优先级别想当然。** 普通事件处理里调用 `scheduler.yield()`，续延任务是默认的 `user-visible` 优先级；只有当代码本身跑在 `scheduler.postTask()` 的任务里时，yield 才继承那个任务的优先级和中止信号。想让后台批处理给交互让路，要么把批处理放进低优先级的 `postTask`，要么老老实实靠切片预算控制占用，别指望 yield 自动变聪明。可延后、可丢弃的活（预热缓存、埋点补发）可以用 `requestIdleCallback`，但要带 `timeout`，忙碌页面上空闲期可能迟迟不来。
+4. **先反馈，再干活；恢复时先验明正身。** 点击后先把按下态、加载指示这类可见反馈画出来，再 yield 一次去做重活——顺序反了，用户看到的就是「点了没反应」。每片恢复执行前先检查：这个任务还是当前意图吗？查询已经切换、组件已经卸载、用户已经取消，就直接停，不要把过期结果提交上去。让出期间抛出的错误要有出口，不能变成未处理拒绝。
+
+#### 原因与典型错误后果
+
+最常见的假修复是把循环改成 `async` 再逐项 `await Promise.resolve()`，代码看起来异步了，主线程其实一口气跑完全部行才轮到输入，INP 纹丝不动。另一种是只在 Chrome 里测过就裸用 `scheduler.yield()`，上线后 Safari 用户点筛选直接报错，功能整个没了。还有一种更隐蔽：片切得极细、每行都让出，低端机上总时长翻倍，用户等得更久，还以为是数据变多了。
+
+#### 正例
+
+```js
+// 探测在前、回退在后：Safari 没有 scheduler.yield，走 setTimeout 一样能让出
+function yieldToMain() {
+  if (typeof globalThis.scheduler?.yield === 'function') {
+    return globalThis.scheduler.yield();
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+// budgetMs 是试验起点，按目标设备实测调整；isCurrent 由调用方提供，
+// 查询切换或组件卸载后返回 false，过期切片直接停、不提交
+async function filterRows(rows, match, { budgetMs = 8, isCurrent, show, onError }) {
+  const result = [];
+  let sliceStart = performance.now();
+  try {
+    for (const row of rows) {
+      if (!isCurrent()) return;
+      if (match(row)) result.push(row);
+      if (performance.now() - sliceStart >= budgetMs) {
+        await yieldToMain();
+        if (!isCurrent()) return;
+        sliceStart = performance.now();
+      }
+    }
+    if (isCurrent()) show(result);
+  } catch (error) {
+    if (isCurrent()) onError(error);
+  }
+}
+```
+
+调用方先画反馈再启动重活：按钮按下态或加载指示先上屏，然后才调用 `filterRows`，不要等三万行筛完才第一次更新界面。
+
+#### 反例
+
+```js
+async function filterRows(rows, match, show) {
+  const result = [];
+  for (const row of rows) {
+    await Promise.resolve(); // 微任务不让出主线程，输入照样排队
+    if (match(row)) result.push(row);
+  }
+  show(result);
+}
+
+async function refresh(rows, match, show) {
+  await scheduler.yield(); // 未探测：Safari 上 scheduler 不存在，直接抛错
+  show(rows.filter(match));
+}
+```
+
+#### 例外与检查边界
+
+单次不可分割的同步调用切不开，比如解析一个超大 JSON、一次昂贵的同步布局读取——在它前后 yield 只是摆样子。这类活要么移入 Worker（数据能结构化克隆或转移时），要么改成分段解析、流式处理。总耗时本就远低于一帧的工作不必切片。纯计算且量大的活优先评估 Worker，见 FE-PERF-005；本条只管决定留在主线程上的那部分。
+
+在目标设备（或 CPU 限速）下录制筛选交互的性能时间线：最长任务应被切开，片间能看到输入被处理，总时长不因切片明显变长。再把探测分支关掉模拟无 `scheduler.yield` 的浏览器，同一交互应走回退路径正常完成。切片途中切换查询，旧结果不得覆盖新界面。
+
+本仓未在真实设备上测 INP，切片预算、回退路径的恢复延迟与 Safari 实际表现须在目标应用验收；`scheduler.yield` 的兼容口径以核验日 MDN 记载为准，合并前建议复核。
+
+#### 依据与边界
+
+- OFFICIAL · MDN · Scheduler: yield() method（2026-12-27）。scheduler.yield() 返回一个 Promise，等待它会把后续代码排到后续任务里执行，期间浏览器可以先处理输入等待办工作；默认优先级为 user-visible 且续延任务进入同优先级的优先队列，只有在 scheduler.postTask() 任务内调用时才继承该任务的优先级与中止信号；MDN 要求用 globalThis.scheduler?.yield 做特性探测。 该 API 在 MDN 标为 Limited availability、非 Baseline，核验日兼容数据为 Chrome/Edge 129+、Firefox 142+，Safari 尚不支持；让出只给浏览器处理输入与绘制的机会，不保证某次绘制一定发生，也切不开单个不可分割的同步调用。
+- OFFICIAL · web.dev · Optimize long tasks（2026-12-27）。主线程上超过 50 ms 的任务属于长任务，会推迟输入处理；把长任务拆开、在片间让出主线程，输入才有机会插进来。 50 ms 是诊断线不是切片预算；切片多细要按目标设备实测，片太细时调度开销本身会拖慢总时长。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。切片须带时间预算与过期检查，让出后恢复时先确认任务仍是当前意图再继续或提交；先给用户可见反馈再做重活，反馈与重活不要挤在同一个同步块里。 纯计算且数据可转移时 Worker 往往更合适（见 FE-PERF-005）；本条管的是留在主线程上的工作怎么切、怎么让。
+
+#### 人工评审要点
+
+- 在无 scheduler.yield 的浏览器（或手动关掉探测分支）上跑同一交互，确认回退路径不报错且仍能让出
+- 录制性能时间线，确认最长任务被切开、输入能在片间得到处理，且总时长没有因切片过细明显变长
+- 切片途中切换查询或离开页面，确认过期结果不提交、未处理拒绝不出现
 
 ---
 
@@ -616,7 +717,7 @@ async function buildPreview(rows, formatRow, show) {
 - **English**: Render untrusted text as plain text by default and forbid unsanitized writes to dangerous HTML sinks
 - **Summary**: Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / hydration / client-runtime；语言：html / javascript / typescript；浏览器说明：所有现代桌面与移动浏览器及主流前端模板渲染引擎（原生 DOM、React、Vue、Angular、Svelte）；场景：用户输入、URL 查询参数、API 响应文案与 Markdown 摘要渲染；受控富文本片段展示与动态外部链接 href 绑定
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-SEC-003`、`FE-SEC-005`、`FE-HTML-002`、`FE-API-001`、`FE-SEC-002`
 
 #### 正文规定
@@ -755,14 +856,15 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 - 仅当业务明确需要保留有限富文本排版（如受控帮助中心正文、公告编辑器输出）时，允许通过集中封装、经安全评审的 DOM 级白名单净化器渲染受控 HTML，并须同步收敛允许标签、属性与安全协议。
 - 完全由仓库内受审源代码在构建期静态生成、且不包含任何运行期外部输入插值的静态只读片段（如内置静态图标模板），经评审确认无外部数据流入后可按静态资源管理。
 
-- **仅人工评审与项目安全测试（`manual-only`）**：本仓未启用覆盖多框架模板的通用安全静态分析规则；工程中应结合源码扫描（检索 `innerHTML`、`insertAdjacentHTML`、`dangerouslySetInnerHTML`、`v-html`、`{@html}`）、安全评审以及针对净化封装和协议白名单的单元测试落实防线。
+- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
+- **人工评审边界（`manual`）**：净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。
 - **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Cross Site Scripting Prevention（2026-12-25）。OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。 仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。
-- OFFICIAL · MDN Web Docs — Element.innerHTML (Security considerations)（2026-12-18）。MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。 MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。
-- INDUSTRY · OWASP — Cross Site Scripting (XSS) Defense Reference（2026-12-25）。OWASP XSS 概览页用于说明 XSS 的攻击类别、常见注入上下文和防护入口，并引导读者使用专门的防护指南。 概览页不作为 Output Encoding、HTML Sanitization 或 Safe Sinks 具体章节的依据；这些要求以 owasp-html-sanitization 登记的防护指南为准。
+- INDUSTRY · OWASP · Cross Site Scripting Prevention（2026-12-27）。OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。 仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。
+- OFFICIAL · MDN Web Docs — Element.innerHTML (Security considerations)（2026-12-27）。MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。 MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。
+- INDUSTRY · OWASP — Cross Site Scripting (XSS) Defense Reference（2026-12-27）。OWASP XSS 概览页用于说明 XSS 的攻击类别、常见注入上下文和防护入口，并引导读者使用专门的防护指南。 概览页不作为 Output Encoding、HTML Sanitization 或 Safe Sinks 具体章节的依据；这些要求以 owasp-html-sanitization 登记的防护指南为准。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“默认纯文本输出、禁止未净化直写 innerHTML / dangerouslySetInnerHTML / v-html / {@html}、显式校验动态链接协议白名单”确立为强制前端安全红线。 仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。
 
 #### 人工评审要点
@@ -781,7 +883,7 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 - **English**: Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries
 - **Summary**: Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / client-runtime / delivery；语言：typescript / javascript / html；浏览器说明：所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）；场景：前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发；外部链接新窗口打开（target="_blank"）与前端日志/错误遥测敏感头脱敏
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-SEC-003`、`FE-SEC-004`、`FE-SEC-001`、`FE-SEC-005`、`FE-SSR-001`、`FE-SSR-002`、`FE-ENG-002`
 
 #### 正文规定
@@ -882,18 +984,19 @@ export async function callThirdPartyDirectlyFromBrowser(
 
 用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。
 
-- **仅人工评审与项目安全门禁（`manual-only`）**：本仓未内置针对任意业务仓库的秘密扫描器，也无法通过单一语法 lint 判断某环境变量是否属于敏感凭据。
+- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`、以及 `target="_blank"` 缺 `noopener`/`noreferrer`（缺哪个报哪个），由选择器拦截，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）、日志脱敏查不到，本仓也未内置针对任意业务仓库的秘密扫描器。
 - **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）、构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）与客户端日志脱敏单元测试纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML · Link types（2026-12-18）。HTML 区分新窗口 opener 和来源信息的传递。 显式同时设置两项属于本手册的外链策略。
-- FRAMEWORK · Nuxt · Runtime Config（2026-12-25）。Nuxt 4 的 public 运行时配置对客户端可见。 是否公开取决于最终下发范围。
+- STANDARD · WHATWG HTML · Link types（2026-12-27）。HTML 区分新窗口 opener 和来源信息的传递。 显式同时设置两项属于本手册的外链策略。
+- FRAMEWORK · Nuxt · Runtime Config（2026-12-27）。Nuxt 4 的 public 运行时配置对客户端可见。 是否公开取决于最终下发范围。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、新窗口外链显式标注 rel="noopener noreferrer"、前端日志与遥测强制脱敏 Authorization/Cookie 等凭据”确立为强制安全红线。 属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。
-- TOOL · Vite · Env Variables and Modes（2026-12-25）。Vite 以 VITE_ 前缀向客户端暴露环境变量，暴露即公开。 只支撑 Vite 前缀口径，其他框架前缀见各自来源。
-- FRAMEWORK · Next.js · Environment Variables（2026-12-25）。Next.js 以 NEXT_PUBLIC_ 前缀把变量打包进浏览器产物。 只支撑 Next.js 前缀口径，运行时服务端变量不得以此方式下发。
-- FRAMEWORK · SvelteKit · Environment Variables（2026-12-25）。SvelteKit 的 PUBLIC_ 变量为公开变量，可进入客户端。 只支撑 SvelteKit 前缀口径，私有变量须走服务端模块。
-- STANDARD · WHATWG Fetch Standard（2026-12-20）。本条仅借 Fetch 说明浏览器侧构造并发送的请求头对客户端可见：任何发送自浏览器的静态密钥头均对客户端完全可见。 Fetch 标准不提供隐藏私有密钥的能力；登记表 section 其余锚点不构成本条依据。
+- TOOL · Vite · Env Variables and Modes（2026-12-27）。Vite 以 VITE_ 前缀向客户端暴露环境变量，暴露即公开。 只支撑 Vite 前缀口径，其他框架前缀见各自来源。
+- FRAMEWORK · Next.js · Environment Variables（2026-12-27）。Next.js 以 NEXT_PUBLIC_ 前缀把变量打包进浏览器产物。 只支撑 Next.js 前缀口径，运行时服务端变量不得以此方式下发。
+- FRAMEWORK · SvelteKit · Environment Variables（2026-12-27）。SvelteKit 的 PUBLIC_ 变量为公开变量，可进入客户端。 只支撑 SvelteKit 前缀口径，私有变量须走服务端模块。
+- STANDARD · WHATWG Fetch Standard（2026-12-27）。本条仅借 Fetch 说明浏览器侧构造并发送的请求头对客户端可见：任何发送自浏览器的静态密钥头均对客户端完全可见。 Fetch 标准不提供隐藏私有密钥的能力；登记表 section 其余锚点不构成本条依据。
 
 #### 人工评审要点
 
@@ -963,7 +1066,7 @@ function returnPath(query) {
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Unvalidated Redirects and Forwards（2026-12-18）。使用短标识映射受信目标能避免直接信任输入 URL。 客户端映射只约束界面入口，服务端重定向也要执行自己的校验。URL 解析口径（基址、编码规范化、userinfo/端口/IDN 等）为本条 LX 清单，来源登记尚无 WHATWG URL 条目，补登记前不得把清单细节冒充该标准原文。
+- INDUSTRY · OWASP · Unvalidated Redirects and Forwards（2026-12-27）。使用短标识映射受信目标能避免直接信任输入 URL。 客户端映射只约束界面入口，服务端重定向也要执行自己的校验。URL 解析口径（基址、编码规范化、userinfo/端口/IDN 等）为本条 LX 清单，来源登记尚无 WHATWG URL 条目，补登记前不得把清单细节冒充该标准原文。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。跳转目标与访问权限分别校验，限制转发参数。 开放互联网书签允许用户自主选择站外地址，需明确显示目的地。
 
 #### 人工评审要点
@@ -1030,9 +1133,9 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Cross-Site Request Forgery Prevention（2026-12-18）。本条仅引用 SameSite Cookie 属性与同步令牌（Synchronizer Token）两部分：会话写入可采用服务端校验的同步令牌，SameSite 能提供额外防护。 令牌模式依赖会话契约，不要求所有认证方案使用同一机制。Cookie 属性判据、Origin/Fetch Metadata 与 CORS 细节为本条 LX 清单，来源登记尚无 OWASP Session Management / CORS 条目，补登记前不得冒充其原文。
-- INDUSTRY · OWASP · HTML5 Security（2026-12-18）。同源脚本能读本地存储中的会话标识。 可读性与服务端授予权限是两件事。
-- STANDARD · WHATWG Fetch Standard（2026-12-20）。请求凭据模式和跨源响应共享是不同判断。 浏览器限制脚本读取响应，不能据此认定服务端没有收到写入。
+- INDUSTRY · OWASP · Cross-Site Request Forgery Prevention（2026-12-27）。本条仅引用 SameSite Cookie 属性与同步令牌（Synchronizer Token）两部分：会话写入可采用服务端校验的同步令牌，SameSite 能提供额外防护。 令牌模式依赖会话契约，不要求所有认证方案使用同一机制。Cookie 属性判据、Origin/Fetch Metadata 与 CORS 细节为本条 LX 清单，来源登记尚无 OWASP Session Management / CORS 条目，补登记前不得冒充其原文。
+- INDUSTRY · OWASP · HTML5 Security（2026-12-27）。同源脚本能读本地存储中的会话标识。 可读性与服务端授予权限是两件事。
+- STANDARD · WHATWG Fetch Standard（2026-12-27）。请求凭据模式和跨源响应共享是不同判断。 浏览器限制脚本读取响应，不能据此认定服务端没有收到写入。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。隔离用户态，禁止把按钮显隐或本地声明当成授权。 无登录态的公开只读页无需生成会话令牌。
 
 #### 人工评审要点
@@ -1097,7 +1200,7 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · File Upload（2026-12-18）。文件声明类型可被伪造，存放位置与用户权限需要单独控制。 具体白名单、检查服务和隔离域由部署设计决定。响应头与沙箱形态（Content-Disposition、nosniff、CSP sandbox、iframe sandbox、隔离源）为本条 LX 清单，来源登记尚无对应 MDN/OWASP 条目，补登记前不得冒充其原文。
+- INDUSTRY · OWASP · File Upload（2026-12-27）。文件声明类型可被伪造，存放位置与用户权限需要单独控制。 具体白名单、检查服务和隔离域由部署设计决定。响应头与沙箱形态（Content-Disposition、nosniff、CSP sandbox、iframe sandbox、隔离源）为本条 LX 清单，来源登记尚无对应 MDN/OWASP 条目，补登记前不得冒充其原文。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。预览必须消费获准版本，不得直接以应用权限呈现不可信活动内容。 明确公开的静态资源可以按公开缓存策略读取。
 
 #### 人工评审要点
@@ -1159,12 +1262,86 @@ function recordCheckout(track, order) {
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Third Party JavaScript Management（2026-12-18）。页面内第三方脚本可接触页面数据，完整性校验和隔离有不同作用。 子资源完整性只核验指定资源的内容，不能审查运行时数据用途。SRI/CSP/Trusted Types 的具体语法为本条 LX 纵深要求，来源登记尚无对应 MDN 条目，补登记前不得冒充其原文。
+- INDUSTRY · OWASP · Third Party JavaScript Management（2026-12-27）。页面内第三方脚本可接触页面数据，完整性校验和隔离有不同作用。 子资源完整性只核验指定资源的内容，不能审查运行时数据用途。SRI/CSP/Trusted Types 的具体语法为本条 LX 纵深要求，来源登记尚无对应 MDN 条目，补登记前不得冒充其原文。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。对可选脚本记录负责人、触发条件和停用后的核心链路。 支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。
 
 #### 人工评审要点
 
 - 查明谁能改脚本、隔离形态（同页/跨源沙箱/最小字段转发）与 CSP script-src 配置
 - 复测拒绝与撤回：停采、清队列与监听器、必要时刷新后才算撤回生效，授权带时效
+
+---
+
+<a id="fe-sec-007"></a>
+
+### FE-SEC-007【推荐】先以报告模式演练 CSP，再分阶段切换到强制模式
+
+- **English**: Rehearse CSP in report-only mode before enforcing it
+- **Summary**: Roll out a Content Security Policy in report-only mode with a working reporting endpoint, triage violations, then enforce the same policy and keep reporting on.
+- **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / delivery / client-runtime；语言：any；场景：存量站点首次引入 CSP，或收紧既有 script-src/connect-src 等指令；含第三方脚本、内联脚本或多模板页面的站点评估强制 CSP 的破坏面
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-SEC-001`、`FE-SEC-006`、`FE-ENG-003`
+
+#### 正文规定
+
+场景：存量站点首次引入 CSP，或要收紧既有策略。直接强制的风险是把自家脚本、字体、接口与第三方组件一起拦下，且破坏面要等用户报错才知道；因此先演练、后强制，分四步走。
+
+1. **先上报告模式，且报告必须真的送得出去。** 用响应头 `Content-Security-Policy-Report-Only` 下发候选策略，并同时声明报告去向：以 `Reporting-Endpoints` 头定义端点名、策略内用 `report-to <端点名>` 引用；过渡期可再带已弃用的 `report-uri <URL>` 覆盖尚不支持 `report-to` 的浏览器（支持 `report-to` 的浏览器会忽略 `report-uri`，两个端点收到的报文格式不同，收集端须都能解析）。没有报告指令的报告模式等于没装：不拦截、也不上报。报告模式头不能写在 `<meta>` 里；`sandbox` 指令在报告模式下被忽略，不能靠它演练沙箱效果。报告模式不提供任何保护，对外口径不得宣称站点「已启用 CSP 防护」。
+2. **观察期按覆盖面而非天数验收。** 观察须覆盖主要页面模板、登录后链路与低频但关键的流程（如支付、找回密码、文件上传），低流量站点靠自然流量凑不齐覆盖时，须用自动化巡检或人工走查补齐。报告按来源分类处置：自有资源漏配就修代码或补最小来源；第三方合法依赖按 FE-SEC-006 评审后给最小指令；浏览器扩展、注入型工具产生的噪声只登记过滤，**严禁为消音把噪声来源写进白名单，更严禁加 `'unsafe-inline'`、`'unsafe-eval'` 或 `*` 让报告清零**——那等于把策略改成不设防。疑似真实注入的报告（陌生域名脚本、异常 `blockedURL`）按安全事件处理，不等观察期结束。
+3. **切换强制时策略字符串不变，只换头名。** 观察结论成立后，把同一份策略从 `Content-Security-Policy-Report-Only` 移到 `Content-Security-Policy`，报告指令保留，强制后继续收集违规（报告中 `disposition` 由 `report` 变为 `enforce`，可据此区分阶段）。切换前预备并演练回退：能在一次发布内退回报告模式或上一版强制策略。禁止在切换同一次发布里顺手改指令——出问题时将分不清是强制本身还是新指令造成的。
+4. **收紧靠下一轮报告模式迭代。** 已强制的策略保持不动，把更严的候选策略（如去掉某个 CDN 来源、改 nonce + `'strict-dynamic'`）以报告模式与强制头并行下发，重复第 2、3 步。多个策略并存时浏览器逐条独立评估，强制头拦截、报告头只上报，正适合这种渐进收紧。nonce 方案中 nonce 须每响应随机生成且不可复用或写死在模板里，写死的 nonce 等同没有。
+
+#### 原因与典型错误后果
+
+直接强制一份没演练过的策略，常见后果是登录页脚本被拦、支付组件白屏，而团队只能靠用户投诉定位；为快速恢复又把策略改成 `'unsafe-inline' *`，从此 CSP 形同虚设。反过来，只上报告模式却没配报告端点，或配了端点从不看报告，几个月后「观察期结束」切换强制，破坏面与第一天直接强制没有区别。把扩展噪声当合法来源加白，则是把攻击面亲手写进策略。
+
+#### 正例
+
+自有资源为主的站点，候选策略先以报告模式下发（端点与策略同响应返回）：
+
+```http
+Reporting-Endpoints: csp="https://example.com/csp-reports"
+Content-Security-Policy-Report-Only: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'; report-to csp; report-uri https://example.com/csp-reports
+```
+
+观察覆盖主要模板与登录后链路、违规分类处置完毕后，同一字符串切换为强制头，报告保留：
+
+```http
+Reporting-Endpoints: csp="https://example.com/csp-reports"
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'; report-to csp; report-uri https://example.com/csp-reports
+```
+
+图片、字体、接口若有跨源来源，应在观察期按报告逐项补最小来源（如 `img-src 'self' https://cdn.example.com`），而不是预先放宽到 `https:` 或 `*`。
+
+#### 反例
+
+```html
+<!-- 报告模式写进 meta 不生效：既不拦截也不上报，团队却以为在观察 -->
+<meta http-equiv="Content-Security-Policy-Report-Only" content="default-src 'self'" />
+```
+
+```http
+# 未经演练直接强制，且为消音加了 unsafe-inline 与通配来源，策略不设防
+Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval'
+```
+
+#### 例外与检查边界
+
+正在遭受利用中的注入攻击时，可跳过完整观察期直接强制止血，但须同时开启报告收集、预备回退，并在事后补做违规分类与收紧。无法控制响应头的静态托管只能用 `<meta>` 交付强制策略：`frame-ancestors`、`report-uri` 与报告模式在 meta 中不可用，须明示保护范围小于响应头方案，不得宣称等效。新站若资源来源完全自控且已在预发环境以强制模式完整走查，可缩短生产观察期，但报告收集仍应保留。
+
+在预发或生产抽查各模板的 HTML 响应头，确认报告端点为 HTTPS 且能收到主动触发的测试违规（如临时加载一个策略外图片）；核对违规分类记录与策略变更一一对应、无噪声加白；切换强制后走查登录、提交、第三方组件链路，并实际演练一次回退。
+
+本仓无生产站点与报告收集端点，报告到达率、浏览器差异与切换效果须在目标应用验收；本条未实测各浏览器 `report-to` 的实际支持面，兼容口径以 MDN 核验日记载为准。
+
+#### 依据与边界
+
+- OFFICIAL · MDN · Content-Security-Policy-Report-Only header（2026-12-27）。Content-Security-Policy-Report-Only 只监测违规而不强制执行，可在正式启用 Content-Security-Policy 前测试或修复违规；无 report-to（或旧 report-uri）时报告无处可送、基本不起作用；report-to 须先用 Reporting-Endpoints 响应头声明端点；该头不支持写在 meta 元素中，且 report-only 下 sandbox 指令被忽略。 MDN 说明的是机制与语法，不规定观察期长短、违规分类口径与切换门槛；report-to 尚非全浏览器支持，MDN 建议过渡期同时声明已弃用的 report-uri，支持 report-to 的浏览器会忽略 report-uri。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。报告须按「自有资源漏配 / 第三方合法依赖 / 浏览器扩展等噪声 / 真实注入迹象」分类处置，噪声不得靠放宽策略消音；切换强制前须覆盖主要模板与登录后链路，并预备回退到上一版策略的发布路径。 观察期与违规清零口径由项目按流量与页面覆盖自定，本条不给统一天数；报告模式本身不提供任何拦截保护，不得对外宣称已受 CSP 保护。
+
+#### 人工评审要点
+
+- 用 curl 或浏览器网络面板核对每个 HTML 响应同时带 Reporting-Endpoints 与报告模式头，且端点为 HTTPS、能收到测试违规报告
+- 抽查违规报告的分类记录：自有漏配已修代码或补最小来源，扩展噪声未被写进策略白名单
+- 切换强制后复测登录、支付/提交、第三方组件等关键链路，并演练一次回退到报告模式或上一版强制策略
 
 ---

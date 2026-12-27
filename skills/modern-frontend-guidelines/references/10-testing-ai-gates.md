@@ -2,18 +2,19 @@
 
 # 18-20 自动化测试、AI 智能体协同与质量门禁
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **14** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **15** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-TEST-001` | 【参考】 | 18 | 使用可控 Promise 构造稳定的异步时序测试 | 单元测试 + 人工评审 |
-| `FE-TEST-002` | 【强制】 | 18 | 自动化测试围绕用户可见行为与真实契约断言并严守 Mock 边界 | 单元测试 + 浏览器测试 + 人工评审 |
+| `FE-TEST-002` | 【强制】 | 18 | 自动化测试围绕用户可见行为与真实契约断言并严守 Mock 边界 | 静态检查 + 单元测试 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-TEST-003` | 【推荐】 | 18 | 按可能出错的位置选择测试层次 | 人工评审 |
 | `FE-TEST-004` | 【强制】 | 18 | 用独立读回验证写入和重复副作用 | 人工评审 |
 | `FE-TEST-005` | 【参考】 | 18 | 分开控制页面时钟和请求完成顺序 | 人工评审 |
+| `FE-TEST-006` | 【推荐】 | 18 | 视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新 | 人工评审 |
 | `FE-AGT-001` | 【强制】 | 19 | AI 交付必须区分已验证结果和未验证行为 | 人工评审 |
 | `FE-AGT-002` | 【强制】 | 19 | AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系 | 人工评审 |
-| `FE-AGT-003` | 【强制】 | 19 | AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案 | 浏览器测试 + 人工评审 |
+| `FE-AGT-003` | 【强制】 | 19 | AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-AGT-004` | 【强制】 | 19 | 逐个追踪真实动作、数据来源和完成凭据 | 人工评审 |
 | `FE-AGT-005` | 【强制】 | 19 | 先查复用和影响范围，再接受生成的改动 | 人工评审 |
 | `FE-AGT-006` | 【强制】 | 19 | 让独立审核、授权修复与复验各有依据 | 人工评审 |
@@ -139,9 +140,9 @@ test('fragile race test', async () => {
 
 #### 依据与边界
 
-- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-18）。Vitest 异步测试指南（Testing Asynchronous Code）只支撑直接 await Promise 并断言异步结果这一基础做法；可控 Promise（Deferred）编排顺序是凌霄版工程实践，不由该指南背书。 Vitest 不强制单一异步控制手法；本条提供的 createDeferred 辅助函数是具体可选实现参考，并非唯一正确方式。
-- TOOL · Playwright Documentation — Network（2026-12-18）。Playwright Network 文档支持通过 page.route() 拦截并手动控制真实浏览器网络响应放行时机，并配合 requestfailed 与 waitForResponse 观察客户端真实请求结果。 网络拦截适合真实浏览器端到端链路，而在纯逻辑/状态层验证无法取消或取消过晚的迟到响应时，可控数据加载器更直接且无抖动。
-- TOOL · Playwright Documentation — Assertions（2026-12-18）。Playwright Assertions 文档倡导基于用户可见状态、角色与焦点的 web-first 自动重试断言，替代固定时间等待。 自动重试断言可降低 UI 渲染抖动，但仍须在控制层先证明预期的请求与响应先后顺序真实发生。
+- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-27）。Vitest 异步测试指南（Testing Asynchronous Code）只支撑直接 await Promise 并断言异步结果这一基础做法；可控 Promise（Deferred）编排顺序是凌霄版工程实践，不由该指南背书。 Vitest 不强制单一异步控制手法；本条提供的 createDeferred 辅助函数是具体可选实现参考，并非唯一正确方式。
+- TOOL · Playwright Documentation — Network（2026-12-27）。Playwright Network 文档支持通过 page.route() 拦截并手动控制真实浏览器网络响应放行时机，并配合 requestfailed 与 waitForResponse 观察客户端真实请求结果。 网络拦截适合真实浏览器端到端链路，而在纯逻辑/状态层验证无法取消或取消过晚的迟到响应时，可控数据加载器更直接且无抖动。
+- TOOL · Playwright Documentation — Assertions（2026-12-27）。Playwright Assertions 文档倡导基于用户可见状态、角色与焦点的 web-first 自动重试断言，替代固定时间等待。 自动重试断言可降低 UI 渲染抖动，但仍须在控制层先证明预期的请求与响应先后顺序真实发生。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。本条定级为【参考】，旨在提供可复用的确定性时序测试范式以支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。 允许项目根据测试层级选择可控 Promise、假时钟或 Playwright 路由拦截，但禁止仅靠不可控的固定 setTimeout 猜测竞态顺序。
 
 #### 人工评审要点
@@ -159,7 +160,7 @@ test('fragile race test', async () => {
 - **English**: Assert user-visible behavior and real contracts with strict test isolation and mock boundaries
 - **Summary**: Write isolated unit, component, and real-browser E2E tests asserting user-visible outcomes and genuine runtime contracts, forbid claiming screenshot-only or mocked checks prove real integration, and never swallow test errors inside route handlers.
 - **适用作用域**：宿主：browser / node / universal；阶段：test / delivery；语言：typescript / javascript（ES2022+ / TypeScript 6.0 (strict)）；场景：单元测试、组件测试与真实浏览器 E2E 断言设计与用例隔离；Playwright 真实同源主流程验收与可控网络故障注入分层治理
-- **验证与门禁**：单元测试 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 单元测试 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-TEST-001`、`FE-AGT-001`、`FE-GATE-002`
 
 #### 正文规定
@@ -273,13 +274,14 @@ test('fake integration check', async ({ page }) => {
 
 - **单元测试（`unit`）**：`tests/unit/route-control.test.ts` 对 `tests/e2e/route-control.ts` 执行负向与正向验证，证明文件缺失（`ENOENT`）、载荷构造抛错及无客户端取消证据的 `route.fulfill` 错误均会被严格传播，仅在观测到真实 `requestfailed` + `net::ERR_ABORTED` 时才归类为客户端取消。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选、键盘导航、焦点恢复与 `320px` 窄屏无溢出。
-- **人工评审边界（`manual`）**：新业务用例是否存在隐性状态污染、过度 Mock 或交付报告夸大集成范围，仍需在代码评审中结合测试源码与交付证据核对。
+- **静态检查切片（`static`，`partial`）**：`it`/`test`/`describe` 的 `.only`（含 `test.describe.only`）由选择器拦截，提交进仓会被拦，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：Mock 边界、断言质量查不到；新业务用例是否存在隐性状态污染、过度 Mock 或交付报告夸大集成范围，仍需在代码评审中结合测试源码与交付证据核对。
 
 #### 依据与边界
 
-- TOOL · Playwright Documentation — Assertions（2026-12-18）。Playwright 1.66.0 Assertions 官方文档明确倡导使用面向用户可见文本、ARIA 角色、属性与焦点的 web-first 自动重试断言，避免依赖易碎内部实现或固定 sleep。 Playwright Assertions 聚焦浏览器层断言机制；测试隔离纪律、真实主流程与 Mock 分界以及交付口径限制由凌霄版工程规则统一界定。
-- TOOL · Playwright Documentation — Network（2026-12-18）。Playwright Network 官方文档提供 page.route() 拦截、waitForResponse 与 requestfailed 事件监听能力，可在真实浏览器中观测客户端发包、响应处理与真实取消证据。 路由拦截适合验证故障注入与异步时序，不得替代无 Mock 的真实同源/后端主流程验证，且拦截回调内不得吞掉测试代码自身异常。
-- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-18）。Vitest 5.1.2 异步测试指南支持针对 Promise 结算、异常传播与纯逻辑边界编写毫秒级确定性单元测试。 纯 Node 或仿真 DOM 环境的单元测试无法替代真实浏览器渲染、真实 HTTP 请求、键盘焦点顺序与窄屏布局重排验证。
+- TOOL · Playwright Documentation — Assertions（2026-12-27）。Playwright 1.66.0 Assertions 官方文档明确倡导使用面向用户可见文本、ARIA 角色、属性与焦点的 web-first 自动重试断言，避免依赖易碎内部实现或固定 sleep。 Playwright Assertions 聚焦浏览器层断言机制；测试隔离纪律、真实主流程与 Mock 分界以及交付口径限制由凌霄版工程规则统一界定。
+- TOOL · Playwright Documentation — Network（2026-12-27）。Playwright Network 官方文档提供 page.route() 拦截、waitForResponse 与 requestfailed 事件监听能力，可在真实浏览器中观测客户端发包、响应处理与真实取消证据。 路由拦截适合验证故障注入与异步时序，不得替代无 Mock 的真实同源/后端主流程验证，且拦截回调内不得吞掉测试代码自身异常。
+- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-27）。Vitest 5.1.2 异步测试指南支持针对 Promise 结算、异常传播与纯逻辑边界编写毫秒级确定性单元测试。 纯 Node 或仿真 DOM 环境的单元测试无法替代真实浏览器渲染、真实 HTTP 请求、键盘焦点顺序与窄屏布局重排验证。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版强制测试质量红线：自动化测试必须围绕用户可见行为与真实契约断言、保证用例严格隔离、严禁宣称纯 Mock 或纯截图证明真实集成通过，并严禁在网络路由回调中吞掉测试错误伪装成客户端取消。 本条约束测试断言有效性与测试替身边界的真实性，不限定团队必须使用某单一品牌测试框架。
 
 #### 人工评审要点
@@ -338,8 +340,8 @@ test('fake integration check', async ({ page }) => {
 
 #### 依据与边界
 
-- TOOL · Playwright Documentation — Assertions（2026-12-18）。浏览器断言可等待元素的可见性、焦点或属性达到预期。 真实读屏效果和业务状态仍需其他证据。
-- OFFICIAL · W3C WAI — Evaluating Web Accessibility Overview（2026-12-18）。自动检查不足以确认完整可访问性。 测试分层是工程选择。
+- TOOL · Playwright Documentation — Assertions（2026-12-27）。浏览器断言可等待元素的可见性、焦点或属性达到预期。 真实读屏效果和业务状态仍需其他证据。
+- OFFICIAL · W3C WAI — Evaluating Web Accessibility Overview（2026-12-27）。自动检查不足以确认完整可访问性。 测试分层是工程选择。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。为每种风险选择能观察其后果的测试，不按层数重复同一条成功断言。 纯计算改动可以只用单测证明。
 
 #### 人工评审要点
@@ -394,7 +396,7 @@ test('fake integration check', async ({ page }) => {
 
 #### 依据与边界
 
-- TOOL · Playwright · API testing（2026-12-18）。APIRequestContext 可用于核对浏览器操作后的服务端状态。 能读接口不代表有权在任意环境写入或读取底层数据。
+- TOOL · Playwright · API testing（2026-12-27）。APIRequestContext 可用于核对浏览器操作后的服务端状态。 能读接口不代表有权在任意环境写入或读取底层数据。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。写入验收要求独立预期，分别核对对象、版本和业务副作用。 纯前端样板可以验证按钮、请求次数与恢复状态。
 
 #### 人工评审要点
@@ -462,13 +464,106 @@ expect(await results.count()).toBeGreaterThan(0);
 
 #### 依据与边界
 
-- TOOL · Playwright · Clock（2026-12-18）。页面时钟须在使用受控计时 API 前安装。 它不改变服务器、测试进程和真实网络的时间。
-- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-18）。测试要返回或等待异步工作。 运行器无法自动证明目标分支确实触发。
+- TOOL · Playwright · Clock（2026-12-27）。页面时钟须在使用受控计时 API 前安装。 它不改变服务器、测试进程和真实网络的时间。
+- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-27）。测试要返回或等待异步工作。 运行器无法自动证明目标分支确实触发。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。分别证明触发时间、实际发出与回执归属。 没有计时契约的查询用可控响应和自动重试断言即可。
 
 #### 人工评审要点
 
 - 检查时钟覆盖的宿主、测试隔离及证明确实发生的事件。
+
+---
+
+<a id="fe-test-006"></a>
+
+### FE-TEST-006【推荐】视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新
+
+- **English**: Govern visual regression baselines like code
+- **Summary**: Generate screenshot baselines in the same environment that compares them, review every baseline change, and never auto-update snapshots in CI to make a run green.
+- **适用作用域**：宿主：node / browser；阶段：test / delivery；语言：any；场景：设计系统组件库、营销页、关键表单页的样式回归巡检；改了全局样式或升级 UI 库后，想知道哪些页面长相变了
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-TEST-002`、`FE-TEST-003`、`FE-TEST-005`、`FE-GATE-003`
+
+#### 正文规定
+
+视觉回归最容易烂尾的方式，是基线越攒越多、失败越来越频繁，最后大家形成肌肉记忆：红了就跑一遍 `--update-snapshots`，绿了就合并。这样的基线什么都拦不住，还白占评审时间。本条管的不是怎么截图，而是基线怎么治理才值得留。先说清定位：截图比对是样式巡检，补的是「长相变了没人发现」这个洞，它替代不了点击、表单、键盘这些行为断言（见 FE-TEST-002），页面能截图不等于页面能用。
+
+1. **选值得建基线的面，别全站截图。** 优先给稳定且改坏了代价高的面建基线：设计系统组件的各状态、关键表单页、营销落地页、不同断点与主题下的布局。每个基线都要能回答「它红了说明什么坏了」；答不上来的整页截图只会制造噪声。截图前先用行为断言确认页面到了预期状态（标题可见、数据加载完），否则截到的是加载骨架屏，基线从出生就是错的。
+2. **生成基线的环境就是比对的环境。** 字体渲染、抗锯齿在不同操作系统上不一样，Playwright 的基线文件名带平台后缀正是这个原因。基线在哪个环境生成，就在哪个环境比对——通常是 CI 的容器镜像。本地 macOS 上生成的图不要提交去覆盖 CI 的 Linux 基线；要在本地更新，就用与 CI 相同的容器跑。升级浏览器或 Playwright 版本后基线可能整批漂移，这类更新要单独成批、说明原因，不要混在功能改动里顺手刷掉。
+3. **先把页面变确定，再谈阈值。** 动态内容按顺序处理：数据用固定夹具或拦截请求给死，时间用时钟固定（见 FE-TEST-005），语言、时区、视口写死在用例配置里，动画显式关掉（`animations: 'disabled'` 写明，不靠工具默认值），字体等加载完成再截。实在固定不了的区域（相对时间、头像、广告位）用 `mask` 最小范围遮罩，被遮住的内容另用行为断言覆盖，别一遮一大片把自家界面也遮没了。阈值是最后一道：`threshold` 管单像素色差容忍，`maxDiffPixels`/`maxDiffPixelRatio` 管不同像素的量，两者不是一回事。放宽阈值须逐例写明理由；把比例放到百分之几来「治抖动」，等于宣布小面积错位、文字重叠这类真问题也不用报了。
+4. **基线更新是代码变更，要逐张审。** 界面有意改版时，只对受影响的用例跑 `--update-snapshots`（限定文件或用例名），更新出的图随 PR 一起评审，评审者要真的看 diff 图，而不是看文件名点头。**禁止在 CI 里自动更新基线把失败变绿**——那等于让被测对象自己批准自己。新增用例首次生成基线也要走评审：第一张图若截错了状态，后面所有比对都在跟错误对齐。基线文件进版本库，与用例同仓同审。
+5. **抖动要治根，隔离要带期限。** 偶发失败先查原因：数据没固定、动画没关、字体晚到、环境不一致，多数抖动都出在这里。查不清的可以临时隔离，但要写明负责人和恢复期限，到期没恢复就删用例或降级为手动巡检，不许长期挂着「已知抖动」让所有人习惯性忽略红色。用重试把视觉用例跑绿同理：重试能掩盖真回归，视觉比对的失败应保留 diff 图供人判断。
+
+#### 原因与典型错误后果
+
+最典型的烂尾路径：基线在各自电脑上生成，CI 上天天因字体差异报红，团队把阈值一再放宽，最后真把按钮挤出屏幕的改动也顺利通过。另一种是 CI 里加了自动更新基线的步骤，流水线永远绿，视觉回归变成生成截图的仪式。还有基线从不评审：某次更新把空白页截成了基线，之后页面真白了反而「与基线一致」。
+
+#### 正例
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('订单确认页在桌面视口下的长相', async ({ page }) => {
+  // 时间与数据先固定，页面才有确定的长相可比
+  await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+08:00'));
+  await page.route('**/api/orders/42', (route) =>
+    route.fulfill({ json: { id: 42, total: '128.00', status: '待支付' } })
+  );
+  await page.goto('/orders/42/confirm');
+
+  // 先确认页面到了预期状态，再截图；空白页不该有机会成为基线
+  await expect(page.getByRole('heading', { name: '确认订单' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveScreenshot('order-confirm-desktop.png', {
+    animations: 'disabled',
+    // 相对时间文案固定不了才遮罩，只遮这一小块
+    mask: [page.getByTestId('relative-time')],
+    maxDiffPixelRatio: 0.001
+  });
+});
+```
+
+更新基线时限定范围并逐张看图：
+
+```bash
+# 只更新受影响的用例，更新出的图随 PR 评审，不在 CI 里跑这条命令
+npx playwright test tests/visual/order-confirm.spec.ts --update-snapshots
+```
+
+#### 反例
+
+```yaml
+# CI 里自动更新基线：失败被当场改成新基线，流水线永远绿
+- run: npx playwright test --update-snapshots
+- run: npx playwright test
+```
+
+```ts
+// 真实数据、真实时间、不关动画，再用大阈值压住抖动：
+// 小面积错位和文字重叠从此都不会被报出来
+await page.goto('/dashboard');
+await expect(page).toHaveScreenshot({ maxDiffPixelRatio: 0.05, threshold: 0.9 });
+```
+
+#### 例外与检查边界
+
+画布绘图、地图、视频帧、WebGL 这类像素天生不稳定的区域，可以遮罩或不建基线，改用状态与行为断言证明它工作正常。第三方嵌入（广告、客服窗）固定不了时遮罩其区域，但范围要最小。还在快速改版的探索期页面不必急着建基线，天天变的长相建了也只是天天更新；等它稳定下来再补，并记下补建时点。
+
+故意改一处全局样式（如按钮内边距），对应基线用例应失败且 diff 图能指出位置；改回去应恢复绿。翻最近一次基线更新的 PR：范围是否只含受影响用例、每张 diff 是否有人看过、阈值放宽有没有写理由。在与 CI 不同的操作系统上跑同一用例，确认团队不会拿本地生成的基线覆盖 CI 的。
+
+本仓未建视觉回归基线，生成环境一致性、评审习惯与阈值口径须在目标项目以真实 CI 运行验收；本条以 Playwright 为例，其他截图工具的等价机制按同一治理口径套用。
+
+#### 依据与边界
+
+- TOOL · Playwright Documentation — Visual comparisons（2026-12-27）。Playwright Test 用 expect(page).toHaveScreenshot() 做视觉比对，首次运行生成参考截图、后续运行与参考比对；浏览器渲染随宿主 OS、版本、设置、硬件、电源与无头模式变化，官方要求在生成基线的同一环境中运行比对；基线文件名带浏览器与平台后缀，不同浏览器与平台需要各自的基线；--update-snapshots 用于更新参考截图，threshold 定义单像素色差容忍、maxDiffPixels 定义可接受的不同像素数。 Playwright 文档说明工具机制，不规定选哪些页面建基线、阈值取多少、谁审批基线变更；截图比对只能发现像素差异，不能证明交互与业务行为正确。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。基线变更须随代码评审逐张看图，更新范围限定在受影响用例；禁止在 CI 中自动更新基线把失败变绿；动态内容优先固定数据与时钟、其次最小范围遮罩，阈值放宽须逐例说明理由；抖动用例隔离须带期限与负责人。 画布、WebGL、第三方嵌入等天生不稳定的区域可遮罩或改用行为断言；探索期页面不必建基线，稳定后再纳入。
+
+#### 人工评审要点
+
+- 故意改一处全局样式，确认对应基线用例失败且 diff 图能看出改动位置
+- 检查最近一次基线更新的评审记录：更新范围是否只含受影响用例、每张图是否有人看过
+- 在与 CI 不同的操作系统上跑同一用例，确认团队清楚基线按平台区分、不会拿本地生成的图覆盖 CI 基线
 
 ---
 
@@ -665,7 +760,7 @@ export function renderCard(title: string): string {
 
 #### 依据与边界
 
-- OFFICIAL · Agent Skills Open Specification（2026-12-18）。Agent Skills 开放规范只支撑 SKILL.md 元数据与 references/ 渐进披露的文件组织方式；Step-0 环境核对的强制要求是凌霄版工程治理决策（见下一来源），不由该规范背书。 Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。
+- OFFICIAL · Agent Skills Open Specification（2026-12-27）。Agent Skills 开放规范只支撑 SKILL.md 元数据与 references/ 渐进披露的文件组织方式；Step-0 环境核对的强制要求是凌霄版工程治理决策（见下一来源），不由该规范背书。 Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版 AI 协同强制条款（Step-0 环境核对）：在动笔编写或修改前端代码前核实目标工程真实配置与设计系统，是防止错套技术栈、破坏锁文件与拼凑平行样式体系的首要防线。 本条规范 AI 协同开发的准备与复用纪律，不限制项目所有者经正式技术评审后主动发起的框架升级或设计体系迁移。
 
 #### 人工评审要点
@@ -685,7 +780,7 @@ export function renderCard(title: string): string {
 - **English**: AI-generated UI must deliver real interactions, all five UI states, keyboard accessibility, and functional copy
 - **Summary**: Require AI-generated frontend interfaces to wire genuine event handlers and state transitions, implement loading/normal/empty/error/recovery states, ensure keyboard accessibility and focus continuity, strip decorative filler copy, and forbid dead buttons or fake saves.
 - **适用作用域**：宿主：browser；阶段：authoring / client-runtime / delivery；语言：html / css / javascript / typescript；场景：AI Coding Agent 生成或改造表单、列表、检索面板、配置页与弹窗界面；拦截“表面完整但点击无效”的空壳 UI、虚假保存提示与堆砌式装饰文案
-- **验证与门禁**：浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-AGT-004`、`FE-AGT-005`、`FE-AGT-001`、`FE-AGT-002`、`FE-UX-001`、`FE-UX-002`、`FE-A11Y-001`
 
 #### 正文规定
@@ -846,13 +941,13 @@ function mountSearch(search) {
 - 纯静态信息展示页面（不涉及异步请求、筛选或表单提交）不强制构造无实际意义的加载态、空态与重试按钮，但仍须遵守语义化 HTML、键盘可用性与文案克制要求。
 - 若需求方明确要求先输出不可交互的低保真静态布局草图，必须在交付说明及界面显著位置声明“静态草图，尚未接入真实交互与持久化”，且不得把静态草图作为已完成功能交付。
 
-- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。
+- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。静态切片只查死按钮一小块：JSX 事件处理函数为空、或只打 `console`，由选择器拦截，正反例夹具在 `fixtures/lint/`；五态、假保存、文案仍靠浏览器走查与评审。
 - 建议结合真实浏览器手工走查与 Playwright E2E 断言（覆盖正常流、空结果、失败注入、点击/键盘恢复与保存结果验证）共同验收。
 
 #### 依据与边界
 
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。 WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的完整五态闭环、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。
-- OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-20）。W3C WAI-ARIA APG Button 模式明确按钮需支持 Enter 与 Space 键盘激活，并在上下文变化或动态控件移除后合理归置焦点，避免焦点跌落至页面空白处。 APG 是官方交互模式参考指南而非规范标准本身，聚焦按钮按键与焦点管理，不涵盖业务状态机五态建模与文案精简准则。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。 WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的完整五态闭环、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。
+- OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-27）。W3C WAI-ARIA APG Button 模式明确按钮需支持 Enter 与 Space 键盘激活，并在上下文变化或动态控件移除后合理归置焦点，避免焦点跌落至页面空白处。 APG 是官方交互模式参考指南而非规范标准本身，聚焦按钮按键与焦点管理，不涵盖业务状态机五态建模与文案精简准则。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版 AI 界面交付质量红线：要求 AI 输出的界面全部控件真实可用、数据视图覆盖加载/正常/空态/失败/恢复五态、基础键盘可访问且文案克制直指任务，杜绝空壳交互与虚假保存。 本条适用于可交付生产或功能验收的交互界面；经用户明确要求仅输出不可交互的低保真视觉草图时，必须显式标注为静态原型且不得冒充完整功能。
 
 #### 人工评审要点
@@ -914,7 +1009,7 @@ function mountSearch(search) {
 
 #### 依据与边界
 
-- TOOL · Playwright · API testing（2026-12-18）。浏览器操作后可以通过独立 API 核对服务端后置条件。 不能把测试客户端返回值或样本当成真实生产数据。
+- TOOL · Playwright · API testing（2026-12-27）。浏览器操作后可以通过独立 API 核对服务端后置条件。 不能把测试客户端返回值或样本当成真实生产数据。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按操作承诺选择可独立核实的结果，区分静态证据、运行结论和人工判断。 纯客户端导出以实际文件内容为准，无需强造服务器任务。
 
 #### 人工评审要点
@@ -1191,7 +1286,7 @@ const HARDCODED_GATE_RULES = [
 
 #### 依据与边界
 
-- OFFICIAL · W3C WAI — Evaluating Web Accessibility Overview（2026-12-18）。W3C WAI Evaluating Web Accessibility Overview 明确指出自动化评估工具只能检测部分可形式化判定的规则，无法替代人工评审与真实辅助技术验证，是“存在工具检查不等于整条规范已完整覆盖”的权威实证依据。 W3C WAI 文档聚焦无障碍评估局限；将检查器映射统一收口至唯一事实源（SSoT）、禁止平行映射表以及三档覆盖度枚举（full-for-scoped-condition / partial / manual-only）属于凌霄版工程治理强制要求。
+- OFFICIAL · W3C WAI — Evaluating Web Accessibility Overview（2026-12-27）。W3C WAI Evaluating Web Accessibility Overview 明确指出自动化评估工具只能检测部分可形式化判定的规则，无法替代人工评审与真实辅助技术验证，是“存在工具检查不等于整条规范已完整覆盖”的权威实证依据。 W3C WAI 文档聚焦无障碍评估局限；将检查器映射统一收口至唯一事实源（SSoT）、禁止平行映射表以及三档覆盖度枚举（full-for-scoped-condition / partial / manual-only）属于凌霄版工程治理强制要求。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版质量门禁治理强制条款：检查器键、配置文件路径、目标作用范围、覆盖度级别与人工评审点必须统一定义在唯一事实源中并确定性派生门禁矩阵，彻底消除文档承诺与真实拦截能力之间的脱节。 本条约束映射唯一性与覆盖度披露的诚实性，不要求每条规范都强行拼凑静态检查器；无法由静态工具判定的强制规范应坦诚标注为 manual-only 或 partial。
 
 #### 人工评审要点
@@ -1354,9 +1449,9 @@ export default [
 
 #### 依据与边界
 
-- TOOL · ESLint · Debug Your Configuration（2026-12-18）。用实际文件路径核对最终生效的 ESLint 配置。 仍需用正反例验证具体规则和退出状态。
+- TOOL · ESLint · Debug Your Configuration（2026-12-27）。用实际文件路径核对最终生效的 ESLint 配置。 仍需用正反例验证具体规则和退出状态。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版质量门禁防伪强制条款：质量门禁自身必须接受正反双向验证——同时验证成对正反例精确诊断、生产路径上的最终有效配置以及遇错返回真实非零退出码，杜绝配置失效或吞退出码制造的“假绿灯”。 本条约束门禁真实性与防伪机制，不限定具体采用哪一版校验脚本封装，但要求所有阻断型检查具备负向验证与真实失败退出行为。
-- TOOL · ESLint — no-unsafe-finally（2026-12-18）。以 ESLint 10.17.0 的 no-unsafe-finally 官方文档与 AST 哨兵行为为例：静态规则对合法写法与违规写法具有明确诊断边界（如放行 finally 内局部函数 return、拦截逃出 finally 的控制流），必须依赖成对正反例与生产路径探针证明配置真实命中且无意外诊断。 eslint-no-unsafe-finally 仅作为本条门禁防伪机制的典型静态规则佐证实例，不代表本条仅适用于该单条 ESLint 规则。
+- TOOL · ESLint — no-unsafe-finally（2026-12-27）。以 ESLint 10.17.0 的 no-unsafe-finally 官方文档与 AST 哨兵行为为例：静态规则对合法写法与违规写法具有明确诊断边界（如放行 finally 内局部函数 return、拦截逃出 finally 的控制流），必须依赖成对正反例与生产路径探针证明配置真实命中且无意外诊断。 eslint-no-unsafe-finally 仅作为本条门禁防伪机制的典型静态规则佐证实例，不代表本条仅适用于该单条 ESLint 规则。
 
 #### 人工评审要点
 
@@ -1414,8 +1509,8 @@ export default [
 
 #### 依据与边界
 
-- TOOL · Playwright · Test CLI（2026-12-18）。Playwright 支持列出测试、选择项目、按模式筛选及拒绝独占标记。 选项能力不等于项目已经开启，也不能用列举代替执行。
-- TOOL · ESLint · Debug Your Configuration（2026-12-18）。按文件打印计算后的配置有助于排查目标路径漏检。 还需能触发预期诊断的反例。
+- TOOL · Playwright · Test CLI（2026-12-27）。Playwright 支持列出测试、选择项目、按模式筛选及拒绝独占标记。 选项能力不等于项目已经开启，也不能用列举代替执行。
+- TOOL · ESLint · Debug Your Configuration（2026-12-27）。按文件打印计算后的配置有助于排查目标路径漏检。 还需能触发预期诊断的反例。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。报告检查范围和遗漏，证据失效时重跑受影响部分。 排障时允许定向选择。
 
 #### 人工评审要点

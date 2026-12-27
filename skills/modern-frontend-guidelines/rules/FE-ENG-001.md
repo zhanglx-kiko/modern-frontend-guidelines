@@ -12,7 +12,7 @@
 
 ## 验证方法
 
-人工评审 · 仅人工评审
+静态检查 + 人工评审（node-script `check-engines-lockfile`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核对 package.json 的 engines.node（及 .nvmrc / packageManager）限定在受支持的 Node.js LTS 主版本范围，未使用无上限的 &gt;= 误放行不受支持的奇数或非 LTS 主版本
 - 核对同一安装根目录仅提交一份权威锁文件（package-lock.json、pnpm-lock.yaml、yarn.lock 或 bun.lock 之一），不存在多套包管理器锁文件混存

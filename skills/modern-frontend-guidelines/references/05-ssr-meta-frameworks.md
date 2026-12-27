@@ -138,9 +138,9 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 
 #### 依据与边界
 
-- FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-18）。SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。 跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。
-- FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-18）。Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。 用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。
-- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-20）。Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。 用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。
+- FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-27）。SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。 跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。
+- FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-27）。Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。 用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。
+- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。 用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。 适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
 
 #### 人工评审要点
@@ -304,7 +304,7 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 
 #### 依据与边界
 
-- FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-18）。Next.js 16 官方 App Router Server and Client Components 文档明确规定 app/ 下的 layout 与 page 默认为 Server Components，仅在需要交互状态/浏览器 API 的最小边界文件顶部声明 'use client'，且跨边界 props 必须可序列化并避免暴露服务端敏感信息。 本条严格限定于 Next.js App Router（app/ 目录），不适用于 Pages Router（pages/ 目录）；Pages Router 不存在 React Server Components 与 'use client' 模块边界语义。
+- FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-27）。Next.js 16 官方 App Router Server and Client Components 文档明确规定 app/ 下的 layout 与 page 默认为 Server Components，仅在需要交互状态/浏览器 API 的最小边界文件顶部声明 'use client'，且跨边界 props 必须可序列化并避免暴露服务端敏感信息。 本条严格限定于 Next.js App Router（app/ 目录），不适用于 Pages Router（pages/ 目录）；Pages Router 不存在 React Server Components 与 'use client' 模块边界语义。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版强制要求 Server -&gt; Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫（该包为 Next.js 官方推荐的构建期守卫，本仓未单独登记其来源），防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。 属于 Next.js App Router 安全与性能工程基线；静态分析无法替代对 RSC Payload 明文内容的抽样审计。
 
 #### 人工评审要点
@@ -499,17 +499,17 @@ await right.refresh();
 
 #### 依据与边界
 
-- FRAMEWORK · Nuxt 4 — useAsyncData（2026-12-20）。响应式键可以区分目标。watch 可以在参数变化时重新读取。同键调用共享数据、错误与加载状态。 同键须统一处理器及数据处理选项。监听只负责刷新，不能隔离两个结果。
-- FRAMEWORK · Nuxt 4.1.3 · useAsyncData source（2026-12-20）。Nuxt 4.1.3 以 handler(nuxtApp) 调用处理器。 直接解构第二个参数会在进入函数体前失败。
-- FRAMEWORK · Nuxt 4.1.3 · useFetch source（2026-12-20）。Nuxt 4.1.3 的 useFetch 已自行创建取消控制器并设置超时计时器。 该能力不能推及同版 useAsyncData，其他版本须按实际实现核对。
-- FRAMEWORK · Nuxt 4.2 release notes（2026-12-20）。Nuxt 4.2 发布说明介绍了向 useAsyncData 处理器传递取消信号的能力。 处理器仍需将信号交给底层请求。
-- FRAMEWORK · Nuxt 4.2.0 · useAsyncData source（2026-12-21）。Nuxt 4.2.0 的 useAsyncData 支持 timeout 并把组合信号传给处理器的第二个参数。 示例依赖 AbortSignal.timeout。在水合之外，默认缓存允许 watch 命中 static.data，命中后直接返回 success。refresh:manual 和 refresh:hook 跳过该静态缓存。
-- FRAMEWORK · Nuxt 4.2.0 · client payload plugin（2026-12-21）。客户端跨路径导航时加载预渲染载荷，将数据写入 nuxtApp.static.data。 静态载荷按路由路径加载，不能随页码和筛选自动更新。
-- FRAMEWORK · Nuxt 4.2.0 · experimental configuration（2026-12-21）。granularCachedData 默认开启，异步数据执行会在监听刷新时检查缓存。 示例用当前读取实例的 getCachedData 控制复用条件，保留项目的全局缓存配置。
-- FRAMEWORK · Nuxt 4.7.1 · useAsyncData source（2026-12-21）。锁定版在水合之外仅为 initial 读取默认静态缓存。 首次进入时仍要验证参数。内置 watch 可合并进行中的读取，需及时取消旧请求时可直接调用已有实例的 refresh。
-- FRAMEWORK · Nuxt — useFetch（2026-12-20）。Nuxt 4 的 useFetch 可通过 timeout 限制请求等待时间，默认未设置。锁定版本 4.7.1 将其交给 useAsyncData 并向请求传入组合信号。 示例截止时间来自项目选择。传入自定义处理器时还要继续向下传递 signal。
-- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-20）。通用渲染页面可用 useFetch 或 useAsyncData 将服务端数据交给水合阶段复用。裸调 $fetch 缺少这一步，可能重复请求。 客户端提交可使用 $fetch 或已有请求层。已在 setup 建立的读取实例可以从事件中触发 refresh。
-- FRAMEWORK · Nuxt 4 Official Docs — useRequestHeaders & useState（2026-12-18）。浏览器端 useRequestHeaders 返回空对象。通过 useState 等可序列化状态传递经清洗的公开标识，可使两端的键和查询参数一致。 仅可向 useState 传递经清洗的公开展示标识，严禁序列化完整原始请求头、Cookie 或私有认证令牌。
+- FRAMEWORK · Nuxt 4 — useAsyncData（2026-12-27）。响应式键可以区分目标。watch 可以在参数变化时重新读取。同键调用共享数据、错误与加载状态。 同键须统一处理器及数据处理选项。监听只负责刷新，不能隔离两个结果。
+- FRAMEWORK · Nuxt 4.1.3 · useAsyncData source（2026-12-27）。Nuxt 4.1.3 以 handler(nuxtApp) 调用处理器。 直接解构第二个参数会在进入函数体前失败。
+- FRAMEWORK · Nuxt 4.1.3 · useFetch source（2026-12-27）。Nuxt 4.1.3 的 useFetch 已自行创建取消控制器并设置超时计时器。 该能力不能推及同版 useAsyncData，其他版本须按实际实现核对。
+- FRAMEWORK · Nuxt 4.2 release notes（2026-12-27）。Nuxt 4.2 发布说明介绍了向 useAsyncData 处理器传递取消信号的能力。 处理器仍需将信号交给底层请求。
+- FRAMEWORK · Nuxt 4.2.0 · useAsyncData source（2026-12-27）。Nuxt 4.2.0 的 useAsyncData 支持 timeout 并把组合信号传给处理器的第二个参数。 示例依赖 AbortSignal.timeout。在水合之外，默认缓存允许 watch 命中 static.data，命中后直接返回 success。refresh:manual 和 refresh:hook 跳过该静态缓存。
+- FRAMEWORK · Nuxt 4.2.0 · client payload plugin（2026-12-27）。客户端跨路径导航时加载预渲染载荷，将数据写入 nuxtApp.static.data。 静态载荷按路由路径加载，不能随页码和筛选自动更新。
+- FRAMEWORK · Nuxt 4.2.0 · experimental configuration（2026-12-27）。granularCachedData 默认开启，异步数据执行会在监听刷新时检查缓存。 示例用当前读取实例的 getCachedData 控制复用条件，保留项目的全局缓存配置。
+- FRAMEWORK · Nuxt 4.7.1 · useAsyncData source（2026-12-27）。锁定版在水合之外仅为 initial 读取默认静态缓存。 首次进入时仍要验证参数。内置 watch 可合并进行中的读取，需及时取消旧请求时可直接调用已有实例的 refresh。
+- FRAMEWORK · Nuxt — useFetch（2026-12-27）。Nuxt 4 的 useFetch 可通过 timeout 限制请求等待时间，默认未设置。锁定版本 4.7.1 将其交给 useAsyncData 并向请求传入组合信号。 示例截止时间来自项目选择。传入自定义处理器时还要继续向下传递 signal。
+- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。通用渲染页面可用 useFetch 或 useAsyncData 将服务端数据交给水合阶段复用。裸调 $fetch 缺少这一步，可能重复请求。 客户端提交可使用 $fetch 或已有请求层。已在 setup 建立的读取实例可以从事件中触发 refresh。
+- FRAMEWORK · Nuxt 4 Official Docs — useRequestHeaders & useState（2026-12-27）。浏览器端 useRequestHeaders 返回空对象。通过 useState 等可序列化状态传递经清洗的公开标识，可使两端的键和查询参数一致。 仅可向 useState 传递经清洗的公开展示标识，严禁序列化完整原始请求头、Cookie 或私有认证令牌。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。独立结果按影响结果的公开参数分键。只保留当前结果的单一列表可用固定键，监听全部相关参数并刷新。 两种方式都要保持服务端与水合端一致，排除过期响应。固定键只复用查询匹配的首次载荷，刷新读取最新输入。键不能代替授权或数据契约校验。
 
 #### 人工评审要点
@@ -724,11 +724,11 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 #### 依据与边界
 
-- FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-18）。SvelteKit 官方 State Management 指南严禁在服务端共享模块变量中保存用户或请求状态，要求通过纯 load 函数返回按请求隔离的数据，并通过 Svelte Context 在组件树共享页面响应式状态，同时提醒页面在同路由导航复用时组件状态会被保留。 本条聚焦 SvelteKit SSR/多请求服务端隔离与页面状态传递；纯客户端交互态与临时 UI 状态仍须遵循 Svelte 5 Runes 原则（见 FE-SVELTE-001）。
-- FRAMEWORK · SvelteKit — Loading data（2026-12-18）。服务端 load 依据当次请求读取数据，返回页面需要的结果。 每次返回新页面数据时，本例重新使用该批次的筛选初值。
-- FRAMEWORK · SvelteKit — #lib（2026-12-18）。SvelteKit 3 已移除旧版默认 $lib 别名，未另配别名时导入将报 module_removed_lib。可用显式相对路径或在 package.json 配置子路径映射（"#lib/\*": "./src/lib/\*"）。 适用于 SvelteKit 3.x；若未在 package.json 显式配置 imports，严禁假定 #lib 可直接使用；存量 SvelteKit 2 工程升级前须参考官方迁移指南。
-- FRAMEWORK · Svelte — $state（2026-12-18）。在组件树局部状态内使用 $state.raw 保存整次赋值的草稿及其所属页面数据引用。 示例用每批全新页面数据作为短期筛选草稿的寿命边界，不能代替需保存的业务草稿。
-- FRAMEWORK · Svelte 5 Official Docs — $derived & Runes（2026-12-18）。以纯 $derived 按页面当前数据和本地筛选条件计算可见记录。 适用于 Svelte 5 + SvelteKit 3 组合栈；Svelte 4 存量工程需对 writable store 遵守同等的“禁止模块级服务端用户态”原则。
+- FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-27）。SvelteKit 官方 State Management 指南严禁在服务端共享模块变量中保存用户或请求状态，要求通过纯 load 函数返回按请求隔离的数据，并通过 Svelte Context 在组件树共享页面响应式状态，同时提醒页面在同路由导航复用时组件状态会被保留。 本条聚焦 SvelteKit SSR/多请求服务端隔离与页面状态传递；纯客户端交互态与临时 UI 状态仍须遵循 Svelte 5 Runes 原则（见 FE-SVELTE-001）。
+- FRAMEWORK · SvelteKit — Loading data（2026-12-27）。服务端 load 依据当次请求读取数据，返回页面需要的结果。 每次返回新页面数据时，本例重新使用该批次的筛选初值。
+- FRAMEWORK · SvelteKit — #lib（2026-12-27）。SvelteKit 3 已移除旧版默认 $lib 别名，未另配别名时导入将报 module_removed_lib。可用显式相对路径或在 package.json 配置子路径映射（"#lib/\*": "./src/lib/\*"）。 适用于 SvelteKit 3.x；若未在 package.json 显式配置 imports，严禁假定 #lib 可直接使用；存量 SvelteKit 2 工程升级前须参考官方迁移指南。
+- FRAMEWORK · Svelte — $state（2026-12-27）。在组件树局部状态内使用 $state.raw 保存整次赋值的草稿及其所属页面数据引用。 示例用每批全新页面数据作为短期筛选草稿的寿命边界，不能代替需保存的业务草稿。
+- FRAMEWORK · Svelte 5 Official Docs — $derived & Runes（2026-12-27）。以纯 $derived 按页面当前数据和本地筛选条件计算可见记录。 适用于 Svelte 5 + SvelteKit 3 组合栈；Svelte 4 存量工程需对 writable store 遵守同等的“禁止模块级服务端用户态”原则。
 
 #### 人工评审要点
 
@@ -795,10 +795,10 @@ return Response.json(myOrders, {
 
 #### 依据与边界
 
-- STANDARD · RFC 9111 — HTTP Caching（2026-12-18）。不带参数的 private 禁止共享 HTTP 缓存存储，no-store 阻止缓存存储本次请求和响应，no-cache 要求重用前验证。 HTTP 指令无法控制组件内存和任意应用层缓存，也不构成授权。
-- FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-18）。Next.js 服务端/客户端边界与序列化载荷决定哪些数据进入浏览器与路由缓存，个性化载荷不得被共享层复用。 框架缓存的具体键与失效行为以所用版本文档为准，本条的逐层核查清单属凌霄版工程要求。
-- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-20）。Nuxt SSR payload 会随页面下发并在客户端复用，payload 中不得混入其他访问者的私有数据。 同上，逐层清单为凌霄版要求。
-- FRAMEWORK · SvelteKit — Loading data（2026-12-18）。SvelteKit load 返回值随页面序列化下发，客户端导航会复用已加载数据，身份切换时须失效重跑。 同上，逐层清单为凌霄版要求。
+- STANDARD · RFC 9111 — HTTP Caching（2026-12-27）。不带参数的 private 禁止共享 HTTP 缓存存储，no-store 阻止缓存存储本次请求和响应，no-cache 要求重用前验证。 HTTP 指令无法控制组件内存和任意应用层缓存，也不构成授权。
+- FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-27）。Next.js 服务端/客户端边界与序列化载荷决定哪些数据进入浏览器与路由缓存，个性化载荷不得被共享层复用。 框架缓存的具体键与失效行为以所用版本文档为准，本条的逐层核查清单属凌霄版工程要求。
+- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。Nuxt SSR payload 会随页面下发并在客户端复用，payload 中不得混入其他访问者的私有数据。 同上，逐层清单为凌霄版要求。
+- FRAMEWORK · SvelteKit — Loading data（2026-12-27）。SvelteKit load 返回值随页面序列化下发，客户端导航会复用已加载数据，身份切换时须失效重跑。 同上，逐层清单为凌霄版要求。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。个性化内容从共享输出中隔离，切换身份时清理旧视图和在途任务；逐层缓存核查清单（Vary、CDN 键、框架缓存、浏览器路由缓存）为凌霄版工程要求。 应用需要根据数据分类确认是否允许私有缓存。
 
 #### 人工评审要点
@@ -883,8 +883,8 @@ return <Orders page={current} />;
 
 #### 依据与边界
 
-- FRAMEWORK · Next.js App Router — page.js（2026-12-18）。App Router 页面参数是 Promise。searchParams 解析为普通对象，重复项可能为数组。 不适用于 Pages Router，也不把页面参数的类型套在客户端路由钩子上。
-- FRAMEWORK · Next.js App Router — loading.js（2026-12-18）。loading 文件提供路由段的等待界面。导航可以中断，共享布局依然可交互。 要求保留退路是可用性选择，不规定统一骨架屏。
+- FRAMEWORK · Next.js App Router — page.js（2026-12-27）。App Router 页面参数是 Promise。searchParams 解析为普通对象，重复项可能为数组。 不适用于 Pages Router，也不把页面参数的类型套在客户端路由钩子上。
+- FRAMEWORK · Next.js App Router — loading.js（2026-12-27）。loading 文件提供路由段的等待界面。导航可以中断，共享布局依然可交互。 要求保留退路是可用性选择，不规定统一骨架屏。
 
 #### 人工评审要点
 
@@ -959,10 +959,10 @@ await invalidate('orders:detail');
 
 #### 依据与边界
 
-- FRAMEWORK · Next.js App Router — revalidatePath（2026-12-18）。revalidatePath 针对服务端路径。Route Handler 标记后在后续访问时重验，其他路径上的同一数据需要单独考虑。 仅针对 App Router，不能假定不同入口和其他页面同时更新。
-- FRAMEWORK · Nuxt 4 — refreshNuxtData（2026-12-18）。可用 refreshNuxtData 按键触发刷新，持有原实例时优先用对应 refresh。 刷新 Nuxt 数据并不自动清理上游代理缓存。
-- FRAMEWORK · SvelteKit — Loading data（2026-12-18）。load 可用 depends 声明依赖，客户端使用匹配的 invalidate 使相关加载函数重跑。 用于当前页面的加载依赖，不能替代服务端缓存清理。
-- FRAMEWORK · SvelteKit — Form actions（2026-12-18）。SvelteKit 默认表单增强在成功后执行失效处理。 自定义回调需要核对是否保留了默认行为，避免重复刷新。
+- FRAMEWORK · Next.js App Router — revalidatePath（2026-12-27）。revalidatePath 针对服务端路径。Route Handler 标记后在后续访问时重验，其他路径上的同一数据需要单独考虑。 仅针对 App Router，不能假定不同入口和其他页面同时更新。
+- FRAMEWORK · Nuxt 4 — refreshNuxtData（2026-12-27）。可用 refreshNuxtData 按键触发刷新，持有原实例时优先用对应 refresh。 刷新 Nuxt 数据并不自动清理上游代理缓存。
+- FRAMEWORK · SvelteKit — Loading data（2026-12-27）。load 可用 depends 声明依赖，客户端使用匹配的 invalidate 使相关加载函数重跑。 用于当前页面的加载依赖，不能替代服务端缓存清理。
+- FRAMEWORK · SvelteKit — Form actions（2026-12-27）。SvelteKit 默认表单增强在成功后执行失效处理。 自定义回调需要核对是否保留了默认行为，避免重复刷新。
 
 #### 人工评审要点
 

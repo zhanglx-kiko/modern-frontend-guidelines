@@ -341,6 +341,38 @@ export const bad = false;
 由单元测试调用生成器并解析派生表格确认无错列与无硬编码统计漂移。
 `;
     fs.writeFileSync(path.join(tmpDir, 'handbook/rules/gen/FE-GEN-999.md'), extraRule, 'utf8');
+    // 英文全文完整性校验要求合成规则也有同 ID 英文正文
+    fs.mkdirSync(path.join(tmpDir, 'handbook/rules-en/gen'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, 'handbook/rules-en/gen/FE-GEN-999.md'),
+      [
+        '## Requirements',
+        '',
+        'Synthetic rule for table escaping tests.',
+        '',
+        '## Rationale and typical failure consequences',
+        '',
+        'Synthetic.',
+        '',
+        '## Positive example',
+        '',
+        'Synthetic.',
+        '',
+        '## Negative example',
+        '',
+        'Synthetic.',
+        '',
+        '## Exceptions and non-applicability',
+        '',
+        'Synthetic.',
+        '',
+        '## Verification and coverage boundaries',
+        '',
+        'Synthetic.',
+        ''
+      ].join('\n'),
+      'utf8'
+    );
 
     const res = validateHandbook(tmpDir, { checkFileRefs: false });
     expect(res.errors).toEqual([]);
