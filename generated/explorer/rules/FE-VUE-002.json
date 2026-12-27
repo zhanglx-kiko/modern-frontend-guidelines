@@ -85,7 +85,7 @@
       "url": "https://vuejs.org/guide/essentials/watchers.html",
       "section": "Side Effect Cleanup (onWatcherCleanup in Vue 3.5+ vs onCleanup callback argument) · Side Effect Cleanup / Callback Flush Timing / Stopping a Watcher",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue Watchers 指南说明同步创建的侦听器如何绑定组件，异步回调中另建的侦听器需手动停止。Vue 3.5+ 的 onWatcherCleanup() 必须在侦听器同步执行期间调用，回调参数 onCleanup 绑定到侦听器实例，兼容 Vue 3.0–3.4 且不受该同步上下文限制。",
       "boundary": "框架清理回调仅保证在重跑或停止时触发清理函数，不能自动阻止已解析但晚到的微任务写回旧状态；要求 onCleanup 亦在首个 await 前注册并校验每个异步提交点属于凌霄版工程规约。"
     },
@@ -96,7 +96,7 @@
       "url": "https://vuejs.org/api/reactivity-core.html#onwatchercleanup",
       "section": "onWatcherCleanup() (#onwatchercleanup)",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue 3.5+ Reactivity Core API 参考确认 onWatcherCleanup 为 Vue 3.5 新增导出；需兼容 Vue 3.0-3.4 的模块不得与 onWatcherCleanup 共用静态导入。",
       "boundary": "本仓仅在锁定 Vue 3.5.47 环境下自动化实测两套正例写法；Vue 3.0-3.4 历史运行环境未在本仓实机执行。"
     },
@@ -107,7 +107,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
       "section": "Type predicates / Discriminated unions / The never type / Exhaustiveness checking",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "外部 fetch JSON 响应必须以 unknown 进入并经运行期类型守卫校验字段结构及目标规则 ID 一致性，禁止直接 as RuleDetail 跳过校验（协同 FE-TS-002 / FE-API-001）。",
       "boundary": "类型守卫须在每次异步等待后且确认本次请求仍有效时再提交到响应式状态。"
     },

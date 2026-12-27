@@ -72,7 +72,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/",
       "section": "About This Example / Keyboard Support / Role, Property, State, and Tabindex Attributes",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "APG 可排序表格示例使用原生表格、列头内按钮和当前排序列的 aria-sort。",
       "boundary": "这是演示可访问排序的一种方式，排序结果和选择策略由产品定义。"
     },

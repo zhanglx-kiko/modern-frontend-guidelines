@@ -122,7 +122,7 @@
       "url": "https://vuejs.org/guide/essentials/computed.html",
       "section": "Best Practices: Getters should be side-effect free & Avoid mutating computed value",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue 3.5+ 官方 Computed Properties 指南明确规定 computed getter 必须纯净无副作用，不得在其中发起异步请求、操作 DOM 或修改其他响应式状态，也不应原地修改依赖数组。",
       "boundary": "本条属于 Vue 响应式系统与单文件组件设计契约，不冒充 ECMAScript 语言标准。"
     },
@@ -133,7 +133,7 @@
       "url": "https://vuejs.org/style-guide/",
       "section": "Rule Categories / Priority A–D",
       "appliesToVersion": "Vue 3 style guide",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue 风格指南以四级优先级组织建议，其中单向数据流属最高优先级（Essential）类别；本条只借其优先级分级说明取舍顺序。",
       "boundary": "不把风格等级映射为运行时约束。当前契约以下列 Props 与组件模型文档为准。"
     },
@@ -144,7 +144,7 @@
       "url": "https://vuejs.org/guide/components/props",
       "section": "One-Way Data Flow / Mutating Object and Array Props",
       "appliesToVersion": "Vue 3 (sample 3.5.47)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Props 单向下行，子级仍可能通过共享引用修改对象内部字段。",
       "boundary": "对业务组件禁止隐式改写嵌套字段是本手册的约束，框架并不深度冻结对象。"
     },
@@ -155,7 +155,7 @@
       "url": "https://vuejs.org/guide/components/v-model.html",
       "section": "Basic Usage / Under the Hood / v-model arguments",
       "appliesToVersion": "Vue 3.4+，本章以 3.5.x 为准",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "命名模型展开为同名 prop 和 update 事件。",
       "boundary": "适用于支持 defineModel 的组件，详见 FE-VUE-004。"
     },
@@ -166,7 +166,7 @@
       "url": "https://eslint.vuejs.org/rules/no-mutating-props.html",
       "section": "Rule Details / Options / shallowOnly",
       "appliesToVersion": "eslint-plugin-vue 10.13.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "vue/no-mutating-props 检查可识别的 prop 修改。",
       "boundary": "不能证明所有外部工具函数都保持入参不变。"
     },
@@ -177,7 +177,7 @@
       "url": "https://eslint.vuejs.org/rules/no-side-effects-in-computed-properties.html",
       "section": "Rule Details / Options",
       "appliesToVersion": "eslint-plugin-vue 10.13.0 (vue-eslint-parser 10.5.1, ESLint 10)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "eslint-plugin-vue 10.x 提供 vue/no-side-effects-in-computed-properties 规则，可在 .vue 单文件组件中拦截典型静态违规。",
       "boundary": "静态规则仅能识别直接赋值与常见原地变更，无法完全追踪经由工具函数间接修改深层对象 props 或隐蔽外部副作用，仍需评审与测试补充。"
     }

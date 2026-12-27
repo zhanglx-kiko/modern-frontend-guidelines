@@ -74,7 +74,7 @@
       "url": "https://vuejs.org/guide/built-ins/keep-alive.html",
       "section": "Max Cached Instances / Lifecycle of Cached Instance",
       "appliesToVersion": "Vue 3.5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "缓存实例移出 DOM 时进入停用状态。激活钩子也在初次挂载时调用，停用钩子也在卸载时调用。",
       "boundary": "Vue 不会替应用自动暂停全部外部订阅，后台任务寿命按业务划分。"
     },
@@ -85,7 +85,7 @@
       "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
       "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
       "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "注册事件时传入 signal，信号中止后对应监听器被移除。",
       "boundary": "不支持该选项的目标环境需保留处理函数并显式解除监听。"
     }

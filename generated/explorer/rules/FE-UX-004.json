@@ -69,7 +69,7 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event",
       "section": "Usage notes / Examples",
       "appliesToVersion": "Window beforeunload event, Limited availability",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "MDN 说明离开提示依赖用户交互，浏览器控制提示文字，移动端事件可能不触发。",
       "boundary": "不承诺关闭页面时可靠保存，也不要求所有页面常驻监听。登记表将该事件标为 Limited availability 与其实际广泛支持不符（未在线核验、存疑），定稿前须复核该标注。"
     },

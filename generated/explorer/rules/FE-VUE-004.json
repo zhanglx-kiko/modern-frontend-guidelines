@@ -74,7 +74,7 @@
       "url": "https://vuejs.org/guide/components/v-model.html",
       "section": "Basic Usage / Under the Hood / v-model arguments",
       "appliesToVersion": "Vue 3.4+，本章以 3.5.x 为准",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "defineModel 从 Vue 3.4 起可用于命名模型，底层对应同名 prop 和 update 事件。只有子级默认值时可能与父级不同步。",
       "boundary": "同步显示和提交值是应用约定，框架不会决定空字符串的业务含义。"
     }

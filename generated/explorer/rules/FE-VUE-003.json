@@ -74,7 +74,7 @@
       "url": "https://vuejs.org/guide/essentials/list.html",
       "section": "Maintaining State with key / Displaying Filtered or Sorted Results",
       "appliesToVersion": "Vue 3.5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "无键列表默认就地更新。有多个并列节点时，键放在承载 v-for 的 template 上。",
       "boundary": "稳定键解决同级关联，无法恢复已经卸载的草稿。"
     },
@@ -85,7 +85,7 @@
       "url": "https://vuejs.org/guide/best-practices/performance.html",
       "section": "Update Optimizations / Props Stability / Virtualize Large Lists",
       "appliesToVersion": "Vue 3.5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "子组件接收的 props 尽量稳定可以减少不相关更新。",
       "boundary": "按行派生布尔值适用于只关心自身选中态的子组件。"
     }

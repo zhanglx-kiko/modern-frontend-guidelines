@@ -73,7 +73,7 @@
       "url": "https://google.aip.dev/158",
       "section": "AIP-158, Guidance / Opacity / Expiring page tokens",
       "appliesToVersion": "AIP-158 (Approved)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "AIP-158 允许在集合结束前返回零条记录，续查令牌决定能否继续翻页。",
       "boundary": "仅用于采用这种分页契约的接口，具体提示语由业务决定。"
     },
@@ -84,7 +84,7 @@
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
       "section": "Intent & Techniques (role=status, role=alert, without taking focus)",
       "appliesToVersion": "WCAG 2.2 Understanding Docs",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "WAI 将结果、等待、进度和错误等无需转移焦点的反馈纳入状态消息讨论。",
       "boundary": "可编程识别的要求不规定应用必须有固定数量的界面状态。"
     },

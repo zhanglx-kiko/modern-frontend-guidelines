@@ -11,11 +11,11 @@
 | `FE-GEN-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未自动判定业务函数是否会写入，需追踪调用方和实际副作用。 |
 | `FE-GEN-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 重复度工具不能判断规则是否同源，本仓依赖场景评审。 |
 | `FE-GEN-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未连接业务权限服务，需要人工核实状态与请求记录。 |
-| `FE-HTML-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | 本仓未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。 |
-| `FE-HTML-002` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | Playwright 真实 Chromium 测试（tests/e2e/rule-explorer.real.spec.ts）通过 getByLabel 断言 Rule Explorer 检索框与 &lt;label&gt; 正确关联，并从页面入口通过 Tab/Space/Enter 验证全部筛选与规则卡片原生 &lt;button&gt; 键盘可达与激活；本仓未引入独立 HTML/模板静态检查器，其他业务页面的标签语义与 id 唯一性须由人工评审把关。 |
+| `FE-HTML-001` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs)<br>eslint-plugin-vue: `vue/html-button-has-type` (eslint.config.mjs) | `fixtures/lint/compliant/fe-html-001-button-type.tsx`<br>`fixtures/lint/violations/fe-html-001-button-type.tsx`<br>`fixtures/lint/compliant/fe-html-001-button-type.vue`<br>`fixtures/lint/violations/fe-html-001-button-type.vue`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`scripts/verify-fixtures.mjs` | ESLint no-restricted-syntax 切片查 JSX 原生 button 缺 type 与 type 字面量非法（command/commandfor、spread 放行），Vue 模板由 vue/html-button-has-type 查；自定义 Button 组件、纯 HTML 模板、type={变量} 的实际值查不到，表单归属与隐式提交仍靠浏览器测试和评审。 |
+| `FE-HTML-002` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-html-002-anchor.tsx`<br>`fixtures/lint/violations/fe-html-002-anchor.tsx`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`scripts/verify-fixtures.mjs` | 选择器查 href="#" / href="" 占位、以及无 href 的 a 挂 onClick 充当按钮；div 充当按钮（合规场景太多，查了误报）、label 关联、图标按钮无障碍名查不到，仍靠浏览器测试与评审。 |
 | `FE-HTML-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有自动判断内容从属关系的检查器，需对照文案和无障碍树。 |
-| `FE-HTML-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。 |
-| `FE-HTML-005` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 验证文字、图标、键盘激活次数和链接导航，排除同级无关按钮与嵌套 ul、ol。未覆盖服务端收藏和 Shadow DOM。 |
+| `FE-HTML-004` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-html-004-img-alt.tsx`<br>`fixtures/lint/violations/fe-html-004-img-alt.tsx`<br>`scripts/verify-fixtures.mjs` | 选择器查 JSX img 缺 alt（alt="" 装饰图放行，只查属性存在）；alt 写得对不对、视频字幕、Vue 模板 img 查不到，媒体等价信息仍靠评审。 |
+| `FE-HTML-005` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-html-005-nested.tsx`<br>`fixtures/lint/violations/fe-html-005-nested.tsx`<br>`tests/e2e/business-examples.spec.ts`<br>`scripts/verify-fixtures.mjs` | 选择器查 JSX 里 a/button 内嵌 button/a/input/select/textarea；事件传播与默认行为那半、跨组件嵌套查不到，仍靠浏览器测试与评审。 |
 | `FE-HTML-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 已有非提交按钮测试不覆盖此处的多入口提交，需要在业务页核验。 |
 | `FE-CSS-001` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | Stylelint: `declaration-block-no-duplicate-properties` (stylelint.config.mjs) | `fixtures/lint/compliant/fe-css-001-clean-and-fallback.css`<br>`fixtures/lint/violations/fe-css-001-duplicate-same-value.css`<br>`fixtures/lint/violations/fe-css-001-duplicate-nonconsecutive.css`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/handbook-validation.test.ts` | Stylelint 18.2.0 在普通 CSS 声明块中自动拦截同值重复与非连续重复；连续不同值回退的合理性、CSS 自定义属性覆写意图以及预处理器编译后产物需人工核对。 |
 | `FE-CSS-002` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | Stylelint: `declaration-block-no-shorthand-property-overrides` (stylelint.config.mjs) | `fixtures/lint/compliant/fe-css-002-no-shorthand-override.css`<br>`fixtures/lint/violations/fe-css-002-shorthand-override.css`<br>`scripts/verify-fixtures.mjs`<br>`tests/e2e/rule-explorer.real.spec.ts` | Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides（static）自动拦截同块内后写简写覆盖前写长写，已绑定正反例夹具与生产 CSS 探针；Playwright 真实 Chromium 测试（tests/e2e/rule-explorer.real.spec.ts，browser）实测 Rule Explorer 在 1280px 与 320px 视口下无整页横向溢出；跨选择器级联覆盖与其他业务页面的响应式重排须结合人工评审补充核验（manual）。 |
@@ -25,7 +25,7 @@
 | `FE-CSS-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有业务主题状态矩阵的自动截图或读屏验证，需评审实际控件。 |
 | `FE-CSS-007` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 桌面模拟窄屏不能替代实机软键盘、刘海和系统手势区域验证，本仓未覆盖这些设备。 |
 | `FE-JS-001` | 【强制】 | `static`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-unsafe-finally` (eslint.config.mjs) | `fixtures/lint/compliant/fe-js-001-safe-finally.js`<br>`fixtures/lint/violations/fe-js-001-unsafe-finally.js`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/rule-behaviors.test.ts` | ESLint 10.17.0 的 no-unsafe-finally 自动拦截 finally 中直接 return/throw 与逃出 finally 的 break/continue（同时会保守拦截内嵌 try/catch 中的 throw），但无法静态拦截清理函数在运行期抛出的异常；须结合行为单测与人工评审确保清理逻辑自身安全。 |
-| `FE-JS-002` | 【强制】 | `static`, `browser`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `eqeqeq` (eslint.config.mjs) | `fixtures/lint/compliant/fe-js-002-strict-equality.js`<br>`fixtures/lint/violations/fe-js-002-loose-equality.js`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/doc-examples.test.ts` | 生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换。Chromium 回归覆盖 document.all 和装箱字符串。Promise 选型及拒绝处理仍须评审。 |
+| `FE-JS-002` | 【强制】 | `static`, `browser`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `eqeqeq` (eslint.config.mjs)<br>ESLint: `no-empty` (eslint.config.mjs)<br>ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-js-002-strict-equality.js`<br>`fixtures/lint/violations/fe-js-002-loose-equality.js`<br>`fixtures/lint/compliant/fe-js-002-handled-catch.ts`<br>`fixtures/lint/violations/fe-js-002-swallow-catch.ts`<br>`fixtures/lint/compliant/fe-js-002-nonempty-catch.ts`<br>`fixtures/lint/violations/fe-js-002-empty-catch.ts`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/doc-examples.test.ts` | 生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换；增补 no-empty（allowEmptyCatch: false 显式写死）查空 catch、选择器查 .catch(() =&gt; {}) 与 .catch(() =&gt; null) 静默吞错。只写注释的空 catch 会被 no-empty 放行、.catch(具名空函数) 查不到，Promise 选型及拒绝处理仍须评审；Chromium 回归覆盖 document.all 和装箱字符串。 |
 | `FE-JS-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有通用引用分析，需核对实际调用顺序和对象共享关系。 |
 | `FE-JS-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未自动采集业务峰值和帧时间，需分别用可控任务与浏览器性能记录验证。 |
 | `FE-JS-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未验证任何支付实现，示例仅覆盖同币种整数乘法。 |
@@ -33,15 +33,16 @@
 | `FE-JS-007` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有自动检测任意导入链副作用的工具，需在目标宿主核验。 |
 | `FE-TS-001` | 【强制】 | `static`, `type`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | typescript-eslint: `@typescript-eslint/no-floating-promises` (eslint.config.mjs) | `fixtures/lint/compliant/fe-ts-001-handled-promises.ts`<br>`fixtures/lint/violations/fe-ts-001-floating-promises.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/handbook-validation.test.ts` | 通过 TypeScript strict 与 typescript-eslint 8.76.0 类型感知规则 @typescript-eslint/no-floating-promises（ignoreVoid: false）拦截未处理和仅 void 丢弃的 Promise；业务异常是否合理恢复、上报或呈现给用户仍需测试与人工评审。 |
 | `FE-TS-002` | 【强制】 | `static`, `type`, `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | typescript-eslint: `@typescript-eslint/no-explicit-any` (eslint.config.mjs) | `fixtures/lint/compliant/fe-ts-002-unknown-narrowing.ts`<br>`fixtures/lint/violations/fe-ts-002-explicit-any.ts`<br>`scripts/verify-fixtures.mjs`<br>`tests/unit/contracts.test.ts` | typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any（static）拦截显式 any 注解，已绑定正反例夹具与生产配置探针；TypeScript strict（type）拦截隐式 any 并要求消费 unknown 前收窄；单元测试（tests/unit/contracts.test.ts，unit）验证外部 unknown 载荷的运行期收窄；双重断言绕过与可辨识联合建模完整性仍须人工评审（manual）。 |
-| `FE-TS-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。标 manual-only 的原因：本条允许有可核对前提的断言，未启用 no-non-null-assertion 全面禁用；若项目改为全面禁用非空断言，须同步把 coverage 改为 partial 并登记检查器。 |
+| `FE-TS-003` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | typescript-eslint: `@typescript-eslint/no-non-null-assertion` (eslint.config.mjs) | `fixtures/lint/compliant/fe-ts-003-narrowed.ts`<br>`fixtures/lint/violations/fe-ts-003-non-null.ts`<br>`scripts/verify-fixtures.mjs` | @typescript-eslint/no-non-null-assertion 只开应用源码（rule-explorer、react-next 与夹具），测试块明确 off——tests/ 里非空断言多是夹具前提，开了只会刷屏；确有可核对前提时带理由 eslint-disable 登记。as 断言（as const 等合规用法太多，禁了误报）、tsconfig 覆盖范围查不到，断言前提仍靠评审。 |
 | `FE-TS-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未对接真实备注服务，类型检查无法验证远端更新语义。 |
 | `FE-TS-005` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 通用复杂度指标不能裁决 API 可读性，本仓未设置泛型层数门禁。 |
 | `FE-CMP-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 判断某份状态是必要的权威源状态还是可由其他状态/输入派生的冗余副本依赖领域建模语义，静态工具无法通用识别，须通过架构与代码评审及状态联动单元测试核验。 |
 | `FE-CMP-002` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 组件职责粒度是否合理、输入输出契约是否清晰以及是否重复造轮子无法通过静态工具通用判定，须通过架构设计与代码评审结合仓库现有组件盘点把关（Vue 单文件组件中直接修改 props 的静态拦截见专项条款 FE-VUE-001）。 |
-| `FE-CMP-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。jsx-key/no-array-index-key 类 lint 可静态拦截一部分无键/下标键写法，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。 |
+| `FE-CMP-003` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | eslint-plugin-vue: `vue/require-v-for-key` (eslint.config.mjs) | `fixtures/lint/compliant/fe-cmp-003-v-for-key.vue`<br>`fixtures/lint/violations/fe-cmp-003-v-for-key.vue`<br>`scripts/verify-fixtures.mjs` | vue/require-v-for-key 只覆盖 Vue 模板 v-for 缺 key 这一切片；React 的 key（没装 react 插件，选择器分不清 Fragment）、key 用得对不对（key={index} 照样过）、选中项跟不跟业务对象都查不到，仍靠评审与测试。 |
 | `FE-CMP-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以内容比较为准。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。 |
 | `FE-CMP-005` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未安装示例所述查询库，键和前缀为设计示例，匹配和重取行为需对照实际实现。 |
 | `FE-CMP-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 示例只裁决单行回执，未执行查证请求。本仓未自动验证业务回滚与跨对象并发。 |
+| `FE-CMP-007` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未自动验证冲突呈现与回滚保留输入，须在目标应用用双账号并发改同一记录实测。 |
 | `FE-REACT-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 用冻结的输入执行正例，核对排序、切换和焦点移开后的可见标记。其他渲染副作用需结合 StrictMode 和代码评审识别。 |
 | `FE-REACT-002` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | eslint-plugin-react-hooks: `react-hooks/rules-of-hooks` (eslint.config.mjs) | `fixtures/lint/compliant/fe-react-002-top-level-hooks.tsx`<br>`fixtures/lint/violations/fe-react-002-conditional-hook.tsx`<br>`scripts/verify-fixtures.mjs`<br>`scripts/verify-examples.mjs` | 根仓 eslint.config.mjs 已接入 eslint-plugin-react-hooks 7.1.1 的 react-hooks/rules-of-hooks（error），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；React 19 use(promise) 的缓存与 Suspense/Error Boundary 边界仍须结合浏览器样板验证与人工评审把关。 |
 | `FE-REACT-003` | 【推荐】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | eslint-plugin-react-hooks: `react-hooks/exhaustive-deps` (eslint.config.mjs) | `fixtures/lint/compliant/fe-react-003-exhaustive-deps.tsx`<br>`fixtures/lint/violations/fe-react-003-missing-dep.tsx`<br>`scripts/verify-fixtures.mjs`<br>`scripts/verify-examples.mjs` | 根仓 eslint.config.mjs 已启用 eslint-plugin-react-hooks 7.1.1 的 react-hooks/exhaustive-deps（warn），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；是否滥用 Effect 同步派生值及异步清理的乱序保护仍须结合浏览器验证与人工评审核验。 |
@@ -78,8 +79,9 @@
 | `FE-API-006` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 仓库未接入批量处理服务，须核对回执与实际写入明细。 |
 | `FE-API-007` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需在授权的隔离文件服务核对上传对象、临时分片、关联状态和访问控制。 |
 | `FE-API-008` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/business-examples.spec.ts` | Chromium 执行正文正反例，核对协议异常、真实下载内容、替换和清理后的对象 URL。生产权限与大文件传输另验。 |
+| `FE-API-009` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓无离线队列实现与服务端幂等契约，入队持久化、重连对账与冲突处置须在目标应用联调验收。 |
 | `FE-ASYNC-001` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/async-controller.test.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | Vitest 可控 Promise 测试覆盖全部 6 类乱序/清空/A-B-A 场景（含无法取消与迟到响应）；Playwright 在真实 Chromium 中拦截网络验证用户可见结果；其他业务页面的并发语义仍需按场景人工确认。 |
-| `FE-A11Y-001` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts`<br>`tests/e2e/handbook-examples.spec.ts` | Playwright 在 Chromium 中验证 Rule Explorer 的键盘检索、筛选、详情与关联跳转、索引与详情失败重试、空结果恢复、清除选择和异步不抢焦点。另直接运行双按钮弹窗正例，验证可访问名称、初始聚焦取消、Tab 与 Shift+Tab 单次首尾循环、背景点击受阻、Escape 与取消还焦、确认移除后聚焦列表标题。整站和真实辅助技术仍需人工评估。 |
+| `FE-A11Y-001` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-a11y-001-tabindex.tsx`<br>`fixtures/lint/violations/fe-a11y-001-tabindex.tsx`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts`<br>`tests/e2e/handbook-examples.spec.ts`<br>`scripts/verify-fixtures.mjs` | 选择器查正数 tabIndex/tabindex（表达式与字符串两种字面量写法）；焦点可见、键盘陷阱查不到（outline:none 禁令会误报带替代焦点样式的合规写法，未启用），核心键盘流程仍靠浏览器测试与评审。 |
 | `FE-A11Y-002` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts`<br>`tests/e2e/rule-explorer.async.spec.ts` | Playwright 在真实 Chromium 中核对结果计数、加载态、空结果与错误提示的 role='status'/role='alert'/aria-live 语义更新，并验证状态变化期间不抢占键盘焦点；未经真实读屏器软件实测，辅助技术听觉体验须由人工专项验证。 |
 | `FE-A11Y-003` | 【推荐】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/rule-explorer.real.spec.ts` | Playwright 在真实 Chromium 中验证 Rule Explorer 在 1280px 桌面宽度与 320px 窄屏宽度下无整页横向溢出（scrollWidth &lt;= innerWidth）且检索、详情查看与核心按钮均位于 320px 视口内；prefers-reduced-motion 动效降级、真实 400% 缩放与 Firefox/Safari/实体移动设备表现仍需专项测试与人工评审。 |
 | `FE-A11Y-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需结合组件实际行为核对按键、焦点与可访问树，文字标记不能证明行为。 |
@@ -97,16 +99,18 @@
 | `FE-UX-008` | 【推荐】 | `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/doc-examples.test.ts` | 单测从正例提取列表提示函数，覆盖筛选、空首末页、续查和失败。恢复动作与数据终态仍需按实际业务核对。 |
 | `FE-PERF-001` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 打包器 target 配置仅约束语法转译范围，既不会自动验证所有浏览器运行时 API/CSS 支持度，也不等价于多引擎真机通过；需结合目标浏览器基线文档、特性探测代码评审及目标引擎实测共同验收。 |
 | `FE-PERF-002` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 真实渲染性能取决于目标设备硬件、网络延迟、资源体量与实际用户交互序列，静态 linter 无法直接度量 LCP/INP/CLS；需结合线上 RUM 采样、本地 DevTools/Lighthouse 剖析与人工评审共同评估。 |
-| `FE-PERF-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 跨函数与跨生命周期的监听器、定时器、Observer 及异步控制器是否对称释放，无法由单一通用静态规则完整判定；需结合人工代码评审、组件卸载单元测试以及浏览器堆快照与反复路由切换验证。 |
+| `FE-PERF-003` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `lingxiao/no-anonymous-longlived-listener` (eslint.config.mjs) | `fixtures/lint/compliant/fe-perf-003-named-listener.ts`<br>`fixtures/lint/violations/fe-perf-003-anonymous-listener.ts`<br>`scripts/verify-fixtures.mjs` | 本地自定义规则 lingxiao/no-anonymous-longlived-listener 查 window/document/globalThis 上匿名监听且没给 signal、不是 once:true 的写法，只开应用源码与脚本，测试块 off（e2e 会注入观测监听）；命名函数、signal、once、局部元素放行。定时器、Observer、对象 URL、在途请求的释放查不到，仍靠评审与卸载测试。 |
 | `FE-PERF-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未测下游页面的资源优先级和真实用户分布，需结合性能记录复核。 |
 | `FE-PERF-005` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 这些方案需按目标设备实测，本仓未给虚拟化或分片设统一性能门槛。 |
-| `FE-SEC-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 危险 HTML 注入点的数据来源可信度、动态链接协议白名单及富文本净化器策略难以由本仓当前通用静态规则完整判定，须结合全仓关键词检索、人工安全评审及针对性单元测试共同验证。 |
-| `FE-SEC-002` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 环境变量是否属于敏感凭据、构建产物及日志/遥测是否夹带密钥与认证头需结合业务语义与运行时边界判断，本仓未内置通用秘密扫描门禁，须通过人工安全评审、构建产物排查与项目 CI 秘密扫描工具协同验证。 |
+| `FE-PERF-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未在真实设备上测 INP 切片效果，切片预算与 yield 回退的实际收益须在目标应用用性能记录与现场数据验收。 |
+| `FE-SEC-001` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs)<br>eslint-plugin-vue: `vue/no-v-html` (eslint.config.mjs) | `fixtures/lint/compliant/fe-sec-001-text-content.ts`<br>`fixtures/lint/violations/fe-sec-001-sinks.tsx`<br>`fixtures/lint/compliant/fe-sec-001-no-v-html.vue`<br>`fixtures/lint/violations/fe-sec-001-v-html.vue`<br>`scripts/verify-fixtures.mjs` | 绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML，Vue 模板由 vue/no-v-html 查；净化后真要用须带理由 eslint-disable 登记豁免。净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍靠安全评审与测试。 |
+| `FE-SEC-002` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-sec-002-public-env-and-blank.tsx`<br>`fixtures/lint/violations/fe-sec-002-env-and-blank.tsx`<br>`scripts/verify-fixtures.mjs` | 选择器查公开前缀 env 名带 SECRET/PRIVATE/PASSWORD/TOKEN、以及 target="_blank" 缺 noopener/noreferrer（缺哪个报哪个）；硬编码密钥本体（名字不带敏感词就漏）、日志脱敏、构建产物排查查不到，仍靠安全评审与 CI 秘密扫描。 |
 | `FE-SEC-003` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓不具备业务路由白名单，需在项目回调链上核验。 |
 | `FE-SEC-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。 |
 | `FE-SEC-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需要存储与鉴权服务配合，前端资源回收测试仅能证明本地行为。 |
 | `FE-SEC-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有接入第三方采集服务，实际授权与网络行为需在目标应用验收。 |
-| `FE-ENG-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | Node 版本范围是否与全部核心工具链支持矩阵取交集需人工审查；锁文件唯一性与强装参数本可自动 grep，应在下游 CI 以脚本断言，但本仓未登记对应 checker，故本条不标 partial、仍为 manual-only。 |
+| `FE-SEC-007` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓无生产站点与报告收集端点，报告到达、分类与切换效果须在目标应用以真实响应头和真实流量验收。 |
+| `FE-ENG-001` | 【强制】 | `static`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | node-script: `check-engines-lockfile` (scripts/check-engines-lockfile.mjs) | `fixtures/lint/compliant/fe-eng-001-engines-ok`<br>`fixtures/lint/violations/fe-eng-001-engines-bad`<br>`scripts/verify-fixtures.mjs` | scripts/check-engines-lockfile.mjs 查三件能机械判定的事：engines.node 已声明且不是无上限 &gt;=、同目录恰好一份锁文件、scripts 里没有 --force/--legacy-peer-deps，并对仓根真跑；版本范围与工具链的真实交集、CI 是否干净安装查不到，仍靠评审。 |
 | `FE-ENG-002` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 构建配置与兼容性口径是否混淆、前端公开环境变量是否混入敏感凭据以及新增依赖的许可证和维护健康度评估，需结合构建配置、构建产物审查与依赖变更评审记录人工核验。 |
 | `FE-ENG-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓锁对账只能验证仓内清单，项目取舍、维护状态和许可需单独审查。 |
 | `FE-ENG-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 需要目标流水线与静态托管的实物，类型检查不能验证 CDN 或映射访问权限。 |
@@ -115,13 +119,14 @@
 | `FE-ARCH-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有通用路由分层检查器，架构取舍要结合入口与导航记录判断。 |
 | `FE-ARCH-004` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 组件快照不能证明各入口的焦点、权限与恢复，需结合消费者走查。 |
 | `FE-TEST-001` | 【参考】 | `unit`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/deferred.ts`<br>`tests/unit/async-controller.test.ts` | tests/unit/deferred.ts 与 tests/unit/async-controller.test.ts 实际运行并验证全部 6 项确定性乱序与恢复场景；团队在具体测试中选用何种异步控制机制属于评审权衡项。 |
-| `FE-TEST-002` | 【强制】 | `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/unit/route-control.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts` | tests/unit/route-control.test.ts 验证受控 Playwright 路由拦截绝不吞掉文件读取失败、载荷构造报错或无客户端取消证据的异常；tests/e2e/rule-explorer.real.spec.ts 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选与键盘焦点行为；具体业务测试的隔离性与替身边界声明仍需人工评审。 |
+| `FE-TEST-002` | 【强制】 | `static`, `unit`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-test-002-no-only.test.ts`<br>`fixtures/lint/violations/fe-test-002-only.test.ts`<br>`tests/unit/route-control.test.ts`<br>`tests/e2e/rule-explorer.real.spec.ts`<br>`scripts/verify-fixtures.mjs` | 选择器查 it/test/describe .only（含 test.describe.only），提交进仓会被拦；Mock 边界、断言质量、测试隔离性查不到，仍靠评审与既有 unit/e2e 证据。 |
 | `FE-TEST-003` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓样板不覆盖下游的分层设计与辅助技术体验，需核对项目用例及运行记录。 |
 | `FE-TEST-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓没有业务审批与通知服务，需由接入方提供隔离环境的终态证据。 |
 | `FE-TEST-005` | 【参考】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 此处是测试设计片段，未在仓内接入带防抖契约的业务页面，片段不可直接运行，接入时须补齐时钟安装、探针注入与页面前置状态。 |
+| `FE-TEST-006` | 【推荐】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 本仓未建视觉回归基线，基线生成环境、评审流程与阈值口径须在目标项目以真实 CI 运行验收。 |
 | `FE-AGT-001` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 交付口径的真实性无法通过静态代码 linter 自动判定，必须通过人工审核交付报告与复核实际命令日志、测试代码和工作区差异完成验证。 |
 | `FE-AGT-002` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | AI 在改动前是否真实核对目标仓库配置文件、是否沿用既有包管理器与框架版本以及是否复用现有组件和设计变量，无法单靠静态语法检查器判定，必须通过核对 git diff、依赖清单与交付核查记录人工审查。 |
-| `FE-AGT-003` | 【强制】 | `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | 无静态检查器（运行期测试 / 人工评审） | `tests/e2e/handbook-examples.spec.ts` | Chromium 提取本条查询正例验证五态、焦点、过期回调和卸载。注入查询不证明后端联通、真实写入或文案质量。 |
+| `FE-AGT-003` | 【强制】 | `static`, `browser`, `manual` | 部分自动覆盖（需辅以测试/人工评审） | ESLint: `no-restricted-syntax` (eslint.config.mjs) | `fixtures/lint/compliant/fe-agt-003-real-handler.tsx`<br>`fixtures/lint/violations/fe-agt-003-dead-button.tsx`<br>`tests/e2e/handbook-examples.spec.ts`<br>`scripts/verify-fixtures.mjs` | 选择器查 JSX 事件处理函数为空、或只打 console 的死按钮切片；五态齐不齐、假保存、文案质量查不到，仍靠浏览器测试与评审。 |
 | `FE-AGT-004` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 自动检查无法推断产品承诺和数据权威性，须对照需求与实际结果。 |
 | `FE-AGT-005` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 代码相似度与截图均不足以决定复用价值，需结合真实调用链和任务优先级审查。 |
 | `FE-AGT-006` | 【强制】 | `manual` | 仅人工评审 | 无静态检查器（运行期测试 / 人工评审） | 人工核对交付报告与工作区证据 | 审核独立性和授权范围需要核对实际过程，工具退出码无法判定。 |
@@ -309,6 +314,12 @@
 ### FE-CMP-006（乐观更新要能撤回自己的改动，保留未知结果）
 
 - 让乙先成功、甲后拒绝，乙的新名称必须保留。将甲改为超时，应显示待核对且保留操作标识，查证确认后再消除标记。
+
+### FE-CMP-007（乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去）
+
+- 甲乙同改一字段，乙先保存成功，甲保存收到冲突后能看到自己的值与乙的值，并能分别选择保留哪一版
+- 乐观值被拒绝回滚时，用户在等待期间新输入的内容与焦点不丢失
+- 仅用键盘与读屏走一遍回滚与冲突提示，确认不靠颜色也能感知发生了什么
 
 ### FE-REACT-001（保持 React 组件与自定义 Hook 渲染纯度）
 
@@ -516,6 +527,12 @@
 - 文件流、错误页与告知用户的状态是否一致？
 - 预览、下载共享同一地址时，是否确认最后一个消费者已释放？
 
+### FE-API-009（离线写操作先入持久队列，重连后逐项对账再清队）
+
+- 断网录入后杀掉页面重开，队列条目仍在且状态为待同步，界面没有宣称已保存
+- 服务端已落库但回执丢失时重连，靠操作标识对账确认已生效，不产生第二条记录
+- 队列中途登录过期或切换账号，发送暂停且不以新身份重放旧条目
+
 ### FE-ASYNC-001（过期异步结果不得覆盖当前有效状态）
 
 - 确认状态更新前同时核对请求序号或等效的独立代次令牌，而非仅比较实体 ID（防止 A -> B -> A 连续切换时早期 A 冒充新 A）
@@ -640,6 +657,12 @@
 
 - 复核样本规模、冷暖缓存、焦点是否随回收行丢失及过期提交次数。
 
+### FE-PERF-006（把长任务切成小片并让出主线程，yield 方式按浏览器可用性选）
+
+- 在无 scheduler.yield 的浏览器（或手动关掉探测分支）上跑同一交互，确认回退路径不报错且仍能让出
+- 录制性能时间线，确认最长任务被切开、输入能在片间得到处理，且总时长没有因切片过细明显变长
+- 切片途中切换查询或离开页面，确认过期结果不提交、未处理拒绝不出现
+
 ### FE-SEC-001（不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点）
 
 - 检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点
@@ -676,6 +699,12 @@
 
 - 查明谁能改脚本、隔离形态（同页/跨源沙箱/最小字段转发）与 CSP script-src 配置
 - 复测拒绝与撤回：停采、清队列与监听器、必要时刷新后才算撤回生效，授权带时效
+
+### FE-SEC-007（先以报告模式演练 CSP，再分阶段切换到强制模式）
+
+- 用 curl 或浏览器网络面板核对每个 HTML 响应同时带 Reporting-Endpoints 与报告模式头，且端点为 HTTPS、能收到测试违规报告
+- 抽查违规报告的分类记录：自有漏配已修代码或补最小来源，扩展噪声未被写进策略白名单
+- 切换强制后复测登录、支付/提交、第三方组件等关键链路，并演练一次回退到报告模式或上一版强制策略
 
 ### FE-ENG-001（锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装）
 
@@ -747,6 +776,12 @@
 ### FE-TEST-005（分开控制页面时钟和请求完成顺序）
 
 - 检查时钟覆盖的宿主、测试隔离及证明确实发生的事件。
+
+### FE-TEST-006（视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新）
+
+- 故意改一处全局样式，确认对应基线用例失败且 diff 图能看出改动位置
+- 检查最近一次基线更新的评审记录：更新范围是否只含受影响用例、每张图是否有人看过
+- 在与 CI 不同的操作系统上跑同一用例，确认团队清楚基线按平台区分、不会拿本地生成的图覆盖 CI 基线
 
 ### FE-AGT-001（AI 交付必须区分已验证结果和未验证行为）
 
