@@ -11,11 +11,11 @@
 | `FE-GEN-003` | 【推荐】 | 01 | 让判断可重复执行，把写入留给明确的操作入口 | 人工评审 |
 | `FE-GEN-004` | 【推荐】 | 01 | 按变化原因复用逻辑，避免无意义包装 | 人工评审 |
 | `FE-GEN-005` | 【强制】 | 01 | 关键前置条件缺失时停止操作并区分原因 | 人工评审 |
-| `FE-HTML-001` | 【强制】 | 02 | 普通业务表单中的按钮必须明确声明操作类型 | 浏览器测试 + 人工评审 |
-| `FE-HTML-002` | 【强制】 | 02 | 交互控件优先使用原生语义标签，表单输入必须关联明确 label | 浏览器测试 + 人工评审 |
+| `FE-HTML-001` | 【强制】 | 02 | 普通业务表单中的按钮必须明确声明操作类型 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`） |
+| `FE-HTML-002` | 【强制】 | 02 | 交互控件优先使用原生语义标签，表单输入必须关联明确 label | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-HTML-003` | 【推荐】 | 02 | 按内容层次组织标题，让页面可以按结构阅读 | 人工评审 |
-| `FE-HTML-004` | 【强制】 | 02 | 按图片用途和媒体内容提供等价信息 | 人工评审 |
-| `FE-HTML-005` | 【强制】 | 02 | 把行导航与独立操作分开，区分事件传播和默认行为 | 浏览器测试 + 人工评审 |
+| `FE-HTML-004` | 【强制】 | 02 | 按图片用途和媒体内容提供等价信息 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
+| `FE-HTML-005` | 【强制】 | 02 | 把行导航与独立操作分开，区分事件传播和默认行为 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-HTML-006` | 【推荐】 | 02 | 让鼠标、回车和外部提交按钮共用表单入口 | 人工评审 |
 | `FE-CSS-001` | 【强制】 | 03 | 避免无意义的重复普通属性声明 | 静态检查 + 人工评审（Stylelint `declaration-block-no-duplicate-properties`） |
 | `FE-CSS-002` | 【强制】 | 03 | 禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排 | 静态检查 + 浏览器测试 + 人工评审（Stylelint `declaration-block-no-shorthand-property-overrides`） |
@@ -141,7 +141,7 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 
 #### 依据与边界
 
-- STANDARD · Ecma International — ECMA-262 17th edition (13.13 Binary Logical Operators: ?? vs ||)（2026-12-18）。ECMA-262（第 17 版，ECMAScript 2026）13.13 Binary Logical Operators 规定：空值合并运算符 ?? 仅在左操作数为 undefined 或 null 时求值右操作数，从而保留 0、-0、0n、false、"" 与 NaN；逻辑或运算符 || 基于 ToBoolean 真假值短路，任何假值都会触发右操作数回退。 规范同时定义了 ?? 与 || 各自的合法求值语义，且规定 ?? 与 || / && 混用时必须使用括号显式分组。两者各有适用场景，严禁将本条理解为机械禁止 || 或要求把所有布尔/假值回退一律替换为 ??。
+- STANDARD · Ecma International — ECMA-262 17th edition (13.13 Binary Logical Operators: ?? vs ||)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）13.13 Binary Logical Operators 规定：空值合并运算符 ?? 仅在左操作数为 undefined 或 null 时求值右操作数，从而保留 0、-0、0n、false、"" 与 NaN；逻辑或运算符 || 基于 ToBoolean 真假值短路，任何假值都会触发右操作数回退。 规范同时定义了 ?? 与 || 各自的合法求值语义，且规定 ?? 与 || / && 混用时必须使用括号显式分组。两者各有适用场景，严禁将本条理解为机械禁止 || 或要求把所有布尔/假值回退一律替换为 ??。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。在读取配置参数、数值限制、开关状态与用户可清空字段时，要求按数据契约显式选择 ??（仅缺失回退）或 ||（真假值回退），可避免 0、false、"" 被静默覆盖为默认值。 本条聚焦默认值回退语义的正确性；对于 NaN 等非空非法数值，?? 不会触发回退，仍需配合 Number.isFinite() 等显式范围校验。
 
 #### 人工评审要点
@@ -265,7 +265,7 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 
 #### 依据与边界
 
-- INDUSTRY · Google TypeScript Style Guide（2026-12-18）。Google TypeScript Style Guide（INDUSTRY 业界风格参考）在命名、注释与导出边界章节提出使用清晰可读的业务标识符、避免晦涩缩写，并让注释侧重解释代码未能直接表达的设计背景与边界约定。 该指南属于企业级 INDUSTRY 风格参考，绝非 ECMAScript 或 TypeScript 语言标准；本手册仅吸收其提升可读性与维护性的通用工程实践，不照搬其特定内部工具链约束。
+- INDUSTRY · Google TypeScript Style Guide（2026-12-27）。Google TypeScript Style Guide（INDUSTRY 业界风格参考）在命名、注释与导出边界章节提出使用清晰可读的业务标识符、避免晦涩缩写，并让注释侧重解释代码未能直接表达的设计背景与边界约定。 该指南属于企业级 INDUSTRY 风格参考，绝非 ECMAScript 或 TypeScript 语言标准；本手册仅吸收其提升可读性与维护性的通用工程实践，不照搬其特定内部工具链约束。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“收敛魔法常量、用卫语句降低嵌套层级、注释解释意图与约束而非复述语法”作为【推荐】级通用可读性实践，兼顾人类维护者与 AI Agent 对代码边界的准确理解。 本条属于【推荐】级风格与可维护性指导，不得机械化为“禁止一切字面量数字”或“强制每行写注释”等教条规则。
 
 #### 人工评审要点
@@ -339,7 +339,7 @@ function canReserve(stock: { remaining: number }, amount: number) {
 
 #### 依据与边界
 
-- INDUSTRY · Google TypeScript Style Guide（2026-12-18）。Google 建议缩小可能抛错的 try 块，便于识别故障来源。 企业风格参考，不限制函数行数。
+- INDUSTRY · Google TypeScript Style Guide（2026-12-27）。Google 建议缩小可能抛错的 try 块，便于识别故障来源。 企业风格参考，不限制函数行数。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。把可重算的判断与写操作分开，按实际完成阶段决定恢复动作。 按副作用归属拆分，允许同一入口负责编排。
 
 #### 人工评审要点
@@ -401,7 +401,7 @@ export const fitsAvatar = genericCheck;
 
 #### 依据与边界
 
-- INDUSTRY · Google TypeScript Style Guide（2026-12-18）。描述性命名便于看清两个调用点分别承担的责任。 命名建议不决定复用范围。
+- INDUSTRY · Google TypeScript Style Guide（2026-12-27）。描述性命名便于看清两个调用点分别承担的责任。 命名建议不决定复用范围。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按契约及变更归属选择复用边界。 不以重复行数或调用次数设置门禁。
 
 #### 人工评审要点
@@ -460,7 +460,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 依据与边界
 
-- STANDARD · ECMA-262 — Optional chains（2026-12-18）。可选链可把空基值的读取短路为 undefined。 语言不会替业务决定缺失值的含义。
+- STANDARD · ECMA-262 — Optional chains（2026-12-27）。可选链可把空基值的读取短路为 undefined。 语言不会替业务决定缺失值的含义。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。关键写入依赖明确肯定结论，状态未知时提供恢复途径。 前端判断只控制交互，服务端仍需独立授权。
 
 #### 人工评审要点
@@ -478,7 +478,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **English**: Explicitly declare the type attribute on buttons inside ordinary business forms
 - **Summary**: Always declare an explicit type ("submit", "button", or "reset") on every &lt;button&gt; associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules.
 - **适用作用域**：宿主：browser；阶段：authoring / ssr / client-runtime；语言：html / typescript / javascript（HTML Living Standard）；浏览器说明：所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）；场景：普通业务表单提交与重置；表单内清空、取消、筛选切换与展开等非提交操作
-- **验证与门禁**：浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-A11Y-001`、`FE-UX-001`、`FE-HTML-006`
 
 #### 正文规定
@@ -546,12 +546,13 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。
   将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。
 
-- **人工评审（`manual`）**：本仓未引入独立 HTML/模板静态检查器，业务工程中除样板外的其他表单、JSX/模板组件需通过代码审查核对 `type` 属性及 `form` 归属关系。
+- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type` 查，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：自定义 Button 组件、纯 HTML 模板、`type={变量}` 的实际值查不到，表单归属关系仍需代码审查核对。
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML Living Standard — 4.10.6 The button element（2026-12-18）。WHATWG HTML 4.10.6 规定 &lt;button&gt; 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、command 与 commandfor 两者均未设置（任一存在即不满足此项）且父节点不是 &lt;select&gt; 时，该按钮被判定为 submit button；作为 &lt;select&gt; 首个元素子节点时另为 inert（惰性），内容模型也只允许按钮出现在该位置。 标准并未禁止省略 type，也并非所有缺失 type 的 &lt;button&gt; 永远都是提交按钮（例如无表单归属、设置了 command 与 commandfor 中任一项、或父节点为 &lt;select&gt; 时，Auto 状态不判定为 submit button）；在业务表单中显式声明 type 属于防误提交的工程强制规约。
-- STANDARD · WHATWG HTML Living Standard — 4.10.22.2 Implicit submission（2026-12-18）。WHATWG HTML 4.10.22.2 定义表单默认提交按钮为文档树顺序中第一个归属于该表单（form owner）的 submit button，并规定了用户代理支持隐式提交时的触发条件、默认按钮禁用边界及无默认按钮时的单文本框隐式提交条件。 隐式提交依赖用户代理支持、控件类型及默认按钮可用性，不能绝对宣称在任意表单输入框按 Enter 永远会激活第一个按钮。
+- STANDARD · WHATWG HTML Living Standard — 4.10.6 The button element（2026-12-27）。WHATWG HTML 4.10.6 规定 &lt;button&gt; 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、command 与 commandfor 两者均未设置（任一存在即不满足此项）且父节点不是 &lt;select&gt; 时，该按钮被判定为 submit button；作为 &lt;select&gt; 首个元素子节点时另为 inert（惰性），内容模型也只允许按钮出现在该位置。 标准并未禁止省略 type，也并非所有缺失 type 的 &lt;button&gt; 永远都是提交按钮（例如无表单归属、设置了 command 与 commandfor 中任一项、或父节点为 &lt;select&gt; 时，Auto 状态不判定为 submit button）；在业务表单中显式声明 type 属于防误提交的工程强制规约。
+- STANDARD · WHATWG HTML Living Standard — 4.10.22.2 Implicit submission（2026-12-27）。WHATWG HTML 4.10.22.2 定义表单默认提交按钮为文档树顺序中第一个归属于该表单（form owner）的 submit button，并规定了用户代理支持隐式提交时的触发条件、默认按钮禁用边界及无默认按钮时的单文本框隐式提交条件。 隐式提交依赖用户代理支持、控件类型及默认按钮可用性，不能绝对宣称在任意表单输入框按 Enter 永远会激活第一个按钮。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。在表单内强制显式声明 type 可消除按钮被移动进 &lt;form&gt; 或通过 form 属性关联后引发的静默提交与页面刷新缺陷。 适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。
 
 #### 人工评审要点
@@ -569,7 +570,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **English**: Prefer native semantic interactive elements and associate every form control with an explicit label
 - **Summary**: Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and programmatically associate every form input with a clear &lt;label&gt; rather than relying on placeholder alone.
 - **适用作用域**：宿主：browser；阶段：authoring / ssr / client-runtime；语言：html / typescript / javascript（HTML Living Standard）；浏览器说明：所有现代浏览器（基于 WHATWG HTML 4.10.4 与 W3C WCAG 2.2 基础语义）；场景：页面动作触发、工具栏按钮与链接跳转控件；搜索栏、筛选表单、登录与设置页表单输入控件
-- **验证与门禁**：浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-HTML-001`、`FE-A11Y-001`、`FE-UX-002`、`FE-HTML-005`、`FE-CMP-003`
 
 #### 正文规定
@@ -657,12 +658,13 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 复制两行并交换顺序。点第二行标签只应聚焦该行输入，键盘激活该行动作只改变对应记录。检查可访问名称是否同时交代动作和对象。
 
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中使用 `page.getByLabel('检索规则（中文、英文或规则编号）')` 校验搜索框 `<label>` 关联，并通过自然 `Tab` 键序及 `Space`/`Enter` 激活校验 `Rule Explorer` 样板中原生 `<button>` 的可聚焦与可操作性。
-- **人工评审边界（`manual`）**：本仓未启用独立 HTML/模板静态插件，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。
+- **静态检查切片（`static`，`partial`）**：`href="#"` / `href=""` 占位、无 `href` 的 `a` 挂 `onClick` 充当按钮，由选择器拦截，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：`div` 充当按钮、label 关联查不到，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML Living Standard — 4.10.4 The label element（2026-12-18）。WHATWG HTML Living Standard 4.10.4（The label element）定义 &lt;label&gt; 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。 HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 &lt;div&gt;/&lt;span&gt; 拼装伪控件替代。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
+- STANDARD · WHATWG HTML Living Standard — 4.10.4 The label element（2026-12-27）。WHATWG HTML Living Standard 4.10.4（The label element）定义 &lt;label&gt; 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。 HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 &lt;div&gt;/&lt;span&gt; 拼装伪控件替代。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
 
 #### 人工评审要点
 
@@ -731,7 +733,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML — Headings（2026-12-18）。h1 到 h6 的数字表达标题级别，文档大纲由标题组织。 单一页面主标题是这里的组织建议。
+- STANDARD · WHATWG HTML — Headings（2026-12-27）。h1 到 h6 的数字表达标题级别，文档大纲由标题组织。 单一页面主标题是这里的组织建议。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。页面决定子组件标题级别，让内容可以独立重排。 不要求每个布局容器都有标题。
 
 #### 人工评审要点
@@ -747,7 +749,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **English**: Provide alternatives that preserve the purpose of media
 - **Summary**: Describe the action of an image-only link, omit redundant narration for decoration, and expose data and speech in usable alternatives.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：html / javascript / typescript（HTML Living Standard）；场景：图标操作、订单图表、商品图片和教学媒体
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-HTML-002`、`FE-A11Y-001`
 
 #### 正文规定
@@ -790,11 +792,13 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。
 
+- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截（`alt=""` 装饰图放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Vue 模板 `img` 查不到，仍靠评审。
+
 #### 依据与边界
 
-- OFFICIAL · WAI — Images Tutorial（2026-12-18）。WAI 按信息、装饰、功能和复杂图像说明替代文本的选择。 同一图标在不同上下文中可有不同替代文本。
-- OFFICIAL · WAI — Making Audio and Video Media Accessible（2026-12-18）。字幕涵盖理解内容所需的语音和声音，视觉信息也可能需要描述。 指导材料不单独设定项目合规级别。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。 需核对预录、直播、纯音频等适用条件和例外。
+- OFFICIAL · WAI — Images Tutorial（2026-12-27）。WAI 按信息、装饰、功能和复杂图像说明替代文本的选择。 同一图标在不同上下文中可有不同替代文本。
+- OFFICIAL · WAI — Making Audio and Video Media Accessible（2026-12-27）。字幕涵盖理解内容所需的语音和声音，视觉信息也可能需要描述。 指导材料不单独设定项目合规级别。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。 需核对预录、直播、纯音频等适用条件和例外。
 
 #### 人工评审要点
 
@@ -809,7 +813,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **English**: Keep row links separate from actions
 - **Summary**: Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：html / javascript / typescript（HTML Living Standard）；场景：带下载、收藏或撤销按钮的可点击行及动态列表事件委托
-- **验证与门禁**：浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-HTML-001`、`FE-HTML-002`、`FE-PERF-003`、`FE-CSS-006`、`FE-A11Y-006`
 
 #### 正文规定
@@ -868,12 +872,14 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 `tests/e2e/business-examples.spec.ts` 在 Chromium 中点击文字、图标并分别按回车和空格，核对每次只切换一次、名称不变、状态可见且 URL 不变。内层 `ul`、`ol` 和同一行的其他动作可以正常冒泡，外层不处理。回车打开标题链接只导航一次。收藏仅在本地切换，服务端写入与跨组件事件需另验。
 
+- **静态检查切片（`static`，`partial`）**：JSX 里 `a`/`button` 内嵌 `button`/`a`/`input`/`select`/`textarea` 由选择器拦截，正反例夹具在 `fixtures/lint/`；事件传播与默认行为那半、跨组件嵌套查不到，仍靠浏览器测试与评审。
+
 #### 依据与边界
 
-- STANDARD · WHATWG HTML — The a element（2026-12-18）。a 的内容模型限制交互后代、嵌套 a 和指定 tabindex 的后代。 不能用事件拦截修复不合法的内容模型。
-- STANDARD · WHATWG HTML Living Standard — 4.10.6 The button element（2026-12-18）。button 的内容模型也排除交互后代和指定 tabindex 的后代。 链接和按钮可以作为同级元素。
-- STANDARD · WHATWG DOM — Events（2026-12-20）。stopPropagation 影响传播，preventDefault 在可取消且非被动监听时设置取消标志。 事件取消不等于停止其他监听器。
-- OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-20）。切换按钮保持标签稳定，用 aria-pressed 表达状态，支持回车和空格激活。 本例让原生按钮产生 click。收藏动作和列表层级由业务结构确定。
+- STANDARD · WHATWG HTML — The a element（2026-12-27）。a 的内容模型限制交互后代、嵌套 a 和指定 tabindex 的后代。 不能用事件拦截修复不合法的内容模型。
+- STANDARD · WHATWG HTML Living Standard — 4.10.6 The button element（2026-12-27）。button 的内容模型也排除交互后代和指定 tabindex 的后代。 链接和按钮可以作为同级元素。
+- STANDARD · WHATWG DOM — Events（2026-12-27）。stopPropagation 影响传播，preventDefault 在可取消且非被动监听时设置取消标志。 事件取消不等于停止其他监听器。
+- OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-27）。切换按钮保持标签稳定，用 aria-pressed 表达状态，支持回车和空格激活。 本例让原生按钮产生 click。收藏动作和列表层级由业务结构确定。
 
 #### 人工评审要点
 
@@ -931,8 +937,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML — Form submission methods（2026-12-18）。requestSubmit 可携带关联提交按钮，submit() 直接提交会跳过交互校验及 submit 事件。 novalidate 与 formnovalidate 仍影响校验。
-- STANDARD · WHATWG HTML Living Standard — 4.10.22.2 Implicit submission（2026-12-18）。默认按钮按归属和树序确定，隐式提交还取决于用户代理与控件。 不能假定所有回车都会提交。
+- STANDARD · WHATWG HTML — Form submission methods（2026-12-27）。requestSubmit 可携带关联提交按钮，submit() 直接提交会跳过交互校验及 submit 事件。 novalidate 与 formnovalidate 仍影响校验。
+- STANDARD · WHATWG HTML Living Standard — 4.10.22.2 Implicit submission（2026-12-27）。默认按钮按归属和树序确定，隐式提交还取决于用户代理与控件。 不能假定所有回车都会提交。
 
 #### 人工评审要点
 
@@ -1016,9 +1022,9 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 #### 依据与边界
 
-- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-18）。W3C CSS Cascading and Inheritance Level 5 定义了同一声明块内优先级相同时后写的有效声明按源码顺序覆盖前写声明，以及浏览器忽略无法解析声明而保留前序有效声明的渐进增强机制。 CSS 标准本身并不禁止重复属性声明；禁止无意义重复属于工程可维护性规则，不能把工具约束误述为 CSS 语法错误。
-- STANDARD · W3C CSS Custom Properties for Cascading Variables Module Level 1（2026-12-18）。自定义属性替换后，声明可能在计算值阶段才变为无效。 这与解析时丢弃不支持的声明不同。
-- TOOL · Stylelint — declaration-block-no-duplicate-properties（2026-12-18）。Stylelint 18 的 declaration-block-no-duplicate-properties 规则配合 ignore: ['consecutive-duplicates-with-different-values'] 选项，可阻断同值重复与非连续重复，同时放行相邻不同值的回退声明。 静态工具无法判断连续不同值声明是否真为有效浏览器回退，也无法完整评估预处理器变量或嵌套展开后的最终重复情况。
+- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 定义了同一声明块内优先级相同时后写的有效声明按源码顺序覆盖前写声明，以及浏览器忽略无法解析声明而保留前序有效声明的渐进增强机制。 CSS 标准本身并不禁止重复属性声明；禁止无意义重复属于工程可维护性规则，不能把工具约束误述为 CSS 语法错误。
+- STANDARD · W3C CSS Custom Properties for Cascading Variables Module Level 1（2026-12-27）。自定义属性替换后，声明可能在计算值阶段才变为无效。 这与解析时丢弃不支持的声明不同。
+- TOOL · Stylelint — declaration-block-no-duplicate-properties（2026-12-27）。Stylelint 18 的 declaration-block-no-duplicate-properties 规则配合 ignore: ['consecutive-duplicates-with-different-values'] 选项，可阻断同值重复与非连续重复，同时放行相邻不同值的回退声明。 静态工具无法判断连续不同值声明是否真为有效浏览器回退，也无法完整评估预处理器变量或嵌套展开后的最终重复情况。
 
 #### 人工评审要点
 
@@ -1136,11 +1142,11 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 #### 依据与边界
 
-- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-18）。W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写且优先级相同的简写会按源码顺序覆盖此前声明的相关长写。 CSS 语法层面并不禁止在长写之后书写简写属性；禁止同块简写覆盖前序长写属于工程防误覆盖规范，不得把该约定误述为 CSS 语法错误。
-- STANDARD · W3C CSS Flexible Box Layout Level 1（2026-12-18）。主轴自动最小尺寸在满足条件时会受内容影响。 不必给每个子项强制设置零最小尺寸。
-- STANDARD · W3C CSS Grid Layout Level 2（2026-12-18）。网格项目自动最小尺寸还取决于所跨轨道。 应结合实际轨道和内容核对。
-- TOOL · Stylelint — declaration-block-no-shorthand-property-overrides（2026-12-18）。Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。 该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。
-- OFFICIAL · W3C WAI — Understanding Success Criterion 1.4.10: Reflow（2026-12-18）。W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，不丢失信息与功能且不出现页面级二维横向滚动。 该来源是 WCAG 2.2 SC 1.4.10 的官方理解与实施指导文档（非独立新增规范），且明确豁免因内容含义必须保持二维空间布局的局部区域（如宽数据表、代码块、地图等，须局部横向滚动而非撑破整页）。
+- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写且优先级相同的简写会按源码顺序覆盖此前声明的相关长写。 CSS 语法层面并不禁止在长写之后书写简写属性；禁止同块简写覆盖前序长写属于工程防误覆盖规范，不得把该约定误述为 CSS 语法错误。
+- STANDARD · W3C CSS Flexible Box Layout Level 1（2026-12-27）。主轴自动最小尺寸在满足条件时会受内容影响。 不必给每个子项强制设置零最小尺寸。
+- STANDARD · W3C CSS Grid Layout Level 2（2026-12-27）。网格项目自动最小尺寸还取决于所跨轨道。 应结合实际轨道和内容核对。
+- TOOL · Stylelint — declaration-block-no-shorthand-property-overrides（2026-12-27）。Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。 该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。
+- OFFICIAL · W3C WAI — Understanding Success Criterion 1.4.10: Reflow（2026-12-27）。W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，不丢失信息与功能且不出现页面级二维横向滚动。 该来源是 WCAG 2.2 SC 1.4.10 的官方理解与实施指导文档（非独立新增规范），且明确豁免因内容含义必须保持二维空间布局的局部区域（如宽数据表、代码块、地图等，须局部横向滚动而非撑破整页）。
 
 #### 人工评审要点
 
@@ -1257,8 +1263,8 @@ button {
 
 #### 依据与边界
 
-- STANDARD · W3C CSS Custom Properties for Cascading Variables Module Level 1（2026-12-18）。W3C CSS Custom Properties for Cascading Variables Module Level 1 定义了自定义属性（--\*）的级联继承语义与 var(--token, fallback) 动态替换机制，使设计变量可在运行期按 DOM 子树或媒体查询切换而无须重写组件样式规则。 规范本身仅定义自定义属性的声明、继承与 var() 替换（含计算期无效回退行为），并不规定令牌分层命名法或组件样式隔离方案。
-- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-18）。W3C CSS Cascading and Inheritance Level 5 定义了来源、!important、级联层（@layer）、选择器特异度与源码顺序的层叠裁决顺序，说明 !important 会反转正常层叠优先级、高特异度选择器会锁定覆盖成本。 规范说明了层叠裁决机制本身，并未禁止书写高特异度选择器或 !important；限制两者滥用属于凌霄版工程治理推荐规范。
+- STANDARD · W3C CSS Custom Properties for Cascading Variables Module Level 1（2026-12-27）。W3C CSS Custom Properties for Cascading Variables Module Level 1 定义了自定义属性（--\*）的级联继承语义与 var(--token, fallback) 动态替换机制，使设计变量可在运行期按 DOM 子树或媒体查询切换而无须重写组件样式规则。 规范本身仅定义自定义属性的声明、继承与 var() 替换（含计算期无效回退行为），并不规定令牌分层命名法或组件样式隔离方案。
+- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 定义了来源、!important、级联层（@layer）、选择器特异度与源码顺序的层叠裁决顺序，说明 !important 会反转正常层叠优先级、高特异度选择器会锁定覆盖成本。 规范说明了层叠裁决机制本身，并未禁止书写高特异度选择器或 !important；限制两者滥用属于凌霄版工程治理推荐规范。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版推荐采用“基础色板 -&gt; 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀限定选择器，通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。 本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀）由项目技术栈按需选用，不强绑单一工具。
 
 #### 人工评审要点
@@ -1341,8 +1347,8 @@ button {
 
 #### 依据与边界
 
-- STANDARD · W3C CSS Flexible Box Layout Level 1（2026-12-18）。Flex 可换行，主轴自动最小尺寸在特定条件下受内容限制。 单个子项能否缩小还取决于其最小尺寸和溢出属性。
-- STANDARD · W3C CSS Grid Layout Level 2（2026-12-18）。Grid 支持二维轨道和自动重复，放置位置不改变默认阅读顺序。 选择何种布局与何时换列是工程判断。
+- STANDARD · W3C CSS Flexible Box Layout Level 1（2026-12-27）。Flex 可换行，主轴自动最小尺寸在特定条件下受内容限制。 单个子项能否缩小还取决于其最小尺寸和溢出属性。
+- STANDARD · W3C CSS Grid Layout Level 2（2026-12-27）。Grid 支持二维轨道和自动重复，放置位置不改变默认阅读顺序。 选择何种布局与何时换列是工程判断。
 
 #### 人工评审要点
 
@@ -1421,8 +1427,8 @@ button {
 
 #### 依据与边界
 
-- STANDARD · W3C CSS 2.1 — Visual formatting model（2026-12-18）。父层绘制时将子层叠上下文视作整体。 不能通过比较任意两个后代的 z-index 推断全局先后。
-- STANDARD · W3C CSS Positioned Layout Level 4（2026-12-18）。浏览器顶层的元素脱离普通祖先的裁剪与绘制限制。 普通挂载节点不会自动变成浏览器顶层。
+- STANDARD · W3C CSS 2.1 — Visual formatting model（2026-12-27）。父层绘制时将子层叠上下文视作整体。 不能通过比较任意两个后代的 z-index 推断全局先后。
+- STANDARD · W3C CSS Positioned Layout Level 4（2026-12-27）。浏览器顶层的元素脱离普通祖先的裁剪与绘制限制。 普通挂载节点不会自动变成浏览器顶层。
 
 #### 人工评审要点
 
@@ -1512,8 +1518,8 @@ button {
 
 #### 依据与边界
 
-- STANDARD · W3C Media Queries Level 5（2026-12-18）。媒体特性可以查询偏好的配色和减少动态效果的要求。 偏好查询不自动完成主题设计。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。本条仅引用 1.4.1（不只靠颜色表达信息）与 2.4.7（可见焦点），非文本对比另按 1.4.11 核对；登记表 section 中其余准则不构成本条依据。 这些要求不限定品牌颜色和动画时长。
+- STANDARD · W3C Media Queries Level 5（2026-12-27）。媒体特性可以查询偏好的配色和减少动态效果的要求。 偏好查询不自动完成主题设计。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 1.4.1（不只靠颜色表达信息）与 2.4.7（可见焦点），非文本对比另按 1.4.11 核对；登记表 section 中其余准则不构成本条依据。 这些要求不限定品牌颜色和动画时长。
 
 #### 人工评审要点
 
@@ -1580,8 +1586,8 @@ button {
 
 #### 依据与边界
 
-- STANDARD · W3C CSS Values and Units Level 4（2026-12-18）。动态视口尺寸会考虑浏览器界面变化，覆盖内容的键盘未必影响视口单位。 dvh 不保证当前输入框不被软键盘遮挡。
-- STANDARD · W3C CSS Environment Variables Level 1（2026-12-18）。安全区域变量描述视口边缘到安全矩形的距离。 边距可能为零，不代表键盘高度。
+- STANDARD · W3C CSS Values and Units Level 4（2026-12-27）。动态视口尺寸会考虑浏览器界面变化，覆盖内容的键盘未必影响视口单位。 dvh 不保证当前输入框不被软键盘遮挡。
+- STANDARD · W3C CSS Environment Variables Level 1（2026-12-27）。安全区域变量描述视口边缘到安全矩形的距离。 边距可能为零，不代表键盘高度。
 
 #### 人工评审要点
 

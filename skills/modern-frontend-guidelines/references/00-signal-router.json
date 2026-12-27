@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/generate.mjs",
   "handbookVersion": "1.0.0",
-  "totalRules": 122,
+  "totalRules": 127,
   "usage": {
     "purpose": "Candidate discovery from task wording, manually mapped code observations, framework, version, runtime and phase.",
     "limits": "A matching keyword or scenario is not proof that a rule applies. Confirm the full rule scope and exceptions before applying it. Rules absent from a keyword match may still apply through project contracts or related behavior.",
@@ -1709,6 +1709,52 @@
         ]
       },
       "detailPath": "../rules/FE-CMP-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CMP-007",
+      "titleZh": "乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去",
+      "titleEn": "Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "乐观更新回滚",
+        "版本冲突",
+        "冲突呈现",
+        "保留我的修改",
+        "并发编辑"
+      ],
+      "keywordsEn": [
+        "optimistic rollback",
+        "version conflict",
+        "conflict resolution UI",
+        "keep my changes",
+        "concurrent editing"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "两人同时改同一条记录，一方保存时发现版本已被对方推进",
+          "列表里改名、改状态先上屏，服务端拒绝后界面要退回且不能吞掉用户新输入"
+        ]
+      },
+      "detailPath": "../rules/FE-CMP-007.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
@@ -3545,6 +3591,52 @@
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
+      "id": "FE-API-009",
+      "titleZh": "离线写操作先入持久队列，重连后逐项对账再清队",
+      "titleEn": "Queue offline writes durably and reconcile each one after reconnecting",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "离线队列",
+        "断网重连",
+        "重连对账",
+        "待同步",
+        "outbox",
+        "后台同步"
+      ],
+      "keywordsEn": [
+        "offline queue",
+        "outbox",
+        "reconnect reconciliation",
+        "pending sync",
+        "background sync"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "worker"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "巡检、仓储、表单类应用在弱网或无网时继续录入，恢复网络后统一同步",
+          "移动端提交中途断网，用户以为已保存，实际上请求没到服务端"
+        ]
+      },
+      "detailPath": "../rules/FE-API-009.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
       "id": "FE-ASYNC-001",
       "titleZh": "过期异步结果不得覆盖当前有效状态",
       "titleEn": "Prevent stale asynchronous responses from overwriting active view state",
@@ -4604,6 +4696,52 @@
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
+      "id": "FE-PERF-006",
+      "titleZh": "把长任务切成小片并让出主线程，yield 方式按浏览器可用性选",
+      "titleEn": "Slice long tasks and yield to the main thread, choosing the yield mechanism by availability",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "INP",
+        "长任务拆分",
+        "scheduler.yield",
+        "让出主线程",
+        "输入延迟",
+        "时间切片"
+      ],
+      "keywordsEn": [
+        "INP",
+        "long task",
+        "scheduler.yield",
+        "yield to main thread",
+        "input delay",
+        "time slicing"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "点击筛选后要处理几万行数据，按钮按下后界面半天没反应",
+          "输入框边打字边做重计算校验或高亮，INP 居高不下"
+        ]
+      },
+      "detailPath": "../rules/FE-PERF-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
       "id": "FE-SEC-001",
       "titleZh": "不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点",
       "titleEn": "Render untrusted text as plain text by default and forbid unsanitized writes to dangerous HTML sinks",
@@ -4878,6 +5016,52 @@
         ]
       },
       "detailPath": "../rules/FE-SEC-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-007",
+      "titleZh": "先以报告模式演练 CSP，再分阶段切换到强制模式",
+      "titleEn": "Rehearse CSP in report-only mode before enforcing it",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "CSP",
+        "内容安全策略",
+        "报告模式",
+        "report-only",
+        "违规报告",
+        "策略上线"
+      ],
+      "keywordsEn": [
+        "CSP",
+        "content security policy",
+        "report-only",
+        "violation report",
+        "policy rollout"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "delivery",
+          "client-runtime"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "存量站点首次引入 CSP，或收紧既有 script-src/connect-src 等指令",
+          "含第三方脚本、内联脚本或多模板页面的站点评估强制 CSP 的破坏面"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-007.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
@@ -5432,6 +5616,48 @@
         ]
       },
       "detailPath": "../rules/FE-TEST-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TEST-006",
+      "titleZh": "视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新",
+      "titleEn": "Govern visual regression baselines like code",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "视觉回归",
+        "截图比对",
+        "基线治理",
+        "快照更新",
+        "像素差异"
+      ],
+      "keywordsEn": [
+        "visual regression",
+        "screenshot comparison",
+        "baseline governance",
+        "snapshot update",
+        "pixel diff"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "browser"
+        ],
+        "phases": [
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "设计系统组件库、营销页、关键表单页的样式回归巡检",
+          "改了全局样式或升级 UI 库后，想知道哪些页面长相变了"
+        ]
+      },
+      "detailPath": "../rules/FE-TEST-006.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {

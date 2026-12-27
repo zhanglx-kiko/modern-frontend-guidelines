@@ -2,16 +2,17 @@
 
 # 06-07 组件数据流与 React 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **12** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **13** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-CMP-001` | 【强制】 | 06 | 坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本 | 人工评审 |
 | `FE-CMP-002` | 【推荐】 | 06 | 保持组件单一职责与单向数据流契约，优先复用既有基础组件 | 人工评审 |
-| `FE-CMP-003` | 【强制】 | 06 | 让列表状态跟随业务对象，拒绝按行号提交 | 人工评审 |
+| `FE-CMP-003` | 【强制】 | 06 | 让列表状态跟随业务对象，拒绝按行号提交 | 静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`） |
 | `FE-CMP-004` | 【推荐】 | 06 | 区分受控值、初始值和带版本的编辑草稿 | 人工评审 |
 | `FE-CMP-005` | 【推荐】 | 06 | 缓存键覆盖结果依赖，写入后按影响范围刷新 | 人工评审 |
 | `FE-CMP-006` | 【推荐】 | 06 | 乐观更新要能撤回自己的改动，保留未知结果 | 人工评审 |
+| `FE-CMP-007` | 【推荐】 | 06 | 乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去 | 人工评审 |
 | `FE-REACT-001` | 【强制】 | 07 | 保持 React 组件与自定义 Hook 渲染纯度 | 浏览器测试 + 人工评审 |
 | `FE-REACT-002` | 【强制】 | 07 | 遵守 React Hooks 调用位置规则并准确区分 React 19 use() 例外 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/rules-of-hooks`） |
 | `FE-REACT-003` | 【推荐】 | 07 | 仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`） |
@@ -153,10 +154,10 @@ export class RedundantExplorerStore {
 
 #### 依据与边界
 
-- FRAMEWORK · React Official Docs — Choosing the State Structure（2026-12-18）。React 官方文档 Choosing the State Structure 明确指出应避免冗余状态（Avoid redundant state）与重复对象副本（Avoid duplication in state）：凡是可由 props 或既有 state 直接计算得出的值应于渲染阶段派生，选中项应存 ID 而非整对象副本。 属于 React 框架官方文档佐证（FRAMEWORK），具体到渲染期直接计算或 useMemo 缓存语法仅适用于 React；跨框架统一抽象归属凌霄版 LX 工程原则。
-- FRAMEWORK · Vue.js Official Guide — Computed Properties（2026-12-18）。Vue.js 官方文档 Computed Properties 规定依赖响应式源状态的数据应通过无副作用的 computed getter 派生，避免手动维护另一份 ref 并用侦听器同步拷贝。 属于 Vue 3.5+ 框架官方文档佐证（FRAMEWORK），用于说明 Vue 体系下的标准派生原语。
-- FRAMEWORK · Angular Official Docs — Signals Overview（2026-12-18）。Angular 官方文档 Signals Overview 说明应以最小可写 signal 作为源状态，通过惰性且带记忆化的 computed() signal 派生只读计算状态，而非在 effect() 中写回副本 signal。 属于 Angular 22.x 框架官方文档佐证（FRAMEWORK），用于说明 Signals 体系下的标准派生原语。
-- FRAMEWORK · Svelte 5 Official Docs — $derived & Runes（2026-12-18）。Svelte 5 官方文档 $derived & Runes 说明应使用无副作用的 $derived / $derived.by 声明式派生值，而非用 $effect 手动把变更同步进冗余 $state。 属于 Svelte 5 Runes 官方文档佐证（FRAMEWORK），不适用于 Svelte 4 旧版 $: 反应式语句的混用场景。
+- FRAMEWORK · React Official Docs — Choosing the State Structure（2026-12-27）。React 官方文档 Choosing the State Structure 明确指出应避免冗余状态（Avoid redundant state）与重复对象副本（Avoid duplication in state）：凡是可由 props 或既有 state 直接计算得出的值应于渲染阶段派生，选中项应存 ID 而非整对象副本。 属于 React 框架官方文档佐证（FRAMEWORK），具体到渲染期直接计算或 useMemo 缓存语法仅适用于 React；跨框架统一抽象归属凌霄版 LX 工程原则。
+- FRAMEWORK · Vue.js Official Guide — Computed Properties（2026-12-27）。Vue.js 官方文档 Computed Properties 规定依赖响应式源状态的数据应通过无副作用的 computed getter 派生，避免手动维护另一份 ref 并用侦听器同步拷贝。 属于 Vue 3.5+ 框架官方文档佐证（FRAMEWORK），用于说明 Vue 体系下的标准派生原语。
+- FRAMEWORK · Angular Official Docs — Signals Overview（2026-12-27）。Angular 官方文档 Signals Overview 说明应以最小可写 signal 作为源状态，通过惰性且带记忆化的 computed() signal 派生只读计算状态，而非在 effect() 中写回副本 signal。 属于 Angular 22.x 框架官方文档佐证（FRAMEWORK），用于说明 Signals 体系下的标准派生原语。
+- FRAMEWORK · Svelte 5 Official Docs — $derived & Runes（2026-12-27）。Svelte 5 官方文档 $derived & Runes 说明应使用无副作用的 $derived / $derived.by 声明式派生值，而非用 $effect 手动把变更同步进冗余 $state。 属于 Svelte 5 Runes 官方文档佐证（FRAMEWORK），不适用于 Svelte 4 旧版 $: 反应式语句的混用场景。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将 React、Vue、Angular、Svelte 及原生状态机共同遵循的“最小规范状态 + 实时纯派生”提炼为第 06 章跨框架强制条款，从架构源头消除多份状态不同步导致的数据漂移与幽灵渲染。 允许在实测性能瓶颈处使用各框架纯记忆化派生原语，也允许表单草稿按明确编辑生命周期初始化本地副本，禁止以副作用监听偷偷同步可计算副本。
 
 #### 人工评审要点
@@ -324,11 +325,11 @@ export function mountCoupledFilterBarBad(
 
 #### 依据与边界
 
-- FRAMEWORK · Vue.js Official Style Guide（2026-12-18）。Vue 风格指南将建议区分为不同优先级。 风格分类不能直接决定本手册的规则等级，输入行为另查 Vue Props 指南。
-- FRAMEWORK · Vue — Props（2026-12-18）。Vue 的 prop 绑定单向下传，但子组件技术上可以改写共享引用的嵌套属性。官方建议通常通过事件通知父级处理。 限制跨组件的隐式修改是这里的工程约定，不能假定框架自动冻结嵌套对象。
-- FRAMEWORK · React — Sharing State Between Components（2026-12-18）。React props 为只读输入，变更经回调交回所有者，受控组件以单一事实源为准。 React 专属契约，跨框架统一口径为凌霄版工程约定。
-- FRAMEWORK · Angular — Accepting data with input properties（2026-12-18）。Angular input() 为只读输入，model() 为显式双向绑定协议，变更经隐式 change 事件回传。 Angular 专属契约，跨框架统一口径为凌霄版工程约定。
-- FRAMEWORK · Svelte — $bindable（2026-12-18）。Svelte props 默认单向，$bindable() 显式开放双向绑定，未声明的 prop 不得被子级改写。 Svelte 专属契约，跨框架统一口径为凌霄版工程约定。
+- FRAMEWORK · Vue.js Official Style Guide（2026-12-27）。Vue 风格指南将建议区分为不同优先级。 风格分类不能直接决定本手册的规则等级，输入行为另查 Vue Props 指南。
+- FRAMEWORK · Vue — Props（2026-12-27）。Vue 的 prop 绑定单向下传，但子组件技术上可以改写共享引用的嵌套属性。官方建议通常通过事件通知父级处理。 限制跨组件的隐式修改是这里的工程约定，不能假定框架自动冻结嵌套对象。
+- FRAMEWORK · React — Sharing State Between Components（2026-12-27）。React props 为只读输入，变更经回调交回所有者，受控组件以单一事实源为准。 React 专属契约，跨框架统一口径为凌霄版工程约定。
+- FRAMEWORK · Angular — Accepting data with input properties（2026-12-27）。Angular input() 为只读输入，model() 为显式双向绑定协议，变更经隐式 change 事件回传。 Angular 专属契约，跨框架统一口径为凌霄版工程约定。
+- FRAMEWORK · Svelte — $bindable（2026-12-27）。Svelte props 默认单向，$bindable() 显式开放双向绑定，未声明的 prop 不得被子级改写。 Svelte 专属契约，跨框架统一口径为凌霄版工程约定。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“展示与业务解耦、单向输入输出契约、新增功能前优先检索复用仓库既有基础组件”制定为跨框架【推荐】级组件工程实践，同时防止人工与 AI 协作时产生大量平行重复封装。 本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。
 
 #### 人工评审要点
@@ -347,7 +348,7 @@ export function mountCoupledFilterBarBad(
 - **English**: Bind row state and actions to a stable identity
 - **Summary**: Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：排序、筛选、虚拟列表和批量勾选操作
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-REACT-004`、`FE-CMP-001`、`FE-HTML-002`、`FE-API-002`
 
 #### 正文规定
@@ -395,11 +396,11 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 
 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
 
-本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。jsx-key/no-array-index-key 类 lint 可静态拦截一部分无键/下标键写法，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。
+本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态切片只覆盖 Vue：`vue/require-v-for-key` 查模板 `v-for` 缺 `key`，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。React 的 `key`（没装 react 插件，选择器分不清 Fragment）、`key` 用得对不对（`key={index}` 照样过）查不到，仍靠评审与测试。
 
 #### 依据与边界
 
-- FRAMEWORK · React — Rendering Lists（2026-12-18）。React 用稳定的兄弟节点 key 匹配重排前后的条目。 组件 key 不会自动成为提交参数或 DOM id。
+- FRAMEWORK · React — Rendering Lists（2026-12-27）。React 用稳定的兄弟节点 key 匹配重排前后的条目。 组件 key 不会自动成为提交参数或 DOM id。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。可移动行的选中、草稿和提交对象均以稳定身份关联。 选择仅限本页还是跨页保留由产品定义。
 
 #### 人工评审要点
@@ -475,7 +476,7 @@ function overwriteDraft(draft: { name: string; dirty: boolean }, refreshedName: 
 
 #### 依据与边界
 
-- FRAMEWORK · React — Sharing State Between Components（2026-12-18）。React 文档按某一信息由父级输入还是内部状态驱动来讨论受控与非受控。 具体表单控件的受控协议以所用框架为准。
+- FRAMEWORK · React — Sharing State Between Components（2026-12-27）。React 文档按某一信息由父级输入还是内部状态驱动来讨论受控与非受控。 具体表单控件的受控协议以所用框架为准。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。以编辑会话区分初始快照与未保存修改。 版本冲突检测依赖服务端提供并核验版本。
 
 #### 人工评审要点
@@ -534,8 +535,8 @@ export function pageKey(page: number) {
 
 #### 依据与边界
 
-- FRAMEWORK · TanStack Query — Query Keys（2026-12-18）。TanStack Query v5 建议把查询函数依赖且影响结果的变量纳入键。 各缓存实现对对象、数组和散列的处理不同。
-- FRAMEWORK · TanStack Query — Query Invalidation（2026-12-18）。失效可标记陈旧并触发特定活动查询重取。 不代表所有条目立即获得最新结果。
+- FRAMEWORK · TanStack Query — Query Keys（2026-12-27）。TanStack Query v5 建议把查询函数依赖且影响结果的变量纳入键。 各缓存实现对对象、数组和散列的处理不同。
+- FRAMEWORK · TanStack Query — Query Invalidation（2026-12-27）。失效可标记陈旧并触发特定活动查询重取。 不代表所有条目立即获得最新结果。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。把查看者范围和写入影响显式纳入缓存设计。 不要求安装本条引用的框架。
 
 #### 人工评审要点
@@ -607,12 +608,144 @@ function rejectOne<T>(list: { rows: T[] }, beforeAllWrites: T[]) {
 
 #### 依据与边界
 
-- FRAMEWORK · React — useOptimistic（2026-12-18）。React useOptimistic 支持在 Action 期间从基础状态叠加临时更新派生乐观视图，Action 结束后自动回退，仅作概念参照。 本条正例是自维护的 settle 状态机（待确认意图可跨 Action 保留并标记待核对），不是 useOptimistic 的实现；客户端状态变化不能证明服务端写入或回滚。
+- FRAMEWORK · React — useOptimistic（2026-12-27）。React useOptimistic 支持在 Action 期间从基础状态叠加临时更新派生乐观视图，Action 结束后自动回退，仅作概念参照。 本条正例是自维护的 settle 状态机（待确认意图可跨 Action 保留并标记待核对），不是 useOptimistic 的实现；客户端状态变化不能证明服务端写入或回滚。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。使用操作标识分离拒绝、确认和未知结果，按对象恢复。 服务端版本与幂等协议须由具体项目提供。
 
 #### 人工评审要点
 
 - 让乙先成功、甲后拒绝，乙的新名称必须保留。将甲改为超时，应显示待核对且保留操作标识，查证确认后再消除标记。
+
+---
+
+<a id="fe-cmp-007"></a>
+
+### FE-CMP-007【推荐】乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去
+
+- **English**: Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting
+- **Summary**: Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.
+- **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：两人同时改同一条记录，一方保存时发现版本已被对方推进；列表里改名、改状态先上屏，服务端拒绝后界面要退回且不能吞掉用户新输入
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-CMP-004`、`FE-CMP-005`、`FE-CMP-006`、`FE-UX-001`
+
+#### 正文规定
+
+FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤自己的操作、结果未知先核对。本条接着讲用户看得见的那一半——回滚和冲突发生时，界面怎么交代。最伤人的不是保存失败，而是界面悄悄把值改回去，用户还以为自己改成功了，过两天才发现数据是旧的。
+
+1. **乐观值要看得出是「还没确认」。** 待确认的值在界面上应有可感知的标记，比如行尾的「同步中」小字、轻微的视觉区分；不能只靠颜色深浅，读屏用户也要能听到状态。标记不是装饰：它是在提前告诉用户「这个值还可能退回去」，真退回时才不算被偷袭。确认成功后标记消失，不要长期挂着。
+2. **回滚只退自己那份，别连坐。** 服务端明确拒绝时，只把本次操作改的字段退回确认值；等待期间用户在别的字段、甚至同一输入框里新敲的内容是草稿，不属于本次操作，不能跟着一起消失（草稿归属见 FE-CMP-004）。回滚后给一句明确提示，说明哪项没保存成功、为什么；提示用 `aria-live` 播报，但不要抢焦点——用户可能正在下一行打字。焦点原本在被回滚的控件上时，把焦点留在原地并让用户能直接改完重提。
+3. **冲突不是失败，是要用户拍板。** 收到 409/412 或等效的版本冲突响应时，说明别人先改了同一份数据。这时不能自动重试覆盖（那是把对方的修改无声抹掉），也不能直接把用户的值丢掉。界面应把三样东西摆出来：你改成的值、服务端现在的值、（有条件时）你动手之前的原值，并给出明确选项——保留我的（以服务端新版本为基线重新提交）、用对方的（放弃我的修改）、逐字段挑（多字段时）。用户选之前，他的修改以草稿形式保留，关掉弹窗不等于放弃。冲突响应最好带服务端当前值与新版本号，省得前端再查一次；契约没带时，前端重新拉取后再呈现，拉取期间保留用户草稿。
+4. **同一对象上的乐观操作要排队或串行。** 用户连改两次同一字段，前一次还没确认，后一次的基线版本就已经不可靠。简单做法是同一对象同时只允许一个待确认操作，后续修改先攒成草稿；确需并发时，每次提交带基线版本，冲突按第 3 条呈现。临时 ID 的新建条目被确认后换成正式 ID，排队中引用临时 ID 的后续操作要跟着改指向，不能发到一个不存在的 ID 上。
+5. **结果未知不许伪装成回滚。** 超时、断网这类没拿到结论的情况，按 FE-CMP-006 标记待核对，界面文案是「结果确认中」，不是「保存失败已退回」。先把值退回去再查证出其实已保存，用户会再改一遍，冲突就是这么人为制造出来的。
+
+#### 原因与典型错误后果
+
+整表快照回滚是最常见的事故：甲改名被拒，界面恢复到操作前的整份列表，乙刚保存成功的新名字也跟着变回旧的，乙刷新后发现又好了，两个人开始怀疑系统。冲突自动后写覆盖更安静也更危险：甲乙同改标题，甲的提交晚到一秒，乙的修改无声消失，事后谁都说不清。还有一种是回滚时把输入框清空——用户改了一长段说明，保存被拒，界面退回旧值且草稿没了，他只能凭记忆重打。
+
+#### 正例
+
+单字段的冲突裁决（确认值、待确认意图、冲突三态分开；抉择是纯函数，界面只负责呈现）：
+
+```ts
+type FieldState =
+  | { kind: 'confirmed'; value: string; version: number }
+  | { kind: 'pending'; confirmed: string; version: number; mine: string }
+  | {
+      kind: 'conflict';
+      base: string; // 我动手之前的值
+      mine: string; // 我想改成的值，抉择前一直保留
+      theirs: string; // 服务端当前值
+      serverVersion: number;
+    };
+
+// 收到 409/412：不覆盖、不丢弃，转成冲突态等用户抉择
+export function onConflict(
+  state: Extract<FieldState, { kind: 'pending' }>,
+  server: { value: string; version: number }
+): FieldState {
+  return {
+    kind: 'conflict',
+    base: state.confirmed,
+    mine: state.mine,
+    theirs: server.value,
+    serverVersion: server.version
+  };
+}
+
+export function resolveConflict(
+  state: Extract<FieldState, { kind: 'conflict' }>,
+  choice: 'keep-mine' | 'take-theirs'
+): FieldState {
+  if (choice === 'take-theirs') {
+    return { kind: 'confirmed', value: state.theirs, version: state.serverVersion };
+  }
+  // 保留我的：以服务端新版本为基线重新进入待确认，提交时带 serverVersion，
+  // 若期间又被改动，会再次收到冲突而不是悄悄覆盖
+  return {
+    kind: 'pending',
+    confirmed: state.theirs,
+    version: state.serverVersion,
+    mine: state.mine
+  };
+}
+
+// 明确拒绝时的回滚：只退回确认值。用户等待期间新输入的草稿由调用方
+// 单独持有（见 FE-CMP-004），不在这里被清掉。
+export function onRejected(state: Extract<FieldState, { kind: 'pending' }>): FieldState {
+  return { kind: 'confirmed', value: state.confirmed, version: state.version };
+}
+```
+
+界面侧：`pending` 时行尾显示「同步中」；`conflict` 时弹出抉择，文案如「标题已被同事改成『新版方案』，你改的是『最终版方案』，保留哪一个？」；回滚时用 `aria-live` 播报「标题未保存成功，已恢复为原值，你输入的内容还在」。
+
+#### 反例
+
+```ts
+// 冲突自动重试覆盖：对方的修改被无声抹掉
+async function saveWithForce(id: string, title: string) {
+  const res = await fetch(`/api/docs/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ title })
+  });
+  if (res.status === 409) {
+    // 拿到最新版本后原样再发一遍，等于宣布「我赢」
+    const latest = await (await fetch(`/api/docs/${id}`)).json();
+    await fetch(`/api/docs/${id}`, {
+      method: 'PUT',
+      headers: { 'If-Match': latest.etag },
+      body: JSON.stringify({ title })
+    });
+  }
+}
+```
+
+```ts
+// 整表快照回滚：连带撤销别人已确认的修改，还顺手清掉用户草稿
+function onSaveError() {
+  rows = snapshotBeforeEdit;
+  draftInput.value = '';
+  showToast('保存失败');
+}
+```
+
+#### 例外与检查边界
+
+点赞、收藏、已读标记这类低后果、可逆、单字段开关，自动退回加一句提示就够了，不必弹抉择。字段本身可安全自动合并的（如标签集合的增删、互不重叠的字段各改各的），可按契约自动合并，但合并结果要让用户看得见、查得到。已经用 CRDT 等机制做实时协同收敛的编辑器，不再叠加本条的抉择界面。支付、发布等高后果操作本来就不该乐观上屏，见 FE-CMP-006。
+
+开两个账号改同一条记录：乙先保存，甲再保存应看到冲突抉择，分别选「保留我的」与「用对方的」，最终值与版本号都对得上。乐观保存被拒时，等待期间新输入的内容和焦点都还在。只用键盘和读屏走一遍回滚与冲突提示，确认不看颜色也能明白发生了什么、该选什么。
+
+本仓未自动验证冲突呈现与回滚保留输入，双账号并发与读屏体验须在目标应用实测；冲突响应是否携带当前值与版本号取决于项目契约。
+
+#### 依据与边界
+
+- FRAMEWORK · React — useOptimistic（2026-12-27）。React useOptimistic 支持在 Action 期间从基础状态叠加临时更新派生乐观视图，Action 结束后自动回退，说明乐观值应是叠加在确认值之上的临时层而非改写确认值本身。 useOptimistic 的自动回退不处理版本冲突的呈现与抉择；冲突如何摆给用户、保留哪一版，是本条的工程要求，不是框架行为。
+- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。409 表示请求与目标资源当前状态冲突，412 表示 If-Match 等前置条件不成立，两者都说明客户端所依据的版本已经过期。 状态码不携带合并策略；冲突响应里是否带服务端当前值与新版本号，由接口契约约定。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。回滚只撤自己改的字段，保留回滚期间用户新输入的草稿与焦点位置；同字段冲突必须让用户在「我的版本 / 对方版本」之间显式抉择，禁止自动后写覆盖；回滚与冲突都要有可感知的提示，不能只靠颜色变化。 低后果、可逆的开关类操作可以简化为自动退回加一句提示；实时协同编辑的自动合并（如 CRDT）不在本条范围。
+
+#### 人工评审要点
+
+- 甲乙同改一字段，乙先保存成功，甲保存收到冲突后能看到自己的值与乙的值，并能分别选择保留哪一版
+- 乐观值被拒绝回滚时，用户在等待期间新输入的内容与焦点不丢失
+- 仅用键盘与读屏走一遍回滚与冲突提示，确认不靠颜色也能感知发生了什么
 
 ---
 
@@ -768,8 +901,8 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 
 #### 依据与边界
 
-- FRAMEWORK · React Official Docs — Components and Hooks must be pure（2026-12-18）。React 19 官方 Rules of React 明确要求组件与自定义 Hook 在渲染期间必须保持幂等与纯净，不可直接修改 props、state、已有外部对象或执行外部副作用。 本条属于 React 渲染模型与并发调度契约，不冒充 ECMAScript 语言标准；仅约束 React 组件与自定义 Hook，不影响普通非 React 业务函数。
-- OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-20）。切换按钮保留稳定的标签，用 aria-pressed 表达按下状态。 可见状态可以用文字或形状表达。本例的文字随同一份 React 状态渲染，样式由项目决定。
+- FRAMEWORK · React Official Docs — Components and Hooks must be pure（2026-12-27）。React 19 官方 Rules of React 明确要求组件与自定义 Hook 在渲染期间必须保持幂等与纯净，不可直接修改 props、state、已有外部对象或执行外部副作用。 本条属于 React 渲染模型与并发调度契约，不冒充 ECMAScript 语言标准；仅约束 React 组件与自定义 Hook，不影响普通非 React 业务函数。
+- OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-27）。切换按钮保留稳定的标签，用 aria-pressed 表达按下状态。 可见状态可以用文字或形状表达。本例的文字随同一份 React 状态渲染，样式由项目决定。
 
 #### 人工评审要点
 
@@ -911,9 +1044,9 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 
 #### 依据与边界
 
-- FRAMEWORK · React Official Docs — Rules of Hooks（2026-12-18）。React 19 官方 Rules of Hooks 规定传统 Hook 只能在 React 函数组件或自定义 Hook 的顶层无条件调用，确保每次渲染的 Hook 调用链顺序稳定一致。 适用于 React 函数组件与以 use 命名的自定义 Hook；不得套用为其他框架组合式函数（如 Vue Composables）的通用语法限制。
-- FRAMEWORK · React Official Docs — use API Reference（2026-12-18）。React 19 官方 use API 参考明确说明 use(Promise | Context) 与传统 Hook 不同，允许在 if 条件分支、早退逻辑之后以及循环语句中调用，但仍须位于组件或自定义 Hook 内部。 该条件调用例外仅适用于 React 19 内置 use() API，不放宽 useState、useEffect、useMemo、useRef、useContext 或自定义 Hook 的顶层调用约束。
-- TOOL · React Official Docs — eslint-plugin-react-hooks (rules-of-hooks & exhaustive-deps)（2026-12-18）。官方 eslint-plugin-react-hooks 7.x 的 react-hooks/rules-of-hooks 规则可对传统 Hook 调用位置和 React 19 use() 语义提供静态诊断。 静态规则依赖组件与自定义 Hook 的标准命名约定（大驼峰组件名、use 前缀 Hook 名）；命名不规范或动态高阶封装可能导致误报或漏报。
+- FRAMEWORK · React Official Docs — Rules of Hooks（2026-12-27）。React 19 官方 Rules of Hooks 规定传统 Hook 只能在 React 函数组件或自定义 Hook 的顶层无条件调用，确保每次渲染的 Hook 调用链顺序稳定一致。 适用于 React 函数组件与以 use 命名的自定义 Hook；不得套用为其他框架组合式函数（如 Vue Composables）的通用语法限制。
+- FRAMEWORK · React Official Docs — use API Reference（2026-12-27）。React 19 官方 use API 参考明确说明 use(Promise | Context) 与传统 Hook 不同，允许在 if 条件分支、早退逻辑之后以及循环语句中调用，但仍须位于组件或自定义 Hook 内部。 该条件调用例外仅适用于 React 19 内置 use() API，不放宽 useState、useEffect、useMemo、useRef、useContext 或自定义 Hook 的顶层调用约束。
+- TOOL · React Official Docs — eslint-plugin-react-hooks (rules-of-hooks & exhaustive-deps)（2026-12-27）。官方 eslint-plugin-react-hooks 7.x 的 react-hooks/rules-of-hooks 规则可对传统 Hook 调用位置和 React 19 use() 语义提供静态诊断。 静态规则依赖组件与自定义 Hook 的标准命名约定（大驼峰组件名、use 前缀 Hook 名）；命名不规范或动态高阶封装可能导致误报或漏报。
 
 #### 人工评审要点
 
@@ -1139,8 +1272,8 @@ export function BadEffectPanel({
 
 #### 依据与边界
 
-- FRAMEWORK · React Official Docs — You Might Not Need an Effect（2026-12-18）。React 19 官方指南明确指出 useEffect 用于连接并同步 React 之外的外部系统，纯数据派生应在渲染期直接计算，交互动作应放在事件处理器中，且外部同步应成对提供清理逻辑。 本条属于 React 架构与副作用治理建议，并非语言语法强制；复杂性能场景下可按需结合 useMemo、外部状态库或数据请求库降低手写 Effect 比例。
-- TOOL · React Official Docs — eslint-plugin-react-hooks (rules-of-hooks & exhaustive-deps)（2026-12-18）。官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。 exhaustive-deps 只能检查依赖是否齐全，无法判断某段逻辑是否本就不该写入 useEffect，也无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。
+- FRAMEWORK · React Official Docs — You Might Not Need an Effect（2026-12-27）。React 19 官方指南明确指出 useEffect 用于连接并同步 React 之外的外部系统，纯数据派生应在渲染期直接计算，交互动作应放在事件处理器中，且外部同步应成对提供清理逻辑。 本条属于 React 架构与副作用治理建议，并非语言语法强制；复杂性能场景下可按需结合 useMemo、外部状态库或数据请求库降低手写 Effect 比例。
+- TOOL · React Official Docs — eslint-plugin-react-hooks (rules-of-hooks & exhaustive-deps)（2026-12-27）。官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。 exhaustive-deps 只能检查依赖是否齐全，无法判断某段逻辑是否本就不该写入 useEffect，也无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。
 
 #### 人工评审要点
 
@@ -1220,7 +1353,7 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 
 #### 依据与边界
 
-- FRAMEWORK · React Learn — Preserving and Resetting State（2026-12-18）。React 按渲染树中的位置、组件类型和 key 关联状态。组件移出树后其本地状态会丢失。 只适用于 React 子树的状态身份，哪一层保留草稿由应用决定。
+- FRAMEWORK · React Learn — Preserving and Resetting State（2026-12-27）。React 按渲染树中的位置、组件类型和 key 关联状态。组件移出树后其本地状态会丢失。 只适用于 React 子树的状态身份，哪一层保留草稿由应用决定。
 
 #### 人工评审要点
 
@@ -1301,8 +1434,8 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
 
 #### 依据与边界
 
-- FRAMEWORK · React DOM — &lt;input&gt;（2026-12-18）。受控文本框用字符串 value，复选框用布尔 checked。同一实例不能在受控与非受控之间切换。 React DOM 对原生 input 的要求。组件库可能另有明确的空值和事件协议。
-- FRAMEWORK · React — useDeferredValue（2026-12-18）。useDeferredValue 可让慢视图稍后渲染，不减少每次输入产生的请求。 只有实测存在阻塞时才考虑延迟结果。
+- FRAMEWORK · React DOM — &lt;input&gt;（2026-12-27）。受控文本框用字符串 value，复选框用布尔 checked。同一实例不能在受控与非受控之间切换。 React DOM 对原生 input 的要求。组件库可能另有明确的空值和事件协议。
+- FRAMEWORK · React — useDeferredValue（2026-12-27）。useDeferredValue 可让慢视图稍后渲染，不减少每次输入产生的请求。 只有实测存在阻塞时才考虑延迟结果。
 
 #### 人工评审要点
 
@@ -1367,7 +1500,7 @@ const OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected)
 
 #### 依据与边界
 
-- FRAMEWORK · React — memo（2026-12-18）。memo 默认用 Object.is 逐项比较 props。自定义比较须考虑函数，否则子组件可能一直使用旧闭包。 memo 是性能优化，不能依赖跳过渲染保证业务正确。
+- FRAMEWORK · React — memo（2026-12-27）。memo 默认用 Object.is 逐项比较 props。自定义比较须考虑函数，否则子组件可能一直使用旧闭包。 memo 是性能优化，不能依赖跳过渲染保证业务正确。
 
 #### 人工评审要点
 

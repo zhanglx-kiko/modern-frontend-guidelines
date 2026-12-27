@@ -7,7 +7,7 @@
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-JS-001` | 【强制】 | 04 | 防止 finally 中的控制流覆盖既有执行结果 | 静态检查 + 单元测试 + 人工评审（ESLint `no-unsafe-finally`） |
-| `FE-JS-002` | 【强制】 | 04 | 默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错 | 静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`） |
+| `FE-JS-002` | 【强制】 | 04 | 默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错 | 静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`、ESLint `no-empty`、ESLint `no-restricted-syntax`） |
 | `FE-JS-003` | 【强制】 | 04 | 明确闭包读取的时点和共享对象的修改权 | 人工评审 |
 | `FE-JS-004` | 【推荐】 | 04 | 按任务边界控制并发，别用微任务等待画面刷新 | 人工评审 |
 | `FE-JS-005` | 【强制】 | 04 | 按约定精度处理金额，守住安全整数边界 | 人工评审 |
@@ -15,7 +15,7 @@
 | `FE-JS-007` | 【推荐】 | 04 | 由使用方启动和释放模块资源 | 人工评审 |
 | `FE-TS-001` | 【强制】 | 05 | 明确处理 Promise 的执行结果和拒绝 | 静态检查 + 类型检查 + 人工评审（typescript-eslint `@typescript-eslint/no-floating-promises`） |
 | `FE-TS-002` | 【强制】 | 05 | 未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查 | 静态检查 + 类型检查 + 单元测试 + 人工评审（typescript-eslint `@typescript-eslint/no-explicit-any`） |
-| `FE-TS-003` | 【强制】 | 05 | 用真实工程检查空值，断言必须有可核对的前提 | 人工评审 |
+| `FE-TS-003` | 【强制】 | 05 | 用真实工程检查空值，断言必须有可核对的前提 | 静态检查 + 人工评审（typescript-eslint `@typescript-eslint/no-non-null-assertion`） |
 | `FE-TS-004` | 【推荐】 | 05 | 用可选属性表达更新意图，区分省略、清空和赋值 | 人工评审 |
 | `FE-TS-005` | 【推荐】 | 05 | 让泛型表达调用者需要的类型关系 | 人工评审 |
 
@@ -122,8 +122,8 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 
 #### 依据与边界
 
-- STANDARD · Ecma International — ECMA-262 17th edition (14.15 The try Statement)（2026-12-18）。ECMA-262（第 17 版，ECMAScript 2026）14.15.3 规定：执行完 try/catch 产生完成记录 B 后执行 finally 产生 F；仅当 F 的完成类型不是 normal（即 return/throw/break/continue 最终逃出 finally 块）时，F 才会覆盖 B。 finally 中使用控制流语句在 ECMAScript 中属于合法语法而非语法错误；在 finally 内部循环中消费的 break/continue 或内部 try/catch 局部捕获的 throw 不会导致 finally 以非正常完成结束。禁止不安全的 finally 控制流属于工程正确性规约。
-- TOOL · ESLint — no-unsafe-finally（2026-12-18）。经核对本仓锁定的 ESLint 10.17.0 源码（lib/rules/no-unsafe-finally.js）与官方文档：该规则拦截直接离开 finally 块的 return、throw、外层 break/continue，放行嵌套函数/类内的 return 及嵌套循环/switch 内的局部 break/continue，但对 finally 内嵌 try/catch 局部捕获的 throw 仍会保守报错。 ESLint no-unsafe-finally 属于静态 AST 检查，存在两类与运行期语义的差异：（1）对 finally 内部 try/catch 局部捕获的 throw 会保守报错；（2）无法静态阻止 finally 调用的清理辅助函数在运行期意外抛出新异常覆盖原结果。因此自动化覆盖定级为 partial，不夸大为完整覆盖。
+- STANDARD · Ecma International — ECMA-262 17th edition (14.15 The try Statement)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）14.15.3 规定：执行完 try/catch 产生完成记录 B 后执行 finally 产生 F；仅当 F 的完成类型不是 normal（即 return/throw/break/continue 最终逃出 finally 块）时，F 才会覆盖 B。 finally 中使用控制流语句在 ECMAScript 中属于合法语法而非语法错误；在 finally 内部循环中消费的 break/continue 或内部 try/catch 局部捕获的 throw 不会导致 finally 以非正常完成结束。禁止不安全的 finally 控制流属于工程正确性规约。
+- TOOL · ESLint — no-unsafe-finally（2026-12-27）。经核对本仓锁定的 ESLint 10.17.0 源码（lib/rules/no-unsafe-finally.js）与官方文档：该规则拦截直接离开 finally 块的 return、throw、外层 break/continue，放行嵌套函数/类内的 return 及嵌套循环/switch 内的局部 break/continue，但对 finally 内嵌 try/catch 局部捕获的 throw 仍会保守报错。 ESLint no-unsafe-finally 属于静态 AST 检查，存在两类与运行期语义的差异：（1）对 finally 内部 try/catch 局部捕获的 throw 会保守报错；（2）无法静态阻止 finally 调用的清理辅助函数在运行期意外抛出新异常覆盖原结果。因此自动化覆盖定级为 partial，不夸大为完整覆盖。
 
 #### 人工评审要点
 
@@ -140,7 +140,7 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 - **English**: Use strict equality by default and handle Promise concurrency and rejections without silent swallowing
 - **Summary**: Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons. Handle concurrent Promise failures explicitly.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：常规相等性比较与空值判定；多异步请求并发聚合、部分容错与异常传播
-- **验证与门禁**：静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`、ESLint `no-empty`、ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-JS-001`、`FE-TS-001`、`FE-ASYNC-001`、`FE-JS-004`
 
 #### 正文规定
@@ -251,15 +251,15 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 让一项在创建任务时同步抛错，另一项延迟成功。再用异步拒绝重做一次。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
 
 - **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。
-- **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义或 `.catch(...)` 是否属于静默吞错，必须通过异步失败分支单元测试与代码评审持续校验。
+- **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义；`.catch(...)` 静默吞错只查到 `() => {}` 与 `() => null` 两种写法，空 `catch` 块由显式写死的 `no-empty`（`allowEmptyCatch: false`）拦截，只写注释的空 `catch` 会被放行、`.catch(具名空函数)` 查不到，必须通过异步失败分支单元测试与代码评审持续校验。
 
 #### 依据与边界
 
-- TOOL · ESLint — eqeqeq（2026-12-18）。ESLint 10.17.0 的 eqeqeq smart 选项放行 null 字面量、typeof 和两个同类型字面量的比较。这些是语法豁免。 eqeqeq: ["error", "smart"] 属于静态操作符检查且放行范围包含 typeof 与同类型字面量（不仅限于 x == null），同时无法检查 Promise 并发组合选型、中止联动或空 catch 静默吞错等运行期异步语义。
-- STANDARD · Ecma International — ECMA-262 17th edition (7.2.13 IsLooselyEqual & 7.2.14 IsStrictlyEqual)（2026-12-18）。ECMA-262（第 17 版，ECMAScript 2026）7.2.13 IsLooselyEqual 与 7.2.14 IsStrictlyEqual 精确定义了宽松相等的跨类型强制转换（及 null/undefined 彼此对称相等）与严格相等无类型转换的求值规则。 宽松相等 == 在语言语法上合法；默认禁止触发隐式类型转换的比较属于工程可靠性规约。
-- STANDARD · ECMA-262 — Web browser compatibility（2026-12-18）。ECMA-262 附录 B.3.6 说明宿主对象的 [[IsHTMLDDA]] 内部槽影响宽松相等与 typeof 等操作。 浏览器必须支持这一历史行为，不能推广为所有宿主中普通对象的规则。
-- STANDARD · WHATWG HTML — HTMLAllCollection（2026-12-18）。HTML 标准赋予 HTMLAllCollection 对象 [[IsHTMLDDA]] 内部槽，document.all 是具体例子。 这一兼容特例不改变普通业务数据中数字零、布尔假和空字符串的判空结果。
-- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-18）。ECMA-262（第 17 版，ECMAScript 2026）27.2.4.1 Promise.all 与 27.2.4.2 Promise.allSettled 精确定义了快速失败并发组合与全量收集 settled 结果的标准语义。 Promise.all 遇单项拒绝时并不会自动取消仍在飞行中的其他异步任务，忽略 Promise.allSettled 的 rejected 条目在语法上亦不报错；显式处理拒绝与禁止空 catch 属于工程规约。
+- TOOL · ESLint — eqeqeq（2026-12-27）。ESLint 10.17.0 的 eqeqeq smart 选项放行 null 字面量、typeof 和两个同类型字面量的比较。这些是语法豁免。 eqeqeq: ["error", "smart"] 属于静态操作符检查且放行范围包含 typeof 与同类型字面量（不仅限于 x == null），同时无法检查 Promise 并发组合选型、中止联动或空 catch 静默吞错等运行期异步语义。
+- STANDARD · Ecma International — ECMA-262 17th edition (7.2.13 IsLooselyEqual & 7.2.14 IsStrictlyEqual)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）7.2.13 IsLooselyEqual 与 7.2.14 IsStrictlyEqual 精确定义了宽松相等的跨类型强制转换（及 null/undefined 彼此对称相等）与严格相等无类型转换的求值规则。 宽松相等 == 在语言语法上合法；默认禁止触发隐式类型转换的比较属于工程可靠性规约。
+- STANDARD · ECMA-262 — Web browser compatibility（2026-12-27）。ECMA-262 附录 B.3.6 说明宿主对象的 [[IsHTMLDDA]] 内部槽影响宽松相等与 typeof 等操作。 浏览器必须支持这一历史行为，不能推广为所有宿主中普通对象的规则。
+- STANDARD · WHATWG HTML — HTMLAllCollection（2026-12-27）。HTML 标准赋予 HTMLAllCollection 对象 [[IsHTMLDDA]] 内部槽，document.all 是具体例子。 这一兼容特例不改变普通业务数据中数字零、布尔假和空字符串的判空结果。
+- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）27.2.4.1 Promise.all 与 27.2.4.2 Promise.allSettled 精确定义了快速失败并发组合与全量收集 settled 结果的标准语义。 Promise.all 遇单项拒绝时并不会自动取消仍在飞行中的其他异步任务，忽略 Promise.allSettled 的 rejected 条目在语法上亦不报错；显式处理拒绝与禁止空 catch 属于工程规约。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版结合前端真实故障案例，将“工程风格默认 === / !==（仅建议在双判 null/undefined 时使用 x == null）+ 并发 Promise 组合显式处理拒绝 + 禁止空 catch 静默吞错”确立为 JavaScript 运行时强制基线。 允许对非关键辅助任务在 Promise.allSettled 中执行降级容错，但前提是显式检查并记录 rejected 分支，不得无声丢弃失败信息。
 
 #### 人工评审要点
@@ -319,8 +319,8 @@ export function prepareLines(rows) {
 
 #### 依据与边界
 
-- STANDARD · ECMA-262 — Function definitions（2026-12-18）。闭包通过词法环境解析外层绑定。 创建回调不会自动冻结它访问的对象。
-- STANDARD · ECMA-262 — Array.prototype.sort（2026-12-18）。sort 会对原数组执行写入。 在副本上排序是保留输入顺序的一种方式。
+- STANDARD · ECMA-262 — Function definitions（2026-12-27）。闭包通过词法环境解析外层绑定。 创建回调不会自动冻结它访问的对象。
+- STANDARD · ECMA-262 — Array.prototype.sort（2026-12-27）。sort 会对原数组执行写入。 在副本上排序是保留输入顺序的一种方式。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。借用对象只读，修改权和读取时点需要明确。 不要求无差别深拷贝。
 
 #### 人工评审要点
@@ -412,8 +412,8 @@ export async function previews(ids, load) {
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML — Event loops（2026-12-18）。微任务检查点处理队列直到清空，渲染另有调度条件。 不能由一次 await 推断页面已绘制。scheduler.yield/MessageChannel/setTimeout/rAF 的选择口径为本条 LX 约定，来源登记尚无对应条目，补登记前不得冒充其原文。
-- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-18）。Promise.allSettled 汇集各项状态。 并发上限取决于任务何时启动。
+- STANDARD · WHATWG HTML — Event loops（2026-12-27）。微任务检查点处理队列直到清空，渲染另有调度条件。 不能由一次 await 推断页面已绘制。scheduler.yield/MessageChannel/setTimeout/rAF 的选择口径为本条 LX 约定，来源登记尚无对应条目，补登记前不得冒充其原文。
+- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。Promise.allSettled 汇集各项状态。 并发上限取决于任务何时启动。
 
 #### 人工评审要点
 
@@ -479,7 +479,7 @@ export function toLine(orderId, yuan) {
 
 #### 依据与边界
 
-- STANDARD · ECMA-262 — Number precision（2026-12-18）。Number 安全整数的绝对值不超过 2 的 53 次方减一。 只能判定当前 Number，无法恢复解析前已丢失的位数。
+- STANDARD · ECMA-262 — Number precision（2026-12-27）。Number 安全整数的绝对值不超过 2 的 53 次方减一。 只能判定当前 Number，无法恢复解析前已丢失的位数。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按单位、精度和舍入契约处理金额，最终金额由权威业务端确认。 币种精度与舍入阶段由具体业务确定。
 
 #### 人工评审要点
@@ -557,8 +557,8 @@ export const bookedAt = Date.parse('2026-01-01T00:30:00'); // 依赖运行机器
 
 #### 依据与边界
 
-- STANDARD · ECMA-262 — Date Time String Format（2026-12-18）。标准格式未带偏移时，纯日期按 UTC 解析，带时间的形式按本地时间解析。 该规则不保证非标准输入一致。
-- STANDARD · ECMA-402 — Intl.DateTimeFormat（2026-12-18）。Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。 格式化无法决定业务日归属。登记版本为 ECMA-402 2027 draft，与本仓其余 2026 口径不一致且未在线核验，1.0 定稿前须统一版本口径后才可作定稿依据。
+- STANDARD · ECMA-262 — Date Time String Format（2026-12-27）。标准格式未带偏移时，纯日期按 UTC 解析，带时间的形式按本地时间解析。 该规则不保证非标准输入一致。
+- STANDARD · ECMA-402 — Intl.DateTimeFormat（2026-12-27）。Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。 格式化无法决定业务日归属。登记版本为 ECMA-402 2027 draft，与本仓其余 2026 口径不一致且未在线核验，1.0 定稿前须统一版本口径后才可作定稿依据。
 
 #### 人工评审要点
 
@@ -634,8 +634,8 @@ window.addEventListener('resize', () => {
 
 #### 依据与边界
 
-- STANDARD · ECMA-262 — Module evaluation（2026-12-18）。模块记录在求值时执行模块体，后续求值复用记录的状态。 与组件挂载次数没有一一对应关系。
-- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-18）。传入 signal 的事件监听可随对应信号中止而移除。 不会自动释放与信号无关的其他资源。
+- STANDARD · ECMA-262 — Module evaluation（2026-12-27）。模块记录在求值时执行模块体，后续求值复用记录的状态。 与组件挂载次数没有一一对应关系。
+- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。传入 signal 的事件监听可随对应信号中止而移除。 不会自动释放与信号无关的其他资源。
 
 #### 人工评审要点
 
@@ -738,8 +738,8 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 
 #### 依据与边界
 
-- TOOL · typescript-eslint — no-floating-promises（2026-12-18）。typescript-eslint 8.76.0 的类型感知规则 @typescript-eslint/no-floating-promises 可识别未 await、未 return 且未附带拒绝处理的 Promise 表达式；本手册显式配置 ignoreVoid: false。 工具默认配置将 ignoreVoid 设为 true，本手册基于工程可靠性主动收紧为 false；该规则仅保证语法与类型层面对 Promise 进行了挂载处理，不能证明业务异常恢复逻辑正确或完整。
-- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-18）。then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝。 这是链式处理的运行语义，类型感知规则只能覆盖部分调用形态。
+- TOOL · typescript-eslint — no-floating-promises（2026-12-27）。typescript-eslint 8.76.0 的类型感知规则 @typescript-eslint/no-floating-promises 可识别未 await、未 return 且未附带拒绝处理的 Promise 表达式；本手册显式配置 ignoreVoid: false。 工具默认配置将 ignoreVoid 设为 true，本手册基于工程可靠性主动收紧为 false；该规则仅保证语法与类型层面对 Promise 进行了挂载处理，不能证明业务异常恢复逻辑正确或完整。
+- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝。 这是链式处理的运行语义，类型感知规则只能覆盖部分调用形态。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。单纯使用 void promise() 可能让部分 lint 配置放行，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。 适用于开启类型感知检查的 TypeScript 源码；纯 JavaScript 文件无法获得同等类型推导覆盖。
 
 #### 人工评审要点
@@ -872,9 +872,9 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 #### 依据与边界
 
-- TOOL · typescript-eslint — no-explicit-any（2026-12-18）。typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any 规则用于拦截源码中直接书写显式 any 类型注解，促使开发者在未知输入边界改用 unknown、具体联合类型或受约束泛型。 该规则仅拦截显式书写的 any 注解，无法防止开发者通过未经运行期校验的双重断言（as unknown as Target）绕过类型收窄，也不能自动验证可辨识联合建模是否消除非法状态组合。
-- OFFICIAL · TypeScript Handbook — Narrowing（2026-12-18）。TypeScript 官方手册 Narrowing 系统说明了基于控制流分析的类型收窄机制：包括 typeof、Array.isArray、instanceof、in 运算符、用户自定义类型谓词（value is T）、可辨识联合（discriminated unions）以及基于 never 的穷尽性检查。 类型谓词（value is T）的正确性由开发者编写的运行期判断逻辑保证，TypeScript 编译器不会自动证明谓词函数体与返回类型完全等价，仍须由单元测试验证边界输入。
-- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-18）。TypeScript 官方手册 Everyday Types 明确指出：类型断言（as Type）与显式 any 均属于编译期行为，不会在运行期生成任何类型校验代码。 开启 TypeScript strict（含 noImplicitAny 与 useUnknownInCatchVariables）只能保护编译期类型传播，不能替代外部不可信数据的运行期守卫。
+- TOOL · typescript-eslint — no-explicit-any（2026-12-27）。typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any 规则用于拦截源码中直接书写显式 any 类型注解，促使开发者在未知输入边界改用 unknown、具体联合类型或受约束泛型。 该规则仅拦截显式书写的 any 注解，无法防止开发者通过未经运行期校验的双重断言（as unknown as Target）绕过类型收窄，也不能自动验证可辨识联合建模是否消除非法状态组合。
+- OFFICIAL · TypeScript Handbook — Narrowing（2026-12-27）。TypeScript 官方手册 Narrowing 系统说明了基于控制流分析的类型收窄机制：包括 typeof、Array.isArray、instanceof、in 运算符、用户自定义类型谓词（value is T）、可辨识联合（discriminated unions）以及基于 never 的穷尽性检查。 类型谓词（value is T）的正确性由开发者编写的运行期判断逻辑保证，TypeScript 编译器不会自动证明谓词函数体与返回类型完全等价，仍须由单元测试验证边界输入。
+- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-27）。TypeScript 官方手册 Everyday Types 明确指出：类型断言（as Type）与显式 any 均属于编译期行为，不会在运行期生成任何类型校验代码。 开启 TypeScript strict（含 noImplicitAny 与 useUnknownInCatchVariables）只能保护编译期类型传播，不能替代外部不可信数据的运行期守卫。
 
 #### 人工评审要点
 
@@ -892,7 +892,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 - **English**: Check nullability in the real project before asserting
 - **Summary**: Check the effective configuration and source list. Verify values at runtime before dereferencing optional elements or indexed results.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / client-runtime / test；语言：typescript（TypeScript 6.0.3）；场景：查找 DOM 节点、读取动态索引及排查业务文件逃逸类型检查
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（typescript-eslint `@typescript-eslint/no-non-null-assertion`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-TS-002`、`FE-GATE-002`
 
 #### 正文规定
@@ -944,11 +944,13 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 
 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。
 
+- **静态检查切片（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。
+
 #### 依据与边界
 
-- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-18）。类型断言与非空断言不改变运行时值。 成功编译不能证明节点存在。
-- OFFICIAL · TypeScript TSConfig Reference — strict（2026-12-18）。strict 开启严格检查族，单项设置可覆盖默认选择。 工程必须核对最终生效选项。
-- OFFICIAL · TypeScript TSConfig Reference — noUncheckedIndexedAccess（2026-12-18）。noUncheckedIndexedAccess 使未声明键的读取包含 undefined。 该选项须单独核对。
+- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-27）。类型断言与非空断言不改变运行时值。 成功编译不能证明节点存在。
+- OFFICIAL · TypeScript TSConfig Reference — strict（2026-12-27）。strict 开启严格检查族，单项设置可覆盖默认选择。 工程必须核对最终生效选项。
+- OFFICIAL · TypeScript TSConfig Reference — noUncheckedIndexedAccess（2026-12-27）。noUncheckedIndexedAccess 使未声明键的读取包含 undefined。 该选项须单独核对。
 
 #### 人工评审要点
 
@@ -1018,7 +1020,7 @@ export function notePatch(value?: string) {
 
 #### 依据与边界
 
-- OFFICIAL · TypeScript TSConfig Reference — exactOptionalPropertyTypes（2026-12-18）。启用 exactOptionalPropertyTypes 可让可选属性的写入遵循明示值域。 读取一个可选字段仍须处理缺失。
+- OFFICIAL · TypeScript TSConfig Reference — exactOptionalPropertyTypes（2026-12-27）。启用 exactOptionalPropertyTypes 可让可选属性的写入遵循明示值域。 读取一个可选字段仍须处理缺失。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。依接口契约区分未改、恢复模板、主动清空和赋值。 null 和空字符串的含义由双方约定。
 
 #### 人工评审要点
@@ -1077,8 +1079,8 @@ row.totalCents.toFixed(2);
 
 #### 依据与边界
 
-- OFFICIAL · TypeScript Handbook — More on Functions（2026-12-18）。官方建议尽量使用较少的类型参数，并让它们表达输入和输出之间的联系。 属于设计指导，不设泛型个数上限。
-- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-18）。断言不执行运行时校验。 写出泛型返回类型不能验证外部数据。
+- OFFICIAL · TypeScript Handbook — More on Functions（2026-12-27）。官方建议尽量使用较少的类型参数，并让它们表达输入和输出之间的联系。 属于设计指导，不设泛型个数上限。
+- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-27）。断言不执行运行时校验。 写出泛型返回类型不能验证外部数据。
 
 #### 人工评审要点
 
