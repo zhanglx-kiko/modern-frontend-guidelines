@@ -40,13 +40,13 @@
    - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；
    - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；
    - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。
-4. 清理逻辑一律抽离为独立的无外泄异常函数再由 `finally` 调用，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
+4. 含容错、可能抛错的清理逻辑抽离为独立的无外泄异常函数再由 `finally` 调用，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）；`loading = false` 这类简单赋值直接写在 `finally` 里就行，不用为它单抽函数。清理错误要进受控上报（见 `FE-JS-002`），正例里的 `console.warn` 只是占位。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
 
 #### 原因与典型错误后果
 
 根据 ECMA-262 第 17 版（`14.15.3 Runtime Semantics: Evaluation`），引擎求值 `try ... finally` 时，会先保存 `try`（或 `catch`）产生的完成记录 `B`，再求值 `finally` 产生完成记录 `F`。**只有当 `F.[[Type]]` 不是 `normal` 时（即非正常完成记录最终逃出了 `finally` 块），引擎才会丢弃 `B` 并改用 `F`**；若 `F.[[Type]]` 为 `normal`，引擎会恢复原始的 `B`。
 
-需要注意：**在 `finally` 中写 `return` / `throw` 并非 ECMAScript 语法错误**，代码可正常解析和执行，因此缺陷极具隐蔽性：
+**在 `finally` 中写 `return` / `throw` 并非 ECMAScript 语法错误**，代码可正常解析和执行，因此缺陷极具隐蔽性：
 
 - `try` 中抛出的真实业务错误或网络异常被 `finally` 的 `return` 完全吞没，调用方误以为操作成功；
 - `try` 中计算出的有效返回值被 `finally` 的默认值或 `throw` 覆盖，导致静默返回错误数据或掩盖根因；
@@ -56,14 +56,14 @@
 #### 正例
 
 ```js
-// 独立受保护的清理函数：内部容错、无外泄异常。本例 onCleanup 为同步观察器；
-// 若清理为异步，调用方须改为 async 边界并 await 本函数（其内部已接住拒绝），
-// 不得在同步 finally 中启动后不等待。
-function notifyCleanupSafely(onCleanup, result) {
+// 独立受保护的清理函数：内部容错、无外泄异常。onCleanup 可以是同步的，
+// 也可以返回 Promise，拒绝在这里接住。要等清理真正做完，调用方须在
+// async 边界 await 本函数；同步边界只能保证它不覆盖原结果，等不到它完成。
+async function notifyCleanupSafely(onCleanup, result) {
   try {
-    onCleanup(`cleaned:${result}`);
+    await onCleanup(`cleaned:${result}`);
   } catch {
-    console.warn('规则清理记录失败'); // 只记录失败类别，保留原始结果或异常
+    console.warn('规则清理记录失败'); // 占位：项目里换成受控上报，保留原始结果或异常
   }
 }
 
@@ -77,8 +77,10 @@ export function parseRuleTag(rawInput, onCleanup) {
     result = trimmed.toUpperCase();
     return result;
   } finally {
-    // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流
-    notifyCleanupSafely(onCleanup, result);
+    // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流。
+    // 这里是同步边界，明示不等清理完成（它可能在返回后才结束），
+    // 但拒绝已被函数内部接住，不会变成未处理拒绝。
+    void notifyCleanupSafely(onCleanup, result);
   }
 }
 ```
@@ -114,7 +116,7 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 - `finally` 内声明的箭头函数、普通函数或类方法内部的 `return`，以及 `finally` 内部循环/`switch` 内的局部 `break`/`continue` 属于内部局部控制流，不会改变外层 `finally` 完成类型，不属于本条禁止对象。
 - 若清理逻辑确需内部容错，应封装为独立的无外泄异常辅助函数（在辅助函数体内完成 `try/catch`），避免在 `finally` 块中直接嵌套 `throw` 触发 ESLint 保守告警并降低可读性。
 
-把同步观察器替换成一个直接抛错的函数。有效标签仍应返回大写，空标签仍应抛出原始校验错误。若观察器返回 Promise，还需要在异步边界等待并接住拒绝，同步 `try` 不会捕获稍后发生的拒绝。
+把观察器替换成一个直接抛错的函数，再换成返回拒绝 Promise 的函数。有效标签仍应返回大写，空标签仍应抛出原始校验错误，拒绝不成为未处理拒绝。要断言清理已完成，须在异步边界 await 清理函数，同步 `try` 等不到稍后发生的拒绝。
 
 - **静态检查（`static`）**：`eslint.config.mjs` 在 ESLint 10.17.0 中对 JS/MJS/TS 生产源码与夹具均启用 `no-unsafe-finally: 'error'`，由 `scripts/verify-fixtures.mjs` 核验默认生产路径探针与成对正反例夹具。
 - **行为与工具边界单元测试（`unit`）**：`tests/unit/rule-behaviors.test.ts` 在运行期实测证明 `finally` 直接 `return`/`throw` 与清理函数运行期抛错会覆盖原结果，并实测验证 ESLint 10.17.0 对内部循环 `break`（放行）、嵌套函数 `return`（放行）与内嵌 `try/catch` 局部 `throw`（保守报错）的真实行为差异。
@@ -145,7 +147,7 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 
 #### 正文规定
 
-本条含三部分：严格相等、Promise 并发组合、禁止静默吞错，评审须逐项核对。
+本条含三部分：严格相等、Promise 并发组合、禁止静默吞错，评审须逐项核对。相等性靠 lint 查，Promise 选型和吞错靠评审与测试，命中一半别漏另一半。
 
 1. **默认使用严格相等（`===` / `!==`），杜绝隐式类型转换比较**：
    - 常规值比较必须使用 `===` 与 `!==`，禁止依赖 `==` / `!=` 触发字符串、布尔与数字之间的隐式类型转换；
@@ -154,7 +156,7 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 2. **按业务语义显式选择 `Promise` 并发组合并正确处理拒绝**：
    - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；
    - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；
-   - 禁止预创建孤立 Promise：任务启动前不提前创建 Promise 再攒数组；启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），或在同一 tick 内为已启动的 Promise 挂载拒绝处理器/交给组合器，避免拒绝无人处理。
+   - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。
 3. **禁止静默吞错**：
    - 严禁编写空的 `catch {}`、`.catch(() => {})` 或无日志无反馈地 `.catch(() => null)` 掩盖异常；
    - 任何被局部捕获的异常必须满足三者之一：向上重新抛出（可包装上下文 `cause`）、进入明确可观测的界面错误/降级恢复态，或写入受控错误上报并附带说明为何可安全降级。
@@ -175,6 +177,9 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   // 合规一：eqeqeq smart 允许显式判空 value == null；常规比较一律使用 === / !==
   if (panelIds == null || panelIds.length === 0) {
     return [];
+  }
+  if (typeof panelIds === 'string') {
+    throw new TypeError('panelIds 须为编号数组，传字符串会被逐字拆开');
   }
 
   // 使用独立编号快照。async 回调也会把任务创建阶段的同步抛错转为拒绝。
@@ -201,6 +206,8 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   }
 
   if (failures.length > 0) {
+    // 约定 onPartialFailure 不抛错：上报逻辑自己兜底，
+    // 别让回调抛错把已成功加载的面板一起丢掉
     onPartialFailure(failures);
   }
 
@@ -260,7 +267,7 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 - STANDARD · ECMA-262 — Web browser compatibility（2026-12-27）。ECMA-262 附录 B.3.6 说明宿主对象的 [[IsHTMLDDA]] 内部槽影响宽松相等与 typeof 等操作。 浏览器必须支持这一历史行为，不能推广为所有宿主中普通对象的规则。
 - STANDARD · WHATWG HTML — HTMLAllCollection（2026-12-27）。HTML 标准赋予 HTMLAllCollection 对象 [[IsHTMLDDA]] 内部槽，document.all 是具体例子。 这一兼容特例不改变普通业务数据中数字零、布尔假和空字符串的判空结果。
 - STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）27.2.4.1 Promise.all 与 27.2.4.2 Promise.allSettled 精确定义了快速失败并发组合与全量收集 settled 结果的标准语义。 Promise.all 遇单项拒绝时并不会自动取消仍在飞行中的其他异步任务，忽略 Promise.allSettled 的 rejected 条目在语法上亦不报错；显式处理拒绝与禁止空 catch 属于工程规约。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版结合前端真实故障案例，将“工程风格默认 === / !==（仅建议在双判 null/undefined 时使用 x == null）+ 并发 Promise 组合显式处理拒绝 + 禁止空 catch 静默吞错”确立为 JavaScript 运行时强制基线。 允许对非关键辅助任务在 Promise.allSettled 中执行降级容错，但前提是显式检查并记录 rejected 分支，不得无声丢弃失败信息。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版结合前端真实故障案例，将“工程风格默认 === / !==（仅建议在双判 null/undefined 时使用 x == null）+ 并发 Promise 组合显式处理拒绝 + 禁止空 catch 静默吞错”确立为 JavaScript 运行时强制基线。 允许对非关键辅助任务在 Promise.allSettled 中执行降级容错，但前提是显式检查并记录 rejected 分支，不得无声丢弃失败信息。
 
 #### 人工评审要点
 
@@ -321,7 +328,7 @@ export function prepareLines(rows) {
 
 - STANDARD · ECMA-262 — Function definitions（2026-12-27）。闭包通过词法环境解析外层绑定。 创建回调不会自动冻结它访问的对象。
 - STANDARD · ECMA-262 — Array.prototype.sort（2026-12-27）。sort 会对原数组执行写入。 在副本上排序是保留输入顺序的一种方式。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。借用对象只读，修改权和读取时点需要明确。 不要求无差别深拷贝。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。借用对象只读，修改权和读取时点需要明确。 不要求无差别深拷贝。
 
 #### 人工评审要点
 
@@ -343,7 +350,7 @@ export function prepareLines(rows) {
 
 对大批量任务，根据服务容量和实测资源开销限制同时启动数。保存待执行函数或输入，轮到时再调用。已启动全部请求后再分组等待，无法降低启动峰值。
 
-需要响应输入时，将重计算移到合适的 Worker，或按时间预算分成多个任务并在片间真正让出主线程。`await Promise.resolve()` 不是让出：微任务检查点会持续清空队列，连续微任务可推迟渲染与输入处理。合规让出手段按语义选择并先做可用性探测：`scheduler.yield()`（可用时优先，续跑保持任务优先级语义）；`setTimeout(0)` 让出到宏任务（有嵌套钳制延迟）；`MessageChannel` 让出到宏任务且无钳制，但需管理端口生命周期；`requestAnimationFrame` 只保证在下一次绘制前回调，回调内同步重活仍会推迟该帧绘制，不能当作让出。分批请求（并发上限）与让出主线程（单任务切片）解决不同问题，不能根据其中一个推断另一个已解决。
+需要响应输入时，将重计算移到合适的 Worker，或按时间预算分成多个任务并在片间真正让出主线程。`await Promise.resolve()` 不是让出：微任务检查点会持续清空队列，连续微任务可推迟渲染与输入处理。合规让出手段按语义选择并先做可用性探测：`scheduler.yield()`（可用时优先，续跑保持任务优先级语义；Safari 尚未实现，靠探测退回）；`setTimeout(0)` 让出到宏任务（有嵌套钳制延迟）；`MessageChannel` 让出到宏任务且无钳制，但需管理端口生命周期；`requestAnimationFrame` 只保证在下一次绘制前回调，回调内同步重活仍会推迟该帧绘制，不能当作让出。分批请求（并发上限）与让出主线程（单任务切片）解决不同问题，不能根据其中一个推断另一个已解决。
 
 #### 原因与典型错误后果
 
@@ -372,13 +379,19 @@ export function yieldToHost() {
   }
   return new Promise((resolve) => {
     const channel = new MessageChannel();
-    channel.port1.onmessage = () => resolve();
+    channel.port1.onmessage = () => {
+      channel.port1.close(); // 端口用完就关，别靠 GC，Node 里不关会挂住进程
+      channel.port2.close();
+      resolve();
+    };
     channel.port2.postMessage(null);
   });
 }
 
-// 按时间预算切片处理同步重活，片间让出，输入与绘制得以插队
+// 按时间预算切片处理同步重活，片间让出，输入与绘制得以插队。
+// 单项本身就超预算时切片也救不了，先把单项拆小或移到 Worker。
 export async function processInSlices(items, processOne, budgetMs = 8) {
+  if (!Number.isFinite(budgetMs) || budgetMs < 0) throw new RangeError('budgetMs');
   let sliceStart = performance.now();
   for (const item of items) {
     processOne(item);
@@ -412,7 +425,8 @@ export async function previews(ids, load) {
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML — Event loops（2026-12-27）。微任务检查点处理队列直到清空，渲染另有调度条件。 不能由一次 await 推断页面已绘制。scheduler.yield/MessageChannel/setTimeout/rAF 的选择口径为本条 LX 约定，来源登记尚无对应条目，补登记前不得冒充其原文。
+- STANDARD · WHATWG HTML — Event loops（2026-12-27）。微任务检查点处理队列直到清空，渲染另有调度条件。 不能由一次 await 推断页面已绘制。MessageChannel/setTimeout/rAF 之间的选择口径为本条 LX 约定。
+- OFFICIAL · MDN · Scheduler: yield() method（2026-12-27）。scheduler.yield() 把续跑排到后续任务，默认 user-visible 并进入优先队列，仅在 scheduler.postTask() 任务内才继承其优先级与中止信号；须先探测 globalThis.scheduler?.yield 再回退，Safari 尚未实现。 该 API 为 Limited availability、非 Baseline，不能假定可用；让出只给浏览器处理输入与绘制的机会，不保证某次绘制一定发生。
 - STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。Promise.allSettled 汇集各项状态。 并发上限取决于任务何时启动。
 
 #### 人工评审要点
@@ -480,7 +494,7 @@ export function toLine(orderId, yuan) {
 #### 依据与边界
 
 - STANDARD · ECMA-262 — Number precision（2026-12-27）。Number 安全整数的绝对值不超过 2 的 53 次方减一。 只能判定当前 Number，无法恢复解析前已丢失的位数。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按单位、精度和舍入契约处理金额，最终金额由权威业务端确认。 币种精度与舍入阶段由具体业务确定。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。按单位、精度和舍入契约处理金额，最终金额由权威业务端确认。 币种精度与舍入阶段由具体业务确定。
 
 #### 人工评审要点
 
@@ -500,7 +514,7 @@ export function toLine(orderId, yuan) {
 
 #### 正文规定
 
-生日等日历日期按约定的日历字段传递，不得无故转成午夜时间点。成交瞬间传带 `Z` 或明确偏移的时间，使用时间戳时写明秒或毫秒。按门店日期查询，明确门店时区及起止边界。
+生日等日历日期按约定的日历字段传递，不得无故转成午夜时间点。成交瞬间传带 `Z` 或明确偏移的时间，使用时间戳时写明秒或毫秒。按门店日期查询，明确门店时区，起止用半开区间 [当日零点, 次日零点)（按门店时区算），夏令时切换日自然是 23 或 25 小时，别拿固定 24 小时去推。
 
 未来预约若按当地钟表时间履约，需同时保留当地日期时间和约定时区。对夏令时切换时跳过或重复的时刻，按业务规则拒绝或让用户确认。不要用固定 24 小时推算每个本地自然日。
 
@@ -515,7 +529,9 @@ export function toLine(orderId, yuan) {
 export function parseCalendarDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('日期须为 YYYY-MM-DD');
   const [y, m, d] = text.split('-').map(Number);
-  const probe = new Date(Date.UTC(y, m - 1, d));
+  // 不用 Date.UTC(y, ...)：年份 0-99 会被映射到 1900-1999
+  const probe = new Date(0);
+  probe.setUTCFullYear(y, m - 1, d);
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
     throw new RangeError('不是真实日历日');
   }
@@ -525,12 +541,18 @@ export const birthday = parseCalendarDate('2026-01-01'); // 校验后直接绑�
 
 // 带时区未来预约：保留当地钟表时间 + 约定时区，不预先折算成固定偏移瞬间
 export const appointment = {
-  localDateTime: '2026-03-08T02:30:00',
+  localDateTime: '2026-03-08T03:30:00', // 夏令时跳变后的合法时刻
   timeZone: 'America/New_York'
 };
-// 履约前校验：该时刻在当地夏令时跳变中不存在（02:00→03:00），
-// 须拒绝或请用户确认改期；重复时刻（秋季回拨）须让用户选定偏移，
-// 不得静默按某一偏移折算。校验实现由时区库/服务端完成并留测试样本。
+// 履约前校验：不存在的时刻（如同日 02:30，02:00→03:00 跳过）须拒绝或请用户
+// 改期；重复时刻（秋季回拨）须让用户选定偏移，不得静默按某一偏移折算。
+// validateZonedTime 由时区库/服务端注入，返回 'exists' / 'nonexistent' / 'ambiguous'。
+export function assertAppointmentTime(candidate, validateZonedTime) {
+  if (validateZonedTime(candidate) !== 'exists') {
+    throw new RangeError('当地时刻不存在或重复，须用户确认');
+  }
+  return candidate;
+}
 const localDay = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   dateStyle: 'long'
@@ -558,7 +580,7 @@ export const bookedAt = Date.parse('2026-01-01T00:30:00'); // 依赖运行机器
 #### 依据与边界
 
 - STANDARD · ECMA-262 — Date Time String Format（2026-12-27）。标准格式未带偏移时，纯日期按 UTC 解析，带时间的形式按本地时间解析。 该规则不保证非标准输入一致。
-- STANDARD · ECMA-402 — Intl.DateTimeFormat（2026-12-27）。Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。 格式化无法决定业务日归属。登记版本为 ECMA-402 2027 draft，与本仓其余 2026 口径不一致且未在线核验，1.0 定稿前须统一版本口径后才可作定稿依据。
+- STANDARD · ECMA-402 13th edition — Intl.DateTimeFormat（2026-12-27）。Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。 格式化无法决定业务日归属。登记为 ECMA-402 13th edition（ECMAScript 2026）正式版，本条只用既有的 timeZone 选项语义。
 
 #### 人工评审要点
 
@@ -599,19 +621,36 @@ export function watchViewport(host, update) {
   return () => controller.abort();
 }
 
-// 多资源初始化：后一步失败时逆序释放已取得的部分，不留半初始化状态
+// 多资源初始化：后一步失败时逆序释放已取得的部分，不留半初始化状态。
+// 释放函数幂等：重复调用只释放一次；某个 dispose 抛错不跳过其余释放。
 export function startSessionResources(openSocket, startTimer) {
   const disposers = [];
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    const errors = [];
+    for (const dispose of [...disposers].reverse()) {
+      try {
+        dispose();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length > 0) throw new AggregateError(errors, '释放资源失败');
+  };
   try {
     disposers.push(openSocket());
     disposers.push(startTimer());
   } catch (error) {
-    for (const dispose of disposers.reverse()) dispose();
+    try {
+      release();
+    } catch (releaseError) {
+      console.error('回滚释放失败', releaseError); // 占位：换成受控上报，别盖住原始 error
+    }
     throw error;
   }
-  return () => {
-    for (const dispose of disposers.reverse()) dispose();
-  };
+  return release;
 }
 ```
 
@@ -635,7 +674,7 @@ window.addEventListener('resize', () => {
 #### 依据与边界
 
 - STANDARD · ECMA-262 — Module evaluation（2026-12-27）。模块记录在求值时执行模块体，后续求值复用记录的状态。 与组件挂载次数没有一一对应关系。
-- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。传入 signal 的事件监听可随对应信号中止而移除。 不会自动释放与信号无关的其他资源。
+- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。传入 signal 的事件监听可随对应信号中止而移除。 不会自动释放与信号无关的其他资源。登记锚点落在 add-an-event-listener：信号已中止则不注册，中止时经 abort steps 移除监听器。
 
 #### 人工评审要点
 
@@ -660,7 +699,9 @@ window.addEventListener('resize', () => {
 1. 在 TypeScript 代码中调用返回 `Promise` 的函数或表达式时，**必须明确处理其执行结果与拒绝路径**，包括以下合法方式之一：
    - 在 `async` 函数中使用 `await` 等待并在适当边界捕获异常；
    - 将该 `Promise` `return` 给上层调用者，由上层负责统一处理；
-   - 在同步回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 处理拒绝。`.then(onFulfilled, onRejected)` 的第二个参数只处理上游拒绝，不能接住同一次调用中 `onFulfilled` 抛出的错误。还需处理返回的新 Promise。
+   - 在同步回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 处理拒绝。`.then(onFulfilled, onRejected)` 的第二个参数只处理上游拒绝，不能接住同一次调用中 `onFulfilled` 抛出的错误。还需处理返回的新 Promise；
+   - 链式形态 `.then(onFulfilled).catch(onRejected)`，由链尾的 `.catch` 接住上游与 `onFulfilled` 两处拒绝（`onRejected` 自身抛错产生的下游拒绝仍须再处理）；
+   - 先用 `Promise.all([...])` / `Promise.allSettled([...])` 组合，再对组合结果按上面任一方式处理。
 2. **禁止裸调用返回 `Promise` 的函数而不处理其结果**，也**禁止仅使用 `void someAsyncTask()` 丢弃 Promise**。
 3. 本仓受检 TypeScript 项目的 ESLint 配置必须接入真实的 TypeScript 类型信息，并将 `@typescript-eslint/no-floating-promises` 的 `ignoreVoid` 与 `ignoreIIFE` 选项均显式设为 `false`（异步 IIFE 同样须处理拒绝，不得靠 IIFE 形态绕过）。
 
@@ -701,7 +742,8 @@ export function triggerRuleLoadInEvent(
     }
   };
   run().catch(() => {
-    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝
+    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝；
+    // 不得把这个空 catch 形态复制到未全消化的链尾，那样只是吞错
   });
 }
 
@@ -734,19 +776,20 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 分别让请求拒绝、成功回调抛错、错误上报失败。检查哪些错误进入恢复界面，哪一段还会产生新的拒绝。仅通过 `ignoreVoid: false` 不能证明整条链安全。
 
 - **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。
-- **覆盖边界（`manual`）**：静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。
+- **覆盖边界（`manual`）**：checker 覆盖小于本条条款，以下三类 lint 放行、须人工核查：① `.then(a, b)` / `.catch(h)` 即被视为已处理，处理器自身抛错产生的下游拒绝 lint 不拦；② `el.addEventListener('click', async () => {...})` 这类把 Promise 交给 void 上下文的写法属 `no-misused-promises` 射程，本仓 `eslint.config.mjs` 未启用该规则；③ react-tsx 与 vue-sfc 两个 ESLint 块无类型信息 project、未启用 `no-floating-promises`，React/Vue 样板里的悬空 Promise 不被本条 checker 覆盖。此外静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。
 
 #### 依据与边界
 
 - TOOL · typescript-eslint — no-floating-promises（2026-12-27）。typescript-eslint 8.76.0 的类型感知规则 @typescript-eslint/no-floating-promises 可识别未 await、未 return 且未附带拒绝处理的 Promise 表达式；本手册显式配置 ignoreVoid: false。 工具默认配置将 ignoreVoid 设为 true，本手册基于工程可靠性主动收紧为 false；该规则仅保证语法与类型层面对 Promise 进行了挂载处理，不能证明业务异常恢复逻辑正确或完整。
-- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝。 这是链式处理的运行语义，类型感知规则只能覆盖部分调用形态。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。单纯使用 void promise() 可能让部分 lint 配置放行，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。 适用于开启类型感知检查的 TypeScript 源码；纯 JavaScript 文件无法获得同等类型推导覆盖。
+- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。Promise.prototype.then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝；Promise.all / Promise.allSettled 把多个 Promise 组合为一个待处理结果。 这是链式处理的运行语义，类型感知规则只能覆盖部分调用形态。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。单纯使用 void promise() 可能让部分 lint 配置放行，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。 适用于开启类型感知检查的 TypeScript 源码；纯 JavaScript 文件无法获得同等类型推导覆盖。
 
 #### 人工评审要点
 
 - 核对 .catch(() => {}) 是否为空吞错，确认拒绝分支具备明确状态回滚、用户反馈或受控日志记录
 - 核对 DOM 事件监听器（非 async 签名）调用异步流程时，是否在边界统一 catch 并更新界面错误状态
 - 确认所有需受检的 TypeScript 文件确实纳入对应 tsconfig 项目，而非落入无类型信息的回退解析
+- 核查 lint 放行形态：.then(a, b) / .catch(h) 的处理器自身抛错、async DOM 事件监听器、React/Vue 样板中的悬空 Promise，确认下游拒绝有人接
 
 ---
 
@@ -798,8 +841,10 @@ export function parseSyncMessage(payload: unknown): SyncMessage | null {
   if (
     payload.kind === 'rule-updated' &&
     typeof payload.ruleId === 'string' &&
+    payload.ruleId.trim().length > 0 &&
     typeof payload.version === 'number' &&
-    Number.isInteger(payload.version)
+    Number.isInteger(payload.version) &&
+    payload.version >= 1
   ) {
     return {
       kind: 'rule-updated',
@@ -860,7 +905,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 #### 例外与检查边界
 
-- 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。
+- 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。checker 是覆盖全部 TS 源码的 `no-explicit-any: 'error'`，豁免处须带理由写 `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <原因与退出条件>` 登记，不得整文件关闭。
 - 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-002`）与单元测试兜底。
 
 先给 `SyncMessage` 增加第三个变体，漏写分支时应在 `assertNever(message)` 处报类型错误。再从网络输入加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。
@@ -874,7 +919,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 - TOOL · typescript-eslint — no-explicit-any（2026-12-27）。typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any 规则用于拦截源码中直接书写显式 any 类型注解，促使开发者在未知输入边界改用 unknown、具体联合类型或受约束泛型。 该规则仅拦截显式书写的 any 注解，无法防止开发者通过未经运行期校验的双重断言（as unknown as Target）绕过类型收窄，也不能自动验证可辨识联合建模是否消除非法状态组合。
 - OFFICIAL · TypeScript Handbook — Narrowing（2026-12-27）。TypeScript 官方手册 Narrowing 系统说明了基于控制流分析的类型收窄机制：包括 typeof、Array.isArray、instanceof、in 运算符、用户自定义类型谓词（value is T）、可辨识联合（discriminated unions）以及基于 never 的穷尽性检查。 类型谓词（value is T）的正确性由开发者编写的运行期判断逻辑保证，TypeScript 编译器不会自动证明谓词函数体与返回类型完全等价，仍须由单元测试验证边界输入。
-- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-27）。TypeScript 官方手册 Everyday Types 明确指出：类型断言（as Type）与显式 any 均属于编译期行为，不会在运行期生成任何类型校验代码。 开启 TypeScript strict（含 noImplicitAny 与 useUnknownInCatchVariables）只能保护编译期类型传播，不能替代外部不可信数据的运行期守卫。
+- OFFICIAL · TypeScript Handbook — Everyday Types (any / Type Assertions)（2026-12-27）。TypeScript 官方手册 Everyday Types 的类型断言一节明确指出：类型断言（as Type）属于编译期行为，不会在运行期生成任何类型校验代码；显式 any 关闭检查的危害由上面的 no-explicit-any 来源支撑。 开启 TypeScript strict（含 noImplicitAny 与 useUnknownInCatchVariables）只能保护编译期类型传播，不能替代外部不可信数据的运行期守卫。
 
 #### 人工评审要点
 
@@ -897,7 +942,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 #### 正文规定
 
-声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），以该文件为配置证据；仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。
+声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），但其 `include` 不含 react-next / vue-nuxt 样板，不能拿它当样板的配置证据；各样板以自身 `tsconfig` 为准（如 react-next 已自带 `strict` 与 `noUncheckedIndexedAccess`）。仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。
 
 对可能缺失的值先分支，必要时校验实际节点类型。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。
 
@@ -910,7 +955,9 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 ```ts
 export function disableRetry(root: ParentNode) {
   const node = root.querySelector('[data-retry]');
-  if (!(node instanceof HTMLButtonElement)) throw new Error('缺少重试按钮');
+  // 跨窗口（iframe）节点须用其所属窗口的构造器，当前窗口的 HTMLButtonElement 判断会为假
+  const view = node?.ownerDocument.defaultView;
+  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('缺少重试按钮');
   node.disabled = true;
 }
 
@@ -944,11 +991,11 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 
 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。
 
-- **静态检查切片（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。
+- **静态检查（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏；vue-sfc 块未开，`.vue` 里的 `!` 不会被拦，靠评审。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。
 
 #### 依据与边界
 
-- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-27）。类型断言与非空断言不改变运行时值。 成功编译不能证明节点存在。
+- OFFICIAL · TypeScript Handbook — Everyday Types (any / Type Assertions)（2026-12-27）。类型断言与非空断言不改变运行时值。 成功编译不能证明节点存在。
 - OFFICIAL · TypeScript TSConfig Reference — strict（2026-12-27）。strict 开启严格检查族，单项设置可覆盖默认选择。 工程必须核对最终生效选项。
 - OFFICIAL · TypeScript TSConfig Reference — noUncheckedIndexedAccess（2026-12-27）。noUncheckedIndexedAccess 使未声明键的读取包含 undefined。 该选项须单独核对。
 
@@ -972,7 +1019,7 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 
 先约定请求体中缺键、`null`、`""` 分别意味着什么。用明确意图构造更新对象，避免把整个表单默认值散入请求。用 `Partial` 描述所有可选字段，不能自动限制哪些字段允许修改。
 
-需要拒绝给可选属性显式赋 `undefined` 时，评估单独启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根应用配置未启用此项，下面的构造函数不依赖该开关。
+需要拒绝给可选属性显式赋 `undefined` 时，评估单独启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根应用配置未启用此项，但下游基座 `downstream/tsconfig.base.json` 已启用、供下游 `extends`——手册推荐姿态是随基座开启；下面的构造函数不依赖该开关，开启时同样成立。
 
 #### 原因与典型错误后果
 
@@ -1021,7 +1068,7 @@ export function notePatch(value?: string) {
 #### 依据与边界
 
 - OFFICIAL · TypeScript TSConfig Reference — exactOptionalPropertyTypes（2026-12-27）。启用 exactOptionalPropertyTypes 可让可选属性的写入遵循明示值域。 读取一个可选字段仍须处理缺失。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。依接口契约区分未改、恢复模板、主动清空和赋值。 null 和空字符串的含义由双方约定。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。依接口契约区分未改、恢复模板、主动清空和赋值。 null 和空字符串的含义由双方约定。
 
 #### 人工评审要点
 
@@ -1057,6 +1104,23 @@ export function findById<T extends { id: string }>(rows: readonly T[], id: strin
 }
 const row = findById([{ id: 'a', totalCents: 45 }], 'a');
 export const amount = row?.totalCents; // number | undefined
+
+// 合法泛型：返回类型由调用方提供的解析函数推导，解析函数做运行期校验，
+// 与反例 decode<T>(payload): T 的区别在于 T 有真实来源、失败有分支
+export function decodeWith<T>(payload: unknown, parse: (value: unknown) => T): T {
+  return parse(payload);
+}
+export const decoded = decodeWith({ totalCents: 45 }, (value) => {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('totalCents' in value) ||
+    typeof value.totalCents !== 'number'
+  ) {
+    throw new Error('载荷缺少数值 totalCents');
+  }
+  return { totalCents: value.totalCents };
+});
 ```
 
 #### 反例
@@ -1075,12 +1139,12 @@ row.totalCents.toFixed(2);
 
 用订单行与成员行分别调用正例，检查各自字段可推导。传入无 id 的行应报类型错误，查询不存在的编号应返回 undefined。
 
-通用复杂度指标不能裁决 API 可读性，本仓未设置泛型层数门禁。
+通用复杂度指标判断不了 API 好不好读，本仓未设置泛型层数门禁。
 
 #### 依据与边界
 
 - OFFICIAL · TypeScript Handbook — More on Functions（2026-12-27）。官方建议尽量使用较少的类型参数，并让它们表达输入和输出之间的联系。 属于设计指导，不设泛型个数上限。
-- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-27）。断言不执行运行时校验。 写出泛型返回类型不能验证外部数据。
+- OFFICIAL · TypeScript Handbook — Everyday Types (any / Type Assertions)（2026-12-27）。断言不执行运行时校验。 写出泛型返回类型不能验证外部数据。
 
 #### 人工评审要点
 

@@ -50,7 +50,7 @@
           "javascript",
           "typescript"
         ],
-        "languageVersion": "ES2020+ / TypeScript 6.0",
+        "languageVersion": "ES2020+（??= 需 ES2021+ 或转译）/ TypeScript 6.0",
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
@@ -286,7 +286,7 @@
           "javascript"
         ],
         "languageVersion": "HTML Living Standard",
-        "browserBaseline": "所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）",
+        "browserBaseline": "所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）；command/commandfor 与可定制 select 例外须核对目标引擎是否已实现",
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
@@ -299,8 +299,8 @@
     },
     {
       "id": "FE-HTML-002",
-      "titleZh": "交互控件优先使用原生语义标签，表单输入必须关联明确 label",
-      "titleEn": "Prefer native semantic interactive elements and associate every form control with an explicit label",
+      "titleZh": "交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label",
+      "titleEn": "Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label",
       "level": "强制",
       "codeSignals": [],
       "keywordsZh": [
@@ -633,7 +633,7 @@
     },
     {
       "id": "FE-CSS-003",
-      "titleZh": "使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器",
+      "titleZh": "使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器",
       "titleEn": "Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors",
       "level": "推荐",
       "codeSignals": [],
@@ -1713,7 +1713,7 @@
     },
     {
       "id": "FE-CMP-007",
-      "titleZh": "乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去",
+      "titleZh": "乐观更新的回滚与冲突须显式呈现并由用户抉择",
       "titleEn": "Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting",
       "level": "推荐",
       "codeSignals": [],
@@ -4056,7 +4056,7 @@
         "drawer",
         "focus restoration",
         "non-modal panel",
-        "modal dialog",
+        "modal drawer",
         "breakpoint"
       ],
       "scope": {
@@ -4550,7 +4550,7 @@
     {
       "id": "FE-PERF-003",
       "titleZh": "长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放",
-      "titleEn": "Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit",
+      "titleEn": "Symmetrically dispose event listeners, timers, observers, object URLs, and in-flight requests on unmount or scope exit",
       "level": "强制",
       "codeSignals": [
         "addEventListener",
@@ -4730,7 +4730,7 @@
           "javascript",
           "typescript"
         ],
-        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "languageVersion": "ES2022+",
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [

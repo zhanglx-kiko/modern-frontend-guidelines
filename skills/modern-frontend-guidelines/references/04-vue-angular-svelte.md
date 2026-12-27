@@ -8,7 +8,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-VUE-001` | 【强制】 | 08 | 保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-vue `vue/no-side-effects-in-computed-properties`、eslint-plugin-vue `vue/no-mutating-props`） |
 | `FE-VUE-002` | 【强制】 | 08 | 在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点 | 单元测试 + 浏览器测试 + 人工评审 |
-| `FE-VUE-003` | 【推荐】 | 08 | 为 Vue 的整组行节点设置键，按行传递变化的属性 | 人工评审 |
+| `FE-VUE-003` | 【推荐】 | 08 | 为 Vue 的整组行节点设置键，按行传递变化的属性 | 静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`） |
 | `FE-VUE-004` | 【推荐】 | 08 | Vue 命名模型由父级初始化，保持回填、清空与提交一致 | 人工评审 |
 | `FE-VUE-005` | 【推荐】 | 08 | 在 KeepAlive 停用时暂停仅属于可见页的工作 | 人工评审 |
 | `FE-ANG-001` | 【强制】 | 09 | 使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态 | 人工评审 |
@@ -32,7 +32,7 @@
 - **Summary**: Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Vue 3.5+；场景：Vue 3 &lt;script setup&gt; 组件中的 computed 派生状态建模；父子组件单向 Props 传入与 defineEmits / defineModel 状态变更回传
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-vue `vue/no-side-effects-in-computed-properties`、eslint-plugin-vue `vue/no-mutating-props`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-CMP-001`、`FE-CMP-002`、`FE-VUE-002`、`FE-VUE-004`
+- **关联规则**：`FE-CMP-001`、`FE-CMP-002`、`FE-VUE-002`、`FE-VUE-004`、`FE-REACT-005`
 
 #### 正文规定
 
@@ -42,7 +42,7 @@
 2. **禁止在子组件中直接修改 `props`**：
    - 子组件不得对 `props.foo` 重新赋值，也**不得直接修改对象/数组类型 prop 的内部嵌套属性**（包括将 `v-model` 直接绑定到 `props.filter.keyword`）；
    - 当子组件需要编辑来自父级的对象数据时，必须将编辑态收归为受控回调上报，或在本地显式拷贝为草稿态，待确认后以新对象形式派发给父级。
-3. **使用类型化 `defineEmits`（或 `defineModel`）显式声明上行契约**：所有子组件向父组件发出的状态变更意图都必须通过 `defineEmits<{ ... }>()` 声明事件名与载荷类型；受控输入组件若具备天然双向绑定语义，可使用 Vue 3.4+ 的 `defineModel()` 宏替代手写 `modelValue` + `update:modelValue` 样板代码。
+3. **使用类型化 `defineEmits`（或 `defineModel`）显式声明上行契约**：所有子组件向父组件发出的状态变更意图都必须通过 `defineEmits<{ ... }>()` 声明事件名与载荷类型；受控输入组件若具备天然双向绑定语义，可使用 Vue 3.4+ 的 `defineModel()` 宏替代手写 `modelValue` + `update:modelValue` 样板代码。IME 组字口径（与 `FE-CMP-002`、`FE-REACT-005` 一致）：父级不得逐键变换输入（如 trim/大写）再回写，变换放到失焦或提交时；确需外部同步时，组件跟踪组字状态，组字期间不回写输入框，组字结束后再同步最新外部值。
 
 #### 原因与典型错误后果
 
@@ -82,6 +82,7 @@ const sortedFilteredRules = computed<readonly RuleItem[]>(() => {
     .sort((a, b) => a.priority - b.priority);
 });
 
+// 父级收到 update:keyword 后不得逐键变换再回写（组字期回写打断 IME）；变换放失焦/提交
 function handleKeywordInput(event: Event): void {
   if (event.target instanceof HTMLInputElement) {
     emit('update:keyword', event.target.value);
@@ -155,7 +156,7 @@ function clearFilterBroken(): void {
 #### 例外与检查边界
 
 - **可写计算属性（Writable Computed）**：在需要将一个受控模型值拆分为格式化视图与反序列化写入时（例如逗号分隔标签输入），允许使用 `computed({ get, set })`，但 `get` 仍须保持纯函数，`set` 仅允许通过 `emit` 或明确归属的状态源更新。
-- **`defineModel()` 宏**：`defineModel()` 自 Vue 3.4+ 可用（本章样板以 3.5.x 为准），使用它 声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、`update:*` 事件上行的协议。
+- **`defineModel()` 宏**：`defineModel()` 自 Vue 3.4+ 可用（本章样板以 3.5.x 为准），它返回可写的 ModelRef、赋值经 `update:*` 事件同步父级；使用它声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、事件上行的协议（不是只读 prop）。
 - **性能敏感的本地临时集合**：在 `computed` 内部新创建的局部 `Map`/`Set`/数组上做组装操作属于局部纯计算，不受禁止原地变更的限制。
 
 - **静态检查（`static`）**：本仓 `eslint.config.mjs` 已接入 `eslint-plugin-vue` 10.13.0 与 `vue-eslint-parser` 10.5.1，启用 `vue/no-side-effects-in-computed-properties: 'error'` 与 `vue/no-mutating-props: 'error'`，并通过 `fixtures/lint/` 两对正反例 `.vue` 夹具及 `examples/vue-nuxt/` 生产路径内存探针持续验证。
@@ -164,7 +165,7 @@ function clearFilterBroken(): void {
 #### 依据与边界
 
 - FRAMEWORK · Vue.js Official Guide — Computed Properties（2026-12-27）。Vue 3.5+ 官方 Computed Properties 指南明确规定 computed getter 必须纯净无副作用，不得在其中发起异步请求、操作 DOM 或修改其他响应式状态，也不应原地修改依赖数组。 本条属于 Vue 响应式系统与单文件组件设计契约，不冒充 ECMAScript 语言标准。
-- FRAMEWORK · Vue.js Official Style Guide（2026-12-27）。Vue 风格指南以四级优先级组织建议，其中单向数据流属最高优先级（Essential）类别；本条只借其优先级分级说明取舍顺序。 不把风格等级映射为运行时约束。当前契约以下列 Props 与组件模型文档为准。
+- FRAMEWORK · Vue.js Official Style Guide（2026-12-27）。Vue 风格指南以四级优先级组织建议，但单向数据流不在其 Priority A（Essential）清单内（该清单为多词组件名、详细 prop 定义、keyed v-for、避免 v-if 与 v-for 同用、组件样式作用域、私有属性名）；本条不借风格指南优先级支撑强制等级，单向数据流契约以下面的 Props 指南 One-Way Data Flow 为准。 不把风格等级映射为运行时约束，也不把未列入 Priority A 的约定说成最高优先级。当前契约以下列 Props 与组件模型文档为准。
 - FRAMEWORK · Vue — Props（2026-12-27）。Props 单向下行，子级仍可能通过共享引用修改对象内部字段。 对业务组件禁止隐式改写嵌套字段是本手册的约束，框架并不深度冻结对象。
 - FRAMEWORK · Vue Guide — Component v-model（2026-12-27）。命名模型展开为同名 prop 和 update 事件。 适用于支持 defineModel 的组件，详见 FE-VUE-004。
 - TOOL · eslint-plugin-vue — vue/no-mutating-props（2026-12-27）。vue/no-mutating-props 检查可识别的 prop 修改。 不能证明所有外部工具函数都保持入参不变。
@@ -194,7 +195,7 @@ function clearFilterBroken(): void {
 1. **异步或持有外部资源的侦听器必须注册清理回调**：在 `watch` 或 `watchEffect` 中发起异步请求、创建定时器、注册浏览器事件监听器或初始化第三方外部连接时，**必须注册清理函数**，确保在侦听器因依赖变更再次触发之前以及所属组件/效应作用域（`effectScope`）销毁时，主动中止旧请求并释放全部资源。
 2. **严格分离 Vue 3.5+ 与 Vue 3.0–3.4 兼容模块，并区分官方约束与凌霄版工程要求**：
    - **Vue 3.5+ 专属模块**：可从 `vue` 导入 `onWatcherCleanup(cleanupFn)`，Vue 官方要求**必须在侦听器回调内第一个 `await` 之前同步调用**；一旦越过 `await` 挂起点，活跃侦听器上下文即解除绑定，调用失效并产生告警；
-   - **Vue 3.0–3.4 及跨版本复用模块**：**必须独立成模块**，禁止在同一文件中静态导入 `onWatcherCleanup`（旧版 `vue` 无此导出会导致打包或运行期失败），应改用回调参数 `onCleanup`（`watch(source, (newVal, oldVal, onCleanup) => ...)` 或 `watchEffect((onCleanup) => ...)`）；
+   - **Vue 3.0–3.4 及跨版本复用模块**：**必须独立成模块**，禁止在同一文件中静态导入 `onWatcherCleanup`（旧版 `vue` 无此导出会导致打包或运行期失败），应改用回调参数 `onCleanup`（`watch(source, (newVal, oldVal, onCleanup) => ...)` 或 `watchEffect((onCleanup) => ...)`）；`watchEffect` 没有显式 source、首参即 `onCleanup`，依赖靠运行期自动追踪，清理注册时机与 `watch` 同理（首个 `await` 前）；
    - **官方语义与凌霄版约束界定**：Vue 官方说明 `onCleanup` 参数绑定在侦听器实例上，不受 `onWatcherCleanup` 的同步上下文技术限制；但**凌霄版工程规约要求 `onCleanup` 同样必须在第一个 `await` 之前同步注册**，否则当侦听器在首次 `await` 挂起期间重跑或卸载时，清理函数尚未登记将导致旧请求无法中止。
 3. **在全部异步提交点守卫过期状态，并对外部响应执行运行期校验**：
    - 仅在 `await fetch(...)` 之后检查 `active` 是不够的——若旧请求 A 已收到响应头并进入 `await res.json()` 挂起阶段，期间用户切换至 B 且 B 率先完成，随后 A 的 `res.json()` 完成时若未再次检查 `active`，旧数据仍会覆盖当前选中 B；
@@ -478,19 +479,19 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 
 #### 例外与检查边界
 
-- **纯同步无资源分配的侦听器**：若 `watch` 回调内既无异步调用也不持有定时器、事件监听器或外部句柄（如仅执行同步埋点上报或同步更新 `document.title`），无需编写空清理回调。
+- **纯同步无资源分配的侦听器**：若 `watch` 回调内既无异步调用也不持有定时器、事件监听器或外部句柄（如同步更新 `document.title`、一次性焦点移动），无需编写空清理回调。埋点上报常是异步 `fetch`/beacon，不在此例外内：裸发即成悬空异步，须按 `FE-TS-001` 处理拒绝并登记清理。
 - **独立并行后台任务**：类似“多文件并发上传”这类不因新任务到来而取消前序任务的场景，应通过显式交互事件与独立任务队列管理，而非用参数监听 `watch` 互相取消。
 
 - 针对延迟初始化，分别在初始 ID 到达前、详情响应体读取中卸载组件。随后改变共享 ID，再放行未完成的任务。检查卸载后新增请求数为零，旧错误和旧数据都没有写入。此项需要在目标组件单独验收。
 - **自动化正例实测与样板验证（`partial`）**：`tests/unit/doc-examples.test.ts` 直接从派生产物提取本条两个独立正例代码块并在本仓锁定的 **Vue `3.5.47`** 运行时下实测等头与读体超时、同目标重试、响应体延迟、`A → B`、`A → B → A` 乱序、畸形字段载荷（如 `id: false`、`title: 47`）、目标清空与 `effectScope.stop()` 销毁；同时 `examples/vue-nuxt/` 在真实 Chromium 中验证 `onWatcherCleanup` 清理定时器。
-- **未实测版本边界与人工评审**：本仓库**尚未在真实 Vue `3.0–3.4` 旧版运行时中执行**正例二；需发布跨 Vue `3.0–3.4` 公共包的团队须在自身 CI 矩阵中对目标最低 Vue 版本实跑测试，并结合代码评审核对未静态引入 Vue 3.5 专属导出。
+- **未实测版本边界与人工评审**：本仓库**尚未在真实 Vue `3.0–3.4` 旧版运行时中执行**正例二；需发布跨 Vue `3.0–3.4` 公共包的团队须在自身 CI 矩阵中对目标最低 Vue 版本实跑测试，并结合代码评审核对未静态引入 Vue 3.5 专属导出。另注意正例把 `err.message` 写入 `errorMessage` 的前提是这些文案由本模块受控构造（结构无效/HTTP 状态/超时）；未知异常的原文（含内部标识与解析细节）不得直达界面，应换成通用文案并把细节送诊断通道。另注意正例把 `err.message` 写入 `errorMessage` 的前提是这些文案由本模块受控构造（结构无效/HTTP 状态/超时）；未知异常的原文（含内部标识与解析细节）不得直达界面，应换成通用文案并把细节送诊断通道。
 
 #### 依据与边界
 
 - FRAMEWORK · Vue.js Guide — Watchers (Side Effect Cleanup)（2026-12-27）。Vue Watchers 指南说明同步创建的侦听器如何绑定组件，异步回调中另建的侦听器需手动停止。Vue 3.5+ 的 onWatcherCleanup() 必须在侦听器同步执行期间调用，回调参数 onCleanup 绑定到侦听器实例，兼容 Vue 3.0–3.4 且不受该同步上下文限制。 框架清理回调仅保证在重跑或停止时触发清理函数，不能自动阻止已解析但晚到的微任务写回旧状态；要求 onCleanup 亦在首个 await 前注册并校验每个异步提交点属于凌霄版工程规约。
 - FRAMEWORK · Vue.js API Reference — Reactivity: Core (onWatcherCleanup)（2026-12-27）。Vue 3.5+ Reactivity Core API 参考确认 onWatcherCleanup 为 Vue 3.5 新增导出；需兼容 Vue 3.0-3.4 的模块不得与 onWatcherCleanup 共用静态导入。 本仓仅在锁定 Vue 3.5.47 环境下自动化实测两套正例写法；Vue 3.0-3.4 历史运行环境未在本仓实机执行。
 - OFFICIAL · TypeScript Handbook — Narrowing（2026-12-27）。外部 fetch JSON 响应必须以 unknown 进入并经运行期类型守卫校验字段结构及目标规则 ID 一致性，禁止直接 as RuleDetail 跳过校验（协同 FE-TS-002 / FE-API-001）。 类型守卫须在每次异步等待后且确认本次请求仍有效时再提交到响应式状态。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版要求在所有异步侦听器中同步登记清理（含 Vue 3.0-3.4 的 onCleanup 参数）、在每次 await（包括响应头与 res.json() 响应体解析）之后重新检查有效性，并在 catch/finally 与目标清空/销毁时保护状态一致性。 适用于单视图参数驱动最新结果的侦听场景；并行独立任务（如多文件独立上传）应按独立任务 ID 管理，不套用“新触发即取消旧任务”。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版要求在所有异步侦听器中同步登记清理（含 Vue 3.0-3.4 的 onCleanup 参数）、在每次 await（包括响应头与 res.json() 响应体解析）之后重新检查有效性，并在 catch/finally 与目标清空/销毁时保护状态一致性。 适用于单视图参数驱动最新结果的侦听场景；并行独立任务（如多文件独立上传）应按独立任务 ID 管理，不套用“新触发即取消旧任务”。
 
 #### 人工评审要点
 
@@ -509,12 +510,12 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 - **English**: Key Vue row groups and pass stable row props
 - **Summary**: Key the template when a record renders multiple siblings. Derive row-specific flags in the parent before optimizing large lists.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Vue 3.5.x；场景：一条发货记录渲染标题与包裹编辑器，支持排序、插入与展开
-- **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-VUE-001`、`FE-CMP-001`、`FE-PERF-002`
+- **验证与门禁**：静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-VUE-001`、`FE-CMP-001`、`FE-PERF-002`、`FE-CMP-003`
 
 #### 正文规定
 
-一条记录渲染多个兄弟节点时，给 `<template v-for>` 自身设置稳定、唯一的原始值 `:key`。单节点循环则给该节点设键。不要把响应式行对象或会随排序改变的下标当成记录身份。
+一条记录渲染多个兄弟节点时，给 `<template v-for>` 自身设置稳定、唯一的 `:key`，键取 string 或 number（不要用 boolean/symbol 充当身份）。列表稳定身份的跨框架口径见 `FE-CMP-003`，本条是其 Vue 落地。单节点循环则给该节点设键。不要把响应式行对象或会随排序改变的下标当成记录身份。
 
 先用纯 `computed` 准备可见记录，再交给模板。频繁切换选中项时，若子组件只需知道自己是否被选中，可在父级逐行派生布尔值，减少不相关行接收的属性变化。
 
@@ -524,7 +525,7 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 
 #### 正例
 
-每个包裹有固定 `parcelId`，`PackingNote` 内部维护本次装箱备注。
+每个包裹有固定 `parcelId`，`PackingNote` 内部维护本次装箱备注。以下为节选：`visibleParcels`、`currentId` 与 `PackingNote` 由调用方提供。
 
 ```vue
 <template>
@@ -554,7 +555,7 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 
 固定展示、不包含交互和临时状态的短文本列表可以按位置渲染。跨分页保留编辑要另存草稿。大列表若瓶颈是节点总量，稳定属性无法减少节点数，需另行评估分页或虚拟化对焦点和查找的影响。
 
-为第二件包裹输入备注，再以全新对象逆序替换列表。核对这件包裹的编号、标题、备注与提交目标仍一致。在同一批数据下切换当前项，通过组件更新记录判断是否值得优化，不能仅凭总行数认定卡顿。
+为第二件包裹输入备注，再以全新对象逆序替换列表。核对这件包裹的编号、标题、备注与提交目标仍一致。在同一批数据下切换当前项，通过组件更新记录判断是否值得优化，不能仅凭总行数认定卡顿。静态检查只覆盖缺键一片：`vue/require-v-for-key` 已启用（覆盖标 `partial`），键是否稳定唯一仍靠评审。
 
 #### 依据与边界
 
@@ -575,13 +576,15 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 - **Summary**: Match the v-model argument to the prop and update event. Avoid child-only defaults when the parent can still hold an undefined value.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Vue 3.5.x；场景：新增和编辑共用的筛选栏、商品编码或邮编输入
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-VUE-001`、`FE-UX-002`、`FE-CMP-002`
+- **关联规则**：`FE-VUE-001`、`FE-UX-002`、`FE-CMP-002`、`FE-CMP-004`
 
 #### 正文规定
 
 希望输入和父表单逐次同步时，在父级给每个命名模型一个符合契约的初始值。子级用同名 `defineModel`，或显式声明同名 prop 与 `update:` 事件。邮编、货号等含前导零的标识按字符串编辑。清空时传回约定的空值，转换为接口表示的工作留给提交层。
 
-需要先预览再确认的控件应独立保存临时输入，用明确的确认事件提交。不要把整条记录做双向绑定再直接改嵌套字段。
+需要先预览再确认的控件应独立保存临时输入，用明确的确认事件提交。不要把整条记录做双向绑定再直接改嵌套字段。受控值/初始值/草稿的跨框架口径见 `FE-CMP-004`，本条的默认值脱节是其 Vue 形态。
+
+修饰符不要想当然：原生元素上 `.trim` / `.number` / `.lazy` 由 Vue 自动应用；写在组件上（如 `v-model:code.trim`）时，修饰符只被递交到子级——`defineModel` 的第二个返回值即修饰符对象（如 `const [code, codeModifiers] = defineModel('code', { set: (v) => (codeModifiers.trim ? v.trim() : v) })`），子级不实现就不会生效；`.lazy` 在组件上也不会自动把同步时机改成 `change`，何时 emit 由子级决定。组件契约里写明支持哪些修饰符，不支持的不要让父级误以为已生效。
 
 #### 原因与典型错误后果
 
@@ -661,7 +664,7 @@ Vue 3.4 以前用 `defineProps` 与 `defineEmits` 配对声明。父表单不读
 
 被 `<KeepAlive>` 缓存的页面，区分组件仍在内存与页面仍可见。只服务当前可见页的监听、轮询和订阅应随 `onActivated` 启动，随 `onDeactivated` 停止。`onDeactivated` 在缓存淘汰/组件卸载时亦会调用，故同一释放逻辑同时覆盖停用与移除，无需再在卸载钩子重复释放同一资源（释放须幂等）。启动和释放都要能重复调用，不要同时在挂载和激活时各建一份。
 
-若订阅会发起请求，停用时还要让旧批次失效。再次激活后即使筛选条件相同，也不能仅凭 `active === true` 接收上次的迟到结果。
+若订阅会发起请求，停用时还要让旧批次失效：每次激活递增代次计数，响应提交前核对代次未变。再次激活后即使筛选条件相同，也不能仅凭 `active === true` 接收上次的迟到结果。
 
 #### 原因与典型错误后果
 
@@ -669,26 +672,39 @@ Vue 3.4 以前用 `defineProps` 与 `defineEmits` 配对声明。父表单不读
 
 #### 正例
 
-此组件在缓存树中运行。重新激活时先读取当前宽度，再监听变化。
+此组件在 `<KeepAlive>` 缓存中运行，`loadWidth` 由调用方注入。重新激活时先读取当前宽度并监听变化，同时发起一次异步刷新；停用递增代次，迟到结果在提交点被代次守卫挡下。
 
 ```vue
 <script setup lang="ts">
 import { onActivated, onDeactivated, ref } from 'vue';
 
+const props = defineProps<{ loadWidth: () => Promise<number> }>();
 const width = ref<number>();
 let events: AbortController | undefined;
+let generation = 0;
 
 onActivated(() => {
   if (events) return;
   events = new AbortController();
+  const current = ++generation;
   const measure = () => {
     width.value = window.innerWidth;
   };
   measure();
   window.addEventListener('resize', measure, { signal: events.signal });
+  // 异步批次带代次：停用后迟到的结果在提交点核对代次，旧批次不写回
+  props
+    .loadWidth()
+    .then((loaded) => {
+      if (current === generation) width.value = loaded;
+    })
+    .catch(() => {
+      // 刷新失败保留当前宽度；错误呈现由调用方约定，不在此静默改状态
+    });
 });
 
 onDeactivated(() => {
+  generation += 1; // 让在途批次失效，再激活也不能凭 active 接收迟到结果
   events?.abort();
   events = undefined;
 });
@@ -725,7 +741,7 @@ onUnmounted(() => last?.abort());
 
 未放入缓存树的普通页面用挂载与卸载钩子。`v-show` 只切换显示状态，不能依赖激活钩子。若任务在隐藏后仍需运行，应由页面外的拥有者维护并提供退订接口。
 
-在测试中计数 `measure` 调用。初次进入、切出、重新进入后分别派发一次 `resize`，每次只统计事件引起的增量，应依次为 1、0、1。超过缓存容量后淘汰该页再派发，应为 0。反例在停用期仍响应，且只能取消最后一份监听。
+在测试中观测宽度值与请求次数（`measure` 是激活回调内的局部闭包，外部数不了它的调用次数）。初次进入、切出、重新进入后分别改变窗口宽度并派发 `resize`：宽度应依次更新、不更新、更新；停用期放行迟到的异步刷新，宽度不得被旧批次改写。超过缓存容量后淘汰该页再派发，宽度不应再变。反例在停用期仍响应，且只能取消最后一份监听。
 
 #### 依据与边界
 
@@ -814,7 +830,6 @@ export class RuleFilterStore {
 
 @Component({
   selector: 'app-rule-board',
-  standalone: true,
   template: `
     <p>匹配规则：{{ filteredRules().length }} 条，当前选中：{{ selectedRuleId() ?? '无' }}</p>
   `
@@ -871,7 +886,6 @@ interface MutableRule {
 
 @Component({
   selector: 'app-unsafe-rule-board',
-  standalone: true,
   template: `<p>{{ filteredRules().length }} / {{ brokenSorted().length }}</p>`
 })
 export class UnsafeRuleBoardComponent {
@@ -905,14 +919,14 @@ export class UnsafeRuleBoardComponent {
 - **跨组件命令式外部库集成**：集成必须接收命令式 API 调用的外部图表、地图或富文本编辑器时，使用 `effect((onCleanup) => ...)` 同步状态并在 `onCleanup` 中释放句柄属于正当用法。
 
 - **当前校验状态（`manual-only`）**：`examples/angular/` 已运行独立 Angular 编译和 `angular-eslint`，其中的纯筛选和实际界面不等于本条正例的自动覆盖。单独验证选择第二行后刷新，若该行仍在，应保留选择。再删除该行，应选择首行，清空列表后为 `null`。
-- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，不得依赖旧版 `allowSignalWrites` 兼容选项（Angular 22 不应使用、可能已移除，未在线核验前不要按此选项写代码）；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。
+- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，不得依赖旧版 `allowSignalWrites` 兼容选项（该选项自 Angular 19 起已弃用为无操作，22 下不要再写）；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。
 
 #### 依据与边界
 
 - FRAMEWORK · Angular Official Docs — Signals Overview（2026-12-27）。Angular 22 官方 Signals 指南明确说明 computed() 是惰性求值且带记忆化的纯派生信号，effect() 应仅用于向非响应式外部 API 同步副作用，而不应用于同步本可派生的状态。 本条适用于 Angular Signals 响应式模型，不替代 RxJS 在复杂异步事件流、重试/背压或防抖节流中的定位。
 - FRAMEWORK · Angular — Dependent state with linkedSignal（2026-12-27）。linkedSignal 的计算函数能取得源数据与前一次的选中值。 选择失效后按本例约定回到第一行，空列表不选中。
 - FRAMEWORK · Angular — Effects（2026-12-27）。需要连接非响应式 API 时可用 effect，并通过 onCleanup 释放外部资源。 数据传播优先使用派生值，不以 effect 的执行时刻保证同步顺序。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版禁止在 effect() 中无保护写入其他可写 signal 造成级联更新或循环重算，并要求服务对外以 asReadonly() 封装写边界。 属于 Angular 工程架构强制治理约束，允许在明确需要“源变更重置且局部可覆写”时使用 linkedSignal() 替代手写 effect 同步。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版禁止在 effect() 中无保护写入其他可写 signal 造成级联更新或循环重算，并要求服务对外以 asReadonly() 封装写边界。 属于 Angular 工程架构强制治理约束，允许在明确需要“源变更重置且局部可覆写”时使用 linkedSignal() 替代手写 effect 同步。
 
 #### 人工评审要点
 
@@ -963,7 +977,6 @@ import { throttleTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-metrics-ticker',
-  standalone: true,
   template: `
     <section>
       <p>容器宽度：{{ containerWidth() }}px</p>
@@ -1049,7 +1062,6 @@ import { interval } from 'rxjs';
 
 @Component({
   selector: 'app-leaking-ticker',
-  standalone: true,
   template: `<p>{{ ticks() }}</p>`
 })
 export class LeakingTickerComponent implements OnInit {
@@ -1088,7 +1100,7 @@ export class LeakingTickerComponent implements OnInit {
 - FRAMEWORK · Angular Official Docs — DestroyRef API（2026-12-27）。Angular 22 官方 DestroyRef API 文档规定可通过 inject(DestroyRef) 与 destroyRef.onDestroy(...) 将 DOM 监听、Observer、定时器与 AbortController 等非 RxJS 资源绑定到宿主销毁周期自动清理。 适用于 Angular 依赖注入管理的组件、指令与非根服务；应用级 providedIn: root 单例仅在应用销毁时触发 DestroyRef。
 - FRAMEWORK · Angular Official Docs — takeUntilDestroyed (@angular/core/rxjs-interop)（2026-12-27）。Angular takeUntilDestroyed 在对应上下文销毁时完成数据流。可在注入上下文内省略参数，普通事件回调等注入上下文之外的调用需传入已有的 DestroyRef。 仅适用于 RxJS Observable 订阅清理；模板 AsyncPipe 与 toSignal() 已内置销毁绑定。
 - FRAMEWORK · Angular Official Docs — Version Compatibility（2026-12-27）。Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript &gt;=6.0.0 &lt;6.1.0 与 RxJS ^6.5.3 || ^7.4.0。 本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版要求优先 inject() 声明依赖、开启模板严格类型检查（strictTemplates: true 与 strictInjectionParameters: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先与 strictTemplates/strictInjectionParameters 强制开启为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。 适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版要求优先 inject() 声明依赖、开启模板严格类型检查（strictTemplates: true 与 strictInjectionParameters: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先与 strictTemplates/strictInjectionParameters 强制开启为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。 适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。
 
 #### 人工评审要点
 
@@ -1113,7 +1125,7 @@ export class LeakingTickerComponent implements OnInit {
 
 用 `@for` 渲染动态明细时，为每条明细提供唯一且稳定的跟踪字段。同一商品可以有多条记录，不能把商品编号当作行号。新建行在加入草稿时分配一次本地键，服务端回填的持久 ID 存在另一字段，复制行则分配新键。
 
-切换编辑目标时由父级显式提供新值，或由编辑器按确定的输入变化处理草稿。不要原地改变跟踪字段来强制销毁并重建组件。
+切换编辑目标时由父级显式提供新值，或由编辑器按行身份（`lineKey`）变化处理草稿；同 `lineKey` 换新对象引用（服务端回填、列表刷新重构）不算换行，不得重置编辑中的草稿。不要原地改变跟踪字段来强制销毁并重建组件。
 
 #### 原因与典型错误后果
 
@@ -1131,17 +1143,19 @@ export class LeakingTickerComponent implements OnInit {
 }
 ```
 
-编辑器按输入身份显式重置草稿与校验，不靠 track 字段变化或构造器重跑：
+编辑器按行身份（`lineKey`）显式重置草稿与校验，不靠 track 字段变化或构造器重跑，也不以对象引用为源——父级同 key 换新对象时草稿保留：
 
 ```ts
-// app-quantity 内部（片段）：line 身份变化时草稿回到新行值、校验清空
+// app-quantity 内部（片段）：lineKey 变化时草稿回到新行值、校验清空
 readonly line = input.required<Line>();
+// 以 lineKey 为源：同 key 换新对象不重置，只有真正换行才回到新行值、清校验。
+// computation 里用 untracked 读当前行值，避免 line 引用变化本身触发重算。
 readonly draft = linkedSignal({
-  source: this.line,
-  computation: (line) => line.quantity
+  source: () => this.line().lineKey,
+  computation: () => untracked(() => this.line().quantity)
 });
 readonly error = linkedSignal({
-  source: this.line,
+  source: () => this.line().lineKey,
   computation: () => null as string | null
 });
 ```
@@ -1162,11 +1176,12 @@ readonly error = linkedSignal({
 
 #### 依据与边界
 
-- FRAMEWORK · Angular — Control flow（2026-12-27）。@for 使用 track 对应数据与视图，track 表达式决定行身份。不要依赖改 track 字段来重建视图：对象引用不变而跟踪字段改变时的复用行为未在线核验原文，不作为本条断言。 用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 \*ngFor。
+- FRAMEWORK · Angular — Control flow（2026-12-27）。@for 使用 track 对应数据与视图，track 表达式决定行身份。不要依赖改 track 字段来重建视图：本条不断言对象引用不变而跟踪字段改变时的复用行为，重置一律显式处理。 用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 \*ngFor。
 
 #### 人工评审要点
 
 - 草稿行保存后是否换了键？复制行能否得到独立的行标识？
+- 父级以同 lineKey 换新对象（服务端回填、列表重构）时，编辑中的草稿与校验是否被误重置？$index 例外是否只用于固定集合？
 
 ---
 
@@ -1273,7 +1288,8 @@ declare function parseRows(raw: unknown): readonly unknown[];
 
 private readonly http = inject(HttpClient);
 private readonly terms = new Subject<string>();
-readonly state = signal<SearchState>({ kind: 'idle' });
+private readonly writableState = signal<SearchState>({ kind: 'idle' });
+readonly state = this.writableState.asReadonly(); // 对外只读，写权限不外泄（协同 FE-ANG-001）
 
 constructor() {
   this.terms.pipe(
@@ -1290,7 +1306,7 @@ constructor() {
       );
     }),
     takeUntilDestroyed()
-  ).subscribe((next) => this.state.set(next));
+  ).subscribe((next) => this.writableState.set(next));
 }
 
 search(text: string): void {
@@ -1319,7 +1335,7 @@ this.terms
 
 #### 依据与边界
 
-- FRAMEWORK · Angular — Making HTTP requests（2026-12-27）。HttpClient 的请求 Observable 在订阅时发出，解除订阅可中止在途操作。类型参数不验证响应。 取消客户端等待不能证明服务端写操作未执行。本条不使用 HttpClient 的 timeout 选项（其引入版本未在条文中交代、未在线核验），截止时间统一用 RxJS timeout() 操作符实现。
+- FRAMEWORK · Angular — Making HTTP requests（2026-12-27）。HttpClient 的请求 Observable 在订阅时发出，解除订阅可中止在途操作。类型参数不验证响应。 取消客户端等待不能证明服务端写操作未执行。本条截止时间统一用 RxJS timeout() 操作符实现，不依赖 HttpClient 的 timeout 选项。
 - OFFICIAL · RxJS — switchMap（2026-12-27）。switchMap 收到新值后取消上一个内部订阅，只转发最新内部流。 仅适用于旧结果可丢弃的查询。
 - OFFICIAL · RxJS — catchError（2026-12-27）。catchError 返回用于替换出错源的流，放置层级决定哪个流会结束。 在单次请求内部恢复属于本场景的设计选择。
 - FRAMEWORK · Angular Official Docs — takeUntilDestroyed (@angular/core/rxjs-interop)（2026-12-27）。takeUntilDestroyed 将订阅绑定到指定销毁作用域。 必须选用实际拥有搜索视图的 DestroyRef。
@@ -1350,7 +1366,7 @@ this.terms
    - `$derived` 与 `$derived.by` 内部**严禁**修改任何其他 `$state` 变量（Svelte 5 运行期会主动抛出 `state_unsafe_mutation` 错误）、发起异步请求、修改 DOM 或原地变更上游数组/对象（如 `items.sort()`）；
    - 需要排序、反转或分组时，必须先基于副本（如 `[...items].sort(...)`）计算并返回新派生值。
 3. **严格区分 Runes 模式与旧版模式边界，禁止混用**：
-   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置开启 `compilerOptions: { runes: true }`（配置位置以项目锁定版本的官方文档为准，常见为 `svelte.config.js` 或 Vite 插件选项；SvelteKit 版本与配置位置未在线核验前不得写死照抄），该组件即进入 **Runes 模式**；
+   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置开启 `compilerOptions: { runes: true }`（SvelteKit 3 已移除 `svelte.config.js`，写在 `vite.config` 的 `sveltekit()` 插件选项里；非 Kit 的纯 Vite 项目写在 `svelte.config.js` 或 `svelte()` 插件选项里，不要把 Kit 3 项目引向已失效的配置文件），该组件即进入 **Runes 模式**；
    - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`）。`createEventDispatcher` 在 Svelte 5 已弃用，凌霄版新组件使用回调属性。这项选择与编译器禁止 `$:` 的性质不同。
    - 对存量 Svelte 4 组件执行渐进迁移时，必须以**单组件完整迁移**为最小交付单位，禁止半迁移混写。
 
@@ -1454,7 +1470,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 - FRAMEWORK · Svelte 5 Official Docs — $derived & Runes（2026-12-27）。Svelte 5 官方 $derived 与 Runes 文档明确要求 $derived / $derived.by 表达式保持纯净无副作用，且组件启用 Runes 模式后不再允许使用旧版 $: 反应式语句与 export let。 适用于 Svelte 5 Runes 模式组件及 .svelte.ts / .svelte.js 模块；尚未迁移的存量 Svelte 4 旧模式组件须整文件保持单一模式，不得在同一文件内混写两套响应式语义。
 - FRAMEWORK · Svelte — Svelte 5 migration guide（2026-12-27）。Runes 下使用回调属性。createEventDispatcher 在 Svelte 5 中已弃用。 弃用不等于编译器禁止。是否迁移已有组件由项目确定。
 - FRAMEWORK · Svelte — $state（2026-12-27）。大批只读数据可按整体赋值的方式组织。 不把 raw 当作对象冻结，取舍见 FE-SVELTE-005。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版要求新写 Svelte 5 组件统一采用 Runes 模式与纯净派生，对旧版 Svelte 4 存量代码实行按组件粒度的整体迁移策略。 属于团队渐进迁移与架构一致性约束，不强求一次性全仓重写未触及的存量旧模式组件。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版要求新写 Svelte 5 组件统一采用 Runes 模式与纯净派生，对旧版 Svelte 4 存量代码实行按组件粒度的整体迁移策略。 属于团队渐进迁移与架构一致性约束，不强求一次性全仓重写未触及的存量旧模式组件。
 
 #### 人工评审要点
 
@@ -1579,12 +1595,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
           loading = false;
         }
       }
-    })().catch(() => {
-      if (!cancelled) {
-        loading = false;
-        errorMessage = '详情加载失败';
-      }
-    });
+    })();
 
     return () => {
       cancelled = true;
@@ -1597,6 +1608,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 <section bind:this={containerEl} data-width={containerWidth}>
   <p>列表总数：{totalCount}</p>
   <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
+  <!-- 用 aria-disabled 而非 disabled：加载中保留按钮焦点，onclick 内再拦重复触发 -->
   <button type="button" aria-disabled={loading} onclick={() => {
     if (!loading) attempt += 1;
   }}>重新加载</button>
@@ -1658,7 +1670,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 #### 依据与边界
 
 - FRAMEWORK · Svelte 5 Official Docs — $effect（2026-12-27）。Svelte 5 的 $effect 在浏览器中执行，追踪同步读取的响应式依赖，并在重跑前及销毁时调用返回的清理函数。官方建议避免在 Effect 中同步派生状态。 本条适用于 Svelte 5 Runes 模式的 $effect / $effect.pre；$effect 在 SSR 阶段不执行，不可承担首屏服务端渲染所需数据准备。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版禁止用 $effect 镜像可直接派生的状态，要求带异步或外部句柄的 $effect 同步读取依赖、返回清理函数并守卫过期结果。 属于 Svelte 5 副作用治理强制规范；纯计算状态与用户点击交互动作应分别归入 $derived 与事件处理器。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版禁止用 $effect 镜像可直接派生的状态，要求带异步或外部句柄的 $effect 同步读取依赖、返回清理函数并守卫过期结果。 属于 Svelte 5 副作用治理强制规范；纯计算状态与用户点击交互动作应分别归入 $derived 与事件处理器。
 
 #### 人工评审要点
 
@@ -1752,7 +1764,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 
 #### 正例
 
-父级传入 `<NameField bind:value={draftName} oncancel={restoreSavedName} />`，`restoreSavedName` 只把已保存姓名重新赋给草稿。
+父级传入 `<NameField bind:value={draftName} oncancel={restoreSavedName} />`（父级 `draftName` 须声明为 `$state`，绑定才能回写），`restoreSavedName` 只把已保存姓名重新赋给草稿。
 
 ```svelte
 <script lang="ts">
@@ -1825,7 +1837,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 <p>共 {count} 行</p>
 ```
 
-`export function replaceBatch` 是组件实例方法、不是模块导出：父级以 `bind:this` 取得实例后调用，如 `let board; <BatchBoard bind:this={board} />` 后 `board.replaceBatch(next)`。不需要父级命令式调用时，优先用回调/属性传新批次，避免引入未讲解的导出机制。
+`export function replaceBatch` 是组件实例方法、不是模块导出：父级以 `bind:this` 取得实例后调用，如 `let board: BatchBoard; <BatchBoard bind:this={board} />` 后 `board.replaceBatch(next)`（实例变量要标注组件类型，严格 TS 下不要留无类型声明）。不需要父级命令式调用时，优先用回调/属性传新批次，避免引入未讲解的导出机制。
 
 #### 反例
 

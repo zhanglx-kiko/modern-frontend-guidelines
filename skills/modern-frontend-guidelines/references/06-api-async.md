@@ -27,7 +27,7 @@
 - **Summary**: Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status and media type checks, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：ssr / client-runtime / test；语言：typescript / javascript（ES2022+ / TypeScript 6.0 (strict)）；场景：Fetch API 与外部 JSON 接口响应消费；同源静态索引与按需详情 JSON 读取
 - **验证与门禁**：类型检查 + 单元测试 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-TS-001`、`FE-ASYNC-001`、`FE-UX-001`、`FE-API-004`、`FE-API-005`、`FE-API-008`
+- **关联规则**：`FE-TS-001`、`FE-ASYNC-001`、`FE-UX-001`、`FE-API-004`、`FE-API-005`、`FE-API-008`、`FE-API-002`、`FE-JS-001`
 
 #### 正文规定
 
@@ -61,7 +61,7 @@
 
 #### 正例
 
-下例改编自本仓 `examples/rule-explorer/src/loader.ts`（样板实现，依赖仓内 `parseRuleDetailDocument`，不可直接移植；可移植的最小解析器形态见代码块末尾 `parseMinimalDetail`）。超时用竞速停等实现（与 `FE-API-002` 同一口径）：即使传输层忽略取消信号，调用方也会在截止时间停止等待，但底层请求可能仍在继续，写操作的结果未确认判定仍按 `FE-API-002`。取消判定统一以 `signal.aborted`/`signal.reason` 为准，不以错误名为 `AbortError` 单独判定——非本信号产生的 `AbortError` 不得冒充本次取消。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
+下例改编自本仓 `examples/rule-explorer/src/loader.ts`（样板实现，依赖仓内 `parseRuleDetailDocument`，不可直接移植；可移植的最小解析器形态见代码块末尾 `parseMinimalDetail`）。超时用竞速停等实现（与 `FE-API-002` 同一口径）：即使传输层忽略取消信号，调用方也会在截止时间停止等待，但底层请求可能仍在继续，写操作的结果未确认判定仍按 `FE-API-002`。取消判定统一以 `signal.aborted`/`signal.reason` 为准，不以错误名为 `AbortError` 单独判定——非本信号产生的 `AbortError` 不得冒充本次取消。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。`fetchImpl` 不要裸传 `globalThis.fetch`：浏览器里未绑定的 `fetch` 会抛 Illegal invocation，传包装函数 `(...args) => globalThis.fetch(...args)`（与 FE-API-002 一致）；Node 环境的 `new Request` 须传绝对 URL，相对 URL 会在构造阶段归 `request-error`。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
 
 ```ts
 import { RULE_ID_RE, parseRuleDetailDocument } from './contracts.js';
@@ -279,14 +279,14 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 
 - STANDARD · WHATWG Fetch Standard（2026-12-27）。WHATWG Fetch Standard（2.2.3 Statuses、5.3 Body mixin、5.4 Request class、5.5 Response class、5.6 Fetch methods / #dom-global-fetch / #abort-fetch）规定：fetch(input, init) 先调用 Request 构造器解析 URL、方法、请求头与 body（失败则拒绝），再检查 signal.aborted 并以 signal.reason 拒绝；构造成功后发包阶段的断网、DNS、TLS、CORS 或 CSP 阻断均以不透明 TypeError 拒绝；收到 4xx/5xx 时正常 resolve 且 response.ok 仅判定 200-299；204/205/304 属于 null body status；读取/解析 body 可能因流错误或 body 不可用抛出 TypeError、因中止以 reason 拒绝或因非法 JSON 抛出 SyntaxError。 Fetch 标准并不定义统一的业务错误分类枚举（将各阶段归类为 request-error/network/http/body-read/invalid-json/invalid-contract 是凌霄版工程约定，不是 WHATWG 强制要求）；Fetch 标准也不在 JS 层细分 DNS/TLS/CORS/断网等传输故障，因此禁止用浏览器或 Node 英文错误消息正则伪造细分契约；具体状态码与空响应体规则须由接口契约界定。
 - STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。WHATWG DOM Living Standard（AbortSignal #dom-abortsignal-aborted / #dom-abortsignal-reason / #dom-abortsignal-abort）规定：AbortSignal.abort(reason) 允许传入任意自定义 reason（如普通 Error 或字符串），仅在未提供 reason 时默认构造 AbortError DOMException。 数据访问层接收外部 AbortSignal 时必须基于 signal.aborted 识别取消并保留原始 signal.reason，不得因 reason.name !== "AbortError" 而将其误归类为网络失败或请求构造错误。
-- OFFICIAL · TypeScript Handbook — Everyday Types (Type Assertions)（2026-12-27）。TypeScript 官方手册 Everyday Types 明确指出：类型断言（as）在编译期会被完全擦除，不会生成任何运行期检查。 TypeScript strict 编译检查仅保障程序内部类型一致，无法约束外部网络或静态文件实际返回的字节内容。
+- OFFICIAL · TypeScript Handbook — Everyday Types (any / Type Assertions)（2026-12-27）。TypeScript 官方手册 Everyday Types 明确指出：类型断言（as）在编译期会被完全擦除，不会生成任何运行期检查。 TypeScript strict 编译检查仅保障程序内部类型一致，无法约束外部网络或静态文件实际返回的字节内容。
 - OFFICIAL · TypeScript Handbook — Narrowing（2026-12-27）。TypeScript 官方手册 Narrowing 说明应通过运行期类型守卫（typeof、in、类型谓词与显式检查函数）将外部 unknown 载荷安全收窄为强类型领域对象。 该来源仅界定 TypeScript 编译期类型收窄与运行期类型守卫模式本身；JSON Schema minLength 长度语义由 JSON Schema Draft-07 与 Ajv 来源界定，纯空白拒绝、trim() 有效长度与生成前一致性等额外要求归属凌霄版 LX 工程约束。
 - STANDARD · JSON Schema Validation (Draft-07) — draft-handrews-json-schema-validation-01（2026-12-27）。JSON Schema Validation Draft-07（draft-handrews-json-schema-validation-01，§6.3.2 minLength、§6.1.2 enum、§6.3.3 pattern、§6.5.3 required、§6.5.6 additionalProperties）规定：minLength 的字符串长度按 RFC 7159 定义的 Unicode 字符（码点）数量计算，而非 UTF-16 码元数量（JS String.length）。 JSON Schema Draft-07 仅规定结构契约与原始字符串 Unicode 码点长度下限，并不要求拒绝纯空白字符串或校验 trim() 后的有效长度；超出 Schema 的非空白业务约束与业务不变量属于凌霄版 LX 工程要求，不可包装为 JSON Schema 强制规定。
 - TOOL · Ajv JSON Schema Documentation — maxLength / minLength（2026-12-27）。Ajv 官方 JSON Schema 文档（#maxlength-minlength）明确说明：minLength/maxLength 将 Unicode 代理对计为单个字符，并将由多个码点组成的字素簇（grapheme clusters）按码点数计为多个字符。 用于明确字素簇不合并与代理对按码点计数的工具行为口径；仅对应 Schema 长度关键词校验，不涵盖业务层非空白校验或数据不变量。
 - TOOL · Ajv v8.20.0 Runtime Source — lib/runtime/ucs2length.ts（2026-12-27）。经核对 Ajv v8.20.0 源码（lib/runtime/ucs2length.ts 与 lib/vocabularies/validation/limitLength.ts）及本仓锁定安装的 node_modules/ajv@8.20.0：默认选项下 minLength 调用 ucs2length，将合法 UTF-16 高/低代理对（0xD800–0xDBFF + 0xDC00–0xDFFF）计为 1、BMP 字符与孤立代理码元各计为 1，不执行 Unicode 归一化或字素簇折叠。 本仓运行期解析器与源校验器据此与锁定的 Ajv 8.20.0 保持精确一致；该源码行为属于特定校验器版本实现细节，不替代业务非空白约束或跨版本假设。
 - STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。RFC 9110 §8.3 说明 Content-Type 指明表示的媒体类型，缺少时接收方可视为二进制或检查数据。§15.4.5 的 304 表示条件请求可复用已有表示，§15.3.3 的 202 表示接受处理而非处理完成。 HTTP 并未要求所有端点拒绝缺少 Content-Type 的响应。状态码也无法替代端点的业务回执。
 - STANDARD · IETF RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format（2026-12-27）。RFC 8259 §8.1 和 §11 规定开放系统间交换的 JSON 采用 UTF-8，注册媒体类型为 application/json，未定义 charset 参数。 本样板接受常见的 UTF-8 参数写法，不要求服务器附带该参数。其他 JSON 媒体类型能否使用由具体端点约定。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版在 WHATWG Fetch、TypeScript Narrowing 与 JSON Schema 之上附加三类自主工程业务约束：（1）按可观察阶段区分错误，并在读取前拒绝缺失或不符合索引、详情契约的媒体类型；（2）拒绝纯空白字符串（含 ASCII 空白与全角空格 U+3000 等）、要求带阈值字段在 trim() 后仍至少包含阈值个 Unicode 码点且不静默归一化或篡改原始文本，并在源文档校验（scripts/lib/rule-validator.mjs）、生成器（scripts/lib/generator-core.mjs）与运行时（examples/rule-explorer/src/contracts.ts）三端同步执行；（3）索引 ID 唯一性、compactId/detailPath 对齐、levelCounts 分布对齐及详情返回 ID 与请求目标一致。 上述额外业务约束与生成前一致性治理属于凌霄版自主工程要求，并非 WHATWG Fetch、JSON Schema 或 TypeScript 的普遍强制规定；任何源数据在生成阶段即须满足全部业务约束，禁止生成运行时无法加载的派生文件。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版在 WHATWG Fetch、TypeScript Narrowing 与 JSON Schema 之上附加三类自主工程业务约束：（1）按可观察阶段区分错误，并在读取前拒绝缺失或不符合索引、详情契约的媒体类型；（2）拒绝纯空白字符串（含 ASCII 空白与全角空格 U+3000 等）、要求带阈值字段在 trim() 后仍至少包含阈值个 Unicode 码点且不静默归一化或篡改原始文本，并在源文档校验（scripts/lib/rule-validator.mjs）、生成器（scripts/lib/generator-core.mjs）与运行时（examples/rule-explorer/src/contracts.ts）三端同步执行；（3）索引 ID 唯一性、compactId/detailPath 对齐、levelCounts 分布对齐及详情返回 ID 与请求目标一致。 上述额外业务约束与生成前一致性治理属于凌霄版自主工程要求，并非 WHATWG Fetch、JSON Schema 或 TypeScript 的普遍强制规定；任何源数据在生成阶段即须满足全部业务约束，禁止生成运行时无法加载的派生文件。
 
 #### 人工评审要点
 
@@ -335,7 +335,7 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 
 #### 正例
 
-本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期，过期清理），以阻止同键换载荷且不长期保留正文。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
+本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -371,8 +371,13 @@ export async function fetchAndReadTextWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
-  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args)
-): Promise<{ readonly response: Response; readonly rawText: string }> {
+  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args),
+  acceptHeaders?: (response: Response) => boolean
+): Promise<{
+  readonly response: Response;
+  readonly rawText: string;
+  readonly headersRejected: boolean;
+}> {
   const controller = new AbortController();
   const externalSignal = init.signal;
   let stage: TimeoutStage = 'headers';
@@ -394,9 +399,14 @@ export async function fetchAndReadTextWithTimeout(
       fetchImpl(url, { ...init, signal: controller.signal }),
       stopped
     ]);
+    // 媒体类型等响应头契约在读体前核对（协同 FE-API-001），不合约定不读体
+    if (acceptHeaders && !acceptHeaders(response)) {
+      response.body?.cancel().catch(() => undefined);
+      return { response, rawText: '', headersRejected: true };
+    }
     stage = 'body';
     const rawText = await Promise.race([response.text(), stopped]);
-    return { response, rawText };
+    return { response, rawText, headersRejected: false };
   } finally {
     clearTimeout(timerId);
     externalSignal?.removeEventListener('abort', onExternalAbort);
@@ -461,7 +471,10 @@ export function createOrderSubmitter(
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
-  const intents = new Map<string, { readonly digest: string; readonly expiresAt: number }>();
+  const intents = new Map<
+    string,
+    { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }
+  >();
   const digestOf = (body: string): string => {
     // 示例用长度+FNV 摘要避免长期保留请求正文；生产环境应换为抗碰撞摘要（如 SHA-256）
     let hash = 0x811c9dc5;
@@ -471,11 +484,7 @@ export function createOrderSubmitter(
     }
     return `${body.length}:${(hash >>> 0).toString(16)}`;
   };
-  const pruneIntents = (now: number): void => {
-    for (const [key, entry] of intents) {
-      if (entry.expiresAt <= now) intents.delete(key);
-    }
-  };
+  // 意图记录随提交器（表单）生命周期保留：过期不删除，留作墓碑阻断同键复用
   let inFlight = false;
 
   return {
@@ -487,8 +496,10 @@ export function createOrderSubmitter(
         return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' };
       }
 
+      inFlight = true; // 序列化之前就置位，payload 的 toJSON 重入也绕不过防重
       const externalSignal = callOptions.signal;
       if (externalSignal?.aborted) {
+        inFlight = false;
         return {
           status: 'aborted',
           reason: externalSignal.reason,
@@ -497,7 +508,6 @@ export function createOrderSubmitter(
       }
 
       const trimmedKey = callOptions.idempotencyKey?.trim() ?? '';
-      const safeToRetryWithSameKey = serverIdempotencyGuaranteed && trimmedKey.length >= 8;
 
       // 分阶段（协同 FE-API-001）：序列化与请求头构造在发出请求之前完成，
       // 其抛错（循环引用、BigInt、非法头值）是 request-error，请求未发出，绝不能判为 network 未确认
@@ -506,23 +516,42 @@ export function createOrderSubmitter(
       try {
         body = JSON.stringify(payload);
         if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;
-        new Headers(headers); // 校验头值合法性，非法在此抛错而非进入网络 catch
+        new Request(submitUrl, { method: 'POST', headers, body }); // URL 与头一并预检：非法 URL 在此抛错归 request-error，不进网络 catch（Node 须传绝对 URL）
       } catch {
+        inFlight = false;
         return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };
       }
 
-      pruneIntents(Date.now());
+      const now = Date.now();
+      let intentExpiresAt = 0;
       if (trimmedKey.length > 0) {
         const existing = intents.get(trimmedKey);
         if (existing && existing.digest !== digestOf(body)) {
+          inFlight = false;
           return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
         }
-        intents.set(trimmedKey, { digest: digestOf(body), expiresAt: Date.now() + intentTtlMs });
+        if (existing && existing.expiresAt <= now) {
+          // 服务端幂等承诺可能已过期：同键再发会被当新意图重复落库，必须先对账再换新键
+          inFlight = false;
+          return {
+            status: 'intent-conflict',
+            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
+          };
+        }
+        if (!existing) {
+          // 过期时间以首次登记为准，重试不顺延——本地保留期不能靠重试无限续命
+          intents.set(trimmedKey, {
+            digest: digestOf(body),
+            firstSeenAt: now,
+            expiresAt: now + intentTtlMs
+          });
+        }
+        intentExpiresAt = intents.get(trimmedKey)!.expiresAt;
       }
-
-      inFlight = true;
+      const safeToRetryWithSameKey =
+        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > now;
       try {
-        const { response, rawText } = await fetchAndReadTextWithTimeout(
+        const { response, rawText, headersRejected } = await fetchAndReadTextWithTimeout(
           submitUrl,
           {
             method: 'POST',
@@ -532,7 +561,16 @@ export function createOrderSubmitter(
             signal: externalSignal
           },
           timeoutMs,
-          fetchImpl
+          fetchImpl,
+          (res) => {
+            // 只对约定回执状态核媒体类型，且在读体前核（协同 FE-API-001）
+            if (res.status !== 201 && res.status !== 422) return true;
+            const mediaType = (res.headers.get('content-type') ?? '')
+              .split(';', 1)[0]
+              ?.trim()
+              .toLowerCase();
+            return mediaType === 'application/json' || mediaType?.endsWith('+json') === true;
+          }
         );
 
         // 合规二：5xx（含 503）及未约定非成功状态绝不归类为“确定未执行”
@@ -548,6 +586,16 @@ export function createOrderSubmitter(
           };
         }
 
+        if (headersRejected) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
+          };
+        }
+
         // 合规三：状态码和回执必须成对核验；204 或其他非预期 2xx 不能盲目视作确认创建
         if ((response.status !== 201 && response.status !== 422) || rawText.trim().length === 0) {
           return {
@@ -556,21 +604,6 @@ export function createOrderSubmitter(
             httpStatus: response.status,
             safeToRetryWithSameKey,
             message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
-          };
-        }
-
-        // 解析回执前先核媒体类型（协同 FE-API-001）：非 JSON 响应即使状态码吻合也不能当回执解析
-        const mediaType = (response.headers.get('content-type') ?? '')
-          .split(';', 1)[0]
-          ?.trim()
-          .toLowerCase();
-        if (mediaType !== 'application/json' && !mediaType?.endsWith('+json')) {
-          return {
-            status: 'outcome-uncertain',
-            reason: 'unexpected-response',
-            httpStatus: response.status,
-            safeToRetryWithSameKey,
-            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 
@@ -712,14 +745,14 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 - STANDARD · WHATWG Fetch Standard（2026-12-27）。WHATWG Fetch Standard（5.6 Fetch methods）未为 fetch() 规定默认的应用层超时时间，且同一 AbortSignal 贯穿请求发送与响应体读取阶段；若在 fetch() 返回响应头后立即清除超时定时器，响应体流挂起时将失去超时保护。 Fetch 标准仅提供基于 AbortSignal 的中止通道，不定义业务层防重复提交锁、接口成功状态码契约或后端幂等保障语义。
 - STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。WHATWG DOM Living Standard（AbortSignal）定义了 signal.aborted、signal.reason 与 AbortController.abort(reason)，支持在组合外部取消信号与内部超时信号时原样保留调用方取消原因，与超时中止及传输中断明确分离。 组合外部 signal 与内部超时定时器时须在响应体读取完成后于 finally 释放定时器与事件监听器，避免监听器泄漏。
 - STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。RFC 9110 §9.2.2 限制非幂等请求的自动重试，§15.3.2 的 201 表示已创建资源，§15.5.21 的 422 表示无法处理内容中的指令。 状态码本身不能证明订单库是否写入。以下库存拒绝回执及无副作用保证是示例接口约定，冲突或无法确认时先核实是凌霄版要求。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版基于线上资损与重复下单事故经验，确立四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。 前端防重入锁与幂等键传参是前端侧必要防线，不能替代后端服务端真正的幂等存储校验、数据库唯一约束或分布式锁。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版基于线上资损与重复下单事故经验，确立四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。 前端防重入锁与幂等键传参是前端侧必要防线，不能替代后端服务端真正的幂等存储校验、数据库唯一约束或分布式锁。
 
 #### 人工评审要点
 
 - 核查所有非幂等写操作是否在首个 await 之前设置同步逻辑层在途锁（inFlight），且在 finally 中可靠释放，不只依赖延迟生效的按钮 disabled 样式
 - 核查网络请求封装是否明确界定了响应头超时与整次请求/响应体读取超时范围，并在响应体读取结束的 finally 中释放定时器与外部 AbortSignal 监听器
 - 核查无服务端幂等契约保障的 POST 遇到 503、其他 5xx、连接断开、超时或不符合接口契约的 204/畸形 2xx 时，是否归类为“结果未确认”并引导先核查状态，绝不误报为“确定已拒绝”或诱导盲重试
-- 核查使用 Idempotency-Key 时是否以明确服务端幂等契约（而非仅凭存在请求头）作为重试前提，且同一意图复用同键、修改内容/新意图更换新键
+- 核查使用 Idempotency-Key 时是否以明确服务端幂等契约（而非仅凭存在请求头）作为重试前提，且同一意图复用同键、修改内容/新意图更换新键，重试不顺延首次登记的过期时间、过期后同键不得再发
 
 ---
 
@@ -738,7 +771,7 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 把筛选、排序字段及方向、可见数据范围和分页位置组成一次查询。改变条件或清空筛选时，先将页号归到约定起点或取消游标，再发新请求。旧数据、总数和选择范围按新条件一起核对，迟到响应按 `FE-ASYNC-001` 处理。
 
 - 页号接口要约定从 0 还是 1 开始。若删除使末页越界，按新总数请求合法页，避免无限回退。总数缺失或只是估计值时，不显示虚构的精确页数。
-- 游标接口按原值传回服务端发出的令牌，禁止拆解拼装。按契约判断末页。令牌过期时保留条件，提示从头刷新，不能把新首页接在旧结果之后。连续重复令牌应停止自动加载并报告异常。
+- 游标接口按原值传回服务端发出的令牌，禁止拆解拼装。按契约判断末页。令牌过期时保留条件，提示从头刷新，不能把新首页接在旧结果之后。同一查询内连续出现重复令牌应停止自动加载并报告异常；已见令牌集合属于这一次查询，换条件就换新集合，不得用模块级全局集合跨查询判重——新查询合法返回相同令牌字符串会被误报，续查失败后用同一令牌重试也会被自己拦下。
 - 数据可变时与服务端约定稳定的次序，例如 `createdAt DESC, id DESC`。要求全量不重不漏的导出另约快照边界，唯一排序本身无法冻结期间的增删。
 
 #### 原因与典型错误后果
@@ -747,7 +780,7 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 
 #### 正例
 
-此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。
+此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。已见令牌集合随查询条件创建：条件一变就新建分页器、丢弃旧集合；令牌在续查请求成功后才登记，请求失败时可用同一令牌重试。
 
 ```ts
 // 筛选、排序、页大小与可见范围共同组成一次查询；本例无可见范围维度时须注明，
@@ -760,19 +793,35 @@ type Filter = {
 function firstPage({ state, order, pageSize }: Filter) {
   return { state, order, pageSize };
 }
-const seenCursors = new Set<string>();
-function continuePage(query: Filter, page: { next?: string | null }) {
-  if (page.next == null) return null;
-  // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
-  if (page.next.trim().length === 0) {
-    throw new Error('分页令牌为空，响应不符合契约');
-  }
-  // 重复令牌停载并报告异常，防止自动加载死循环（调用层若已负责，须在此注明）
-  if (seenCursors.has(page.next)) {
-    throw new Error('分页令牌重复，已停止自动加载');
-  }
-  seenCursors.add(page.next);
-  return { ...firstPage(query), cursor: page.next };
+// 已见令牌集合属于一次查询：换筛选/排序/页大小就新建分页器，旧集合随之丢弃，
+// 绝不能放模块级全局跨查询共享。令牌在续查请求成功后才登记（confirmPage），
+// 请求失败时用同一令牌重试不会被自己拦下。
+function createPager(query: Filter) {
+  const seenCursors = new Set<string>();
+  let pendingCursor: string | null = null;
+  return {
+    first: () => firstPage(query),
+    continuePage(page: { next?: string | null }) {
+      if (page.next == null) return null;
+      // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
+      if (page.next.trim().length === 0) {
+        throw new Error('分页令牌为空，响应不符合契约');
+      }
+      // 同一查询内重复令牌停载并报告异常，防止自动加载死循环
+      if (seenCursors.has(page.next)) {
+        throw new Error('分页令牌重复，已停止自动加载');
+      }
+      pendingCursor = page.next;
+      return { ...firstPage(query), cursor: page.next };
+    },
+    // 续查请求成功拿到响应后调用：此时才把令牌登记为已用
+    confirmPage() {
+      if (pendingCursor !== null) {
+        seenCursors.add(pendingCursor);
+        pendingCursor = null;
+      }
+    }
+  };
 }
 ```
 
@@ -793,7 +842,7 @@ const atEnd = response.rows.length < 20;
 #### 依据与边界
 
 - INDUSTRY · Google API Improvement Proposals — Pagination（2026-12-27）。Google AIP-158 约定页令牌不透明，允许短页或空页后继续返回令牌，除页大小外续查参数须一致。 这是一种接口约定。末页标记、页大小变化和过期策略以业务接口为准。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。将查询条件、可见范围与翻页位置一起维护，重置无效位置，避免跨条件混页。 唯一排序键及快照稳定性需要服务端协作，前端去重无法补回遗漏项。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。将查询条件、可见范围与翻页位置一起维护，重置无效位置，避免跨条件混页。 唯一排序键及快照稳定性需要服务端协作，前端去重无法补回遗漏项。
 
 #### 人工评审要点
 
@@ -866,7 +915,7 @@ const canApprove = state !== 'closed'; // 未识别的新状态也被放行
 #### 依据与边界
 
 - STANDARD · IETF RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format（2026-12-27）。RFC 8259 §6 提醒以二进制双精度交换数字时存在范围和精度限制，§4 讨论对象成员名唯一性。 JSON 不指定金额单位、主键类型或缺字段的更新行为。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按传输契约逐项验证、无损保留与回传，禁止把无法识别的枚举静默映射为可操作状态。 金额可用约定的十进制文本或安全范围内的最小货币单位整数。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。按传输契约逐项验证、无损保留与回传，禁止把无法识别的枚举静默映射为可操作状态。 金额可用约定的十进制文本或安全范围内的最小货币单位整数。
 
 #### 人工评审要点
 
@@ -903,18 +952,21 @@ const canApprove = state !== 'closed'; // 未识别的新状态也被放行
 
 ```ts
 // canRenew 必须由 WWW-Authenticate 挑战与业务契约共同判定，不得只凭状态码猜测
+// reauthRequired 只认契约明确标识（CSRF 令牌过期、step-up 重新认证），无标识不得猜测
 // operation 区分读/写：写操作默认不自动重放，续期后按 FE-API-002 核对结果再决定
+// replayed 约束所有恢复路径：已重放/已重新认证过再失败，不再续期，直接引导登录
 function recovery(
   status: number,
   sameSession: boolean,
   canRenew: boolean,
   replayed: boolean,
-  operation: 'read' | 'write'
+  operation: 'read' | 'write',
+  reauthRequired: boolean
 ) {
   if (!sameSession) return 'discard';
-  if (status === 403) return 'denied';
+  if (status === 403) return reauthRequired && !replayed ? 'reauthenticate' : 'denied';
   if (status !== 401) return 'other';
-  if (operation === 'write') return canRenew ? 'renew-then-reconcile' : 'sign-in';
+  if (operation === 'write') return canRenew && !replayed ? 'renew-then-reconcile' : 'sign-in';
   return canRenew && !replayed ? 'join-refresh' : 'sign-in';
 }
 ```
@@ -932,12 +984,12 @@ if (response.status === 401 || response.status === 403) {
 
 统一登录跳转或不可续期会话可直接进入重新认证。在 HTTP 之外用业务错误码表达过期的旧接口，由适配层按明确文档映射，保留原状态供排查。
 
-让两个读请求同时返回过期挑战，验证只产生一次刷新。依次让刷新失败、返回后再收 `401`、刷新中切换身份。核对无无限等待、退出后无旧数据、无跨用户写入。对照 `403` 时刷新次数为零。需在项目身份环境核验。
+让两个读请求同时返回过期挑战，验证只产生一次刷新。依次让刷新失败、返回后再收 `401`、刷新中切换身份。核对无无限等待、退出后无旧数据、无跨用户写入。对照无重新认证标识的 `403` 时刷新次数为零，有契约标识时只走一次重新认证、失败不再循环。需在项目身份环境核验。
 
 #### 依据与边界
 
 - STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。RFC 9110 §15.5.2 至 §15.5.5 区分缺少有效认证、拒绝履行和资源未找到，403 可与凭据无关。 状态码不能单独推导令牌是否可刷新，也不能证明用户可申请某项权限。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。刷新任务、重放队列和可见数据按会话隔离，退出或切换主体即使旧代失效。 是否启用续期由身份系统决定，前端不得自行发明刷新协议。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。刷新任务、重放队列和可见数据按会话隔离，退出或切换主体即使旧代失效。 是否启用续期由身份系统决定，前端不得自行发明刷新协议。
 
 #### 人工评审要点
 
@@ -1012,7 +1064,7 @@ await approveAgain(retry);
 #### 依据与边界
 
 - STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。RFC 9110 §15.3.3 的 202 表示已接受处理，处理可能尚未完成。 批量项的分组、状态、事务性与查询入口由接口定义。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。提交时保存操作与实体的对应关系，按原提交清单对账。 只对允许部分成功的接口逐项结算，原子接口按整体回执判断。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。提交时保存操作与实体的对应关系，按原提交清单对账。 只对允许部分成功的接口逐项结算，原子接口按整体回执判断。
 
 #### 人工评审要点
 
@@ -1054,9 +1106,17 @@ try {
   receipt = await upload(data, attempt.signal);
 } catch (error) {
   // 超时/断连但服务端可能已受理：结果未确认，凭任务号/尝试标识核实，不得直接判失败或盲目重传
-  if (attempts.get(rowId) === attempt) {
-    showUncertain(rowId, attempt.id);
-    await reconcileUploadByAttempt(attempt.id);
+  // 对账本身失败也不能掩盖原始错误：吞掉对账异常、保留未确认状态，等下次核实
+  try {
+    if (attempts.get(rowId) === attempt) {
+      showUncertain(rowId, attempt.id);
+      await reconcileUploadByAttempt(attempt.id);
+    } else {
+      // 已被新尝试取代：远端可能留有孤立对象，同样要核实回收，不能无人过问
+      await reconcileDetachedAttempt(attempt.id);
+    }
+  } catch {
+    // 对账未完成不改变未确认结论，原始错误照常抛出
   }
   throw error;
 }
@@ -1091,7 +1151,7 @@ rows[file.name].state = 'ready'; // HTTP 失败或仍待扫描也显示成功
 
 - STANDARD · WHATWG Fetch Standard（2026-12-27）。Fetch 的 BodyInit 提取算法为 FormData 生成 multipart 边界并给出对应媒体类型。 浏览器编码表单不证明服务端已保存、完成扫描或允许下载。
 - STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。202 表示请求已获接受，后续处理仍可能失败。 服务端回传的任务和文件状态按业务契约定义。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。文件身份、取消范围、上传代次与最终可用性分别核对。 分片大小、清理时限及断点恢复均由具体上传协议决定。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。文件身份、取消范围、上传代次与最终可用性分别核对。 分片大小、清理时限及断点恢复均由具体上传协议决定。
 
 #### 人工评审要点
 
@@ -1189,7 +1249,7 @@ function bindReport(link) {
 - STANDARD · WHATWG Fetch Standard（2026-12-27）。Fetch 的 Response 暴露状态和响应头，读取 blob() 是单独的异步步骤。 接口允许的状态、媒体类型与文件内容由项目定义。
 - STANDARD · W3C File API — Blob URLs（2026-12-27）。File API 草案规定对象 URL 的映射和撤销，撤销后新的解引用应按网络错误处理。 草案不提供文件已落盘的确认。资源由谁持有、何时替换由应用定义。
 - STANDARD · WHATWG HTML — Downloading resources（2026-12-27）。HTML 的 download 属性表达下载意图，并可给出建议文件名。 浏览器仍可调整文件名或阻止下载。不能从链接点击推断用户已保存。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。仅发布核对过的文件入口，随所有者更新和退出对称回收。 预览支持的格式、体积限制和安全隔离需要额外的业务策略。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。仅发布核对过的文件入口，随所有者更新和退出对称回收。 预览支持的格式、体积限制和安全隔离需要额外的业务策略。
 
 #### 人工评审要点
 
@@ -1206,17 +1266,17 @@ function bindReport(link) {
 - **Summary**: Persist queueable writes in an outbox with idempotency keys, flush on multiple triggers, and reconcile unknown outcomes instead of blindly resending.
 - **适用作用域**：宿主：browser / worker；阶段：authoring / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：巡检、仓储、表单类应用在弱网或无网时继续录入，恢复网络后统一同步；移动端提交中途断网，用户以为已保存，实际上请求没到服务端
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-API-002`、`FE-API-005`、`FE-API-006`、`FE-CMP-006`
+- **关联规则**：`FE-API-002`、`FE-API-005`、`FE-API-006`、`FE-CMP-006`、`FE-CMP-007`
 
 #### 正文规定
 
 场景：巡检员在地下车库录了十条记录，信号时有时无。界面若每条都转圈报错，他会改用纸笔；若界面假装「已保存」而请求根本没发出去，数据丢了都不知道。离线队列要解决的是中间状态：先把写操作可靠地存下来，如实告诉用户还没同步，网络回来后逐项发、逐项核对。
 
-1. **先落盘，再谈发送；入队不等于已保存。** 可入队的写操作先写进持久存储（浏览器里通常是 IndexedDB），条目至少带：客户端生成的操作标识（同时作幂等键）、载荷、它所基于的服务端版本、创建时间与当前状态。写进内存数组不算入队——页面一关就没了。界面状态要诚实：待同步、同步中、冲突、失败分别呈现，「已保存到本机、待同步」和「已提交」是两句话，不能混着说。
-2. **入队资格先审，不是所有写都能排。** 前提是服务端有幂等契约（同键同载荷只生效一次，见 FE-API-002），并且能按操作标识查询这条到底生效没有。两个都没有的接口，自动重发就是在赌会不会重复落库，只能保留草稿、等用户手动确认。支付、扣款这类不可逆操作不静默排队，离线时直接告诉用户现在提交不了。
+1. **先落盘，再谈发送；入队不等于已保存。** 可入队的写操作先写进持久存储（浏览器里通常是 IndexedDB），条目至少带：客户端生成的操作标识（同时作幂等键，用 `crypto.randomUUID()` 这类强唯一方式生成）、入队时的登录主体标识、载荷、它所基于的服务端版本、创建时间、单调递增的入队序号与当前状态。序号不能省：持久存储按主键取回的顺序不等于入队顺序，没有序号就无从保证同对象按序发送。写进内存数组不算入队——页面一关就没了。界面状态要诚实：待同步、同步中、冲突、失败分别呈现，「已保存到本机、待同步」和「已提交」是两句话，不能混着说。
+2. **入队资格先审，不是所有写都能排。** 前提是服务端有幂等契约（同键同载荷只生效一次，见 FE-API-002），并且能按操作标识查询这条到底生效没有，两个缺一不可：只有对账、没有幂等时，查到「未生效」与原请求迟到落库之间仍有竞态，重发照样可能重复。缺任何一个的接口，自动重发就是在赌会不会重复落库，只能保留草稿、等用户手动确认。支付、扣款这类不可逆操作不静默排队，离线时直接告诉用户现在提交不了。
 3. **触发发送的时机要多路，`navigator.onLine` 只能当提示。** 应用启动、收到 `online` 事件、页面重新可见、用户手动点「立即同步」，都应尝试冲刷队列。`onLine` 为真只说明连上了某个网络，不代表你的服务端可达（连着没外网的路由器它也报在线），所以它只能用来决定「值得试一次」，发送成功与否以请求结果为准。Background Sync 可以作为增强：注册 sync 后，Chromium 系浏览器会在网络恢复时唤醒 Service Worker 发送，哪怕页面已关。但它目前只有 Chromium 系支持，Firefox 和 Safari 没有，队列机制不能只靠它；且它只给信号不存数据，队列本体仍在 IndexedDB 里。
-4. **冲刷要防并发、防乱序、防无限重试。** 同一时刻只跑一个冲刷（多标签页时用 Web Locks 或等效互斥，避免两个页面同时发同一条）。同一业务对象上的操作按入队顺序发，不同对象之间可以并行。失败分三类处置：网络错误或 5xx 这类暂时性失败，退避后重试，退避带上限和抖动，别在重连瞬间把积压全砸向服务端；明确的业务拒绝（如校验不通过）不要重试，把条目转成失败态让用户看见、能改、能删；409/412 这类冲突说明服务端版本已变，转冲突态按 FE-CMP-007 呈现，不自动覆盖。登录过期（401）时整队暂停，等重新登录；换了账号登录，旧账号的队列绝不能以新身份发出去（见 FE-API-005）。
-5. **结果未确认时先对账，再决定重不重发。** 最危险的时刻是请求发出去了、回执没回来：服务端可能已经落库。此时条目状态是「未确认」，重连后先按操作标识查询服务端：已生效就清队并更新本地状态；查无此条且服务端幂等契约成立，才用同一操作标识重发；查不到也无法确认的，保留条目并提示用户，不要换个新标识当新操作再发一遍——那正是重复记录的来源。
+4. **冲刷要防并发、防乱序、防无限重试。** 同一时刻只跑一个冲刷（多标签页时用 Web Locks 或等效互斥，避免两个页面同时发同一条）。同一业务对象上的操作按入队序号发，前一条未确认（失败、冲突、未决）时同对象的后一条不许越过它先发；不同对象之间可以并行，某个对象的暂时性失败只堵它自己这一组，不连带停住其他对象。失败分三类处置：网络错误或 5xx 这类暂时性失败，退避后重试，退避带上限和抖动，别在重连瞬间把积压全砸向服务端；明确的业务拒绝（如校验不通过）不要重试，把条目转成失败态让用户看见、能改、能删；409/412 这类冲突说明服务端版本已变，转冲突态按 FE-CMP-007 呈现，不自动覆盖。登录过期（401）时整队暂停，等重新登录；换了账号登录，旧账号的队列绝不能以新身份发出去（见 FE-API-005）。
+5. **结果未确认时先对账，再决定重不重发。** 最危险的时刻是请求发出去了、回执没回来：服务端可能已经落库。此时条目状态是「未确认」；发送途中页面被杀或刷新、条目以「发送中」残留在存储里的，同样按未确认处理——它正是回执可能已丢失的那一条，绝不能当新条目直接重发。重连后先按操作标识查询服务端：已生效就清队并更新本地状态；查无此条且服务端幂等契约成立，才用同一操作标识重发；查不到也无法确认的，保留条目并提示用户，不要换个新标识当新操作再发一遍——那正是重复记录的来源。
 
 #### 原因与典型错误后果
 
@@ -1228,10 +1288,13 @@ function bindReport(link) {
 
 ```ts
 type OutboxEntry = {
-  opId: string; // 客户端生成，同时作幂等键，重发不换
+  opId: string; // 客户端生成（crypto.randomUUID() 级唯一），同时作幂等键，重发不换
   aggregateId: string;
+  ownerId: string; // 入队时的登录主体，冲刷时与当前身份逐项核对
   payload: unknown;
   baseVersion: number;
+  createdAt: number;
+  seq: number; // 单调递增入队序号；排序按 seq，不按 opId 主键序
   state: 'queued' | 'sending' | 'unknown' | 'conflict' | 'failed';
   attempts: number;
 };
@@ -1245,30 +1308,83 @@ type SendResult =
   | { kind: 'unknown' }; // 回执丢失，先对账
 
 // reconcile(opId) 按操作标识查服务端：'applied' 已生效、'absent' 确认未生效、
-// 'undecided' 查不清。查不清时保留条目，绝不换新标识重发。
+// 'undecided' 查不清。查不清时条目保持 unknown，绝不换新标识重发。
+// loadQueued 返回全部未清队条目（含 failed/conflict），本函数按 seq 排序、
+// 显式跳过终态；currentOwnerId 为当前登录主体，不符的条目一律不发。
+// send 抛错按回执丢失（unknown）处理，reconcile 抛错按查不清处理；
+// save/remove 抛错则向上抛——条目停在 sending，下次冲刷走对账恢复，不会盲发。
 async function flushOutbox(deps: {
   loadQueued: () => Promise<OutboxEntry[]>;
   save: (entry: OutboxEntry) => Promise<void>;
   remove: (opId: string) => Promise<void>;
   send: (entry: OutboxEntry) => Promise<SendResult>;
   reconcile: (opId: string) => Promise<'applied' | 'absent' | 'undecided'>;
-}): Promise<'drained' | 'paused-auth' | 'retry-later'> {
-  const entries = await deps.loadQueued();
-  for (const entry of entries) {
+  currentOwnerId: string;
+  maxAttempts: number; // 契约定的尝试上限，至少为 1
+}): Promise<{
+  status: 'drained' | 'partial' | 'paused-auth' | 'retry-later';
+  remaining: number; // 本次冲刷后仍未清队的条目数，drained 时为 0
+}> {
+  const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);
+  const blocked = new Set<string>(); // 前一条未确认的聚合，后一条不许越过
+  let remaining = 0;
+  let retryLater = false;
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i]!;
+    if (blocked.has(entry.aggregateId)) {
+      remaining += 1;
+      continue;
+    }
+    if (entry.ownerId !== deps.currentOwnerId) {
+      blocked.add(entry.aggregateId); // 旧账号条目绝不以新身份发出
+      remaining += 1;
+      continue;
+    }
+    if (entry.state === 'failed' || entry.state === 'conflict') {
+      blocked.add(entry.aggregateId); // 终态等用户处置，不自动重发
+      remaining += 1;
+      continue;
+    }
+    if (entry.state === 'sending') {
+      // 上次发送途中崩溃/刷新残留：请求可能已落库，先转 unknown 对账
+      entry.state = 'unknown';
+      await deps.save(entry);
+    }
     if (entry.state === 'unknown') {
-      const verdict = await deps.reconcile(entry.opId);
+      let verdict: 'applied' | 'absent' | 'undecided';
+      try {
+        verdict = await deps.reconcile(entry.opId);
+      } catch {
+        verdict = 'undecided';
+      }
       if (verdict === 'applied') {
         await deps.remove(entry.opId);
         continue;
       }
-      if (verdict === 'undecided') continue; // 留待下次对账，不盲发
+      if (verdict === 'undecided') {
+        blocked.add(entry.aggregateId); // 留待下次对账，不盲发，后条也不越过
+        remaining += 1;
+        continue;
+      }
       // 'absent' 且服务端幂等契约成立：落回 queued，用同一 opId 重发
       entry.state = 'queued';
+    }
+    if (entry.attempts >= deps.maxAttempts) {
+      entry.state = 'failed'; // 尝试耗尽，转失败态让用户看见，不无限重试
+      await deps.save(entry);
+      blocked.add(entry.aggregateId);
+      remaining += 1;
+      continue;
     }
     entry.state = 'sending';
     entry.attempts += 1;
     await deps.save(entry);
-    const result = await deps.send(entry);
+    let result: SendResult;
+    try {
+      result = await deps.send(entry);
+    } catch {
+      result = { kind: 'unknown' }; // 发送抛错无法证明未落库，按未确认处理
+    }
     switch (result.kind) {
       case 'confirmed':
         await deps.remove(entry.opId);
@@ -1276,30 +1392,43 @@ async function flushOutbox(deps: {
       case 'rejected':
         entry.state = 'failed';
         await deps.save(entry);
+        blocked.add(entry.aggregateId);
+        remaining += 1;
         break;
       case 'conflict':
         entry.state = 'conflict';
         await deps.save(entry);
+        blocked.add(entry.aggregateId);
+        remaining += 1;
         break;
       case 'auth-expired':
         entry.state = 'queued';
         await deps.save(entry);
-        return 'paused-auth'; // 后面的条目也不发，等重新登录
+        // 身份问题影响全队：本条及其后未处理的都不发，等重新登录
+        return { status: 'paused-auth', remaining: remaining + (entries.length - i) };
       case 'transient':
-        entry.state = 'queued';
+        entry.state = entry.attempts >= deps.maxAttempts ? 'failed' : 'queued';
         await deps.save(entry);
-        return 'retry-later'; // 退避后由下一次触发继续，避免连环砸服务端
+        blocked.add(entry.aggregateId); // 只堵本聚合，其他对象继续
+        remaining += 1;
+        retryLater = true;
+        break;
       case 'unknown':
         entry.state = 'unknown';
         await deps.save(entry);
+        blocked.add(entry.aggregateId);
+        remaining += 1;
         break;
     }
   }
-  return 'drained';
+  return {
+    status: remaining === 0 ? 'drained' : retryLater ? 'retry-later' : 'partial',
+    remaining
+  };
 }
 ```
 
-调用方负责：入队先写 IndexedDB 再更新界面为待同步；启动、`online`、页面可见、手动同步时调用冲刷且保证单飞；支持 Background Sync 时额外注册 sync 作为页面关闭后的兜底触发。
+调用方负责：入队时生成 opId、分配单调 seq、写入 ownerId 与 createdAt，先写 IndexedDB 再更新界面为待同步；启动、`online`、页面可见、手动同步时调用冲刷且保证单飞（多标签页用 Web Locks 互斥）；拿到 `retry-later` 后按带上限和抖动的退避定时再触发，不要立即连环重试，`partial` 时把未清队条数如实呈现，不要宣称同步完成；支持 Background Sync 时额外注册 sync 作为页面关闭后的兜底触发。
 
 #### 反例
 
@@ -1316,7 +1445,7 @@ window.addEventListener('online', async () => {
 
 #### 例外与检查边界
 
-支付、扣款、抢占库存这类不可逆或强实时写操作不静默排队，离线时明确告知无法提交并保留填写内容。服务端既无幂等契约、也无按操作标识对账查询的接口，不得入队自动重发。队列载荷含敏感信息时，保留期限、退出登录清理与存储保护按业务安全要求收紧，不能为了同步方便长期明文躺在本地。纯只读数据的离线缓存不适用本条。
+支付、扣款、抢占库存这类不可逆或强实时写操作不静默排队，离线时明确告知无法提交并保留填写内容。服务端幂等契约与按操作标识对账查询缺任何一个的接口，不得入队自动重发。队列载荷含敏感信息时，保留期限、退出登录清理与存储保护按业务安全要求收紧，不能为了同步方便长期明文躺在本地。纯只读数据的离线缓存不适用本条。
 
 断网录入几条后关掉页面重开：条目仍在、状态待同步、界面没宣称已保存。让服务端落库后故意断开回执，重连后应靠对账清队且服务端只有一条记录。队列发送中途让登录过期，整队暂停；换账号登录，旧条目不被发出。制造一条版本冲突，条目转冲突态而不是覆盖服务端新值。
 
@@ -1326,13 +1455,14 @@ window.addEventListener('online', async () => {
 
 - OFFICIAL · MDN · Background Synchronization API（2026-12-27）。Background Synchronization API 允许把同步工作交给 Service Worker 在网络恢复时处理，页面注册带 tag 的 sync 请求，Worker 在 sync 事件中执行发送；该 API 依赖 Service Worker、仅在安全上下文可用。 该 API 非 Baseline，核验时仅 Chromium 系浏览器实现，Firefox 与 Safari 不支持；它只提供「网络恢复了」的触发信号，不存储队列数据、不保证恰好发送一次，不能作为离线队列的唯一机制。
 - STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。RFC 9110 限制非幂等请求的自动重试；409 表示请求与目标资源当前状态冲突，412 表示请求头中的前置条件（如 If-Match）求值不成立。 状态码只说明冲突类别，队列顺序、退避节奏与对账查询的接口形态须由项目契约定义。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。入队前须有服务端幂等契约与按操作标识对账的查询入口；队列条目带操作标识、载荷、基线版本与状态，界面如实呈现待同步/冲突/失败，不得把入队说成已保存；身份变化时暂停队列，禁止跨身份重放。 支付等不可逆或强实时写操作不适合静默排队；队列中载荷的敏感度与保留期限服从业务与安全约束。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。入队前须有服务端幂等契约与按操作标识对账的查询入口；队列条目带操作标识、载荷、基线版本与状态，界面如实呈现待同步/冲突/失败，不得把入队说成已保存；身份变化时暂停队列，禁止跨身份重放。 支付等不可逆或强实时写操作不适合静默排队；队列中载荷的敏感度与保留期限服从业务与安全约束。
 
 #### 人工评审要点
 
 - 断网录入后杀掉页面重开，队列条目仍在且状态为待同步，界面没有宣称已保存
 - 服务端已落库但回执丢失时重连，靠操作标识对账确认已生效，不产生第二条记录
 - 队列中途登录过期或切换账号，发送暂停且不以新身份重放旧条目
+- 制造版本冲突、连续暂时性失败与多标签页同时冲刷：冲突转冲突态不覆盖、重试有上限与退避、同一条目不被两个页面同时发出
 
 ---
 
@@ -1344,7 +1474,7 @@ window.addEventListener('online', async () => {
 - **Summary**: In views that display the latest selection or query, guard state transitions with monotonic request tokens (in addition to optional AbortController cancellation) so stale resolutions, failures, or completion events never corrupt active state.
 - **适用作用域**：宿主：browser / universal；阶段：client-runtime / test；语言：typescript / javascript（ES2022+）；场景：单视图展示最近一次有效选择或查询结果的异步加载；详情面板快速切换、搜索联想与筛选刷新
 - **验证与门禁**：单元测试 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-API-001`、`FE-UX-001`、`FE-TEST-001`
+- **关联规则**：`FE-API-001`、`FE-UX-001`、`FE-TEST-001`、`FE-API-002`、`FE-VUE-002`
 
 #### 正文规定
 
@@ -1380,7 +1510,7 @@ export class LatestDetailGuard<T> {
   private controller: AbortController | null = null;
   public loading = false;
   public data: T | null = null;
-  public dataToken = 0; // data 所属代次，界面据此判断旧数据是否仍属当前查询
+  public dataToken = 0; // data 所属代次（data 为 null 时无意义），界面据此判断旧数据是否仍属当前查询
   public error: string | null = null;
 
   public async load(fetcher: (signal: AbortSignal) => Promise<T>): Promise<void> {
@@ -1464,7 +1594,7 @@ export class UnsafeDetailLoader<T> {
 #### 依据与边界
 
 - FRAMEWORK · Vue.js Guide — Watchers (Side Effect Cleanup)（2026-12-27）。Vue 官方文档在 Watchers 清理章节中以 AbortController 演示在参数变更时清理旧请求，佐证参数驱动视图存在过期请求竞态问题。 框架清理钩子与 AbortController 主要用于释放网络资源，属于可选优化手段；即使底层无法取消或取消过晚，状态层仍须通过不可复用的请求代次判定过期结果，不能仅依赖框架特定 API。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将单视图最新结果场景下的过期成功、过期失败、过期加载态关闭、清空回填及 A-B-A 重复切换保护列为强制正确性边界。 仅限定于“当前视图只应展示最近一次有效选择或查询”的场景；严禁把“最后一次请求优先”推广到所有并发请求（如独立后台上传、多条并行提交任务等）。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将单视图最新结果场景下的过期成功、过期失败、过期加载态关闭、清空回填及 A-B-A 重复切换保护列为强制正确性边界。 仅限定于“当前视图只应展示最近一次有效选择或查询”的场景；严禁把“最后一次请求优先”推广到所有并发请求（如独立后台上传、多条并行提交任务等）。
 
 #### 人工评审要点
 

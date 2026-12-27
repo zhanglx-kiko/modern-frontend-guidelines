@@ -141,7 +141,7 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 - FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-27）。SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。 跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。
 - FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-27）。Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。 用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。
 - FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。 用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。 适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。 适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
 
 #### 人工评审要点
 
@@ -305,7 +305,7 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 #### 依据与边界
 
 - FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-27）。Next.js 16 官方 App Router Server and Client Components 文档明确规定 app/ 下的 layout 与 page 默认为 Server Components，仅在需要交互状态/浏览器 API 的最小边界文件顶部声明 'use client'，且跨边界 props 必须可序列化并避免暴露服务端敏感信息。 本条严格限定于 Next.js App Router（app/ 目录），不适用于 Pages Router（pages/ 目录）；Pages Router 不存在 React Server Components 与 'use client' 模块边界语义。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版强制要求 Server -&gt; Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫（该包为 Next.js 官方推荐的构建期守卫，本仓未单独登记其来源），防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。 属于 Next.js App Router 安全与性能工程基线；静态分析无法替代对 RSC Payload 明文内容的抽样审计。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版强制要求 Server -&gt; Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫（该包为 Next.js 官方推荐的构建期守卫，本仓未单独登记其来源），防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。 属于 Next.js App Router 安全与性能工程基线；静态分析无法替代对 RSC Payload 明文内容的抽样审计。
 
 #### 人工评审要点
 
@@ -510,7 +510,7 @@ await right.refresh();
 - FRAMEWORK · Nuxt — useFetch（2026-12-27）。Nuxt 4 的 useFetch 可通过 timeout 限制请求等待时间，默认未设置。锁定版本 4.7.1 将其交给 useAsyncData 并向请求传入组合信号。 示例截止时间来自项目选择。传入自定义处理器时还要继续向下传递 signal。
 - FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。通用渲染页面可用 useFetch 或 useAsyncData 将服务端数据交给水合阶段复用。裸调 $fetch 缺少这一步，可能重复请求。 客户端提交可使用 $fetch 或已有请求层。已在 setup 建立的读取实例可以从事件中触发 refresh。
 - FRAMEWORK · Nuxt 4 Official Docs — useRequestHeaders & useState（2026-12-27）。浏览器端 useRequestHeaders 返回空对象。通过 useState 等可序列化状态传递经清洗的公开标识，可使两端的键和查询参数一致。 仅可向 useState 传递经清洗的公开展示标识，严禁序列化完整原始请求头、Cookie 或私有认证令牌。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。独立结果按影响结果的公开参数分键。只保留当前结果的单一列表可用固定键，监听全部相关参数并刷新。 两种方式都要保持服务端与水合端一致，排除过期响应。固定键只复用查询匹配的首次载荷，刷新读取最新输入。键不能代替授权或数据契约校验。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。独立结果按影响结果的公开参数分键。只保留当前结果的单一列表可用固定键，监听全部相关参数并刷新。 两种方式都要保持服务端与水合端一致，排除过期响应。固定键只复用查询匹配的首次载荷，刷新读取最新输入。键不能代替授权或数据契约校验。
 
 #### 人工评审要点
 
@@ -532,16 +532,16 @@ await right.refresh();
 - **Summary**: Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Svelte 5.x；元框架：SvelteKit 3.x；场景：SvelteKit 服务端 load（+page.server.ts / +layout.server.ts）与通用 load 数据隔离；Svelte 5 组件树内使用 Context（setContext / getContext）管理请求级响应式状态及路由复用同步
 - **验证与门禁**：类型检查 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-SSR-001`、`FE-SVELTE-001`、`FE-SEC-002`
+- **关联规则**：`FE-SSR-001`、`FE-SVELTE-001`、`FE-SEC-002`、`FE-API-001`
 
 #### 正文规定
 
 **服务端共享模块不得保存用户或请求状态。** 模块级 `let`、`writable` 或 `$state` 在复用同一进程或运行时实例的请求之间可能共享。无论从钩子、加载函数还是 SSR 组件写入，都不能让下一个请求读到当前人的会话、筛选条件或私有查询结果。
 
-1. **按请求读取。** 页面需要数据库、私有服务或 `locals` 中的身份信息时，将读取保留在服务端。例如在 `+page.server.ts` 或 `+layout.server.ts` 的 `load` 中调用已授权的服务，只返回页面需要的可序列化字段。避免在 `load` 中写全局状态。服务端端点或其他服务端数据入口同样要隔离请求。
+1. **按请求读取。** 数据库、私有服务或 `locals` 身份的读取留在服务端：在 `+page.server.ts`/`+layout.server.ts` 的 `load` 里调已授权服务，只返回页面需要的可序列化字段，不写全局状态。服务端端点同样隔离请求。
 2. **按组件树共享。** 层级较浅可直接传入页面数据。需要多层共享可写状态时，在组件同步初始化期间为当前渲染树创建实例，使用 `setContext` 注入，后代用 `getContext` 读取。组件可能在同路由导航时复用，向容器传递 `() => data.viewer` 等 getter，让读取跟随当前页面数据。
-3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，先核对敏感性和用户边界再决定存放位置（URL、组件状态或框架的页面快照机制），不得默认落入模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
-4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`。脚手架可代为配置，不能假定所有项目都有映射。
+3. **决定哪些状态值得保留。** 可分享的筛选、排序、分页放 URL。短期草稿要随后退恢复的，先核对敏感性和用户边界再定存放位置，不得默认落模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
+4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`，且导入必须带文件扩展名、源文件是 `.ts` 也写 `.js`（如 `#lib/server/rules-service.js`）：省掉扩展名时 `vite build` 能过、`svelte-check` 会报找不到模块。脚手架可代为配置，不能假定所有项目都有映射。
 
 #### 原因与典型错误后果
 
@@ -553,7 +553,7 @@ await right.refresh();
 
 #### 正例
 
-以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。若项目希望改用 `#lib/*`，须先在 `package.json` 添加 `"imports": { "#lib/*": "./src/lib/*" }`。
+以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。若项目希望改用 `#lib/*`，须先在 `package.json` 添加 `"imports": { "#lib/*": "./src/lib/*" }`，导入时带 `.js` 扩展名（如 `#lib/server/rules-service.js`，源文件为 `.ts` 也如此）。
 
 ```ts
 // src/routes/rules/+page.server.ts — 纯服务端 load，基于 event.locals 按请求隔离并做 DTO 裁剪
@@ -596,7 +596,7 @@ export interface ViewerSummary {
 
 export class RuleWorkspaceState {
   private readonly getInitialKeyword: () => string;
-  private readonly getViewer: () => ViewerSummary | null;
+  private readonly getViewer: () => ViewerSummary;
   private readonly getPage: () => object;
   // 按本次页面数据的身份隔离，仅整体替换，不将页面对象转成深层代理。
   private draftOverride = $state.raw<{ readonly page: object; readonly value: string } | null>(
@@ -605,7 +605,7 @@ export class RuleWorkspaceState {
 
   public constructor(
     getInitialKeyword: () => string,
-    getViewer: () => ViewerSummary | null,
+    getViewer: () => ViewerSummary,
     getPage: () => object
   ) {
     this.getPage = getPage;
@@ -613,7 +613,7 @@ export class RuleWorkspaceState {
     this.getViewer = getViewer;
   }
 
-  public get viewer(): ViewerSummary | null {
+  public get viewer(): ViewerSummary {
     return this.getViewer();
   }
 
@@ -637,7 +637,7 @@ const WORKSPACE_CTX_KEY = Symbol('rule-workspace-state');
 
 export function createRuleWorkspaceContext(
   getInitialKeyword: () => string,
-  getViewer: () => ViewerSummary | null,
+  getViewer: () => ViewerSummary,
   getPage: () => object
 ): RuleWorkspaceState {
   const instance = new RuleWorkspaceState(getInitialKeyword, getViewer, getPage);
@@ -677,7 +677,7 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 </script>
 
 <section>
-  <p>当前用户：{workspace.viewer?.displayName ?? '访客'}</p>
+  <p>当前用户：{workspace.viewer.displayName}</p>
   <label>在已载入结果中筛选<input type="search" bind:value={workspace.keyword} /></label>
   <button type="button" onclick={() => workspace.resetDraft()}>恢复路由默认筛选</button>
   <p>匹配结果：{visibleRules.length} 条</p>
@@ -755,7 +755,7 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 逐层核对，每层都要有具体抓手，不能只写“逐层核对”：
 
-- **HTTP 代理/CDN 层**：个性化响应声明 `Cache-Control: private` 或 `no-store`；确需共享缓存时，缓存键必须包含全部区分维度，且 `Vary` 覆盖实际参与区分的请求头（如 `Cookie`、`Authorization`、语言）；带 `Set-Cookie` 的响应不得被共享缓存存储复用。
+- **HTTP 代理/CDN 层**：个性化响应声明 `Cache-Control: private` 或 `no-store`；个性化响应默认不进共享缓存；确需共享时，缓存键必须包含全部区分维度，且 `Vary` 覆盖实际参与区分的请求头（如 `Cookie`、`Authorization`、语言）——但靠 `Vary: Cookie` 隔离个性化响应命中率近乎为零、投毒面又大，只能算兜底，不能当常规方案；带 `Set-Cookie` 的响应不得被共享缓存存储复用。
 - **框架数据缓存层**（如 Next.js fetch/Data Cache、Nuxt payload 与异步数据缓存、SvelteKit load 序列化结果）：缓存键或标签必须含身份/租户维度，或明确只缓存公开数据；请求内去重（同一请求合并重复读取）的键同样须含身份，不得跨请求复用去重结果。
 - **预渲染/静态输出层**：禁止把私有查询纳入无身份隔离的静态输出；预渲染页面若含个性化片段，该片段必须改为请求时读取或客户端按身份拉取。
 - **浏览器路由/预取缓存层**（如 Next.js Router Cache、客户端导航与预取结果）：退出、切换租户或权限收回时必须失效或清空，阻止在途回调恢复旧视图，后退不得展示上一身份的明细，必要时重新读取当前权限。
@@ -799,7 +799,7 @@ return Response.json(myOrders, {
 - FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-27）。Next.js 服务端/客户端边界与序列化载荷决定哪些数据进入浏览器与路由缓存，个性化载荷不得被共享层复用。 框架缓存的具体键与失效行为以所用版本文档为准，本条的逐层核查清单属凌霄版工程要求。
 - FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。Nuxt SSR payload 会随页面下发并在客户端复用，payload 中不得混入其他访问者的私有数据。 同上，逐层清单为凌霄版要求。
 - FRAMEWORK · SvelteKit — Loading data（2026-12-27）。SvelteKit load 返回值随页面序列化下发，客户端导航会复用已加载数据，身份切换时须失效重跑。 同上，逐层清单为凌霄版要求。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。个性化内容从共享输出中隔离，切换身份时清理旧视图和在途任务；逐层缓存核查清单（Vary、CDN 键、框架缓存、浏览器路由缓存）为凌霄版工程要求。 应用需要根据数据分类确认是否允许私有缓存。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。个性化内容从共享输出中隔离，切换身份时清理旧视图和在途任务；逐层缓存核查清单（Vary、CDN 键、框架缓存、浏览器路由缓存）为凌霄版工程要求。 应用需要根据数据分类确认是否允许私有缓存。
 
 #### 人工评审要点
 
@@ -900,13 +900,13 @@ return <Orders page={current} />;
 - **Summary**: Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；元框架：Next.js 16.x (App Router)、Nuxt 4.x、SvelteKit 3.x；场景：保存后详情已变，返回列表、角标或汇总页仍显示旧数据
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-SSR-003`、`FE-SSR-004`、`FE-API-002`、`FE-UX-001`
+- **关联规则**：`FE-SSR-003`、`FE-SSR-004`、`FE-API-002`、`FE-UX-001`、`FE-SSR-001`
 
 #### 正文规定
 
 先核对写入的业务回执，列出会变化的详情、筛选结果、总数与汇总。按各自的数据读取方式刷新，验证更新后的版本。已确认保存但读回失败时提示“已保存，列表刷新失败”，提供只读重试。写入结果未知时先查证，不能以刷新动作本身判定写入成功。
 
-- Next.js App Router 的 `revalidatePath` 只能在 Server Action 或 Route Handler 中调用，禁止写进 Server Component 渲染期间（会报错）；动态路由段须传第二个参数 `type`（`'page'` 或 `'layout'`）才能命中。其他路径复用同一数据时，另行核对共享标签（`revalidateTag`）。Route Handler 标记路径并不代表浏览器已经取到新值：服务端失效解决“下次读取取新值”，当前浏览器已打开页面的即时更新靠 `router.refresh()` 或客户端数据失效，两者分工不要混淆。
+- Next.js App Router 的 `revalidatePath` 只能在 Server Action 或 Route Handler 中调用，禁止写进 Server Component 渲染期间（会报错）；传动态路由模式（如 `'/blog/[slug]'`）时须传第二个参数 `type`（`'page'` 或 `'layout'`）才能命中，具体路径不需 `type`。其他路径复用同一数据时，另行核对共享标签：Next.js 16 的 `revalidateTag` 必须传第二个参数 profile（如 `revalidateTag(tag, 'max')`，单参旧签名已弃用、TypeScript 下报错）；写入后要自己立刻看到新值，用仅 Server Action 可调用的 `updateTag(tag)`，不要拿 `revalidateTag` 冒充即时失效。Route Handler 标记路径并不代表浏览器已经取到新值：服务端失效解决“下次读取取新值”，当前浏览器已打开页面的即时更新靠 `router.refresh()` 或客户端数据失效，两者分工不要混淆。
 - Nuxt 优先刷新已取得的异步数据实例，需要跨组件刷新时用与读取端一致的键。不要对每个局部变更都全站重取。
 - SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效；`invalidate` 来自 `$app/navigation`，只能在客户端调用，服务端模块误引会报错，须把调用点放在浏览器事件/回调中并标注边界。确认默认表单增强是否已经刷新，避免重复执行。
 

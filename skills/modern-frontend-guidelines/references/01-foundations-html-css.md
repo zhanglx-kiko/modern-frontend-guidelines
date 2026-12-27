@@ -12,14 +12,14 @@
 | `FE-GEN-004` | 【推荐】 | 01 | 按变化原因复用逻辑，避免无意义包装 | 人工评审 |
 | `FE-GEN-005` | 【强制】 | 01 | 关键前置条件缺失时停止操作并区分原因 | 人工评审 |
 | `FE-HTML-001` | 【强制】 | 02 | 普通业务表单中的按钮必须明确声明操作类型 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`） |
-| `FE-HTML-002` | 【强制】 | 02 | 交互控件优先使用原生语义标签，表单输入必须关联明确 label | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
+| `FE-HTML-002` | 【强制】 | 02 | 交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-HTML-003` | 【推荐】 | 02 | 按内容层次组织标题，让页面可以按结构阅读 | 人工评审 |
 | `FE-HTML-004` | 【强制】 | 02 | 按图片用途和媒体内容提供等价信息 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-HTML-005` | 【强制】 | 02 | 把行导航与独立操作分开，区分事件传播和默认行为 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-HTML-006` | 【推荐】 | 02 | 让鼠标、回车和外部提交按钮共用表单入口 | 人工评审 |
 | `FE-CSS-001` | 【强制】 | 03 | 避免无意义的重复普通属性声明 | 静态检查 + 人工评审（Stylelint `declaration-block-no-duplicate-properties`） |
 | `FE-CSS-002` | 【强制】 | 03 | 禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排 | 静态检查 + 浏览器测试 + 人工评审（Stylelint `declaration-block-no-shorthand-property-overrides`） |
-| `FE-CSS-003` | 【推荐】 | 03 | 使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器 | 人工评审 |
+| `FE-CSS-003` | 【推荐】 | 03 | 使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器 | 人工评审 |
 | `FE-CSS-004` | 【推荐】 | 03 | 按内容选择 Flex 或 Grid，先验证最长的那一行 | 人工评审 |
 | `FE-CSS-005` | 【推荐】 | 03 | 先找浮层的层叠上下文和裁剪祖先 | 人工评审 |
 | `FE-CSS-006` | 【推荐】 | 03 | 让交互状态在换肤、触控和减少动效时仍可辨认 | 人工评审 |
@@ -33,7 +33,7 @@
 
 - **English**: Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values
 - **Summary**: Use nullish coalescing (??) when falling back only on null or undefined so valid 0, false, or empty strings are preserved, while retaining || for intentional boolean or falsy fallbacks rather than banning || mechanically.
-- **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2020+ / TypeScript 6.0）；场景：配置项、数值阈值与分页偏移默认值回退；布尔功能开关与允许空字符串的可选字段读取
+- **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2020+（??= 需 ES2021+ 或转译）/ TypeScript 6.0）；场景：配置项、数值阈值与分页偏移默认值回退；布尔功能开关与允许空字符串的可选字段读取
 - **验证与门禁**：人工评审（仅人工评审）
 - **关联规则**：`FE-JS-002`、`FE-TS-002`、`FE-GEN-005`、`FE-TS-004`
 
@@ -42,7 +42,7 @@
 1. 当逻辑意图是“仅在值为 `null` 或 `undefined` 时采用默认值”，必须使用 `??` 或在允许写回时使用 `??=`，不得使用逻辑或 `||` 代替，确保合法的 `0`、`false` 与空字符串 `""` 不会被静默覆盖。
 2. 当逻辑意图是布尔条件短路，或业务明确要求将空字符串 `""`、数字 `0` 等假值一并回退时，**允许且应当使用 `||` 或显式条件判断**；**严禁机械禁止 `||`，严禁盲目将布尔表达式或有意过滤空串的 `||` 批量替换为 `??`**。
 3. 需要对外部或解析得到的数值提供默认值时，须注意 `??` **不会**拦截 `NaN`；若输入可能产生 `NaN`，必须通过 `Number.isFinite(value)` 等显式数值校验后再回退。
-4. 直接混用 `??` 与 `||`、`&&` 时必须加括号明确分组。使用 `??=` 前确认目标环境或编译链支持该语法。它可能写回原对象，读取只读配置时使用 `??`。
+4. 直接混用 `??` 与 `||`、`&&` 时必须加括号明确分组。使用 `??=`（ES2021 语法）前确认目标环境或编译链支持，ES2020 环境要么转译、要么改用 `??` 赋值。它可能写回原对象，读取只读配置时使用 `??`。
 
 **先写清空值的含义。** 导出份数允许为 `0` 时，`count ?? 1` 保留禁用导出的选择。昵称若禁止空白，应先校验 `trim()` 的结果。把两个字段都写成 `value || fallback` 会悄悄改变请求，全部换成 `??` 又会让空白昵称通过。
 
@@ -81,6 +81,7 @@ export interface NormalizedSearchOptions {
 
 export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOptions {
   // 合规一：仅缺失时回退，保留合法的 0、false 与空字符串 ""
+  // 这里是检索参数的容错，传错和未传都回默认；计价这类字段别照抄，传错应直接报错
   const rawPage = input.pageIndex ?? 0;
   const pageIndex = Number.isSafeInteger(rawPage) && rawPage >= 0 ? rawPage : 0;
 
@@ -142,7 +143,7 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 #### 依据与边界
 
 - STANDARD · Ecma International — ECMA-262 17th edition (13.13 Binary Logical Operators: ?? vs ||)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）13.13 Binary Logical Operators 规定：空值合并运算符 ?? 仅在左操作数为 undefined 或 null 时求值右操作数，从而保留 0、-0、0n、false、"" 与 NaN；逻辑或运算符 || 基于 ToBoolean 真假值短路，任何假值都会触发右操作数回退。 规范同时定义了 ?? 与 || 各自的合法求值语义，且规定 ?? 与 || / && 混用时必须使用括号显式分组。两者各有适用场景，严禁将本条理解为机械禁止 || 或要求把所有布尔/假值回退一律替换为 ??。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。在读取配置参数、数值限制、开关状态与用户可清空字段时，要求按数据契约显式选择 ??（仅缺失回退）或 ||（真假值回退），可避免 0、false、"" 被静默覆盖为默认值。 本条聚焦默认值回退语义的正确性；对于 NaN 等非空非法数值，?? 不会触发回退，仍需配合 Number.isFinite() 等显式范围校验。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。在读取配置参数、数值限制、开关状态与用户可清空字段时，要求按数据契约显式选择 ??（仅缺失回退）或 ||（真假值回退），可避免 0、false、"" 被静默覆盖为默认值。 本条聚焦默认值回退语义的正确性；对于 NaN 等非空非法数值，?? 不会触发回退，仍需配合 Number.isFinite() 等显式范围校验。
 
 #### 人工评审要点
 
@@ -266,7 +267,7 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 #### 依据与边界
 
 - INDUSTRY · Google TypeScript Style Guide（2026-12-27）。Google TypeScript Style Guide（INDUSTRY 业界风格参考）在命名、注释与导出边界章节提出使用清晰可读的业务标识符、避免晦涩缩写，并让注释侧重解释代码未能直接表达的设计背景与边界约定。 该指南属于企业级 INDUSTRY 风格参考，绝非 ECMAScript 或 TypeScript 语言标准；本手册仅吸收其提升可读性与维护性的通用工程实践，不照搬其特定内部工具链约束。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“收敛魔法常量、用卫语句降低嵌套层级、注释解释意图与约束而非复述语法”作为【推荐】级通用可读性实践，兼顾人类维护者与 AI Agent 对代码边界的准确理解。 本条属于【推荐】级风格与可维护性指导，不得机械化为“禁止一切字面量数字”或“强制每行写注释”等教条规则。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“收敛魔法常量、用卫语句降低嵌套层级、注释解释意图与约束而非复述语法”作为【推荐】级通用可读性实践，兼顾人类维护者与 AI Agent 对代码边界的准确理解。 本条属于【推荐】级风格与可维护性指导，不得机械化为“禁止一切字面量数字”或“强制每行写注释”等教条规则。
 
 #### 人工评审要点
 
@@ -291,7 +292,7 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 
 按钮可用性、预览和最终提交若依赖同一条件，提取只读判断。时间、权限快照等会改变结果的输入由调用方明确提供。判断函数不应清草稿、发请求、消费额度或弹通知。
 
-把写入放在意图明确的入口。若写入已有成功回执，后续列表刷新失败只重试读取。写入自身超时按 `FE-API-002` 查证结果。
+把写入放在意图明确的入口。若写入已有成功回执，后续列表刷新失败只重试读取，并把刷新失败的原因带出来上报或展示，别只留一个 stale 标志。写入自身超时按 `FE-API-002` 查证结果。
 
 #### 原因与典型错误后果
 
@@ -301,7 +302,13 @@ export function check(d: { n?: string; t?: string; s?: number; f?: boolean } | n
 
 ```ts
 export function canReserve(remaining: number, amount: number) {
-  return Number.isSafeInteger(amount) && amount > 0 && amount <= remaining;
+  return (
+    Number.isSafeInteger(remaining) &&
+    remaining >= 0 &&
+    Number.isSafeInteger(amount) &&
+    amount > 0 &&
+    amount <= remaining
+  );
 }
 
 // 调用方已按 FE-API-002 限制并发，reserve 只在确认成功时兑现。
@@ -313,8 +320,9 @@ export async function reserveAndRefresh(
   try {
     await reload();
     return { receipt, stale: false };
-  } catch {
-    return { receipt, stale: true }; // 显示回执，提供“刷新列表”
+  } catch (error) {
+    // 显示回执，提供“刷新列表”；失败原因保留下来上报，别吞掉
+    return { receipt, stale: true, refreshError: error };
   }
 }
 ```
@@ -339,8 +347,8 @@ function canReserve(stock: { remaining: number }, amount: number) {
 
 #### 依据与边界
 
-- INDUSTRY · Google TypeScript Style Guide（2026-12-27）。Google 建议缩小可能抛错的 try 块，便于识别故障来源。 企业风格参考，不限制函数行数。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。把可重算的判断与写操作分开，按实际完成阶段决定恢复动作。 按副作用归属拆分，允许同一入口负责编排。
+- INDUSTRY · Google TypeScript Style Guide（2026-12-27）。Google 建议缩小可能抛错的 try 块，便于识别故障来源。 企业风格参考，仅作辅助，不支撑「判断与写入分离」主条款，也不限制函数行数。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。把可重算的判断与写操作分开，按实际完成阶段决定恢复动作。 按副作用归属拆分，允许同一入口负责编排。
 
 #### 人工评审要点
 
@@ -379,13 +387,15 @@ function withinLimit(bytes: number, limit: number) {
 }
 export const fitsAvatar = (bytes: number) => withinLimit(bytes, avatarLimitBytes);
 export const fitsReport = (bytes: number) => withinLimit(bytes, reportLimitBytes);
+// 报表预览和发送共用同一个 fitsReport 判断，不各抄一份上限
+export const reportEntryPoints = { preview: fitsReport, send: fitsReport };
 ```
 
 #### 反例
 
 ```ts
 const globalFileLimit = 2 * 1024 ** 2;
-const fits = (size: number) => size > 0 && size <= globalFileLimit;
+const fits = (size: number) => Number.isSafeInteger(size) && size > 0 && size <= globalFileLimit;
 const genericCheck = (size: number) => fits(size);
 export const fitsReport = genericCheck;
 export const fitsAvatar = genericCheck;
@@ -401,8 +411,8 @@ export const fitsAvatar = genericCheck;
 
 #### 依据与边界
 
-- INDUSTRY · Google TypeScript Style Guide（2026-12-27）。描述性命名便于看清两个调用点分别承担的责任。 命名建议不决定复用范围。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按契约及变更归属选择复用边界。 不以重复行数或调用次数设置门禁。
+- INDUSTRY · Google TypeScript Style Guide（2026-12-27）。描述性命名便于看清两个调用点分别承担的责任。 命名建议仅作辅助，不决定复用范围，也不支撑复用边界主条款。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。按契约及变更归属选择复用边界。 不以重复行数或调用次数设置门禁。
 
 #### 人工评审要点
 
@@ -422,7 +432,7 @@ export const fitsAvatar = genericCheck;
 
 #### 正文规定
 
-决定能否删除、发布或扣减的必需数据缺失时，必须停止对应写入。区分尚未加载、加载失败、明确拒绝和允许，为可恢复状态提供重新获取入口。禁止用 `?.`、宽松的否定条件或非空断言把未知当作成功。
+决定能否删除、发布或扣减的必需数据缺失时，必须停止对应写入。区分尚未加载、加载失败、明确拒绝和允许，为可恢复状态提供重新获取入口。结论属于其他对象时单独算过期，别混进加载中或重试。禁止用 `?.`、宽松的否定条件或非空断言把未知当作成功。
 
 操作入口再次核对当前对象与状态。权限来自已校验且与当前会话匹配的响应，服务端仍须检查请求本身。
 
@@ -433,11 +443,13 @@ export const fitsAvatar = genericCheck;
 #### 正例
 
 ```ts
-type Access = { state: 'loading' | 'error' } | { state: 'ready'; id: string; canDelete: boolean };
+type Access =
+  { state: 'loading' | 'error'; id: string } | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
+  if (access.id !== id) return 'stale'; // 他对象的结论过期了，重新获取，别报加载中
   if (access.state === 'error') return 'retry';
-  if (access.state !== 'ready' || access.id !== id) return 'loading';
+  if (access.state === 'loading') return 'loading';
   return access.canDelete ? 'confirm' : 'denied';
 }
 ```
@@ -454,18 +466,18 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 非关键展示信息可以缺省。例如允许用占位图替代缺失头像，前提是不会据此决定身份或权限。
 
-依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。
+依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。其他对象的结论应提示重新获取，不要显示成加载中或重试。
 
 本仓未连接业务权限服务，需要人工核实状态与请求记录。
 
 #### 依据与边界
 
 - STANDARD · ECMA-262 — Optional chains（2026-12-27）。可选链可把空基值的读取短路为 undefined。 语言不会替业务决定缺失值的含义。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。关键写入依赖明确肯定结论，状态未知时提供恢复途径。 前端判断只控制交互，服务端仍需独立授权。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。关键写入依赖明确肯定结论，状态未知时提供恢复途径。 前端判断只控制交互，服务端仍需独立授权。
 
 #### 人工评审要点
 
-- 依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。
+- 依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。其他对象的结论应提示重新获取，不要显示成加载中或重试。
 
 ---
 
@@ -477,7 +489,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 - **English**: Explicitly declare the type attribute on buttons inside ordinary business forms
 - **Summary**: Always declare an explicit type ("submit", "button", or "reset") on every &lt;button&gt; associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules.
-- **适用作用域**：宿主：browser；阶段：authoring / ssr / client-runtime；语言：html / typescript / javascript（HTML Living Standard）；浏览器说明：所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）；场景：普通业务表单提交与重置；表单内清空、取消、筛选切换与展开等非提交操作
+- **适用作用域**：宿主：browser；阶段：authoring / ssr / client-runtime；语言：html / typescript / javascript（HTML Living Standard）；浏览器说明：所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）；command/commandfor 与可定制 select 例外须核对目标引擎是否已实现；场景：普通业务表单提交与重置；表单内清空、取消、筛选切换与展开等非提交操作
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-A11Y-001`、`FE-UX-001`、`FE-HTML-006`
 
@@ -497,7 +509,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - `type` 处于 `Submit Button` 状态；或
 - `type` 处于 `Auto` 状态、`command` 与 `commandfor` 内容属性**两者均未声明**（任一存在即不满足此项）、且父节点不是 `<select>`。
 
-需要注意的是，**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command` 与 `commandfor` 中任一属性，或父节点为 `<select>`，其在 `Auto` 状态下也不属于提交按钮；其中仅作为 `<select>` 首个元素子节点时才是 inert（惰性），内容模型也只允许该位置，非首位放置本身违规。
+**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command` 与 `commandfor` 中任一属性，或父节点为 `<select>`，其在 `Auto` 状态下也不属于提交按钮；其中仅作为 `<select>` 首个元素子节点时才是 inert（惰性），内容模型也只允许该位置，非首位放置本身违规。
 
 然而在普通业务表单中，一旦开发者在 `<form>` 内忘记为“清空”“取消”“重试”或“筛选切换”按钮写 `type="button"`，这些按钮会落入 `Auto` -> `submit button` 路径，导致以下典型后果：
 
@@ -540,8 +552,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 #### 例外与检查边界
 
 - 独立于任何 `<form>` 之外且未设置 `form` 属性的工具栏按钮，点击不会触发表单提交，但为了防止后续重构将其移入 `<form>` 时引入隐患，仍推荐显式写明 `type="button"`。
-- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）。
-- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。
+- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）；用之前先确认目标引擎已实现这套机制，未实现的引擎上行为不同。
+- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。可定制 select 同样先核对目标引擎支持情况。
 
 - **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。
   将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。
@@ -553,7 +565,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 - STANDARD · WHATWG HTML Living Standard — 4.10.6 The button element（2026-12-27）。WHATWG HTML 4.10.6 规定 &lt;button&gt; 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、command 与 commandfor 两者均未设置（任一存在即不满足此项）且父节点不是 &lt;select&gt; 时，该按钮被判定为 submit button；作为 &lt;select&gt; 首个元素子节点时另为 inert（惰性），内容模型也只允许按钮出现在该位置。 标准并未禁止省略 type，也并非所有缺失 type 的 &lt;button&gt; 永远都是提交按钮（例如无表单归属、设置了 command 与 commandfor 中任一项、或父节点为 &lt;select&gt; 时，Auto 状态不判定为 submit button）；在业务表单中显式声明 type 属于防误提交的工程强制规约。
 - STANDARD · WHATWG HTML Living Standard — 4.10.22.2 Implicit submission（2026-12-27）。WHATWG HTML 4.10.22.2 定义表单默认提交按钮为文档树顺序中第一个归属于该表单（form owner）的 submit button，并规定了用户代理支持隐式提交时的触发条件、默认按钮禁用边界及无默认按钮时的单文本框隐式提交条件。 隐式提交依赖用户代理支持、控件类型及默认按钮可用性，不能绝对宣称在任意表单输入框按 Enter 永远会激活第一个按钮。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。在表单内强制显式声明 type 可消除按钮被移动进 &lt;form&gt; 或通过 form 属性关联后引发的静默提交与页面刷新缺陷。 适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。在表单内强制显式声明 type 可消除按钮被移动进 &lt;form&gt; 或通过 form 属性关联后引发的静默提交与页面刷新缺陷。 适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。
 
 #### 人工评审要点
 
@@ -565,10 +577,10 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 <a id="fe-html-002"></a>
 
-### FE-HTML-002【强制】交互控件优先使用原生语义标签，表单输入必须关联明确 label
+### FE-HTML-002【强制】交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label
 
-- **English**: Prefer native semantic interactive elements and associate every form control with an explicit label
-- **Summary**: Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and programmatically associate every form input with a clear &lt;label&gt; rather than relying on placeholder alone.
+- **English**: Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label
+- **Summary**: Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated &lt;label&gt;, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.
 - **适用作用域**：宿主：browser；阶段：authoring / ssr / client-runtime；语言：html / typescript / javascript（HTML Living Standard）；浏览器说明：所有现代浏览器（基于 WHATWG HTML 4.10.4 与 W3C WCAG 2.2 基础语义）；场景：页面动作触发、工具栏按钮与链接跳转控件；搜索栏、筛选表单、登录与设置页表单输入控件
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-HTML-001`、`FE-A11Y-001`、`FE-UX-002`、`FE-HTML-005`、`FE-CMP-003`
@@ -579,10 +591,10 @@ export function mayDelete(access?: { canDelete?: boolean }) {
    - 执行页内状态变更、提交、弹窗开关、筛选切换或复制等**动作**，必须使用原生 `<button>`（并在表单上下文中按 `FE-HTML-001` 显式声明 `type`）；
    - 执行跳转到目标 URL、锚点定位或支持右键“在新标签页打开”的**导航**，必须使用带合法 `href` 的 `<a href="...">`，不得使用 `<a href="#">` 或无 `href` 的 `<a>` 充当按钮；
    - 选择、输入、开关等表单交互优先使用原生 `<input>`、`<select>`、`<textarea>` 及 `<fieldset>`/`<legend>` 组合。
-2. **表单输入控件必须与 `<label>` 建立可编程关联**：
-   - 优先使用显式关联（`<label for="field-id">` 搭配同一树中唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；
+2. **需用户输入的表单控件必须有可编程名称，优先与 `<label>` 建立关联**（`type="hidden"` 不可标注、不要硬加 label；`submit`/`button`/`reset`/`image` 不加 label，名称来自 `value`/`alt`）：
+   - 优先使用显式关联（`<label for="field-id">` 搭配同一树中唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；紧凑场景可用 `aria-labelledby` 指向既有可见文本作为等价名称，但别拿它绕开本可写的 label；
    - 同一组件在页面中多次渲染（例如多行列表表单或微前端/SSR 复数实例）时，必须生成唯一 `id`（如框架 `useId` 或作用域前缀），防止 `for`/`id` 冲突导致点击第二行标签却聚焦第一行输入框；
-   - **禁止仅使用 `placeholder` 替代 `<label>`**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
+   - **禁止仅使用 `placeholder` 替代 label 或可编程名称**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
 
 **先检查渲染结果。** `for` 按同一树中首个匹配 `id` 的元素解析。若首个匹配是普通 `div`，后面同名的输入框也不会被关联。列表中每行都写“编辑”会让读者难以判断对象。保留可见动作词，用行标题补足名称，例如“编辑 4 月报表”。多实例输入框要各有唯一的 `id`，不要让第二行的 `label` 指向首行。
 
@@ -601,6 +613,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 <form id="member-filter-form" novalidate>
   <div class="field-group">
     <label for="member-keyword">成员姓名或邮箱</label>
+    <!-- 筛选关键词不是登录字段，关闭自动填充，避免浏览器往里填账号 -->
     <input
       id="member-keyword"
       name="keyword"
@@ -623,7 +636,14 @@ export function mayDelete(access?: { canDelete?: boolean }) {
     <button type="submit">应用筛选</button>
     <button type="button" data-action="reset">重置条件</button>
     <button type="button" aria-label="导出当前筛选结果">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"></svg>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+        <path
+          d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        />
+      </svg>
     </button>
 
     <!-- 页面跳转使用带真实 URL 的原生链接 -->
@@ -669,7 +689,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 #### 人工评审要点
 
 - 核查模板与 JSX 中是否存在绑定 click 事件的 <div>、<span> 或 <p> 伪按钮，改为原生 <button type="button|submit"> 或 <a href>
-- 核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签
+- 核查每个需用户输入的 <input>、<select>、<textarea> 是否有可编程名称、优先关联 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签；type=hidden 不标注，submit/button/reset/image 不加 label、名称来自 value/alt
 - 核查纯图标按钮（如关闭、清除、复制图标）是否提供了可编程无障碍名称（aria-label 或视觉隐藏文本）
 - 核查页面跳转与页内动作语义是否清晰分离（带目标 URL 的导航用 <a href>，页内操作用 <button>）
 
@@ -734,7 +754,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 #### 依据与边界
 
 - STANDARD · WHATWG HTML — Headings（2026-12-27）。h1 到 h6 的数字表达标题级别，文档大纲由标题组织。 单一页面主标题是这里的组织建议。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。页面决定子组件标题级别，让内容可以独立重排。 不要求每个布局容器都有标题。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。页面决定子组件标题级别，让内容可以独立重排。 不要求每个布局容器都有标题。
 
 #### 人工评审要点
 
@@ -754,9 +774,9 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 正文规定
 
-图片承担信息或独立操作时，替代内容必须传达同等信息或操作目的。已有完整可见名称的链接里，纯装饰图片用 `alt=""`。图片是唯一入口时，给出链接目的。图表提供结论和可取得的底层数据，不堆砌所有坐标。
+图片承担信息或独立操作时，替代内容必须传达同等信息或操作目的。已有完整可见名称的链接里，纯装饰图片用 `alt=""`。图片是唯一入口时，给出链接目的。图表提供结论和可取得的底层数据，不堆砌所有坐标。alt 写结论、figcaption 写数据就行，别把同一句写两遍，读屏会连着念两遍。
 
-按媒体类型和目标等级提供替代方式。含必要语音的预录同步视频要有同步字幕，包含影响理解的非语音信息。仅靠画面传达的步骤补充描述，纯音频提供等价文字。
+按媒体类型和目标等级提供替代方式。含必要语音的预录同步视频要有同步字幕（1.2.2），包含影响理解的非语音信息；直播同步媒体按 1.2.4（AA）提供实时字幕。仅靠画面传达的步骤补充描述，预录视频画面信息音轨没讲清时按 1.2.5（AA）补音频描述或等价的媒体替代（如含画面步骤的文字版），不能只靠字幕。纯音频提供等价文字。
 
 #### 原因与典型错误后果
 
@@ -773,6 +793,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 <video controls src="/training.mp4">
   <track kind="captions" src="/training.zh.vtt" srclang="zh" label="简体中文" default />
 </video>
+<!-- 文字版含画面步骤，补字幕听不到的视觉信息 -->
+<p><a href="/training-transcript">培训视频文字版（含画面步骤）</a></p>
 ```
 
 #### 反例
@@ -798,7 +820,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 - OFFICIAL · WAI — Images Tutorial（2026-12-27）。WAI 按信息、装饰、功能和复杂图像说明替代文本的选择。 同一图标在不同上下文中可有不同替代文本。
 - OFFICIAL · WAI — Making Audio and Video Media Accessible（2026-12-27）。字幕涵盖理解内容所需的语音和声音，视觉信息也可能需要描述。 指导材料不单独设定项目合规级别。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。 需核对预录、直播、纯音频等适用条件和例外。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.4、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。 需核对预录、直播、纯音频等适用条件和例外。
 
 #### 人工评审要点
 
@@ -811,7 +833,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 ### FE-HTML-005【强制】把行导航与独立操作分开，区分事件传播和默认行为
 
 - **English**: Keep row links separate from actions
-- **Summary**: Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.
+- **Summary**: Render adjacent links and buttons. Scope delegated clicks to the intended action and its row in the target list, and cancel only the default behavior you actually replace.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：html / javascript / typescript（HTML Living Standard）；场景：带下载、收藏或撤销按钮的可点击行及动态列表事件委托
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-HTML-001`、`FE-HTML-002`、`FE-PERF-003`、`FE-CSS-006`、`FE-A11Y-006`
@@ -828,7 +850,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 正例
 
-本例只处理 `#reports` 直接子行里的直属收藏按钮。点击文字或图标都能找到按钮，回车与空格由原生按钮生成 `click`。焦点轮廓由浏览器绘制，“已收藏”只重复按下状态，不改变按钮名称。
+本例只处理 `#reports` 直接子行里的收藏按钮，按钮外面包一层容器也没关系。点击文字或图标都能找到按钮，回车与空格由原生按钮生成 `click`。焦点轮廓由浏览器绘制；“已收藏”状态文本带 `aria-hidden="true"`，显现后也只给眼睛看，不进入按钮的可访问名称，名称前后不变，状态靠 `aria-pressed` 表达。
 
 ```html
 <ul id="reports">
@@ -846,8 +868,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
   reports.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const action = event.target.closest('button[data-action="favorite"]');
-    const row = action?.parentElement;
-    if (!row?.matches('li') || row.parentElement !== reports) return;
+    const row = action?.closest('li');
+    if (!row || row.parentElement !== reports) return; // 只认 #reports 的直接子行
     const pressed = action.getAttribute('aria-pressed') !== 'true';
     action.setAttribute('aria-pressed', String(pressed));
     action.querySelector('[data-status]').hidden = !pressed;
@@ -864,6 +886,14 @@ export function mayDelete(access?: { canDelete?: boolean }) {
   七月报表
   <button type="button" onclick="event.stopPropagation()">收藏</button>
 </a>
+<script>
+  // 违规委托一：只按 aria-pressed 匹配，会误收同行其他切换按钮
+  reports.addEventListener('click', (event) => {
+    const action = event.target.closest('button[aria-pressed]');
+    // 违规委托二：只看 closest('ul')，内层 ol 里的动作也会算到外层
+    if (action?.closest('ul') !== reports) return;
+  });
+</script>
 ```
 
 #### 例外与检查边界
@@ -899,7 +929,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 正文规定
 
-把提交逻辑放在表单 `submit` 入口。能直接关联时优先使用原生提交按钮，放在表单外则指定 `form`。脚本确需代为提交时，优先使用 `requestSubmit(提交按钮)` 保留校验、提交事件与按钮语义。
+把提交逻辑放在表单 `submit` 入口。能直接关联时优先使用原生提交按钮，放在表单外则指定 `form`。脚本确需代为提交时，优先使用 `requestSubmit(submitButton)` 保留校验、提交事件与按钮语义。传了参数，它就必须是归属本表单的提交按钮：不是提交按钮抛 `TypeError`，归属别的表单抛 `NotFoundError`。
 
 同一表单有多个动作时核对 `event.submitter` 及其可能为空的情形。若手动组装请求，检查按钮的名称和值是否按契约送出。先决定是否接管导航，再开始异步工作。
 
@@ -913,8 +943,23 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 <form id="lookup" action="/reports">
   <label for="ref">报表编号</label>
   <input id="ref" name="ref" required />
+  <button type="submit" name="action" value="lookup">查询</button>
+  <!-- 草稿动作单独跳过校验，正式提交不受影响 -->
+  <button type="submit" name="action" value="draft" formnovalidate>存草稿</button>
 </form>
+<!-- 表单外的提交按钮用 form 关联，仍走同一个 submit 入口 -->
 <button type="submit" name="action" value="lookup" form="lookup">查询</button>
+<script>
+  document.getElementById('lookup').addEventListener('submit', (event) => {
+    // 多个动作靠 submitter 区分；隐式提交时它可能是默认按钮，也可能为空
+    const action = event.submitter?.value ?? 'lookup';
+    // 手动组装请求时把 submitter 传给 FormData，按钮的 name/value 才会带上；
+    // 不支持该参数的旧引擎要手动 body.append(submitter.name, submitter.value)
+    const body = new FormData(event.currentTarget, event.submitter ?? undefined);
+    void action;
+    void body; // 此处接管导航或放行原生提交，二选一
+  });
+</script>
 ```
 
 #### 反例
@@ -929,7 +974,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 例外与检查边界
 
-保存不完整草稿时可以跳过部分校验。将例外限定在草稿动作，核对默认按钮顺序，确保正式提交仍受完整约束。
+保存不完整草稿时可以跳过校验，做法是只给草稿按钮加 `formnovalidate`。别用 `form.submit()` 绕：它连 `submit` 监听和里面的防重逻辑一起跳过。将例外限定在草稿动作，核对默认按钮顺序，确保正式提交仍受完整约束。
 
 空值单击应被原生校验拦下。填入 A17 后分别单击、在支持隐式提交的浏览器按回车和调用带按钮的 requestSubmit，每次只发出一次含正确动作的请求。
 
@@ -961,7 +1006,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 #### 正文规定
 
 1. 在同一个普通 CSS 声明块内，**禁止出现相同值的重复属性声明**，也**禁止出现被其他属性隔开的非连续重复属性声明**。
-2. 当确有必要为旧浏览器提供渐进增强回退（如不支持 `100dvh` 时回退到 `100vh`、不支持 `color-mix()` 时回退到普通色值）时，回退声明与目标声明**必须紧邻书写且取值不同**，并保持回退值在前、现代语法在后。
+2. 当确有必要为旧浏览器提供渐进增强回退（如不支持 `100dvh` 时回退到 `100vh`、不支持 `color-mix()` 时回退到普通色值）时，回退声明与目标声明**必须紧邻书写且取值不同**，并保持回退值在前、现代语法在后。注意 `color: red; color: var(--x)` 不是这种回退：`--x` 无效时后一条在计算期变 `unset`，不会退回 `red`，回退值要写进 `var(--x, red)`。
 3. 本仓在 Stylelint 18 中通过 `declaration-block-no-duplicate-properties` 并配置 `ignore: ['consecutive-duplicates-with-different-values']` 执行自动化检查。
 
 #### 原因与典型错误后果
@@ -1011,7 +1056,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 #### 例外与检查边界
 
-- 紧邻书写的不同值浏览器降级回退（如旧单位/新单位、静态色值/现代颜色函数）属于明确允许的例外。
+- 紧邻书写的不同值浏览器降级回退（如旧单位/新单位、静态色值/现代颜色函数）属于明确允许的例外。厂商前缀与标准属性是两个不同属性，本就不算重复，不靠本条例外放行；`var()` 回退同理不靠前后两条，回退值写进 `var(--x, red)`。
 - CSS 自定义属性（`--token-name`）与普通属性同属声明块语法，若在局部通过连续不同值做降级或主题覆盖需在评审中确认意图；使用 Sass/Less 等预处理器时，条件编译或混入（mixin）展开后可能产生静态源码不可见的重复属性，需结合编译产物检查与人工评审。
 - `@supports` 或媒体查询分块中的同名属性位于不同声明块内，不受本条单块重复检查限制。
 
@@ -1046,13 +1091,13 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 #### 正文规定
 
-本条双主题须逐项核对。
+本条双主题须逐项核对：简写覆盖靠静态检查，320px 重排靠浏览器实测，命中一半别漏另一半。
 
 1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。
 2. **现代流式布局与 320px 响应式重排**：
    - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；
    - 若 Flex/Grid 子项因自动最小尺寸被长文本、连续标识或 `<pre>` 代码块撑宽，应允许其收缩（例如 `min-width: 0`），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
-   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条，判据为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（`window.innerWidth` 含经典滚动条宽度，用它作分母可能放过实际横向滚动/裁切，不得替代；可用 `visualViewport` 辅助核对缩放态）。该数值判据通过仍须另查焦点可见、核心操作可达与金额/文本未被 `overflow: hidden` 裁切。
+   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条，判据为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（`window.innerWidth` 含经典滚动条宽度，用它作分母可能放过实际横向滚动/裁切，不得替代；可用 `visualViewport` 辅助核对缩放态）。该数值判据通过仍须另查焦点可见、核心操作可达与金额/文本未被 `overflow: hidden` 裁切。横向滚动的页面同理，1.4.10 看的是 256 CSS 像素高度，别只查宽度方向。
 
 **窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。
 
@@ -1117,7 +1162,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
   background: url('/pattern.svg') no-repeat;
 }
 
-/* 违规二：固定双列像素宽度、缺失 min-width: 0 且代码块未限宽，在 320px 视口触发整页横向溢出 */
+/* 违规二：固定双列像素宽度、缺失 min-width: 0，在 320px 视口触发整页横向溢出；代码块未限宽，祖先再不约束也会跟着撑宽 */
 .explorer-layout-bad {
   display: grid;
   grid-template-columns: 320px 640px;
@@ -1146,7 +1191,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 - STANDARD · W3C CSS Flexible Box Layout Level 1（2026-12-27）。主轴自动最小尺寸在满足条件时会受内容影响。 不必给每个子项强制设置零最小尺寸。
 - STANDARD · W3C CSS Grid Layout Level 2（2026-12-27）。网格项目自动最小尺寸还取决于所跨轨道。 应结合实际轨道和内容核对。
 - TOOL · Stylelint — declaration-block-no-shorthand-property-overrides（2026-12-27）。Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。 该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。
-- OFFICIAL · W3C WAI — Understanding Success Criterion 1.4.10: Reflow（2026-12-27）。W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，不丢失信息与功能且不出现页面级二维横向滚动。 该来源是 WCAG 2.2 SC 1.4.10 的官方理解与实施指导文档（非独立新增规范），且明确豁免因内容含义必须保持二维空间布局的局部区域（如宽数据表、代码块、地图等，须局部横向滚动而非撑破整页）。
+- OFFICIAL · W3C WAI — Understanding Success Criterion 1.4.10: Reflow（2026-12-27）。W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，横向滚动内容则看 256 CSS 像素高度，不丢失信息与功能且不出现页面级二维滚动。 该来源是 WCAG 2.2 SC 1.4.10 的官方理解与实施指导文档（非独立新增规范），且明确豁免因内容含义必须保持二维空间布局的局部区域（如宽数据表、代码块、地图等，须局部横向滚动而非撑破整页）。
 
 #### 人工评审要点
 
@@ -1159,7 +1204,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 <a id="fe-css-003"></a>
 
-### FE-CSS-003【推荐】使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器
+### FE-CSS-003【推荐】使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器
 
 - **English**: Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors
 - **Summary**: Express theme and design tokens via semantic CSS custom properties (--\*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.
@@ -1173,10 +1218,10 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
    - 将颜色、表面层级、文字对比色、边框、间距、圆角、阴影与焦点环等可复用视觉属性定义为语义化自定义属性（例如 `--color-surface`、`--color-text-primary`、`--color-border-subtle`、`--color-focus-ring`、`--space-md`）；
    - 推荐区分**基础色板变量**（如 `--palette-slate-900`）与**语义令牌变量**（如 `--color-text-primary: var(--palette-slate-900)`），组件样式只消费语义令牌，使暗色模式、高对比度或品牌换肤只需覆写根节点或容器子树上的语义令牌。
 2. **使用受控样式作用域管理层叠顺序**：
-   - 组件样式必须通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀），严禁在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。
+   - 组件样式应通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀），避免在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。
    - `@layer` 排定级联优先级，不会缩小选择器的匹配范围。例如在 `@layer orders` 中写 `button { ... }` 仍会命中订单区外的按钮。把层名当作命名空间会污染其他页面。
-3. **禁止滥用 `!important` 与高耦合深层选择器**：
-   - 严禁通过添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
+3. **避免滥用 `!important` 与高耦合深层选择器**：
+   - 不要靠添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
    - 选择器应优先基于扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。
 
 **复用前核对语义和状态。** 危险按钮和校验错误可能恰好同色。先复用组件已有的危险操作变体，避免用错误文本颜色给它上色。缺少变体时在组件边界补齐默认、悬停、禁用和焦点表现，再检查暗色主题。
@@ -1209,10 +1254,16 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-surface: #0d1117;
-    --color-surface-muted: #161b22;
-    --color-text-primary: #e6edf3;
-    --color-focus-ring: #58a6ff;
+    /* 暗色也先建基础色板，语义令牌只做映射，别直接写死 hex */
+    --palette-neutral-950: #0d1117;
+    --palette-neutral-900-dark: #161b22;
+    --palette-neutral-100-dark: #e6edf3;
+    --palette-blue-400: #58a6ff;
+
+    --color-surface: var(--palette-neutral-950);
+    --color-surface-muted: var(--palette-neutral-900-dark);
+    --color-text-primary: var(--palette-neutral-100-dark);
+    --color-focus-ring: var(--palette-blue-400);
   }
 }
 
@@ -1228,7 +1279,8 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
   background-color: var(--color-surface-muted);
 }
 
-.rule-card:focus-visible {
+/* 卡片本身是链接时才给焦点样式；普通容器别加 tabindex 凑焦点 */
+a.rule-card:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
@@ -1252,7 +1304,7 @@ button {
 
 #### 例外与检查边界
 
-- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden] { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。
+- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden="until-found" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。
 - 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
 - 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
 
@@ -1265,7 +1317,7 @@ button {
 
 - STANDARD · W3C CSS Custom Properties for Cascading Variables Module Level 1（2026-12-27）。W3C CSS Custom Properties for Cascading Variables Module Level 1 定义了自定义属性（--\*）的级联继承语义与 var(--token, fallback) 动态替换机制，使设计变量可在运行期按 DOM 子树或媒体查询切换而无须重写组件样式规则。 规范本身仅定义自定义属性的声明、继承与 var() 替换（含计算期无效回退行为），并不规定令牌分层命名法或组件样式隔离方案。
 - STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 定义了来源、!important、级联层（@layer）、选择器特异度与源码顺序的层叠裁决顺序，说明 !important 会反转正常层叠优先级、高特异度选择器会锁定覆盖成本。 规范说明了层叠裁决机制本身，并未禁止书写高特异度选择器或 !important；限制两者滥用属于凌霄版工程治理推荐规范。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版推荐采用“基础色板 -&gt; 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀限定选择器，通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。 本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀）由项目技术栈按需选用，不强绑单一工具。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版推荐采用“基础色板 -&gt; 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀限定选择器，通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。 本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀）由项目技术栈按需选用，不强绑单一工具。
 
 #### 人工评审要点
 
@@ -1370,7 +1422,7 @@ button {
 
 浮层被遮挡时，沿 DOM 向上找创建层叠上下文的祖先，在最近共同层级比较先后。再检查滚动与裁剪祖先、实际包含块和浮层坐标。单独调大后代 `z-index` 解决不了祖先层级落后或裁剪。
 
-常规浮层可挂到同一视图内、裁剪区外的宿主。模态内的选择器仍要留在可交互和可聚焦的范围内。采用浏览器顶层机制时，分别核对打开顺序、关闭行为和焦点恢复。
+常规浮层可挂到同一视图内、裁剪区外的宿主。模态内的选择器仍要留在可交互和可聚焦的范围内：挂到 `body` 下会被模态的 inert 挡住。进浏览器顶层有两条路，语义不一样：`popover`（`showPopover()`）是非模态的，Esc 和点外部轻关闭；`dialog.showModal()` 是模态的，外部 inert、焦点困在里面。选哪条先想清楚要不要模态，再核对打开顺序、关闭行为和焦点恢复。
 
 #### 原因与典型错误后果
 
@@ -1379,7 +1431,9 @@ button {
 #### 正例
 
 ```css
-/* 三个兄弟节点。浮层与工具栏位于滚动区之外。 */
+/* DOM：.report > .report__toolbar + .report__body + .report__overlay，三个兄弟节点。
+   浮层与工具栏位于滚动区之外。坐标按触发点算好后写入 top/left（或用锚点定位），
+   下面的 inset 只是示意层级关系，不是贴在左上角交付。 */
 .report__body {
   position: relative;
   z-index: 1;
@@ -1427,7 +1481,8 @@ button {
 
 #### 依据与边界
 
-- STANDARD · W3C CSS 2.1 — Visual formatting model（2026-12-27）。父层绘制时将子层叠上下文视作整体。 不能通过比较任意两个后代的 z-index 推断全局先后。
+- STANDARD · W3C CSS 2.1 — Visual formatting model（2026-12-27）。父层绘制时将子层叠上下文视作整体。 不能通过比较任意两个后代的 z-index 推断全局先后。该登记指向 CSS2 visuren 的绘制顺序，不覆盖现代层叠上下文的触发条件。
+- STANDARD · W3C CSS Positioned Layout Module Level 3（2026-12-27）。CSS Positioned Layout §2.2：z-index 为 auto 时 fixed/sticky 仍形成层叠上下文、relative/absolute 不形成，根元素恒形成。 该节不列 transform/filter/isolation 等属性的触发条件（在各自模块定义），本条不宣称已有完整触发清单；核对具体属性时查其所属模块。
 - STANDARD · W3C CSS Positioned Layout Level 4（2026-12-27）。浏览器顶层的元素脱离普通祖先的裁剪与绘制限制。 普通挂载节点不会自动变成浏览器顶层。
 
 #### 人工评审要点
@@ -1450,7 +1505,7 @@ button {
 
 为默认、悬停、键盘焦点、按下和禁用状态分别检查文字、边界和反馈。切换按钮的选中态用语义属性驱动，同时提供形状或文字变化。用控件本身的行为约束禁用，不能只降低透明度。
 
-主题支持“跟随系统”时，仅在该模式读取系统偏好。动效可在 `no-preference` 下增强，关闭动画仍应能完成状态转换和焦点交接。
+主题支持“跟随系统”时，仅在该模式读取系统偏好。动效可在 `no-preference` 下增强，关闭动画仍应能完成状态转换和焦点交接。强制颜色模式（`forced-colors`）下再核一遍边框和焦点轮廓，别只靠背景色区分状态，那个模式下背景色会被系统色接管。
 
 #### 原因与典型错误后果
 
@@ -1460,8 +1515,8 @@ button {
 
 ```css
 .toggle {
-  color: var(--color-text-primary);
-  background: var(--color-surface);
+  color: var(--color-text-primary, #1f2328);
+  background: var(--color-surface, #ffffff);
   /* 预置与选中态同宽边框，切换只改样式/颜色，避免布局位移 */
   border: 4px solid transparent;
 }
@@ -1469,7 +1524,7 @@ button {
   text-decoration: underline;
 }
 .toggle:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring, #0969da);
   outline-offset: 3px;
 }
 .toggle[aria-pressed='true'] {
@@ -1478,10 +1533,14 @@ button {
 }
 .toggle:disabled {
   /* 禁用态同时给文字与背景区别，不只改边框样式或透明度 */
-  color: var(--color-text-disabled);
-  background: var(--color-surface-disabled);
+  color: var(--color-text-disabled, #6e7781);
+  background: var(--color-surface-disabled, #eaeef2);
   border-style: dashed;
   cursor: not-allowed;
+}
+/* 禁用且已选中：选中边框不能被禁用态盖掉 */
+.toggle:disabled[aria-pressed='true'] {
+  border-style: double;
 }
 @media (prefers-reduced-motion: no-preference) {
   .toggle {
@@ -1512,7 +1571,7 @@ button {
 
 没有交互的文本无需模拟悬停状态。必须观察运动轨迹的专业视图可保留必要动效，提供暂停或分步查看方式。
 
-在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
+在深浅主题下先核对按钮同时获得焦点和选中状态的样子，再禁用，核对焦点去向和选中边框是否还在。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
 
 本仓没有业务主题状态矩阵的自动截图或读屏验证，需评审实际控件。
 
@@ -1523,7 +1582,7 @@ button {
 
 #### 人工评审要点
 
-- 在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
+- 在深浅主题下先核对按钮同时获得焦点和选中状态的样子，再禁用，核对焦点去向和选中边框是否还在。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
 
 ---
 
@@ -1539,7 +1598,7 @@ button {
 
 #### 正文规定
 
-普通表单优先保留文档滚动。短页需要撑满视口时可以用最小高度，内容增长后让页面自然延长。贴边操作区考虑安全区域，已有宿主处理时避免重复留白。
+普通表单优先保留文档滚动。短页需要撑满视口时可以用最小高度，内容增长后让页面自然延长。贴边操作区考虑安全区域，已有宿主处理时避免重复留白。用 `env(safe-area-inset-*)` 有个前提：viewport meta 必须带 `viewport-fit=cover`，不带的话 iOS Safari 里 inset 恒为 0，留白写了也白写；带上 cover 之后内容会铺到刘海和手势区下面，其余三边（横屏的左右、顶部）也要一并处理。
 
 `svh` 对应较小视口，`dvh` 随动态界面变化。需要稳定排版时评估前者，需要跟随工具栏时评估后者。两者都不能单独证明软键盘出现后的可用性。
 
@@ -1550,6 +1609,9 @@ button {
 #### 正例
 
 ```css
+/* 前提：<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   不带 viewport-fit=cover 时 iOS 上 safe-area inset 恒为 0。
+   宿主已重置 body margin 时下面才成立；没重置先处理 margin，别靠 100dvh 硬撑出滚动条。 */
 .editor {
   display: flex;
   flex-direction: column;
@@ -1560,6 +1622,9 @@ button {
   margin-top: auto;
   padding: 1rem;
   padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  /* 横屏时左右也要让开安全区域 */
+  padding-inline: calc(1rem + env(safe-area-inset-left, 0px))
+    calc(1rem + env(safe-area-inset-right, 0px));
 }
 ```
 
