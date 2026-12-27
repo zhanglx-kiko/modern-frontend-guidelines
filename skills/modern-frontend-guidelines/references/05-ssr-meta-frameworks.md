@@ -2,7 +2,7 @@
 
 # 11 Next.js、Nuxt、SvelteKit 与 SSR 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **7** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **7** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -31,7 +31,7 @@
 1. **严禁在服务端模块顶层存放请求级或用户级可变状态**：
    - 在 Node.js 进程或复用 Isolate 的边缘运行时（Edge Worker）中，ES 模块顶层变量在同一实例处理的多个并发 HTTP 请求间共享；
    - **严禁**将当前登录用户、会话 Token、请求头、租户 ID、表单上下文或共享单例 Store 写入模块级 `let` 变量或全局对象；
-   - 任何随请求或用户变化的状态**必须**通过每请求新建的隔离实例（工厂函数、元框架请求级 `load`/上下文、或受控 `AsyncLocalStorage`）传递，并在请求结束时随作用域自动释放。
+   - 任何随请求或用户变化的状态**必须**通过每请求新建的隔离实例（工厂函数、元框架请求级 `load`/上下文、或受控 `AsyncLocalStorage`，仅在运行时支持 `node:async_hooks` 时可用，边缘运行时未必支持，须先确认）传递，并在请求结束时随作用域自动释放。
 2. **保证 SSR 首屏 HTML 与客户端首次水合（Hydration）渲染输出完全一致**：
    - **禁止**在首屏同步渲染逻辑中直接依赖非确定性表达式，包括 `Math.random()`、`Date.now()`、未传入固定 `locale` 与 `timeZone` 的 `toLocaleString()` / `toLocaleDateString()`；
    - **禁止**在首屏同步渲染分支中依据 `typeof window !== 'undefined'`、`window.innerWidth`、`navigator.language` 或 `localStorage` 输出与服务端不一致的标签结构、文本内容或属性。
@@ -58,7 +58,7 @@ export interface RequestSession {
 
 export interface RequestScopedStore {
   readonly session: RequestSession;
-  readonly notices: string[];
+  readonly notices: readonly string[];
   addNotice: (message: string) => void;
 }
 
@@ -141,11 +141,11 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 - FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-18）。SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。 跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。
 - FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-18）。Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。 用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。
 - FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-20）。Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。 用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线。 适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。 适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
 
 #### 人工评审要点
 
-- 核对所有在服务端执行的模块（含工具模块、状态 Store、API 客户端封装）顶层是否定义可变 let 变量、单例 Store 或按用户键入的无隔离缓存
+- 核对所有在服务端执行的模块（含工具模块、状态 Store、API 客户端封装）顶层是否定义可变 let 变量、单例 Store 或无隔离缓存；公共缓存须逐项核对上限、TTL 与键不含用户维度
 - 核对组件首屏同步渲染路径中是否直接调用 Date.now()、Math.random() 或未显式固定 locale 与 timeZone 的日期/数字格式化方法
 - 核对首屏渲染分支是否以 typeof window !== undefined、window.innerWidth 或 localStorage 读取直接改变初始 DOM 结构或文本，导致水合错配
 - 核对开发态与生产预发环境控制台是否出现任何 Hydration mismatch 警告，且并发模拟两个不同身份账号同时请求同一 SSR 路由时响应互不串扰
@@ -167,19 +167,19 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 1. **严格区分 App Router 与 Pages Router 适用范围**：本规则**仅适用于 Next.js App Router（`app/` 目录）**；Next.js Pages Router（`pages/` 目录）不存在 React Server Components 与 `'use client'` 指令边界，不得将本条机械套用到 Pages Router。
 2. **默认保持 Server Components，将 `'use client'` 下沉至最小交互叶节点**：
    - App Router 中的 `layout.tsx`、`page.tsx` 及不依赖浏览器状态/事件监听的展示型组件，**必须**默认作为 Server Components，不向浏览器下发组件自身逻辑与纯服务端依赖；
-   - 仅当组件确实需要使用 `useState`/`useEffect`/浏览器 DOM 事件或浏览器专属 API 时，才在最小粒度的交互叶组件文件首行声明 `'use client'`；
+   - 仅当组件确实需要客户端能力时，才在最小粒度的交互叶组件文件首行声明 `'use client'`；触发情形包括但不限于 `useState`/`useEffect`/`useRef`、Context 消费、事件处理函数、浏览器专属 API、仅客户端第三方库、`useSearchParams` 等客户端钩子，此清单不是穷举；
    - **禁止**在根 `layout.tsx` 或整页 `page.tsx` 顶部随意标注 `'use client'` 把整棵静态渲染树连同数据格式化库全部拉入客户端 bundle。
 3. **通过插槽组合（Composition）而非在客户端模块反向导入服务端组件**：
    - Client Component **不得**直接 `import` Server Component 模块（该导入会迫使被导入模块纳入客户端图或在依赖服务端 API 时构建报错）；
    - 当交互外壳（如侧边栏折叠器、对话框或 Context Provider）需要包裹服务端内容时，必须通过 `children` 或命名 ReactNode props 由外层 Server Component 组装传入。
 4. **严格守卫 Server -> Client 跨网络边界 Props 与服务端专属模块**：
-   - 传给 Client Component 的 props **必须可序列化**（遵循 React Flight 序列化边界，不得传递带方法的类实例、数据库连接、闭包回调（Server Actions 除外））；
+   - 传给 Client Component 的 props **必须可序列化**（遵循 React Flight 序列化边界，不得传递带方法的类实例、数据库连接、闭包回调）；允许的例外：`children`/ReactNode 插槽（由服务端组装传入，不算普通 prop 序列化）与 Server Actions；`Date`/`Map`/`Set` 等类型是否可传按 React Flight 官方可序列化清单核对，不得凭 JSON 直觉判断；
    - 跨边界传递业务实体前**必须执行最小字段投影（DTO 裁剪）**，严禁把完整数据库记录（含 `passwordHash`、内部 `apiSecret`、风控标记或非公开审计字段）整包传给 Client Component；
-   - 访问环境变量密钥、数据库或内部鉴权的模块顶部应显式引入 `import 'server-only'`，在构建期阻断客户端模块误导入。
+   - 访问环境变量密钥、数据库或内部鉴权的数据模块（如 `rules-repo`）顶部应显式引入 `import 'server-only'`，在构建期阻断客户端模块误导入；不要把 `server-only` 放在 page 组件里充数。
 
 #### 原因与典型错误后果
 
-在 Next.js App Router 中，`'use client'` 定义的是**网络与打包模块边界**：一旦在高层布局或整页顶部声明 `'use client'`，该文件及其静态 `import` 的全部子组件和依赖库都会被打包下载并水合到浏览器，导致客户端 JS 体积急剧膨胀、TBT/INP 指标劣化。
+在 Next.js App Router 中，`'use client'` 定义的是**网络与打包模块边界**：一旦在高层布局或整页顶部声明 `'use client'`，该文件及其静态 `import` 子树中的全部子组件和依赖库都会被打包下载并水合到浏览器（经 `children` 插槽传入的服务端子树不在此列），导致客户端 JS 体积急剧膨胀、TBT/INP 指标劣化。
 
 更严重的是安全风险：Server Component 传递给 Client Component 的所有 props 都会被序列化进页面 HTML / RSC Payload 明文下发给浏览器。即使 Client Component 的 JSX 里只渲染了 `user.displayName`，只要父级把整条 `dbUser` 对象作为 prop 传了下去，对象中携带的敏感字段也会完整暴露在网络响应源码中，构成严重的信息泄露缺陷（关联 `FE-SEC-002`）。
 
@@ -187,7 +187,6 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 
 ```tsx
 // app/rules/page.tsx — Server Component（无 'use client'）
-import 'server-only';
 import { RuleFilterBar } from './rule-filter-bar';
 import { getRuleRecordsFromDb } from '@/server/rules-repo';
 
@@ -306,7 +305,7 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 #### 依据与边界
 
 - FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-18）。Next.js 16 官方 App Router Server and Client Components 文档明确规定 app/ 下的 layout 与 page 默认为 Server Components，仅在需要交互状态/浏览器 API 的最小边界文件顶部声明 'use client'，且跨边界 props 必须可序列化并避免暴露服务端敏感信息。 本条严格限定于 Next.js App Router（app/ 目录），不适用于 Pages Router（pages/ 目录）；Pages Router 不存在 React Server Components 与 'use client' 模块边界语义。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版强制要求 Server -&gt; Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫，防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。 属于 Next.js App Router 安全与性能工程基线；静态分析无法替代对 RSC Payload 明文内容的抽样审计。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版强制要求 Server -&gt; Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫（该包为 Next.js 官方推荐的构建期守卫，本仓未单独登记其来源），防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。 属于 Next.js App Router 安全与性能工程基线；静态分析无法替代对 RSC Payload 明文内容的抽样审计。
 
 #### 人工评审要点
 
@@ -333,7 +332,7 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 
 - **独立保留的结果要分键。** 服务端与水合端对同一目标使用相同的确定性键。需要同时保留或分别复用的详情、对比栏和分页结果，键要区分全部影响结果的公开参数，例如编号、语言和页码。`useFetch` 的自动键已满足时无需重复声明。禁止用时间戳、随机数或凭据拼键。
 - **单一列表只保留当前结果时可用固定键。** 监听每个影响结果的参数，变化后按最新值刷新。核对目标版本的内置 `watch` 是否满足刷新和取消要求，也可在统一的参数变更入口调用已有实例的 `refresh()`。只在首次加载且载荷匹配当前查询时复用缓存。确认参数变更、手动刷新和重试会执行最新查询。选用一个参数刷新入口。加载中、失败或响应乱序时都不能把旧结果当作当前结果。
-- **同键表示愿意共享状态。** `data`、`error`、`status` 等会共享。统一 `handler`、`deep`、`transform`、`pick`、`getCachedData`、`default` 以及所用版本支持的 `middleware`。本仓按 4.7.1 的开发态检查也统一 `serialize`。不同的 `watch` 或 `immediate` 不能隔离数据。
+- **同键表示愿意共享状态。** `data`、`error`、`status` 等会共享。同键调用须统一处理器及影响结果的选项（如 `deep`、`transform`、`pick`、`getCachedData`、`default`）；`middleware`、`serialize` 等选项是否参与同键一致性检查随版本而异，须按所用版本文档核对，不得凭清单假定。不同的 `watch` 或 `immediate` 不能隔离数据。
 - **保留必要的公开数据。** 服务端先校验权限，再用处理器、`pick` 或 `transform` 裁剪合法响应。浏览器端 `useRequestHeaders()` 返回空对象。如果查询依赖请求头推导出的公开展示标识，可用按请求隔离的 `useState()` 传递清洗后的值。禁止下发原始请求头、Cookie 或私有令牌。
 - **区分发起写入和刷新读取。** 用户提交走已有写入服务或 `$fetch`。刷新可调用先前创建的 `refresh` 或 `execute`，不要在点击回调中临时创建依赖组件初始化上下文的组合式函数实例。
 
@@ -408,7 +407,7 @@ const {
 
 若该页还支持收藏，在点击回调中调用项目已有的写入方法，由其通过 `$fetch` 发送请求，并按 `FE-API-002` 区分业务成功、失败和结果未知。详情的刷新只承担读取，不能重放写操作。
 
-下例只保留一份当前列表，继续使用 Nuxt 4.2.0 起的 API。4.2.0 默认允许监听刷新读到同键的预渲染载荷，可能直接返回旧结果和 success。4.7.1 默认在水合之外只为首次加载读取静态载荷。示例显式约束两个版本都只复用匹配参数的首次载荷，并保留 SSR 水合复用。`page` 和 `filter` 是响应式引用，`readPage` 是会传递取消信号并校验响应的项目读取函数。每次读取都取当时的值。用一个 Vue 监听器在参数变化时调用已有实例的 `refresh()`，新读取可取消进行中的旧读取。用户主动刷新和失败重试也调用该方法。`visiblePage` 只向视图提供与当前查询相符的成功结果。
+下例只保留一份当前列表，继续使用 Nuxt 4.2.0 起的 API。4.2.0 默认允许监听刷新读到同键的预渲染载荷，可能直接返回旧结果和 success。4.7.1 默认在水合之外只为首次加载读取静态载荷。示例显式约束两个版本都只复用匹配参数的首次载荷，并保留 SSR 水合复用。`page` 和 `filter` 是响应式引用，`readPage` 是会传递取消信号并校验响应的项目读取函数（以下为节选，`page`/`filter`/`readPage`/`watch`/`computed` 的声明与导入省略，不可独立编译）。`refresh()` 返回的 Promise 拒绝时由实例的 `error`/`status` 状态呈现，调用方不得再叠加未处理的拒绝；需要感知失败时读 `error` 状态而非 catch 后吞掉。每次读取都取当时的值。用一个 Vue 监听器在参数变化时调用已有实例的 `refresh()`，新读取可取消进行中的旧读取。用户主动刷新和失败重试也调用该方法。`visiblePage` 只向视图提供与当前查询相符的成功结果。
 
 ```ts
 type CatalogPage = Awaited<ReturnType<typeof readPage>>;
@@ -422,7 +421,8 @@ const { data, status, error, refresh } = await useAsyncData(
     getCachedData(key, nuxtApp, { cause }): CatalogPage | undefined {
       if (cause !== 'initial') return undefined;
       const entries = nuxtApp.isHydrating ? nuxtApp.payload.data : nuxtApp.static.data;
-      // 这里复用本应用已校验并序列化的 readPage 结果。
+      // 这里复用本应用已校验并序列化的 readPage 结果；复用载荷必须已通过契约校验（FE-API-001），
+      // 未校验的外部载荷须在此复验结构后再返回，不能只核对 page/filter 就复用。
       const cached = entries[key] as CatalogPage | undefined;
       if (cached?.page === page.value && cached.filter === filter.value) return cached;
       return undefined;
@@ -540,7 +540,7 @@ await right.refresh();
 
 1. **按请求读取。** 页面需要数据库、私有服务或 `locals` 中的身份信息时，将读取保留在服务端。例如在 `+page.server.ts` 或 `+layout.server.ts` 的 `load` 中调用已授权的服务，只返回页面需要的可序列化字段。避免在 `load` 中写全局状态。服务端端点或其他服务端数据入口同样要隔离请求。
 2. **按组件树共享。** 层级较浅可直接传入页面数据。需要多层共享可写状态时，在组件同步初始化期间为当前渲染树创建实例，使用 `setContext` 注入，后代用 `getContext` 读取。组件可能在同路由导航时复用，向容器传递 `() => data.viewer` 等 getter，让读取跟随当前页面数据。
-3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，可使用页面 `snapshot`，先核对敏感性和用户边界。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
+3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，先核对敏感性和用户边界再决定存放位置（URL、组件状态或框架的页面快照机制），不得默认落入模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
 4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`。脚手架可代为配置，不能假定所有项目都有映射。
 
 #### 原因与典型错误后果
@@ -557,20 +557,24 @@ await right.refresh();
 
 ```ts
 // src/routes/rules/+page.server.ts — 纯服务端 load，基于 event.locals 按请求隔离并做 DTO 裁剪
+import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { listVisibleRules } from '../../lib/server/rules-service';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
+  // 鉴权失败显式报错：禁止 session 为空时静默回退到 'public' 等默认租户掩盖鉴权失效。
+  // 仅当业务明确允许匿名公开租户时，才在此写显式匿名分支并注明依据。
+  if (!locals.session) {
+    error(401, '未登录或会话已失效');
+  }
   const keyword = url.searchParams.get('q')?.trim() ?? '';
   const rules = await listVisibleRules({
-    tenantId: locals.session?.tenantId ?? 'public',
+    tenantId: locals.session.tenantId,
     keyword
   });
 
   return {
-    viewer: locals.session
-      ? { id: locals.session.userId, displayName: locals.session.displayName }
-      : null,
+    viewer: { id: locals.session.userId, displayName: locals.session.displayName },
     initialKeyword: keyword,
     rules: rules.map((item) => ({
       id: item.id,
@@ -698,6 +702,7 @@ import { unsafeCurrentUser } from '../../lib/unsafe-session.svelte';
 // 违规二：在通用 load 函数中写入模块级共享可变对象，高并发下必然发生跨用户数据串号
 export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
   const res = await fetch('/api/me');
+  // 违规三（附带）：未校验响应即 as 断言，违反 FE-API-001；本反例焦点是模块级共享状态
   const me = (await res.json()) as { id: string; email: string };
   unsafeCurrentUser.id = me.id;
   unsafeCurrentUser.email = me.email;
@@ -719,7 +724,6 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 #### 依据与边界
 
-- FRAMEWORK · SvelteKit — Form actions（2026-12-18）。SvelteKit 支持通过原生 POST 调用命名 action，也支持自定义提交监听并用 $app/forms 的 deserialize 还原结果。 本仓仅校验清单。身份、清单和状态的核对及取消、超时策略由应用负责，浏览器收藏不代表服务端持久化。
 - FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-18）。SvelteKit 官方 State Management 指南严禁在服务端共享模块变量中保存用户或请求状态，要求通过纯 load 函数返回按请求隔离的数据，并通过 Svelte Context 在组件树共享页面响应式状态，同时提醒页面在同路由导航复用时组件状态会被保留。 本条聚焦 SvelteKit SSR/多请求服务端隔离与页面状态传递；纯客户端交互态与临时 UI 状态仍须遵循 Svelte 5 Runes 原则（见 FE-SVELTE-001）。
 - FRAMEWORK · SvelteKit — Loading data（2026-12-18）。服务端 load 依据当次请求读取数据，返回页面需要的结果。 每次返回新页面数据时，本例重新使用该批次的筛选初值。
 - FRAMEWORK · SvelteKit — #lib（2026-12-18）。SvelteKit 3 已移除旧版默认 $lib 别名，未另配别名时导入将报 module_removed_lib。可用显式相对路径或在 package.json 配置子路径映射（"#lib/\*": "./src/lib/\*"）。 适用于 SvelteKit 3.x；若未在 package.json 显式配置 imports，严禁假定 #lib 可直接使用；存量 SvelteKit 2 工程升级前须参考官方迁移指南。
@@ -749,7 +753,12 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 对每份响应先回答“下一位访问者能否直接读到这一份”。先在服务端按当前身份授权并裁剪字段。个性化 HTML、序列化数据和站内导航响应不得通过共享缓存发给其他访问者。相同请求内合并重复读取，不代表可将结果跨请求复用。
 
-逐层核对框架的数据缓存、预渲染输出、HTTP 代理以及浏览器路由缓存。禁止把私有查询纳入无身份隔离的静态输出。退出、切换租户或权限收回时，废弃旧查询和预取结果，阻止在途回调恢复旧视图，必要时重新读取当前权限。
+逐层核对，每层都要有具体抓手，不能只写“逐层核对”：
+
+- **HTTP 代理/CDN 层**：个性化响应声明 `Cache-Control: private` 或 `no-store`；确需共享缓存时，缓存键必须包含全部区分维度，且 `Vary` 覆盖实际参与区分的请求头（如 `Cookie`、`Authorization`、语言）；带 `Set-Cookie` 的响应不得被共享缓存存储复用。
+- **框架数据缓存层**（如 Next.js fetch/Data Cache、Nuxt payload 与异步数据缓存、SvelteKit load 序列化结果）：缓存键或标签必须含身份/租户维度，或明确只缓存公开数据；请求内去重（同一请求合并重复读取）的键同样须含身份，不得跨请求复用去重结果。
+- **预渲染/静态输出层**：禁止把私有查询纳入无身份隔离的静态输出；预渲染页面若含个性化片段，该片段必须改为请求时读取或客户端按身份拉取。
+- **浏览器路由/预取缓存层**（如 Next.js Router Cache、客户端导航与预取结果）：退出、切换租户或权限收回时必须失效或清空，阻止在途回调恢复旧视图，后退不得展示上一身份的明细，必要时重新读取当前权限。
 
 #### 原因与典型错误后果
 
@@ -787,11 +796,18 @@ return Response.json(myOrders, {
 #### 依据与边界
 
 - STANDARD · RFC 9111 — HTTP Caching（2026-12-18）。不带参数的 private 禁止共享 HTTP 缓存存储，no-store 阻止缓存存储本次请求和响应，no-cache 要求重用前验证。 HTTP 指令无法控制组件内存和任意应用层缓存，也不构成授权。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。个性化内容从共享输出中隔离，切换身份时清理旧视图和在途任务。 应用需要根据数据分类确认是否允许私有缓存。
+- FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-18）。Next.js 服务端/客户端边界与序列化载荷决定哪些数据进入浏览器与路由缓存，个性化载荷不得被共享层复用。 框架缓存的具体键与失效行为以所用版本文档为准，本条的逐层核查清单属凌霄版工程要求。
+- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-20）。Nuxt SSR payload 会随页面下发并在客户端复用，payload 中不得混入其他访问者的私有数据。 同上，逐层清单为凌霄版要求。
+- FRAMEWORK · SvelteKit — Loading data（2026-12-18）。SvelteKit load 返回值随页面序列化下发，客户端导航会复用已加载数据，身份切换时须失效重跑。 同上，逐层清单为凌霄版要求。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。个性化内容从共享输出中隔离，切换身份时清理旧视图和在途任务；逐层缓存核查清单（Vary、CDN 键、框架缓存、浏览器路由缓存）为凌霄版工程要求。 应用需要根据数据分类确认是否允许私有缓存。
 
 #### 人工评审要点
 
 - 同一路径在第二个会话访问时，首次 HTML、水合状态、预取和导航响应会分别命中哪份缓存？
+- 双会话交错访问（先 A 后 B、再交换顺序）时，响应头、CDN/代理命中记录与 HTML 中是否出现对方专属标记？
+- 退出后换人登录、浏览器后退、放行退出前在途的旧响应时，旧身份标记是否仍不出现？
+- 每层缓存的键是否包含身份维度（或已声明 private/no-store），Vary 是否覆盖 Cookie/Authorization 等实际区分维度？
+- 框架数据缓存、预渲染输出与浏览器路由/预取缓存分别由什么机制失效，权限收回时是否已触发？
 
 ---
 
@@ -809,22 +825,36 @@ return Response.json(myOrders, {
 
 在 Next.js 16 App Router 服务端页面中，等待 `params` 和 `searchParams` 后再取值。明确单值、重复值、空串和越界时的处理。将解析后的目标同时用于查询、页码和选中状态，不能用路由参数代替资源授权。
 
-慢路由可在相应段提供 `loading.tsx`。把返回入口留在共享布局。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。
+慢路由可在相应段提供 `loading.tsx`：同段 `layout.tsx` 在 loading 边界之外、等待期间保持可见，嵌套段的 layout 在边界之内、会随等待被替换；把返回入口留在共享布局（边界外）才能在等待期间可用。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。
 
 #### 原因与典型错误后果
 
-生成代码常把旧版同步读法带到新工程，或假定 `searchParams` 一定含有 `.get()`。另一个常见问题是接受 `parseInt('2x')`，造成界面页码与服务端过滤条件不一致。
+生成代码常把旧版同步读法带到新工程，或假定服务端 `searchParams` 含有 `.get()`——服务端解析结果是普通对象（重复项为数组），只有客户端 `useSearchParams()` 返回的 `URLSearchParams` 才有 `.get()`，两者类型不要混用。另一个常见问题是接受 `parseInt('2x')`，造成界面页码与服务端过滤条件不一致。
 
 #### 正例
 
-此界面约定页码只能出现一次，范围为 1 到 9999，缺省值为 1。`Orders` 在服务端依当前会话查询。
+此界面约定页码只能出现一次，范围为 1 到 9999，缺省值为 1。`Orders` 在服务端依当前会话查询。非法参数的响应状态策略由产品约定并保持一致：本例返回普通段落（HTTP 200）提示并给返回入口；若产品约定非法目标应为 404，则改用 `notFound()`，不要同一站点两种口径混用。
 
 ```tsx
 import Orders from './orders';
 
 type Query = Record<string, string | string[] | undefined>;
 
-export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+export default async function Page({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Query>;
+}) {
+  const { id } = await params; // 路由段参数同样是 Promise，等待后校验再查询
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+    return (
+      <p>
+        目标无效，<a href="/orders">返回列表</a>
+      </p>
+    );
+  }
   const { page = '1' } = await searchParams;
   if (typeof page !== 'string' || !/^[1-9][0-9]{0,3}$/.test(page)) {
     return (
@@ -833,7 +863,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       </p>
     );
   }
-  return <Orders page={Number(page)} />;
+  return <Orders id={id} page={Number(page)} />;
 }
 ```
 
@@ -876,9 +906,9 @@ return <Orders page={current} />;
 
 先核对写入的业务回执，列出会变化的详情、筛选结果、总数与汇总。按各自的数据读取方式刷新，验证更新后的版本。已确认保存但读回失败时提示“已保存，列表刷新失败”，提供只读重试。写入结果未知时先查证，不能以刷新动作本身判定写入成功。
 
-- Next.js App Router 的 `revalidatePath` 由服务端调用。其他路径复用同一数据时，另行核对共享标签。Route Handler 标记路径并不代表浏览器已经取到新值。
+- Next.js App Router 的 `revalidatePath` 只能在 Server Action 或 Route Handler 中调用，禁止写进 Server Component 渲染期间（会报错）；动态路由段须传第二个参数 `type`（`'page'` 或 `'layout'`）才能命中。其他路径复用同一数据时，另行核对共享标签（`revalidateTag`）。Route Handler 标记路径并不代表浏览器已经取到新值：服务端失效解决“下次读取取新值”，当前浏览器已打开页面的即时更新靠 `router.refresh()` 或客户端数据失效，两者分工不要混淆。
 - Nuxt 优先刷新已取得的异步数据实例，需要跨组件刷新时用与读取端一致的键。不要对每个局部变更都全站重取。
-- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效。确认默认表单增强是否已经刷新，避免重复执行。
+- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效；`invalidate` 来自 `$app/navigation`，只能在客户端调用，服务端模块误引会报错，须把调用点放在浏览器事件/回调中并标注边界。确认默认表单增强是否已经刷新，避免重复执行。
 
 #### 原因与典型错误后果
 
@@ -895,13 +925,15 @@ import { readQueue } from './queue.server';
 
 export const load: PageServerLoad = async ({ depends, locals }) => {
   depends('orders:queue');
-  return { queue: await readQueue(locals) };
+  // 只传最小身份字段，不整包传 locals（协同 FE-SSR-001/004）
+  return { queue: await readQueue({ tenantId: locals.tenantId, userId: locals.userId }) };
 };
 ```
 
 浏览器在收到审批成功回执后触发刷新。调用方还需核对页面的加载结果与回执版本，失败时只重试读取。
 
 ```ts
+// 仅客户端调用（浏览器事件回调中）；服务端模块禁止导入 $app/navigation
 import { invalidate } from '$app/navigation';
 
 export function refreshQueue() {
@@ -911,10 +943,12 @@ export function refreshQueue() {
 
 #### 反例
 
-当前页只声明队列依赖，刷新详情标识不会命中队列。
+当前页只声明了 `depends('orders:queue')`，刷新详情标识不会命中队列，列表仍是旧数据：
 
 ```ts
+// 违规：失效标识与 load 中 depends 登记的标识不一致，队列不会重跑
 await invalidate('orders:detail');
+// 合规对照：await invalidate('orders:queue');
 ```
 
 #### 例外与检查边界

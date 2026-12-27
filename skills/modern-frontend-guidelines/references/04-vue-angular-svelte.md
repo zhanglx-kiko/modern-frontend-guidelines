@@ -2,7 +2,7 @@
 
 # 08-10 Vue、Angular 与 Svelte 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **15** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **15** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -155,7 +155,7 @@ function clearFilterBroken(): void {
 #### 例外与检查边界
 
 - **可写计算属性（Writable Computed）**：在需要将一个受控模型值拆分为格式化视图与反序列化写入时（例如逗号分隔标签输入），允许使用 `computed({ get, set })`，但 `get` 仍须保持纯函数，`set` 仅允许通过 `emit` 或明确归属的状态源更新。
-- **`defineModel()` 宏**：在 Vue 3.5+ 中使用 `defineModel()` 声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、`update:*` 事件上行的协议。
+- **`defineModel()` 宏**：`defineModel()` 自 Vue 3.4+ 可用（本章样板以 3.5.x 为准），使用它 声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、`update:*` 事件上行的协议。
 - **性能敏感的本地临时集合**：在 `computed` 内部新创建的局部 `Map`/`Set`/数组上做组装操作属于局部纯计算，不受禁止原地变更的限制。
 
 - **静态检查（`static`）**：本仓 `eslint.config.mjs` 已接入 `eslint-plugin-vue` 10.13.0 与 `vue-eslint-parser` 10.5.1，启用 `vue/no-side-effects-in-computed-properties: 'error'` 与 `vue/no-mutating-props: 'error'`，并通过 `fixtures/lint/` 两对正反例 `.vue` 夹具及 `examples/vue-nuxt/` 生产路径内存探针持续验证。
@@ -164,7 +164,7 @@ function clearFilterBroken(): void {
 #### 依据与边界
 
 - FRAMEWORK · Vue.js Official Guide — Computed Properties（2026-12-18）。Vue 3.5+ 官方 Computed Properties 指南明确规定 computed getter 必须纯净无副作用，不得在其中发起异步请求、操作 DOM 或修改其他响应式状态，也不应原地修改依赖数组。 本条属于 Vue 响应式系统与单文件组件设计契约，不冒充 ECMAScript 语言标准。
-- FRAMEWORK · Vue.js Official Style Guide（2026-12-18）。Vue 以四级优先级组织风格建议，允许团队按具体场景取舍。 不把风格等级映射为运行时约束。当前契约以下列 Props 与组件模型文档为准。
+- FRAMEWORK · Vue.js Official Style Guide（2026-12-18）。Vue 风格指南以四级优先级组织建议，其中单向数据流属最高优先级（Essential）类别；本条只借其优先级分级说明取舍顺序。 不把风格等级映射为运行时约束。当前契约以下列 Props 与组件模型文档为准。
 - FRAMEWORK · Vue — Props（2026-12-18）。Props 单向下行，子级仍可能通过共享引用修改对象内部字段。 对业务组件禁止隐式改写嵌套字段是本手册的约束，框架并不深度冻结对象。
 - FRAMEWORK · Vue Guide — Component v-model（2026-12-18）。命名模型展开为同名 prop 和 update 事件。 适用于支持 defineModel 的组件，详见 FE-VUE-004。
 - TOOL · eslint-plugin-vue — vue/no-mutating-props（2026-12-18）。vue/no-mutating-props 检查可识别的 prop 修改。 不能证明所有外部工具函数都保持入参不变。
@@ -198,7 +198,7 @@ function clearFilterBroken(): void {
    - **官方语义与凌霄版约束界定**：Vue 官方说明 `onCleanup` 参数绑定在侦听器实例上，不受 `onWatcherCleanup` 的同步上下文技术限制；但**凌霄版工程规约要求 `onCleanup` 同样必须在第一个 `await` 之前同步注册**，否则当侦听器在首次 `await` 挂起期间重跑或卸载时，清理函数尚未登记将导致旧请求无法中止。
 3. **在全部异步提交点守卫过期状态，并对外部响应执行运行期校验**：
    - 仅在 `await fetch(...)` 之后检查 `active` 是不够的——若旧请求 A 已收到响应头并进入 `await res.json()` 挂起阶段，期间用户切换至 B 且 B 率先完成，随后 A 的 `res.json()` 完成时若未再次检查 `active`，旧数据仍会覆盖当前选中 B；
-   - **必须在每次 `await` 之后（含响应头与响应体读取/解析完成后的提交点）、`catch` 分支与 `finally` 分支均校验 `active`**，且以 `unknown` 接收 JSON 载荷并通过运行期类型守卫核验字段类型与 `parsed.id === nextId`（协同遵守 `FE-ASYNC-001`、`FE-API-001` 与 `FE-TS-002`），严禁直接 `as RuleDetail`。
+   - **必须在每次 `await` 之后（含响应头与响应体读取/解析完成后的提交点）与 `catch` 分支校验 `active`；`finally` 中的状态写入（如关闭 `loading`）同样须校验 `active`，而 `clearTimeout` 等幂等资源释放可无条件执行**，且以 `unknown` 接收 JSON 载荷并通过运行期类型守卫核验字段类型与 `parsed.id === nextId`（协同遵守 `FE-ASYNC-001`、`FE-API-001` 与 `FE-TS-002`），严禁直接 `as RuleDetail`。
 
 4. **目标不变也要有截止时间**。普通 JSON 请求从发起到读完响应体共用一个截止时间。超时中止请求并提示可重试，切换目标和卸载则只清理资源。以下两个独立模块均可调用 `retry()` 重试当前目标，示例的 8 秒是工程取值。
 5. **分别核对侦听器和每次请求的寿命**。在 `setup()` 或 `<script setup>` 同步阶段创建侦听器，数据未就绪时用条件控制回调。普通定时器回调里另建的侦听器不会自动绑定原组件。确需延迟创建时，销毁逻辑要能取消尚未执行的创建任务，并对已经创建的侦听器调用其返回的停止函数。单次请求的清理回调只负责本次执行持有的资源。
@@ -246,7 +246,8 @@ export function parseRuleDetail(payload: unknown, expectedId: string): RuleDetai
 
 export function useRuleDetailVue35(
   ruleId: Ref<string | null>,
-  fetchImpl: typeof globalThis.fetch = globalThis.fetch,
+  // 默认值必须包装调用：裸取 globalThis.fetch 后以普通函数调用，在浏览器中可能因 this 脱离 window 抛 Illegal invocation
+  fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
   const attempt = ref(0);
@@ -353,7 +354,8 @@ export function parseRuleDetailCompat(payload: unknown, expectedId: string): Rul
 
 export function useRuleDetailCompat(
   ruleId: Ref<string | null>,
-  fetchImpl: typeof globalThis.fetch = globalThis.fetch,
+  // 默认值必须包装调用：裸取 globalThis.fetch 后以普通函数调用，在浏览器中可能因 this 脱离 window 抛 Illegal invocation
+  fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
   const attempt = ref(0);
@@ -436,6 +438,13 @@ export function useRuleDetailCompat(
 
 ```ts
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
+
+// 违规零：延迟创建侦听器且丢弃停止函数，组件卸载后旧侦听器仍会被共享 ID 触发
+export function scheduleUnsafeWatch(sharedId: Ref<string>, loadDetail: (id: string) => void) {
+  setTimeout(() => {
+    watch(sharedId, loadDetail); // 返回的停止函数被丢弃，无人能停掉它
+  }, 1000);
+}
 
 export function useUnsafeRuleDetail(ruleId: Ref<string>) {
   const detail = ref<unknown>(null);
@@ -650,7 +659,7 @@ Vue 3.4 以前用 `defineProps` 与 `defineEmits` 配对声明。父表单不读
 
 #### 正文规定
 
-被 `<KeepAlive>` 缓存的页面，区分组件仍在内存与页面仍可见。只服务当前可见页的监听、轮询和订阅应随 `onActivated` 启动，随 `onDeactivated` 停止。启动和释放都要能重复调用，不要同时在挂载和激活时各建一份。
+被 `<KeepAlive>` 缓存的页面，区分组件仍在内存与页面仍可见。只服务当前可见页的监听、轮询和订阅应随 `onActivated` 启动，随 `onDeactivated` 停止。`onDeactivated` 在缓存淘汰/组件卸载时亦会调用，故同一释放逻辑同时覆盖停用与移除，无需再在卸载钩子重复释放同一资源（释放须幂等）。启动和释放都要能重复调用，不要同时在挂载和激活时各建一份。
 
 若订阅会发起请求，停用时还要让旧批次失效。再次激活后即使筛选条件相同，也不能仅凭 `active === true` 接收上次的迟到结果。
 
@@ -772,6 +781,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   Injectable,
   input,
   linkedSignal,
@@ -810,8 +820,10 @@ export class RuleFilterStore {
   `
 })
 export class RuleBoardComponent {
+  private readonly store = inject(RuleFilterStore);
   public readonly rules = input.required<readonly RuleEntry[]>();
-  public readonly keyword = signal('');
+  // 只读视图来自 store，组件内不另维护公开可写 keyword；写入走 store.setKeyword()
+  public readonly keyword = this.store.keyword;
 
   // 合规一：纯 computed() 惰性派生，不原地修改输入数组，无外部副作用
   public readonly filteredRules = computed<readonly RuleEntry[]>(() => {
@@ -893,7 +905,7 @@ export class UnsafeRuleBoardComponent {
 - **跨组件命令式外部库集成**：集成必须接收命令式 API 调用的外部图表、地图或富文本编辑器时，使用 `effect((onCleanup) => ...)` 同步状态并在 `onCleanup` 中释放句柄属于正当用法。
 
 - **当前校验状态（`manual-only`）**：`examples/angular/` 已运行独立 Angular 编译和 `angular-eslint`，其中的纯筛选和实际界面不等于本条正例的自动覆盖。单独验证选择第二行后刷新，若该行仍在，应保留选择。再删除该行，应选择首行，清空列表后为 `null`。
-- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，避免依赖 `allowSignalWrites` 兼容历史坏味道；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。
+- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，不得依赖旧版 `allowSignalWrites` 兼容选项（Angular 22 不应使用、可能已移除，未在线核验前不要按此选项写代码）；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。
 
 #### 依据与边界
 
@@ -928,9 +940,9 @@ export class UnsafeRuleBoardComponent {
    - 确需手动调用 `.subscribe()` 时，**必须**通过 `@angular/core/rxjs-interop` 的 `takeUntilDestroyed()` 绑定组件/指令/服务销毁周期；
    - **严格区分注入上下文**：在字段初始化器或 `constructor` 等注入上下文内可直接调用无参 `takeUntilDestroyed()`；若在 `ngOnInit`、事件回调或异步回调等**非注入上下文**中订阅，**必须**预先在类字段中通过 `private readonly destroyRef = inject(DestroyRef)` 获取句柄，并显式传入 `takeUntilDestroyed(this.destroyRef)`；
    - 对于非 RxJS 资源（`ResizeObserver`、原生 `addEventListener`、`setInterval`、第三方实例），必须通过 `this.destroyRef.onDestroy(() => { ... })` 注册对称清理函数（协同遵守 `FE-PERF-003`）。
-2. **优先使用 `inject()` 声明依赖**：在组件、指令、守卫与服务中优先通过 `inject()` 函数在注入上下文中获取依赖，保持泛型类型完整推导并减少继承链构造器样板。
-3. **强制开启严格模板类型检查**：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。
-4. **遵守 Angular 22.x 官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0` 与 TypeScript `>=6.0.0 <6.1.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。
+2. **优先使用 `inject()` 声明依赖**（LX 工程约定，见来源边界）：在组件、指令、守卫与服务中优先通过 `inject()` 函数在注入上下文中获取依赖，保持泛型类型完整推导并减少继承链构造器样板。
+3. **强制开启严格模板类型检查**（LX 工程约定，见来源边界）：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。`strictInputAccessModifiers` 为可选加严，不在本条强制范围内，示例中出现时须注明可选。
+4. **遵守 Angular 22.x 官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`、TypeScript `>=6.0.0 <6.1.0` 与 RxJS `^6.5.3 || ^7.4.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。矩阵数值以来源登记的官方 Version compatibility 页为准，升级主版本时重新核对，不得照搬到其他主版本。
 5. **按资源实际寿命选作用域**。页面离开就应停止的工作要绑定该组件的 `DestroyRef`。根服务自身的销毁时机通常晚于页面退出。对只允许一个实例的轮询，还要在启动入口检查已有订阅，按业务需要允许提前停止。
 
 #### 原因与典型错误后果
@@ -1011,7 +1023,7 @@ export class MetricsTickerComponent {
 }
 ```
 
-配合 `tsconfig.json` 中的严格 Angular 编译基线：
+配合 `tsconfig.json` 中的严格 Angular 编译基线（其中 `strictInputAccessModifiers` 为可选加严，非本条强制项）：
 
 ```json
 {
@@ -1076,14 +1088,14 @@ export class LeakingTickerComponent implements OnInit {
 - FRAMEWORK · Angular Official Docs — DestroyRef API（2026-12-18）。Angular 22 官方 DestroyRef API 文档规定可通过 inject(DestroyRef) 与 destroyRef.onDestroy(...) 将 DOM 监听、Observer、定时器与 AbortController 等非 RxJS 资源绑定到宿主销毁周期自动清理。 适用于 Angular 依赖注入管理的组件、指令与非根服务；应用级 providedIn: root 单例仅在应用销毁时触发 DestroyRef。
 - FRAMEWORK · Angular Official Docs — takeUntilDestroyed (@angular/core/rxjs-interop)（2026-12-18）。Angular takeUntilDestroyed 在对应上下文销毁时完成数据流。可在注入上下文内省略参数，普通事件回调等注入上下文之外的调用需传入已有的 DestroyRef。 仅适用于 RxJS Observable 订阅清理；模板 AsyncPipe 与 toSignal() 已内置销毁绑定。
 - FRAMEWORK · Angular Official Docs — Version Compatibility（2026-12-18）。Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript &gt;=6.0.0 &lt;6.1.0 与 RxJS ^6.5.3 || ^7.4.0。 本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版要求开启模板严格类型检查（strictTemplates: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。 适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版要求优先 inject() 声明依赖、开启模板严格类型检查（strictTemplates: true 与 strictInjectionParameters: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先与 strictTemplates/strictInjectionParameters 强制开启为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。 适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。
 
 #### 人工评审要点
 
 - 核对所有手动 .subscribe() 是否绑定 takeUntilDestroyed()（或在非注入上下文中显式传入 this.destroyRef），且无未释放的长生命周期订阅
 - 核对 DOM 事件监听、ResizeObserver、setInterval 及第三方实例是否通过 inject(DestroyRef).onDestroy(...) 对称释放
 - 核对 tsconfig.json 的 angularCompilerOptions 是否显式开启 strictTemplates: true 与 strictInjectionParameters: true，未降级关闭
-- 核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0）
+- 核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0，RxJS ^6.5.3 || ^7.4.0）
 
 ---
 
@@ -1105,7 +1117,7 @@ export class LeakingTickerComponent implements OnInit {
 
 #### 原因与典型错误后果
 
-重复的键会使多行对应同一身份。按对象引用跟踪时，接口重新构造整批记录又可能导致整表重建。Angular 的 `@for` 还可能在对象引用不变时复用行视图，导致依赖构造器清空的校验错误残留。
+重复的键会使多行对应同一身份。按对象引用跟踪时，接口重新构造整批记录又可能导致整表重建。若指望改跟踪字段或构造器重跑来清空草稿，行视图被复用时校验错误与旧草稿可能残留，因此重置必须显式处理（见正例）。
 
 #### 正例
 
@@ -1117,6 +1129,21 @@ export class LeakingTickerComponent implements OnInit {
 } @empty {
 <p>尚未添加明细</p>
 }
+```
+
+编辑器按输入身份显式重置草稿与校验，不靠 track 字段变化或构造器重跑：
+
+```ts
+// app-quantity 内部（片段）：line 身份变化时草稿回到新行值、校验清空
+readonly line = input.required<Line>();
+readonly draft = linkedSignal({
+  source: this.line,
+  computation: (line) => line.quantity
+});
+readonly error = linkedSignal({
+  source: this.line,
+  computation: () => null as string | null
+});
 ```
 
 #### 反例
@@ -1135,7 +1162,7 @@ export class LeakingTickerComponent implements OnInit {
 
 #### 依据与边界
 
-- FRAMEWORK · Angular — Control flow（2026-12-18）。@for 使用 track 对应数据与视图。当前 Angular 可在对象引用不变而跟踪字段改变时复用视图。 用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 \*ngFor。
+- FRAMEWORK · Angular — Control flow（2026-12-18）。@for 使用 track 对应数据与视图，track 表达式决定行身份。不要依赖改 track 字段来重建视图：对象引用不变而跟踪字段改变时的复用行为未在线核验原文，不作为本条断言。 用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 \*ngFor。
 
 #### 人工评审要点
 
@@ -1234,9 +1261,16 @@ export class CountControl {
 
 #### 正例
 
-字段放在组件注入上下文中。`parseRows` 对 `unknown` 做运行时校验，失败时抛错。`SearchState` 区分空闲、加载、失败和已加载，已加载的空数组表示没有匹配。
+字段放在组件注入上下文中（片段：imports 省略，`HttpClient`/`inject`/`signal`/`Subject` 与 RxJS 操作符按项目实际导入）。`parseRows` 对 `unknown` 做运行时校验，失败时抛错。`SearchState` 区分空闲、加载、失败和已加载，已加载的空数组表示没有匹配。`startWith(loading)` 使加载态在去抖等待期间即显示，这是本例的有意行为；若产品要求去抖后再显示加载，须把 `startWith` 移到延迟之后并同步检查方式。
 
 ```ts
+type SearchState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  | { kind: 'ready'; rows: readonly unknown[] };
+declare function parseRows(raw: unknown): readonly unknown[];
+
 private readonly http = inject(HttpClient);
 private readonly terms = new Subject<string>();
 readonly state = signal<SearchState>({ kind: 'idle' });
@@ -1247,7 +1281,9 @@ constructor() {
       const q = text.trim();
       if (!q) return of({ kind: 'idle' } as const);
       return timer(200).pipe(
-        switchMap(() => this.http.get<unknown>('/api/stock', { params: { q }, timeout: 8000 })),
+        switchMap(() =>
+          this.http.get<unknown>('/api/stock', { params: { q } }).pipe(timeout(8000))
+        ),
         map((raw) => ({ kind: 'ready', rows: parseRows(raw) } as const)),
         catchError(() => of({ kind: 'error' } as const)),
         startWith({ kind: 'loading' } as const)
@@ -1283,7 +1319,7 @@ this.terms
 
 #### 依据与边界
 
-- FRAMEWORK · Angular — Making HTTP requests（2026-12-18）。HttpClient 的请求 Observable 在订阅时发出，解除订阅可中止在途操作。类型参数不验证响应。 取消客户端等待不能证明服务端写操作未执行。
+- FRAMEWORK · Angular — Making HTTP requests（2026-12-18）。HttpClient 的请求 Observable 在订阅时发出，解除订阅可中止在途操作。类型参数不验证响应。 取消客户端等待不能证明服务端写操作未执行。本条不使用 HttpClient 的 timeout 选项（其引入版本未在条文中交代、未在线核验），截止时间统一用 RxJS timeout() 操作符实现。
 - OFFICIAL · RxJS — switchMap（2026-12-18）。switchMap 收到新值后取消上一个内部订阅，只转发最新内部流。 仅适用于旧结果可丢弃的查询。
 - OFFICIAL · RxJS — catchError（2026-12-18）。catchError 返回用于替换出错源的流，放置层级决定哪个流会结束。 在单次请求内部恢复属于本场景的设计选择。
 - FRAMEWORK · Angular Official Docs — takeUntilDestroyed (@angular/core/rxjs-interop)（2026-12-18）。takeUntilDestroyed 将订阅绑定到指定销毁作用域。 必须选用实际拥有搜索视图的 DestroyRef。
@@ -1314,7 +1350,7 @@ this.terms
    - `$derived` 与 `$derived.by` 内部**严禁**修改任何其他 `$state` 变量（Svelte 5 运行期会主动抛出 `state_unsafe_mutation` 错误）、发起异步请求、修改 DOM 或原地变更上游数组/对象（如 `items.sort()`）；
    - 需要排序、反转或分组时，必须先基于副本（如 `[...items].sort(...)`）计算并返回新派生值。
 3. **严格区分 Runes 模式与旧版模式边界，禁止混用**：
-   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置（Svelte 独立工程的 `svelte.config.js` 或 SvelteKit 3 的 `vite.config.ts`）开启 `compilerOptions: { runes: true }`，该组件即进入 **Runes 模式**；
+   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置开启 `compilerOptions: { runes: true }`（配置位置以项目锁定版本的官方文档为准，常见为 `svelte.config.js` 或 Vite 插件选项；SvelteKit 版本与配置位置未在线核验前不得写死照抄），该组件即进入 **Runes 模式**；
    - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`）。`createEventDispatcher` 在 Svelte 5 已弃用，凌霄版新组件使用回调属性。这项选择与编译器禁止 `$:` 的性质不同。
    - 对存量 Svelte 4 组件执行渐进迁移时，必须以**单组件完整迁移**为最小交付单位，禁止半迁移混写。
 
@@ -1445,6 +1481,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 2. **严禁用 `$effect` 同步可由 `$derived` 表达的状态**：
    - 不得声明一个多余的 `$state` 再在 `$effect` 中根据其他 `$state`/`$props` 赋值更新；
    - 由用户点击、输入提交等显式交互引发的业务操作（如提交表单、保存设置）应直接放在事件处理函数中执行，不得通过改写标记状态再由 `$effect` 间接监听触发。
+   - 界定：异步请求的加载/结果/错误状态是外部系统同步的结果，可在 `$effect` 内写入（如正例的 `detail`/`loading`/`errorMessage`）；能由现有状态同步推导的值仍必须用 `$derived`，不得借此把派生镜像塞进 `$effect`。
 3. **始终返回对称清理（Teardown）函数**：凡在 `$effect` 内部注册事件监听、定时器、观察者、第三方外部实例或发起异步请求，**必须**在 `$effect` 回调末尾 `return () => { ... }` 释放对应资源并中止未完成请求。Svelte 会在依赖变更重新运行 `$effect` 之前以及组件销毁时自动调用该清理函数。
 4. **在同步执行阶段显式读取全部依赖**：`$effect` 只自动追踪**同步执行期间**读取的 Rune 状态；位于 `await` 之后或 `setTimeout`/事件回调内部首次读取的 `$state` 不会被注册为依赖。异步型 `$effect` 必须在函数体顶部同步捕获所需依赖，并在清理函数与提交点结合 `AbortController` 与局部 `cancelled` 标志防乱序写回（参见 `FE-ASYNC-001`）。
 
@@ -1788,6 +1825,8 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 <p>共 {count} 行</p>
 ```
 
+`export function replaceBatch` 是组件实例方法、不是模块导出：父级以 `bind:this` 取得实例后调用，如 `let board; <BatchBoard bind:this={board} />` 后 `board.replaceBatch(next)`。不需要父级命令式调用时，优先用回调/属性传新批次，避免引入未讲解的导出机制。
+
 #### 反例
 
 ```svelte
@@ -1808,7 +1847,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 
 #### 依据与边界
 
-- FRAMEWORK · Svelte — $state（2026-12-18）。$state.raw 不为普通数据创建深层响应式代理，更新容器需重新赋值。 优化是否值得取决于数据与更新方式，raw 不会冻结对象。
+- FRAMEWORK · Svelte — $state（2026-12-18）。$state.raw 不为普通数据创建深层响应式代理，更新容器需重新赋值。 优化是否值得取决于数据与更新方式，raw 不会冻结对象。组件导出函数经 bind:this 调用的用法来源登记尚无对应条目，补登记前按本条说明的调用方式使用，不得误作模块导出。
 
 #### 人工评审要点
 

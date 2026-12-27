@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "totalRules": 122,
   "usage": {
     "purpose": "Candidate discovery from task wording, manually mapped code observations, framework, version, runtime and phase.",
@@ -4457,7 +4457,7 @@
     },
     {
       "id": "FE-PERF-003",
-      "titleZh": "事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放",
+      "titleZh": "长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放",
       "titleEn": "Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit",
       "level": "强制",
       "codeSignals": [
@@ -4927,8 +4927,8 @@
     },
     {
       "id": "FE-ENG-002",
-      "titleZh": "明确构建编译目标、运行时能力与环境变量边界并审慎引入第三方依赖",
-      "titleEn": "Separate build targets, runtime capabilities, and env boundaries while governing third-party dependencies",
+      "titleZh": "明确构建编译目标、运行时能力与环境变量边界",
+      "titleEn": "Separate build targets, runtime capabilities, and env boundaries",
       "level": "推荐",
       "codeSignals": [],
       "keywordsZh": [

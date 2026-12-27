@@ -2,7 +2,7 @@
 
 # 12 网络请求、API 契约与异步竞态治理
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **9** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **9** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -37,12 +37,15 @@
    - **主动取消（保留 `AbortSignal` 原始 `reason`）**：按 WHATWG Fetch `#dom-global-fetch` 步骤，在 `new Request(...)` 之后、发包之前及 `fetch()`/`response.text()` 异常分支检查 `signal.aborted`，原样上抛 `signal.reason`（支持 `AbortSignal.abort(new Error('...'))`、字符串等任意自定义 reason 以及默认 `AbortError`），**禁止将自定义 abort reason 误报为网络故障或请求构造错误**；
    - **请求发送与传输失败（`network`）**：`new Request(url, init)` 成功且未中止的前提下，`fetch(request)` 仍以非中止异常拒绝时（断网、DNS 失败、TLS 握手失败、连接重置、CORS 或 CSP 阻断），统一归类为 `network`。依据 WHATWG Fetch 规范，平台故意对上述故障返回不透明 `TypeError`，JS 无法可靠细分具体传输子因，不得通过匹配引擎英文消息文本伪造细分归类；
    - **HTTP 非预期状态（`http`）**：不得将所有非 `200` 一概视为错误（如 `201`、`204` 依契约判定）；但对要求返回 JSON 响应体的接口，必须显式校验 `response.ok`（`200–299`）并拒绝 `204`、`205`、`304` 等 _null body status_；
-   - **媒体类型不合约（`invalid-contract`）**：状态通过后、读体前检查 `Content-Type`。Rule Explorer 的 `index.json` 与 `rules/<id>.json` 只接受 `application/json`，可带一个 `charset=utf-8` 参数（值可加双引号，大小写不敏感）。缺头、其他类型或额外参数均拒绝，即使字节恰好是合法 JSON 也不能展示或缓存。两个读取入口用 `cache: 'no-store'` 绕过浏览器 HTTP 缓存，让重试能取回修正后的响应。这是样板的端点约定，其他接口应按各自契约判定。
+   - **媒体类型不合约（`invalid-contract`）**：状态通过后、读体前按接口契约检查 `Content-Type`：契约声明的媒体类型（含 `+json` 后缀类型）与参数白名单须逐项核对，缺头或不合约即拒绝，即使字节恰好是合法 JSON 也不能展示或缓存。参数是否允许、允许哪些值由各接口契约决定，不是通用通则。
    - **响应体读取失败（`body-read`）**：收到预期 HTTP 响应后，单独执行 `await response.text()` 读取响应体；若流中断或 body 不可用抛出非中止异常，归类为 `body-read`，**不得将其误报为“非法 JSON”**；
    - **JSON 语法错误（`invalid-json`）**：响应体完整读出后单独执行 `JSON.parse(rawText)`，解析失败归类为 `invalid-json`；
    - **数据结构与业务不变量不符（`invalid-contract`）**：先视为 `unknown`，经分层的运行期解析器校验后再进入状态层：
-     - **JSON Schema 契约层**（`json-schema-draft-07-validation`、`ajv-json-schema-minlength`、`ajv-ucs2length-source`）：完整覆盖 `schemas/rule-detail.schema.json` 与 `schemas/rule-index.schema.json` 的全部必填字段、正则/枚举、`additionalProperties: false` 与 `minLength`；其中 `minLength` 必须按 **Unicode 码点**计数（遵循 JSON Schema Draft-07 §6.3.2，并与仓库锁定的 Ajv 8.20.0 默认 `ucs2length` 精确对齐），**禁止使用 JavaScript `String.length`（UTF-16 码元计数）代替 Schema 字符长度**，也不按字素簇合并，不静默做 Unicode 归一化或删改原始文本；
-     - **凌霄版额外业务约束层**（`lx-engineering-policy`，并在源文档校验 `scripts/lib/rule-validator.mjs`、生成器 `scripts/lib/generator-core.mjs` 与运行时 `examples/rule-explorer/src/contracts.ts` 三端同步执行）：拒绝纯空白字符串（含 ASCII 空白、全角空格 `U+3000` 等，覆盖 `verification.checkers[].ruleKey` 等标识与文本字段）且要求带长度阈值字段 `trim()` 后的有效内容仍达到至少对应阈值个 Unicode 码点（例如 `titleZh`/`titleEn` 至少 4、`summaryEn` 至少 12、`chapterTitleZh`/`domainNameZh` 至少 2、`sections.*` 至少 10），同时校验索引 ID 唯一性、`compactId`/`detailPath` 规范对齐、非负整数 `levelCounts` 实际分布对齐，以及详情 `payload.id === expectedRuleId`。
+     - **契约层**：用接口的正式契约（JSON Schema 或等效运行期解析器）完整校验必填字段、类型、正则/枚举与是否允许额外字段；长度约束的计数口径（码点/码元/字素簇）必须与契约定义一致并写明，**禁止用与契约口径不同的计数方式代替**，不静默做 Unicode 归一化或删改原始文本；
+     - **业务不变量层**：在契约层之上校验跨字段关系（如返回标识与请求目标一致、集合内标识唯一、汇总数与明细对齐、纯空白不算有效内容），这类约束属于各产品自己的业务规则，须在契约或代码中显式登记，不得冒充通用标准。
+
+   > **样板专属约束（Rule Explorer，仅本仓样板适用，不是通用强制条款）**：`index.json` 与 `rules/<id>.json` 只接受 `application/json`，可带一个 `charset=utf-8` 参数（值可加双引号，大小写不敏感），缺头、其他类型或额外参数均拒绝；两个读取入口用 `cache: 'no-store'`。契约文件为 `schemas/rule-detail.schema.json` 与 `schemas/rule-index.schema.json`（`additionalProperties: false`）；`minLength` 按 Unicode 码点计数（JSON Schema Draft-07 §6.3.2，与本仓锁定 Ajv 8.20.0 默认 `ucs2length` 对齐），禁止用 `String.length` 代替。额外业务约束：拒绝纯空白字符串（含 `U+3000`），带长度阈值字段 `trim()` 后仍须达到阈值个码点（共 16 个字段位置，如 `titleZh`/`titleEn` 至少 4、`summaryEn` 至少 12），并校验索引 ID 唯一、`compactId`/`detailPath` 对齐、`levelCounts` 分布对齐与 `payload.id === expectedRuleId`；该约束在源文档校验、生成器与运行时解析器三端同步执行。下游项目只应借鉴分层方法，不得把上述文件名、正则与阈值当作通用要求。
+
 2. **禁止仅用 TypeScript 的 `as` 类型断言替代运行时校验**；任何正式 JSON Schema 判为无效的数据**不得**由运行期解析器接受，也不得为了迁就宽松解析器而削弱正式 Schema；同时任何违反额外非空白业务约束的源数据必须在生成阶段即被拒绝，确保合法生成产物在运行时与浏览器中均可稳定加载。
 
 #### 原因与典型错误后果
@@ -57,19 +60,13 @@
 
 #### 正例
 
-下例改编自本仓 `examples/rule-explorer/src/loader.ts`，将超时控制简化到调用层，假定传入的传输实现遵守取消信号。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
+下例改编自本仓 `examples/rule-explorer/src/loader.ts`（样板实现，依赖仓内 `parseRuleDetailDocument`，不可直接移植；可移植的最小解析器形态见代码块末尾 `parseMinimalDetail`）。超时用竞速停等实现（与 `FE-API-002` 同一口径）：即使传输层忽略取消信号，调用方也会在截止时间停止等待，但底层请求可能仍在继续，写操作的结果未确认判定仍按 `FE-API-002`。取消判定统一以 `signal.aborted`/`signal.reason` 为准，不以错误名为 `AbortError` 单独判定——非本信号产生的 `AbortError` 不得冒充本次取消。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
 
 ```ts
 import { RULE_ID_RE, parseRuleDetailDocument } from './contracts.js';
 import { RuleDataError, type RuleDetailDocument } from './types.js';
 
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
-
-export function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException
-    ? error.name === 'AbortError'
-    : error instanceof Error && error.name === 'AbortError';
-}
 
 function getAbortReason(signal: AbortSignal, fallbackCause?: unknown): unknown {
   if (signal.reason !== undefined) {
@@ -115,9 +112,7 @@ export async function fetchJsonChecked(
     if (signal.aborted) {
       throw getAbortReason(signal, cause);
     }
-    if (isAbortError(cause)) {
-      throw cause;
-    }
+    // 非本信号产生的 AbortError 不在此冒充取消，按传输失败归类
     if (cause instanceof RuleDataError) {
       throw cause;
     }
@@ -168,9 +163,6 @@ export async function fetchJsonChecked(
     if (signal.aborted) {
       throw getAbortReason(signal, cause);
     }
-    if (isAbortError(cause)) {
-      throw cause;
-    }
     throw new RuleDataError(
       'body-read',
       targetId
@@ -207,25 +199,48 @@ export async function fetchRuleDetailChecked(
   }
   // 调用层为整个 JSON 请求设限，读取及解析结束后再释放资源。
   const controller = new AbortController();
-  const cancel = () => controller.abort(signal?.reason);
   if (signal?.aborted) throw signal.reason;
+  // 竞速停等（与 FE-API-002 一致）：传输层忽略取消信号时调用方仍按时停止等待
+  let stop!: (reason: unknown) => void;
+  const stopped = new Promise<never>((_resolve, reject) => {
+    stop = (reason) => {
+      reject(reason);
+      controller.abort(reason);
+    };
+  });
+  const cancel = () => stop(signal?.reason);
   signal?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(
-    () => controller.abort(new DOMException('详情加载超时', 'TimeoutError')),
-    8_000
-  );
+  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000);
   try {
-    const payload = await fetchJsonChecked(
-      fetchImpl,
-      url,
-      { signal: controller.signal, cache: 'no-store' },
-      expectedRuleId
-    );
+    const payload = await Promise.race([
+      fetchJsonChecked(
+        fetchImpl,
+        url,
+        { signal: controller.signal, cache: 'no-store' },
+        expectedRuleId
+      ),
+      stopped
+    ]);
     return parseRuleDetailDocument(payload, expectedRuleId);
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', cancel);
   }
+}
+
+// 可移植的最小解析器形态：不依赖本仓 Schema 文件，unknown 进、校验后出
+export function parseMinimalDetail(
+  payload: unknown,
+  expectedId: string
+): { readonly id: string; readonly title: string } {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    throw new Error('详情响应不是对象');
+  }
+  const record = payload as Record<string, unknown>;
+  if (record.id !== expectedId || typeof record.title !== 'string' || !record.title.trim()) {
+    throw new Error('详情响应字段无效或编号不匹配');
+  }
+  return { id: expectedId, title: record.title };
 }
 ```
 
@@ -319,7 +334,7 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 
 #### 正例
 
-本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，保存已用键对应的请求正文以阻止同键换载荷。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
+本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期，过期清理），以阻止同键换载荷且不长期保留正文。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -355,7 +370,7 @@ export async function fetchAndReadTextWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
-  fetchImpl: FetchLike = globalThis.fetch
+  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args)
 ): Promise<{ readonly response: Response; readonly rawText: string }> {
   const controller = new AbortController();
   const externalSignal = init.signal;
@@ -410,9 +425,11 @@ export type OrderSubmissionResult =
       readonly status: 'outcome-uncertain';
       readonly cause: 'caller-abort';
       readonly reason: unknown;
-      readonly safeToRetryWithSameKey: false;
+      // 与其他未确认分支同一口径：仅服务端真幂等且同键同载荷时才为 true，不因取消而硬编码 false
+      readonly safeToRetryWithSameKey: boolean;
       readonly message: string;
     }
+  | { readonly status: 'request-error'; readonly message: string }
   | { readonly status: 'aborted'; readonly reason: unknown; readonly message: string };
 
 export interface OrderSubmitOptions {
@@ -420,6 +437,8 @@ export interface OrderSubmitOptions {
   readonly fetchImpl?: FetchLike;
   /** 仅当服务端明确契约化实现了真幂等存储校验时才可设为 true，绝不能仅凭请求头存在推断 */
   readonly serverIdempotencyGuaranteed?: boolean;
+  /** 意图登记保留期，须不超过服务端幂等承诺有效期；过期即清理，只存载荷摘要不存正文 */
+  readonly intentTtlMs?: number;
 }
 
 export interface OrderSubmitCallOptions {
@@ -438,9 +457,24 @@ export function createOrderSubmitter(
   ) => Promise<OrderSubmissionResult>;
 } {
   const timeoutMs = options.timeoutMs ?? 10_000;
-  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
-  const intents = new Map<string, string>();
+  const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
+  const intents = new Map<string, { readonly digest: string; readonly expiresAt: number }>();
+  const digestOf = (body: string): string => {
+    // 示例用长度+FNV 摘要避免长期保留请求正文；生产环境应换为抗碰撞摘要（如 SHA-256）
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < body.length; i += 1) {
+      hash ^= body.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return `${body.length}:${(hash >>> 0).toString(16)}`;
+  };
+  const pruneIntents = (now: number): void => {
+    for (const [key, entry] of intents) {
+      if (entry.expiresAt <= now) intents.delete(key);
+    }
+  };
   let inFlight = false;
 
   return {
@@ -464,25 +498,36 @@ export function createOrderSubmitter(
       const trimmedKey = callOptions.idempotencyKey?.trim() ?? '';
       const safeToRetryWithSameKey = serverIdempotencyGuaranteed && trimmedKey.length >= 8;
 
+      // 分阶段（协同 FE-API-001）：序列化与请求头构造在发出请求之前完成，
+      // 其抛错（循环引用、BigInt、非法头值）是 request-error，请求未发出，绝不能判为 network 未确认
+      let body: string;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      try {
+        body = JSON.stringify(payload);
+        if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;
+        new Headers(headers); // 校验头值合法性，非法在此抛错而非进入网络 catch
+      } catch {
+        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };
+      }
+
+      pruneIntents(Date.now());
+      if (trimmedKey.length > 0) {
+        const existing = intents.get(trimmedKey);
+        if (existing && existing.digest !== digestOf(body)) {
+          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
+        }
+        intents.set(trimmedKey, { digest: digestOf(body), expiresAt: Date.now() + intentTtlMs });
+      }
+
       inFlight = true;
       try {
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        const body = JSON.stringify(payload);
-        if (trimmedKey.length > 0) {
-          if (intents.has(trimmedKey) && intents.get(trimmedKey) !== body) {
-            return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
-          }
-          intents.set(trimmedKey, body);
-          headers['Idempotency-Key'] = trimmedKey;
-        }
-
         const { response, rawText } = await fetchAndReadTextWithTimeout(
           submitUrl,
           {
             method: 'POST',
             headers,
             body,
-            redirect: 'error',
+            redirect: 'error', // 示例契约：写接口不跟随重定向；通用项目按接口契约决定，勿照抄为通则
             signal: externalSignal
           },
           timeoutMs,
@@ -510,6 +555,21 @@ export function createOrderSubmitter(
             httpStatus: response.status,
             safeToRetryWithSameKey,
             message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+          };
+        }
+
+        // 解析回执前先核媒体类型（协同 FE-API-001）：非 JSON 响应即使状态码吻合也不能当回执解析
+        const mediaType = (response.headers.get('content-type') ?? '')
+          .split(';', 1)[0]
+          ?.trim()
+          .toLowerCase();
+        if (mediaType !== 'application/json' && !mediaType?.endsWith('+json')) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 
@@ -573,8 +633,10 @@ export function createOrderSubmitter(
             status: 'outcome-uncertain',
             cause: 'caller-abort',
             reason: externalSignal.reason,
-            safeToRetryWithSameKey: false,
-            message: '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'
+            safeToRetryWithSameKey,
+            message: safeToRetryWithSameKey
+              ? '已停止等待，订单提交结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
+              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'
           };
         }
         if (error instanceof TimeoutError) {
@@ -687,12 +749,28 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。
 
 ```ts
-type Filter = { state: 'open' | 'paid'; order: 'newest' | 'oldest' };
-function firstPage({ state, order }: Filter) {
-  return { state, order };
+// 筛选、排序、页大小与可见范围共同组成一次查询；本例无可见范围维度时须注明，
+// 有则一并入 Filter。改页大小能否沿用游标按契约决定（见例外），默认视为新查询。
+type Filter = {
+  state: 'open' | 'paid';
+  order: 'newest' | 'oldest';
+  pageSize: number;
+};
+function firstPage({ state, order, pageSize }: Filter) {
+  return { state, order, pageSize };
 }
+const seenCursors = new Set<string>();
 function continuePage(query: Filter, page: { next?: string | null }) {
   if (page.next == null) return null;
+  // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
+  if (page.next.trim().length === 0) {
+    throw new Error('分页令牌为空，响应不符合契约');
+  }
+  // 重复令牌停载并报告异常，防止自动加载死循环（调用层若已负责，须在此注明）
+  if (seenCursors.has(page.next)) {
+    throw new Error('分页令牌重复，已停止自动加载');
+  }
+  seenCursors.add(page.next);
   return { ...firstPage(query), cursor: page.next };
 }
 ```
@@ -739,7 +817,7 @@ const atEnd = response.rows.length < 20;
 
 - 标识按契约保持原值，包括前导零和大小写。超出安全整数范围的 ID 与服务端约定用文本等无损表示，禁止把已经舍入的数字转成字符串补救。
 - 金额明确币种和小数位，分开显示格式与提交值。使用最小单位整数时，先确认范围安全。日期要区分日历日、带偏移的时刻与业务时区。
-- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。
+- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别（缺字段与 `null` 的语义以接口契约本身为准；PATCH 背景可参考 RFC 5789 与 JSON Merge Patch RFC 7396，但不替代契约约定）。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。
 
 #### 原因与典型错误后果
 
@@ -754,6 +832,18 @@ type NoteEdit = { kind: 'keep' } | { kind: 'clear' } | { kind: 'replace'; text: 
 function toPatch(id: string, note: NoteEdit) {
   if (note.kind === 'keep') return { id };
   return { id, note: note.kind === 'clear' ? null : note.text };
+}
+
+// 金额用最小单位整数提交（分），显示格式与提交值分开；零是有效值，不得用 || 回退
+function toAmountPatch(id: string, amountCents: number) {
+  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围');
+  return { id, amountCents };
+}
+
+// 未知枚举只显示待识别，不开放依赖该状态的动作
+const KNOWN_STATES = new Set(['open', 'paid', 'closed']);
+function canApprove(state: string): boolean {
+  return KNOWN_STATES.has(state) && state === 'open';
 }
 ```
 
@@ -798,7 +888,7 @@ const canApprove = state !== 'closed'; // 未识别的新状态也被放行
 
 遇到 `401`，先按认证挑战与业务契约决定能否续期。允许续期时，同一会话的并发失败共享一次进行中的刷新，给刷新设置截止时间，刷新接口本身不得进入同一重试流程。失败时结束所有等待，集中引导登录。续期成功只对仍属原会话、契约允许且尚未重放的请求进行有界恢复。
 
-`403` 表示服务端理解但拒绝履行。给出可行的返回路径或经确认的申请入口，禁止用相同凭据不停重试。切换账号、角色范围或租户时立即撤销旧会话的显示和重放资格，刷新结果本身也要重新核对会话。敏感页面按安全策略撤下已无权展示的内容。
+`403` 表示服务端理解但拒绝履行。给出可行的返回路径或经确认的申请入口，禁止用相同凭据不停重试。例外：契约明确标识为 CSRF 令牌过期、step-up 重新认证等情形时，按契约走重新认证/刷新令牌流程，而不是当作最终拒绝；无明确标识时不得自行猜测。切换账号、角色范围或租户时立即撤销旧会话的显示和重放资格，刷新结果本身也要重新核对会话。敏感页面按安全策略撤下已无权展示的内容。
 
 不得把网络断开、跨域阻断或隐藏资源存在性的 `404` 一律当作登录失效。写操作转 `FE-API-002` 核对结果，不能在换号后代替前一用户重发。
 
@@ -811,10 +901,19 @@ const canApprove = state !== 'closed'; // 未识别的新状态也被放行
 下例只做恢复分流。每次登录或切换授权范围都会创建新的会话对象。调用方在共享刷新完成和最终提交结果前再核对一次对象身份。
 
 ```ts
-function recovery(status: number, sameSession: boolean, canRenew: boolean, replayed: boolean) {
+// canRenew 必须由 WWW-Authenticate 挑战与业务契约共同判定，不得只凭状态码猜测
+// operation 区分读/写：写操作默认不自动重放，续期后按 FE-API-002 核对结果再决定
+function recovery(
+  status: number,
+  sameSession: boolean,
+  canRenew: boolean,
+  replayed: boolean,
+  operation: 'read' | 'write'
+) {
   if (!sameSession) return 'discard';
   if (status === 403) return 'denied';
   if (status !== 401) return 'other';
+  if (operation === 'write') return canRenew ? 'renew-then-reconcile' : 'sign-in';
   return canRenew && !replayed ? 'join-refresh' : 'sign-in';
 }
 ```
@@ -870,18 +969,28 @@ if (response.status === 401 || response.status === 403) {
 
 #### 正例
 
-下例只处理已校验类型、状态枚举和任务归属的回执，`ids` 为本次不重复的项标识。重复回执一律转人工或服务端核对。
+下例只处理已校验类型、状态枚举和任务归属的回执（`status` 枚举校验在调用前完成，函数内不再重复校验，接入时须保证该前置成立）。`operationIds` 为本次不重复的操作标识（同一实体多次出现时每项独立标识，禁止传实体 ID 导致 Map 塌缩）。重复回执一律转人工或服务端核对；无关标识标记契约异常并保留其余对账结果，不整批丢弃。
 
 ```js
-function reconcile(ids, receipts) {
-  const result = new Map(ids.map((id) => [id, 'unknown']));
+function reconcile(operationIds, receipts) {
+  const result = new Map(operationIds.map((id) => [id, 'unknown']));
   const seen = new Set();
+  const contractAnomalies = [];
   for (const { id, status } of receipts) {
-    if (!result.has(id)) throw new Error('回执包含本批次之外的记录，请核对任务');
+    if (!result.has(id)) {
+      // 无关标识：标记契约异常并保留其余对账结果，已确认成功项仍可呈现
+      contractAnomalies.push(id);
+      continue;
+    }
     result.set(id, seen.has(id) ? 'unknown' : status);
     seen.add(id);
   }
-  return result;
+  // 汇总对账：各项计数之和必须等于原提交数
+  const counts = {};
+  for (const status of result.values()) counts[status] = (counts[status] ?? 0) + 1;
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致');
+  return { result, counts, contractAnomalies };
 }
 ```
 
@@ -923,7 +1032,7 @@ await approveAgain(retry);
 
 #### 正文规定
 
-为每个待传文件分配本地项标识和当前尝试标识。展示排队、传输、服务端处理和可用状态。失败分清可修正、可续传与需核实。禁止用文件名作为唯一键，也不能把读完本地文件或发送进度到达 100% 当成已可用。
+为每个待传文件分配本地项标识和当前尝试标识。展示排队、传输、服务端处理和可用状态。传输进度实现手段须写明：`fetch` 上传进度支持有限，需要真实进度时用 `XMLHttpRequest` 的 upload progress 或流式请求体（并探测支持）；不支持时降级为不确定进度指示，不得伪造百分比。失败分清可修正、可续传与需核实。禁止用文件名作为唯一键，也不能把读完本地文件或发送进度到达 100% 当成已可用。
 
 - 对浏览器原生 `FormData` 直交 `fetch` 的请求，让浏览器生成包含边界的 `Content-Type`。复用 JSON 请求封装时检查它没有强制写入默认 JSON 请求头。
 - 仅凭 `202` 或已收齐分片不能确认入库。保存任务号，按截止时间、退避和取消约定查询，直到取得匹配的文件标识与可用状态。提交业务表单时重新核对附件归属。
@@ -939,7 +1048,17 @@ await approveAgain(retry);
 // upload 在请求层处理截止时间、状态与回执校验，返回受理中或已可用的对象。
 const data = new FormData();
 data.append('attachment', file, file.name);
-const receipt = await upload(data, attempt.signal);
+let receipt;
+try {
+  receipt = await upload(data, attempt.signal);
+} catch (error) {
+  // 超时/断连但服务端可能已受理：结果未确认，凭任务号/尝试标识核实，不得直接判失败或盲目重传
+  if (attempts.get(rowId) === attempt) {
+    showUncertain(rowId, attempt.id);
+    await reconcileUploadByAttempt(attempt.id);
+  }
+  throw error;
+}
 if (attempts.get(rowId) === attempt) {
   showReceipt(rowId, receipt);
 } else {
@@ -1002,7 +1121,7 @@ rows[file.name].state = 'ready'; // HTTP 失败或仍待扫描也显示成功
 
 #### 正例
 
-示例展示已授权的小型纯文本报表。服务端限制体积，契约为 `200 text/plain` 且字节非空。调用方在发起新查询时先 `clear()`，用请求层控制超时、重定向和取消。只将当代响应传入 `show`，失败时显示错误，卸载时调用 `clear()`。此例不提供通用预览能力。
+示例展示已授权的小型纯文本报表。服务端限制体积，契约为 `200 text/plain` 且字节非空。调用方在发起新查询时先 `clear()`，用请求层控制超时、重定向和取消。只将当代响应传入 `show`，失败时显示错误，卸载时调用 `clear()`。替换策略：本例 `show` 先 `clear()` 再校验，校验失败时旧入口已被撤下；若产品要求保留旧入口，须先校验新响应再替换，并在契约中写明。按契约需要核对 `Content-Disposition` 文件名与校验和时，在发布入口前一并校验。此例不提供通用预览能力。
 
 ```html
 <a id="report" download="report.txt" hidden>下载报表</a>
@@ -1114,7 +1233,7 @@ function bindReport(link) {
 
 #### 正例
 
-下面的守卫只管理请求代次和界面状态。传入的 `fetcher` 若读取普通 JSON，须按 `FE-API-002` 在请求层设置覆盖等头和读体的截止时间，并转发守卫传入的取消信号。即便目标不变也应能超时退出，再次调用 `load` 可重试。
+下面的守卫只管理请求代次和界面状态。传入的 `fetcher` 若读取普通 JSON，须按 `FE-API-001` 在请求层设置覆盖等头和读体的截止时间（总截止做法另见 FE-API-002），并转发守卫传入的取消信号。即便目标不变也应能超时退出，再次调用 `load` 可重试。加载期间保留的旧 `data` 须配合 `loading` 呈现遮蔽/标注，或以 `dataToken` 标明其代次，界面不得把旧结果当当前结果展示。
 
 ```ts
 export class LatestDetailGuard<T> {
@@ -1122,6 +1241,7 @@ export class LatestDetailGuard<T> {
   private controller: AbortController | null = null;
   public loading = false;
   public data: T | null = null;
+  public dataToken = 0; // data 所属代次，界面据此判断旧数据是否仍属当前查询
   public error: string | null = null;
 
   public async load(fetcher: (signal: AbortSignal) => Promise<T>): Promise<void> {
@@ -1138,6 +1258,7 @@ export class LatestDetailGuard<T> {
       const nextData = await fetcher(controller.signal);
       if (token !== this.activeToken) return;
       this.data = nextData;
+      this.dataToken = token;
       this.error = null;
     } catch (err) {
       if (token !== this.activeToken) return;
@@ -1157,6 +1278,7 @@ export class LatestDetailGuard<T> {
     this.controller = null;
     this.loading = false;
     this.data = null;
+    this.dataToken = this.activeToken;
     this.error = null;
   }
 }
@@ -1196,7 +1318,7 @@ export class UnsafeDetailLoader<T> {
 
 先查 A，再查 B，最后再查 A。让最早的 A 在最后一次 A 解析期间失败，再交换成迟到成功。新 A 的加载指示须保持到它自己结束，列表和总数只能来自新 A。
 
-- **确定性单元测试（`unit`）**：`tests/unit/async-controller.test.ts` 直接测试生产控制器 `examples/rule-explorer/src/controller.ts`，使用可控 Promise 构造无法取消/取消过晚条件下的全部 6 个场景（A 先发 B 后发 B 先成 A 后成、A 随后失败、A 先结束不关 B 加载态、清空后 A 迟到、失败保留上下文并重试、A-B-A 连续切换）。
+- **确定性单元测试（`unit`）**：`tests/unit/async-controller.test.ts` 直接测试生产控制器 `examples/rule-explorer/src/controller.ts`，使用可控 Promise 构造无法取消/取消过晚条件下与正文 1–6 逐项对应的场景（1 过期成功不覆盖、2 过期失败不覆盖新成功、3 过期收尾不关新加载态、4 清空后不回填、5 A-B-A 代次区分、6 仅取消不守卫仍须拦截）。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.async.spec.ts` 通过 Playwright 网络拦截显式控制请求到达与放行顺序，在真实 Chromium 中验证最终展示内容、加载态与清空态。
 - **人工评审边界（`manual`）**：静态工具无法自动识别某次异步请求是否属于单视图最新结果语义，需在评审时核对并发业务语义与所有状态写回点。
 

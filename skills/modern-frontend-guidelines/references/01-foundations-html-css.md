@@ -2,7 +2,7 @@
 
 # 01-03 通用编程、语义 HTML 与现代 CSS
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **18** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **18** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -495,9 +495,9 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 根据 WHATWG HTML 标准（4.10.6 The `button` element），`<button>` 的 `type` 属性缺失或取值非法时，其默认状态为 **`Auto`**。当按钮满足以下条件时，浏览器将其视为 **submit button**：
 
 - `type` 处于 `Submit Button` 状态；或
-- `type` 处于 `Auto` 状态、同时未声明 `command` 与 `commandfor` 内容属性、且父节点不是 `<select>`。
+- `type` 处于 `Auto` 状态、`command` 与 `commandfor` 内容属性**两者均未声明**（任一存在即不满足此项）、且父节点不是 `<select>`。
 
-需要注意的是，**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command`/`commandfor` 属性或位于 `<select>` 内，其在 `Auto` 状态下也不属于提交按钮。
+需要注意的是，**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command` 与 `commandfor` 中任一属性，或父节点为 `<select>`，其在 `Auto` 状态下也不属于提交按钮；其中仅作为 `<select>` 首个元素子节点时才是 inert（惰性），内容模型也只允许该位置，非首位放置本身违规。
 
 然而在普通业务表单中，一旦开发者在 `<form>` 内忘记为“清空”“取消”“重试”或“筛选切换”按钮写 `type="button"`，这些按钮会落入 `Auto` -> `submit button` 路径，导致以下典型后果：
 
@@ -540,8 +540,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 #### 例外与检查边界
 
 - 独立于任何 `<form>` 之外且未设置 `form` 属性的工具栏按钮，点击不会触发表单提交，但为了防止后续重构将其移入 `<form>` 时引入隐患，仍推荐显式写明 `type="button"`。
-- 明确使用 WHATWG HTML `command` / `commandfor` 属性调用目标弹窗或弹层的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写。
-- 作为定制 `<select>` 首个元素子节点的 `<button>` 受标准特殊规则约束，不适用本条普通表单提交约束。
+- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）。
+- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。
 
 - **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。
   将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。
@@ -550,7 +550,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML Living Standard — 4.10.6 The button element（2026-12-18）。WHATWG HTML 4.10.6 规定 &lt;button&gt; 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、未设置 command 与 commandfor 且父节点不是 &lt;select&gt; 时，该按钮被判定为 submit button。 标准并未禁止省略 type，也并非所有缺失 type 的 &lt;button&gt; 永远都是提交按钮（例如无表单归属、设置了 command/commandfor 或作为 &lt;select&gt; 子节点时不会触发表单提交）；在业务表单中显式声明 type 属于防误提交的工程强制规约。
+- STANDARD · WHATWG HTML Living Standard — 4.10.6 The button element（2026-12-18）。WHATWG HTML 4.10.6 规定 &lt;button&gt; 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、command 与 commandfor 两者均未设置（任一存在即不满足此项）且父节点不是 &lt;select&gt; 时，该按钮被判定为 submit button；作为 &lt;select&gt; 首个元素子节点时另为 inert（惰性），内容模型也只允许按钮出现在该位置。 标准并未禁止省略 type，也并非所有缺失 type 的 &lt;button&gt; 永远都是提交按钮（例如无表单归属、设置了 command 与 commandfor 中任一项、或父节点为 &lt;select&gt; 时，Auto 状态不判定为 submit button）；在业务表单中显式声明 type 属于防误提交的工程强制规约。
 - STANDARD · WHATWG HTML Living Standard — 4.10.22.2 Implicit submission（2026-12-18）。WHATWG HTML 4.10.22.2 定义表单默认提交按钮为文档树顺序中第一个归属于该表单（form owner）的 submit button，并规定了用户代理支持隐式提交时的触发条件、默认按钮禁用边界及无默认按钮时的单文本框隐式提交条件。 隐式提交依赖用户代理支持、控件类型及默认按钮可用性，不能绝对宣称在任意表单输入框按 Enter 永远会激活第一个按钮。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。在表单内强制显式声明 type 可消除按钮被移动进 &lt;form&gt; 或通过 form 属性关联后引发的静默提交与页面刷新缺陷。 适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。
 
@@ -662,7 +662,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 #### 依据与边界
 
 - STANDARD · WHATWG HTML Living Standard — 4.10.4 The label element（2026-12-18）。WHATWG HTML Living Standard 4.10.4（The label element）定义 &lt;label&gt; 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。 HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 &lt;div&gt;/&lt;span&gt; 拼装伪控件替代。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。W3C WCAG 2.2（2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value 等准则）要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
 
 #### 人工评审要点
 
@@ -794,7 +794,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 - OFFICIAL · WAI — Images Tutorial（2026-12-18）。WAI 按信息、装饰、功能和复杂图像说明替代文本的选择。 同一图标在不同上下文中可有不同替代文本。
 - OFFICIAL · WAI — Making Audio and Video Media Accessible（2026-12-18）。字幕涵盖理解内容所需的语音和声音，视觉信息也可能需要描述。 指导材料不单独设定项目合规级别。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。1.1.1 非文本内容和 1.2 时基媒体规定不同场景下的等价内容要求。 需核对预录、直播、纯音频等适用条件和例外。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。 需核对预录、直播、纯音频等适用条件和例外。
 
 #### 人工评审要点
 
@@ -1040,11 +1040,13 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 #### 正文规定
 
+本条双主题须逐项核对。
+
 1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。
 2. **现代流式布局与 320px 响应式重排**：
    - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；
    - 若 Flex/Grid 子项因自动最小尺寸被长文本、连续标识或 `<pre>` 代码块撑宽，应允许其收缩（例如 `min-width: 0`），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
-   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条（`document.documentElement.scrollWidth <= window.innerWidth`），核心操作按钮与文本内容不得被裁切或推离视口。
+   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条，判据为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（`window.innerWidth` 含经典滚动条宽度，用它作分母可能放过实际横向滚动/裁切，不得替代；可用 `visualViewport` 辅助核对缩放态）。该数值判据通过仍须另查焦点可见、核心操作可达与金额/文本未被 `overflow: hidden` 裁切。
 
 **窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。
 
@@ -1129,7 +1131,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 在 320 CSS 像素用键盘到达末列操作和表外下一页。整页裁剪后宽度即使“通过”，看不见的焦点、截断的金额和点不到的重试仍要记录。
 
 - **静态检查（`static`）**：本仓在 `stylelint.config.mjs` 启用 `declaration-block-no-shorthand-property-overrides: true`，并通过 `fixtures/lint/` 正反例夹具与 `scripts/verify-fixtures.mjs` 生产样式路径探针持续验证。
-- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中分别于 `1280×800` 与 `320×640` 视口加载 `Rule Explorer` 与规则详情，断言 `document.documentElement.scrollWidth <= window.innerWidth` 且表单按钮右边界不超过 `320px`。
+- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中分别于 `1280×800` 与 `320×640` 视口加载 `Rule Explorer` 与规则详情，判据须为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth` 且表单按钮右边界不超过 `320px`、焦点与核心操作完整可见（若现有测试仍以 `window.innerWidth` 断言，须同步改为 `clientWidth` 后才算覆盖本判据）。
 - **人工评审边界（`manual`）**：静态规则仅能拦截同一声明块内的简写覆盖，跨选择器层叠冲突、400% 缩放与其他业务页面的视觉重排完整度仍须由浏览器实测与人工评审补充核验。
 
 #### 依据与边界
@@ -1144,7 +1146,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 - 核查同一声明块内是否存在先写长写属性（如 padding-left、background-color、border-top）再写对应简写属性（padding、background、border）的静默覆盖
 - 核查主容器与卡片网格是否避免硬编码大于 320px 的固定 width/min-width，并在 Flex/Grid 子项按需声明 min-width: 0 以防长文本或代码块撑破容器
-- 核查宽表格、代码块等合法二维内容是否收敛于局部 overflow-x: auto 容器内，且 320px 视口下 documentElement.scrollWidth 不超过 window.innerWidth
+- 核查宽表格、代码块等合法二维内容是否收敛于局部 overflow-x: auto 容器内，且 320px 视口下 documentElement.scrollWidth 不超过 documentElement.clientWidth（innerWidth 含经典滚动条宽度，不得替代此判据），焦点与核心操作完整可见
 - 核查极窄屏下长 URL、规则编号或连续无空格标识符是否配置了 overflow-wrap: anywhere 或合理的截断/滚动策略
 
 ---
@@ -1454,6 +1456,8 @@ button {
 .toggle {
   color: var(--color-text-primary);
   background: var(--color-surface);
+  /* 预置与选中态同宽边框，切换只改样式/颜色，避免布局位移 */
+  border: 4px solid transparent;
 }
 .toggle:enabled:hover {
   text-decoration: underline;
@@ -1467,7 +1471,11 @@ button {
   border-width: 4px;
 }
 .toggle:disabled {
+  /* 禁用态同时给文字与背景区别，不只改边框样式或透明度 */
+  color: var(--color-text-disabled);
+  background: var(--color-surface-disabled);
   border-style: dashed;
+  cursor: not-allowed;
 }
 @media (prefers-reduced-motion: no-preference) {
   .toggle {
@@ -1505,7 +1513,7 @@ button {
 #### 依据与边界
 
 - STANDARD · W3C Media Queries Level 5（2026-12-18）。媒体特性可以查询偏好的配色和减少动态效果的要求。 偏好查询不自动完成主题设计。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。1.4.1 和 2.4.7 分别约束只靠颜色表达信息和可见焦点。 这些要求不限定品牌颜色和动画时长。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-18）。本条仅引用 1.4.1（不只靠颜色表达信息）与 2.4.7（可见焦点），非文本对比另按 1.4.11 核对；登记表 section 中其余准则不构成本条依据。 这些要求不限定品牌颜色和动画时长。
 
 #### 人工评审要点
 

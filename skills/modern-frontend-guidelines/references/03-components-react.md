@@ -2,7 +2,7 @@
 
 # 06-07 组件数据流与 React 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **12** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **12** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -34,14 +34,14 @@
 #### 正文规定
 
 1. **坚持单一权威状态源（Single Source of Truth）**：组件或状态模块只应存储**最小化、彼此正交的规范源状态**（例如原始列表 `items`、检索词 `query`、筛选等级 `level`、当前选中标识 `selectedId`）。
-2. **凡可由现有状态或外部输入计算得到的数据，必须实时派生，禁止维护冗余副本状态**：
-   - 筛选后的列表（`filteredItems`）、命中条数（`matchedCount`）、汇总金额（`totalPrice`）、是否全选（`isAllSelected`）、表单是否可提交（`canSubmit`）以及由 `selectedId` 对应的当前条目对象（`selectedItem`），均必须由源状态实时派生；
+2. **凡可由现有状态或外部输入计算得到的数据，必须在读取时派生、不维护冗余副本状态**（Vue/Angular `computed` 为惰性求值，读取时才重算，不要理解成立即重算）：
+   - 筛选后的列表（`filteredItems`）、命中条数（`matchedCount`）、汇总金额（`totalPrice`）、是否全选（`isAllSelected`）、表单是否可提交（`canSubmit`）以及由 `selectedId` 对应的当前条目对象（`selectedItem`），均必须由源状态派生；
    - **禁止**把同一业务对象同时存放在列表数组与 `selectedItem` 两个独立可变状态中，也**禁止**利用 `useEffect`、`watch`、`effect()` 或 `$effect` 监听源状态变化后再手动 `setState` 同步一份派生副本。
 3. **跨框架统一映射落地**：
    - **React 19**：在组件渲染体中直接计算（仅在实测存在高计算开销时以 `useMemo` 纯记忆化），对应专项条款见 `FE-REACT-003`；
    - **Vue 3.5+**：使用纯净无副作用的 `computed()`，对应专项条款见 `FE-VUE-001`；
    - **Angular 22**：使用惰性记忆化的 `computed()` Signal，对应专项条款见 `FE-ANG-001`；
-   - **Svelte 5**：使用纯声明式 `$derived` / `$derived.by`，对应专项条款见 `FE-SVELTE-001`；
+   - **Svelte 5**：使用纯声明式 `$derived` / `$derived.by`，对应专项条款见 `FE-SVELTE-001`；`$derived` 可被临时覆写的写法不属于本条推荐路径，覆写即重新引入副本同步问题；
    - **原生 TypeScript / 通用 Store**：通过纯选择器函数（selector）按需从权威状态快照派生视图模型。
 
 **先确认派生所需的数据是否齐全。** 本地拥有全部订单时可由筛选结果求条数。服务端只返回当前页时，`rows.length` 只能表示本页条数。查询总数、权限判定和结算价等要保留权威结果及其适用条件，不能从局部数据猜测。
@@ -96,6 +96,8 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
     );
   });
 
+  // 选中详情从全量 rules 派生：被筛选掉后详情仍保留，是否保留由产品定义；
+  // 若产品要求筛掉即清空本页目标，按 FE-CMP-003 的口径在筛选变化时清 selectedRuleId
   const selectedRule =
     state.selectedRuleId === null
       ? null
@@ -225,6 +227,8 @@ export function bindFilterBarView(
   const controller = new AbortController();
 
   const applyView = (input: FilterBarInput): void => {
+    // 父级不得逐键变换输入（如 trim/大写）再回写：组字期回写会打断 IME 并造成光标跳动，
+    // 变换放到失焦/提交时；此处仅在外部值真正变化且不在组字时同步
     if (elements.input.value !== input.query) {
       elements.input.value = input.query;
     }
@@ -233,7 +237,8 @@ export function bindFilterBarView(
 
     for (const btn of elements.levelButtons) {
       const level = btn.dataset.level;
-      btn.setAttribute('aria-pressed', String(level === input.activeLevel));
+      // 互斥单选组用 radio 语义（容器 role="radiogroup"、按钮 role="radio"），不用 aria-pressed 的 toggle 语义
+      btn.setAttribute('aria-checked', String(level === input.activeLevel));
       btn.disabled = Boolean(input.disabled);
     }
   };
@@ -321,6 +326,9 @@ export function mountCoupledFilterBarBad(
 
 - FRAMEWORK · Vue.js Official Style Guide（2026-12-18）。Vue 风格指南将建议区分为不同优先级。 风格分类不能直接决定本手册的规则等级，输入行为另查 Vue Props 指南。
 - FRAMEWORK · Vue — Props（2026-12-18）。Vue 的 prop 绑定单向下传，但子组件技术上可以改写共享引用的嵌套属性。官方建议通常通过事件通知父级处理。 限制跨组件的隐式修改是这里的工程约定，不能假定框架自动冻结嵌套对象。
+- FRAMEWORK · React — Sharing State Between Components（2026-12-18）。React props 为只读输入，变更经回调交回所有者，受控组件以单一事实源为准。 React 专属契约，跨框架统一口径为凌霄版工程约定。
+- FRAMEWORK · Angular — Accepting data with input properties（2026-12-18）。Angular input() 为只读输入，model() 为显式双向绑定协议，变更经隐式 change 事件回传。 Angular 专属契约，跨框架统一口径为凌霄版工程约定。
+- FRAMEWORK · Svelte — $bindable（2026-12-18）。Svelte props 默认单向，$bindable() 显式开放双向绑定，未声明的 prop 不得被子级改写。 Svelte 专属契约，跨框架统一口径为凌霄版工程约定。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“展示与业务解耦、单向输入输出契约、新增功能前优先检索复用仓库既有基础组件”制定为跨框架【推荐】级组件工程实践，同时防止人工与 AI 协作时产生大量平行重复封装。 本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。
 
 #### 人工评审要点
@@ -340,7 +348,7 @@ export function mountCoupledFilterBarBad(
 - **Summary**: Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：排序、筛选、虚拟列表和批量勾选操作
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CMP-001`、`FE-HTML-002`、`FE-API-002`
+- **关联规则**：`FE-REACT-004`、`FE-CMP-001`、`FE-HTML-002`、`FE-API-002`
 
 #### 正文规定
 
@@ -355,12 +363,22 @@ export function mountCoupledFilterBarBad(
 #### 正例
 
 ```js
-// 已校验同一租户中的唯一业务编号。此操作明确只处理可见选中行。
-export function selectedVisibleIds(rows, selectedIds) {
-  return rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id);
+// 选中集合用带租户作用域的复合键，跨租户同号不会串；此操作明确只处理可见选中行
+export function scopedKey(tenantId, id) {
+  return `${tenantId}:${id}`;
 }
-const selected = new Set(['B']);
-selectedVisibleIds([{ id: 'B' }, { id: 'A' }], selected); // ['B']
+export function selectedVisibleIds(tenantId, rows, selectedKeys) {
+  return rows.filter((row) => selectedKeys.has(scopedKey(tenantId, row.id))).map((row) => row.id);
+}
+const selected = new Set([scopedKey('t1', 'B')]);
+selectedVisibleIds('t1', [{ id: 'B' }, { id: 'A' }], selected); // ['B']
+```
+
+渲染键与业务标识同源（框架写法见 `FE-REACT-004`）：
+
+```tsx
+// 合规：key 用稳定业务标识，不用下标；行内草稿状态随业务对象走
+rows.map((row) => <RowEditor key={row.id} row={row} />);
 ```
 
 #### 反例
@@ -377,7 +395,7 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 
 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
 
-本例只演示可见选中项的计算，不能据此推断框架实例、跨页选择和后端授权均已验证。
+本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。jsx-key/no-array-index-key 类 lint 可静态拦截一部分无键/下标键写法，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。
 
 #### 依据与边界
 
@@ -416,12 +434,25 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 type Entry = { id: string; version: number; name: string };
 type Draft = Entry & { dirty: boolean };
 
-export function onRefresh(draft: Draft, next: Entry) {
-  if (draft.id !== next.id || next.version <= draft.version) {
-    return { draft, conflict: false };
-  }
-  if (draft.dirty) return { draft, conflict: true };
-  return { draft: { ...next, dirty: false }, conflict: false };
+export type RefreshOutcome =
+  | { readonly kind: 'switch-required'; readonly draft: Draft; readonly next: Entry }
+  | { readonly kind: 'stale'; readonly draft: Draft }
+  | { readonly kind: 'conflict'; readonly draft: Draft; readonly next: Entry }
+  | { readonly kind: 'adopted'; readonly draft: Draft };
+
+export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
+  // 切换到另一条记录：返回显式信号，调用方必须先决定保存/暂存/放弃，
+  // 禁止静默返回旧草稿让界面继续显示上一条记录
+  if (draft.id !== next.id) return { kind: 'switch-required', draft, next };
+  if (next.version <= draft.version) return { kind: 'stale', draft };
+  // 后台新版内容与草稿相同则不报冲突；dirty 是保守标记（改回原值仍为真），以内容比较兜底
+  if (draft.dirty && draft.name !== next.name) return { kind: 'conflict', draft, next };
+  return { kind: 'adopted', draft: { ...next, dirty: false } };
+}
+
+// 冲突解决动作示例：保留草稿内容、把基准推进到新版，提交时仍带新版 version 做乐观锁校验
+export function keepDraftOnConflict(draft: Draft, next: Entry): Draft {
+  return { ...draft, version: next.version, dirty: draft.name !== next.name };
 }
 ```
 
@@ -440,7 +471,7 @@ function overwriteDraft(draft: { name: string; dirty: boolean }, refreshedName: 
 
 编辑甲的版本 3 并输入新名称，再推送版本 4。检查名称和基准版本 3 都保留，同时提示冲突。未修改的对照组应显示版本 4。
 
-本例只处理一条刷新通知，调用方保存已发现的冲突，直至明确解决。本仓未自动验证业务表单生命周期。
+本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以内容比较为准。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。
 
 #### 依据与边界
 
@@ -461,13 +492,13 @@ function overwriteDraft(draft: { name: string; dirty: boolean }, refreshedName: 
 - **Summary**: Include identity, filters, sorting and pagination in cache identity. Invalidate affected lists and summaries after writes and guard in-flight refreshes.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：按租户或用户缓存分页列表、详情与聚合计数
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CMP-001`、`FE-ASYNC-001`、`FE-SSR-001`
+- **关联规则**：`FE-CMP-006`、`FE-CMP-001`、`FE-ASYNC-001`、`FE-SSR-001`
 
 #### 正文规定
 
-请求层管理服务器数据快照。输入焦点、展开项、未提交的筛选草稿留在页面。只有真正影响响应的已提交参数才进入查询键，包括查看者范围、排序、页大小与游标。使用非敏感作用域标识，避免把凭据写进缓存键。
+请求层管理服务器数据快照。输入焦点、展开项、未提交的筛选草稿留在页面。只有真正影响响应的已提交参数才进入查询键，包括查看者范围、排序、页大小与游标；筛选字段须逐项入键，漏掉任一筛选字段都会让不同查询共享结果。使用非敏感作用域标识，避免把凭据写进缓存键；搜索文本原文入键可能含敏感内容，键会进入日志与持久化缓存时须评估脱敏或只存摘要。
 
-写入确认后列出受影响的详情、列表、筛选分组与总数。明确哪些立即更新、哪些标为陈旧并在再次可见时重取。退出账号时隔离或清除旧缓存，阻止迟到的旧请求重新填充。
+写入确认后列出受影响的详情、列表、筛选分组与总数；乐观写入（`FE-CMP-006`）的失效时机须约定：确认后失效是默认，乐观时先失效会让待确认状态被重取结果覆盖。明确哪些立即更新、哪些标为陈旧并在再次可见时重取。退出账号时隔离或清除旧缓存，阻止迟到的旧请求重新填充。
 
 #### 原因与典型错误后果
 
@@ -527,7 +558,7 @@ export function pageKey(page: number) {
 
 需要即时反馈且错误可恢复时，可以将待确认意图叠加到权威快照上。明确显示等待状态。确认时采用服务端回执，明确拒绝时只撤回对应操作。缺少决定性结果时标记待核对，查证前不要自行宣告失败或重复写入。
 
-同一对象的操作可串行处理。确需并发时，要约定顺序和冲突处理，基于新的确认快照重新应用仍有效的意图。不能用较早请求的整份列表备份覆盖当前状态。
+同一对象的操作可串行处理。确需并发时，要约定顺序和冲突处理，基于新的确认快照重新应用仍有效的意图：最小判定规则是——意图的目标字段未被新确认值改动、且意图仍基于当前确认版本时可重应用；目标字段已被他人改动或版本已推进则停下让用户确认，不得自动重放。不能用较早请求的整份列表备份覆盖当前状态。
 
 #### 原因与典型错误后果
 
@@ -537,13 +568,23 @@ export function pageKey(page: number) {
 
 ```ts
 // 同一行只有一个未决操作，调用方已核对行标识。
-type Row = { name: string; pending?: { op: string; name: string; unknown: boolean } };
+// confirmedName 固化前提：它始终是服务端已确认值，乐观值只存在于 pending 中
+type Row = {
+  confirmedName: string;
+  pending?: { op: string; name: string; unknown: boolean };
+};
 type Result = { state: 'confirmed'; name: string } | { state: 'denied' | 'unknown' };
+
+// 乐观显示 = 确认值叠加待确认意图；界面读这个派生值，不直接读 confirmedName
+export function displayName(row: Row): string {
+  return row.pending ? row.pending.name : row.confirmedName;
+}
 
 export function settle(row: Row, op: string, result: Result): Row {
   if (!row.pending || row.pending.op !== op) return row;
-  if (result.state === 'confirmed') return { name: result.name };
-  if (result.state === 'denied') return { name: row.name };
+  if (result.state === 'confirmed') return { confirmedName: result.name };
+  // 明确拒绝只撤回本操作，显示自动回到确认值，不动其他已确认写入
+  if (result.state === 'denied') return { confirmedName: row.confirmedName };
   return { ...row, pending: { ...row.pending, unknown: true } };
 }
 ```
@@ -566,7 +607,7 @@ function rejectOne<T>(list: { rows: T[] }, beforeAllWrites: T[]) {
 
 #### 依据与边界
 
-- FRAMEWORK · React — useOptimistic（2026-12-18）。React 支持从给定基础状态和临时更新派生乐观视图。 客户端状态变化不能证明服务端写入或回滚。
+- FRAMEWORK · React — useOptimistic（2026-12-18）。React useOptimistic 支持在 Action 期间从基础状态叠加临时更新派生乐观视图，Action 结束后自动回退，仅作概念参照。 本条正例是自维护的 settle 状态机（待确认意图可跨 Action 保留并标记待核对），不是 useOptimistic 的实现；客户端状态变化不能证明服务端写入或回滚。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。使用操作标识分离拒绝、确认和未知结果，按对象恢复。 服务端版本与幂等协议须由具体项目提供。
 
 #### 人工评审要点
@@ -595,7 +636,7 @@ function rejectOne<T>(list: { rows: T[] }, beforeAllWrites: T[]) {
    - 禁止直接修改当前 `state` 对象或嵌套字段后再传给 `setState`，必须构造新的不可变引用；
    - 禁止在 JSX 元素创建后继续修改其 `props` 对象，也不得修改已传递给自定义 Hook 的外部对象参数。
 3. **禁止在渲染期间执行外部副作用**：不得在组件函数体或自定义 Hook 顶层直接发起网络请求、修改真实 DOM、`document.title`、写入 `localStorage`、注册定时器或修改模块级可变变量。用户触发的写入放到事件处理器，持续同步外部系统时使用带适当清理的 Effect。由框架管理的服务端只读加载遵循 `FE-SSR-002`，不要把服务端读取误迁到客户端 Effect。
-4. **禁止在渲染期间以 `ref.current` 驱动渲染输出**：`ref` 是脱离 React 渲染数据流的逃生舱，渲染函数体不得读取或改写会影响 JSX 输出的 `ref.current` 值。
+4. **禁止在渲染期间以 `ref.current` 驱动渲染输出**：`ref` 是脱离 React 渲染数据流的逃生舱，渲染函数体不得读取或改写会影响 JSX 输出的 `ref.current` 值；唯一例外是惰性初始化的判空读（`if (ref.current === null)` 后赋一次昂贵纯对象，且不影响本次渲染输出，见例外）。
 
 #### 原因与典型错误后果
 
@@ -693,7 +734,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   renderCountRef.current += 1;
 
   // 违规四：在渲染期间直接修改外部 DOM 属性（副作用应移入 useEffect）
-  document.title = `规则总数：${items.length}`;
+  document.title = `规则总数：${items.length}`; // SSR 下 document 不存在，会直接抛错，不只是副作用
 
   function handleSelectBroken(ruleId: string): void {
     // 违规五：原地修改现有 state 数组并传入同一引用，React 会跳过重渲染
@@ -734,6 +775,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 
 - 核对组件函数体与自定义 Hook 顶层是否对 props、state 数组或对象调用 sort/reverse/splice/push 或直接属性赋值
 - 核对渲染期间是否存在网络请求、DOM 读写、document.title 变更、定时器注册或模块级可变变量自增等外部副作用
+- 核对渲染期间是否调用 Date.now()/Math.random() 等非确定输入决定输出（幂等要求），此类值应由 props 传入或在事件/Effect 中取得
 - 核对是否在渲染期间读取或写入 ref.current 作为界面输出依据，导致并发中断重启或 StrictMode 双重渲染时输出不一致
 - 核对开发环境下开启 <StrictMode> 时，同一批输入渲染两次是否得到完全一致的界面输出与状态
 
@@ -757,7 +799,8 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
    - React 19 提供的 `use(Promise | Context)` 允许在 `if` 条件分支、早退 `return` 之后以及循环内部调用，可用于按需读取 `Context` 或解包来自服务端/缓存层的 `Promise`；
    - `use()` **仍然必须**在 React 函数组件或自定义 Hook 内部调用，不得在事件处理器或普通模块函数中调用；
    - 不得以 `use()` 的条件调用特性为借口，把传统 Hook（例如 `useContext`、`useState` 或内部调用了传统 Hook 的自定义 Hook）放入条件或循环中；
-   - 当 `use()` 读取 `Promise` 时，外层必须有 `<Suspense>` 与 Error Boundary 兜底，且不得在客户端渲染函数内每次无缓存地重新 `new Promise` / `fetch()` 后直接传给 `use()`。
+   - 当 `use()` 读取 `Promise` 时，外层必须有 `<Suspense>` 承接挂起；Promise 可能拒绝时还必须有 Error Boundary 承接失败。不得在客户端渲染函数内每次无缓存地重新 `new Promise` / `fetch()` 后直接传给 `use()`。
+   - **禁止把 `use()` 包在 `try/catch/finally` 里**：挂起与拒绝靠外层边界处理，预期拒绝应在资源层先转换为可展示的业务结果。
 4. **保持规范命名**：自定义 Hook 必须以 `use` 加大写字母命名（如 `useRuleFilter`）；内部不调用任何 Hook 或 `use()` 的纯工具函数不得以 `use` 开头命名。
 
 #### 原因与典型错误后果
@@ -876,7 +919,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 
 - 核对所有传统 Hook（useState/useEffect/useMemo/useRef/useContext 及自定义 use* Hook）是否均位于组件或自定义 Hook 顶层，未出现在 if/else、早退 return 之后、循环、try/catch 或事件回调中
 - 核对使用 React 19 use(resource) 时，是否仍位于 React 函数组件或自定义 Hook 内部，且未误将传统 Hook 一并放入条件分支
-- 核对向 use(promise) 传入的 Promise 是否在渲染外部创建或缓存，且外层具备 <Suspense> 与 Error Boundary 承接挂起与拒绝
+- 核对向 use(promise) 传入的 Promise 是否在渲染外部创建或缓存，外层具备 <Suspense>（Promise 可能拒绝时另有 Error Boundary），且 use() 未被包在 try/catch/finally 中
 - 核对不调用任何 Hook 的普通工具函数是否避免了误用 use 前缀命名，以免误导静态检查器与协作者
 
 ---
@@ -889,9 +932,11 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 - **Summary**: Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record, declare all reactive dependencies and clean up pending work.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例；根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-CMP-001`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-SSR-001`
+- **关联规则**：`FE-CMP-005`、`FE-CMP-001`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-SSR-001`
 
 #### 正文规定
+
+本条为【推荐】级：其中清理函数与依赖数组完整性是硬性子项（缺失即泄漏/陈旧闭包），Effect 动机限定（只同步外部系统）为建议子项，按场景取舍但须能说明理由。
 
 1. **严格限定 `useEffect` 的使用动机**：仅当组件需要与 React 之外的**外部系统**保持同步时（例如浏览器全局事件、定时器、WebSocket、`IntersectionObserver`、第三方非 React DOM 组件、基于当前展示参数的网络订阅或拉取），才应编写 `useEffect`。
 2. **禁止用 `useEffect` 替代纯派生计算或事件响应**：
@@ -899,7 +944,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
    - 由用户点击、提交等显式交互引发的动作应写在对应事件处理函数中，不得通过“事件里改一个状态 -> `useEffect` 里监听它去发请求”绕远路；
    - 切换目标实体需要重置子表单状态时，优先通过变更子组件 `key` 重置实例，而非在 `useEffect` 中批量手动重置字段。
 3. **声明完整、诚实的依赖数组**：Effect 体内读取的所有响应式值（`props`、`state` 以及组件体内派生的变量和函数）都**必须**如实列入依赖数组。禁止通过 `eslint-disable` 屏蔽 `react-hooks/exhaustive-deps` 来“让它只在挂载时运行一次”；若依赖触发了预期外的重跑，应通过函数式更新 `setState((prev) => ...)`、将常量或纯函数移出组件、或在 Effect 内部声明局部函数等方式重构代码。
-4. **始终返回对称清理函数**：凡是注册监听器、定时器、观察者、第三方实例或发起异步请求的 `useEffect`，都必须返回清理函数（`return () => { ... }`）撤销注册或通过 `AbortController` 与局部 `cancelled` 标志阻断过期响应写回（协同遵守 `FE-ASYNC-001` 与 `FE-PERF-003`）。
+4. **始终返回对称清理函数**：凡是注册监听器、定时器、观察者、第三方实例或发起异步请求的 `useEffect`，都必须返回清理函数（`return () => { ... }`）撤销注册或通过 `AbortController` 或等价的过期保护（如局部 `cancelled` 标志）阻断过期响应写回——两者满足其一即可，请求类优先 `AbortController`，不可取消的任务用代次/标志兜底（协同遵守 `FE-ASYNC-001` 与 `FE-PERF-003`）。
 
 #### 原因与典型错误后果
 
@@ -911,7 +956,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 
 #### 正例
 
-列表和视口监听保留在外层。把 `key` 放在随记录切换而重置的详情子树上，避免先画出旧记录再等 Effect 清空它。若子树还包含未提交的草稿，应先按业务约定保留或确认舍弃，不能靠换键静默丢弃。
+列表和视口监听保留在外层（视口宽度这类外部可变值，官方更推荐 `useSyncExternalStore` 订阅，下例用 Effect 同步是可接受的简化写法；手写 fetch 无缓存去重，共享服务器数据应走查询缓存层，见 `FE-CMP-005`）。把 `key` 放在随记录切换而重置的详情子树上，避免先画出旧记录再等 Effect 清空它。若子树还包含未提交的草稿，应先按业务约定保留或确认舍弃，不能靠换键静默丢弃。
 
 ```tsx
 import { useEffect, useState } from 'react';
@@ -1114,7 +1159,7 @@ export function BadEffectPanel({
 - **Summary**: Keep component types stable and key editable rows by persistent IDs. Decide what survives removal before resetting a subtree.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：批量调价时插入、重排商品行或切换编辑对象
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CMP-001`、`FE-REACT-003`、`FE-UX-002`
+- **关联规则**：`FE-CMP-003`、`FE-CMP-004`、`FE-CMP-001`、`FE-REACT-003`、`FE-UX-002`
 
 #### 正文规定
 
@@ -1144,13 +1189,22 @@ function Note({ sku }: { sku: string }) {
 }
 
 export function PriceNotes({ skus }: { skus: readonly string[] }) {
-  return skus.map((sku) => <Note key={sku} sku={sku} />);
+  // 列表容器语义由本组件提供（或注明由调用方提供），不要只返回裸数组
+  return (
+    <ul>
+      {skus.map((sku) => (
+        <li key={sku}>
+          <Note sku={sku} />
+        </li>
+      ))}
+    </ul>
+  );
 }
 ```
 
 #### 反例
 
-相同的行组件按下标复用。向首行之前插入新商品后，旧备注仍留在第一个位置。
+相同的行组件按下标复用（`Note` 定义承接正例）。向首行之前插入新商品后，旧备注仍留在第一个位置。
 
 ```tsx
 function PriceNotes({ skus }: { skus: readonly string[] }) {
@@ -1162,7 +1216,7 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 
 固定周一到周日的七个显示位置可以用位置表示。一个记录同时出现两次且拥有独立草稿时，应使用行实例的持久标识。键只需在同级唯一，不能靠相同键在两个父节点之间转移状态。
 
-在 A 行输入“待核价”，在其前插入 B，再倒序。检查 A 仍显示这句话，B 为空。改变父组件的无关设置，核对输入节点没有被替换。再过滤掉 A 后恢复，按业务事先约定判断应清空还是找回。这些操作需在业务组件验证。
+在 A 行输入“待核价”，在其前插入 B，再倒序。检查 A 仍显示这句话，B 为空。改变父组件的无关设置，核对输入节点没有被替换。再过滤掉 A 后恢复，按业务事先约定判断应清空还是找回（草稿上提与版本化处理见 `FE-CMP-004`，列表身份口径见 `FE-CMP-003`）。这些操作需在业务组件验证。`react/jsx-key`、`react/no-array-index-key` 类 lint 可静态拦截一部分无键/下标键，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。
 
 #### 依据与边界
 
@@ -1182,11 +1236,11 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 - **Summary**: Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：异步回填的筛选栏、受控复选框和可复用输入组件
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-REACT-004`、`FE-CMP-002`、`FE-ASYNC-001`
+- **关联规则**：`FE-CMP-004`、`FE-REACT-004`、`FE-CMP-002`、`FE-ASYNC-001`
 
 #### 正文规定
 
-决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖。
+决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖（草稿冲突处理见 `FE-CMP-004`）。其他控件同理：`select`/`textarea` 用字符串 `value`，单选组用 `checked` 表达选中项；`file` 输入不可受控（浏览器不允许程序设置其值），只能读 `files` 并用 `key` 重置。逐键同步回写时父级不得在输入法组字期间变换值（如强制大写、去空格），否则会打断中文组字；变换应放到失焦或提交时。
 
 把标准化、远端查重和慢列表更新从逐键回写中拆开。需要降低渲染优先级时，可让慢子树消费 `useDeferredValue` 的结果，配合能跳过重复渲染的组件边界。涉及请求次数和时序时另做去抖与过期保护。
 
@@ -1196,7 +1250,7 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 
 #### 正例
 
-父级把关键字初始化为 `''`、缺货开关初始化为 `false`，将对应状态更新函数直接传给筛选栏。
+父级把关键字初始化为 `''`、缺货开关初始化为 `false`，将对应状态更新函数直接传给筛选栏。`useDeferredValue` 与 `SlowResultList`（已用 `memo` 包裹的慢子树）由父级模块导入/定义，此处为节选。
 
 ```tsx
 type Filters = {
@@ -1207,6 +1261,9 @@ type Filters = {
 };
 
 function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
+  // 耗时结果单独更新：输入框读同步的 query，慢列表读延迟值，逐键输入不被慢渲染阻塞
+  const deferredQuery = useDeferredValue(query);
+  const isStale = deferredQuery !== query;
   return (
     <>
       <label>
@@ -1217,6 +1274,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
         <input type="checkbox" checked={missing} onChange={(e) => setMissing(e.target.checked)} />
         只看缺货
       </label>
+      <SlowResultList query={deferredQuery} missing={missing} aria-busy={isStale} />
     </>
   );
 }
@@ -1280,13 +1338,19 @@ import { memo } from 'react';
 type RowProps = { id: string; selected: boolean; open: (id: string) => void };
 function Row({ id, selected, open }: RowProps) {
   return (
-    <button type="button" aria-current={selected} onClick={() => open(id)}>
+    // aria-current 只在选中时传 "true"，未选不渲染该属性，避免 aria-current="false" 的含糊语义
+    <button type="button" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>
       查看订单 {id}
     </button>
   );
 }
 
 const OrderRow = memo(Row);
+
+// 父级须传稳定回调，否则 memo 形同虚设：open 用 useCallback 固定，或传已稳定的处理函数，
+// 禁止在渲染中内联箭头函数逐行新建。节选：
+// const open = useCallback((id: string) => navigate(id), [navigate]);
+// rows.map((row) => <OrderRow key={row.id} id={row.id} selected={row.id === selectedId} open={open} />)
 ```
 
 #### 反例
@@ -1297,7 +1361,7 @@ const OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected)
 
 #### 例外与检查边界
 
-回调确实改变时，允许行重新渲染。若团队使用了能自动优化的编译器，先检查实际结果，再决定是否还需要手动缓存。
+回调确实改变时，允许行重新渲染。若团队使用了 React Compiler 自动优化，先检查实际编译结果，再决定是否还需要手动 `memo`（本仓未登记 React Compiler 来源，此为工程提示）。
 
 保持编号和选中态不变，依次传入记录到两个独立数组的回调。切换后点击一次，只有第二个数组应收到编号。再比较有无缓存的耗时与交互延迟。此项需要目标工程和代表性设备。
 
