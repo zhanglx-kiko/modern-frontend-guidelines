@@ -35,7 +35,7 @@
   "sections": {
     "specification": "按完整语义翻译带数量、性别或顺序变化的消息，用具名占位符保留对象与单位。数量和日期按约定地区格式显示，提交仍使用原契约值。声明页面语言，片段语言变化时按实际需要标记。语言与书写方向分别设置，方向未知的用户输入应与周围标点和编号隔离。\n\n在支持的主题与语言之间切换时，保留同一任务的焦点、选择和未提交值。布局允许按钮和错误信息增长。不得以省略号隐藏区分两个对象的唯一后缀。若列表确需截断，键盘和触控也要能获取完整内容。深浅主题都要检查错误、选中与焦点，见 `FE-A11Y-006`。",
     "rationale": "两个供应商只在末尾的分公司名上不同。窄屏统一裁成“华东供应链管理有…”，用户无法判断正在批准哪一家。把计数、名词和动词分别翻译再拼接，也可能在其他语言中颠倒语义。",
-    "compliantExamples": "```html\n<p lang=\"zh-Hans\" dir=\"ltr\">\n  收款方 <bdi lang=\"ar\" dir=\"rtl\">شركة الميناء</bdi>，编号 <bdi dir=\"ltr\">A-019</bdi>\n</p>\n```\n\n```js\n// 消息目录示例：完整消息带复数形式与具名占位符，不拼接碎片\nconst messages = {\n  'zh-Hans': {\n    'orders.selected': '已选 {count} 笔订单（{store}）'\n  },\n  en: {\n    'orders.selected': {\n      one: '{count} order selected ({store})',\n      other: '{count} orders selected ({store})'\n    }\n  }\n};\n// 由消息目录按语言选择语序、复数形式和占位符。\nsummary.textContent = t('orders.selected', { count: selected.size, store: store.name });\n```",
+    "compliantExamples": "```html\n<p lang=\"zh-Hans\" dir=\"ltr\">\n  收款方 <bdi lang=\"ar\" dir=\"rtl\">شركة الميناء</bdi>，编号 <bdi dir=\"ltr\">A-019</bdi>\n</p>\n```\n\n```js\n// 消息目录示例：完整消息带复数形式与具名占位符，不拼接碎片\nconst messages = {\n  'zh-Hans': {\n    'orders.selected': '已选 {count} 笔订单（{store}）'\n  },\n  en: {\n    'orders.selected': {\n      one: '{count} order selected ({store})',\n      other: '{count} orders selected ({store})'\n    }\n  }\n};\n// 最小 t()：按语言选复数形式，再填具名占位符；真实项目用成熟 i18n 库的同等机制。\nfunction t(key, values, locale) {\n  const entry = messages[locale][key];\n  const template =\n    typeof entry === 'string'\n      ? entry\n      : (entry[new Intl.PluralRules(locale).select(values.count)] ?? entry.other);\n  return template.replace(/\\{(\\w+)\\}/g, (_, name) => String(values[name]));\n}\nsummary.textContent = t(\n  'orders.selected',\n  { count: selected.size, store: store.name },\n  document.documentElement.lang\n);\n\n// 主题切换只改根节点标记，不重建表单：焦点、选择与未提交值原样保留。\n// 语言切换同理只重渲染文案节点，不动输入控件本身。\nfunction switchTheme(theme) {\n  document.documentElement.dataset.theme = theme;\n}\n```",
     "nonCompliantExamples": "```js\nsummary.textContent = t('selected') + selected.size + t('orders') + store.name;\n// 切换主题时整体重建表单，尚未保存的输入随旧节点丢失。\nswitchTheme.onclick = () => root.replaceChildren(createForm(initialValues));\n```",
     "exceptionsDetail": "若切换地区会同时改变租户、可用商品或计价规则，须先确认原草稿是否适用。专有名词、术语等按 3.1.2 的例外判断，不必机械为每个缩写标注语言。",
     "verificationBoundary": "准备 0、1、多项三个数量，两个同前缀长名称，一条混合方向名称和一段长错误。用键盘修改输入后切换语言和主题，按编号核对目标、焦点、可见性及实际提交值。伪本地化可暴露溢出，译义仍由熟悉目标语言的人复核。"
@@ -91,8 +91,8 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-18",
+      "appliesToVersion": "1.0.0",
+      "verifiedAt": "2026-12-27",
       "basis": "用完整消息和真实极端内容走查交互，切换环境时保留仍然有效的状态。",
       "boundary": "是否支持运行时切换与支持哪些语言由产品决定。"
     }
