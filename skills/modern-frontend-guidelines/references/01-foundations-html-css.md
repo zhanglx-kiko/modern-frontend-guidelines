@@ -2,28 +2,29 @@
 
 # 01-03 通用编程、语义 HTML 与现代 CSS
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **18** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **19** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
-| `FE-GEN-001` | 【强制】 | 01 | 正确区分空值合并（??）与逻辑或（\|\|）避免误覆盖合法假值 | 人工评审 |
+| `FE-GEN-001` | 【强制】 | 01 | 正确区分空值合并（??）与逻辑或（\|\|）避免误覆盖合法假值 | 静态检查 + 人工评审（typescript-eslint `@typescript-eslint/prefer-nullish-coalescing`） |
 | `FE-GEN-002` | 【推荐】 | 01 | 保持语义化命名、收敛魔法常量与分支嵌套，注释说明意图与边界 | 人工评审 |
 | `FE-GEN-003` | 【推荐】 | 01 | 让判断可重复执行，把写入留给明确的操作入口 | 人工评审 |
 | `FE-GEN-004` | 【推荐】 | 01 | 按变化原因复用逻辑，避免无意义包装 | 人工评审 |
 | `FE-GEN-005` | 【强制】 | 01 | 关键前置条件缺失时停止操作并区分原因 | 人工评审 |
-| `FE-HTML-001` | 【强制】 | 02 | 普通业务表单中的按钮必须明确声明操作类型 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`） |
-| `FE-HTML-002` | 【强制】 | 02 | 交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
+| `FE-HTML-001` | 【强制】 | 02 | 普通业务表单中的按钮必须明确声明操作类型 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`、angular-eslint `@angular-eslint/template/button-has-type`、eslint-plugin-svelte `svelte/button-has-type`） |
+| `FE-HTML-002` | 【强制】 | 02 | 交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、angular-eslint `@angular-eslint/template/click-events-have-key-events`） |
 | `FE-HTML-003` | 【推荐】 | 02 | 按内容层次组织标题，让页面可以按结构阅读 | 人工评审 |
-| `FE-HTML-004` | 【强制】 | 02 | 按图片用途和媒体内容提供等价信息 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
+| `FE-HTML-004` | 【强制】 | 02 | 按图片用途和媒体内容提供等价信息 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-restricted-syntax`、angular-eslint `@angular-eslint/template/alt-text`） |
 | `FE-HTML-005` | 【强制】 | 02 | 把行导航与独立操作分开，区分事件传播和默认行为 | 静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-HTML-006` | 【推荐】 | 02 | 让鼠标、回车和外部提交按钮共用表单入口 | 人工评审 |
 | `FE-CSS-001` | 【强制】 | 03 | 避免无意义的重复普通属性声明 | 静态检查 + 人工评审（Stylelint `declaration-block-no-duplicate-properties`） |
-| `FE-CSS-002` | 【强制】 | 03 | 禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排 | 静态检查 + 浏览器测试 + 人工评审（Stylelint `declaration-block-no-shorthand-property-overrides`） |
-| `FE-CSS-003` | 【推荐】 | 03 | 使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器 | 人工评审 |
+| `FE-CSS-002` | 【强制】 | 03 | 禁止简写属性覆盖同块长写属性 | 静态检查 + 人工评审（Stylelint `declaration-block-no-shorthand-property-overrides`） |
+| `FE-CSS-003` | 【推荐】 | 03 | 使用语义化 CSS 自定义属性与受控样式作用域 | 人工评审 |
 | `FE-CSS-004` | 【推荐】 | 03 | 按内容选择 Flex 或 Grid，先验证最长的那一行 | 人工评审 |
 | `FE-CSS-005` | 【推荐】 | 03 | 先找浮层的层叠上下文和裁剪祖先 | 人工评审 |
 | `FE-CSS-006` | 【推荐】 | 03 | 让交互状态在换肤、触控和减少动效时仍可辨认 | 人工评审 |
 | `FE-CSS-007` | 【参考】 | 03 | 移动端按视口变化与安全区域布置底部操作 | 人工评审 |
+| `FE-CSS-008` | 【推荐】 | 03 | 用级联层管理层叠顺序，避免滥用 !important 与深层选择器 | 静态检查 + 人工评审（Stylelint `declaration-no-important`、Stylelint `selector-max-compound-selectors`、Stylelint `selector-max-id`） |
 
 ## 第 01 章 通用编程规约
 
@@ -34,8 +35,8 @@
 - **English**: Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values
 - **Summary**: Use nullish coalescing (??) when falling back only on null or undefined so valid 0, false, or empty strings are preserved, while retaining || for intentional boolean or falsy fallbacks rather than banning || mechanically.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2020+（??= 需 ES2021+ 或转译）/ TypeScript 6.0）；场景：配置项、数值阈值与分页偏移默认值回退；布尔功能开关与允许空字符串的可选字段读取
-- **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-JS-002`、`FE-TS-002`、`FE-GEN-005`、`FE-TS-004`
+- **验证与门禁**：静态检查 + 人工评审（typescript-eslint `@typescript-eslint/prefer-nullish-coalescing`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-JS-002`、`FE-JS-008`、`FE-TS-002`、`FE-GEN-005`、`FE-TS-004`
 
 #### 正文规定
 
@@ -137,7 +138,7 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 
 用缺字段、`null`、`0`、`false`、空串和纯空格逐项核对最终请求。缺省、显式清空和非法输入应按各自字段契约处理。
 
-- **仅人工评审（`manual-only`）**：本条当前未在仓库中配置自动化静态检查器或夹具；即使未来引入类似 `@typescript-eslint/prefer-nullish-coalescing` 的规则，也无法在没有业务语义的情况下准确区分“有意过滤空串”与“误覆盖合法空串”。
+- **静态检查切片（`static`，`partial`，`warn`）**：`@typescript-eslint/prefer-nullish-coalescing` 以 `warn` 提醒数值/布尔的 `||` 回退（`ignorePrimitives: { string: true }` 放行有意空串回退、`ignoreTernaryTests` 放行三元测试），正反例夹具在 `fixtures/lint/`；warn 不拦 CI，命中须结合业务语义逐条确认是误覆盖合法假值还是有意回退，边界值仍靠评审与单测。
 - **测试建议**：对接收配置对象、分页参数、开关布尔值与可清空文本的公共工具函数，应在单元测试中显式断言 `0`、`false`、`""`、`null`、`undefined` 与 `NaN` 的行为。
 
 #### 依据与边界
@@ -181,7 +182,7 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 
 #### 原因与典型错误后果
 
-前端代码往往同时面对多人迭代、跨端调试与 AI Coding Agent 检索修改。晦涩的命名、散落各处的魔法数字与多层金字塔嵌套会显著拉高理解与变更风险：
+前端代码要同时经得起多人迭代、跨端调试和 AI Coding Agent 检索修改。命名晦涩、魔法数字散落、嵌套一层套一层，理解和改动的风险都会明显变高：
 
 - **魔法值漂移**：同一套 `15000` 超时阈值或 `'pending_review'` 状态字面量复制粘贴在 5 个文件中，需求变更漏改一处即导致静默行为不一致；
 - **条件分支失控**：4–5 层嵌套 `if / else` 伴随中间变量反复改写，评审者和 AI 均难以确认所有路径是否覆盖了清理与返回值边界；
@@ -444,7 +445,9 @@ export const fitsAvatar = genericCheck;
 
 ```ts
 type Access =
-  { state: 'loading' | 'error'; id: string } | { state: 'ready'; id: string; canDelete: boolean };
+  | { state: 'loading'; id: string }
+  | { state: 'error'; id: string }
+  | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
   if (access.id !== id) return 'stale'; // 他对象的结论过期了，重新获取，别报加载中
@@ -490,7 +493,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **English**: Explicitly declare the type attribute on buttons inside ordinary business forms
 - **Summary**: Always declare an explicit type ("submit", "button", or "reset") on every &lt;button&gt; associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules.
 - **适用作用域**：宿主：browser；阶段：authoring / ssr / client-runtime；语言：html / typescript / javascript（HTML Living Standard）；浏览器说明：所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）；command/commandfor 与可定制 select 例外须核对目标引擎是否已实现；场景：普通业务表单提交与重置；表单内清空、取消、筛选切换与展开等非提交操作
-- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`、angular-eslint `@angular-eslint/template/button-has-type`、eslint-plugin-svelte `svelte/button-has-type`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-A11Y-001`、`FE-UX-001`、`FE-HTML-006`
 
 #### 正文规定
@@ -558,7 +561,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。
   将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。
 
-- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type` 查，正反例夹具在 `fixtures/lint/`。
+- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type`、Angular 模板由 `@angular-eslint/template/button-has-type`、Svelte 模板由 `svelte/button-has-type` 查，正反例夹具在 `fixtures/lint/`。
 - **人工评审边界（`manual`）**：自定义 Button 组件、纯 HTML 模板、`type={变量}` 的实际值查不到，表单归属关系仍需代码审查核对。
 
 #### 依据与边界
@@ -577,13 +580,13 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 <a id="fe-html-002"></a>
 
-### FE-HTML-002【强制】交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label
+### FE-HTML-002【强制】交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态
 
-- **English**: Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label
-- **Summary**: Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated &lt;label&gt;, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.
+- **English**: Prefer native semantic interactive elements with programmatic names, roles and true states
+- **Summary**: Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons. Give input controls a programmatic name, preferably an associated &lt;label&gt;; keep visible text at the start of the accessible name (Label in Name), name icon-only buttons, add the object in repeated rows, and expose true selected/expanded/invalid states.
 - **适用作用域**：宿主：browser；阶段：authoring / ssr / client-runtime；语言：html / typescript / javascript（HTML Living Standard）；浏览器说明：所有现代浏览器（基于 WHATWG HTML 4.10.4 与 W3C WCAG 2.2 基础语义）；场景：页面动作触发、工具栏按钮与链接跳转控件；搜索栏、筛选表单、登录与设置页表单输入控件
-- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-HTML-001`、`FE-A11Y-001`、`FE-UX-002`、`FE-HTML-005`、`FE-CMP-003`
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、angular-eslint `@angular-eslint/template/click-events-have-key-events`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-HTML-001`、`FE-A11Y-001`、`FE-UX-002`、`FE-HTML-005`、`FE-CMP-003`、`FE-A11Y-006`
 
 #### 正文规定
 
@@ -595,6 +598,11 @@ export function mayDelete(access?: { canDelete?: boolean }) {
    - 优先使用显式关联（`<label for="field-id">` 搭配同一树中唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；紧凑场景可用 `aria-labelledby` 指向既有可见文本作为等价名称，但别拿它绕开本可写的 label；
    - 同一组件在页面中多次渲染（例如多行列表表单或微前端/SSR 复数实例）时，必须生成唯一 `id`（如框架 `useId` 或作用域前缀），防止 `for`/`id` 冲突导致点击第二行标签却聚焦第一行输入框；
    - **禁止仅使用 `placeholder` 替代 label 或可编程名称**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
+
+3. **控件要有可编程识别的名称、角色和真实状态**：
+   - 优先用可见标签命名。有可见文字标签时，让可访问名称包含这段文字且最好以可见文字开头（WCAG 2.5.3 Label in Name），便于语音操作按所见名称匹配；不要出现按钮写着“下载”、`aria-label` 却是“获取附件”的错位；
+   - 重复行可在名称中补充对象（如“下载订单 A17 的发票”），纯图标按钮要有说明用途的名称，装饰图标用 `aria-hidden="true"` 不应重复朗读；
+   - 选中、展开、无效等状态按实际控件以原生属性（`checked`、`disabled`、`aria-expanded`、`aria-invalid`、`aria-selected` 等）真实暴露，复合控件的模式细节见 `FE-A11Y-004`、`FE-A11Y-005`、`FE-A11Y-008`；状态不只靠颜色区分与对比度见 `FE-A11Y-006`。
 
 **先检查渲染结果。** `for` 按同一树中首个匹配 `id` 的元素解析。若首个匹配是普通 `div`，后面同名的输入框也不会被关联。列表中每行都写“编辑”会让读者难以判断对象。保留可见动作词，用行标题补足名称，例如“编辑 4 月报表”。多实例输入框要各有唯一的 `id`，不要让第二行的 `label` 指向首行。
 
@@ -646,6 +654,11 @@ export function mayDelete(access?: { canDelete?: boolean }) {
       </svg>
     </button>
 
+    <!-- 可见文字在名称开头，重复行补充对象，装饰图标不重复朗读 -->
+    <button type="button" aria-label="下载订单 A17 的发票">
+      <span aria-hidden="true">↓</span> 下载
+    </button>
+
     <!-- 页面跳转使用带真实 URL 的原生链接 -->
     <a href="/docs/member-roles">查看权限说明</a>
   </div>
@@ -663,7 +676,10 @@ export function mayDelete(access?: { canDelete?: boolean }) {
   <div class="btn-primary" onclick="submitFilter()">应用筛选</div>
   <span class="btn-link" onclick="location.href='/docs/member-roles'">查看权限说明</span>
 
-  <!-- 违规三：纯图标按钮未提供无障碍名称，且误用 <a href="#"> 充当重置动作 -->
+  <!-- 违规三：可见文字与可访问名称错位，语音操作按所见名称匹配不到 -->
+  <button type="button" aria-label="获取附件">下载</button>
+
+  <!-- 违规四：纯图标按钮未提供无障碍名称，且误用 <a href="#"> 充当重置动作 -->
   <a href="#" onclick="resetFilter(); return false;">
     <svg width="16" height="16" viewBox="0 0 16 16"></svg>
   </a>
@@ -679,12 +695,12 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中使用 `page.getByLabel('检索规则（中文、英文或规则编号）')` 校验搜索框 `<label>` 关联，并通过自然 `Tab` 键序及 `Space`/`Enter` 激活校验 `Rule Explorer` 样板中原生 `<button>` 的可聚焦与可操作性。
 - **静态检查切片（`static`，`partial`）**：`href="#"` / `href=""` 占位、无 `href` 的 `a` 挂 `onClick` 充当按钮，由选择器拦截，正反例夹具在 `fixtures/lint/`。
-- **人工评审边界（`manual`）**：`div` 充当按钮、label 关联查不到，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。
+- **人工评审边界（`manual`）**：带 `role` 的 `div` 伪按钮键盘路径、label 关联查不到（无 `role` 的 `div`/`span` 挂 `onClick` 已由选择器拦截，Angular 模板 click 无键盘事件由 `click-events-have-key-events` 查），且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。
 
 #### 依据与边界
 
 - STANDARD · WHATWG HTML Living Standard — 4.10.4 The label element（2026-12-27）。WHATWG HTML Living Standard 4.10.4（The label element）定义 &lt;label&gt; 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。 HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 &lt;div&gt;/&lt;span&gt; 拼装伪控件替代。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value、2.5.3 Label in Name，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
 
 #### 人工评审要点
 
@@ -692,6 +708,8 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - 核查每个需用户输入的 <input>、<select>、<textarea> 是否有可编程名称、优先关联 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签；type=hidden 不标注，submit/button/reset/image 不加 label、名称来自 value/alt
 - 核查纯图标按钮（如关闭、清除、复制图标）是否提供了可编程无障碍名称（aria-label 或视觉隐藏文本）
 - 核查页面跳转与页内动作语义是否清晰分离（带目标 URL 的导航用 <a href>，页内操作用 <button>）
+- 核查有可见文字的控件可访问名称是否包含可见文字且以其开头（Label in Name），重复行名称是否补充对象，装饰图标是否 aria-hidden 不重复朗读
+- 核查选中、展开、无效等状态是否以原生属性或 ARIA 状态真实暴露，而非只改样式类名
 
 ---
 
@@ -707,7 +725,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 正文规定
 
-先写出脱离布局仍能读懂的目录。业务页用 `main` 标出主体，主标题交代正在处理的对象，同级区域使用同级标题，展开子主题时逐级深入。用 CSS 调整字号，避免按外观选择标题等级。
+先写一份不看布局也读得懂的目录。业务页用 `main` 标出主体，主标题交代正在处理的对象，同级区域使用同级标题，展开子主题时逐级深入。用 CSS 调整字号，避免按外观选择标题等级。
 
 复用“付款记录”区块时，由页面提供合适的标题元素或级别。窄屏把摘要移到表格前，应一并核查 DOM 顺序与键盘路径。
 
@@ -769,7 +787,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 - **English**: Provide alternatives that preserve the purpose of media
 - **Summary**: Describe the action of an image-only link, omit redundant narration for decoration, and expose data and speech in usable alternatives.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：html / javascript / typescript（HTML Living Standard）；场景：图标操作、订单图表、商品图片和教学媒体
-- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-restricted-syntax`、angular-eslint `@angular-eslint/template/alt-text`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-HTML-002`、`FE-A11Y-001`
 
 #### 正文规定
@@ -814,7 +832,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。
 
-- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截（`alt=""` 装饰图放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Vue 模板 `img` 查不到，仍靠评审。
+- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截，Vue 模板由 `vue/no-restricted-syntax` 选择器、Angular 模板由 `@angular-eslint/template/alt-text` 查（`alt=""` 装饰图、`:alt` 与 `v-bind` 展开放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Svelte 模板 `img` 查不到，仍靠评审。
 
 #### 依据与边界
 
@@ -1070,6 +1088,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 - STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 定义了同一声明块内优先级相同时后写的有效声明按源码顺序覆盖前写声明，以及浏览器忽略无法解析声明而保留前序有效声明的渐进增强机制。 CSS 标准本身并不禁止重复属性声明；禁止无意义重复属于工程可维护性规则，不能把工具约束误述为 CSS 语法错误。
 - STANDARD · W3C CSS Custom Properties for Cascading Variables Module Level 1（2026-12-27）。自定义属性替换后，声明可能在计算值阶段才变为无效。 这与解析时丢弃不支持的声明不同。
 - TOOL · Stylelint — declaration-block-no-duplicate-properties（2026-12-27）。Stylelint 18 的 declaration-block-no-duplicate-properties 规则配合 ignore: ['consecutive-duplicates-with-different-values'] 选项，可阻断同值重复与非连续重复，同时放行相邻不同值的回退声明。 静态工具无法判断连续不同值声明是否真为有效浏览器回退，也无法完整评估预处理器变量或嵌套展开后的最终重复情况。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。禁止同值重复与非连续重复、回退声明紧邻且异值，为凌霄版工程约定。 CSS 标准允许重复声明，本条是可维护性约束，不是语法要求。
 
 #### 人工评审要点
 
@@ -1081,25 +1100,19 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 
 <a id="fe-css-002"></a>
 
-### FE-CSS-002【强制】禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排
+### FE-CSS-002【强制】禁止简写属性覆盖同块长写属性
 
-- **English**: Disallow shorthand properties overriding longhand properties in the same block and ensure 320px responsive reflow
-- **Summary**: Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block, and design fluid Flex/Grid layouts with overflow guards that reflow cleanly at 320 CSS pixels without horizontal page scrolling.
-- **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime；语言：css（CSS Cascading and Inheritance Level 5）；浏览器说明：所有现代浏览器（支持 Flexbox / CSS Grid 及 320 CSS 像素窄屏重排）；场景：普通 CSS 声明块简写与长写属性顺序编排；移动端窄屏、400% 缩放与含长标识/代码块的响应式布局重排
-- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（Stylelint `declaration-block-no-shorthand-property-overrides`）（部分自动覆盖（需辅以测试/人工评审））
+- **English**: Disallow shorthand properties overriding longhand properties in the same block
+- **Summary**: Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block. Responsive reflow at 320 CSS pixels is governed by FE-A11Y-003.
+- **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime；语言：css（CSS Cascading and Inheritance Level 5）；浏览器说明：所有现代浏览器；场景：普通 CSS 声明块简写与长写属性顺序编排
+- **验证与门禁**：静态检查 + 人工评审（Stylelint `declaration-block-no-shorthand-property-overrides`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-CSS-001`、`FE-A11Y-003`、`FE-CSS-004`、`FE-CSS-007`
 
 #### 正文规定
 
-本条双主题须逐项核对：简写覆盖靠静态检查，320px 重排靠浏览器实测，命中一半别漏另一半。
+320px 响应式重排见主条 `FE-A11Y-003`，本条只管声明块内的简写覆盖。
 
 1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。
-2. **现代流式布局与 320px 响应式重排**：
-   - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；
-   - 若 Flex/Grid 子项因自动最小尺寸被长文本、连续标识或 `<pre>` 代码块撑宽，应允许其收缩（例如 `min-width: 0`），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
-   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条，判据为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（`window.innerWidth` 含经典滚动条宽度，用它作分母可能放过实际横向滚动/裁切，不得替代；可用 `visualViewport` 辅助核对缩放态）。该数值判据通过仍须另查焦点可见、核心操作可达与金额/文本未被 `overflow: hidden` 裁切。横向滚动的页面同理，1.4.10 看的是 256 CSS 像素高度，别只查宽度方向。
-
-**窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。
 
 #### 原因与典型错误后果
 
@@ -1108,15 +1121,10 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
 - 开发者先写 `background-color: #f6f8fa;`，随后追加 `background: url('/grid.svg') no-repeat;`，后写的 `background` 简写会把 `background-color` 静默重置为 `transparent`；
 - 先写 `padding-left: 1.5rem;` 再写 `padding: 0.75rem;`，左侧留白直接失效，且因为不是语法错误，排障极耗时间。
 
-在响应式布局中，常见的 320px 重排破坏来自两类隐蔽问题：
-
-- 给侧栏或详情容器硬编码 `width: 720px` 或 `grid-template-columns: 320px 1fr` 却未在窄屏媒体查询中折叠为单列；
-- 忘记 Grid/Flex 子项的默认最小尺寸是 `min-width: auto`，导致一段稍长的代码块 `<pre>` 或长英文标题把整个 `1fr` 轨道撑宽到 `480px`，触发整页横向滚动条，移动端与低视力放大用户必须频繁左右拖屏才能阅读每一行文字。
-
 #### 正例
 
 ```css
-/* 合规一：简写属性在前初始化基准，长写属性在后精准微调，无静默覆盖 */
+/* 合规：简写属性在前初始化基准，长写属性在后精准微调，无静默覆盖 */
 .rule-detail-card {
   padding: 1rem;
   padding-inline-start: 1.25rem;
@@ -1125,113 +1133,62 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
   border: 1px solid #d0d7de;
   border-top-width: 3px;
 }
-
-/* 合规二：桌面双栏 + 窄屏单栏重排，且通过 min-width: 0 与局部滚动守卫 320px 视口 */
-.explorer-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-  gap: 1rem;
-  max-width: 100%;
-}
-
-.explorer-main {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.explorer-code-block {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-@media (max-width: 48rem) {
-  .explorer-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 ```
 
 #### 反例
 
 ```css
-/* 违规一：后写 padding 与 background 简写，静默覆盖前面的 padding-left 与 background-color */
+/* 违规：后写 padding 与 background 简写，静默覆盖前面的 padding-left 与 background-color */
 .rule-detail-card-bad {
   padding-left: 1.5rem;
   padding: 1rem;
   background-color: #f6f8fa;
   background: url('/pattern.svg') no-repeat;
 }
-
-/* 违规二：固定双列像素宽度、缺失 min-width: 0，在 320px 视口触发整页横向溢出；代码块未限宽，祖先再不约束也会跟着撑宽 */
-.explorer-layout-bad {
-  display: grid;
-  grid-template-columns: 320px 640px;
-  width: 980px;
-}
-
-.explorer-code-block-bad {
-  white-space: pre;
-}
 ```
 
 #### 例外与检查边界
 
 - 简写在前、长写在后的声明顺序（例如先 `margin: 0;` 后 `margin-block-end: 1rem;`）符合层叠预期，完全合法。
-- 依照 WCAG 2.2 SC 1.4.10 Reflow 豁免条款，宽数据表、源代码块、地图、流程图等因表达二维关系而不可强行折行的局部元素，允许在**自身容器内**提供局部横向滚动（`overflow-x: auto; max-width: 100%;`），但页面其余正文、导航与操作栏仍须在 `320px` 宽度下正常重排。
-
-在 320 CSS 像素用键盘到达末列操作和表外下一页。整页裁剪后宽度即使“通过”，看不见的焦点、截断的金额和点不到的重试仍要记录。
 
 - **静态检查（`static`）**：本仓在 `stylelint.config.mjs` 启用 `declaration-block-no-shorthand-property-overrides: true`，并通过 `fixtures/lint/` 正反例夹具与 `scripts/verify-fixtures.mjs` 生产样式路径探针持续验证。
-- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中分别于 `1280×800` 与 `320×640` 视口加载 `Rule Explorer` 与规则详情，判据须为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth` 且表单按钮右边界不超过 `320px`、焦点与核心操作完整可见（若现有测试仍以 `window.innerWidth` 断言，须同步改为 `clientWidth` 后才算覆盖本判据）。
-- **人工评审边界（`manual`）**：静态规则仅能拦截同一声明块内的简写覆盖，跨选择器层叠冲突、400% 缩放与其他业务页面的视觉重排完整度仍须由浏览器实测与人工评审补充核验。
+- **人工评审边界（`manual`）**：静态规则仅能拦截同一声明块内的简写覆盖，跨选择器、跨媒体查询的层叠冲突仍须由人工评审补充核验。
 
 #### 依据与边界
 
 - STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写且优先级相同的简写会按源码顺序覆盖此前声明的相关长写。 CSS 语法层面并不禁止在长写之后书写简写属性；禁止同块简写覆盖前序长写属于工程防误覆盖规范，不得把该约定误述为 CSS 语法错误。
-- STANDARD · W3C CSS Flexible Box Layout Level 1（2026-12-27）。主轴自动最小尺寸在满足条件时会受内容影响。 不必给每个子项强制设置零最小尺寸。
-- STANDARD · W3C CSS Grid Layout Level 2（2026-12-27）。网格项目自动最小尺寸还取决于所跨轨道。 应结合实际轨道和内容核对。
-- TOOL · Stylelint — declaration-block-no-shorthand-property-overrides（2026-12-27）。Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。 该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。
-- OFFICIAL · W3C WAI — Understanding Success Criterion 1.4.10: Reflow（2026-12-27）。W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，横向滚动内容则看 256 CSS 像素高度，不丢失信息与功能且不出现页面级二维滚动。 该来源是 WCAG 2.2 SC 1.4.10 的官方理解与实施指导文档（非独立新增规范），且明确豁免因内容含义必须保持二维空间布局的局部区域（如宽数据表、代码块、地图等，须局部横向滚动而非撑破整页）。
+- TOOL · Stylelint — declaration-block-no-shorthand-property-overrides（2026-12-27）。Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。 该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖。
 
 #### 人工评审要点
 
 - 核查同一声明块内是否存在先写长写属性（如 padding-left、background-color、border-top）再写对应简写属性（padding、background、border）的静默覆盖
-- 核查主容器与卡片网格是否避免硬编码大于 320px 的固定 width/min-width，并在 Flex/Grid 子项按需声明 min-width: 0 以防长文本或代码块撑破容器
-- 核查宽表格、代码块等合法二维内容是否收敛于局部 overflow-x: auto 容器内，且 320px 视口下 documentElement.scrollWidth 不超过 documentElement.clientWidth（innerWidth 含经典滚动条宽度，不得替代此判据），焦点与核心操作完整可见
-- 核查极窄屏下长 URL、规则编号或连续无空格标识符是否配置了 overflow-wrap: anywhere 或合理的截断/滚动策略
 
 ---
 
 <a id="fe-css-003"></a>
 
-### FE-CSS-003【推荐】使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器
+### FE-CSS-003【推荐】使用语义化 CSS 自定义属性与受控样式作用域
 
-- **English**: Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors
-- **Summary**: Express theme and design tokens via semantic CSS custom properties (--\*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.
-- **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime；语言：css（CSS Custom Properties Level 1 / CSS Cascade Level 5）；浏览器说明：所有现代浏览器（支持 CSS Custom Properties，采用 @layer 时核对目标浏览器基线）；场景：设计令牌、浅暗主题与高对比度样式切换；组件库样式隔离、级联优先级治理与可维护 CSS 架构
+- **English**: Use semantic CSS custom properties and controlled style scoping
+- **Summary**: Express theme and design tokens via semantic CSS custom properties (--\*) and scope component selectors so styles do not leak globally. Cascade layers and specificity are governed by FE-CSS-008.
+- **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime；语言：css（CSS Custom Properties Level 1）；浏览器说明：所有现代浏览器（支持 CSS Custom Properties）；场景：设计令牌、浅暗主题与高对比度样式切换；组件库样式隔离与可维护 CSS 架构
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CSS-001`、`FE-CSS-002`、`FE-CMP-002`、`FE-CSS-005`、`FE-CSS-006`
+- **关联规则**：`FE-CSS-001`、`FE-CSS-002`、`FE-CMP-002`、`FE-CSS-005`、`FE-CSS-006`、`FE-CSS-008`
 
 #### 正文规定
 
 1. **采用语义化 CSS 自定义属性（`--*`）管理设计令牌**：
    - 将颜色、表面层级、文字对比色、边框、间距、圆角、阴影与焦点环等可复用视觉属性定义为语义化自定义属性（例如 `--color-surface`、`--color-text-primary`、`--color-border-subtle`、`--color-focus-ring`、`--space-md`）；
    - 推荐区分**基础色板变量**（如 `--palette-slate-900`）与**语义令牌变量**（如 `--color-text-primary: var(--palette-slate-900)`），组件样式只消费语义令牌，使暗色模式、高对比度或品牌换肤只需覆写根节点或容器子树上的语义令牌。
-2. **使用受控样式作用域管理层叠顺序**：
+2. **使用受控样式作用域隔离组件样式**：
    - 组件样式应通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀），避免在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。
-   - `@layer` 排定级联优先级，不会缩小选择器的匹配范围。例如在 `@layer orders` 中写 `button { ... }` 仍会命中订单区外的按钮。把层名当作命名空间会污染其他页面。
-3. **避免滥用 `!important` 与高耦合深层选择器**：
-   - 不要靠添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
-   - 选择器应优先基于扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。
+   - 级联层与特异度治理见 `FE-CSS-008`：`@layer` 只排定层叠顺序，不缩小选择器匹配范围，不能代替作用域隔离。
 
 **复用前核对语义和状态。** 危险按钮和校验错误可能恰好同色。先复用组件已有的危险操作变体，避免用错误文本颜色给它上色。缺少变体时在组件边界补齐默认、悬停、禁用和焦点表现，再检查暗色主题。
 
 #### 原因与典型错误后果
 
-依照 W3C CSS Cascading and Inheritance Level 5，层叠裁决中 `!important` 与高特异度选择器会破坏“源码后写覆盖前写”的直觉预期：
-
-- **`!important` 军备竞赛**：一处为了图省事加入 `!important`，后续普通声明即使提高特异度也可能无法覆盖它。重要声明在级联层之间优先级反转，不能简单靠把覆盖规则移到最后一层解决；
-- **深层 DOM 耦合脆断**：形如 `#app .panel > div > ul > li > button` 的选择器将样式死死绑定在某一代 HTML 结构上，一旦为了无障碍或布局微调增删一层包裹 `<div>`，样式即刻大面积失效；
+- **作用域泄漏污染全局**：在局部业务样式中无约束改写全局裸元素（如 `button {}`），会让其他模块的按钮、链接一起变形，排查时还找不到来源；
 - **硬编码色值阻碍主题演进**：在几十个样式文件中散落 `#1f2328`、`#ffffff` 而未通过 W3C CSS Custom Properties（`--*`）抽离语义令牌，引入暗色模式或强制高对比度适配时不得不逐文件排查替换，极易遗漏对比度缺陷。
 
 #### 正例
@@ -1267,7 +1224,7 @@ CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块
   }
 }
 
-/* 2. 受控扁平类选择器 + 消费语义令牌，低特异度易于覆写 */
+/* 2. 受控类选择器 + 消费语义令牌 */
 .rule-card {
   padding: var(--space-md, 1rem);
   border-radius: var(--radius-md, 0.5rem);
@@ -1289,42 +1246,39 @@ a.rule-card:focus-visible {
 #### 反例
 
 ```css
-/* 违规一：使用 #id 与 5 层 DOM 结构链式选择器，特异度极高且严重耦合 HTML 结构 */
-#rule-explorer-root .layout-body > aside > ul > li > button span {
-  color: #1f2328 !important;
-  background-color: #ffffff !important;
+/* 违规一：组件样式硬编码散落色值，暗色主题只能逐文件排查替换 */
+.rule-card {
+  background-color: #ffffff;
+  color: #1f2328;
+  border: 1px solid #d0d7de;
 }
 
-/* 违规二：直接覆盖全局裸标签并滥用 !important，污染无关页面组件 */
+/* 违规二：局部业务样式直接覆盖全局裸标签，污染无关页面组件 */
 button {
-  padding: 12px !important;
-  border-radius: 4px !important;
+  padding: 12px;
+  border-radius: 4px;
 }
 ```
 
 #### 例外与检查边界
 
-- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden="until-found" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。
-- 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
-- 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
+- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套（深层选择器治理见 `FE-CSS-008`）。
+- 全局基础样式（重置、排版基线）可放在明确命名的全局层统一维护，不算作用域泄漏；业务组件样式不得借此改写裸元素。
 
 将按钮放在普通页面与弹窗中分别切换主题。只在一页用高优先级选择器覆盖颜色，另一处焦点环与背景重合，说明复用遗漏了状态。圆角大小本身不构成可访问性结论。
 
-- **仅人工评审（`manual-only`）**：当前本仓未配置特异度上限或 `!important` 静态规则；即使在业务项目中额外引入 Stylelint 的 `declaration-no-important` 或 `selector-max-compound-selectors`，也只能提供局部语法提示，无法判断令牌命名是否具备真实语义分层或覆盖是否合理。
+- **仅人工评审（`manual-only`）**：通用 linter 无法判断令牌命名是否具备真实语义分层、作用域边界是否清晰，须人工评审。
 - **验证建议**：在代码评审中重点核查新增样式文件的作用域边界、自定义属性引用一致性，并在不同主题/高对比度模式下实测组件样式表现。
 
 #### 依据与边界
 
 - STANDARD · W3C CSS Custom Properties for Cascading Variables Module Level 1（2026-12-27）。W3C CSS Custom Properties for Cascading Variables Module Level 1 定义了自定义属性（--\*）的级联继承语义与 var(--token, fallback) 动态替换机制，使设计变量可在运行期按 DOM 子树或媒体查询切换而无须重写组件样式规则。 规范本身仅定义自定义属性的声明、继承与 var() 替换（含计算期无效回退行为），并不规定令牌分层命名法或组件样式隔离方案。
-- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 定义了来源、!important、级联层（@layer）、选择器特异度与源码顺序的层叠裁决顺序，说明 !important 会反转正常层叠优先级、高特异度选择器会锁定覆盖成本。 规范说明了层叠裁决机制本身，并未禁止书写高特异度选择器或 !important；限制两者滥用属于凌霄版工程治理推荐规范。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版推荐采用“基础色板 -&gt; 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀限定选择器，通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。 本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀）由项目技术栈按需选用，不强绑单一工具。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版推荐采用“基础色板 -&gt; 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀限定选择器作用域；级联层与特异度治理见 FE-CSS-008。 本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀）由项目技术栈按需选用，不强绑单一工具。
 
 #### 人工评审要点
 
 - 核查组件样式是否消费语义化自定义属性（如 --color-surface、--color-focus-ring）而非在各处硬编码散落色值或仅用物理色名（--blue-500）耦合暗色主题
 - 核查组件样式是否具备清晰的作用域隔离（CSS Modules、SFC scoped、组件前缀类），未向全局元素选择器（如 div、span、button）随意注入破坏性样式
-- 核查新增的 !important 是否属于无障碍兜底、工具状态类或第三方内联覆盖的明确豁免并附带注释，杜绝通过 !important 解决自家选择器权重冲突
-- 核查选择器是否保持扁平（常规不超过 3 层复合嵌套、避免用 #id 选择器写样式），不与具体深层 DOM 标签结构强绑定
 
 ---
 
@@ -1391,7 +1345,7 @@ button {
 
 #### 例外与检查边界
 
-上下顺排的简单文档可以直接使用普通流。需要二维关系的数据表按 FE-CSS-002 保留局部滚动，避免强行折行破坏对应关系。
+上下顺排的简单文档可以直接使用普通流。需要二维关系的数据表按 FE-A11Y-003 保留局部滚动，避免强行折行破坏对应关系。
 
 并列两个只有尾号不同的文件，换成两倍长度的按钮译文。从宽屏连续缩到 320 CSS 像素，确认能分辨并打开正确文件。
 
@@ -1416,7 +1370,7 @@ button {
 - **Summary**: Compare sibling stacking contexts and clipping ancestors. Choose an overlay host that preserves both visibility and focus ownership.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime / test；语言：css（CSS positioning / stacking contexts）；场景：在滚动表格、吸顶导航和模态框中放置浮层
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CSS-003`、`FE-A11Y-001`、`FE-HTML-005`
+- **关联规则**：`FE-CSS-003`、`FE-CSS-008`、`FE-A11Y-001`、`FE-HTML-005`
 
 #### 正文规定
 
@@ -1499,7 +1453,7 @@ button {
 - **Summary**: Make focus, pressed and disabled states distinct. Add motion only as an enhancement and verify state changes without animation events.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime / test；语言：css（Media Queries 5 / CSS custom properties）；场景：主题切换、可切换按钮、触摸屏和键盘导航
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CSS-003`、`FE-A11Y-001`、`FE-A11Y-003`
+- **关联规则**：`FE-CSS-003`、`FE-CSS-008`、`FE-A11Y-001`、`FE-A11Y-003`、`FE-A11Y-009`
 
 #### 正文规定
 
@@ -1657,5 +1611,88 @@ button {
 #### 人工评审要点
 
 - 在横竖屏分别聚焦最后一项，呼出键盘并触发两行错误，再收起工具栏。确认能看到错误、改值并提交，且底部没有重复留白。
+
+---
+
+<a id="fe-css-008"></a>
+
+### FE-CSS-008【推荐】用级联层管理层叠顺序，避免滥用 !important 与深层选择器
+
+- **English**: Order the cascade with cascade layers; avoid !important abuse and deeply nested selectors
+- **Summary**: Order cascade layers separately from selector scoping, and avoid escalating specificity with !important or fragile deeply nested selectors.
+- **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime；语言：css（CSS Cascade Level 5）；浏览器说明：所有现代浏览器（采用 @layer 时核对目标浏览器基线）；场景：组件库样式隔离、级联优先级治理与可维护 CSS 架构
+- **验证与门禁**：静态检查 + 人工评审（Stylelint `declaration-no-important`、Stylelint `selector-max-compound-selectors`、Stylelint `selector-max-id`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-CSS-003`、`FE-CSS-001`、`FE-CSS-002`、`FE-CSS-005`、`FE-A11Y-009`
+
+#### 正文规定
+
+1. **用级联层排定层叠顺序**：
+   - `@layer` 排定级联优先级，不会缩小选择器的匹配范围。例如在 `@layer orders` 中写 `button { ... }` 仍会命中订单区外的按钮。把层名当作命名空间会污染其他页面；选择器作用域隔离见 `FE-CSS-003`。
+2. **避免滥用 `!important` 与高耦合深层选择器**：
+   - 不要靠添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
+   - 选择器优先用扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。
+
+#### 原因与典型错误后果
+
+依照 W3C CSS Cascading and Inheritance Level 5，层叠裁决中 `!important` 与高特异度选择器会破坏“源码后写覆盖前写”的直觉预期：
+
+- **`!important` 军备竞赛**：一处为了图省事加入 `!important`，后续普通声明即使提高特异度也可能无法覆盖它。重要声明在级联层之间优先级反转，不能简单靠把覆盖规则移到最后一层解决；
+- **深层 DOM 耦合脆断**：形如 `#app .panel > div > ul > li > button` 的选择器将样式死死绑定在某一代 HTML 结构上，一旦为了无障碍或布局微调增删一层包裹 `<div>`，样式即刻大面积失效。
+
+#### 正例
+
+```css
+/* 级联层排定顺序，扁平类选择器低特异度易于覆写 */
+@layer base, components, utilities;
+
+@layer components {
+  .rule-card {
+    padding: var(--space-md, 1rem);
+    border-radius: var(--radius-md, 0.5rem);
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+  }
+
+  .rule-card--selected {
+    background-color: var(--color-surface-muted);
+  }
+}
+```
+
+#### 反例
+
+```css
+/* 违规一：使用 #id 与 5 层 DOM 结构链式选择器，特异度极高且严重耦合 HTML 结构 */
+#rule-explorer-root .layout-body > aside > ul > li > button span {
+  color: #1f2328 !important;
+  background-color: #ffffff !important;
+}
+
+/* 违规二：直接覆盖全局裸标签并滥用 !important，污染无关页面组件 */
+button {
+  padding: 12px !important;
+  border-radius: 4px !important;
+}
+```
+
+#### 例外与检查边界
+
+- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden="until-found" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。
+- 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
+- 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
+
+- **静态检查切片（`static`，`partial`，`warning`）**：Stylelint `declaration-no-important`、`selector-max-compound-selectors`（上限 3）、`selector-max-id`（禁 `#id`）以 `warning` 提醒，正反例夹具在 `fixtures/lint/`；warning 不拦 CI，合法豁免（如 `[hidden]` 兜底）须带理由 `stylelint-disable` 登记，覆盖是否合理仍靠评审判断。
+- **验证建议**：在代码评审中重点核查新增 `!important` 的豁免理由与选择器层级，并在不同主题/高对比度模式下实测组件样式表现。
+
+#### 依据与边界
+
+- STANDARD · W3C CSS Cascading and Inheritance Level 5（2026-12-27）。W3C CSS Cascading and Inheritance Level 5 定义了来源、!important、级联层（@layer）、选择器特异度与源码顺序的层叠裁决顺序，说明 !important 会反转正常层叠优先级、高特异度选择器会锁定覆盖成本。 规范说明了层叠裁决机制本身，并未禁止书写高特异度选择器或 !important；限制两者滥用属于凌霄版工程治理推荐规范。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版推荐通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。 本条为【推荐】级样式架构规范；语义令牌与作用域隔离见 FE-CSS-003。
+
+#### 人工评审要点
+
+- 核查新增的 !important 是否属于无障碍兜底、工具状态类或第三方内联覆盖的明确豁免并附带注释，杜绝通过 !important 解决自家选择器权重冲突
+- 核查选择器是否保持扁平（常规不超过 3 层复合嵌套、避免用 #id 选择器写样式），不与具体深层 DOM 标签结构强绑定
+- 核查 @layer 顺序是否与预期层叠一致，未把层名当作选择器命名空间
 
 ---

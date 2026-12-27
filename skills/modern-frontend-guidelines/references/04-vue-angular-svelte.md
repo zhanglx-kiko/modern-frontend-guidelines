@@ -2,23 +2,24 @@
 
 # 08-10 Vue、Angular 与 Svelte 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **15** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **16** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
-| `FE-VUE-001` | 【强制】 | 08 | 保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-vue `vue/no-side-effects-in-computed-properties`、eslint-plugin-vue `vue/no-mutating-props`） |
+| `FE-VUE-001` | 【强制】 | 08 | 保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-vue `vue/no-side-effects-in-computed-properties`、eslint-plugin-vue `vue/no-mutating-props`、eslint-plugin-vue `vue/no-async-in-computed-properties`） |
 | `FE-VUE-002` | 【强制】 | 08 | 在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点 | 单元测试 + 浏览器测试 + 人工评审 |
 | `FE-VUE-003` | 【推荐】 | 08 | 为 Vue 的整组行节点设置键，按行传递变化的属性 | 静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`） |
 | `FE-VUE-004` | 【推荐】 | 08 | Vue 命名模型由父级初始化，保持回填、清空与提交一致 | 人工评审 |
 | `FE-VUE-005` | 【推荐】 | 08 | 在 KeepAlive 停用时暂停仅属于可见页的工作 | 人工评审 |
 | `FE-ANG-001` | 【强制】 | 09 | 使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态 | 人工评审 |
-| `FE-ANG-002` | 【强制】 | 09 | 通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查 | 类型检查 + 浏览器测试 + 人工评审 |
+| `FE-ANG-002` | 【强制】 | 09 | 通过依赖注入与 DestroyRef 管理订阅与资源释放 | 类型检查 + 浏览器测试 + 人工评审 |
 | `FE-ANG-003` | 【推荐】 | 09 | Angular 的 @for 按行身份跟踪，显式处理编辑器重置 | 人工评审 |
 | `FE-ANG-004` | 【推荐】 | 09 | Angular 控件用 model 回传值，确认动作单独发出 | 人工评审 |
 | `FE-ANG-005` | 【推荐】 | 09 | Angular 查询流切换到最新请求，单次失败后仍可继续 | 人工评审 |
+| `FE-ANG-006` | 【强制】 | 09 | Angular 工程必须开启严格模板类型检查 | 类型检查 + 人工评审 |
 | `FE-SVELTE-001` | 【强制】 | 10 | 在 Svelte 5 Runes 模式下使用 $state 与纯净 $derived 建模并禁止混用旧版 $: | 人工评审 |
 | `FE-SVELTE-002` | 【强制】 | 10 | 仅在同步外部副作用时使用 $effect 并返回清理函数 | 人工评审 |
-| `FE-SVELTE-003` | 【推荐】 | 10 | Svelte 用带键 each 保留行实例，用 key 块限定重建区域 | 人工评审 |
+| `FE-SVELTE-003` | 【推荐】 | 10 | Svelte 用带键 each 保留行实例，用 key 块限定重建区域 | 静态检查 + 人工评审（eslint-plugin-svelte `svelte/require-each-key`） |
 | `FE-SVELTE-004` | 【推荐】 | 10 | 只给允许父子同步编辑的 Svelte 属性声明 $bindable | 人工评审 |
 | `FE-SVELTE-005` | 【参考】 | 10 | 大批只读数据可用 $state.raw 并整体替换 | 人工评审 |
 
@@ -31,7 +32,7 @@
 - **English**: Keep Vue computed properties side-effect free and enforce unidirectional Props with explicit Emits
 - **Summary**: Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Vue 3.5+；场景：Vue 3 &lt;script setup&gt; 组件中的 computed 派生状态建模；父子组件单向 Props 传入与 defineEmits / defineModel 状态变更回传
-- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-vue `vue/no-side-effects-in-computed-properties`、eslint-plugin-vue `vue/no-mutating-props`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-vue `vue/no-side-effects-in-computed-properties`、eslint-plugin-vue `vue/no-mutating-props`、eslint-plugin-vue `vue/no-async-in-computed-properties`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-CMP-001`、`FE-CMP-002`、`FE-VUE-002`、`FE-VUE-004`、`FE-REACT-005`
 
 #### 正文规定
@@ -159,7 +160,7 @@ function clearFilterBroken(): void {
 - **`defineModel()` 宏**：`defineModel()` 自 Vue 3.4+ 可用（本章样板以 3.5.x 为准），它返回可写的 ModelRef、赋值经 `update:*` 事件同步父级；使用它声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、事件上行的协议（不是只读 prop）。
 - **性能敏感的本地临时集合**：在 `computed` 内部新创建的局部 `Map`/`Set`/数组上做组装操作属于局部纯计算，不受禁止原地变更的限制。
 
-- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已接入 `eslint-plugin-vue` 10.13.0 与 `vue-eslint-parser` 10.5.1，启用 `vue/no-side-effects-in-computed-properties: 'error'` 与 `vue/no-mutating-props: 'error'`，并通过 `fixtures/lint/` 两对正反例 `.vue` 夹具及 `examples/vue-nuxt/` 生产路径内存探针持续验证。
+- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已接入 `eslint-plugin-vue` 10.13.0 与 `vue-eslint-parser` 10.5.1，启用 `vue/no-side-effects-in-computed-properties: 'error'`、`vue/no-mutating-props: 'error'` 与 `vue/no-async-in-computed-properties: 'error'`，并通过 `fixtures/lint/` 三对正反例 `.vue` 夹具及 `examples/vue-nuxt/` 生产路径核对持续验证。
 - **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 Vue 3.5 + Nuxt 4.7 样板并执行 `vue-tsc` 严格类型检查；静态插件难以追踪被传入外部工具函数后间接修改的深层对象 prop，也无法识别 `computed` 内调用带隐蔽副作用的辅助方法，仍须通过单元测试与代码评审兜底。
 
 #### 依据与边界
@@ -484,7 +485,7 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 
 - 针对延迟初始化，分别在初始 ID 到达前、详情响应体读取中卸载组件。随后改变共享 ID，再放行未完成的任务。检查卸载后新增请求数为零，旧错误和旧数据都没有写入。此项需要在目标组件单独验收。
 - **自动化正例实测与样板验证（`partial`）**：`tests/unit/doc-examples.test.ts` 直接从派生产物提取本条两个独立正例代码块并在本仓锁定的 **Vue `3.5.47`** 运行时下实测等头与读体超时、同目标重试、响应体延迟、`A → B`、`A → B → A` 乱序、畸形字段载荷（如 `id: false`、`title: 47`）、目标清空与 `effectScope.stop()` 销毁；同时 `examples/vue-nuxt/` 在真实 Chromium 中验证 `onWatcherCleanup` 清理定时器。
-- **未实测版本边界与人工评审**：本仓库**尚未在真实 Vue `3.0–3.4` 旧版运行时中执行**正例二；需发布跨 Vue `3.0–3.4` 公共包的团队须在自身 CI 矩阵中对目标最低 Vue 版本实跑测试，并结合代码评审核对未静态引入 Vue 3.5 专属导出。另注意正例把 `err.message` 写入 `errorMessage` 的前提是这些文案由本模块受控构造（结构无效/HTTP 状态/超时）；未知异常的原文（含内部标识与解析细节）不得直达界面，应换成通用文案并把细节送诊断通道。另注意正例把 `err.message` 写入 `errorMessage` 的前提是这些文案由本模块受控构造（结构无效/HTTP 状态/超时）；未知异常的原文（含内部标识与解析细节）不得直达界面，应换成通用文案并把细节送诊断通道。
+- **未实测版本边界与人工评审**：本仓库**尚未在真实 Vue `3.0–3.4` 旧版运行时中执行**正例二；需发布跨 Vue `3.0–3.4` 公共包的团队须在自身 CI 矩阵中对目标最低 Vue 版本实跑测试，并结合代码评审核对未静态引入 Vue 3.5 专属导出。另注意正例把 `err.message` 写入 `errorMessage` 的前提是这些文案由本模块受控构造（结构无效/HTTP 状态/超时）；未知异常的原文（含内部标识与解析细节）不得直达界面，应换成通用文案并把细节送诊断通道。
 
 #### 依据与边界
 
@@ -764,7 +765,7 @@ onUnmounted(() => last?.abort());
 - **Summary**: Model reactive state in Angular 22 with signal(), input(), and pure memoized computed() (or linkedSignal() when overridable), reserving effect() strictly for synchronizing with non-reactive external APIs rather than cascading signal writes.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript（TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0)）；组件框架：Angular 22.x；场景：Angular 组件、指令与服务中的响应式状态与派生值建模；将 Signals 状态同步到浏览器存储、Canvas、日志或第三方非响应式库
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CMP-001`、`FE-ANG-002`
+- **关联规则**：`FE-CMP-001`、`FE-ANG-002`、`FE-ANG-006`
 
 #### 正文规定
 
@@ -939,13 +940,13 @@ export class UnsafeRuleBoardComponent {
 
 <a id="fe-ang-002"></a>
 
-### FE-ANG-002【强制】通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查
+### FE-ANG-002【强制】通过依赖注入与 DestroyRef 管理订阅与资源释放
 
-- **English**: Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking
-- **Summary**: Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately, enable strictTemplates and check the Angular 22 Node and TypeScript baseline.
-- **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / client-runtime；语言：typescript（TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0)）；组件框架：Angular 22.x；场景：Angular 组件、指令与非根服务中的 RxJS Observable 订阅与浏览器资源释放；Angular 22 工程的依赖注入上下文、模板严格编译检查与工具链版本矩阵管理
+- **English**: Manage subscription and resource teardown with Dependency Injection and DestroyRef
+- **Summary**: Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately. Strict template checking is FE-ANG-006; the Angular 22 toolchain matrix is FE-ENG-001.
+- **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / client-runtime；语言：typescript（TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0)）；组件框架：Angular 22.x；场景：Angular 组件、指令与非根服务中的 RxJS Observable 订阅与浏览器资源释放；Angular 22 工程的依赖注入上下文与订阅生命周期管理
 - **验证与门禁**：类型检查 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-PERF-003`、`FE-ANG-001`、`FE-TS-002`
+- **关联规则**：`FE-PERF-003`、`FE-ANG-001`、`FE-TS-002`、`FE-ANG-006`、`FE-ENG-001`
 
 #### 正文规定
 
@@ -955,15 +956,12 @@ export class UnsafeRuleBoardComponent {
    - **严格区分注入上下文**：在字段初始化器或 `constructor` 等注入上下文内可直接调用无参 `takeUntilDestroyed()`；若在 `ngOnInit`、事件回调或异步回调等**非注入上下文**中订阅，**必须**预先在类字段中通过 `private readonly destroyRef = inject(DestroyRef)` 获取句柄，并显式传入 `takeUntilDestroyed(this.destroyRef)`；
    - 对于非 RxJS 资源（`ResizeObserver`、原生 `addEventListener`、`setInterval`、第三方实例），必须通过 `this.destroyRef.onDestroy(() => { ... })` 注册对称清理函数（协同遵守 `FE-PERF-003`）。
 2. **优先使用 `inject()` 声明依赖**（LX 工程约定，见来源边界）：在组件、指令、守卫与服务中优先通过 `inject()` 函数在注入上下文中获取依赖，保持泛型类型完整推导并减少继承链构造器样板。
-3. **强制开启严格模板类型检查**（LX 工程约定，见来源边界）：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。`strictInputAccessModifiers` 为可选加严，不在本条强制范围内，示例中出现时须注明可选。
-4. **遵守 Angular 22.x 官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`、TypeScript `>=6.0.0 <6.1.0` 与 RxJS `^6.5.3 || ^7.4.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。矩阵数值以来源登记的官方 Version compatibility 页为准，升级主版本时重新核对，不得照搬到其他主版本。
-5. **按资源实际寿命选作用域**。页面离开就应停止的工作要绑定该组件的 `DestroyRef`。根服务自身的销毁时机通常晚于页面退出。对只允许一个实例的轮询，还要在启动入口检查已有订阅，按业务需要允许提前停止。
+3. **按资源实际寿命选作用域**。页面离开就应停止的工作要绑定该组件的 `DestroyRef`。根服务自身的销毁时机通常晚于页面退出。对只允许一个实例的轮询，还要在启动入口检查已有订阅，按业务需要允许提前停止。
 
 #### 原因与典型错误后果
 
 - **遗漏取消订阅导致内存泄漏与幽灵回调**：组件销毁后，如果对共享服务 `Subject`、`Router.events` 或 `interval()` 的订阅未解除，订阅闭包会持续持有组件实例与 DOM 引用无法被 GC 回收；用户每次进出页面都会叠加一份新订阅，触发重复接口请求或操作已销毁视图。
 - **在非注入上下文误用无参 `takeUntilDestroyed()`**：在 `ngOnInit` 或按钮点击事件中直接写 `takeUntilDestroyed()` 会在运行期抛出 `NG0203`（`inject() must be called from an injection context`）错误导致功能中断。
-- **关闭 `strictTemplates` 放过模板类型缺陷**：若关闭严格模板检查，模板中的空值解引用、错误 `@Input` 类型传入、错写事件载荷类型将在编译期静默通过，最终在线上运行期才暴露为 `TypeError` 或错位渲染。
 
 #### 正例
 
@@ -1036,21 +1034,6 @@ export class MetricsTickerComponent {
 }
 ```
 
-配合 `tsconfig.json` 中的严格 Angular 编译基线（其中 `strictInputAccessModifiers` 为可选加严，非本条强制项）：
-
-```json
-{
-  "compilerOptions": {
-    "strict": true
-  },
-  "angularCompilerOptions": {
-    "strictInjectionParameters": true,
-    "strictInputAccessModifiers": true,
-    "strictTemplates": true
-  }
-}
-```
-
 #### 反例
 
 每次点击都新建 `interval(5000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...)`。这些订阅在销毁时都能结束，页面存活期间却会同时执行，连点三次就可能发出三份相同的请求。
@@ -1089,25 +1072,22 @@ export class LeakingTickerComponent implements OnInit {
 
 - **自动管理订阅的声明式 API**：模板中的 `AsyncPipe` 与注入上下文内的 `toSignal()` 内部已绑定销毁清理，无需再手动嵌套 `takeUntilDestroyed()`。
 - **有限一次性请求流**：`HttpClient` 单次请求会在响应返回后自动 `complete`，但若存在组件提前销毁后仍执行回调更新状态或产生副作用的风险，仍建议结合 `takeUntilDestroyed(this.destroyRef)` 或 `switchMap` 中止未完成请求。
-- **非 Angular 22 主版本**：其他 Angular 主版本的 Node/TypeScript 版本要求应查阅对应版本的官方文档，不直接套用 Angular 22 区间。
+- **严格模板与版本矩阵**：`strictTemplates` 基线见 `FE-ANG-006`，Angular 22.x 工具链兼容矩阵见 `FE-ENG-001`，本条不重复规定。
 
 - 在正例的组件测试中连续调用两次 `startPolling()`，虚拟时钟推进 5 秒，计数应为 1。调用 `stopPolling()` 后再推进 5 秒，计数仍为 1。重新启动并推进 5 秒后应为 2，销毁组件后继续推进应保持 2。样板中已有的搜索去抖订阅无法代替这组轮询断言。
-- **当前校验状态（`partial`）**：本仓库在隔离依赖子项目 `examples/angular/` 中实装了 Angular `22.3.3`、TypeScript `6.0.3`、`angular-eslint@22.8.0` 与 `strictTemplates: true`，并通过 `scripts/verify-examples.mjs` 执行 `lint`、`typecheck`、`test`、`ng build` 及真实 Chromium 交互验证；根仓默认 `npm run lint` 不直接运行 `angular-eslint`。
-- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应将 `ng build` / `ngc`（含 `strictTemplates: true`）纳入 CI 阻断门禁，并结合组件销毁单元测试（调用 `fixture.destroy()` 后推进虚拟时钟确认无后续回调触发）；编译器无法自动拦截所有遗漏的手动 `.subscribe()` 清理，必须结合代码评审与销毁测试兜底。
+- **当前校验状态（`partial`）**：本仓库在隔离依赖子项目 `examples/angular/` 中实装了 Angular `22.3.3`、TypeScript `6.0.3` 与 `angular-eslint@22.8.0`，并通过 `scripts/verify-examples.mjs` 执行 `lint`、`typecheck`、`test`、`ng build` 及真实 Chromium 交互验证；根仓默认 `npm run lint` 不直接运行 `angular-eslint`。
+- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应将 `ng build` / `ngc` 纳入 CI 阻断门禁，并结合组件销毁单元测试（调用 `fixture.destroy()` 后推进虚拟时钟确认无后续回调触发）；编译器无法自动拦截所有遗漏的手动 `.subscribe()` 清理，必须结合代码评审与销毁测试兜底。
 
 #### 依据与边界
 
 - FRAMEWORK · Angular Official Docs — DestroyRef API（2026-12-27）。Angular 22 官方 DestroyRef API 文档规定可通过 inject(DestroyRef) 与 destroyRef.onDestroy(...) 将 DOM 监听、Observer、定时器与 AbortController 等非 RxJS 资源绑定到宿主销毁周期自动清理。 适用于 Angular 依赖注入管理的组件、指令与非根服务；应用级 providedIn: root 单例仅在应用销毁时触发 DestroyRef。
 - FRAMEWORK · Angular Official Docs — takeUntilDestroyed (@angular/core/rxjs-interop)（2026-12-27）。Angular takeUntilDestroyed 在对应上下文销毁时完成数据流。可在注入上下文内省略参数，普通事件回调等注入上下文之外的调用需传入已有的 DestroyRef。 仅适用于 RxJS Observable 订阅清理；模板 AsyncPipe 与 toSignal() 已内置销毁绑定。
-- FRAMEWORK · Angular Official Docs — Version Compatibility（2026-12-27）。Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript &gt;=6.0.0 &lt;6.1.0 与 RxJS ^6.5.3 || ^7.4.0。 本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版要求优先 inject() 声明依赖、开启模板严格类型检查（strictTemplates: true 与 strictInjectionParameters: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先与 strictTemplates/strictInjectionParameters 强制开启为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。 适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版要求优先 inject() 声明依赖，并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。严格模板检查见 FE-ANG-006。 适用于 Angular 依赖注入管理的组件、指令与服务；应用级单例的销毁时机见例外条件。
 
 #### 人工评审要点
 
 - 核对所有手动 .subscribe() 是否绑定 takeUntilDestroyed()（或在非注入上下文中显式传入 this.destroyRef），且无未释放的长生命周期订阅
 - 核对 DOM 事件监听、ResizeObserver、setInterval 及第三方实例是否通过 inject(DestroyRef).onDestroy(...) 对称释放
-- 核对 tsconfig.json 的 angularCompilerOptions 是否显式开启 strictTemplates: true 与 strictInjectionParameters: true，未降级关闭
-- 核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0，RxJS ^6.5.3 || ^7.4.0）
 
 ---
 
@@ -1343,6 +1323,76 @@ this.terms
 #### 人工评审要点
 
 - 输入清空能否立刻解除旧订阅？一次 HTTP 失败后同一输入框还能继续查吗？
+
+---
+
+<a id="fe-ang-006"></a>
+
+### FE-ANG-006【强制】Angular 工程必须开启严格模板类型检查
+
+- **English**: Enable strict template type checking in Angular projects
+- **Summary**: Enable strictTemplates and strictInjectionParameters in angularCompilerOptions together with TypeScript strict mode; do not disable strict template checks to accommodate legacy template errors.
+- **适用作用域**：宿主：browser / node / universal；阶段：authoring / build；语言：typescript（TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0)）；组件框架：Angular 22.x；场景：Angular 22 工程的模板严格编译检查基线
+- **验证与门禁**：类型检查 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-ANG-002`、`FE-TS-002`、`FE-ENG-001`
+
+#### 正文规定
+
+1. **强制开启严格模板类型检查**（LX 工程约定，见来源边界）：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。`strictInputAccessModifiers` 为可选加严，不在本条强制范围内，示例中出现时须注明可选。
+
+工具链版本矩阵（Node/TypeScript/RxJS 兼容范围）见 `FE-ENG-001`；订阅与资源释放见 `FE-ANG-002`。
+
+#### 原因与典型错误后果
+
+- **关闭 `strictTemplates` 放过模板类型缺陷**：若关闭严格模板检查，模板中的空值解引用、错误 `@Input` 类型传入、错写事件载荷类型将在编译期静默通过，最终在线上运行期才暴露为 `TypeError` 或错位渲染。
+
+#### 正例
+
+配合 `tsconfig.json` 中的严格 Angular 编译基线（其中 `strictInputAccessModifiers` 为可选加严，非本条强制项）：
+
+```json
+{
+  "compilerOptions": {
+    "strict": true
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}
+```
+
+#### 反例
+
+```json
+{
+  "compilerOptions": {
+    "strict": false
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": false
+  }
+}
+```
+
+上述反例为迁就旧模板报错关闭严格检查：模板空值解引用与错误输入类型全部静默通过编译。
+
+#### 例外与检查边界
+
+- **纯运行时动态拼接模板**：极少数定制场景下运行时拼接的模板不在编译期模板检查覆盖范围内，须以运行时校验与测试兜底，不得据此关闭全工程严格基线。
+- **非 Angular 工程**：本条只约束启用 Angular 编译器（ngc）的工程。
+
+- **当前校验状态（`partial`）**：本仓库在隔离依赖子项目 `examples/angular/` 中实装了 Angular `22.3.3`、TypeScript `6.0.3` 与 `strictTemplates: true`，并通过 `scripts/verify-examples.mjs` 执行构建验证。
+- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应将 `ng build` / `ngc`（含 `strictTemplates: true`）纳入 CI 阻断门禁；核对 `tsconfig.json` 未降级关闭严格选项靠人工评审。
+
+#### 依据与边界
+
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版要求开启模板严格类型检查（strictTemplates: true 与 strictInjectionParameters: true）。strictTemplates/strictInjectionParameters 强制开启为 LX 工程约定：来源登记尚无对应 Angular 官方条目，补登记前不得冒充官方要求。 适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。
+
+#### 人工评审要点
+
+- 核对 tsconfig.json 的 angularCompilerOptions 是否显式开启 strictTemplates: true 与 strictInjectionParameters: true，未降级关闭
 
 ---
 
@@ -1688,7 +1738,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 - **English**: Preserve Svelte rows with keyed each and scope resets with key blocks
 - **Summary**: Use a stable per-row key for moves and a key block only where a changed identity should destroy and recreate local state.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Svelte 5.x；场景：多附件重排和单个预览器切换，列表与预览状态寿命不同
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（eslint-plugin-svelte `svelte/require-each-key`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-SVELTE-002`、`FE-PERF-003`、`FE-REACT-004`
 
 #### 正文规定
@@ -1731,7 +1781,7 @@ Svelte 4 的 `$:` 依赖编译期静态语法分析，仅在 `.svelte` 文件顶
 
 没有局部状态的重复占位元素可以使用无键循环。预览器能根据新属性正确更新并清理旧资源时，可直接复用实例。
 
-编辑 A 的备注，重排后替换为相同 ID 的新对象，再从 A 切换预览到 B。核对备注仍属 A，行未重新挂载，旧预览器释放一次。若只改附件名称，预览器不应重新创建。需在实际组件中记录实例与资源。
+编辑 A 的备注，重排后替换为相同 ID 的新对象，再从 A 切换预览到 B。核对备注仍属 A，行未重新挂载，旧预览器释放一次。若只改附件名称，预览器不应重新创建。需在实际组件中记录实例与资源。`svelte/require-each-key`（子项目配置）静态查 `each` 缺键，正反例夹具在 `fixtures/lint/`。
 
 #### 依据与边界
 

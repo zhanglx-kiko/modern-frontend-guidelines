@@ -5,7 +5,7 @@ license: Apache-2.0
 metadata:
   version: '1.0.0'
   handbook: '现代前端开发手册（凌霄版）'
-  ruleCount: '127'
+  ruleCount: '138'
   chapterCount: '20'
 ---
 
@@ -55,16 +55,16 @@ From the skill directory run `node scripts/lookup.mjs "aria-modal"` or search up
 
 ## 按任务找规则卡
 
-| 实际任务               | 搜索信号                                           | 首卡与边界                                                                                                                                                                    |
-| ---------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 原生 TS 6 搜索页       | `clear`, `AbortController`, `Promise`, `unknown`   | [FE-HTML-001](rules/FE-HTML-001.md)、[FE-ASYNC-001](rules/FE-ASYNC-001.md)、[FE-TS-001](rules/FE-TS-001.md)、[FE-TS-002](rules/FE-TS-002.md)。无框架时排除 Hooks。            |
-| React 19 + Next.js 16  | `useEffect`, `useMemo`, `App Router`, `SSR`        | [FE-REACT-002](rules/FE-REACT-002.md)、[FE-REACT-003](rules/FE-REACT-003.md)。只有首屏服务端数据时再读 [FE-SSR-001](rules/FE-SSR-001.md)、[FE-SSR-002](rules/FE-SSR-002.md)。 |
-| Vue 3.5 + Nuxt 4       | `onWatcherCleanup`, `useAsyncData`, `Nuxt`         | [FE-VUE-002](rules/FE-VUE-002.md)。Nuxt 首屏数据再读 [FE-SSR-003](rules/FE-SSR-003.md)，Vue 3.4 不照搬 3.5 API。                                                              |
-| Angular 22 详情组件    | `signal`, `DestroyRef`, `strictTemplates`          | [FE-ANG-001](rules/FE-ANG-001.md)、[FE-ANG-002](rules/FE-ANG-002.md)。有服务端水合才加 [FE-SSR-001](rules/FE-SSR-001.md)。                                                    |
-| Svelte 5 + SvelteKit 3 | `$state`, `$effect`, `load`                        | [FE-SVELTE-001](rules/FE-SVELTE-001.md)、[FE-SVELTE-002](rules/FE-SVELTE-002.md)。服务端 load 再查 [FE-SSR-004](rules/FE-SSR-004.md)。                                        |
-| 弹窗键盘审核           | `role="dialog"`, `aria-modal`, `Escape`, `focus()` | [FE-A11Y-001](rules/FE-A11Y-001.md)。触发项移除时核对焦点落点。                                                                                                               |
-| 接口与安全审核         | `fetch`, `Content-Type`, `innerHTML`, `v-html`     | [FE-API-001](rules/FE-API-001.md)、[FE-API-002](rules/FE-API-002.md)，按数据进入 DOM 的路径补 [FE-SEC-001](rules/FE-SEC-001.md)。                                             |
-| 接手、重构与交付审核   | 模块依赖、实际命令、正反例、失败恢复               | [FE-ARCH-001](rules/FE-ARCH-001.md)、[FE-AGT-001](rules/FE-AGT-001.md)、[FE-GATE-002](rules/FE-GATE-002.md)。                                                                 |
+| 实际任务               | 搜索信号                                           | 首卡与边界                                                                                                                                                                                                                                              |
+| ---------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 原生 TS 6 搜索页       | `clear`, `AbortController`, `Promise`, `unknown`   | [FE-HTML-001](rules/FE-HTML-001.md)、[FE-ASYNC-001](rules/FE-ASYNC-001.md)、[FE-TS-001](rules/FE-TS-001.md)、[FE-TS-002](rules/FE-TS-002.md)。无框架时排除 Hooks。                                                                                      |
+| React 19 + Next.js 16  | `useEffect`, `useMemo`, `App Router`, `SSR`        | [FE-REACT-002](rules/FE-REACT-002.md)、[FE-REACT-003](rules/FE-REACT-003.md)、[FE-REACT-007](rules/FE-REACT-007.md)。只有首屏服务端数据时再读 [FE-SSR-001](rules/FE-SSR-001.md)、[FE-SSR-002](rules/FE-SSR-002.md)、[FE-SSR-008](rules/FE-SSR-008.md)。 |
+| Vue 3.5 + Nuxt 4       | `onWatcherCleanup`, `useAsyncData`, `Nuxt`         | [FE-VUE-002](rules/FE-VUE-002.md)。Nuxt 首屏数据再读 [FE-SSR-003](rules/FE-SSR-003.md)，Vue 3.4 不照搬 3.5 API。                                                                                                                                        |
+| Angular 22 详情组件    | `signal`, `DestroyRef`, `strictTemplates`          | [FE-ANG-001](rules/FE-ANG-001.md)、[FE-ANG-002](rules/FE-ANG-002.md)、[FE-ANG-006](rules/FE-ANG-006.md)。有服务端水合才加 [FE-SSR-001](rules/FE-SSR-001.md)、[FE-SSR-008](rules/FE-SSR-008.md)。                                                        |
+| Svelte 5 + SvelteKit 3 | `$state`, `$effect`, `load`                        | [FE-SVELTE-001](rules/FE-SVELTE-001.md)、[FE-SVELTE-002](rules/FE-SVELTE-002.md)。服务端 load 再查 [FE-SSR-004](rules/FE-SSR-004.md)。                                                                                                                  |
+| 弹窗键盘审核           | `role="dialog"`, `aria-modal`, `Escape`, `focus()` | [FE-A11Y-001](rules/FE-A11Y-001.md)。触发项移除时核对焦点落点。                                                                                                                                                                                         |
+| 接口与安全审核         | `fetch`, `Content-Type`, `innerHTML`, `v-html`     | [FE-API-001](rules/FE-API-001.md)、[FE-API-002](rules/FE-API-002.md)，按数据进入 DOM 的路径补 [FE-SEC-001](rules/FE-SEC-001.md)。                                                                                                                       |
+| 接手、重构与交付审核   | 模块依赖、实际命令、正反例、失败恢复               | [FE-ARCH-001](rules/FE-ARCH-001.md)、[FE-AGT-001](rules/FE-AGT-001.md)、[FE-GATE-002](rules/FE-GATE-002.md)。                                                                                                                                           |
 
 ## 从代码信号找反例
 

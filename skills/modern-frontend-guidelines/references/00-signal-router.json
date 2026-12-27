@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/generate.mjs",
   "handbookVersion": "1.0.0",
-  "totalRules": 127,
+  "totalRules": 138,
   "usage": {
     "purpose": "Candidate discovery from task wording, manually mapped code observations, framework, version, runtime and phase.",
     "limits": "A matching keyword or scenario is not proof that a rule applies. Confirm the full rule scope and exceptions before applying it. Rules absent from a keyword match may still apply through project contracts or related behavior.",
@@ -299,8 +299,8 @@
     },
     {
       "id": "FE-HTML-002",
-      "titleZh": "交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label",
-      "titleEn": "Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label",
+      "titleZh": "交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态",
+      "titleEn": "Prefer native semantic interactive elements with programmatic names, roles and true states",
       "level": "强制",
       "codeSignals": [],
       "keywordsZh": [
@@ -311,7 +311,10 @@
         "标签关联错误",
         "伪按钮",
         "可访问名称",
-        "placeholder陷阱"
+        "placeholder陷阱",
+        "Label in Name",
+        "图标按钮名称",
+        "状态暴露"
       ],
       "keywordsEn": [
         "semantic html",
@@ -320,7 +323,10 @@
         "duplicate id",
         "div button antipattern",
         "accessible name",
-        "placeholder"
+        "placeholder",
+        "label in name",
+        "icon button name",
+        "aria-expanded"
       ],
       "scope": {
         "hosts": [
@@ -582,8 +588,8 @@
     },
     {
       "id": "FE-CSS-002",
-      "titleZh": "禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排",
-      "titleEn": "Disallow shorthand properties overriding longhand properties in the same block and ensure 320px responsive reflow",
+      "titleZh": "禁止简写属性覆盖同块长写属性",
+      "titleEn": "Disallow shorthand properties overriding longhand properties in the same block",
       "level": "强制",
       "codeSignals": [
         "@media",
@@ -593,19 +599,13 @@
       ],
       "keywordsZh": [
         "简写覆盖长写",
-        "响应式重排",
-        "320px视口",
-        "横向溢出",
-        "现代布局",
-        "min-width: 0"
+        "声明顺序",
+        "简写重置"
       ],
       "keywordsEn": [
         "shorthand override",
-        "responsive reflow",
-        "320px viewport",
-        "horizontal overflow",
-        "css grid flexbox",
-        "wcag reflow"
+        "declaration order",
+        "shorthand reset"
       ],
       "scope": {
         "hosts": [
@@ -620,12 +620,11 @@
           "css"
         ],
         "languageVersion": "CSS Cascading and Inheritance Level 5",
-        "browserBaseline": "所有现代浏览器（支持 Flexbox / CSS Grid 及 320 CSS 像素窄屏重排）",
+        "browserBaseline": "所有现代浏览器",
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "普通 CSS 声明块简写与长写属性顺序编排",
-          "移动端窄屏、400% 缩放与含长标识/代码块的响应式布局重排"
+          "普通 CSS 声明块简写与长写属性顺序编排"
         ]
       },
       "detailPath": "../rules/FE-CSS-002.md",
@@ -633,25 +632,19 @@
     },
     {
       "id": "FE-CSS-003",
-      "titleZh": "使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器",
-      "titleEn": "Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors",
+      "titleZh": "使用语义化 CSS 自定义属性与受控样式作用域",
+      "titleEn": "Use semantic CSS custom properties and controlled style scoping",
       "level": "推荐",
       "codeSignals": [],
       "keywordsZh": [
         "CSS自定义属性",
         "语义令牌",
-        "样式作用域",
-        "禁止滥用important",
-        "选择器特异度",
-        "级联层"
+        "样式作用域"
       ],
       "keywordsEn": [
         "css custom properties",
         "design tokens",
-        "style scoping",
-        "css specificity",
-        "important abuse",
-        "cascade layers"
+        "style scoping"
       ],
       "scope": {
         "hosts": [
@@ -665,13 +658,13 @@
         "languages": [
           "css"
         ],
-        "languageVersion": "CSS Custom Properties Level 1 / CSS Cascade Level 5",
-        "browserBaseline": "所有现代浏览器（支持 CSS Custom Properties，采用 @layer 时核对目标浏览器基线）",
+        "languageVersion": "CSS Custom Properties Level 1",
+        "browserBaseline": "所有现代浏览器（支持 CSS Custom Properties）",
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
           "设计令牌、浅暗主题与高对比度样式切换",
-          "组件库样式隔离、级联优先级治理与可维护 CSS 架构"
+          "组件库样式隔离与可维护 CSS 架构"
         ]
       },
       "detailPath": "../rules/FE-CSS-003.md",
@@ -820,7 +813,10 @@
         "安全区域",
         "软键盘遮挡",
         "底部按钮",
-        "移动端布局"
+        "移动端布局",
+        "背景滚动",
+        "底部按钮被挡",
+        "键盘顶起页面"
       ],
       "keywordsEn": [
         "dynamic viewport",
@@ -851,6 +847,47 @@
         ]
       },
       "detailPath": "../rules/FE-CSS-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-008",
+      "titleZh": "用级联层管理层叠顺序，避免滥用 !important 与深层选择器",
+      "titleEn": "Order the cascade with cascade layers; avoid !important abuse and deeply nested selectors",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "禁止滥用important",
+        "选择器特异度",
+        "级联层",
+        "深层选择器"
+      ],
+      "keywordsEn": [
+        "css specificity",
+        "important abuse",
+        "cascade layers",
+        "deep selectors"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "client-runtime"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "CSS Cascade Level 5",
+        "browserBaseline": "所有现代浏览器（采用 @layer 时核对目标浏览器基线）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "组件库样式隔离、级联优先级治理与可维护 CSS 架构"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-008.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
@@ -906,25 +943,21 @@
     },
     {
       "id": "FE-JS-002",
-      "titleZh": "默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错",
-      "titleEn": "Use strict equality by default and handle Promise concurrency and rejections without silent swallowing",
+      "titleZh": "禁止静默吞错，捕获的异常必须重抛、进入可观测错误态或受控上报",
+      "titleEn": "Never swallow errors silently; rethrow, surface an observable error state, or report under control",
       "level": "强制",
       "codeSignals": [],
       "keywordsZh": [
-        "严格相等",
-        "eqeqeq",
-        "隐式类型转换",
-        "Promise并发",
-        "Promise.allSettled",
-        "静默吞错"
+        "静默吞错",
+        "空catch",
+        "异常上报",
+        "降级恢复"
       ],
       "keywordsEn": [
-        "strict equality",
-        "eqeqeq smart",
-        "type coercion",
-        "promise concurrency",
-        "promise allSettled",
-        "swallowed error"
+        "swallowed error",
+        "empty catch",
+        "error reporting",
+        "silent failure"
       ],
       "scope": {
         "hosts": [
@@ -948,8 +981,7 @@
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "常规相等性比较与空值判定",
-          "多异步请求并发聚合、部分容错与异常传播"
+          "异常捕获、拒绝处理与降级恢复"
         ]
       },
       "detailPath": "../rules/FE-JS-002.md",
@@ -1010,22 +1042,18 @@
     },
     {
       "id": "FE-JS-004",
-      "titleZh": "按任务边界控制并发，别用微任务等待画面刷新",
-      "titleEn": "Bound concurrency and plan when to yield",
+      "titleZh": "限制同时启动的任务数，别先全部启动再分组等待",
+      "titleEn": "Bound how many tasks start at once; do not start everything then group the waiting",
       "level": "推荐",
       "codeSignals": [],
       "keywordsZh": [
-        "微任务",
-        "事件循环",
         "并发上限",
         "批量加载",
-        "卡顿"
+        "启动峰值"
       ],
       "keywordsEn": [
-        "event loop",
-        "microtask",
         "bounded concurrency",
-        "yielding"
+        "concurrency limit"
       ],
       "scope": {
         "hosts": [
@@ -1044,7 +1072,7 @@
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "浏览器批量加载预览、生成本地摘要和可取消计算"
+          "浏览器批量加载预览、批量请求与可取消计算的并发上限"
         ]
       },
       "detailPath": "../rules/FE-JS-004.md",
@@ -1110,7 +1138,10 @@
         "跨日",
         "夏令时",
         "时间戳",
-        "日期筛选"
+        "日期筛选",
+        "日期差一天",
+        "生日差一天",
+        "时区差"
       ],
       "keywordsEn": [
         "date-only",
@@ -1190,6 +1221,102 @@
         ]
       },
       "detailPath": "../rules/FE-JS-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-008",
+      "titleZh": "默认使用严格相等，判空只对普通业务值用 == null",
+      "titleEn": "Use strict equality by default; reserve == null for ordinary business values",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "严格相等",
+        "eqeqeq",
+        "隐式类型转换",
+        "判空",
+        "document.all"
+      ],
+      "keywordsEn": [
+        "strict equality",
+        "eqeqeq smart",
+        "type coercion",
+        "nullish check",
+        "document.all"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "常规相等性比较与空值判定"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-008.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-009",
+      "titleZh": "按业务语义选择 Promise 并发组合并显式处理每项拒绝",
+      "titleEn": "Choose Promise concurrency combinators by business semantics and handle every rejection explicitly",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Promise并发",
+        "Promise.all",
+        "Promise.allSettled",
+        "并发拒绝处理",
+        "部分成功"
+      ],
+      "keywordsEn": [
+        "promise concurrency",
+        "promise all",
+        "promise allSettled",
+        "concurrent rejection",
+        "partial success"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "多异步请求并发聚合、部分容错与异常传播"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-009.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
@@ -1481,8 +1608,8 @@
     },
     {
       "id": "FE-CMP-002",
-      "titleZh": "保持组件单一职责与单向数据流契约，优先复用既有基础组件",
-      "titleEn": "Keep components focused with unidirectional data flow contracts and reuse existing base components",
+      "titleZh": "保持组件单一职责与单向数据流契约",
+      "titleEn": "Keep components focused with unidirectional data flow contracts",
       "level": "推荐",
       "codeSignals": [],
       "keywordsZh": [
@@ -1490,17 +1617,13 @@
         "单向数据流",
         "组件契约",
         "公共组件API",
-        "禁止修改props",
-        "组件复用",
-        "避免平行封装"
+        "禁止修改props"
       ],
       "keywordsEn": [
         "single responsibility",
         "unidirectional data flow",
         "component contract",
-        "immutable props",
-        "component reuse",
-        "avoid parallel wrappers"
+        "immutable props"
       ],
       "scope": {
         "hosts": [
@@ -1522,7 +1645,7 @@
         "metaFrameworks": [],
         "scenarios": [
           "展示型基础组件与业务容器组件分层设计",
-          "组件 Props/事件契约定义、基础组件库复用与 AI 协作新增页面模块"
+          "组件 Props/事件契约定义与公共 API 设计"
         ]
       },
       "detailPath": "../rules/FE-CMP-002.md",
@@ -1722,7 +1845,10 @@
         "版本冲突",
         "冲突呈现",
         "保留我的修改",
-        "并发编辑"
+        "并发编辑",
+        "保存冲突",
+        "别人改过了",
+        "回滚把输入弄没了"
       ],
       "keywordsEn": [
         "optimistic rollback",
@@ -1871,8 +1997,8 @@
     },
     {
       "id": "FE-REACT-003",
-      "titleZh": "仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数",
-      "titleEn": "Use useEffect only to synchronize with external systems with exhaustive dependencies and cleanup",
+      "titleZh": "仅在同步外部系统时使用 useEffect，不用它替代派生计算或事件响应",
+      "titleEn": "Use useEffect only to synchronize with external systems, not for derived values or event responses",
       "level": "推荐",
       "codeSignals": [
         "useEffect",
@@ -1881,18 +2007,16 @@
       "keywordsZh": [
         "useEffect边界",
         "外部系统同步",
-        "依赖数组完整",
-        "清理函数",
         "避免多余Effect",
-        "过期请求防护"
+        "派生状态",
+        "事件处理"
       ],
       "keywordsEn": [
         "useEffect",
         "external system sync",
-        "exhaustive deps",
-        "effect cleanup",
         "derived state",
-        "abort controller"
+        "event handler",
+        "you might not need an effect"
       ],
       "scope": {
         "hosts": [
@@ -2060,6 +2184,57 @@
         ]
       },
       "detailPath": "../rules/FE-REACT-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-REACT-007",
+      "titleZh": "useEffect 必须声明完整依赖并返回对称清理函数",
+      "titleEn": "Declare exhaustive useEffect dependencies and return symmetric cleanup",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "useEffect依赖",
+        "依赖数组完整",
+        "清理函数",
+        "exhaustive-deps",
+        "过期请求防护",
+        "useEffectEvent"
+      ],
+      "keywordsEn": [
+        "useEffect dependencies",
+        "exhaustive deps",
+        "effect cleanup",
+        "abort controller",
+        "stale closure",
+        "useEffectEvent"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例",
+          "根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理"
+        ]
+      },
+      "detailPath": "../rules/FE-REACT-007.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
@@ -2363,8 +2538,8 @@
     },
     {
       "id": "FE-ANG-002",
-      "titleZh": "通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查",
-      "titleEn": "Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking",
+      "titleZh": "通过依赖注入与 DestroyRef 管理订阅与资源释放",
+      "titleEn": "Manage subscription and resource teardown with Dependency Injection and DestroyRef",
       "level": "强制",
       "codeSignals": [
         "DestroyRef",
@@ -2375,16 +2550,12 @@
         "DestroyRef",
         "takeUntilDestroyed",
         "依赖注入上下文",
-        "strictTemplates",
-        "Angular 22版本矩阵",
         "订阅泄漏防护"
       ],
       "keywordsEn": [
         "DestroyRef",
         "takeUntilDestroyed",
         "injection context",
-        "strictTemplates",
-        "angular 22 compatibility",
         "subscription teardown"
       ],
       "scope": {
@@ -2412,7 +2583,7 @@
         "metaFrameworks": [],
         "scenarios": [
           "Angular 组件、指令与非根服务中的 RxJS Observable 订阅与浏览器资源释放",
-          "Angular 22 工程的依赖注入上下文、模板严格编译检查与工具链版本矩阵管理"
+          "Angular 22 工程的依赖注入上下文与订阅生命周期管理"
         ]
       },
       "detailPath": "../rules/FE-ANG-002.md",
@@ -2552,6 +2723,52 @@
         ]
       },
       "detailPath": "../rules/FE-ANG-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ANG-006",
+      "titleZh": "Angular 工程必须开启严格模板类型检查",
+      "titleEn": "Enable strict template type checking in Angular projects",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "strictTemplates",
+        "严格模板检查",
+        "strictInjectionParameters",
+        "Angular编译基线"
+      ],
+      "keywordsEn": [
+        "strictTemplates",
+        "strict template checking",
+        "strictInjectionParameters",
+        "angular compiler baseline"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 (strict, >=6.0.0 <6.1.0)",
+        "frameworks": [
+          {
+            "name": "Angular",
+            "version": "22.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Angular 22 工程的模板严格编译检查基线"
+        ]
+      },
+      "detailPath": "../rules/FE-ANG-006.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
@@ -2799,8 +3016,8 @@
     },
     {
       "id": "FE-SSR-001",
-      "titleZh": "严格隔离服务端请求上下文与模块可变状态并保证水合输出一致",
-      "titleEn": "Isolate per-request server state from module globals and guarantee deterministic SSR hydration output",
+      "titleZh": "严格隔离服务端请求上下文与模块可变状态，并核查下发浏览器的数据边界",
+      "titleEn": "Isolate per-request server state from module globals and check the browser-bound data boundary",
       "level": "强制",
       "codeSignals": [
         "SSR",
@@ -2809,18 +3026,15 @@
       "keywordsZh": [
         "SSR请求隔离",
         "禁止模块级用户态",
-        "水合一致性",
-        "Hydration Mismatch",
-        "确定性渲染",
-        "跨用户串号防护"
+        "跨用户串号防护",
+        "下发数据边界"
       ],
       "keywordsEn": [
         "ssr request isolation",
         "server module global state",
-        "hydration mismatch",
-        "deterministic rendering",
         "cross-user data leak",
-        "universal rendering"
+        "universal rendering",
+        "browser-bound data boundary"
       ],
       "scope": {
         "hosts": [
@@ -2831,7 +3045,6 @@
         ],
         "phases": [
           "ssr",
-          "hydration",
           "client-runtime"
         ],
         "languages": [
@@ -2842,7 +3055,7 @@
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "通用渲染（Universal SSR）应用的服务端首屏 HTML 生成与客户端水合",
+          "通用渲染（Universal SSR）应用的服务端首屏 HTML 生成与初始数据下发",
           "Node.js 长生命周期进程与 Edge Worker 并发请求间的用户态隔离"
         ]
       },
@@ -3201,6 +3414,50 @@
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
+      "id": "FE-SSR-008",
+      "titleZh": "SSR 首屏与客户端首次水合输出必须确定性一致",
+      "titleEn": "Keep SSR first paint and first client hydration output deterministically identical",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "水合一致性",
+        "Hydration Mismatch",
+        "确定性渲染",
+        "首屏确定性"
+      ],
+      "keywordsEn": [
+        "hydration mismatch",
+        "deterministic rendering",
+        "ssr first paint",
+        "hydration consistency"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "通用渲染（Universal SSR）应用的服务端首屏 HTML 生成与客户端水合"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-008.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
       "id": "FE-API-001",
       "titleZh": "使用外部响应数据前验证 HTTP 结果及数据契约",
       "titleEn": "Validate HTTP outcomes and runtime data contracts before consuming external responses",
@@ -3280,7 +3537,11 @@
         "禁止盲重试",
         "幂等键",
         "结果未确认",
-        "AbortSignal"
+        "AbortSignal",
+        "双击重复提交",
+        "连点两下",
+        "重复下单",
+        "提交没反应"
       ],
       "keywordsEn": [
         "duplicate submission guard",
@@ -3332,7 +3593,11 @@
         "稳定排序",
         "清空筛选",
         "末页",
-        "分页查询"
+        "分页查询",
+        "筛选条件",
+        "翻页",
+        "下一页没了",
+        "列表跳页"
       ],
       "keywordsEn": [
         "cursor pagination",
@@ -3420,7 +3685,11 @@
         "并发刷新",
         "权限不足",
         "401",
-        "403"
+        "403",
+        "登录过期",
+        "掉线",
+        "被踢下线",
+        "重新登录"
       ],
       "keywordsEn": [
         "session expiry",
@@ -3652,7 +3921,11 @@
         "乱序响应",
         "AbortController",
         "请求代次",
-        "加载态保护"
+        "加载态保护",
+        "旧结果覆盖",
+        "旧数据覆盖新数据",
+        "搜索结果串了",
+        "迟到响应"
       ],
       "keywordsEn": [
         "race condition",
@@ -3706,7 +3979,10 @@
         "无障碍",
         "focus-visible",
         "键盘陷阱",
-        "WCAG"
+        "WCAG",
+        "焦点丢了",
+        "键盘选不到",
+        "弹窗关不掉"
       ],
       "keywordsEn": [
         "modal dialog",
@@ -3798,16 +4074,16 @@
     },
     {
       "id": "FE-A11Y-003",
-      "titleZh": "核心页面在 320px 宽度下应支持无二维滚动的响应式重排并尊重减少动效偏好",
-      "titleEn": "Support reflow without two-dimensional scrolling at 320 CSS pixels and respect prefers-reduced-motion",
+      "titleZh": "核心页面在 320px 宽度下应支持无二维滚动的响应式重排",
+      "titleEn": "Support reflow without two-dimensional scrolling at 320 CSS pixels",
       "level": "推荐",
       "codeSignals": [],
       "keywordsZh": [
         "响应式重排",
         "320px",
         "二维滚动",
-        "减少动效",
-        "prefers-reduced-motion",
+        "min-width: 0",
+        "横向溢出",
         "WCAG 1.4.10",
         "窄屏可用性"
       ],
@@ -3815,8 +4091,8 @@
         "reflow",
         "320px viewport",
         "two-dimensional scrolling",
-        "prefers-reduced-motion",
-        "reduced motion",
+        "horizontal overflow",
+        "css grid flexbox",
         "wcag 1.4.10",
         "responsive accessibility"
       ],
@@ -3835,12 +4111,11 @@
           "typescript",
           "javascript"
         ],
-        "browserBaseline": "支持现代流式布局与 CSS Media Queries Level 5 prefers-reduced-motion 的桌面及移动浏览器；本仓实测覆盖 Playwright Chromium 1280px 与 320px 窄屏重排",
+        "browserBaseline": "支持现代流式布局的桌面及移动浏览器；本仓实测覆盖 Playwright Chromium 1280px 与 320px 窄屏重排",
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "文档页、检索页、表单页与详情页在 320px 窄屏或 400% 缩放下的单维重排",
-          "过渡动画、视差位移、平滑滚动与动态组件对减少动效系统偏好的响应"
+          "文档页、检索页、表单页与详情页在 320px 窄屏或 400% 缩放下的单维重排"
         ]
       },
       "detailPath": "../rules/FE-A11Y-003.md",
@@ -3941,8 +4216,8 @@
     },
     {
       "id": "FE-A11Y-006",
-      "titleZh": "让名称、状态与对比度在不同主题下都可辨",
-      "titleEn": "Keep accessible names, states and contrast clear in every theme",
+      "titleZh": "状态不只靠颜色区分，对比度在不同主题下都可辨",
+      "titleEn": "Do not distinguish state by color alone; keep contrast clear in every theme",
       "level": "强制",
       "codeSignals": [
         "aria-pressed",
@@ -3950,19 +4225,17 @@
         "prefers-color-scheme"
       ],
       "keywordsZh": [
-        "可访问名称",
         "对比度",
         "深色模式",
         "颜色",
-        "图标按钮",
-        "读屏"
+        "不只靠颜色",
+        "状态区分"
       ],
       "keywordsEn": [
-        "accessible name",
         "contrast ratio",
         "dark mode",
-        "label in name",
-        "icon button"
+        "use of color",
+        "non-text contrast"
       ],
       "scope": {
         "hosts": [
@@ -3980,7 +4253,7 @@
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "有可见文案或图标的控件、状态标签与可切换主题的页面"
+          "状态标签、选中/错误状态与可切换主题的页面"
         ]
       },
       "detailPath": "../rules/FE-A11Y-006.md",
@@ -4050,7 +4323,11 @@
         "侧栏",
         "弹窗",
         "模态与非模态",
-        "还焦"
+        "还焦",
+        "背景滚动",
+        "弹窗后面还能滚",
+        "抽屉关不掉",
+        "遮罩滚动穿透"
       ],
       "keywordsEn": [
         "drawer",
@@ -4082,6 +4359,49 @@
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
+      "id": "FE-A11Y-009",
+      "titleZh": "尊重减少动效偏好，非必要动画应可降级",
+      "titleEn": "Respect prefers-reduced-motion and degrade non-essential animation",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "减少动效",
+        "prefers-reduced-motion",
+        "动效降级",
+        "前庭不适"
+      ],
+      "keywordsEn": [
+        "prefers-reduced-motion",
+        "reduced motion",
+        "motion degradation",
+        "vestibular"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "css",
+          "html",
+          "typescript",
+          "javascript"
+        ],
+        "browserBaseline": "支持 CSS Media Queries Level 5 prefers-reduced-motion 的桌面及移动浏览器",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "过渡动画、视差位移、平滑滚动与动态组件对减少动效系统偏好的响应"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-009.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
       "id": "FE-UX-001",
       "titleZh": "可恢复错误应尽量保留必要上下文并提供恢复入口",
       "titleEn": "Preserve essential context and provide a recovery entry on recoverable errors",
@@ -4096,7 +4416,10 @@
         "保留上下文",
         "重试入口",
         "空状态区分",
-        "交互体验"
+        "交互体验",
+        "筛选条件丢了",
+        "报错清空",
+        "重试没反应"
       ],
       "keywordsEn": [
         "error recovery",
@@ -4146,7 +4469,10 @@
         "重复提交防护",
         "aria-describedby",
         "aria-invalid",
-        "业务表单"
+        "业务表单",
+        "表单报错",
+        "填错了不知道哪错",
+        "提交按钮没反应"
       ],
       "keywordsEn": [
         "form validation",
@@ -4445,6 +4771,51 @@
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
+      "id": "FE-UX-009",
+      "titleZh": "返回列表时恢复滚动位置，新导航回到顶部",
+      "titleEn": "Restore scroll position on return, start new navigation at the top",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "滚动位置恢复",
+        "返回列表位置",
+        "回到顶部",
+        "后退恢复",
+        "scrollRestoration",
+        "返回顶部了",
+        "后退位置丢了",
+        "列表位置没了"
+      ],
+      "keywordsEn": [
+        "scroll restoration",
+        "restore scroll position",
+        "back to list position",
+        "scroll to top"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript",
+          "html"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "列表进详情再返回、筛选结果翻页后返回、长页面前进后退"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-009.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
       "id": "FE-PERF-001",
       "titleZh": "依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强",
       "titleEn": "Base Web platform feature adoption and progressive enhancement on Web Baseline and target browser baselines",
@@ -4487,7 +4858,7 @@
         "metaFrameworks": [],
         "scenarios": [
           "引入现代 CSS 属性、DOM/Web API 或运行时能力前的兼容性判定",
-          "基于特性探测的渐进增强、轻量化回退与构建目标口径管理"
+          "靠特性探测做渐进增强、轻量化回退与构建目标口径管理"
         ]
       },
       "detailPath": "../rules/FE-PERF-001.md",
@@ -4507,7 +4878,11 @@
         "现场数据",
         "RUM",
         "实验室测量",
-        "性能优化"
+        "性能优化",
+        "页面跳动",
+        "布局偏移",
+        "内容跳来跳去",
+        "打字卡"
       ],
       "keywordsEn": [
         "core web vitals",
@@ -4622,7 +4997,11 @@
         "字体",
         "首屏",
         "懒加载",
-        "预加载"
+        "预加载",
+        "页面跳动",
+        "图片撑开页面",
+        "首屏慢",
+        "白屏久"
       ],
       "keywordsEn": [
         "LCP image",
@@ -4664,7 +5043,12 @@
         "大列表",
         "虚拟滚动",
         "代码拆分",
-        "包体积"
+        "包体积",
+        "打字卡",
+        "输入卡顿",
+        "列表卡顿",
+        "滚动卡顿",
+        "点击没反应"
       ],
       "keywordsEn": [
         "long task",
@@ -4707,7 +5091,9 @@
         "scheduler.yield",
         "让出主线程",
         "输入延迟",
-        "时间切片"
+        "时间切片",
+        "微任务",
+        "MessageChannel"
       ],
       "keywordsEn": [
         "INP",
@@ -4715,7 +5101,9 @@
         "scheduler.yield",
         "yield to main thread",
         "input delay",
-        "time slicing"
+        "time slicing",
+        "microtask",
+        "MessageChannel"
       ],
       "scope": {
         "hosts": [
@@ -4798,16 +5186,15 @@
     },
     {
       "id": "FE-SEC-002",
-      "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界",
-      "titleEn": "Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries",
+      "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端",
+      "titleEn": "Never embed secrets in frontend bundles or public env vars; keep private credentials server-side",
       "level": "强制",
       "codeSignals": [],
       "keywordsZh": [
         "前端密钥安全",
         "公开环境变量",
         "构建产物边界",
-        "noopener noreferrer",
-        "日志脱敏",
+        "环境变量边界",
         "凭据保护",
         "前端安全"
       ],
@@ -4815,8 +5202,7 @@
         "frontend secrets",
         "public env vars",
         "bundle exposure",
-        "noopener noreferrer",
-        "log redaction",
+        "env variable boundary",
         "credential boundary",
         "frontend security"
       ],
@@ -4842,8 +5228,7 @@
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发",
-          "外部链接新窗口打开（target=\"_blank\"）与前端日志/错误遥测敏感头脱敏"
+          "前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发"
         ]
       },
       "detailPath": "../rules/FE-SEC-002.md",
@@ -5065,6 +5450,95 @@
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {
+      "id": "FE-SEC-008",
+      "titleZh": "外部链接新窗口打开应显式声明 rel=\"noopener noreferrer\"",
+      "titleEn": "Explicitly declare rel=\"noopener noreferrer\" when opening external links in a new window",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "noopener noreferrer",
+        "外部链接",
+        "target _blank",
+        "window.open",
+        "反向标签页劫持"
+      ],
+      "keywordsEn": [
+        "noopener noreferrer",
+        "external link",
+        "target blank",
+        "window.open",
+        "reverse tabnabbing"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "html",
+          "typescript",
+          "javascript"
+        ],
+        "browserBaseline": "所有现代桌面与移动浏览器",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "外部链接新窗口打开（target=\"_blank\"）与 window.open 外链调用"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-008.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-009",
+      "titleZh": "前端日志、错误上报与诊断输出严禁输出凭据原文",
+      "titleEn": "Never emit credential material in frontend logs, error reports, or diagnostics",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "日志脱敏",
+        "错误上报脱敏",
+        "Authorization脱敏",
+        "凭据保护",
+        "遥测边界"
+      ],
+      "keywordsEn": [
+        "log redaction",
+        "telemetry redaction",
+        "authorization header",
+        "credential boundary",
+        "diagnostic output"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "delivery"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "browserBaseline": "所有现代桌面与移动浏览器及随前端交付的 BFF/服务端路由",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "前端日志、全局错误拦截、埋点与排障导出脱敏"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-009.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
       "id": "FE-ENG-001",
       "titleZh": "锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装",
       "titleEn": "Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs",
@@ -5076,7 +5550,9 @@
         "npm ci",
         "可复现构建",
         "包管理器",
-        "禁止强装"
+        "禁止强装",
+        "Angular 22版本矩阵",
+        "工具链兼容矩阵"
       ],
       "keywordsEn": [
         "node lts",
@@ -5084,7 +5560,9 @@
         "npm ci",
         "reproducible build",
         "package manager",
-        "no legacy peer deps"
+        "no legacy peer deps",
+        "angular 22 compatibility",
+        "toolchain compatibility matrix"
       ],
       "scope": {
         "hosts": [
@@ -5103,7 +5581,8 @@
         "metaFrameworks": [],
         "scenarios": [
           "前端工程初始化、依赖升级与跨成员开发环境对齐",
-          "CI/CD 流水线干净安装与可复现构建交付"
+          "CI/CD 流水线干净安装与可复现构建交付",
+          "框架工具链兼容矩阵核对（如 Angular 22 的 Node/TypeScript/RxJS 区间）"
         ]
       },
       "detailPath": "../rules/FE-ENG-001.md",
@@ -5111,15 +5590,14 @@
     },
     {
       "id": "FE-ENG-002",
-      "titleZh": "明确构建编译目标、运行时能力与环境变量边界",
-      "titleEn": "Separate build targets, runtime capabilities, and env boundaries",
+      "titleZh": "明确构建编译目标、运行时能力与实测范围",
+      "titleEn": "Separate build targets, runtime capabilities, and the tested scope",
       "level": "推荐",
       "codeSignals": [],
       "keywordsZh": [
         "构建目标",
         "运行时能力",
         "Baseline",
-        "环境变量边界",
         "第三方依赖治理",
         "开源许可证"
       ],
@@ -5127,7 +5605,6 @@
         "build target",
         "runtime capability",
         "web platform baseline",
-        "env variable boundary",
         "dependency governance",
         "license compliance"
       ],
@@ -5153,7 +5630,6 @@
         "metaFrameworks": [],
         "scenarios": [
           "浏览器兼容基线声明、构建目标配置与运行时 Web API 降级策略",
-          "客户端公开构建变量与服务端敏感配置隔离",
           "新增第三方前端依赖的必要性、许可证与供应链维护评审"
         ]
       },
@@ -5170,13 +5646,17 @@
         "依赖治理",
         "许可证",
         "升级",
-        "锁文件"
+        "锁文件",
+        "导入别名",
+        "package imports"
       ],
       "keywordsEn": [
         "dependency review",
         "license",
         "peer dependencies",
-        "upgrade"
+        "upgrade",
+        "package imports",
+        "import alias"
       ],
       "scope": {
         "hosts": [
@@ -5194,7 +5674,8 @@
         "frameworks": [],
         "metaFrameworks": [],
         "scenarios": [
-          "新引入日期库、UI 套件、构建插件或升级框架"
+          "新引入日期库、UI 套件、构建插件或升级框架",
+          "框架升级后导入别名变化（如 SvelteKit 3 移除默认 $lib）"
         ]
       },
       "detailPath": "../rules/FE-ENG-003.md",
@@ -5923,6 +6404,46 @@
         ]
       },
       "detailPath": "../rules/FE-AGT-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-AGT-007",
+      "titleZh": "未投用项目经逐项确认后只维护当前基线，不保留旧版兼容",
+      "titleEn": "For projects not yet in production, maintain only the current baseline after item-by-item confirmation",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "未投用项目",
+        "只维护当前基线",
+        "删除旧版兼容",
+        "破坏性调整",
+        "数据可舍弃"
+      ],
+      "keywordsEn": [
+        "not yet in production",
+        "current baseline only",
+        "remove legacy compatibility",
+        "breaking changes",
+        "disposable data"
+      ],
+      "scope": {
+        "hosts": [
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "项目尚未正式投用、原有数据可舍弃且无需支持旧版本时的破坏性调整"
+        ]
+      },
+      "detailPath": "../rules/FE-AGT-007.md",
       "detailPathBase": "relative to references/00-signal-router.json"
     },
     {

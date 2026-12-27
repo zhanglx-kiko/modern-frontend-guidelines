@@ -7,7 +7,7 @@
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-API-001` | 【强制】 | 12 | 使用外部响应数据前验证 HTTP 结果及数据契约 | 类型检查 + 单元测试 + 浏览器测试 + 人工评审 |
-| `FE-API-002` | 【强制】 | 12 | 非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试 | 单元测试 + 浏览器测试 + 人工评审 |
+| `FE-API-002` | 【强制】 | 12 | 非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试 | 静态检查 + 单元测试 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-API-003` | 【强制】 | 12 | 让筛选、排序与翻页共用同一查询条件 | 人工评审 |
 | `FE-API-004` | 【强制】 | 12 | 往返保留标识、金额、枚举和空值的业务含义 | 人工评审 |
 | `FE-API-005` | 【强制】 | 12 | 区分认证失效与权限拒绝，阻止跨身份重放 | 人工评审 |
@@ -306,7 +306,7 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 - **English**: Guard non-idempotent write operations against duplicate submission, enforce explicit timeouts, and forbid blind retries
 - **Summary**: Lock before awaiting writes, bound headers and body reads, verify status and receipt together, and treat cancellation after dispatch as an uncertain outcome. Never blindly retry.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：ssr / client-runtime / test；语言：typescript / javascript（ES2022+ / TypeScript 6.0）；场景：创建订单、扣款支付、提交审批、发券等非幂等写接口；慢网响应头/响应体超时中断、调用方主动取消与可重试读请求/真幂等写请求分级策略
-- **验证与门禁**：单元测试 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 单元测试 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-API-001`、`FE-ASYNC-001`、`FE-UX-002`
 
 #### 正文规定
@@ -335,7 +335,7 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
 
 #### 正例
 
-本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
+本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。`timeoutMs`/`intentTtlMs` 传 `NaN`、`Infinity` 或非正数时构造即抛 `RangeError`，不让非法数值把过期判断和超时一起废掉。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -378,6 +378,9 @@ export async function fetchAndReadTextWithTimeout(
   readonly rawText: string;
   readonly headersRejected: boolean;
 }> {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
+  }
   const controller = new AbortController();
   const externalSignal = init.signal;
   let stage: TimeoutStage = 'headers';
@@ -468,9 +471,17 @@ export function createOrderSubmitter(
   ) => Promise<OrderSubmissionResult>;
 } {
   const timeoutMs = options.timeoutMs ?? 10_000;
+  // NaN/Infinity/非正数必须当场报错：NaN 的 TTL 会让 expiresAt 变成 NaN，
+  // 过期判断永远为假，墓碑既不过期也不阻断；NaN 超时会被 setTimeout 当 0 立即触发
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
+  }
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
+  if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {
+    throw new RangeError('intentTtlMs 须为正的有限毫秒数');
+  }
   const intents = new Map<
     string,
     { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }
@@ -563,8 +574,9 @@ export function createOrderSubmitter(
           timeoutMs,
           fetchImpl,
           (res) => {
-            // 只对约定回执状态核媒体类型，且在读体前核（协同 FE-API-001）
-            if (res.status !== 201 && res.status !== 422) return true;
+            // 非约定回执状态（5xx、其他 4xx/2xx）不读响应体：先读体再分类会让
+            // 500 的慢读/挂起响应体把结果误报成超时或断连。约定状态在读体前核媒体类型（协同 FE-API-001）
+            if (res.status !== 201 && res.status !== 422) return false;
             const mediaType = (res.headers.get('content-type') ?? '')
               .split(';', 1)[0]
               ?.trim()
@@ -586,6 +598,17 @@ export function createOrderSubmitter(
           };
         }
 
+        // 合规三：状态码和回执必须成对核验；204 或其他非预期状态不能盲目视作确认创建
+        if (response.status !== 201 && response.status !== 422) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+          };
+        }
+
         if (headersRejected) {
           return {
             status: 'outcome-uncertain',
@@ -596,8 +619,7 @@ export function createOrderSubmitter(
           };
         }
 
-        // 合规三：状态码和回执必须成对核验；204 或其他非预期 2xx 不能盲目视作确认创建
-        if ((response.status !== 201 && response.status !== 422) || rawText.trim().length === 0) {
+        if (rawText.trim().length === 0) {
           return {
             status: 'outcome-uncertain',
             reason: 'unexpected-response',
@@ -745,7 +767,7 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 - STANDARD · WHATWG Fetch Standard（2026-12-27）。WHATWG Fetch Standard（5.6 Fetch methods）未为 fetch() 规定默认的应用层超时时间，且同一 AbortSignal 贯穿请求发送与响应体读取阶段；若在 fetch() 返回响应头后立即清除超时定时器，响应体流挂起时将失去超时保护。 Fetch 标准仅提供基于 AbortSignal 的中止通道，不定义业务层防重复提交锁、接口成功状态码契约或后端幂等保障语义。
 - STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-27）。WHATWG DOM Living Standard（AbortSignal）定义了 signal.aborted、signal.reason 与 AbortController.abort(reason)，支持在组合外部取消信号与内部超时信号时原样保留调用方取消原因，与超时中止及传输中断明确分离。 组合外部 signal 与内部超时定时器时须在响应体读取完成后于 finally 释放定时器与事件监听器，避免监听器泄漏。
 - STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。RFC 9110 §9.2.2 限制非幂等请求的自动重试，§15.3.2 的 201 表示已创建资源，§15.5.21 的 422 表示无法处理内容中的指令。 状态码本身不能证明订单库是否写入。以下库存拒绝回执及无副作用保证是示例接口约定，冲突或无法确认时先核实是凌霄版要求。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版基于线上资损与重复下单事故经验，确立四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。 前端防重入锁与幂等键传参是前端侧必要防线，不能替代后端服务端真正的幂等存储校验、数据库唯一约束或分布式锁。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版按线上资损与重复下单事故的教训，定下四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。 前端防重入锁与幂等键传参是前端侧必要防线，不能替代后端服务端真正的幂等存储校验、数据库唯一约束或分布式锁。
 
 #### 人工评审要点
 
@@ -780,7 +802,7 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
 
 #### 正例
 
-此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。已见令牌集合随查询条件创建：条件一变就新建分页器、丢弃旧集合；令牌在续查请求成功后才登记，请求失败时可用同一令牌重试。
+此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。已见令牌集合随查询条件创建：条件一变就新建分页器、丢弃旧集合；令牌在续查请求成功后才登记，请求失败时可用同一令牌重试；调用方漏调确认、直接拿下一页续查时，分页器把上一枚令牌补登记，不让它逃出判重。
 
 ```ts
 // 筛选、排序、页大小与可见范围共同组成一次查询；本例无可见范围维度时须注明，
@@ -797,12 +819,22 @@ function firstPage({ state, order, pageSize }: Filter) {
 // 绝不能放模块级全局跨查询共享。令牌在续查请求成功后才登记（confirmPage），
 // 请求失败时用同一令牌重试不会被自己拦下。
 function createPager(query: Filter) {
+  if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
+    throw new RangeError('pageSize 须为正整数');
+  }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
   return {
     first: () => firstPage(query),
     continuePage(page: { next?: string | null }) {
-      if (page.next == null) return null;
+      if (page.next == null) {
+        // 已到末页：上一枚待确认令牌的续查显然已成功，登记后收尾
+        if (pendingCursor !== null) {
+          seenCursors.add(pendingCursor);
+          pendingCursor = null;
+        }
+        return null;
+      }
       // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
       if (page.next.trim().length === 0) {
         throw new Error('分页令牌为空，响应不符合契约');
@@ -811,6 +843,12 @@ function createPager(query: Filter) {
       if (seenCursors.has(page.next)) {
         throw new Error('分页令牌重复，已停止自动加载');
       }
+      if (pendingCursor !== null && pendingCursor !== page.next) {
+        // 调用方没调 confirmPage 就拿下一页来续查，说明上一枚令牌的请求已成功
+        // 并产出了这一页，先把它登记为已用，别让它日后重复出现时查不出来
+        seenCursors.add(pendingCursor);
+      }
+      // 与待确认令牌相同：续查失败后的重试，原样重发同一请求，不算重复
       pendingCursor = page.next;
       return { ...firstPage(query), cursor: page.next };
     },
@@ -1050,7 +1088,7 @@ function reconcile(operationIds, receipts) {
 #### 反例
 
 ```js
-// 回执顺序与列表不同，而且缺少的回执被当作失败，可能导致重复审批。
+// 回执顺序与列表不同，缺少的回执又被当作失败，可能导致重复审批。
 const retry = visibleRows.filter((row, i) => !results[i]?.success);
 await approveAgain(retry);
 ```

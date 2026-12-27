@@ -2,29 +2,30 @@
 
 # 11 Next.js、Nuxt、SvelteKit 与 SSR 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **7** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **8** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
-| `FE-SSR-001` | 【强制】 | 11 | 严格隔离服务端请求上下文与模块可变状态并保证水合输出一致 | 人工评审 |
+| `FE-SSR-001` | 【强制】 | 11 | 严格隔离服务端请求上下文与模块可变状态，并核查下发浏览器的数据边界 | 人工评审 |
 | `FE-SSR-002` | 【强制】 | 11 | Next.js App Router 默认使用 Server Components 并将客户端边界下沉至叶节点 | 人工评审 |
 | `FE-SSR-003` | 【强制】 | 11 | Nuxt 4 通用渲染页面使用 useFetch / useAsyncData 复用 SSR Payload 避免重复请求 | 单元测试 + 浏览器测试 + 人工评审 |
 | `FE-SSR-004` | 【强制】 | 11 | SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态 | 类型检查 + 浏览器测试 + 人工评审 |
 | `FE-SSR-005` | 【强制】 | 11 | 区分请求内复用、共享缓存与浏览器保留的个性化页面 | 人工评审 |
 | `FE-SSR-006` | 【推荐】 | 11 | Next.js 页面按异步参数解析导航目标，加载期间保留退路 | 人工评审 |
 | `FE-SSR-007` | 【推荐】 | 11 | 写入确认后按数据依赖刷新列表、详情与汇总 | 人工评审 |
+| `FE-SSR-008` | 【强制】 | 11 | SSR 首屏与客户端首次水合输出必须确定性一致 | 人工评审 |
 
 ## 第 11 章 Next.js、Nuxt、SvelteKit 与服务端渲染
 
 <a id="fe-ssr-001"></a>
 
-### FE-SSR-001【强制】严格隔离服务端请求上下文与模块可变状态并保证水合输出一致
+### FE-SSR-001【强制】严格隔离服务端请求上下文与模块可变状态，并核查下发浏览器的数据边界
 
-- **English**: Isolate per-request server state from module globals and guarantee deterministic SSR hydration output
-- **Summary**: Never store per-request or per-user mutable state in shared server module globals, and keep initial SSR HTML deterministic so client hydration matches without mismatch warnings or cross-user data leaks.
-- **适用作用域**：宿主：browser / node / worker / universal；阶段：ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；场景：通用渲染（Universal SSR）应用的服务端首屏 HTML 生成与客户端水合；Node.js 长生命周期进程与 Edge Worker 并发请求间的用户态隔离
+- **English**: Isolate per-request server state from module globals and check the browser-bound data boundary
+- **Summary**: Never store per-request or per-user mutable state in shared server module globals, and intersect authorized fields with client-needed fields before anything is sent to the browser.
+- **适用作用域**：宿主：browser / node / worker / universal；阶段：ssr / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；场景：通用渲染（Universal SSR）应用的服务端首屏 HTML 生成与初始数据下发；Node.js 长生命周期进程与 Edge Worker 并发请求间的用户态隔离
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-SSR-002`、`FE-SSR-003`、`FE-SSR-004`、`FE-SEC-002`
+- **关联规则**：`FE-SSR-002`、`FE-SSR-003`、`FE-SSR-004`、`FE-SEC-002`、`FE-SSR-008`
 
 #### 正文规定
 
@@ -32,19 +33,14 @@
    - 在 Node.js 进程或复用 Isolate 的边缘运行时（Edge Worker）中，ES 模块顶层变量在同一实例处理的多个并发 HTTP 请求间共享；
    - **严禁**将当前登录用户、会话 Token、请求头、租户 ID、表单上下文或共享单例 Store 写入模块级 `let` 变量或全局对象；
    - 任何随请求或用户变化的状态**必须**通过每请求新建的隔离实例（工厂函数、元框架请求级 `load`/上下文、或受控 `AsyncLocalStorage`，仅在运行时支持 `node:async_hooks` 时可用，边缘运行时未必支持，须先确认）传递，并在请求结束时随作用域自动释放。
-2. **保证 SSR 首屏 HTML 与客户端首次水合（Hydration）渲染输出完全一致**：
-   - **禁止**在首屏同步渲染逻辑中直接依赖非确定性表达式，包括 `Math.random()`、`Date.now()`、未传入固定 `locale` 与 `timeZone` 的 `toLocaleString()` / `toLocaleDateString()`；
-   - **禁止**在首屏同步渲染分支中依据 `typeof window !== 'undefined'`、`window.innerWidth`、`navigator.language` 或 `localStorage` 输出与服务端不一致的标签结构、文本内容或属性。
-3. **浏览器专属能力采用“确定性首帧 + 挂载后渐进增强”**：
-   - 必须依赖浏览器 API 计算的内容（如客户端本地时区相对时间、本地存储偏好、实测元素尺寸），在服务端与客户端首次水合阶段必须渲染一致的确定性初始态（例如固定 UTC/透传时区、或中性占位态），待客户端水合与挂载完成后再在客户端副作用钩子中更新；
-   - 若涉及主题等避免首屏闪烁的偏好，应通过服务端可读的 HTTP Cookie 透传并在服务端与客户端采用完全一致的初始值，而不是仅读 `localStorage`。
-4. **检查交给浏览器的全部数据**。分别列出服务端执行查询所需的上下文、当前用户有权看到的字段和客户端实际需要的字段。后两者取交集后再组装视图数据。检查范围包括首屏 HTML、序列化的初始状态以及站内导航时取得的数据。前端裁剪不能替代服务端授权。
+2. **检查交给浏览器的全部数据**。分别列出服务端执行查询所需的上下文、当前用户有权看到的字段和客户端实际需要的字段。后两者取交集后再组装视图数据。检查范围包括首屏 HTML、序列化的初始状态以及站内导航时取得的数据。前端裁剪不能替代服务端授权。
+
+首屏与首次水合的确定性一致见 `FE-SSR-008`，与本条分别检验：隔离对了不代表首帧确定，首帧确定也不代表没串号。
 
 #### 原因与典型错误后果
 
 - **服务端跨用户数据泄露（P0 安全事故）**：请求 A 把用户 A 的资料写入模块级 `currentUser` 后进入 `await fetch(...)` 异步等待；此时并发到来的请求 B 将 `currentUser` 改写为用户 B；请求 A 恢复渲染后，页面竟把用户 B 的姓名、订单甚至私密凭证直接渲染进用户 A 的 HTML 响应中。
 - **隐藏字段随数据一起下发**。页面只绘制显示名，但若把整条内部记录传给客户端，浏览器仍能读到未渲染的字段。只比对可见文本会漏掉这种泄露。
-- **水合错配**。首帧文本或属性不同，可能触发框架告警、节点重建或内容闪动。是否恢复、重建哪些节点取决于框架与具体差异。
 
 #### 正例
 
@@ -62,7 +58,7 @@ export interface RequestScopedStore {
   addNotice: (message: string) => void;
 }
 
-// 合规一：通过工厂函数按次请求创建独立状态容器，绝不使用模块级共享可变单例
+// 合规：通过工厂函数按次请求创建独立状态容器，绝不使用模块级共享可变单例
 export function createRequestScopedStore(session: RequestSession): RequestScopedStore {
   const notices: string[] = [];
   return {
@@ -73,37 +69,12 @@ export function createRequestScopedStore(session: RequestSession): RequestScoped
     }
   };
 }
-
-// 合规二：服务端按请求格式化一次，把返回的文本随初始数据传给客户端供首帧直接复用
-export function formatInitialDate(isoTimestamp: string, locale: string, timeZone: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone
-  }).format(new Date(isoTimestamp));
-}
-
-// 合规三：首屏返回确定性初始态，浏览器专属视口读取延迟到客户端挂载回调中执行
-export function resolveInitialViewportLabel(): string {
-  return 'standard';
-}
-
-export function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {
-  if (typeof window === 'undefined') {
-    return 'standard';
-  }
-  return window.innerWidth < 768 ? 'compact' : 'standard';
-}
 ```
 
 #### 反例
 
 ```ts
-// 违规一：服务端模块顶层保存按用户/请求变化的可变状态，并发请求必然导致跨用户数据串号
+// 违规：服务端模块顶层保存按用户/请求变化的可变状态，并发请求必然导致跨用户数据串号
 let activeSessionUser: { id: string; email: string } | null = null;
 
 export async function renderProfileUnsafe(
@@ -115,40 +86,27 @@ export async function renderProfileUnsafe(
   await Promise.resolve();
   return `<p>当前用户：${activeSessionUser.email}</p>`;
 }
-
-// 违规二：首屏同步渲染依赖宿主本地时区、随机数与浏览器专属 API，必然引发 Hydration Mismatch
-export function renderGreetingUnsafe(updatedAtIso: string): string {
-  const randomNonce = Math.floor(Math.random() * 1000);
-  const localTime = new Date(updatedAtIso).toLocaleString();
-  const savedTheme =
-    typeof window !== 'undefined' ? (window.localStorage.getItem('theme') ?? 'light') : 'light';
-  return `<div data-theme="${savedTheme}" data-id="${randomNonce}">${localTime}</div>`;
-}
 ```
 
 #### 例外与检查边界
 
 - **无用户态公共只读常量与受控连接池**：跨请求完全一致且不可变的只读配置表、编译好的静态元数据、或线程/请求安全的数据库连接池对象允许保存在模块顶层。
-- **纯客户端渲染（CSR）页面**：明确关闭 SSR 的纯浏览器单页应用不涉及服务端并发请求共享与水合过程，但若未来升级为 SSR 仍须重构移除模块全局可变用户态。
-- **局部显式客户端占位**：个别无法服务端渲染的第三方重交互组件（如 WebGL 画布、纯浏览器地图），应通过元框架官方的纯客户端边界包装并在服务端输出与首帧尺寸一致的占位容器，避免盲目在任意节点关闭水合告警掩盖真正错配。
+- **纯客户端渲染（CSR）页面**：明确关闭 SSR 的纯浏览器单页应用不涉及服务端并发请求共享，但若未来升级为 SSR 仍须重构移除模块全局可变用户态。
 
 - **双身份对照**。准备 A、B 两个隔离会话，各有唯一的可见标记和仅限服务端的虚构内部标记。先单独访问作对照，再在同一服务实例上交错两次读取，确认确实重叠。各自响应应含本人的可见标记，不含对方标记及任何内部标记。再走站内导航和返回，核对数据载荷、页面内容及关键操作。仅以演示身份验证的样板无法证明业务授权或上游缓存隔离。
-- **当前校验状态（`manual-only`）**：本仓库在三个隔离 SSR 样板（`examples/react-next/`、`examples/vue-nuxt/`、`examples/svelte-kit/`）中通过 `scripts/verify-examples.mjs` 执行并发多身份 SSR HTML 隔离与 Chromium 水合验收；由于跨模块隐蔽状态共享无法由根仓通用静态 lint 自动判定，全仓基线覆盖度维持 `manual-only` 并辅以并发集成测试。
-- **下游工程补充手段与覆盖边界**：下游 SSR 工程应在集成测试中并发发送多组不同身份 Cookie/Token 的 SSR 请求断言 HTML 输出彼此隔离，并在 Playwright 真实浏览器测试中监听 `page.on('console')` 与 `page.on('pageerror')` 断言零 Hydration Mismatch 告警（且切换不同系统时区测试）；静态 linter 无法发现隐蔽跨请求共享内存或时区差异导致的水合分叉，必须依靠并发测试与浏览器验收兜底。
+- **当前校验状态（`manual-only`）**：本仓库在三个隔离 SSR 样板（`examples/react-next/`、`examples/vue-nuxt/`、`examples/svelte-kit/`）中通过 `scripts/verify-examples.mjs` 执行并发多身份 SSR HTML 隔离验收；由于跨模块隐蔽状态共享无法由根仓通用静态 lint 自动判定，全仓基线覆盖度维持 `manual-only` 并辅以并发集成测试。
+- **下游工程补充手段与覆盖边界**：下游 SSR 工程应在集成测试中并发发送多组不同身份 Cookie/Token 的 SSR 请求断言 HTML 输出彼此隔离；静态 linter 无法发现隐蔽跨请求共享内存，必须依靠并发测试兜底。
 
 #### 依据与边界
 
 - FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-27）。SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。 跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。
 - FRAMEWORK · Next.js Official Docs — Server and Client Components (App Router)（2026-12-27）。Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。 用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。
-- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。 用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。 适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“零跨请求模块态串号”与“下发浏览器数据取授权与所需交集”列为所有 SSR/通用渲染工程的强制红线；水合确定性另见 FE-SSR-008。 适用于所有具备服务端渲染环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
 
 #### 人工评审要点
 
 - 核对所有在服务端执行的模块（含工具模块、状态 Store、API 客户端封装）顶层是否定义可变 let 变量、单例 Store 或无隔离缓存；公共缓存须逐项核对上限、TTL 与键不含用户维度
-- 核对组件首屏同步渲染路径中是否直接调用 Date.now()、Math.random() 或未显式固定 locale 与 timeZone 的日期/数字格式化方法
-- 核对首屏渲染分支是否以 typeof window !== undefined、window.innerWidth 或 localStorage 读取直接改变初始 DOM 结构或文本，导致水合错配
-- 核对开发态与生产预发环境控制台是否出现任何 Hydration mismatch 警告，且并发模拟两个不同身份账号同时请求同一 SSR 路由时响应互不串扰
+- 核对并发模拟两个不同身份账号同时请求同一 SSR 路由时响应互不串扰，且下发载荷不含未授权或客户端不需要的字段
 
 ---
 
@@ -160,7 +118,7 @@ export function renderGreetingUnsafe(updatedAtIso: string): string {
 - **Summary**: In Next.js 16 App Router, keep layouts and pages as Server Components by default, push 'use client' down to minimal interactive leaves, pass only serializable minimized props across the network boundary, and distinguish App Router from Pages Router.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；元框架：Next.js 16.x (App Router)；场景：Next.js App Router（app/ 目录）的布局、页面与 Server/Client 组件边界拆分；Server Components 向 Client Components 跨网络边界传递裁剪后的序列化 Props
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-SSR-001`、`FE-REACT-001`、`FE-SEC-002`
+- **关联规则**：`FE-SSR-001`、`FE-SSR-008`、`FE-REACT-001`、`FE-SEC-002`
 
 #### 正文规定
 
@@ -324,7 +282,7 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 - **Summary**: Reuse SSR data across hydration in Nuxt 4. Give independent results distinct keys. A single current list can use a fixed key. Reuse matching payload on initial load only and refresh the existing instance when inputs change. The useAsyncData signal and timeout example requires Nuxt 4.2.0 or later.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Vue 3.5+；元框架：Nuxt 4.x；场景：Nuxt 4 通用渲染（Universal SSR + Hydration）页面首屏数据预取与 Payload 复用；准确区分 setup 首屏加载（useFetch / useAsyncData）与交互事件请求（$fetch）
 - **验证与门禁**：单元测试 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-SSR-001`、`FE-VUE-002`、`FE-API-001`、`FE-API-002`、`FE-SSR-007`
+- **关联规则**：`FE-SSR-001`、`FE-SSR-008`、`FE-VUE-002`、`FE-API-001`、`FE-API-002`、`FE-SSR-007`
 
 #### 正文规定
 
@@ -529,10 +487,10 @@ await right.refresh();
 ### FE-SSR-004【强制】SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态
 
 - **English**: Forbid shared server module user state in SvelteKit and isolate page state via load functions and Svelte Context
-- **Summary**: Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.
+- **Summary**: Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions and share reactive tree state via Svelte Context without stale initial-prop capture.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：Svelte 5.x；元框架：SvelteKit 3.x；场景：SvelteKit 服务端 load（+page.server.ts / +layout.server.ts）与通用 load 数据隔离；Svelte 5 组件树内使用 Context（setContext / getContext）管理请求级响应式状态及路由复用同步
 - **验证与门禁**：类型检查 + 浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-SSR-001`、`FE-SVELTE-001`、`FE-SEC-002`、`FE-API-001`
+- **关联规则**：`FE-SSR-001`、`FE-SVELTE-001`、`FE-SEC-002`、`FE-API-001`、`FE-ENG-003`
 
 #### 正文规定
 
@@ -541,7 +499,8 @@ await right.refresh();
 1. **按请求读取。** 数据库、私有服务或 `locals` 身份的读取留在服务端：在 `+page.server.ts`/`+layout.server.ts` 的 `load` 里调已授权服务，只返回页面需要的可序列化字段，不写全局状态。服务端端点同样隔离请求。
 2. **按组件树共享。** 层级较浅可直接传入页面数据。需要多层共享可写状态时，在组件同步初始化期间为当前渲染树创建实例，使用 `setContext` 注入，后代用 `getContext` 读取。组件可能在同路由导航时复用，向容器传递 `() => data.viewer` 等 getter，让读取跟随当前页面数据。
 3. **决定哪些状态值得保留。** 可分享的筛选、排序、分页放 URL。短期草稿要随后退恢复的，先核对敏感性和用户边界再定存放位置，不得默认落模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
-4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`，且导入必须带文件扩展名、源文件是 `.ts` 也写 `.js`（如 `#lib/server/rules-service.js`）：省掉扩展名时 `vite build` 能过、`svelte-check` 会报找不到模块。脚手架可代为配置，不能假定所有项目都有映射。
+
+导入路径别名（SvelteKit 3 移除默认 `$lib`、`#lib/*` 映射与扩展名）属工具链配置，见 `FE-ENG-003`。
 
 #### 原因与典型错误后果
 
@@ -553,7 +512,7 @@ await right.refresh();
 
 #### 正例
 
-以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。若项目希望改用 `#lib/*`，须先在 `package.json` 添加 `"imports": { "#lib/*": "./src/lib/*" }`，导入时带 `.js` 扩展名（如 `#lib/server/rules-service.js`，源文件为 `.ts` 也如此）。
+以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。导入别名配置见 `FE-ENG-003`。
 
 ```ts
 // src/routes/rules/+page.server.ts — 纯服务端 load，基于 event.locals 按请求隔离并做 DTO 裁剪
@@ -726,7 +685,6 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 - FRAMEWORK · SvelteKit Official Docs — State Management（2026-12-27）。SvelteKit 官方 State Management 指南严禁在服务端共享模块变量中保存用户或请求状态，要求通过纯 load 函数返回按请求隔离的数据，并通过 Svelte Context 在组件树共享页面响应式状态，同时提醒页面在同路由导航复用时组件状态会被保留。 本条聚焦 SvelteKit SSR/多请求服务端隔离与页面状态传递；纯客户端交互态与临时 UI 状态仍须遵循 Svelte 5 Runes 原则（见 FE-SVELTE-001）。
 - FRAMEWORK · SvelteKit — Loading data（2026-12-27）。服务端 load 依据当次请求读取数据，返回页面需要的结果。 每次返回新页面数据时，本例重新使用该批次的筛选初值。
-- FRAMEWORK · SvelteKit — #lib（2026-12-27）。SvelteKit 3 已移除旧版默认 $lib 别名，未另配别名时导入将报 module_removed_lib。可用显式相对路径或在 package.json 配置子路径映射（"#lib/\*": "./src/lib/\*"）。 适用于 SvelteKit 3.x；若未在 package.json 显式配置 imports，严禁假定 #lib 可直接使用；存量 SvelteKit 2 工程升级前须参考官方迁移指南。
 - FRAMEWORK · Svelte — $state（2026-12-27）。在组件树局部状态内使用 $state.raw 保存整次赋值的草稿及其所属页面数据引用。 示例用每批全新页面数据作为短期筛选草稿的寿命边界，不能代替需保存的业务草稿。
 - FRAMEWORK · Svelte 5 Official Docs — $derived & Runes（2026-12-27）。以纯 $derived 按页面当前数据和本地筛选条件计算可见记录。 适用于 Svelte 5 + SvelteKit 3 组合栈；Svelte 4 存量工程需对 writable store 遵守同等的“禁止模块级服务端用户态”原则。
 
@@ -734,7 +692,6 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 - 核对 src/lib/*.svelte.ts、*.ts 及路由文件中是否存在模块顶层可变用户态（let、writable store 或模块顶层 $state）并在 SSR/load 期间写入当前请求数据
 - 核对 +page.server.ts 与 +layout.server.ts 的 load 函数是否保持无全局副作用，仅依赖 event.locals/params/url/fetch 返回经过字段裁剪的可序列化对象
-- 核对 SvelteKit 3 路由与工具模块是否采用有效相对路径或已在 package.json 配置的 #lib 映射，未残留已移除的 $lib 默认导入
 - 核对通过 setContext 注入的页面状态在同路由复用（如 URL 查询参数或 viewer 变化）时是否通过响应式 getter 或显式重置策略跟随新 data 更新，避免 state_referenced_locally 导致旧数据残留
 
 ---
@@ -753,7 +710,7 @@ export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
 
 对每份响应先回答“下一位访问者能否直接读到这一份”。先在服务端按当前身份授权并裁剪字段。个性化 HTML、序列化数据和站内导航响应不得通过共享缓存发给其他访问者。相同请求内合并重复读取，不代表可将结果跨请求复用。
 
-逐层核对，每层都要有具体抓手，不能只写“逐层核对”：
+逐层核对，每层都要落到具体检查上，不能只写“逐层核对”：
 
 - **HTTP 代理/CDN 层**：个性化响应声明 `Cache-Control: private` 或 `no-store`；个性化响应默认不进共享缓存；确需共享时，缓存键必须包含全部区分维度，且 `Vary` 覆盖实际参与区分的请求头（如 `Cookie`、`Authorization`、语言）——但靠 `Vary: Cookie` 隔离个性化响应命中率近乎为零、投毒面又大，只能算兜底，不能当常规方案；带 `Set-Cookie` 的响应不得被共享缓存存储复用。
 - **框架数据缓存层**（如 Next.js fetch/Data Cache、Nuxt payload 与异步数据缓存、SvelteKit load 序列化结果）：缓存键或标签必须含身份/租户维度，或明确只缓存公开数据；请求内去重（同一请求合并重复读取）的键同样须含身份，不得跨请求复用去重结果。
@@ -967,5 +924,93 @@ await invalidate('orders:detail');
 #### 人工评审要点
 
 - 哪些路由或异步键展示同一笔写入？写已确认但读回失败时，恢复入口会不会重复写入？
+
+---
+
+<a id="fe-ssr-008"></a>
+
+### FE-SSR-008【强制】SSR 首屏与客户端首次水合输出必须确定性一致
+
+- **English**: Keep SSR first paint and first client hydration output deterministically identical
+- **Summary**: Keep initial SSR HTML deterministic so client hydration matches without mismatch warnings: no random values, wall-clock reads, or browser-only branches in the first synchronous render.
+- **适用作用域**：宿主：browser / node / worker / universal；阶段：ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；场景：通用渲染（Universal SSR）应用的服务端首屏 HTML 生成与客户端水合
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-SSR-001`、`FE-SSR-002`、`FE-SSR-003`、`FE-SSR-004`
+
+#### 正文规定
+
+1. **保证 SSR 首屏 HTML 与客户端首次水合（Hydration）渲染输出完全一致**：
+   - **禁止**在首屏同步渲染逻辑中直接依赖非确定性表达式，包括 `Math.random()`、`Date.now()`、未传入固定 `locale` 与 `timeZone` 的 `toLocaleString()` / `toLocaleDateString()`；
+   - **禁止**在首屏同步渲染分支中依据 `typeof window !== 'undefined'`、`window.innerWidth`、`navigator.language` 或 `localStorage` 输出与服务端不一致的标签结构、文本内容或属性。
+2. **浏览器专属能力采用“确定性首帧 + 挂载后渐进增强”**：
+   - 必须依赖浏览器 API 计算的内容（如客户端本地时区相对时间、本地存储偏好、实测元素尺寸），在服务端与客户端首次水合阶段必须渲染一致的确定性初始态（例如固定 UTC/透传时区、或中性占位态），待客户端水合与挂载完成后再在客户端副作用钩子中更新；
+   - 若涉及主题等避免首屏闪烁的偏好，应通过服务端可读的 HTTP Cookie 透传并在服务端与客户端采用完全一致的初始值，而不是仅读 `localStorage`。
+
+服务端请求上下文隔离见 `FE-SSR-001`，与本条分别检验：隔离对了不代表首帧确定，首帧确定也不代表没串号。
+
+#### 原因与典型错误后果
+
+- **水合错配**。首帧文本或属性不同，可能触发框架告警、节点重建或内容闪动。是否恢复、重建哪些节点取决于框架与具体差异；错配还会掩盖真实的服务端/客户端数据分叉，让排障者分不清是时区问题还是数据问题。
+
+#### 正例
+
+```ts
+// 合规一：服务端按请求格式化一次，把返回的文本随初始数据传给客户端供首帧直接复用
+export function formatInitialDate(isoTimestamp: string, locale: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone
+  }).format(new Date(isoTimestamp));
+}
+
+// 合规二：首屏返回确定性初始态，浏览器专属视口读取延迟到客户端挂载回调中执行
+export function resolveInitialViewportLabel(): string {
+  return 'standard';
+}
+
+export function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {
+  if (typeof window === 'undefined') {
+    return 'standard';
+  }
+  return window.innerWidth < 768 ? 'compact' : 'standard';
+}
+```
+
+#### 反例
+
+```ts
+// 违规：首屏同步渲染依赖宿主本地时区、随机数与浏览器专属 API，必然引发 Hydration Mismatch
+export function renderGreetingUnsafe(updatedAtIso: string): string {
+  const randomNonce = Math.floor(Math.random() * 1000);
+  const localTime = new Date(updatedAtIso).toLocaleString();
+  const savedTheme =
+    typeof window !== 'undefined' ? (window.localStorage.getItem('theme') ?? 'light') : 'light';
+  return `<div data-theme="${savedTheme}" data-id="${randomNonce}">${localTime}</div>`;
+}
+```
+
+#### 例外与检查边界
+
+- **纯客户端渲染（CSR）页面**：明确关闭 SSR 的纯浏览器单页应用不涉及水合过程，但若未来升级为 SSR 仍须重构首帧确定性。
+- **局部显式客户端占位**：个别无法服务端渲染的第三方重交互组件（如 WebGL 画布、纯浏览器地图），应通过元框架官方的纯客户端边界包装并在服务端输出与首帧尺寸一致的占位容器，避免盲目在任意节点关闭水合告警掩盖真正错配。
+
+- **当前校验状态（`manual-only`）**：本仓库在三个隔离 SSR 样板（`examples/react-next/`、`examples/vue-nuxt/`、`examples/svelte-kit/`）中通过 `scripts/verify-examples.mjs` 执行 Chromium 水合验收；时区/视口导致的水合分叉无法由根仓通用静态 lint 自动判定。
+- **下游工程补充手段与覆盖边界**：下游 SSR 工程应在 Playwright 真实浏览器测试中监听 `page.on('console')` 与 `page.on('pageerror')` 断言零 Hydration Mismatch 告警（且切换不同系统时区测试）。
+
+#### 依据与边界
+
+- FRAMEWORK · Nuxt 4 Official Docs — Data Fetching（2026-12-27）。Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。 用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。 适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。
+
+#### 人工评审要点
+
+- 核对组件首屏同步渲染路径中是否直接调用 Date.now()、Math.random() 或未显式固定 locale 与 timeZone 的日期/数字格式化方法
+- 核对首屏渲染分支是否以 typeof window !== undefined、window.innerWidth 或 localStorage 读取直接改变初始 DOM 结构或文本，导致水合错配
+- 核对开发态与生产预发环境控制台是否出现任何 Hydration mismatch 警告
 
 ---

@@ -2,23 +2,24 @@
 
 # 06-07 组件数据流与 React 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **13** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **14** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-CMP-001` | 【强制】 | 06 | 坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本 | 人工评审 |
-| `FE-CMP-002` | 【推荐】 | 06 | 保持组件单一职责与单向数据流契约，优先复用既有基础组件 | 人工评审 |
-| `FE-CMP-003` | 【强制】 | 06 | 让列表状态跟随业务对象，拒绝按行号提交 | 静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`） |
+| `FE-CMP-002` | 【推荐】 | 06 | 保持组件单一职责与单向数据流契约 | 人工评审 |
+| `FE-CMP-003` | 【强制】 | 06 | 让列表状态跟随业务对象，拒绝按行号提交 | 静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`、ESLint `no-restricted-syntax`、ESLint `lingxiao/no-index-key`） |
 | `FE-CMP-004` | 【推荐】 | 06 | 区分受控值、初始值和带版本的编辑草稿 | 人工评审 |
 | `FE-CMP-005` | 【推荐】 | 06 | 缓存键覆盖结果依赖，写入后按影响范围刷新 | 人工评审 |
 | `FE-CMP-006` | 【推荐】 | 06 | 乐观更新要能撤回自己的改动，保留未知结果 | 人工评审 |
 | `FE-CMP-007` | 【推荐】 | 06 | 乐观更新的回滚与冲突须显式呈现并由用户抉择 | 人工评审 |
-| `FE-REACT-001` | 【强制】 | 07 | 保持 React 组件与自定义 Hook 渲染纯度 | 浏览器测试 + 人工评审 |
+| `FE-REACT-001` | 【强制】 | 07 | 保持 React 组件与自定义 Hook 渲染纯度 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/purity`、eslint-plugin-react-hooks `react-hooks/immutability`、eslint-plugin-react-hooks `react-hooks/globals`、eslint-plugin-react-hooks `react-hooks/set-state-in-render`、eslint-plugin-react-hooks `react-hooks/static-components`） |
 | `FE-REACT-002` | 【强制】 | 07 | 遵守 React Hooks 调用位置规则并准确区分 React 19 use() 例外 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/rules-of-hooks`） |
-| `FE-REACT-003` | 【推荐】 | 07 | 仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`） |
+| `FE-REACT-003` | 【推荐】 | 07 | 仅在同步外部系统时使用 useEffect，不用它替代派生计算或事件响应 | 静态检查 + 人工评审（eslint-plugin-react-hooks `react-hooks/no-deriving-state-in-effects`） |
 | `FE-REACT-004` | 【强制】 | 07 | 用组件类型和同级 key 界定 React 草稿的寿命 | 人工评审 |
-| `FE-REACT-005` | 【强制】 | 07 | React 受控输入同步回写，耗时结果单独更新 | 人工评审 |
+| `FE-REACT-005` | 【强制】 | 07 | React 受控输入同步回写，耗时结果单独更新 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-REACT-006` | 【参考】 | 07 | 为慢组件使用 memo 前核对重新渲染的原因 | 人工评审 |
+| `FE-REACT-007` | 【强制】 | 07 | useEffect 必须声明完整依赖并返回对称清理函数 | 静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`） |
 
 ## 第 06 章 组件设计、状态管理与数据流
 
@@ -49,7 +50,7 @@
 
 #### 原因与典型错误后果
 
-一旦在多处保存同一份业务事实的副本，系统就必须在每一条更新路径（新增、删除、批量刷新、过滤、排序、清空、错误恢复）手工保持副本同步。随着功能迭代，必然出现遗漏路径并引发难以复现的缺陷：
+同一份业务事实只要在多处存了副本，新增、删除、批量刷新、过滤、排序、清空、错误恢复每一条更新路径就都得手工保持副本同步。功能越加越多，总会漏掉一条，引发难以复现的缺陷：
 
 - **状态漂移（State Drift）**：后端刷新了 `rules` 列表更新了某条规则的标题或约束等级，但 `selectedRule` 存的是旧对象副本，导致左侧列表显示新标题、右侧详情仍展示旧内容；
 - **多余渲染与时序闪烁**：用副作用钩子把 `query` 同步到 `filteredRules` 状态，会先以旧的 `filteredRules` 渲染一帧（产生错误空态或闪烁），再触发第二次渲染才显示新结果；
@@ -172,11 +173,11 @@ export class RedundantExplorerStore {
 
 <a id="fe-cmp-002"></a>
 
-### FE-CMP-002【推荐】保持组件单一职责与单向数据流契约，优先复用既有基础组件
+### FE-CMP-002【推荐】保持组件单一职责与单向数据流契约
 
-- **English**: Keep components focused with unidirectional data flow contracts and reuse existing base components
-- **Summary**: Design components around a single clear responsibility with explicit unidirectional input/output contracts, never mutate parent-owned props in place, and reuse existing base UI components before introducing parallel wrappers.
-- **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：typescript / javascript / html；场景：展示型基础组件与业务容器组件分层设计；组件 Props/事件契约定义、基础组件库复用与 AI 协作新增页面模块
+- **English**: Keep components focused with unidirectional data flow contracts
+- **Summary**: Design components around a single clear responsibility with explicit unidirectional input/output contracts, and never mutate parent-owned props in place. Reusing existing base components is governed by FE-AGT-002.
+- **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：typescript / javascript / html；场景：展示型基础组件与业务容器组件分层设计；组件 Props/事件契约定义与公共 API 设计
 - **验证与门禁**：人工评审（仅人工评审）
 - **关联规则**：`FE-CMP-001`、`FE-ARCH-001`、`FE-AGT-002`、`FE-CMP-004`、`FE-TS-002`、`FE-REACT-005`、`FE-VUE-001`、`FE-A11Y-001`
 
@@ -189,18 +190,14 @@ export class RedundantExplorerStore {
    - 数据自上而下通过只读输入（`props` / `input()` / 构造参数）传入，变更意图自下而上通过语义化回调或显式事件（`onFilterChange`、`emit('select', id)`）交回状态所有者处理；
    - **禁止子组件直接修改父级传入的输入值或原地篡改其嵌套对象/数组字段**，确保状态变更路径唯一且可追踪。
    - **IME 组字口径（与 `FE-REACT-005`、`FE-VUE-001` 一致）**：父级不得逐键变换输入（如 trim/大写）再回写，变换放到失焦或提交时；确需外部同步时，组件跟踪组字状态，组字期间不回写输入框，组字结束后再同步最新外部值。
-3. **优先复用既有基础组件，避免平行封装**：
-   - 在编写新页面、表单或弹层前（尤其是 AI 协同编码时，联动 `FE-AGT-002`），应先检索当前仓库已有的基础 UI 组件与设计系统原语并优先复用；
-   - 不应在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）；确需新建时在评审中说明差异（本条为推荐级，复用是默认取向而非硬禁）。
-4. **设计公共 API 时先写两个调用点**。明确输入默认值、何时触发事件、载荷是否为快照、外部更新是否回发事件、禁用时哪些动作停止。互斥模式用带判别字段的输入类型表达，不靠多个相互矛盾的开关。
+3. **设计公共 API 时先写两个调用点**。明确输入默认值、何时触发事件、载荷是否为快照、外部更新是否回发事件、禁用时哪些动作停止。互斥模式用带判别字段的输入类型表达，不靠多个相互矛盾的开关。
 
-**用一个真实任务决定复用范围。** 接到“给详情页加删除确认”时，先找列表页已有弹窗，核对标题关联、危险动作、等待中防重、失败保留和关闭还焦。只差按钮文字时传入文案。需要不同权限或批量部分成功时，把业务分支放在调用方。
+新增组件前优先复用既有基础组件、避免平行封装，见主条 `FE-AGT-002`，本条不重复规定。
 
 #### 原因与典型错误后果
 
 - **隐式反向修改破坏可预测性**：子组件直接执行 `props.filters.keyword = ''` 会绕过父级状态机、校验逻辑与日志钩子，导致相邻兄弟组件或派生计算出现偶发不同步，排障时根本找不到是谁改了数据；
 - **巨石组件难以测试与演进**：把 `fetch`、防抖、错误重试、权限判断和 500 行模板全部揉进一个组件后，单元测试被迫构造整套网络与全局环境，微小 UI 调整也可能牵动核心业务回归；
-- **平行封装分裂体验与无障碍基线**：不同页面各自手写一套按钮、弹窗或搜索栏，不仅成倍增加样式与维护体积，更会让已修复好的焦点管理、键盘支持与 `320px` 重排在新建平行组件中全部退化。
 
 #### 正例
 
@@ -362,12 +359,11 @@ export function mountCoupledFilterBarBad(
 
 - 在 Vue（`defineModel()` / `v-model`）、Angular（`model()`）或 Svelte（`$bindable()`）中使用框架官方受控双向绑定语法时，变更事件与状态所有权仍受框架显式协议约束，可按框架规范正常采用；但仍不得绕过协议直接原地修改父级对象深层字段。
 - 页面级简单视图若并无跨页复用需求、代码简短清晰，无需为了形式上的分层把 40 行代码强行拆成多层透明转发组件。
-- 若现有基础组件确有架构缺陷、无障碍缺口或完全不同的交互契约，可经评审后新建独立组件并记录替代/迁移计划。
 
-并排运行旧入口和新入口。取消应各自还焦，拒绝后保留当前对象并允许恢复。如果为了复用必须向通用组件传入路由、权限表和接口地址，优先提取较小的交互部件。
+并排运行旧入口和新入口。取消应各自还焦，拒绝后保留当前对象并允许恢复。
 
-- **仅人工评审（`manual-only`）**：组件职责边界、数据流清晰度以及是否与既有基础组件构成平行重复封装属于设计层评审议题，跨框架层面须通过人工代码评审把关（Vue 单文件组件中直接改写 `props` 的静态拦截规则见第 08 章专项条款 `FE-VUE-001`）。
-- **评审重点**：核查新增组件目录前是否盘点过既有组件库、输入对象是否标注 `readonly` 防止原地修改，以及展示组件能否在不启动后端服务的前提下通过纯入参/事件回调完成验证。
+- **仅人工评审（`manual-only`）**：组件职责边界与数据流清晰度属于设计层评审议题，跨框架层面须通过人工代码评审把关（Vue 单文件组件中直接改写 `props` 的静态拦截规则见第 08 章专项条款 `FE-VUE-001`）。
+- **评审重点**：核查输入对象是否标注 `readonly` 防止原地修改，以及展示组件能否在不启动后端服务的前提下通过纯入参/事件回调完成验证。
 
 #### 依据与边界
 
@@ -375,13 +371,12 @@ export function mountCoupledFilterBarBad(
 - FRAMEWORK · React — Sharing State Between Components（2026-12-27）。React props 为只读输入，变更经回调交回所有者，受控组件以单一事实源为准。 React 专属契约，跨框架统一口径为凌霄版工程约定。
 - FRAMEWORK · Angular — Accepting data with input properties（2026-12-27）。Angular input() 为只读输入，model() 为显式双向绑定协议，变更经隐式 change 事件回传。 Angular 专属契约，跨框架统一口径为凌霄版工程约定。
 - FRAMEWORK · Svelte — $bindable（2026-12-27）。Svelte props 默认单向，$bindable() 显式开放双向绑定，未声明的 prop 不得被子级改写。 Svelte 专属契约，跨框架统一口径为凌霄版工程约定。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“展示与业务解耦、单向输入输出契约、新增功能前优先检索复用仓库既有基础组件”制定为跨框架【推荐】级组件工程实践，同时防止人工与 AI 协作时产生大量平行重复封装。 本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“展示与业务解耦、单向输入输出契约”制定为跨框架【推荐】级组件工程实践；优先复用既有基础组件的主条为 FE-AGT-002，本条只保留交叉引用。 本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。
 
 #### 人工评审要点
 
 - 核查组件是否存在直接修改父级传入 props 或原地修改父级对象嵌套字段（如 props.filter.level = ...）的行为
 - 核查新增展示组件是否将远程请求、路由跳转或全局存储读写耦合进底层 UI 原语，导致组件无法独立测试与复用
-- 核查新增按钮、输入框、筛选条、空态卡片或弹窗前，是否已检索仓库既有基础组件并优先复用，避免平行封装相似组件
 - 核查组件对外接口（props/inputs 与 events/callbacks）是否精简明确、语义单一，避免透传含糊的万能 config 对象
 
 ---
@@ -393,7 +388,7 @@ export function mountCoupledFilterBarBad(
 - **English**: Bind row state and actions to a stable identity
 - **Summary**: Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：排序、筛选、虚拟列表和批量勾选操作
-- **验证与门禁**：静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`、ESLint `no-restricted-syntax`、ESLint `lingxiao/no-index-key`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-REACT-004`、`FE-CMP-001`、`FE-HTML-002`、`FE-API-002`、`FE-VUE-003`
 
 #### 正文规定
@@ -443,7 +438,7 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 
 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后批量操作目标为空（只算可见行），但选中集合默认保留、恢复筛选后自动复选；详情展示可保留与否是另一回事，见 `FE-CMP-001`。产品若要求筛掉即清选择，须在筛选变化时显式清集合，不要靠目标计算顺带丢弃。
 
-本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态检查只覆盖 Vue 一片：`vue/require-v-for-key` 查模板 `v-for` 缺 `key`，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。React 的 `key`（没装 react 插件，选择器分不清 Fragment）、`key` 用得对不对（`key={index}` 照样过）查不到，仍靠评审与测试。
+本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态检查覆盖三片：`vue/require-v-for-key` 查 Vue 模板 `v-for` 缺 `key`，选择器查 JSX `map` 直接返回无 `key` 元素与裸 Fragment，本地规则 `lingxiao/no-index-key` 以 `warn` 提醒 `key` 直接用 `map` 下标，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。条件/逻辑表达式返回、先存变量再渲染的缺 `key` 与复合键是否稳定查不到，仍靠评审与测试。
 
 #### 依据与边界
 
@@ -735,7 +730,7 @@ function rejectOne<T>(list: { rows: T[] }, beforeAllWrites: T[]) {
 - **Summary**: Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+ / TypeScript 6.0）；场景：两人同时改同一条记录，一方保存时发现版本已被对方推进；列表里改名、改状态先上屏，服务端拒绝后界面要退回且不能吞掉用户新输入
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CMP-004`、`FE-CMP-005`、`FE-CMP-006`、`FE-UX-001`、`FE-API-002`、`FE-ASYNC-001`、`FE-A11Y-002`、`FE-A11Y-008`
+- **关联规则**：`FE-CMP-004`、`FE-CMP-005`、`FE-CMP-006`、`FE-UX-001`、`FE-API-002`、`FE-ASYNC-001`、`FE-A11Y-002`、`FE-A11Y-001`
 
 #### 正文规定
 
@@ -743,7 +738,7 @@ FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤
 
 1. **乐观值要看得出是「还没确认」。** 待确认的值在界面上应有可感知的标记，比如行尾的「同步中」小字、轻微的视觉区分；不能只靠颜色深浅，读屏用户也要能听到状态。标记不是装饰：它是在提前告诉用户「这个值还可能退回去」，真退回时才不意外。确认成功后标记消失，不要长期挂着。「同步中」标记须能被读屏感知（如进入控件的可访问描述），只在视觉上出现一行小字不等于播报。
 2. **回滚只退自己那份。** 服务端明确拒绝时，只把本次操作改的字段退回确认值；等待期间用户在别的字段、甚至同一输入框里新敲的内容是草稿，不属于本次操作，不能跟着一起消失（草稿归属见 FE-CMP-004）。回滚后给一句明确提示，说明哪项没保存成功、为什么；提示用 `aria-live` 播报，但不要抢焦点——用户可能正在下一行打字。live region 须在播报前就已存在于 DOM（临时插入的区域常常播不出来），默认用 `polite`，只有会阻断当前任务的失败才考虑 `assertive`（状态消息的通用口径见 `FE-A11Y-002`）。焦点原本在被回滚的控件上时，把焦点留在原地并让用户能直接改完重提。
-3. **冲突不是失败，是要用户拍板。** 收到 409/412 或等效的版本冲突响应时，说明别人先改了同一份数据。这时不能自动重试覆盖（那是把对方的修改无声抹掉），也不能直接把用户的值丢掉。界面应把三样东西摆出来：你改成的值、服务端现在的值、（有条件时）你动手之前的原值，并给出明确选项——保留我的（以服务端新版本为基线重新提交）、用对方的（放弃我的修改）、逐字段挑（多字段时）。用户选之前，他的修改以草稿形式保留，关掉弹窗不等于放弃：弹窗打开时焦点移入弹窗，关闭后还焦到打开前的触发处（弹窗焦点口径见 `FE-A11Y-008`）；关掉后界面须留常驻入口（如行尾「待处理冲突」标记/按钮）让用户重新进入抉择，状态仍是冲突时不能无处可点。冲突响应最好带服务端当前值与新版本号，省得前端再查一次；契约没带时，前端重新拉取后再呈现，拉取期间保留用户草稿。
+3. **冲突不是失败，是要用户拍板。** 收到 409/412 或等效的版本冲突响应时，说明别人先改了同一份数据。这时不能自动重试覆盖（那是把对方的修改无声抹掉），也不能直接把用户的值丢掉。界面应把三样东西摆出来：你改成的值、服务端现在的值、（有条件时）你动手之前的原值，并给出明确选项——保留我的（以服务端新版本为基线重新提交）、用对方的（放弃我的修改）、逐字段挑（多字段时）。用户选之前，他的修改以草稿形式保留，关掉弹窗不等于放弃：弹窗打开时焦点移入弹窗，关闭后还焦到打开前的触发处（弹窗焦点口径见 `FE-A11Y-001`）；关掉后界面须留常驻入口（如行尾「待处理冲突」标记/按钮）让用户重新进入抉择，状态仍是冲突时不能无处可点。冲突响应最好带服务端当前值与新版本号，省得前端再查一次；契约没带时，前端重新拉取后再呈现，拉取期间保留用户草稿。
 4. **同一对象上的乐观操作要排队或串行。** 用户连改两次同一字段，前一次还没确认，后一次的基线版本就已经不可靠。简单做法是同一对象同时只允许一个待确认操作，后续修改先攒成草稿；确需并发时，每次提交带基线版本，冲突按第 3 条呈现。临时 ID 的新建条目被确认后换成正式 ID，排队中引用临时 ID 的后续操作要跟着改指向，不能发到一个不存在的 ID 上。
 5. **结果未知不许伪装成回滚。** 超时、断网这类没拿到结论的情况，按 FE-CMP-006 标记待核对，界面文案是「结果确认中」，不是「保存失败已退回」。先把值退回去再查证出其实已保存，用户会再改一遍，冲突就是这么人为制造出来的。
 
@@ -939,8 +934,8 @@ function onSaveError(
 - **English**: Keep React components and custom Hooks pure during rendering
 - **Summary**: Keep React function components and custom Hooks idempotent and side-effect free during render: never mutate props, state, or external variables in place, and move external side effects to event handlers or Effects.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：React 函数组件渲染逻辑与派生值计算；自定义 Hook（use\*）参数转换、派生封装与渲染期逻辑
-- **验证与门禁**：浏览器测试 + 人工评审（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-CMP-001`、`FE-CSS-006`、`FE-A11Y-006`、`FE-REACT-002`、`FE-REACT-003`、`FE-SSR-002`
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/purity`、eslint-plugin-react-hooks `react-hooks/immutability`、eslint-plugin-react-hooks `react-hooks/globals`、eslint-plugin-react-hooks `react-hooks/set-state-in-render`、eslint-plugin-react-hooks `react-hooks/static-components`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-CMP-001`、`FE-CSS-006`、`FE-A11Y-006`、`FE-REACT-002`、`FE-REACT-003`、`FE-REACT-007`、`FE-SSR-002`
 
 #### 正文规定
 
@@ -1078,7 +1073,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 - **作用域边界**：本条仅适用于 React 组件与自定义 Hook；非 React 领域算法内部为性能执行的受控局部原地修改不受本条限制。
 
 - `tests/e2e/business-examples.spec.ts` 用 `examples/react-next/` 锁定的 React 执行正例。冻结输入后核对排序，按空格选中、移开焦点、按回车取消，确认名称稳定、按下状态和可见标记同步。这项测试只能发现本例路径上的问题。
-- **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助。本仓 verification 无 checker：`eslint-plugin-react-hooks` 7.x 虽已有 refs/纯度类规则，本仓尚未为本条登记这类 checker 与成对夹具，故不宣称静态覆盖，登记后改标 partial。静态分析也难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。
+- **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助。本仓已登记 `eslint-plugin-react-hooks` 7.1.1 纯度五键（`purity`/`immutability`/`globals`/`set-state-in-render`/`static-components`，均为 `error`）与成对夹具，覆盖标 `partial`；条件式渲染期调整 state（React 官方允许形态）规则放行。静态分析也难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。
 
 #### 依据与边界
 
@@ -1102,7 +1097,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 - **Summary**: Call traditional React Hooks only at the top level of React function components or custom Hooks, while accurately distinguishing React 19 use(Promise | Context) which may be called inside conditionals and loops.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / hydration / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：React 函数组件与自定义 Hook 中的状态、引用与副作用 Hook 编排；React 19 中使用 use(Promise | Context) 进行条件化资源或上下文读取
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/rules-of-hooks`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-REACT-001`、`FE-REACT-003`、`FE-TS-001`
+- **关联规则**：`FE-REACT-001`、`FE-REACT-003`、`FE-REACT-007`、`FE-TS-001`
 
 #### 正文规定
 
@@ -1240,33 +1235,30 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 
 <a id="fe-react-003"></a>
 
-### FE-REACT-003【推荐】仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数
+### FE-REACT-003【推荐】仅在同步外部系统时使用 useEffect，不用它替代派生计算或事件响应
 
-- **English**: Use useEffect only to synchronize with external systems with exhaustive dependencies and cleanup
-- **Summary**: Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record, declare all reactive dependencies and clean up pending work.
+- **English**: Use useEffect only to synchronize with external systems, not for derived values or event responses
+- **Summary**: Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record with key. Exhaustive dependencies and cleanup are mandatory under FE-REACT-007.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例；根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理
-- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-CMP-005`、`FE-CMP-001`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-SSR-001`
+- **验证与门禁**：静态检查 + 人工评审（eslint-plugin-react-hooks `react-hooks/no-deriving-state-in-effects`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-CMP-005`、`FE-CMP-001`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-SSR-001`、`FE-REACT-007`
 
 #### 正文规定
 
-本条为【推荐】级：其中清理函数与依赖数组完整性是硬性子项（缺失即泄漏/陈旧闭包），Effect 动机限定（只同步外部系统）为建议子项，按场景取舍但须能说明理由。
+本条为【推荐】级：Effect 动机限定（只同步外部系统）按场景取舍但须能说明理由。清理函数与依赖数组完整性是强制级，见 `FE-REACT-007`，不在本条取舍范围内。
 
 1. **严格限定 `useEffect` 的使用动机**：仅当组件需要与 React 之外的**外部系统**保持同步时（例如浏览器全局事件、定时器、WebSocket、`IntersectionObserver`、第三方非 React DOM 组件、基于当前展示参数的网络订阅或拉取），才应编写 `useEffect`。
 2. **禁止用 `useEffect` 替代纯派生计算或事件响应**：
    - 可由现有 `props` 与 `state` 直接推导的值，应在渲染期间直接计算（开销显著时使用 `useMemo`），不得额外维护一份冗余 `state` 再用 `useEffect` 同步写入；
    - 由用户点击、提交等显式交互引发的动作应写在对应事件处理函数中，不得通过“事件里改一个状态 -> `useEffect` 里监听它去发请求”绕远路；
    - 切换目标实体需要重置子表单状态时，优先通过变更子组件 `key` 重置实例，而非在 `useEffect` 中批量手动重置字段。
-3. **声明完整、诚实的依赖数组**：Effect 体内读取的所有响应式值（`props`、`state` 以及组件体内派生的变量和函数）都**必须**如实列入依赖数组。禁止通过 `eslint-disable` 屏蔽 `react-hooks/exhaustive-deps` 来“让它只在挂载时运行一次”；若依赖触发了预期外的重跑，应通过函数式更新 `setState((prev) => ...)`、将常量或纯函数移出组件、在 Effect 内部声明局部函数等方式重构代码。只读最新值、不应触发重订阅的非响应式逻辑，React 19.2+ 应抽为 `useEffectEvent`（Effect Event）：它在 Effect 触发时读取最新 `props`/`state`，本身不具响应式、**不得列入依赖数组**，也只能从 Effect 内部调用，不得在渲染期或事件处理器里调用、不得传给其他组件或 Hook；低于 19.2 的版本没有这个 API，仍按全列依赖处理。接入时确认 `eslint-plugin-react-hooks` 版本能识别 Effect Event 不进依赖，避免 lint 反过来要求补上。
-4. **始终返回对称清理函数**：凡是注册监听器、定时器、观察者、第三方实例或发起异步请求的 `useEffect`，都必须返回清理函数（`return () => { ... }`）撤销注册或通过 `AbortController` 或等价的过期保护（如局部 `cancelled` 标志）阻断过期响应写回——两者满足其一即可，请求类优先 `AbortController`，不可取消的任务用代次/标志兜底（协同遵守 `FE-ASYNC-001` 与 `FE-PERF-003`）。
 
 #### 原因与典型错误后果
 
 评审时先问触发原因。直接打开详情链接、点击搜索结果或使用浏览器后退，都需要同步当前记录。只有用户确认保存时才需要提交修改。用“进入已编辑状态”触发提交，恢复本地草稿也可能意外发出写请求。
 
+- **事件被状态绕远路**：用“改状态 -> Effect 监听 -> 发请求”替代事件处理，恢复草稿、切换主题等非提交动作也可能意外触发写请求；
 - **冗余状态与双重渲染闪烁**：在 `useEffect` 中把 `props` 同步到 `state`，会导致组件先用旧状态提交一次屏幕绘制，再紧接着触发第二次重渲染，造成肉眼可见的闪屏并放大级联重渲染链；
-- **隐藏依赖导致闭包陈旧（Stale Closure）**：为了“避免重跑”而刻意删减依赖并压制 lint 告警，会让回调长期持有过期的 `props`/`state` 快照，在用户切换筛选条件或账号后提交错误数据；
-- **缺少清理引发泄漏与竞态**：忘记移除 `window` 监听器、关闭 `setInterval` 或中止旧请求，在路由切换与参数快速变更后会引发内存持续增长，甚至出现旧接口晚到覆盖当前详情页的严重竞态缺陷。
 
 #### 正例
 
@@ -1394,71 +1386,39 @@ function Detail({ ruleId }: { ruleId: string }) {
 }
 ```
 
-非响应式逻辑抽为 Effect Event 的写法（React 19.2+；`createConnection` / `showToast` 为节选的外部系统与提示函数）：`theme` 只在连接成功时读最新值，不进依赖，切换主题不会重连；`roomId` 是响应式依赖，变化时清理并重连。
-
-```tsx
-import { useEffect, useEffectEvent } from 'react';
-
-function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
-  const onConnected = useEffectEvent(() => {
-    showToast(`已连接 ${roomId}`, theme);
-  });
-
-  useEffect(() => {
-    const connection = createConnection(roomId);
-    connection.on('connected', () => onConnected());
-    connection.connect();
-    return () => connection.disconnect();
-  }, [roomId]); // onConnected 不列入依赖：Effect Event 非响应式，列入反而是错的
-
-  return <p>{roomId}</p>;
-}
-```
-
 #### 反例
 
 ```tsx
 import { useEffect, useState } from 'react';
 
-interface RuleDetail {
-  readonly id: string;
-  readonly title: string;
-}
-
 export function BadEffectPanel({
-  ruleId,
+  items,
   filterKeyword,
-  items
+  onSave
 }: {
-  ruleId: string;
+  items: readonly string[];
   filterKeyword: string;
-  items: readonly RuleDetail[];
+  onSave: () => void;
 }) {
-  const [visibleItems, setVisibleItems] = useState<readonly RuleDetail[]>([]);
-  const [detail, setDetail] = useState<RuleDetail | null>(null);
+  const [visibleItems, setVisibleItems] = useState<readonly string[]>([]);
+  const [saveRequested, setSaveRequested] = useState(false);
 
   // 违规一：用 useEffect 同步纯派生状态，造成多余渲染与首帧空白闪烁
   useEffect(() => {
-    setVisibleItems(items.filter((item) => item.title.includes(filterKeyword)));
+    setVisibleItems(items.filter((item) => item.includes(filterKeyword)));
   }, [items, filterKeyword]);
 
-  // 违规二：遗漏 ruleId 依赖、未提供清理函数、未防过期响应覆盖
+  // 违规二：用户动作绕道状态再由 Effect 执行，恢复草稿等非提交路径也可能误触发保存
   useEffect(() => {
-    fetch(`/api/rules/${ruleId}`)
-      .then((res) => res.json())
-      .then((data: RuleDetail) => setDetail(data));
-
-    const timer = window.setInterval(() => {
-      console.info('heartbeat', ruleId);
-    }, 5000);
-    // 违规三：未返回 clearInterval(timer)，卸载后定时器永久泄漏
-    void timer;
-  }, []);
+    if (saveRequested) onSave();
+  }, [saveRequested, onSave]);
 
   return (
     <div>
       <p>{visibleItems.length}</p>
-      <p>{detail?.title}</p>
+      <button type="button" onClick={() => setSaveRequested(true)}>
+        保存
+      </button>
     </div>
   );
 }
@@ -1466,26 +1426,20 @@ export function BadEffectPanel({
 
 #### 例外与检查边界
 
-- **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`，但仍须遵守完整依赖与清理要求，并注意 SSR 环境不执行 `useLayoutEffect`、服务端渲染时 React 会给出警告，且水合首帧布局可能跳动，须给服务端首帧一个可接受的占位。
+- **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`（依赖与清理见 `FE-REACT-007`），并注意 SSR 环境不执行 `useLayoutEffect`、服务端渲染时 React 会给出警告，且水合首帧布局可能跳动，须给服务端首帧一个可接受的占位。
 - **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`。
-- **推荐级别说明**：本条定级为“推荐”，允许在遗留代码重构过渡期分步移除冗余 Effect，但新增代码中涉及外部订阅、定时器或异步竞态的清理不得省略。
+- **推荐级别说明**：本条定级为“推荐”，允许在遗留代码重构过渡期分步移除冗余 Effect；但依赖完整与对称清理是强制级（`FE-REACT-007`），不得以本条等级为由省略。
 
 - **对照测试**。直接打开 B，再从 A 切到 B 并让 A 晚到。两条路径在 B 成功前都只显示加载态，B 失败后用键盘重试，检查按钮焦点及错误消失。恢复草稿、切换主题、前进后退时统计保存请求，应为零。另在窄屏对照 SSR 与水合首帧，测量值只在挂载后出现。以上是本段正例的复核步骤，样板测试仅覆盖样板自身。
-- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'warn'`（与本条【推荐】等级一致），并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。warn 意味着 CI 不拦、硬性子项没有门禁强度：本仓靠评审清零告警，下游若要把依赖完整性当硬门禁，应升为 `error` 并把推荐级定位讲清，不要以为 warn 等于可忽略。
-- **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则无法识别“本可用渲染期派生替代的冗余 Effect”，也不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查。
+- **静态检查切片（`static`，`partial`，`warn`）**：`react-hooks/no-deriving-state-in-effects` 以 `warn` 提醒把 props/state 派生值经 Effect 同步进 state，正反例夹具在 `fixtures/lint/`，命中靠评审确认改渲染期派生或 key 重置；“事件绕道状态”等其余冗余 Effect 仍靠人工评审，依赖完整性由 `FE-REACT-007` 的 `exhaustive-deps` 切片覆盖。
 
 #### 依据与边界
 
-- FRAMEWORK · React Official Docs — You Might Not Need an Effect（2026-12-27）。React 19 官方指南明确指出 useEffect 用于连接并同步 React 之外的外部系统，纯数据派生应在渲染期直接计算，交互动作应放在事件处理器中，且外部同步应成对提供清理逻辑。 本条属于 React 架构与副作用治理建议，并非语言语法强制；复杂性能场景下可按需结合 useMemo、外部状态库或数据请求库降低手写 Effect 比例。
-- FRAMEWORK · React Reference — useEffectEvent（2026-12-27）。React 19.2+ 官方参考：useEffectEvent 把非响应式逻辑抽为 Effect Event，读取最新 props/state 而不进依赖数组，只能在 Effect（或其他 Effect Event）内调用，身份不稳定，eslint-plugin-react-hooks 强制此限制。 不得用它逃避本应声明的依赖；19.2 以下版本没有这个 API，仍逐项列依赖。
-- TOOL · React Official Docs — eslint-plugin-react-hooks (rules-of-hooks & exhaustive-deps)（2026-12-27）。官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。 exhaustive-deps 只能检查依赖是否齐全，无法判断某段逻辑是否本就不该写入 useEffect，也无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。
+- FRAMEWORK · React Official Docs — You Might Not Need an Effect（2026-12-27）。React 19 官方指南明确指出 useEffect 用于连接并同步 React 之外的外部系统，纯数据派生应在渲染期直接计算，交互动作应放在事件处理器中。 本条属于 React 架构与副作用治理建议，并非语言语法强制；复杂性能场景下可按需结合 useMemo、外部状态库或数据请求库降低手写 Effect 比例。
 
 #### 人工评审要点
 
 - 核对每个 useEffect 是否确实在同步外部系统；凡是在 Effect 内仅根据 props/state 调用 setState 生成派生值的代码，应改为渲染期直接计算或以 key 重置子树
-- 核对依赖数组是否完整包含 Effect 体内读取的所有响应式值（抽为 useEffectEvent 的非响应式逻辑除外，且 Effect Event 本身不得列入依赖），严禁使用 eslint-disable 注释跳过 react-hooks/exhaustive-deps
-- 核对监听、定时器、第三方实例与异步请求类 Effect 是否均返回对称清理函数（含 AbortController 或局部 ignore 过期保护标志）
-- 核对在 React StrictMode 下挂载 -> 清理 -> 重挂载循环中，不会出现重复监听器、泄露定时器或过期响应覆盖新状态
 
 ---
 
@@ -1497,7 +1451,7 @@ export function BadEffectPanel({
 - **Summary**: Keep component types stable and key editable rows by persistent IDs. Decide what survives removal before resetting a subtree.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：批量调价时插入、重排商品行或切换编辑对象
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CMP-003`、`FE-CMP-004`、`FE-CMP-001`、`FE-REACT-003`、`FE-UX-002`
+- **关联规则**：`FE-CMP-003`、`FE-CMP-004`、`FE-CMP-001`、`FE-REACT-003`、`FE-REACT-007`、`FE-UX-002`
 
 #### 正文规定
 
@@ -1575,7 +1529,7 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 - **English**: Update controlled React inputs synchronously and defer expensive results separately
 - **Summary**: Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：异步回填的筛选栏、受控复选框和可复用输入组件
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-CMP-004`、`FE-REACT-004`、`FE-CMP-002`、`FE-ASYNC-001`、`FE-VUE-001`
 
 #### 正文规定
@@ -1646,7 +1600,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
 
 仅需提交时读取的文本框可用 `defaultValue` 配合表单读取。它只设置初值，不能用后来变化的默认值刷新当前编辑。只读字段可用 `readOnly` 明确表达意图。
 
-延迟回填后连续输入、在中间插入字符、清空、用空格切换复选框。核对光标位置、父级值与提交内容，放行旧回填后编辑仍在。仅筛选结果变了无法证明受控输入契约正确。
+延迟回填后连续输入、在中间插入字符、清空、用空格切换复选框。核对光标位置、父级值与提交内容，放行旧回填后编辑仍在。仅筛选结果变了无法证明受控输入契约正确。选择器静态拦截受控 `value` 无 `onChange` 又无 `readOnly` 的 `input`/`textarea`/`select`，正反例夹具在 `fixtures/lint/`。
 
 #### 依据与边界
 
@@ -1740,5 +1694,153 @@ const OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected)
 #### 人工评审要点
 
 - 比较函数放过权限、回调、币种或地区变化时，渲染和点击结果还正确吗？
+
+---
+
+<a id="fe-react-007"></a>
+
+### FE-REACT-007【强制】useEffect 必须声明完整依赖并返回对称清理函数
+
+- **English**: Declare exhaustive useEffect dependencies and return symmetric cleanup
+- **Summary**: Declare all reactive dependencies an effect reads and clean up listeners, timers, subscriptions and pending requests symmetrically, so stale closures and leaks cannot survive unmount or parameter changes.
+- **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例；根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理
+- **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-REACT-003`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-REACT-002`
+
+#### 正文规定
+
+本条为【强制】级：清理函数与依赖数组完整性缺失即泄漏/陈旧闭包，不是取舍项。Effect 该不该写（动机限定）见推荐级 `FE-REACT-003`；决定写了，就必须满足本条。
+
+1. **声明完整、诚实的依赖数组**：Effect 体内读取的所有响应式值（`props`、`state` 以及组件体内派生的变量和函数）都**必须**如实列入依赖数组。禁止通过 `eslint-disable` 屏蔽 `react-hooks/exhaustive-deps` 来“让它只在挂载时运行一次”；若依赖触发了预期外的重跑，应通过函数式更新 `setState((prev) => ...)`、将常量或纯函数移出组件、在 Effect 内部声明局部函数等方式重构代码。只读最新值、不应触发重订阅的非响应式逻辑，React 19.2+ 应抽为 `useEffectEvent`（Effect Event）：它在 Effect 触发时读取最新 `props`/`state`，本身不具响应式、**不得列入依赖数组**，也只能从 Effect 内部调用，不得在渲染期或事件处理器里调用、不得传给其他组件或 Hook；低于 19.2 的版本没有这个 API，仍按全列依赖处理。接入时确认 `eslint-plugin-react-hooks` 版本能识别 Effect Event 不进依赖，避免 lint 反过来要求补上。
+2. **始终返回对称清理函数**：凡是注册监听器、定时器、观察者、第三方实例或发起异步请求的 `useEffect`，都必须返回清理函数（`return () => { ... }`）撤销注册或通过 `AbortController` 或等价的过期保护（如局部 `cancelled` 标志）阻断过期响应写回——两者满足其一即可，请求类优先 `AbortController`，不可取消的任务用代次/标志兜底（协同遵守 `FE-ASYNC-001` 与 `FE-PERF-003`）。
+
+#### 原因与典型错误后果
+
+- **隐藏依赖导致闭包陈旧（Stale Closure）**：为了“避免重跑”而刻意删减依赖并压制 lint 告警，会让回调长期持有过期的 `props`/`state` 快照，在用户切换筛选条件或账号后提交错误数据；
+- **缺少清理引发泄漏与竞态**：忘记移除 `window` 监听器、关闭 `setInterval` 或中止旧请求，在路由切换与参数快速变更后会引发内存持续增长，甚至出现旧接口晚到覆盖当前详情页的严重竞态缺陷。
+
+#### 正例
+
+```tsx
+import { useEffect, useState } from 'react';
+
+type Result = { status: 'loading' } | { status: 'ready'; title: string } | { status: 'error' };
+
+function Detail({ ruleId }: { ruleId: string }) {
+  const [result, setResult] = useState<Result>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  // 同步外部网络资源，完整声明目标 ruleId 和重试次数 attempt，
+  // 同时结合 AbortController 与局部 cancelled 标志对称清理
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+    const timer = setTimeout(() => controller.abort(), 8_000);
+
+    async function loadDetail(): Promise<void> {
+      try {
+        const response = await fetch(`/api/rules/${encodeURIComponent(ruleId)}`, {
+          signal: controller.signal
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const payload: unknown = await response.json();
+        if (cancelled) return;
+        setResult({ status: 'ready', title: String(payload) });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    loadDetail().catch(() => {
+      if (!cancelled) setResult({ status: 'error' });
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [ruleId, attempt]);
+
+  return (
+    <p role="status">
+      {result.status === 'loading' && '正在加载详情'}
+      {result.status === 'ready' && result.title}
+      {result.status === 'error' && '详情加载失败'}
+      <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+        重新加载
+      </button>
+    </p>
+  );
+}
+```
+
+非响应式逻辑抽为 Effect Event 的写法（React 19.2+；`createConnection` / `showToast` 为节选的外部系统与提示函数）：`theme` 只在连接成功时读最新值，不进依赖，切换主题不会重连；`roomId` 是响应式依赖，变化时清理并重连。
+
+```tsx
+import { useEffect, useEffectEvent } from 'react';
+
+function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
+  const onConnected = useEffectEvent(() => {
+    showToast(`已连接 ${roomId}`, theme);
+  });
+
+  useEffect(() => {
+    const connection = createConnection(roomId);
+    connection.on('connected', () => onConnected());
+    connection.connect();
+    return () => connection.disconnect();
+  }, [roomId]); // onConnected 不列入依赖：Effect Event 非响应式，列入反而是错的
+
+  return <p>{roomId}</p>;
+}
+```
+
+#### 反例
+
+```tsx
+import { useEffect, useState } from 'react';
+
+export function BadEffectPanel({ ruleId }: { ruleId: string }) {
+  const [detail, setDetail] = useState<string | null>(null);
+
+  // 违规：遗漏 ruleId 依赖、未提供清理函数、未防过期响应覆盖
+  useEffect(() => {
+    fetch(`/api/rules/${ruleId}`)
+      .then((res) => res.json())
+      .then((data) => setDetail(String(data)));
+
+    const timer = window.setInterval(() => {
+      console.info('heartbeat', ruleId);
+    }, 5000);
+    // 违规：未返回 clearInterval(timer)，卸载后定时器永久泄漏
+    void timer;
+  }, []);
+
+  return <p>{detail}</p>;
+}
+```
+
+#### 例外与检查边界
+
+- **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`，但仍须遵守完整依赖与清理要求，并注意 SSR 环境不执行 `useLayoutEffect`、服务端渲染时 React 会给出警告，且水合首帧布局可能跳动，须给服务端首帧一个可接受的占位（水合确定性见 `FE-SSR-008`）。
+- **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`；手写的 Effect 仍受本条约束。
+
+- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'warn'`，并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。warn 意味着 CI 不拦：本仓靠评审清零告警，下游若要把依赖完整性当硬门禁，应升为 `error`，不要以为 warn 等于可忽略。
+- **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查（StrictMode 挂载-清理-重挂载无重复监听、参数快速切换无过期覆盖）。
+
+#### 依据与边界
+
+- FRAMEWORK · React Reference — useEffectEvent（2026-12-27）。React 19.2+ 官方参考：useEffectEvent 把非响应式逻辑抽为 Effect Event，读取最新 props/state 而不进依赖数组，只能在 Effect（或其他 Effect Event）内调用，身份不稳定，eslint-plugin-react-hooks 强制此限制。 不得用它逃避本应声明的依赖；19.2 以下版本没有这个 API，仍逐项列依赖。
+- TOOL · React Official Docs — eslint-plugin-react-hooks (rules-of-hooks & exhaustive-deps)（2026-12-27）。官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。 exhaustive-deps 只能检查依赖是否齐全，无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“依赖数组完整诚实 + 对称清理”定为强制级：缺失即陈旧闭包或泄漏，不是风格取舍；Effect 动机限定（只同步外部系统）为推荐级，见 FE-REACT-003。 本仓 exhaustive-deps 以 warn 运行不拦 CI，靠评审清零告警；下游要当硬门禁应升为 error。
+
+#### 人工评审要点
+
+- 核对依赖数组是否完整包含 Effect 体内读取的所有响应式值（抽为 useEffectEvent 的非响应式逻辑除外，且 Effect Event 本身不得列入依赖），严禁使用 eslint-disable 注释跳过 react-hooks/exhaustive-deps
+- 核对监听、定时器、第三方实例与异步请求类 Effect 是否均返回对称清理函数（含 AbortController 或局部 ignore 过期保护标志）
+- 核对在 React StrictMode 下挂载 -> 清理 -> 重挂载循环中，不会出现重复监听器、泄露定时器或过期响应覆盖新状态
 
 ---

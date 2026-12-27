@@ -2,19 +2,21 @@
 
 # 04-05 JavaScript 现代运行机制与 TypeScript 类型工程
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **12** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **14** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-JS-001` | 【强制】 | 04 | 防止 finally 中的控制流覆盖既有执行结果 | 静态检查 + 单元测试 + 人工评审（ESLint `no-unsafe-finally`） |
-| `FE-JS-002` | 【强制】 | 04 | 默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错 | 静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`、ESLint `no-empty`、ESLint `no-restricted-syntax`） |
+| `FE-JS-002` | 【强制】 | 04 | 禁止静默吞错，捕获的异常必须重抛、进入可观测错误态或受控上报 | 静态检查 + 单元测试 + 人工评审（ESLint `no-empty`、ESLint `no-restricted-syntax`、typescript-eslint `@typescript-eslint/only-throw-error`） |
 | `FE-JS-003` | 【强制】 | 04 | 明确闭包读取的时点和共享对象的修改权 | 人工评审 |
-| `FE-JS-004` | 【推荐】 | 04 | 按任务边界控制并发，别用微任务等待画面刷新 | 人工评审 |
-| `FE-JS-005` | 【强制】 | 04 | 按约定精度处理金额，守住安全整数边界 | 人工评审 |
-| `FE-JS-006` | 【强制】 | 04 | 区分日历日期、时间点和带时区的业务时间 | 人工评审 |
+| `FE-JS-004` | 【推荐】 | 04 | 限制同时启动的任务数，别先全部启动再分组等待 | 人工评审 |
+| `FE-JS-005` | 【强制】 | 04 | 按约定精度处理金额，守住安全整数边界 | 静态检查 + 人工评审（ESLint `no-loss-of-precision`） |
+| `FE-JS-006` | 【强制】 | 04 | 区分日历日期、时间点和带时区的业务时间 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-JS-007` | 【推荐】 | 04 | 由使用方启动和释放模块资源 | 人工评审 |
-| `FE-TS-001` | 【强制】 | 05 | 明确处理 Promise 的执行结果和拒绝 | 静态检查 + 类型检查 + 人工评审（typescript-eslint `@typescript-eslint/no-floating-promises`） |
-| `FE-TS-002` | 【强制】 | 05 | 未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查 | 静态检查 + 类型检查 + 单元测试 + 人工评审（typescript-eslint `@typescript-eslint/no-explicit-any`） |
+| `FE-JS-008` | 【强制】 | 04 | 默认使用严格相等，判空只对普通业务值用 == null | 静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`） |
+| `FE-JS-009` | 【强制】 | 04 | 按业务语义选择 Promise 并发组合并显式处理每项拒绝 | 静态检查 + 单元测试 + 人工评审（ESLint `no-async-promise-executor`） |
+| `FE-TS-001` | 【强制】 | 05 | 明确处理 Promise 的执行结果和拒绝 | 静态检查 + 类型检查 + 人工评审（typescript-eslint `@typescript-eslint/no-floating-promises`、typescript-eslint `@typescript-eslint/no-misused-promises`、typescript-eslint `@typescript-eslint/await-thenable`） |
+| `FE-TS-002` | 【强制】 | 05 | 未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查 | 静态检查 + 类型检查 + 单元测试 + 人工评审（typescript-eslint `@typescript-eslint/no-explicit-any`、ESLint `no-restricted-syntax`、typescript-eslint `@typescript-eslint/ban-ts-comment`、typescript-eslint `@typescript-eslint/switch-exhaustiveness-check`、typescript-eslint `@typescript-eslint/no-unsafe-assignment`、typescript-eslint `@typescript-eslint/no-unsafe-call`、typescript-eslint `@typescript-eslint/no-unsafe-member-access`、typescript-eslint `@typescript-eslint/no-unsafe-argument`、typescript-eslint `@typescript-eslint/no-unsafe-return`） |
 | `FE-TS-003` | 【强制】 | 05 | 用真实工程检查空值，断言必须有可核对的前提 | 静态检查 + 人工评审（typescript-eslint `@typescript-eslint/no-non-null-assertion`） |
 | `FE-TS-004` | 【推荐】 | 05 | 用可选属性表达更新意图，区分省略、清空和赋值 | 人工评审 |
 | `FE-TS-005` | 【推荐】 | 05 | 让泛型表达调用者需要的类型关系 | 人工评审 |
@@ -34,13 +36,13 @@
 #### 正文规定
 
 1. `finally` 代码块仅用于执行收尾与资源清理（例如关闭句柄、清除计时器、记录收尾状态），**严禁在 `finally` 块中编写会导致非正常完成记录逃出 `finally` 的控制流语句**（包括直接 `return`、直接向外传播的 `throw`、以及跳出外层循环或外层标签的 `break` / `continue`）。
-2. 函数的正常返回值必须在 `try`、`catch` 或 `try...finally` 语句之后统一返回；需要向上传播的异常不得被 `finally` 中的跳转或清理函数意外抛错静默覆盖。
+2. 返回值在 `try`/`catch` 里算好、到 `try...finally` 之后再统一 `return`；不要在 `try` 或 `catch` 里直接 `return` 绕过收尾，也不要让需要向上传播的异常被 `finally` 中的跳转或清理函数抛错静默覆盖。
 3. 须清晰区分 **ECMAScript 运行期语义**、**团队工程禁令** 与 **ESLint 10.17.0 工具行为**：
    - `finally` 内定义的嵌套函数、箭头函数或类方法内部的 `return`，仅作用于该子函数自身，合法且 ESLint 放行；
    - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；
    - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；
    - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。
-4. 含容错、可能抛错的清理逻辑抽离为独立的无外泄异常函数再由 `finally` 调用，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）；`loading = false` 这类简单赋值直接写在 `finally` 里就行，不用为它单抽函数。清理错误要进受控上报（见 `FE-JS-002`），正例里的 `console.warn` 只是占位。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
+4. 可能抛错的清理逻辑先抽成独立函数，在函数内部把异常接住、不往外抛，再由 `finally` 调用它，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）；`loading = false` 这类简单赋值直接写在 `finally` 里就行，不用为它单抽函数。清理错误要进受控上报（见 `FE-JS-002`），正例里的 `console.warn` 只是占位。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
 
 #### 原因与典型错误后果
 
@@ -137,113 +139,58 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 
 <a id="fe-js-002"></a>
 
-### FE-JS-002【强制】默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错
+### FE-JS-002【强制】禁止静默吞错，捕获的异常必须重抛、进入可观测错误态或受控上报
 
-- **English**: Use strict equality by default and handle Promise concurrency and rejections without silent swallowing
-- **Summary**: Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons. Handle concurrent Promise failures explicitly.
-- **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：常规相等性比较与空值判定；多异步请求并发聚合、部分容错与异常传播
-- **验证与门禁**：静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`、ESLint `no-empty`、ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-JS-001`、`FE-TS-001`、`FE-ASYNC-001`、`FE-JS-004`
+- **English**: Never swallow errors silently; rethrow, surface an observable error state, or report under control
+- **Summary**: Never hide failures behind an empty catch or a silent .catch fallback. Every locally caught exception is rethrown, turned into an observable error or degraded state, or written to controlled error reporting.
+- **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：异常捕获、拒绝处理与降级恢复
+- **验证与门禁**：静态检查 + 单元测试 + 人工评审（ESLint `no-empty`、ESLint `no-restricted-syntax`、typescript-eslint `@typescript-eslint/only-throw-error`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-JS-001`、`FE-JS-008`、`FE-JS-009`、`FE-TS-001`、`FE-ASYNC-001`
 
 #### 正文规定
 
-本条含三部分：严格相等、Promise 并发组合、禁止静默吞错，评审须逐项核对。相等性靠 lint 查，Promise 选型和吞错靠评审与测试，命中一半别漏另一半。
-
-1. **默认使用严格相等（`===` / `!==`），杜绝隐式类型转换比较**：
-   - 常规值比较必须使用 `===` 与 `!==`，禁止依赖 `==` / `!=` 触发字符串、布尔与数字之间的隐式类型转换；
-   - **普通业务值判空**。排除带 `[[IsHTMLDDA]]` 内部槽的对象后，`value == null` 等价于 `value === null || value === undefined`。判非空的 `value != null` 等价于 `value !== null && value !== undefined`。对可能包含浏览器 `document.all` 的输入，必须使用严格双判。
-   - **工具边界**。ESLint 的 `eqeqeq: ['error', 'smart']` 放行与 `null` 字面量比较、`typeof` 比较和两个同类型字面量比较。手册仍要求后两类使用严格比较。数值输入下，`typeof value == new String('number')` 可通过该规则且结果为真，改为 `===` 却为假。
-2. **按业务语义显式选择 `Promise` 并发组合并正确处理拒绝**：
-   - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；
-   - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；
-   - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。
-3. **禁止静默吞错**：
+1. **禁止静默吞错**：
    - 严禁编写空的 `catch {}`、`.catch(() => {})` 或无日志无反馈地 `.catch(() => null)` 掩盖异常；
    - 任何被局部捕获的异常必须满足三者之一：向上重新抛出（可包装上下文 `cause`）、进入明确可观测的界面错误/降级恢复态，或写入受控错误上报并附带说明为何可安全降级。
 
-**按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。
+并发组合里丢弃 `rejected` 条目同样是吞错，选型与逐项处理见 `FE-JS-009`；严格相等与判空见 `FE-JS-008`。
 
 #### 原因与典型错误后果
 
-1. **宽松相等的隐式转换陷阱**：依据 ECMA-262 宽松相等算法，`'' == 0`、`0 == false`、`'0' == false`、`[] == false`、`' \t\n ' == 0` 全部求值为 `true`，而 `null == 0` 却为 `false`。一旦后端字段或表单字符串发生类型变化，`==` 往往把错误分支判定为命中，引发静默逻辑错误。`0`、`false`、`""` 都不宽松等于 `null`。浏览器中的 `document.all` 是例外，它与 `null`、`undefined` 分别宽松相等，严格比较却都不相等。
-2. **并发 `Promise` 误用与静默吞错后果**：
-   - 对互相独立的页面多区块数据加载误用 `Promise.all` 时，一个非核心推荐卡片超时会拖垮整个页面主内容渲染；
-   - 对 `Promise.allSettled` 只用 `.filter((r) => r.status === 'fulfilled')` 丢弃 `rejected` 条目，或到处写 `.catch(() => [])`，会导致接口认证失效、契约变更或服务端 `500` 长期处于“无报错空白列表”状态，线上故障无法及时察觉与定位。
+到处写 `.catch(() => [])` 或空 `catch {}`，会导致接口认证失效、契约变更或服务端 `500` 长期处于“无报错空白列表”状态，线上故障无法及时察觉与定位。吞错还把“没数据”和“出错了”混成一件事，用户与排障者都无从判断该重试还是该等。
 
 #### 正例
 
 ```js
-export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {
-  // 合规一：eqeqeq smart 允许显式判空 value == null；常规比较一律使用 === / !==
-  if (panelIds == null || panelIds.length === 0) {
-    return [];
-  }
-  if (typeof panelIds === 'string') {
-    throw new TypeError('panelIds 须为编号数组，传字符串会被逐字拆开');
-  }
-
-  // 使用独立编号快照。async 回调也会把任务创建阶段的同步抛错转为拒绝。
-  const ids = [...panelIds];
-  const tasks = ids.map(async (panelId) => {
-    if (typeof panelId !== 'string' || panelId.trim() === '') {
-      throw new TypeError('panelId 必须为非空字符串');
-    }
-    return fetchPanel(panelId);
-  });
-
-  // 合规二：允许部分区块降级时选用 Promise.allSettled，并显式处理每个 rejected 分支
-  const settled = await Promise.allSettled(tasks);
-  const loadedPanels = [];
-  const failures = [];
-
-  for (let index = 0; index < settled.length; index += 1) {
-    const outcome = settled[index];
-    if (outcome.status === 'fulfilled') {
-      loadedPanels.push(outcome.value);
-    } else {
-      failures.push({ panelId: ids[index], reason: outcome.reason });
-    }
-  }
-
-  if (failures.length > 0) {
-    // 约定 onPartialFailure 不抛错：上报逻辑自己兜底，
-    // 别让回调抛错把已成功加载的面板一起丢掉
-    onPartialFailure(failures);
-  }
-
-  return loadedPanels;
-}
-
-// 合规三：全部成功才有效时用 Promise.all，任一失败经共享 AbortController 取消其余在途请求
-export async function loadOrderTotal(fetchPart, partIds) {
-  const controller = new AbortController();
+export async function loadPanels(fetchPanel, panelIds, reportFailure) {
   try {
-    const parts = await Promise.all(
-      partIds.map(async (id) => fetchPart(id, { signal: controller.signal }))
-    );
-    return parts.reduce((sum, part) => sum + part.amountCents, 0);
+    return await Promise.all(panelIds.map(async (id) => fetchPanel(id)));
   } catch (error) {
-    controller.abort(); // 取消其余在途请求，避免继续消耗资源或产生副作用
+    // 受控上报后重抛：调用方进错误态，故障信号不丢
+    reportFailure({ action: 'loadPanels', error });
     throw error;
   }
+}
+
+export async function loadOptionalBadge(fetchBadge, reportFailure) {
+  // 非关键旁路可降级，但必须留痕并给出可感知的降级结果
+  return fetchBadge().catch((error) => {
+    reportFailure({ action: 'loadOptionalBadge', error });
+    return { degraded: true, count: null };
+  });
 }
 ```
 
 #### 反例
 
 ```js
-export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode) {
-  // 违规一：宽松比较引发隐式类型转换（如 '' == 0、'0' == false）
-  if (statusCode == 0 || panelIds.length == false) {
-    return [];
-  }
-
+export async function loadPanelsUnsafe(fetchPanel, panelIds) {
   try {
-    // 违规二：单个非关键接口失败用空 .catch(() => null) 静默吞错，完全丢失故障信号
+    // 违规一：单个接口失败用空 .catch(() => null) 静默吞错，完全丢失故障信号
     const results = await Promise.all(panelIds.map((id) => fetchPanel(id).catch(() => null)));
-    return results.filter((item) => item != false);
+    return results.filter((item) => item !== null);
   } catch {
-    // 违规三：空 catch 块静默吞掉未预期异常
+    // 违规二：空 catch 块静默吞掉未预期异常
     return [];
   }
 }
@@ -251,29 +198,18 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 
 #### 例外与检查边界
 
-- 对任意宿主对象要求精确判空时，不能用 `typeof value === "undefined"` 替代严格双判，浏览器中 `typeof document.all` 也返回 `"undefined"`。
-- 比较 `NaN`（`NaN === NaN` 为 `false`）或需要区分 `+0` 与 `-0` 时，应采用 `Number.isNaN(value)` 或 `Object.is(a, b)`。
 - 在资源清理辅助函数内部确需隔离局部失败且已记录受控诊断信息时，允许消化异常避免覆盖主业务错误（参见 `FE-JS-001`），但必须留有可观测处理痕迹，不得以空 `catch {}` 静默忽略。
+- 非关键旁路任务降级容错时，仍须显式记录受控错误日志或展示降级状态。
 
-让一项在创建任务时同步抛错，另一项延迟成功。再用异步拒绝重做一次。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
-
-- **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。
-- **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义；`.catch(...)` 静默吞错只查到 `() => {}` 与 `() => null` 两种写法，空 `catch` 块由显式写死的 `no-empty`（`allowEmptyCatch: false`）拦截，只写注释的空 `catch` 会被放行、`.catch(具名空函数)` 查不到，必须通过异步失败分支单元测试与代码评审持续校验。
+- **静态检查（`static`，`partial`）**：空 `catch` 块由显式写死的 `no-empty`（`allowEmptyCatch: false`）拦截，`.catch(...)` 静默吞错只查到 `() => {}` 与 `() => null` 两种写法，两键同开 Vue script 段；`only-throw-error` 只开应用源码查 `throw` 非 Error（测试块关掉），正反例夹具在 `fixtures/lint/`；只写注释的空 `catch` 会被放行、`.catch(具名空函数)` 查不到。
+- **行为与人工评审边界（`unit` / `manual`）**：降级是否真的可观测、错误态是否可恢复，须通过异步失败分支单元测试与代码评审校验。
 
 #### 依据与边界
 
-- TOOL · ESLint — eqeqeq（2026-12-27）。ESLint 10.17.0 的 eqeqeq smart 选项放行 null 字面量、typeof 和两个同类型字面量的比较。这些是语法豁免。 eqeqeq: ["error", "smart"] 属于静态操作符检查且放行范围包含 typeof 与同类型字面量（不仅限于 x == null），同时无法检查 Promise 并发组合选型、中止联动或空 catch 静默吞错等运行期异步语义。
-- STANDARD · Ecma International — ECMA-262 17th edition (7.2.13 IsLooselyEqual & 7.2.14 IsStrictlyEqual)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）7.2.13 IsLooselyEqual 与 7.2.14 IsStrictlyEqual 精确定义了宽松相等的跨类型强制转换（及 null/undefined 彼此对称相等）与严格相等无类型转换的求值规则。 宽松相等 == 在语言语法上合法；默认禁止触发隐式类型转换的比较属于工程可靠性规约。
-- STANDARD · ECMA-262 — Web browser compatibility（2026-12-27）。ECMA-262 附录 B.3.6 说明宿主对象的 [[IsHTMLDDA]] 内部槽影响宽松相等与 typeof 等操作。 浏览器必须支持这一历史行为，不能推广为所有宿主中普通对象的规则。
-- STANDARD · WHATWG HTML — HTMLAllCollection（2026-12-27）。HTML 标准赋予 HTMLAllCollection 对象 [[IsHTMLDDA]] 内部槽，document.all 是具体例子。 这一兼容特例不改变普通业务数据中数字零、布尔假和空字符串的判空结果。
-- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）27.2.4.1 Promise.all 与 27.2.4.2 Promise.allSettled 精确定义了快速失败并发组合与全量收集 settled 结果的标准语义。 Promise.all 遇单项拒绝时并不会自动取消仍在飞行中的其他异步任务，忽略 Promise.allSettled 的 rejected 条目在语法上亦不报错；显式处理拒绝与禁止空 catch 属于工程规约。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版结合前端真实故障案例，将“工程风格默认 === / !==（仅建议在双判 null/undefined 时使用 x == null）+ 并发 Promise 组合显式处理拒绝 + 禁止空 catch 静默吞错”确立为 JavaScript 运行时强制基线。 允许对非关键辅助任务在 Promise.allSettled 中执行降级容错，但前提是显式检查并记录 rejected 分支，不得无声丢弃失败信息。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“禁止空 catch 与无痕 .catch 静默吞错，局部捕获必须重抛、进入可观测降级态或受控上报”确立为 JavaScript 运行时强制基线。 允许对非关键辅助任务执行降级容错，但前提是显式记录失败信息，不得无声丢弃。
 
 #### 人工评审要点
 
-- 检查判空输入是否可能包含 document.all，其余比较包括 typeof 均优先使用严格比较
-- 核对并发任务选用 Promise.all（全部成功才采用结果，不能回滚）还是 Promise.allSettled（部分成功容错语义）是否与业务需求一致，且 Promise.all 失败时已评估是否需取消其余未完成请求
-- 核对 Promise.allSettled 消费端是否遍历并处理了 status === "rejected" 的条目（上报、告警或界面降级提示），未只过滤 fulfilled 而静默丢弃错误
 - 核对所有 try/catch 与 .catch(...) 分支是否存在空回调或无痕吞错，确认异常要么向上传播、要么进入可观测的降级恢复路径
 
 ---
@@ -338,23 +274,23 @@ export function prepareLines(rows) {
 
 <a id="fe-js-004"></a>
 
-### FE-JS-004【推荐】按任务边界控制并发，别用微任务等待画面刷新
+### FE-JS-004【推荐】限制同时启动的任务数，别先全部启动再分组等待
 
-- **English**: Bound concurrency and plan when to yield
-- **Summary**: Start work in bounded groups. Awaiting an already fulfilled promise resumes in a microtask and does not guarantee a paint or an opportunity for input.
-- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：浏览器批量加载预览、生成本地摘要和可取消计算
+- **English**: Bound how many tasks start at once; do not start everything then group the waiting
+- **Summary**: Start work in bounded groups, storing functions or inputs until their turn. Grouping already-started tasks does not lower the starting peak. Yielding the main thread is covered by FE-PERF-006.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：浏览器批量加载预览、批量请求与可取消计算的并发上限
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-JS-002`、`FE-PERF-002`、`FE-ASYNC-001`
+- **关联规则**：`FE-JS-002`、`FE-PERF-002`、`FE-ASYNC-001`、`FE-PERF-006`、`FE-JS-009`
 
 #### 正文规定
 
 对大批量任务，根据服务容量和实测资源开销限制同时启动数。保存待执行函数或输入，轮到时再调用。已启动全部请求后再分组等待，无法降低启动峰值。
 
-需要响应输入时，将重计算移到合适的 Worker，或按时间预算分成多个任务并在片间真正让出主线程。`await Promise.resolve()` 不是让出：微任务检查点会持续清空队列，连续微任务可推迟渲染与输入处理。合规让出手段按语义选择并先做可用性探测：`scheduler.yield()`（可用时优先，续跑保持任务优先级语义；Safari 尚未实现，靠探测退回）；`setTimeout(0)` 让出到宏任务（有嵌套钳制延迟）；`MessageChannel` 让出到宏任务且无钳制，但需管理端口生命周期；`requestAnimationFrame` 只保证在下一次绘制前回调，回调内同步重活仍会推迟该帧绘制，不能当作让出。分批请求（并发上限）与让出主线程（单任务切片）解决不同问题，不能根据其中一个推断另一个已解决。
+单任务太长、需要让出主线程是另一回事，见 `FE-PERF-006`；分批请求（并发上限）与让出主线程（单任务切片）解决不同问题，不能根据其中一个推断另一个已解决。
 
 #### 原因与典型错误后果
 
-每项都在 `map` 中发起下载，传给 `allSettled` 前已经同时占用资源。若改为连续微任务处理大量缓存命中，取消按钮可能等到全部完成才能响应。
+每项都在 `map` 中发起下载，传给 `allSettled` 前已经同时占用资源，连接、内存与服务端配额的峰值在启动瞬间就已形成，后续分组等待降不下来。
 
 #### 正例
 
@@ -371,36 +307,6 @@ export async function previews(ids, limit, load) {
   }
   return results;
 }
-
-// 让出主线程：探测 scheduler.yield，不可用时退到 MessageChannel 宏任务
-export function yieldToHost() {
-  if (typeof globalThis.scheduler?.yield === 'function') {
-    return globalThis.scheduler.yield();
-  }
-  return new Promise((resolve) => {
-    const channel = new MessageChannel();
-    channel.port1.onmessage = () => {
-      channel.port1.close(); // 端口用完就关，别靠 GC，Node 里不关会挂住进程
-      channel.port2.close();
-      resolve();
-    };
-    channel.port2.postMessage(null);
-  });
-}
-
-// 按时间预算切片处理同步重活，片间让出，输入与绘制得以插队。
-// 单项本身就超预算时切片也救不了，先把单项拆小或移到 Worker。
-export async function processInSlices(items, processOne, budgetMs = 8) {
-  if (!Number.isFinite(budgetMs) || budgetMs < 0) throw new RangeError('budgetMs');
-  let sliceStart = performance.now();
-  for (const item of items) {
-    processOne(item);
-    if (performance.now() - sliceStart >= budgetMs) {
-      await yieldToHost();
-      sliceStart = performance.now();
-    }
-  }
-}
 ```
 
 #### 反例
@@ -410,7 +316,6 @@ export async function previews(ids, load) {
   const pending = ids.map((id) => load(id)); // 已全部启动
   for (const task of pending) {
     await task; // 前项失败后其他拒绝还可能无人处理
-    await Promise.resolve(); // 未保证绘制
   }
 }
 ```
@@ -419,19 +324,18 @@ export async function previews(ids, load) {
 
 少量独立请求可直接并发。分组中若存在慢任务，可用固定数量的消费者按完成顺序领取下一项。
 
-给出五项、上限二，先暂停首批任务，确认仅两项启动。拒绝一项并完成另一项，再检查后续批次与五项结果。另用大量同步命中测量输入延迟。
+给出五项、上限二，先暂停首批任务，确认仅两项启动。拒绝一项并完成另一项，再检查后续批次与五项结果。
 
-本仓未自动采集业务峰值和帧时间，需分别用可控任务与浏览器性能记录验证。
+本仓未自动采集业务峰值，需用可控任务验证。
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML — Event loops（2026-12-27）。微任务检查点处理队列直到清空，渲染另有调度条件。 不能由一次 await 推断页面已绘制。MessageChannel/setTimeout/rAF 之间的选择口径为本条 LX 约定。
-- OFFICIAL · MDN · Scheduler: yield() method（2026-12-27）。scheduler.yield() 把续跑排到后续任务，默认 user-visible 并进入优先队列，仅在 scheduler.postTask() 任务内才继承其优先级与中止信号；须先探测 globalThis.scheduler?.yield 再回退，Safari 尚未实现。 该 API 为 Limited availability、非 Baseline，不能假定可用；让出只给浏览器处理输入与绘制的机会，不保证某次绘制一定发生。
 - STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。Promise.allSettled 汇集各项状态。 并发上限取决于任务何时启动。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。按服务容量与实测资源开销限制同时启动数、保存待执行函数或输入轮到再调用，为凌霄版工程约定；让出主线程见 FE-PERF-006。 并发上限的具体数值取决于服务容量与任务开销，须实测选取。
 
 #### 人工评审要点
 
-- 给出五项、上限二，先暂停首批任务，确认仅两项启动。拒绝一项并完成另一项，再检查后续批次与五项结果。另用大量同步命中测量输入延迟。
+- 给出五项、上限二，先暂停首批任务，确认仅两项启动。拒绝一项并完成另一项，再检查后续批次与五项结果。
 
 ---
 
@@ -442,7 +346,7 @@ export async function previews(ids, load) {
 - **English**: Respect monetary precision and safe integer limits
 - **Summary**: Agree on scale and rounding before computation. Check both inputs and results and preserve large identifiers as strings.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：交易明细、金额合计、大整数编号以及前后端精度协商
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-loss-of-precision`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-API-001`、`FE-TS-002`、`FE-GEN-002`
 
 #### 正文规定
@@ -489,7 +393,7 @@ export function toLine(orderId, yuan) {
 
 检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。
 
-本仓未验证任何支付实现，示例仅覆盖同币种整数乘法。
+`no-loss-of-precision` 静态拦截超出安全整数范围的数字字面量，正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。
 
 #### 依据与边界
 
@@ -509,8 +413,8 @@ export function toLine(orderId, yuan) {
 - **English**: Keep dates, instants and zoned schedules distinct
 - **Summary**: Preserve date-only values without a zone shift. Exchange instants with an offset or explicit epoch unit and use the business time zone for display.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：生日、预约、跨时区订单和按日筛选
-- **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-API-001`、`FE-SSR-001`、`FE-GEN-002`
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-API-001`、`FE-SSR-001`、`FE-SSR-008`、`FE-GEN-002`
 
 #### 正文规定
 
@@ -575,12 +479,13 @@ export const bookedAt = Date.parse('2026-01-01T00:30:00'); // 依赖运行机器
 
 让客户端时区分别为 UTC 和洛杉矶，生日始终为 1 月 1 日，示例的上海业务日也应是 2026 年 1 月 1 日。
 
-本仓未跨时区运行实际预约流程，需要控制运行环境与业务时区分别核对。
+选择器静态拦截 `new Date(日期-only 字符串)`，正反例夹具在 `fixtures/lint/`。本仓未跨时区运行实际预约流程，需要控制运行环境与业务时区分别核对。
 
 #### 依据与边界
 
 - STANDARD · ECMA-262 — Date Time String Format（2026-12-27）。标准格式未带偏移时，纯日期按 UTC 解析，带时间的形式按本地时间解析。 该规则不保证非标准输入一致。
 - STANDARD · ECMA-402 13th edition — Intl.DateTimeFormat（2026-12-27）。Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。 格式化无法决定业务日归属。登记为 ECMA-402 13th edition（ECMAScript 2026）正式版，本条只用既有的 timeZone 选项语义。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。日历日期、时间点、带时区预约三分与半开区间查询口径为凌霄版工程约定。 业务日归属与夏令时跳过/重复时刻的处置由业务规则决定，标准不替业务拍板。
 
 #### 人工评审要点
 
@@ -596,7 +501,7 @@ export const bookedAt = Date.parse('2026-01-01T00:30:00'); // 依赖运行机器
 - **Summary**: Keep reusable module imports safe in every supported host. Allocate per-instance subscriptions on demand and provide a matching disposer.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：共用 ES 模块、页面订阅、测试与服务端导入
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-PERF-003`、`FE-SSR-001`、`FE-GEN-003`
+- **关联规则**：`FE-PERF-003`、`FE-SSR-001`、`FE-SSR-008`、`FE-GEN-003`
 
 #### 正文规定
 
@@ -682,6 +587,182 @@ window.addEventListener('resize', () => {
 
 ---
 
+<a id="fe-js-008"></a>
+
+### FE-JS-008【强制】默认使用严格相等，判空只对普通业务值用 == null
+
+- **English**: Use strict equality by default; reserve == null for ordinary business values
+- **Summary**: Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons.
+- **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：常规相等性比较与空值判定
+- **验证与门禁**：静态检查 + 浏览器测试 + 单元测试 + 人工评审（ESLint `eqeqeq`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-JS-002`、`FE-JS-009`、`FE-TS-001`、`FE-GEN-001`
+
+#### 正文规定
+
+1. **默认使用严格相等（`===` / `!==`），杜绝隐式类型转换比较**：
+   - 常规值比较必须使用 `===` 与 `!==`，禁止依赖 `==` / `!=` 触发字符串、布尔与数字之间的隐式类型转换；
+   - **普通业务值判空**。排除带 `[[IsHTMLDDA]]` 内部槽的对象后，`value == null` 等价于 `value === null || value === undefined`。判非空的 `value != null` 等价于 `value !== null && value !== undefined`。对可能包含浏览器 `document.all` 的输入，必须使用严格双判。
+   - **工具边界**。ESLint 的 `eqeqeq: ['error', 'smart']` 放行与 `null` 字面量比较、`typeof` 比较和两个同类型字面量比较。手册仍要求后两类使用严格比较。数值输入下，`typeof value == new String('number')` 可通过该规则且结果为真，改为 `===` 却为假。
+
+#### 原因与典型错误后果
+
+**宽松相等的隐式转换陷阱**：依据 ECMA-262 宽松相等算法，`'' == 0`、`0 == false`、`'0' == false`、`[] == false`、`' \t\n ' == 0` 全部求值为 `true`，而 `null == 0` 却为 `false`。一旦后端字段或表单字符串发生类型变化，`==` 往往把错误分支判定为命中，引发静默逻辑错误。`0`、`false`、`""` 都不宽松等于 `null`。浏览器中的 `document.all` 是例外，它与 `null`、`undefined` 分别宽松相等，严格比较却都不相等。
+
+#### 正例
+
+```js
+export function classifyPanelIds(panelIds) {
+  // eqeqeq smart 允许显式判空 value == null；常规比较一律使用 === / !==
+  if (panelIds == null || panelIds.length === 0) {
+    return 'empty';
+  }
+  if (typeof panelIds === 'string') {
+    throw new TypeError('panelIds 须为编号数组，传字符串会被逐字拆开');
+  }
+  return panelIds.length === 1 ? 'single' : 'multiple';
+}
+```
+
+#### 反例
+
+```js
+export function classifyPanelIdsUnsafe(panelIds, statusCode) {
+  // 违规：宽松比较引发隐式类型转换（如 '' == 0、'0' == false）
+  if (statusCode == 0 || panelIds.length == false) {
+    return 'empty';
+  }
+  return 'ready';
+}
+```
+
+#### 例外与检查边界
+
+- 对任意宿主对象要求精确判空时，不能用 `typeof value === "undefined"` 替代严格双判，浏览器中 `typeof document.all` 也返回 `"undefined"`。
+- 比较 `NaN`（`NaN === NaN` 为 `false`）或需要区分 `+0` 与 `-0` 时，应采用 `Number.isNaN(value)` 或 `Object.is(a, b)`。
+
+- **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。
+- **人工评审边界（`manual`）**：静态规则不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也查不出判空值域是否含 `document.all`，须评审兜底；Chromium 回归覆盖 `document.all` 与装箱字符串的实际求值。
+
+#### 依据与边界
+
+- TOOL · ESLint — eqeqeq（2026-12-27）。ESLint 10.17.0 的 eqeqeq smart 选项放行 null 字面量、typeof 和两个同类型字面量的比较。这些是语法豁免。 eqeqeq: ["error", "smart"] 属于静态操作符检查且放行范围包含 typeof 与同类型字面量（不仅限于 x == null），同时无法检查判空输入的值域是否含带 [[IsHTMLDDA]] 的宿主对象。
+- STANDARD · Ecma International — ECMA-262 17th edition (7.2.13 IsLooselyEqual & 7.2.14 IsStrictlyEqual)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）7.2.13 IsLooselyEqual 与 7.2.14 IsStrictlyEqual 精确定义了宽松相等的跨类型强制转换（及 null/undefined 彼此对称相等）与严格相等无类型转换的求值规则。 宽松相等 == 在语言语法上合法；默认禁止触发隐式类型转换的比较属于工程可靠性规约。
+- STANDARD · ECMA-262 — Web browser compatibility（2026-12-27）。ECMA-262 附录 B.3.6 说明宿主对象的 [[IsHTMLDDA]] 内部槽影响宽松相等与 typeof 等操作。 浏览器必须支持这一历史行为，不能推广为所有宿主中普通对象的规则。
+- STANDARD · WHATWG HTML — HTMLAllCollection（2026-12-27）。HTML 标准赋予 HTMLAllCollection 对象 [[IsHTMLDDA]] 内部槽，document.all 是具体例子。 这一兼容特例不改变普通业务数据中数字零、布尔假和空字符串的判空结果。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“工程风格默认 === / !==（仅建议在双判 null/undefined 时使用 x == null）”确立为 JavaScript 运行时强制基线。 x == null 只对不含 HTMLAllCollection 的普通业务值成立；值域含宿主对象时必须严格双判。
+
+#### 人工评审要点
+
+- 检查判空输入是否可能包含 document.all，其余比较包括 typeof 均优先使用严格比较
+
+---
+
+<a id="fe-js-009"></a>
+
+### FE-JS-009【强制】按业务语义选择 Promise 并发组合并显式处理每项拒绝
+
+- **English**: Choose Promise concurrency combinators by business semantics and handle every rejection explicitly
+- **Summary**: Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.
+- **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：多异步请求并发聚合、部分容错与异常传播
+- **验证与门禁**：静态检查 + 单元测试 + 人工评审（ESLint `no-async-promise-executor`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-JS-002`、`FE-JS-008`、`FE-ASYNC-001`、`FE-JS-004`、`FE-TS-001`
+
+#### 正文规定
+
+1. **按业务语义显式选择 `Promise` 并发组合并正确处理拒绝**：
+   - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；
+   - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；
+   - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。
+
+**按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。
+
+#### 原因与典型错误后果
+
+- 对互相独立的页面多区块数据加载误用 `Promise.all` 时，一个非核心推荐卡片超时会拖垮整个页面主内容渲染；
+- 对 `Promise.allSettled` 只用 `.filter((r) => r.status === 'fulfilled')` 丢弃 `rejected` 条目，会导致接口认证失效、契约变更或服务端 `500` 长期处于“无报错空白列表”状态，线上故障无法及时察觉与定位（静默吞错本身另见 `FE-JS-002`）。
+
+#### 正例
+
+```js
+export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {
+  // 使用独立编号快照。async 回调也会把任务创建阶段的同步抛错转为拒绝。
+  const ids = [...panelIds];
+  const tasks = ids.map(async (panelId) => {
+    if (typeof panelId !== 'string' || panelId.trim() === '') {
+      throw new TypeError('panelId 必须为非空字符串');
+    }
+    return fetchPanel(panelId);
+  });
+
+  // 允许部分区块降级时选用 Promise.allSettled，并显式处理每个 rejected 分支
+  const settled = await Promise.allSettled(tasks);
+  const loadedPanels = [];
+  const failures = [];
+
+  for (let index = 0; index < settled.length; index += 1) {
+    const outcome = settled[index];
+    if (outcome.status === 'fulfilled') {
+      loadedPanels.push(outcome.value);
+    } else {
+      failures.push({ panelId: ids[index], reason: outcome.reason });
+    }
+  }
+
+  if (failures.length > 0) {
+    // 约定 onPartialFailure 不抛错：上报逻辑自己兜底，
+    // 别让回调抛错把已成功加载的面板一起丢掉
+    onPartialFailure(failures);
+  }
+
+  return loadedPanels;
+}
+
+// 全部成功才有效时用 Promise.all，任一失败经共享 AbortController 取消其余在途请求
+export async function loadOrderTotal(fetchPart, partIds) {
+  const controller = new AbortController();
+  try {
+    const parts = await Promise.all(
+      partIds.map(async (id) => fetchPart(id, { signal: controller.signal }))
+    );
+    return parts.reduce((sum, part) => sum + part.amountCents, 0);
+  } catch (error) {
+    controller.abort(); // 取消其余在途请求，避免继续消耗资源或产生副作用
+    throw error;
+  }
+}
+```
+
+#### 反例
+
+```js
+export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds) {
+  // 违规：只过滤 fulfilled，rejected 条目被静默丢弃，故障信号完全丢失
+  const settled = await Promise.allSettled(panelIds.map((id) => fetchPanel(id)));
+  return settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+}
+```
+
+#### 例外与检查边界
+
+- 主流程之外的非关键旁路任务（如可选统计上报或次要角标加载）可在 `Promise.allSettled` 中容忍局部失败，但必须显式记录受控错误日志或展示降级状态，不得无声丢弃。
+- 并发上限（同时启动多少项）是另一件事，见 `FE-JS-004`；组合选型对了不代表启动峰值受控。
+
+让一项在创建任务时同步抛错，另一项延迟成功。再用异步拒绝重做一次。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
+
+- **行为与人工评审边界（`unit` / `manual`，`partial`）**：静态规则无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义，也查不出 `rejected` 条目被过滤丢弃，必须通过异步失败分支单元测试（全部成功、单项失败、全部失败）与代码评审持续校验。
+
+#### 依据与边界
+
+- STANDARD · Ecma International — ECMA-262 17th edition (27.2.4.1 Promise.all & 27.2.4.2 Promise.allSettled)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）27.2.4.1 Promise.all 与 27.2.4.2 Promise.allSettled 精确定义了快速失败并发组合与全量收集 settled 结果的标准语义。 Promise.all 遇单项拒绝时并不会自动取消仍在飞行中的其他异步任务，忽略 Promise.allSettled 的 rejected 条目在语法上亦不报错；显式处理拒绝属于工程规约。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“并发 Promise 组合按业务语义选型并显式处理拒绝”确立为 JavaScript 运行时强制基线。 允许对非关键辅助任务在 Promise.allSettled 中执行降级容错，但前提是显式检查并记录 rejected 分支，不得无声丢弃失败信息。
+
+#### 人工评审要点
+
+- 核对并发任务选用 Promise.all（全部成功才采用结果，不能回滚）还是 Promise.allSettled（部分成功容错语义）是否与业务需求一致，且 Promise.all 失败时已评估是否需取消其余未完成请求
+- 核对 Promise.allSettled 消费端是否遍历并处理了 status === "rejected" 的条目（上报、告警或界面降级提示），未只过滤 fulfilled 而静默丢弃错误
+
+---
+
 ## 第 05 章 TypeScript 类型系统与工程实践
 
 <a id="fe-ts-001"></a>
@@ -691,8 +772,8 @@ window.addEventListener('resize', () => {
 - **English**: Explicitly handle Promise resolutions and rejections with type-aware linting
 - **Summary**: Handle every Promise via await, return, or explicit error handling rather than leaving floating Promises or discarding them with void, enforced with @typescript-eslint/no-floating-promises (ignoreVoid: false).
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：typescript（TypeScript 6.0 (strict)）；场景：异步函数调用与事件回调中的 Promise 调度；后台刷新、状态更新与数据加载调用链
-- **验证与门禁**：静态检查 + 类型检查 + 人工评审（typescript-eslint `@typescript-eslint/no-floating-promises`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-JS-001`、`FE-API-001`、`FE-ASYNC-001`、`FE-JS-002`
+- **验证与门禁**：静态检查 + 类型检查 + 人工评审（typescript-eslint `@typescript-eslint/no-floating-promises`、typescript-eslint `@typescript-eslint/no-misused-promises`、typescript-eslint `@typescript-eslint/await-thenable`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-JS-001`、`FE-API-001`、`FE-ASYNC-001`、`FE-JS-002`、`FE-JS-009`
 
 #### 正文规定
 
@@ -775,8 +856,8 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 
 分别让请求拒绝、成功回调抛错、错误上报失败。检查哪些错误进入恢复界面，哪一段还会产生新的拒绝。仅通过 `ignoreVoid: false` 不能证明整条链安全。
 
-- **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。
-- **覆盖边界（`manual`）**：checker 覆盖小于本条条款，以下三类 lint 放行、须人工核查：① `.then(a, b)` / `.catch(h)` 即被视为已处理，处理器自身抛错产生的下游拒绝 lint 不拦；② `el.addEventListener('click', async () => {...})` 这类把 Promise 交给 void 上下文的写法属 `no-misused-promises` 射程，本仓 `eslint.config.mjs` 未启用该规则；③ react-tsx 与 vue-sfc 两个 ESLint 块无类型信息 project、未启用 `no-floating-promises`，React/Vue 样板里的悬空 Promise 不被本条 checker 覆盖。此外静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。
+- **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`，并同开 `no-misused-promises`（默认配置，查把 Promise 交给 void 上下文）与 `await-thenable`（查 await 非 thenable）。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。
+- **覆盖边界（`manual`）**：checker 覆盖小于本条条款，以下两类 lint 放行、须人工核查：① `.then(a, b)` / `.catch(h)` 即被视为已处理，处理器自身抛错产生的下游拒绝 lint 不拦；② react-tsx 与 vue-sfc 两个 ESLint 块无类型信息 project、三键均未启用，React/Vue 样板里的悬空 Promise 不被本条 checker 覆盖。此外静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。
 
 #### 依据与边界
 
@@ -800,7 +881,7 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 - **English**: Narrow unknown external data with discriminated unions and disallow explicit any escape hatches
 - **Summary**: Type untrusted external or dynamic payloads as unknown, model mutually exclusive domain states with discriminated unions and exhaustive narrowing, and forbid explicit any annotations in application code.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：typescript（TypeScript 6.0 (strict)）；场景：外部 JSON 响应、URL 查询串、postMessage 与 catch 异常载荷解析；异步请求状态机、错误枚举与多形态业务事件建模
-- **验证与门禁**：静态检查 + 类型检查 + 单元测试 + 人工评审（typescript-eslint `@typescript-eslint/no-explicit-any`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 类型检查 + 单元测试 + 人工评审（typescript-eslint `@typescript-eslint/no-explicit-any`、ESLint `no-restricted-syntax`、typescript-eslint `@typescript-eslint/ban-ts-comment`、typescript-eslint `@typescript-eslint/switch-exhaustiveness-check`、typescript-eslint `@typescript-eslint/no-unsafe-assignment`、typescript-eslint `@typescript-eslint/no-unsafe-call`、typescript-eslint `@typescript-eslint/no-unsafe-member-access`、typescript-eslint `@typescript-eslint/no-unsafe-argument`、typescript-eslint `@typescript-eslint/no-unsafe-return`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-TS-001`、`FE-API-001`、`FE-TS-003`、`FE-TS-005`
 
 #### 正文规定
@@ -906,14 +987,14 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 #### 例外与检查边界
 
 - 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。checker 是覆盖全部 TS 源码的 `no-explicit-any: 'error'`，豁免处须带理由写 `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <原因与退出条件>` 登记，不得整文件关闭。
-- 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-002`）与单元测试兜底。
+- 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-008`）与单元测试兜底。
 
 先给 `SyncMessage` 增加第三个变体，漏写分支时应在 `assertNever(message)` 处报类型错误。再从网络输入加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。
 
-- **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`，并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径内存探针持续验证。
+- **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`（含 `as any`）、双重断言选择器（只开应用源码）、`ban-ts-comment`、`switch-exhaustiveness-check`（只开应用源码）与 `no-unsafe-*` 五键 `warn`（只开应用源码），并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径核对持续验证。
 - **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。
 - **单元测试（`unit`）**：`tests/unit/contracts.test.ts` 对外部 `unknown` 载荷的运行期收窄解析器进行正向与畸形边界输入测试，证明运行期类型守卫真实有效。
-- **人工评审边界（`manual`）**：自定义类型谓词 `value is T` 内部逻辑的严密性、双重断言绕过检查与可辨识联合的状态建模质量，仍须由单元测试与人工评审持续把关。
+- **人工评审边界（`manual`）**：自定义类型谓词 `value is T` 内部逻辑的严密性、可辨识联合的状态建模质量与 `no-unsafe-*` warn 命中是否真缺陷，仍须由单元测试与人工评审持续把关。
 
 #### 依据与边界
 
@@ -923,9 +1004,9 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 #### 人工评审要点
 
-- 核查业务源码、API 解析与测试断言中是否出现显式 any、Record<string, any> 或未经运行期校验的 as unknown as Target 双重断言
-- 核查 JSON.parse、postMessage、localStorage、URL 参数与 catch (error: unknown) 边界是否统一以 unknown 进入并经运行期类型守卫收窄
-- 核查自定义类型谓词（value is T）内部是否确实逐项校验了必填字段类型，未仅靠宽松 truthy 判断放行畸形对象
+- 核查显式 any 与未经运行期校验的双重断言（checker 已拦，豁免须登记）
+- 核查 JSON.parse、postMessage、localStorage、URL 参数与 catch 边界是否以 unknown 进入并收窄
+- 核查类型谓词（value is T）内部是否逐项校验必填字段，未靠 truthy 放行畸形对象
 - 核查互斥业务状态（加载中/成功/失败、不同事件类型）是否采用带字面量判别字段的可辨识联合并配合 never 穷尽检查
 
 ---
@@ -944,7 +1025,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），但其 `include` 不含 react-next / vue-nuxt 样板，不能拿它当样板的配置证据；各样板以自身 `tsconfig` 为准（如 react-next 已自带 `strict` 与 `noUncheckedIndexedAccess`）。仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。
 
-对可能缺失的值先分支，必要时校验实际节点类型。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。
+对可能缺失的值先分支，必要时校验实际节点类型。用外部字符串查普通对象前先判自有属性，`toString`、`constructor` 这类键会读到原型成员，空值回退拦不住。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。
 
 #### 原因与典型错误后果
 
@@ -968,7 +1049,8 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
   return first.totalCents;
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
-  return labels[key] ?? key; // 未声明键读取为 undefined，给显式回退
+  // 先判自有属性：key 为 'toString'/'constructor' 时 labels[key] 会读到原型上的函数，?? 拦不住
+  return Object.hasOwn(labels, key) ? labels[key]! : key;
 }
 ```
 
@@ -991,7 +1073,7 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 
 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。
 
-- **静态检查（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏；vue-sfc 块未开，`.vue` 里的 `!` 不会被拦，靠评审。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。
+- **静态检查（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 开应用源码（rule-explorer、react-next、Vue script 段与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。
 
 #### 依据与边界
 
