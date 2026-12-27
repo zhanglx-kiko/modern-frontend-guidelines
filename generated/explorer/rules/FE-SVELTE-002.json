@@ -79,7 +79,7 @@
       "url": "https://svelte.dev/docs/svelte/$effect",
       "section": "$effect teardown return function & When not to use $effect · Understanding dependencies / effect teardown",
       "appliesToVersion": "Svelte 5.61",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Svelte 5 的 $effect 在浏览器中执行，追踪同步读取的响应式依赖，并在重跑前及销毁时调用返回的清理函数。官方建议避免在 Effect 中同步派生状态。",
       "boundary": "本条适用于 Svelte 5 Runes 模式的 $effect / $effect.pre；$effect 在 SSR 阶段不执行，不可承担首屏服务端渲染所需数据准备。"
     },

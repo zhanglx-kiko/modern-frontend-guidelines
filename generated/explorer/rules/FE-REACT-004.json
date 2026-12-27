@@ -74,7 +74,7 @@
       "url": "https://react.dev/learn/preserving-and-resetting-state",
       "section": "State is tied to a position in the render tree / Resetting state with a key",
       "appliesToVersion": "React 19.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React 按渲染树中的位置、组件类型和 key 关联状态。组件移出树后其本地状态会丢失。",
       "boundary": "只适用于 React 子树的状态身份，哪一层保留草稿由应用决定。"
     }

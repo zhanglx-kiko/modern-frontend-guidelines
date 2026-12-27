@@ -69,7 +69,7 @@
       "url": "https://playwright.dev/docs/api-testing",
       "section": "Writing API Test / Validate post-conditions via API",
       "appliesToVersion": "Playwright 1.66",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "浏览器操作后可以通过独立 API 核对服务端后置条件。",
       "boundary": "不能把测试客户端返回值或样本当成真实生产数据。"
     },

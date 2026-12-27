@@ -1,10 +1,10 @@
 {
   "generatedBy": "scripts/generate.mjs",
   "handbookVersion": "1.0.0",
-  "totalRules": 122,
+  "totalRules": 127,
   "levelCounts": {
     "强制": 67,
-    "推荐": 47,
+    "推荐": 52,
     "参考": 8
   },
   "rules": [
@@ -180,6 +180,7 @@
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
       "verificationMethods": [
+        "static",
         "browser",
         "manual"
       ],
@@ -213,6 +214,7 @@
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
       "verificationMethods": [
+        "static",
         "browser",
         "manual"
       ],
@@ -280,9 +282,10 @@
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "替代文本",
         "装饰图",
@@ -313,6 +316,7 @@
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
       "verificationMethods": [
+        "static",
         "browser",
         "manual"
       ],
@@ -916,9 +920,10 @@
       "domainNameZh": "TypeScript",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "严格模式",
         "非空断言",
@@ -1079,9 +1084,10 @@
       "domainNameZh": "组件与状态",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "列表稳定身份",
         "行号错位",
@@ -1196,6 +1202,38 @@
         "reconciliation"
       ],
       "detailPath": "rules/FE-CMP-006.json"
+    },
+    {
+      "id": "FE-CMP-007",
+      "compactId": "fecmp007",
+      "titleZh": "乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去",
+      "titleEn": "Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting",
+      "summaryEn": "Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.",
+      "level": "推荐",
+      "chapter": "06",
+      "chapterTitleZh": "组件设计、状态管理与数据流",
+      "domain": "CMP",
+      "domainNameZh": "组件与状态",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "乐观更新回滚",
+        "版本冲突",
+        "冲突呈现",
+        "保留我的修改",
+        "并发编辑"
+      ],
+      "keywordsEn": [
+        "optimistic rollback",
+        "version conflict",
+        "conflict resolution UI",
+        "keep my changes",
+        "concurrent editing"
+      ],
+      "detailPath": "rules/FE-CMP-007.json"
     },
     {
       "id": "FE-REACT-001",
@@ -2397,6 +2435,39 @@
       "detailPath": "rules/FE-API-008.json"
     },
     {
+      "id": "FE-API-009",
+      "compactId": "feapi009",
+      "titleZh": "离线写操作先入持久队列，重连后逐项对账再清队",
+      "titleEn": "Queue offline writes durably and reconcile each one after reconnecting",
+      "summaryEn": "Persist queueable writes in an outbox with idempotency keys, flush on multiple triggers, and reconcile unknown outcomes instead of blindly resending.",
+      "level": "推荐",
+      "chapter": "12",
+      "chapterTitleZh": "网络请求、API 契约、异常处理与前后端协同",
+      "domain": "API",
+      "domainNameZh": "网络与契约",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "离线队列",
+        "断网重连",
+        "重连对账",
+        "待同步",
+        "outbox",
+        "后台同步"
+      ],
+      "keywordsEn": [
+        "offline queue",
+        "outbox",
+        "reconnect reconciliation",
+        "pending sync",
+        "background sync"
+      ],
+      "detailPath": "rules/FE-API-009.json"
+    },
+    {
       "id": "FE-ASYNC-001",
       "compactId": "feasync001",
       "titleZh": "过期异步结果不得覆盖当前有效状态",
@@ -2445,6 +2516,7 @@
       "domainNameZh": "无障碍可访问性",
       "status": "active",
       "verificationMethods": [
+        "static",
         "browser",
         "manual"
       ],
@@ -3065,9 +3137,10 @@
       "domainNameZh": "性能与资源",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "内存泄漏",
         "对称释放",
@@ -3151,6 +3224,40 @@
       "detailPath": "rules/FE-PERF-005.json"
     },
     {
+      "id": "FE-PERF-006",
+      "compactId": "feperf006",
+      "titleZh": "把长任务切成小片并让出主线程，yield 方式按浏览器可用性选",
+      "titleEn": "Slice long tasks and yield to the main thread, choosing the yield mechanism by availability",
+      "summaryEn": "Break interaction-blocking work into time-boxed slices, feature-detect scheduler.yield with a setTimeout fallback, and keep stale work from committing after a yield.",
+      "level": "推荐",
+      "chapter": "14",
+      "chapterTitleZh": "浏览器兼容性、性能优化、资源与内存管理",
+      "domain": "PERF",
+      "domainNameZh": "性能与资源",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "INP",
+        "长任务拆分",
+        "scheduler.yield",
+        "让出主线程",
+        "输入延迟",
+        "时间切片"
+      ],
+      "keywordsEn": [
+        "INP",
+        "long task",
+        "scheduler.yield",
+        "yield to main thread",
+        "input delay",
+        "time slicing"
+      ],
+      "detailPath": "rules/FE-PERF-006.json"
+    },
+    {
       "id": "FE-SEC-001",
       "compactId": "fesec001",
       "titleZh": "不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点",
@@ -3163,9 +3270,10 @@
       "domainNameZh": "前端安全",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "XSS防护",
         "纯文本渲染",
@@ -3199,9 +3307,10 @@
       "domainNameZh": "前端安全",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "前端密钥安全",
         "公开环境变量",
@@ -3344,6 +3453,39 @@
       "detailPath": "rules/FE-SEC-006.json"
     },
     {
+      "id": "FE-SEC-007",
+      "compactId": "fesec007",
+      "titleZh": "先以报告模式演练 CSP，再分阶段切换到强制模式",
+      "titleEn": "Rehearse CSP in report-only mode before enforcing it",
+      "summaryEn": "Roll out a Content Security Policy in report-only mode with a working reporting endpoint, triage violations, then enforce the same policy and keep reporting on.",
+      "level": "推荐",
+      "chapter": "15",
+      "chapterTitleZh": "前端安全编码",
+      "domain": "SEC",
+      "domainNameZh": "前端安全",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "CSP",
+        "内容安全策略",
+        "报告模式",
+        "report-only",
+        "违规报告",
+        "策略上线"
+      ],
+      "keywordsEn": [
+        "CSP",
+        "content security policy",
+        "report-only",
+        "violation report",
+        "policy rollout"
+      ],
+      "detailPath": "rules/FE-SEC-007.json"
+    },
+    {
       "id": "FE-ENG-001",
       "compactId": "feeng001",
       "titleZh": "锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装",
@@ -3356,9 +3498,10 @@
       "domainNameZh": "工程环境与构建",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "Node LTS",
         "锁文件",
@@ -3647,6 +3790,7 @@
       "domainNameZh": "自动化测试",
       "status": "active",
       "verificationMethods": [
+        "static",
         "unit",
         "browser",
         "manual"
@@ -3762,6 +3906,38 @@
       "detailPath": "rules/FE-TEST-005.json"
     },
     {
+      "id": "FE-TEST-006",
+      "compactId": "fetest006",
+      "titleZh": "视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新",
+      "titleEn": "Govern visual regression baselines like code",
+      "summaryEn": "Generate screenshot baselines in the same environment that compares them, review every baseline change, and never auto-update snapshots in CI to make a run green.",
+      "level": "推荐",
+      "chapter": "18",
+      "chapterTitleZh": "单元测试、组件测试与端到端测试",
+      "domain": "TEST",
+      "domainNameZh": "自动化测试",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "视觉回归",
+        "截图比对",
+        "基线治理",
+        "快照更新",
+        "像素差异"
+      ],
+      "keywordsEn": [
+        "visual regression",
+        "screenshot comparison",
+        "baseline governance",
+        "snapshot update",
+        "pixel diff"
+      ],
+      "detailPath": "rules/FE-TEST-006.json"
+    },
+    {
       "id": "FE-AGT-001",
       "compactId": "feagt001",
       "titleZh": "AI 交付必须区分已验证结果和未验证行为",
@@ -3841,6 +4017,7 @@
       "domainNameZh": "AI 智能体协同",
       "status": "active",
       "verificationMethods": [
+        "static",
         "browser",
         "manual"
       ],

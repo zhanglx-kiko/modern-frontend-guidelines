@@ -100,7 +100,7 @@
       "url": "https://www.w3.org/TR/css-cascade-5/",
       "section": "3 Shorthand Properties / 6.1 Cascade Sorting Order / 6.4.3 Layer Ordering",
       "appliesToVersion": "W3C Candidate Recommendation Snapshot (2022-01-13)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C CSS Cascading and Inheritance Level 5 定义了同一声明块内优先级相同时后写的有效声明按源码顺序覆盖前写声明，以及浏览器忽略无法解析声明而保留前序有效声明的渐进增强机制。",
       "boundary": "CSS 标准本身并不禁止重复属性声明；禁止无意义重复属于工程可维护性规则，不能把工具约束误述为 CSS 语法错误。"
     },
@@ -111,7 +111,7 @@
       "url": "https://www.w3.org/TR/css-variables-1/",
       "section": "Defining Custom Properties (--*) and Using var() with Fallback",
       "appliesToVersion": "W3C Candidate Recommendation",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "自定义属性替换后，声明可能在计算值阶段才变为无效。",
       "boundary": "这与解析时丢弃不支持的声明不同。"
     },
@@ -122,7 +122,7 @@
       "url": "https://stylelint.io/user-guide/rules/declaration-block-no-duplicate-properties/",
       "section": "Options: ignore consecutive-duplicates-with-different-values",
       "appliesToVersion": "Stylelint 18.2.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Stylelint 18 的 declaration-block-no-duplicate-properties 规则配合 ignore: ['consecutive-duplicates-with-different-values'] 选项，可阻断同值重复与非连续重复，同时放行相邻不同值的回退声明。",
       "boundary": "静态工具无法判断连续不同值声明是否真为有效浏览器回退，也无法完整评估预处理器变量或嵌套展开后的最终重复情况。"
     }

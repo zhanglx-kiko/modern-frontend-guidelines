@@ -41,7 +41,7 @@
     "compliantExamples": "```html\n<form id=\"rule-search-form\" novalidate>\n  <label for=\"rule-query\">检索规则</label>\n  <input id=\"rule-query\" name=\"query\" type=\"search\" />\n\n  <!-- 主提交动作明确声明 submit -->\n  <button type=\"submit\">检索</button>\n\n  <!-- 清空与筛选切换属于非提交动作，必须声明 type=\"button\" -->\n  <button type=\"button\" data-action=\"clear-filters\">清空条件</button>\n  <button type=\"button\" data-level=\"强制\" aria-pressed=\"false\">强制</button>\n</form>\n```",
     "nonCompliantExamples": "```html\n<form id=\"rule-search-form\">\n  <label for=\"rule-query\">检索规则</label>\n  <input id=\"rule-query\" name=\"query\" type=\"search\" />\n\n  <!-- 违规：位于表单内且未设置 command/commandfor，缺失 type 进入 Auto 状态成为提交按钮 -->\n  <button data-action=\"clear-filters\">清空条件</button>\n\n  <!-- 违规：非法 type 值同样回退到 Auto 状态，点击时会触发表单提交 -->\n  <button type=\"cancel\">取消</button>\n\n  <button type=\"submit\">检索</button>\n</form>\n```",
     "exceptionsDetail": "- 独立于任何 `<form>` 之外且未设置 `form` 属性的工具栏按钮，点击不会触发表单提交，但为了防止后续重构将其移入 `<form>` 时引入隐患，仍推荐显式写明 `type=\"button\"`。\n- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）。\n- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。",
-    "verificationBoundary": "- **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。\n  将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。\n\n- **人工评审（`manual`）**：本仓未引入独立 HTML/模板静态检查器，业务工程中除样板外的其他表单、JSX/模板组件需通过代码审查核对 `type` 属性及 `form` 归属关系。"
+    "verificationBoundary": "- **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。\n  将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。\n\n- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type` 查，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：自定义 Button 组件、纯 HTML 模板、`type={变量}` 的实际值查不到，表单归属关系仍需代码审查核对。"
   },
   "exceptions": {
     "allowed": true,
@@ -55,15 +55,53 @@
   },
   "verification": {
     "methods": [
+      "static",
       "browser",
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "本仓未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。",
-    "checkers": [],
-    "fixtures": [],
+    "coverageSummary": "ESLint no-restricted-syntax 切片查 JSX 原生 button 缺 type 与 type 字面量非法（command/commandfor、spread 放行），Vue 模板由 vue/html-button-has-type 查；自定义 Button 组件、纯 HTML 模板、type={变量} 的实际值查不到，表单归属与隐式提交仍靠浏览器测试和评审。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（JSX 段在 .tsx 生效；command/commandfor 与 spread 放行）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-vue",
+        "ruleKey": "vue/html-button-has-type",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/vue-nuxt/app/app.vue"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-html-001-button-type.tsx",
+      "fixtures/lint/violations/fe-html-001-button-type.tsx",
+      "fixtures/lint/compliant/fe-html-001-button-type.vue",
+      "fixtures/lint/violations/fe-html-001-button-type.vue"
+    ],
     "tests": [
-      "tests/e2e/rule-explorer.real.spec.ts"
+      "tests/e2e/rule-explorer.real.spec.ts",
+      "scripts/verify-fixtures.mjs"
     ],
     "manualReviewPoints": [
       "核查 <form> 内部以及通过 form 属性关联到表单的全部 <button> 是否显式声明了 type=\"submit\"、type=\"button\" 或 type=\"reset\"",
@@ -79,7 +117,7 @@
       "url": "https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element",
       "section": "4.10.6 The button element / Content model / Auto state",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "WHATWG HTML 4.10.6 规定 <button> 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、command 与 commandfor 两者均未设置（任一存在即不满足此项）且父节点不是 <select> 时，该按钮被判定为 submit button；作为 <select> 首个元素子节点时另为 inert（惰性），内容模型也只允许按钮出现在该位置。",
       "boundary": "标准并未禁止省略 type，也并非所有缺失 type 的 <button> 永远都是提交按钮（例如无表单归属、设置了 command 与 commandfor 中任一项、或父节点为 <select> 时，Auto 状态不判定为 submit button）；在业务表单中显式声明 type 属于防误提交的工程强制规约。"
     },
@@ -90,7 +128,7 @@
       "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission",
       "section": "4.10.22.2 Implicit submission (#implicit-submission, default button & form owner)",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "WHATWG HTML 4.10.22.2 定义表单默认提交按钮为文档树顺序中第一个归属于该表单（form owner）的 submit button，并规定了用户代理支持隐式提交时的触发条件、默认按钮禁用边界及无默认按钮时的单文本框隐式提交条件。",
       "boundary": "隐式提交依赖用户代理支持、控件类型及默认按钮可用性，不能绝对宣称在任意表单输入框按 Enter 永远会激活第一个按钮。"
     },

@@ -69,7 +69,7 @@
       "url": "https://web.dev/articles/optimize-long-tasks",
       "section": "Break up long-running tasks",
       "appliesToVersion": "Web 性能指南",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "主线程上超过 50 ms 的任务属于长任务，任务间隙给其他工作提供机会。",
       "boundary": "50 ms 用于诊断，不能保证单次交互达标。"
     },

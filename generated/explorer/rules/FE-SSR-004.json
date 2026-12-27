@@ -93,7 +93,7 @@
       "url": "https://svelte.dev/docs/kit/state-management",
       "section": "Avoid shared state on the server, load functions & context-scoped state · Avoid shared state on the server / No side-effects in load / Using state and stores with context",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "SvelteKit 官方 State Management 指南严禁在服务端共享模块变量中保存用户或请求状态，要求通过纯 load 函数返回按请求隔离的数据，并通过 Svelte Context 在组件树共享页面响应式状态，同时提醒页面在同路由导航复用时组件状态会被保留。",
       "boundary": "本条聚焦 SvelteKit SSR/多请求服务端隔离与页面状态传递；纯客户端交互态与临时 UI 状态仍须遵循 Svelte 5 Runes 原则（见 FE-SVELTE-001）。"
     },
@@ -104,7 +104,7 @@
       "url": "https://svelte.dev/docs/kit/load",
       "section": "Universal vs server / Rerunning load functions / Manual invalidation",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "服务端 load 依据当次请求读取数据，返回页面需要的结果。",
       "boundary": "每次返回新页面数据时，本例重新使用该批次的筛选初值。"
     },
@@ -115,7 +115,7 @@
       "url": "https://svelte.dev/docs/kit/$lib",
       "section": "#lib / Legacy mode",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "SvelteKit 3 已移除旧版默认 $lib 别名，未另配别名时导入将报 module_removed_lib。可用显式相对路径或在 package.json 配置子路径映射（\"#lib/*\": \"./src/lib/*\"）。",
       "boundary": "适用于 SvelteKit 3.x；若未在 package.json 显式配置 imports，严禁假定 #lib 可直接使用；存量 SvelteKit 2 工程升级前须参考官方迁移指南。"
     },
@@ -126,7 +126,7 @@
       "url": "https://svelte.dev/docs/svelte/$state",
       "section": "Deep state / $state.raw / $state.snapshot",
       "appliesToVersion": "Svelte 5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "在组件树局部状态内使用 $state.raw 保存整次赋值的草稿及其所属页面数据引用。",
       "boundary": "示例用每批全新页面数据作为短期筛选草稿的寿命边界，不能代替需保存的业务草稿。"
     },
@@ -137,7 +137,7 @@
       "url": "https://svelte.dev/docs/svelte/$derived",
       "section": "$derived / $derived.by / Overriding derived values",
       "appliesToVersion": "Svelte 5.61",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "以纯 $derived 按页面当前数据和本地筛选条件计算可见记录。",
       "boundary": "适用于 Svelte 5 + SvelteKit 3 组合栈；Svelte 4 存量工程需对 writable store 遵守同等的“禁止模块级服务端用户态”原则。"
     }

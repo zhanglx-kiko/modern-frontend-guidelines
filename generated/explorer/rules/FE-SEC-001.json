@@ -42,7 +42,7 @@
     "compliantExamples": "```ts\nexport interface CommentItem {\n  authorName: string;\n  bodyText: string;\n  homepageUrl?: string;\n}\n\nconst ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);\n\n/**\n * 显式协议白名单校验：评论区公开站外主页允许 https:/http:（含内网地址的取舍须由部署登记，默认应拒绝内网/回环目标），登录回跳另按 FE-SEC-003 限定目标，拒绝未知或不可信协议。\n */\nexport function normalizeSafeExternalUrl(rawUrl: string): string | null {\n  try {\n    const parsed = new URL(rawUrl.trim());\n    if (parsed.username || parsed.password || !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol)) {\n      return null;\n    }\n    return parsed.href;\n  } catch {\n    return null;\n  }\n}\n\n/**\n * 默认纯文本通道：使用 DOM 节点 API 与 textContent 组装视图，不向 innerHTML 写入不可信文本。\n */\nexport function renderCommentCard(item: CommentItem): HTMLElement {\n  const article = document.createElement('article');\n  article.className = 'comment-card';\n\n  const authorEl = document.createElement('strong');\n  authorEl.textContent = item.authorName;\n\n  const bodyEl = document.createElement('p');\n  bodyEl.textContent = item.bodyText;\n\n  article.append(authorEl, bodyEl);\n\n  if (typeof item.homepageUrl === 'string' && item.homepageUrl.trim().length > 0) {\n    const safeHref = normalizeSafeExternalUrl(item.homepageUrl);\n    if (safeHref !== null) {\n      const link = document.createElement('a');\n      link.href = safeHref;\n      link.target = '_blank';\n      link.rel = 'noopener noreferrer';\n      link.textContent = '访问作者主页';\n      article.append(link);\n    }\n  }\n\n  return article;\n}\n\nexport interface AllowlistHtmlSanitizer {\n  sanitize(dirtyHtml: string): string;\n}\n\n/**\n * 受控富文本唯一封装入口：必须注入经过安全审计的白名单净化器，再将净化结果挂载至容器。\n */\nexport function renderSanitizedRichFragment(\n  container: HTMLElement,\n  untrustedRichHtml: string,\n  sanitizer: AllowlistHtmlSanitizer\n): void {\n  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);\n  const template = document.createElement('template');\n  template.innerHTML = cleanHtml;\n  container.replaceChildren(template.content.cloneNode(true));\n}\n```",
     "nonCompliantExamples": "```ts\ninterface UnsafeCommentItem {\n  authorName: string;\n  bodyHtml: string;\n  homepageUrl: string;\n}\n\n// 违规一：将不可信用户/接口文本直接拼接到 HTML 字符串并写入 innerHTML（同理禁止直写 dangerouslySetInnerHTML / v-html / {@html}）\nexport function renderUnsafeComment(container: HTMLElement, item: UnsafeCommentItem): void {\n  container.innerHTML =\n    `<article>` +\n    `<strong>${item.authorName}</strong>` +\n    `<p>${item.bodyHtml}</p>` +\n    `<a href=\"${item.homepageUrl}\">访问作者主页</a>` +\n    `</article>`;\n}\n\n// 违规二：依赖脆弱正则黑名单充当“净化器”，仍直接写入 HTML 注入点\nexport function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: string): void {\n  const superficiallyStripped = rawHtml.replace(/<iframe[\\s\\S]*?<\\/iframe>/gi, '');\n  container.innerHTML = superficiallyStripped;\n}\n```",
     "exceptionsDetail": "- 仅当业务明确需要保留有限富文本排版（如受控帮助中心正文、公告编辑器输出）时，允许通过集中封装、经安全评审的 DOM 级白名单净化器渲染受控 HTML，并须同步收敛允许标签、属性与安全协议。\n- 完全由仓库内受审源代码在构建期静态生成、且不包含任何运行期外部输入插值的静态只读片段（如内置静态图标模板），经评审确认无外部数据流入后可按静态资源管理。",
-    "verificationBoundary": "- **仅人工评审与项目安全测试（`manual-only`）**：本仓未启用覆盖多框架模板的通用安全静态分析规则；工程中应结合源码扫描（检索 `innerHTML`、`insertAdjacentHTML`、`dangerouslySetInnerHTML`、`v-html`、`{@html}`）、安全评审以及针对净化封装和协议白名单的单元测试落实防线。\n- **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。"
+    "verificationBoundary": "- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。\n- **人工评审边界（`manual`）**：净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。\n- **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。"
   },
   "exceptions": {
     "allowed": true,
@@ -55,13 +55,54 @@
   },
   "verification": {
     "methods": [
+      "static",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "危险 HTML 注入点的数据来源可信度、动态链接协议白名单及富文本净化器策略难以由本仓当前通用静态规则完整判定，须结合全仓关键词检索、人工安全评审及针对性单元测试共同验证。",
-    "checkers": [],
-    "fixtures": [],
-    "tests": [],
+    "coverage": "partial",
+    "coverageSummary": "绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML，Vue 模板由 vue/no-v-html 查；净化后真要用须带理由 eslint-disable 登记豁免。净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍靠安全评审与测试。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（危险注入点绊线；豁免须带理由 eslint-disable 登记）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "node-js-scripts",
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-vue",
+        "ruleKey": "vue/no-v-html",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/vue-nuxt/app/app.vue"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-sec-001-text-content.ts",
+      "fixtures/lint/violations/fe-sec-001-sinks.tsx",
+      "fixtures/lint/compliant/fe-sec-001-no-v-html.vue",
+      "fixtures/lint/violations/fe-sec-001-v-html.vue"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs"
+    ],
     "manualReviewPoints": [
       "检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点",
       "核查用户输入、URL 参数、接口返回文本、错误消息与本地缓存是否默认经由 textContent 或框架默认转义插值输出，未通过拼接 HTML 字符串渲染普通文本",
@@ -77,7 +118,7 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
       "section": "Output Encoding; HTML Sanitization; Safe Sinks",
       "appliesToVersion": "OWASP Cheat Sheet Series (Verified 2026-12-25)",
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-27",
       "basis": "OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。",
       "boundary": "仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。"
     },
@@ -88,7 +129,7 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML",
       "section": "Security considerations (prefer textContent or DOM APIs over innerHTML)",
       "appliesToVersion": "DOM Parsing / MDN (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。",
       "boundary": "MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。"
     },
@@ -96,10 +137,10 @@
       "key": "owasp-xss-prevention",
       "type": "INDUSTRY",
       "name": "OWASP — Cross Site Scripting (XSS) Defense Reference",
-      "url": "https://owasp.org/www-community/attacks/xss/",
+      "url": "https://community.owasp.org/attacks/xss/",
       "section": "XSS overview; How to Protect Yourself and links to dedicated prevention guidance",
       "appliesToVersion": "OWASP Community XSS overview (Verified 2026-12-25)",
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-27",
       "basis": "OWASP XSS 概览页用于说明 XSS 的攻击类别、常见注入上下文和防护入口，并引导读者使用专门的防护指南。",
       "boundary": "概览页不作为 Output Encoding、HTML Sanitization 或 Safe Sinks 具体章节的依据；这些要求以 owasp-html-sanitization 登记的防护指南为准。"
     },

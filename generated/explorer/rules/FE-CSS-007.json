@@ -70,7 +70,7 @@
       "url": "https://www.w3.org/TR/css-values-4/#viewport-relative-lengths",
       "section": "6.1.2 Viewport-percentage Lengths / Large, Small, and Dynamic Viewport Sizes",
       "appliesToVersion": "Working Draft (2024-03-12)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "动态视口尺寸会考虑浏览器界面变化，覆盖内容的键盘未必影响视口单位。",
       "boundary": "dvh 不保证当前输入框不被软键盘遮挡。"
     },
@@ -81,7 +81,7 @@
       "url": "https://www.w3.org/TR/css-env-1/",
       "section": "2.1 Safe area inset variables / 3 env()",
       "appliesToVersion": "First Public Working Draft (2025-09-23)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "安全区域变量描述视口边缘到安全矩形的距离。",
       "boundary": "边距可能为零，不代表键盘高度。"
     }

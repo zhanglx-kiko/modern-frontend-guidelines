@@ -73,7 +73,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-date.parse",
       "section": "21.4.1.32 Date Time String Format / 21.4.3.2 Date.parse",
       "appliesToVersion": "ECMA-262 17th edition (2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "标准格式未带偏移时，纯日期按 UTC 解析，带时间的形式按本地时间解析。",
       "boundary": "该规则不保证非标准输入一致。"
     },
@@ -84,7 +84,7 @@
       "url": "https://tc39.es/ecma402/#sec-createdatetimeformat",
       "section": "11.1.2 CreateDateTimeFormat / timeZone option",
       "appliesToVersion": "ECMA-402 2027 draft",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。",
       "boundary": "格式化无法决定业务日归属。登记版本为 ECMA-402 2027 draft，与本仓其余 2026 口径不一致且未在线核验，1.0 定稿前须统一版本口径后才可作定稿依据。"
     }

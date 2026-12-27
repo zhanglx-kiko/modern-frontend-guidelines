@@ -82,7 +82,7 @@
       "url": "https://nextjs.org/docs/app/api-reference/file-conventions/page",
       "section": "Props / params / searchParams",
       "appliesToVersion": "Next.js 16.x App Router",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "App Router 页面参数是 Promise。searchParams 解析为普通对象，重复项可能为数组。",
       "boundary": "不适用于 Pages Router，也不把页面参数的类型套在客户端路由钩子上。"
     },
@@ -93,7 +93,7 @@
       "url": "https://nextjs.org/docs/app/api-reference/file-conventions/loading",
       "section": "Behavior / Navigation",
       "appliesToVersion": "Next.js 16.x App Router",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "loading 文件提供路由段的等待界面。导航可以中断，共享布局依然可交互。",
       "boundary": "要求保留退路是可用性选择，不规定统一骨架屏。"
     }

@@ -74,7 +74,7 @@
       "url": "https://svelte.dev/docs/svelte/each",
       "section": "Keyed each blocks",
       "appliesToVersion": "Svelte 5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "带键 each 根据每项唯一的键移动、添加或移除节点。",
       "boundary": "重排复用实例不能保证移除后再插入仍保留状态。"
     },
@@ -85,7 +85,7 @@
       "url": "https://svelte.dev/docs/svelte/key",
       "section": "Destroying and recreating the contents of a key block",
       "appliesToVersion": "Svelte 5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "key 块的表达式改变时销毁并重建块内内容。",
       "boundary": "需要重建的范围由组件的资源和状态决定。"
     }

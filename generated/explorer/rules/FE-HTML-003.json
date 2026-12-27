@@ -72,7 +72,7 @@
       "url": "https://html.spec.whatwg.org/multipage/sections.html#the-h1,-h2,-h3,-h4,-h5,-and-h6-elements",
       "section": "4.3.6 Heading levels / 4.3.11 Headings and outlines",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "h1 到 h6 的数字表达标题级别，文档大纲由标题组织。",
       "boundary": "单一页面主标题是这里的组织建议。"
     },

@@ -69,7 +69,7 @@
       "url": "https://google.aip.dev/158",
       "section": "AIP-158, Guidance / Opacity / Expiring page tokens",
       "appliesToVersion": "AIP-158 (Approved)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Google AIP-158 约定页令牌不透明，允许短页或空页后继续返回令牌，除页大小外续查参数须一致。",
       "boundary": "这是一种接口约定。末页标记、页大小变化和过期策略以业务接口为准。"
     },

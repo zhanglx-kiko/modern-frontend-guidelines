@@ -72,7 +72,7 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
       "section": "SameSite Cookie Attribute / Synchronizer Token Pattern",
       "appliesToVersion": "OWASP Cheat Sheet Series",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "本条仅引用 SameSite Cookie 属性与同步令牌（Synchronizer Token）两部分：会话写入可采用服务端校验的同步令牌，SameSite 能提供额外防护。",
       "boundary": "令牌模式依赖会话契约，不要求所有认证方案使用同一机制。Cookie 属性判据、Origin/Fetch Metadata 与 CORS 细节为本条 LX 清单，来源登记尚无 OWASP Session Management / CORS 条目，补登记前不得冒充其原文。"
     },
@@ -83,7 +83,7 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html",
       "section": "Storage APIs / Local Storage",
       "appliesToVersion": "OWASP Cheat Sheet Series",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "同源脚本能读本地存储中的会话标识。",
       "boundary": "可读性与服务端授予权限是两件事。"
     },
@@ -94,7 +94,7 @@
       "url": "https://fetch.spec.whatwg.org/#fetch-method",
       "section": "§2.2.5 Requests / cache mode (no-store), 2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch), §5.2 BodyInit extraction for FormData, Body.blob(), §3.3 CORS protocol and credentials",
       "appliesToVersion": "Fetch Living Standard",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "请求凭据模式和跨源响应共享是不同判断。",
       "boundary": "浏览器限制脚本读取响应，不能据此认定服务端没有收到写入。"
     },

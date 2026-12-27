@@ -85,7 +85,7 @@
       "url": "https://angular.dev/api/core/DestroyRef",
       "section": "DestroyRef.onDestroy(callback) lifecycle cleanup hook · DestroyRef API / onDestroy / destroyed",
       "appliesToVersion": "Angular 22.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Angular 22 官方 DestroyRef API 文档规定可通过 inject(DestroyRef) 与 destroyRef.onDestroy(...) 将 DOM 监听、Observer、定时器与 AbortController 等非 RxJS 资源绑定到宿主销毁周期自动清理。",
       "boundary": "适用于 Angular 依赖注入管理的组件、指令与非根服务；应用级 providedIn: root 单例仅在应用销毁时触发 DestroyRef。"
     },
@@ -96,7 +96,7 @@
       "url": "https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed",
       "section": "takeUntilDestroyed(destroyRef?) — injection context vs explicit DestroyRef parameter · takeUntilDestroyed API / destroyRef parameter",
       "appliesToVersion": "Angular 22.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Angular takeUntilDestroyed 在对应上下文销毁时完成数据流。可在注入上下文内省略参数，普通事件回调等注入上下文之外的调用需传入已有的 DestroyRef。",
       "boundary": "仅适用于 RxJS Observable 订阅清理；模板 AsyncPipe 与 toSignal() 已内置销毁绑定。"
     },
@@ -107,7 +107,7 @@
       "url": "https://angular.dev/reference/versions",
       "section": "Actively supported versions matrix (Angular 22.x.x: Node ^22.22.3 || ^24.15.0 || ^26.0.0, TypeScript >=6.0.0 <6.1.0, RxJS ^6.5.3 || ^7.4.0)",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript >=6.0.0 <6.1.0 与 RxJS ^6.5.3 || ^7.4.0。",
       "boundary": "本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。"
     },

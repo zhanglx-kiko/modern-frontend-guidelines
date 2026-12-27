@@ -78,7 +78,7 @@
       "url": "https://vuejs.org/guide/essentials/watchers.html",
       "section": "Side Effect Cleanup (onWatcherCleanup in Vue 3.5+ vs onCleanup callback argument) · Side Effect Cleanup / Callback Flush Timing / Stopping a Watcher",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue 官方文档在 Watchers 清理章节中以 AbortController 演示在参数变更时清理旧请求，佐证参数驱动视图存在过期请求竞态问题。",
       "boundary": "框架清理钩子与 AbortController 主要用于释放网络资源，属于可选优化手段；即使底层无法取消或取消过晚，状态层仍须通过不可复用的请求代次判定过期结果，不能仅依赖框架特定 API。"
     },

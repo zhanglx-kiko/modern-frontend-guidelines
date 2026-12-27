@@ -74,7 +74,7 @@
       "url": "https://react.dev/reference/react/memo",
       "section": "Minimizing props changes / Specifying a custom comparison function / Pitfall",
       "appliesToVersion": "React 19.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "memo 默认用 Object.is 逐项比较 props。自定义比较须考虑函数，否则子组件可能一直使用旧闭包。",
       "boundary": "memo 是性能优化，不能依赖跳过渲染保证业务正确。"
     }

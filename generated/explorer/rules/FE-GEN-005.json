@@ -73,7 +73,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-optional-chains",
       "section": "13.3.9 Optional Chains / Runtime Semantics: Evaluation",
       "appliesToVersion": "ECMA-262 17th edition (2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "可选链可把空基值的读取短路为 undefined。",
       "boundary": "语言不会替业务决定缺失值的含义。"
     },

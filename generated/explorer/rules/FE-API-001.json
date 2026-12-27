@@ -87,7 +87,7 @@
       "url": "https://fetch.spec.whatwg.org/#fetch-method",
       "section": "§2.2.5 Requests / cache mode (no-store), 2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch), §5.2 BodyInit extraction for FormData, Body.blob(), §3.3 CORS protocol and credentials",
       "appliesToVersion": "Fetch Living Standard",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "WHATWG Fetch Standard（2.2.3 Statuses、5.3 Body mixin、5.4 Request class、5.5 Response class、5.6 Fetch methods / #dom-global-fetch / #abort-fetch）规定：fetch(input, init) 先调用 Request 构造器解析 URL、方法、请求头与 body（失败则拒绝），再检查 signal.aborted 并以 signal.reason 拒绝；构造成功后发包阶段的断网、DNS、TLS、CORS 或 CSP 阻断均以不透明 TypeError 拒绝；收到 4xx/5xx 时正常 resolve 且 response.ok 仅判定 200-299；204/205/304 属于 null body status；读取/解析 body 可能因流错误或 body 不可用抛出 TypeError、因中止以 reason 拒绝或因非法 JSON 抛出 SyntaxError。",
       "boundary": "Fetch 标准并不定义统一的业务错误分类枚举（将各阶段归类为 request-error/network/http/body-read/invalid-json/invalid-contract 是凌霄版工程约定，不是 WHATWG 强制要求）；Fetch 标准也不在 JS 层细分 DNS/TLS/CORS/断网等传输故障，因此禁止用浏览器或 Node 英文错误消息正则伪造细分契约；具体状态码与空响应体规则须由接口契约界定。"
     },
@@ -98,7 +98,7 @@
       "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
       "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
       "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "WHATWG DOM Living Standard（AbortSignal #dom-abortsignal-aborted / #dom-abortsignal-reason / #dom-abortsignal-abort）规定：AbortSignal.abort(reason) 允许传入任意自定义 reason（如普通 Error 或字符串），仅在未提供 reason 时默认构造 AbortError DOMException。",
       "boundary": "数据访问层接收外部 AbortSignal 时必须基于 signal.aborted 识别取消并保留原始 signal.reason，不得因 reason.name !== \"AbortError\" 而将其误归类为网络失败或请求构造错误。"
     },
@@ -109,7 +109,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
       "section": "Type Assertions / Non-null Assertion Operator (Postfix !)",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "TypeScript 官方手册 Everyday Types 明确指出：类型断言（as）在编译期会被完全擦除，不会生成任何运行期检查。",
       "boundary": "TypeScript strict 编译检查仅保障程序内部类型一致，无法约束外部网络或静态文件实际返回的字节内容。"
     },
@@ -120,7 +120,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
       "section": "Type predicates / Discriminated unions / The never type / Exhaustiveness checking",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "TypeScript 官方手册 Narrowing 说明应通过运行期类型守卫（typeof、in、类型谓词与显式检查函数）将外部 unknown 载荷安全收窄为强类型领域对象。",
       "boundary": "该来源仅界定 TypeScript 编译期类型收窄与运行期类型守卫模式本身；JSON Schema minLength 长度语义由 JSON Schema Draft-07 与 Ajv 来源界定，纯空白拒绝、trim() 有效长度与生成前一致性等额外要求归属凌霄版 LX 工程约束。"
     },
@@ -128,10 +128,10 @@
       "key": "json-schema-draft-07-validation",
       "type": "STANDARD",
       "name": "JSON Schema Validation (Draft-07) — draft-handrews-json-schema-validation-01",
-      "url": "https://json-schema.org/draft-07/draft-handrews-json-schema-validation-01.html#rfc.section.6.3.2",
+      "url": "https://json-schema.org/draft-07/draft-handrews-json-schema-validation-01#rfc.section.6.3.2",
       "section": "6.3.2 minLength (#rfc.section.6.3.2), 6.1.2 enum, 6.3.3 pattern, 6.5.3 required, 6.5.6 additionalProperties",
       "appliesToVersion": "Draft-07 (2018-03-19, draft-handrews-json-schema-validation-01)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "JSON Schema Validation Draft-07（draft-handrews-json-schema-validation-01，§6.3.2 minLength、§6.1.2 enum、§6.3.3 pattern、§6.5.3 required、§6.5.6 additionalProperties）规定：minLength 的字符串长度按 RFC 7159 定义的 Unicode 字符（码点）数量计算，而非 UTF-16 码元数量（JS String.length）。",
       "boundary": "JSON Schema Draft-07 仅规定结构契约与原始字符串 Unicode 码点长度下限，并不要求拒绝纯空白字符串或校验 trim() 后的有效长度；超出 Schema 的非空白业务约束与业务不变量属于凌霄版 LX 工程要求，不可包装为 JSON Schema 强制规定。"
     },
@@ -142,7 +142,7 @@
       "url": "https://ajv.js.org/json-schema.html#maxlength-minlength",
       "section": "Keywords for strings — maxLength / minLength (#maxlength-minlength)",
       "appliesToVersion": "Ajv 8.20.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Ajv 官方 JSON Schema 文档（#maxlength-minlength）明确说明：minLength/maxLength 将 Unicode 代理对计为单个字符，并将由多个码点组成的字素簇（grapheme clusters）按码点数计为多个字符。",
       "boundary": "用于明确字素簇不合并与代理对按码点计数的工具行为口径；仅对应 Schema 长度关键词校验，不涵盖业务层非空白校验或数据不变量。"
     },
@@ -153,7 +153,7 @@
       "url": "https://github.com/ajv-validator/ajv/blob/v8.20.0/lib/runtime/ucs2length.ts",
       "section": "lib/runtime/ucs2length.ts (default ucs2length invoked by lib/vocabularies/validation/limitLength.ts)",
       "appliesToVersion": "Ajv 8.20.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "经核对 Ajv v8.20.0 源码（lib/runtime/ucs2length.ts 与 lib/vocabularies/validation/limitLength.ts）及本仓锁定安装的 node_modules/ajv@8.20.0：默认选项下 minLength 调用 ucs2length，将合法 UTF-16 高/低代理对（0xD800–0xDBFF + 0xDC00–0xDFFF）计为 1、BMP 字符与孤立代理码元各计为 1，不执行 Unicode 归一化或字素簇折叠。",
       "boundary": "本仓运行期解析器与源校验器据此与锁定的 Ajv 8.20.0 保持精确一致；该源码行为属于特定校验器版本实现细节，不替代业务非空白约束或跨版本假设。"
     },
@@ -164,7 +164,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
       "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410",
       "appliesToVersion": "RFC 9110 (June 2022)",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "RFC 9110 §8.3 说明 Content-Type 指明表示的媒体类型，缺少时接收方可视为二进制或检查数据。§15.4.5 的 304 表示条件请求可复用已有表示，§15.3.3 的 202 表示接受处理而非处理完成。",
       "boundary": "HTTP 并未要求所有端点拒绝缺少 Content-Type 的响应。状态码也无法替代端点的业务回执。"
     },
@@ -175,7 +175,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc8259.html#section-6",
       "section": "§4 Objects, §6 Numbers, §8.1 Character Encoding, §11 IANA Considerations",
       "appliesToVersion": "RFC 8259 (December 2017)",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "RFC 8259 §8.1 和 §11 规定开放系统间交换的 JSON 采用 UTF-8，注册媒体类型为 application/json，未定义 charset 参数。",
       "boundary": "本样板接受常见的 UTF-8 参数写法，不要求服务器附带该参数。其他 JSON 媒体类型能否使用由具体端点约定。"
     },

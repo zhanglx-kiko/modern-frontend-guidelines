@@ -73,7 +73,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-functions-and-classes.html#sec-function-definitions",
       "section": "15.2 InstantiateOrdinaryFunctionExpression / 15.3 InstantiateArrowFunctionExpression",
       "appliesToVersion": "ECMA-262 17th edition (2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "闭包通过词法环境解析外层绑定。",
       "boundary": "创建回调不会自动冻结它访问的对象。"
     },
@@ -84,7 +84,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.prototype.sort",
       "section": "23.1.3.30 Array.prototype.sort",
       "appliesToVersion": "ECMA-262 17th edition (2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "sort 会对原数组执行写入。",
       "boundary": "在副本上排序是保留输入顺序的一种方式。"
     },

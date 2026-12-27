@@ -40,7 +40,7 @@
     "compliantExamples": "```ts\n// 1. 真实浏览器主流程验收（无网络 Mock，基于真实 HTTP 与用户可见行为断言）\nimport { expect, test } from '@playwright/test';\n\ntest('loads real rule detail via same-origin HTTP and updates visible heading', async ({\n  page\n}) => {\n  const indexResp = page.waitForResponse(\n    (res) => res.url().endsWith('/index.json') && res.status() === 200\n  );\n  await page.goto('/');\n  await indexResp;\n\n  const detailResp = page.waitForResponse(\n    (res) => res.url().endsWith('/rules/FE-HTML-001.json') && res.status() === 200\n  );\n  // 合规：按角色与可见文本定位，不用 CSS 类名/id（data-* 仅在无语义锚点时作最后手段并注明）\n  await page.getByRole('button', { name: /FE-HTML-001/ }).click();\n  await detailResp;\n\n  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001');\n  await expect(page.getByRole('heading', { name: /FE-HTML-001/ })).toBeVisible();\n});\n```\n\n```ts\n// 2. 路由拦截防吞错：仅在观测到真实客户端 ERR_ABORTED 证据时判定中止，其余错误必须抛出\ninterface StrictRoute {\n  request(): { failure(): { errorText: string } | null };\n  fulfill(data: { status: number; body: string }): Promise<void>;\n}\n\nexport async function fulfillStrictRoute(\n  route: StrictRoute,\n  buildPayload: () => { status: number; body: string },\n  // 必须与本次请求绑定：调用方按 request 对象登记 requestfailed 观测，禁止全局布尔标记串到其他请求\n  observedAbortForThisRequest: () => boolean\n): Promise<'fulfilled' | 'aborted-by-client'> {\n  // 载荷构造或夹具读取失败直接向外传播，绝不吞掉\n  const payload = buildPayload();\n  try {\n    await route.fulfill(payload);\n    return 'fulfilled';\n  } catch (error) {\n    const errText = route.request().failure()?.errorText ?? '';\n    // 合规：同一请求的双证据同时成立才归类为客户端中止；任一单独成立都向上抛\n    if (observedAbortForThisRequest() && errText.includes('ERR_ABORTED')) {\n      return 'aborted-by-client';\n    }\n    throw error;\n  }\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规 1：全量 Mock 接口、固定 sleep 且只拍静态截图，却宣称端到端集成已验证\ntest('fake integration check', async ({ page }) => {\n  await page.route('**/api/**', async (route) => {\n    try {\n      const body = buildBrokenFixture(); // 违规 2：此处抛错被下方 catch 静默吞掉！\n      await route.fulfill({ status: 200, body });\n    } catch {\n      // 误将一切测试代码异常当作客户端取消，测试永远假绿\n    }\n  });\n\n  await page.goto('/');\n  await page.waitForTimeout(1000);\n  await page.screenshot({ path: 'proof.png' });\n});\n```\n\n上述反例同时触犯多项红线：用全量 Mock 与单张静态截图代替真实 HTTP 与用户行为断言、依赖固定时间等待、并在路由拦截回调里用空 `catch` 静默吞掉了测试代码自身异常。",
     "exceptionsDetail": "- 当自动化测试环境出于安全或计费限制无法直连真实第三方外部服务（如银行支付网关、短信供应商）时，可在边界层接入符合真实接口 Schema 的契约替身，但必须明确声明该范围不属于真实外部联调验证。\n- 真实后端要求分级：核心读取/写入主流程至少一条走真实同源 HTTP 或真实测试后端；其余流程可用受控契约替身，但须在用例与报告中明示替身边界，不得把替身结果表述为真实联调结论。\n- 路由回调禁止吞掉测试自身异常以及禁止用纯截图替代行为断言**不设例外**。",
-    "verificationBoundary": "让响应返回成功但回读仍是旧值作为反例。用同一对象和版本断言，故障用例应失败，正常对照通过。报告分别记录真实浏览器、替身数据、实际服务及未验证边界。\n\n- **单元测试（`unit`）**：`tests/unit/route-control.test.ts` 对 `tests/e2e/route-control.ts` 执行负向与正向验证，证明文件缺失（`ENOENT`）、载荷构造抛错及无客户端取消证据的 `route.fulfill` 错误均会被严格传播，仅在观测到真实 `requestfailed` + `net::ERR_ABORTED` 时才归类为客户端取消。\n- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选、键盘导航、焦点恢复与 `320px` 窄屏无溢出。\n- **人工评审边界（`manual`）**：新业务用例是否存在隐性状态污染、过度 Mock 或交付报告夸大集成范围，仍需在代码评审中结合测试源码与交付证据核对。"
+    "verificationBoundary": "让响应返回成功但回读仍是旧值作为反例。用同一对象和版本断言，故障用例应失败，正常对照通过。报告分别记录真实浏览器、替身数据、实际服务及未验证边界。\n\n- **单元测试（`unit`）**：`tests/unit/route-control.test.ts` 对 `tests/e2e/route-control.ts` 执行负向与正向验证，证明文件缺失（`ENOENT`）、载荷构造抛错及无客户端取消证据的 `route.fulfill` 错误均会被严格传播，仅在观测到真实 `requestfailed` + `net::ERR_ABORTED` 时才归类为客户端取消。\n- **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选、键盘导航、焦点恢复与 `320px` 窄屏无溢出。\n- **静态检查切片（`static`，`partial`）**：`it`/`test`/`describe` 的 `.only`（含 `test.describe.only`）由选择器拦截，提交进仓会被拦，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：Mock 边界、断言质量查不到；新业务用例是否存在隐性状态污染、过度 Mock 或交付报告夸大集成范围，仍需在代码评审中结合测试源码与交付证据核对。"
   },
   "exceptions": {
     "allowed": true,
@@ -53,17 +53,39 @@
   },
   "verification": {
     "methods": [
+      "static",
       "unit",
       "browser",
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "tests/unit/route-control.test.ts 验证受控 Playwright 路由拦截绝不吞掉文件读取失败、载荷构造报错或无客户端取消证据的异常；tests/e2e/rule-explorer.real.spec.ts 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选与键盘焦点行为；具体业务测试的隔离性与替身边界声明仍需人工评审。",
-    "checkers": [],
-    "fixtures": [],
+    "coverageSummary": "选择器查 it/test/describe .only（含 test.describe.only），提交进仓会被拦；Mock 边界、断言质量、测试隔离性查不到，仍靠评审与既有 unit/e2e 证据。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（.only 在测试文件命中）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "unit-test-ts",
+          "node-js-scripts"
+        ],
+        "targetPaths": [
+          "tests/unit/contracts.test.ts",
+          "scripts/generate.mjs"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-test-002-no-only.test.ts",
+      "fixtures/lint/violations/fe-test-002-only.test.ts"
+    ],
     "tests": [
       "tests/unit/route-control.test.ts",
-      "tests/e2e/rule-explorer.real.spec.ts"
+      "tests/e2e/rule-explorer.real.spec.ts",
+      "scripts/verify-fixtures.mjs"
     ],
     "manualReviewPoints": [
       "核对测试断言聚焦用户可见文本、ARIA 角色、焦点落点、真实状态流转或真实数据契约，未紧耦合于私有内部字段或仅靠静态截图判定通过",
@@ -80,7 +102,7 @@
       "url": "https://playwright.dev/docs/test-assertions",
       "section": "Web-first auto-retrying assertions (user-visible text, ARIA state, focus)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Playwright 1.66.0 Assertions 官方文档明确倡导使用面向用户可见文本、ARIA 角色、属性与焦点的 web-first 自动重试断言，避免依赖易碎内部实现或固定 sleep。",
       "boundary": "Playwright Assertions 聚焦浏览器层断言机制；测试隔离纪律、真实主流程与 Mock 分界以及交付口径限制由凌霄版工程规则统一界定。"
     },
@@ -91,7 +113,7 @@
       "url": "https://playwright.dev/docs/network",
       "section": "Mock APIs / Intercept network requests (page.route, requestfailed, waitForResponse)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Playwright Network 官方文档提供 page.route() 拦截、waitForResponse 与 requestfailed 事件监听能力，可在真实浏览器中观测客户端发包、响应处理与真实取消证据。",
       "boundary": "路由拦截适合验证故障注入与异步时序，不得替代无 Mock 的真实同源/后端主流程验证，且拦截回调内不得吞掉测试代码自身异常。"
     },
@@ -102,7 +124,7 @@
       "url": "https://vitest.dev/guide/learn/async",
       "section": "Testing Asynchronous Code (async/await, Promise control, deterministic unit assertions)",
       "appliesToVersion": "Vitest 5.1.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vitest 5.1.2 异步测试指南支持针对 Promise 结算、异常传播与纯逻辑边界编写毫秒级确定性单元测试。",
       "boundary": "纯 Node 或仿真 DOM 环境的单元测试无法替代真实浏览器渲染、真实 HTTP 请求、键盘焦点顺序与窄屏布局重排验证。"
     },

@@ -105,7 +105,7 @@
       "url": "https://react.dev/reference/rules/rules-of-hooks",
       "section": "Only call Hooks at the top level & Only call Hooks from React functions",
       "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React 19 官方 Rules of Hooks 规定传统 Hook 只能在 React 函数组件或自定义 Hook 的顶层无条件调用，确保每次渲染的 Hook 调用链顺序稳定一致。",
       "boundary": "适用于 React 函数组件与以 use 命名的自定义 Hook；不得套用为其他框架组合式函数（如 Vue Composables）的通用语法限制。"
     },
@@ -116,7 +116,7 @@
       "url": "https://react.dev/reference/react/use",
       "section": "use(resource) / Caveats / Troubleshooting uncached promises and try-catch",
       "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React 19 官方 use API 参考明确说明 use(Promise | Context) 与传统 Hook 不同，允许在 if 条件分支、早退逻辑之后以及循环语句中调用，但仍须位于组件或自定义 Hook 内部。",
       "boundary": "该条件调用例外仅适用于 React 19 内置 use() API，不放宽 useState、useEffect、useMemo、useRef、useContext 或自定义 Hook 的顶层调用约束。"
     },
@@ -127,7 +127,7 @@
       "url": "https://react.dev/reference/eslint-plugin-react-hooks",
       "section": "lints/rules-of-hooks & lints/exhaustive-deps",
       "appliesToVersion": "eslint-plugin-react-hooks 7.1.1 (ESLint 10)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "官方 eslint-plugin-react-hooks 7.x 的 react-hooks/rules-of-hooks 规则可对传统 Hook 调用位置和 React 19 use() 语义提供静态诊断。",
       "boundary": "静态规则依赖组件与自定义 Hook 的标准命名约定（大驼峰组件名、use 前缀 Hook 名）；命名不规范或动态高阶封装可能导致误报或漏报。"
     }

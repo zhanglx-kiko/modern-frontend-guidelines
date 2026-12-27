@@ -41,7 +41,7 @@
     "compliantExamples": "```html\n<a href=\"/report/7\"> <img src=\"/icons/report.svg\" alt=\"\" />查看七月报表 </a>\n<figure>\n  <img src=\"/charts/q3.svg\" alt=\"七月退款最多，八月起逐月回落\" />\n  <figcaption>第三季度退款笔数，七月 12 笔，八月 8 笔，九月 3 笔。</figcaption>\n</figure>\n<video controls src=\"/training.mp4\">\n  <track kind=\"captions\" src=\"/training.zh.vtt\" srclang=\"zh\" label=\"简体中文\" default />\n</video>\n```",
     "nonCompliantExamples": "```html\n<a href=\"/report/7\"><img src=\"/icons/report.svg\" alt=\"\" /></a>\n<img src=\"/charts/q3.svg\" alt=\"q3.svg\" />\n<!-- 本片含操作讲解，无同步字幕 -->\n<video controls src=\"/training.mp4\"></video>\n```",
     "exceptionsDetail": "装饰性插图无需口述。若媒体本身是已有文本的替代且明确标示，按适用成功准则核对具体豁免，不能仅因附近有文案就省略。",
-    "verificationBoundary": "关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。\n\n本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。"
+    "verificationBoundary": "关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。\n\n本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。\n\n- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截（`alt=\"\"` 装饰图放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Vue 模板 `img` 查不到，仍靠评审。"
   },
   "exceptions": {
     "allowed": true,
@@ -53,13 +53,40 @@
   },
   "verification": {
     "methods": [
+      "static",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。",
-    "checkers": [],
-    "fixtures": [],
-    "tests": [],
+    "coverage": "partial",
+    "coverageSummary": "选择器查 JSX img 缺 alt（alt=\"\" 装饰图放行，只查属性存在）；alt 写得对不对、视频字幕、Vue 模板 img 查不到，媒体等价信息仍靠评审。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "react-tsx",
+          "unit-test-ts",
+          "node-js-scripts"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "tests/unit/contracts.test.ts",
+          "scripts/generate.mjs"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-html-004-img-alt.tsx",
+      "fixtures/lint/violations/fe-html-004-img-alt.tsx"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs"
+    ],
     "manualReviewPoints": [
       "关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。"
     ]
@@ -72,7 +99,7 @@
       "url": "https://www.w3.org/WAI/tutorials/images/",
       "section": "Informative / Decorative / Functional / Complex images",
       "appliesToVersion": "WAI Web Accessibility Tutorials",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "WAI 按信息、装饰、功能和复杂图像说明替代文本的选择。",
       "boundary": "同一图标在不同上下文中可有不同替代文本。"
     },
@@ -83,7 +110,7 @@
       "url": "https://www.w3.org/WAI/media/av/",
       "section": "Captions, Transcripts, Description of Visual Information",
       "appliesToVersion": "WAI media guidance",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "字幕涵盖理解内容所需的语音和声音，视觉信息也可能需要描述。",
       "boundary": "指导材料不单独设定项目合规级别。"
     },
@@ -94,7 +121,7 @@
       "url": "https://www.w3.org/TR/WCAG22/",
       "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。",
       "boundary": "需核对预录、直播、纯音频等适用条件和例外。"
     }

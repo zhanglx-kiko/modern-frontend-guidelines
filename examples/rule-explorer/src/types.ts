@@ -62,7 +62,8 @@ export type TargetScopeId =
   | 'react-tsx'
   | 'vue-sfc'
   | 'angular-ts'
-  | 'svelte-sfc';
+  | 'svelte-sfc'
+  | 'repo-root';
 
 export interface RuleCheckerBinding {
   readonly tool: string;
@@ -74,6 +75,7 @@ export interface RuleCheckerBinding {
   readonly requiredOptions?: Readonly<Record<string, unknown>>;
   readonly targetScopes?: readonly TargetScopeId[];
   readonly targetPaths?: readonly string[];
+  readonly excludedScopes?: readonly TargetScopeId[];
 }
 
 export interface RuleVerification {

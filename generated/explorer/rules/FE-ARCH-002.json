@@ -69,10 +69,10 @@
       "key": "npm-cli-ci",
       "type": "OFFICIAL",
       "name": "npm CLI Documentation — npm ci",
-      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci/",
       "section": "Clean install strictly from package-lock.json without mutating lockfile",
       "appliesToVersion": "npm 11.21",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "npm CLI 关于 npm ci 与锁文件严格一致性的机制表明，共享同一依赖树的工程要求锁文件与依赖图高度自洽；当多工程存在无法调和的主版本冲突时，应以独立安装边界隔离而非使用强装参数硬合。",
       "boundary": "npm 文档仅定义锁文件与干净安装行为，不规定项目必须采用单包、Workspace 或多仓；仓库拓扑权衡与渐进迁移策略属于凌霄版参考级架构建议。"
     },

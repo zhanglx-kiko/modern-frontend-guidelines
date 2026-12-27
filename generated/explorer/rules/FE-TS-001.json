@@ -107,7 +107,7 @@
       "url": "https://typescript-eslint.io/rules/no-floating-promises/",
       "section": "Options: ignoreVoid (default true; Lingxiao sets false), ignoreIIFE",
       "appliesToVersion": "typescript-eslint 8.76.0 (TypeScript >=4.8.4 <6.1.0)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "typescript-eslint 8.76.0 的类型感知规则 @typescript-eslint/no-floating-promises 可识别未 await、未 return 且未附带拒绝处理的 Promise 表达式；本手册显式配置 ignoreVoid: false。",
       "boundary": "工具默认配置将 ignoreVoid 设为 true，本手册基于工程可靠性主动收紧为 false；该规则仅保证语法与类型层面对 Promise 进行了挂载处理，不能证明业务异常恢复逻辑正确或完整。"
     },
@@ -118,7 +118,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-promise.all",
       "section": "27.2.4.1 Promise.all (#sec-promise.all) & 27.2.4.2 Promise.allSettled (#sec-promise.allsettled) / Promise.prototype.then (#sec-promise.prototype.then) / NewPromiseReactionJob (#sec-newpromisereactionjob)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝。",
       "boundary": "这是链式处理的运行语义，类型感知规则只能覆盖部分调用形态。"
     },

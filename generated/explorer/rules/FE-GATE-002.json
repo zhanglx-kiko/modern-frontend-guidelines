@@ -78,7 +78,7 @@
       "url": "https://eslint.org/docs/latest/use/configure/debug",
       "section": "Print a File’s Calculated Configuration",
       "appliesToVersion": "ESLint 10",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "用实际文件路径核对最终生效的 ESLint 配置。",
       "boundary": "仍需用正反例验证具体规则和退出状态。"
     },
@@ -100,7 +100,7 @@
       "url": "https://eslint.org/docs/latest/rules/no-unsafe-finally",
       "section": "Rule Details (ESLint 10.17.0 AST sentinel behavior for return/throw/break/continue)",
       "appliesToVersion": "ESLint 10.17.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "以 ESLint 10.17.0 的 no-unsafe-finally 官方文档与 AST 哨兵行为为例：静态规则对合法写法与违规写法具有明确诊断边界（如放行 finally 内局部函数 return、拦截逃出 finally 的控制流），必须依赖成对正反例与生产路径探针证明配置真实命中且无意外诊断。",
       "boundary": "eslint-no-unsafe-finally 仅作为本条门禁防伪机制的典型静态规则佐证实例，不代表本条仅适用于该单条 ESLint 规则。"
     }

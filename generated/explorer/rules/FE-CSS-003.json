@@ -75,7 +75,7 @@
       "url": "https://www.w3.org/TR/css-variables-1/",
       "section": "Defining Custom Properties (--*) and Using var() with Fallback",
       "appliesToVersion": "W3C Candidate Recommendation",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C CSS Custom Properties for Cascading Variables Module Level 1 定义了自定义属性（--*）的级联继承语义与 var(--token, fallback) 动态替换机制，使设计变量可在运行期按 DOM 子树或媒体查询切换而无须重写组件样式规则。",
       "boundary": "规范本身仅定义自定义属性的声明、继承与 var() 替换（含计算期无效回退行为），并不规定令牌分层命名法或组件样式隔离方案。"
     },
@@ -86,7 +86,7 @@
       "url": "https://www.w3.org/TR/css-cascade-5/",
       "section": "3 Shorthand Properties / 6.1 Cascade Sorting Order / 6.4.3 Layer Ordering",
       "appliesToVersion": "W3C Candidate Recommendation Snapshot (2022-01-13)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C CSS Cascading and Inheritance Level 5 定义了来源、!important、级联层（@layer）、选择器特异度与源码顺序的层叠裁决顺序，说明 !important 会反转正常层叠优先级、高特异度选择器会锁定覆盖成本。",
       "boundary": "规范说明了层叠裁决机制本身，并未禁止书写高特异度选择器或 !important；限制两者滥用属于凌霄版工程治理推荐规范。"
     },

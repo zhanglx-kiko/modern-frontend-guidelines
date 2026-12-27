@@ -72,7 +72,7 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html",
       "section": "Preventing Unvalidated Redirects and Forwards",
       "appliesToVersion": "OWASP Cheat Sheet Series",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "使用短标识映射受信目标能避免直接信任输入 URL。",
       "boundary": "客户端映射只约束界面入口，服务端重定向也要执行自己的校验。URL 解析口径（基址、编码规范化、userinfo/端口/IDN 等）为本条 LX 清单，来源登记尚无 WHATWG URL 条目，补登记前不得把清单细节冒充该标准原文。"
     },

@@ -75,7 +75,7 @@
       "url": "https://google.github.io/styleguide/tsguide.html",
       "section": "Naming / Comments / Keep try blocks focused / Module exports",
       "appliesToVersion": "Google TypeScript Style Guide (unversioned)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Google TypeScript Style Guide 仅作风格参考（收窄导出面、明确公共 API 边界）；领域分层与禁止深层导入的治理口径为 LX 决策，该来源不直接支撑分层禁令。",
       "boundary": "Google TypeScript Style Guide 属于企业工程风格指南（INDUSTRY），绝不冒充 ECMAScript 或 TypeScript 语言标准；领域分层约束与禁止跨模块深层内部耦合的具体治理口径由凌霄版工程实践确立。"
     },

@@ -74,7 +74,7 @@
       "url": "https://react.dev/reference/react-dom/components/input",
       "section": "Caveats / Controlling an input with a state variable / Troubleshooting",
       "appliesToVersion": "React DOM 19.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "受控文本框用字符串 value，复选框用布尔 checked。同一实例不能在受控与非受控之间切换。",
       "boundary": "React DOM 对原生 input 的要求。组件库可能另有明确的空值和事件协议。"
     },
@@ -85,7 +85,7 @@
       "url": "https://react.dev/reference/react/useDeferredValue",
       "section": "Deferring re-rendering for a part of the UI / Pitfall",
       "appliesToVersion": "React 19.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "useDeferredValue 可让慢视图稍后渲染，不减少每次输入产生的请求。",
       "boundary": "只有实测存在阻塞时才考虑延迟结果。"
     }

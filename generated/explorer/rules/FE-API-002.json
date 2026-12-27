@@ -84,7 +84,7 @@
       "url": "https://fetch.spec.whatwg.org/#fetch-method",
       "section": "§2.2.5 Requests / cache mode (no-store), 2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch), §5.2 BodyInit extraction for FormData, Body.blob(), §3.3 CORS protocol and credentials",
       "appliesToVersion": "Fetch Living Standard",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "WHATWG Fetch Standard（5.6 Fetch methods）未为 fetch() 规定默认的应用层超时时间，且同一 AbortSignal 贯穿请求发送与响应体读取阶段；若在 fetch() 返回响应头后立即清除超时定时器，响应体流挂起时将失去超时保护。",
       "boundary": "Fetch 标准仅提供基于 AbortSignal 的中止通道，不定义业务层防重复提交锁、接口成功状态码契约或后端幂等保障语义。"
     },
@@ -95,7 +95,7 @@
       "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
       "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
       "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "WHATWG DOM Living Standard（AbortSignal）定义了 signal.aborted、signal.reason 与 AbortController.abort(reason)，支持在组合外部取消信号与内部超时信号时原样保留调用方取消原因，与超时中止及传输中断明确分离。",
       "boundary": "组合外部 signal 与内部超时定时器时须在响应体读取完成后于 finally 释放定时器与事件监听器，避免监听器泄漏。"
     },
@@ -106,7 +106,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
       "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410",
       "appliesToVersion": "RFC 9110 (June 2022)",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "RFC 9110 §9.2.2 限制非幂等请求的自动重试，§15.3.2 的 201 表示已创建资源，§15.5.21 的 422 表示无法处理内容中的指令。",
       "boundary": "状态码本身不能证明订单库是否写入。以下库存拒绝回执及无副作用保证是示例接口约定，冲突或无法确认时先核实是凌霄版要求。"
     },

@@ -84,7 +84,8 @@ const VALID_TARGET_SCOPES: ReadonlySet<string> = new Set<TargetScopeId>([
   'react-tsx',
   'vue-sfc',
   'angular-ts',
-  'svelte-sfc'
+  'svelte-sfc',
+  'repo-root'
 ]);
 
 // 与 schemas/rule-index.schema.json 和 schemas/rule-detail.schema.json 的 additionalProperties: false 严格对齐
@@ -177,7 +178,8 @@ const ALLOWED_CHECKER_KEYS: ReadonlySet<string> = new Set([
   'requireTypeInfo',
   'requiredOptions',
   'targetScopes',
-  'targetPaths'
+  'targetPaths',
+  'excludedScopes'
 ]);
 const ALLOWED_SOURCE_KEYS: ReadonlySet<string> = new Set([
   'key',
@@ -856,6 +858,16 @@ function parseCheckers(value: unknown, targetId: string): RuleCheckerBinding[] {
             targetId
           });
 
+    const excludedScopes =
+      raw.excludedScopes === undefined
+        ? undefined
+        : (assertStringArray(raw.excludedScopes, `verification.checkers[${i}].excludedScopes`, {
+            minLength: 1,
+            allowedValues: VALID_TARGET_SCOPES,
+            unique: true,
+            targetId
+          }) as TargetScopeId[]);
+
     result.push({
       tool,
       ruleKey,
@@ -865,7 +877,8 @@ function parseCheckers(value: unknown, targetId: string): RuleCheckerBinding[] {
       ...(requireTypeInfo !== undefined ? { requireTypeInfo } : {}),
       ...(requiredOptions !== undefined ? { requiredOptions } : {}),
       ...(targetScopes !== undefined ? { targetScopes } : {}),
-      ...(targetPaths !== undefined ? { targetPaths } : {})
+      ...(targetPaths !== undefined ? { targetPaths } : {}),
+      ...(excludedScopes !== undefined ? { excludedScopes } : {})
     });
   }
   return result;

@@ -79,7 +79,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-binary-logical-operators",
       "section": "13.13 Binary Logical Operators (#sec-binary-logical-operators, CoalesceExpression ?? vs LogicalORExpression ||)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "ECMA-262（第 17 版，ECMAScript 2026）13.13 Binary Logical Operators 规定：空值合并运算符 ?? 仅在左操作数为 undefined 或 null 时求值右操作数，从而保留 0、-0、0n、false、\"\" 与 NaN；逻辑或运算符 || 基于 ToBoolean 真假值短路，任何假值都会触发右操作数回退。",
       "boundary": "规范同时定义了 ?? 与 || 各自的合法求值语义，且规定 ?? 与 || / && 混用时必须使用括号显式分组。两者各有适用场景，严禁将本条理解为机械禁止 || 或要求把所有布尔/假值回退一律替换为 ??。"
     },

@@ -74,7 +74,7 @@
       "url": "https://svelte.dev/docs/svelte/$bindable",
       "section": "Prop ownership / Declaring bindable props",
       "appliesToVersion": "Svelte 5 Runes",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Runes 组件用 $bindable 显式开放双向绑定，普通 props 默认单向传递。",
       "boundary": "开放一个值不授予组件对父级整条记录的写权限。"
     },
@@ -85,7 +85,7 @@
       "url": "https://svelte.dev/docs/svelte/v5-migration-guide",
       "section": "Event changes / Component events / Reaction syntax changes",
       "appliesToVersion": "Svelte 5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Svelte 5 建议用回调属性传递组件事件。",
       "boundary": "动作回调与输入值是否分开由业务决定。"
     }

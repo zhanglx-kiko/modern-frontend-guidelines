@@ -72,7 +72,7 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
       "section": "Content-Type Validation / File Storage Location / User Permissions",
       "appliesToVersion": "OWASP Cheat Sheet Series",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "文件声明类型可被伪造，存放位置与用户权限需要单独控制。",
       "boundary": "具体白名单、检查服务和隔离域由部署设计决定。响应头与沙箱形态（Content-Disposition、nosniff、CSP sandbox、iframe sandbox、隔离源）为本条 LX 清单，来源登记尚无对应 MDN/OWASP 条目，补登记前不得冒充其原文。"
     },

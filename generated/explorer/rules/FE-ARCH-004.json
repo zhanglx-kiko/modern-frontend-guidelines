@@ -67,7 +67,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
       "section": "Keyboard Interaction / Notes 1–2 / WAI-ARIA Roles, States, and Properties",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "APG Dialog 模式规定模态弹窗的键盘交互、焦点进入与还焦等消费者可见行为，支撑焦点恢复类契约。",
       "boundary": "只支撑弹窗类契约，嵌套弹窗与触发器被移除时的落点仍由消费者约定。"
     },
@@ -78,7 +78,7 @@
       "url": "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element",
       "section": "The dialog element / showModal() / dialog focusing steps / close the dialog",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "原生 dialog/showModal 的聚焦与关闭行为是弹窗契约的平台基础。",
       "boundary": "平台行为不决定业务关闭路径与还焦落点。"
     },

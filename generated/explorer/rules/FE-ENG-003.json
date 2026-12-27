@@ -71,7 +71,7 @@
       "url": "https://nodejs.org/en/about/previous-releases",
       "section": "Release schedule / Production applications",
       "appliesToVersion": "Node.js 24.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Node 的生产支持周期应按发布表核对。",
       "boundary": "不按版本奇偶推断所有未来发布的维护期限。"
     },
@@ -79,10 +79,10 @@
       "key": "npm-cli-ci",
       "type": "OFFICIAL",
       "name": "npm CLI Documentation — npm ci",
-      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci/",
       "section": "Clean install strictly from package-lock.json without mutating lockfile",
       "appliesToVersion": "npm 11.21",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "npm ci 根据现有清单与锁安装。",
       "boundary": "安装成功不能证明运行兼容或分发许可。"
     },

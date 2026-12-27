@@ -72,7 +72,7 @@
       "url": "https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html",
       "section": "exactOptionalPropertyTypes / absent key vs undefined",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "启用 exactOptionalPropertyTypes 可让可选属性的写入遵循明示值域。",
       "boundary": "读取一个可选字段仍须处理缺失。"
     },

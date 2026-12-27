@@ -76,7 +76,7 @@
       "url": "https://web.dev/baseline",
       "section": "Baseline Widely Available vs Newly Available feature classification",
       "appliesToVersion": "Web Platform Baseline (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Web Platform Baseline 定义了主流核心浏览器引擎（Chrome、Edge、Firefox、Safari）跨引擎支持状态：Newly Available 表示全部核心引擎最新稳定版已支持，Widely Available 表示进入全引擎支持后已稳定普及超过 30 个月，可用于客观评估 Web 平台特性的通用可用性。",
       "boundary": "Baseline 反映跨主流核心引擎的通用普及阶段，不能代替项目真实用户设备分布核查（如受控内网旧内核或嵌入式 WebView），且构建配置中的语法 target 并不等同于运行时 polyfill 覆盖或真机实测结果。"
     },
@@ -87,7 +87,7 @@
       "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
       "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
       "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "AbortSignal.timeout 的可用性须运行时探测，不支持时以 AbortController 加定时器回退。",
       "boundary": "探测写法与回退策略为凌霄版工程要求。"
     },
@@ -98,7 +98,7 @@
       "url": "https://www.w3.org/TR/css-values-4/#viewport-relative-lengths",
       "section": "6.1.2 Viewport-percentage Lengths / Large, Small, and Dynamic Viewport Sizes",
       "appliesToVersion": "Working Draft (2024-03-12)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "dvh 等动态视口单位须以 vh 回退声明打底，旧引擎忽略不认识的声明而保留回退值。",
       "boundary": "回退顺序与 @supports 探测范围为凌霄版工程要求。"
     },

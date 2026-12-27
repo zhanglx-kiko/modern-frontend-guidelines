@@ -73,7 +73,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
       "section": "Keyboard Interaction / Note 1 / WAI-ARIA Roles, States, and Properties",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "APG 说明选项卡的角色关联、方向键导航和自动或手动激活。自动激活适合面板无明显加载延迟时。",
       "boundary": "APG 为交互指南，普通跨页链接不要求改成选项卡。"
     },
@@ -84,7 +84,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/",
       "section": "Accessibility Features / Keyboard Support",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "手动激活时，已选项与当前焦点可能分属两个标签，需要能同时辨认。",
       "boundary": "本例用文字表示当前项，保留浏览器焦点轮廓。也可以使用可辨认的形状。"
     },

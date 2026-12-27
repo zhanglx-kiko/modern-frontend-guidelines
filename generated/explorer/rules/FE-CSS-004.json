@@ -70,7 +70,7 @@
       "url": "https://www.w3.org/TR/css-flexbox-1/#min-size-auto",
       "section": "4.5 Automatic Minimum Size of Flex Items / 5.2 Flex line wrapping",
       "appliesToVersion": "Candidate Recommendation Draft (2025-10-14)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Flex 可换行，主轴自动最小尺寸在特定条件下受内容限制。",
       "boundary": "单个子项能否缩小还取决于其最小尺寸和溢出属性。"
     },
@@ -81,7 +81,7 @@
       "url": "https://www.w3.org/TR/css-grid-2/",
       "section": "4 Reordering and Accessibility / 6.6 Automatic Minimum Size / 7.2.3 repeat()",
       "appliesToVersion": "Candidate Recommendation Draft (2025-03-26)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Grid 支持二维轨道和自动重复，放置位置不改变默认阅读顺序。",
       "boundary": "选择何种布局与何时换列是工程判断。"
     }

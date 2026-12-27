@@ -77,7 +77,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2",
       "section": "§5.2.2.4 no-cache / §5.2.2.5 no-store / §5.2.2.7 private / §5.2.2.9 public",
       "appliesToVersion": "RFC 9111 (HTTP Caching)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "不带参数的 private 禁止共享 HTTP 缓存存储，no-store 阻止缓存存储本次请求和响应，no-cache 要求重用前验证。",
       "boundary": "HTTP 指令无法控制组件内存和任意应用层缓存，也不构成授权。"
     },
@@ -88,7 +88,7 @@
       "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
       "section": "Default Server Components, 'use client' boundary & serialization across network boundary · How do Server and Client Components work? / Passing data from Server to Client Components",
       "appliesToVersion": "Next.js 16.5 (App Router)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Next.js 服务端/客户端边界与序列化载荷决定哪些数据进入浏览器与路由缓存，个性化载荷不得被共享层复用。",
       "boundary": "框架缓存的具体键与失效行为以所用版本文档为准，本条的逐层核查清单属凌霄版工程要求。"
     },
@@ -99,7 +99,7 @@
       "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
       "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching · SSR payload / Minimize payload size / Reactive Keys",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt SSR payload 会随页面下发并在客户端复用，payload 中不得混入其他访问者的私有数据。",
       "boundary": "同上，逐层清单为凌霄版要求。"
     },
@@ -110,7 +110,7 @@
       "url": "https://svelte.dev/docs/kit/load",
       "section": "Universal vs server / Rerunning load functions / Manual invalidation",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "SvelteKit load 返回值随页面序列化下发，客户端导航会复用已加载数据，身份切换时须失效重跑。",
       "boundary": "同上，逐层清单为凌霄版要求。"
     },

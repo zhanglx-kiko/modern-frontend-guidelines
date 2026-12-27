@@ -44,7 +44,7 @@
     "compliantExamples": "这里只示范同源传输与日志投影。接口前缀来自受控部署，服务端按 `FE-SEC-004` 验证来源、会话和对象权限。调用方按 `FE-API-002` 处理防重、截止时间和结果未知。\n\n```ts\n// 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力\nconst rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';\n// 前缀只允许站内路径：拒绝绝对/协议相对地址，避免 credentials:'same-origin' 预期被静默改变\nif (!rawPrefix.startsWith('/') || rawPrefix.startsWith('//')) {\n  throw new Error('VITE_PUBLIC_API_PREFIX 必须为站内路径');\n}\nconst PUBLIC_API_PREFIX = rawPrefix;\n\nexport async function createCheckoutSession(orderId: string): Promise<Response> {\n  return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    credentials: 'same-origin',\n    body: JSON.stringify({ orderId })\n  });\n}\n\n// 2. 只记录允许的动作和状态码，不复制请求头、原始错误或响应体。\nexport function checkoutDiagnostic(response: Response) {\n  return { action: 'createCheckout', status: response.status };\n}\n```\n\n```html\n<!-- 3. 外部站点新窗口链接显式声明 rel=\"noopener noreferrer\" -->\n<a href=\"https://example.org/security-reference\" target=\"_blank\" rel=\"noopener noreferrer\">\n  查看外部安全文档\n</a>\n```",
     "nonCompliantExamples": "```ts\n// 违规一：将应仅留存服务端的私有凭据放入公开前端环境变量前缀，并在浏览器直发给第三方服务\nconst exposedProviderSecret =\n  import.meta.env.VITE_PAYMENT_PROVIDER_SECRET ?? '<PLACEHOLDER_DO_NOT_PUT_SECRETS_IN_CLIENT>';\n\nexport async function callThirdPartyDirectlyFromBrowser(\n  requestHeaders: Headers,\n  payload: Record<string, unknown>\n): Promise<Response> {\n  requestHeaders.set('Authorization', `Bearer ${exposedProviderSecret}`);\n\n  // 违规二：直接将包含 Authorization / Cookie 的原始请求头输出到控制台或远端错误日志\n  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));\n\n  return fetch('https://api.third-party.example/v1/charges', {\n    method: 'POST',\n    headers: requestHeaders,\n    body: JSON.stringify(payload)\n  });\n}\n```\n\n```html\n<!-- 违规三：外部新窗口链接未显式声明 rel=\"noopener noreferrer\" -->\n<a href=\"https://partner.example/report\" target=\"_blank\">打开外部合作页面</a>\n```",
     "exceptionsDetail": "- 私有密钥禁止进入客户端包体、以及前端日志与遥测禁止输出认证凭据原文均**不设业务豁免**；若发现任何真实凭据曾误入前端仓库、构建产物、日志或公开文档，必须立即移除并执行密钥轮换。\n- 第三方服务明确设计为公开嵌入浏览器的前端发布标识（如受来源域名白名单和服务端独立验签保护的公开站点标识）不属于私有密钥，但仍须在配置注释中显式标注其公开属性与权限边界。\n- 仅在明确需要 `window.opener` 双向通信且严格校验同源 `origin` 的站内弹窗场景下，可经安全评审豁免 `noopener`；所有跨站外部链接均不得省略 `rel=\"noopener noreferrer\"`。",
-    "verificationBoundary": "用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。\n\n- **仅人工评审与项目安全门禁（`manual-only`）**：本仓未内置针对任意业务仓库的秘密扫描器，也无法通过单一语法 lint 判断某环境变量是否属于敏感凭据。\n- **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）、构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）与客户端日志脱敏单元测试纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。"
+    "verificationBoundary": "用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。\n\n- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`、以及 `target=\"_blank\"` 缺 `noopener`/`noreferrer`（缺哪个报哪个），由选择器拦截，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）、日志脱敏查不到，本仓也未内置针对任意业务仓库的秘密扫描器。\n- **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）、构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）与客户端日志脱敏单元测试纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。"
   },
   "exceptions": {
     "allowed": true,
@@ -57,13 +57,38 @@
   },
   "verification": {
     "methods": [
+      "static",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "环境变量是否属于敏感凭据、构建产物及日志/遥测是否夹带密钥与认证头需结合业务语义与运行时边界判断，本仓未内置通用秘密扫描门禁，须通过人工安全评审、构建产物排查与项目 CI 秘密扫描工具协同验证。",
-    "checkers": [],
-    "fixtures": [],
-    "tests": [],
+    "coverage": "partial",
+    "coverageSummary": "选择器查公开前缀 env 名带 SECRET/PRIVATE/PASSWORD/TOKEN、以及 target=\"_blank\" 缺 noopener/noreferrer（缺哪个报哪个）；硬编码密钥本体（名字不带敏感词就漏）、日志脱敏、构建产物排查查不到，仍靠安全评审与 CI 秘密扫描。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "node-js-scripts",
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-sec-002-public-env-and-blank.tsx",
+      "fixtures/lint/violations/fe-sec-002-env-and-blank.tsx"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs"
+    ],
     "manualReviewPoints": [
       "核查 .env 模板、构建配置与客户端源码中带公开前缀（如 VITE_、NEXT_PUBLIC_、NUXT_PUBLIC_、PUBLIC_）的变量是否仅含非敏感公开配置，确认私有密钥严格留存服务端且未内联进浏览器包体",
       "核查依赖私有密钥或高权限令牌的第三方 API 调用是否已收敛至受控后端或服务端路由（BFF），浏览器仅调用经认证鉴权的自有接口",
@@ -79,7 +104,7 @@
       "url": "https://html.spec.whatwg.org/multipage/links.html#link-type-noopener",
       "section": "Link types noopener, noreferrer and opener",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "HTML 区分新窗口 opener 和来源信息的传递。",
       "boundary": "显式同时设置两项属于本手册的外链策略。"
     },
@@ -90,7 +115,7 @@
       "url": "https://nuxt.com/docs/4.x/guide/going-further/runtime-config",
       "section": "Exposing / Reading runtime config",
       "appliesToVersion": "Nuxt 4.x",
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt 4 的 public 运行时配置对客户端可见。",
       "boundary": "是否公开取决于最终下发范围。"
     },
@@ -112,7 +137,7 @@
       "url": "https://vite.dev/guide/env-and-mode",
       "section": "Env Variables / Modes",
       "appliesToVersion": "Vite 8",
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-27",
       "basis": "Vite 以 VITE_ 前缀向客户端暴露环境变量，暴露即公开。",
       "boundary": "只支撑 Vite 前缀口径，其他框架前缀见各自来源。"
     },
@@ -123,7 +148,7 @@
       "url": "https://nextjs.org/docs/app/guides/environment-variables",
       "section": "Bundling environment variables for the browser / Runtime Environment Variables",
       "appliesToVersion": "Next.js 16 App Router",
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-27",
       "basis": "Next.js 以 NEXT_PUBLIC_ 前缀把变量打包进浏览器产物。",
       "boundary": "只支撑 Next.js 前缀口径，运行时服务端变量不得以此方式下发。"
     },
@@ -134,7 +159,7 @@
       "url": "https://svelte.dev/docs/kit/environment-variables",
       "section": "Public variables / Static variables / Prerendering",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-27",
       "basis": "SvelteKit 的 PUBLIC_ 变量为公开变量，可进入客户端。",
       "boundary": "只支撑 SvelteKit 前缀口径，私有变量须走服务端模块。"
     },
@@ -145,7 +170,7 @@
       "url": "https://fetch.spec.whatwg.org/#fetch-method",
       "section": "§2.2.5 Requests / cache mode (no-store), 2.2.3 Statuses (#statuses), 5.3 Body mixin (#body-mixin / #dom-body-json), 5.4 Request class (#request-class), 5.5 Response class (#response-class), 5.6 Fetch methods (#fetch-method / #dom-global-fetch / #abort-fetch), §5.2 BodyInit extraction for FormData, Body.blob(), §3.3 CORS protocol and credentials",
       "appliesToVersion": "Fetch Living Standard",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "本条仅借 Fetch 说明浏览器侧构造并发送的请求头对客户端可见：任何发送自浏览器的静态密钥头均对客户端完全可见。",
       "boundary": "Fetch 标准不提供隐藏私有密钥的能力；登记表 section 其余锚点不构成本条依据。"
     }

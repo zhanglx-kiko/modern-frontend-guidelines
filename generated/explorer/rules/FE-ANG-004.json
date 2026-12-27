@@ -73,7 +73,7 @@
       "url": "https://angular.dev/guide/components/inputs",
       "section": "Model inputs / Two-way binding / Implicit change events",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "model 允许子组件写入，Angular 自动生成同名加 Change 的输出。双向绑定可直接传入父组件可写信号。",
       "boundary": "示例约束独立控件契约，不代替 Angular 表单适配器。"
     }

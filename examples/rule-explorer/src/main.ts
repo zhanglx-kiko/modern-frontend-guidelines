@@ -210,14 +210,16 @@ controller.subscribe((state: ExplorerState) => {
   safeUpdateHistory(selectionChanged ? 'push' : 'replace', targetUrl);
 });
 
-window.addEventListener('popstate', () => {
+// 整页生命周期的单例监听也用命名函数，留得下解绑的把手（FE-PERF-003）
+function handlePopState(): void {
   if (controller.getState().rules.length === 0) {
     return;
   }
   applyLocationToController().catch((error: unknown) => {
     view.reportUnexpectedError(error, 'popstate');
   });
-});
+}
+window.addEventListener('popstate', handlePopState);
 
 // 启动加载显式挂载未预期拒绝处理与视图恢复入口，不保留空 catch（FE-TS-001 / R5）
 controller.initialize().catch((error: unknown) => {

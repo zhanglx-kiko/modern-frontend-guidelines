@@ -73,7 +73,7 @@
       "url": "https://google.github.io/styleguide/tsguide.html",
       "section": "Naming / Comments / Keep try blocks focused / Module exports",
       "appliesToVersion": "Google TypeScript Style Guide (unversioned)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Google 建议缩小可能抛错的 try 块，便于识别故障来源。",
       "boundary": "企业风格参考，不限制函数行数。"
     },

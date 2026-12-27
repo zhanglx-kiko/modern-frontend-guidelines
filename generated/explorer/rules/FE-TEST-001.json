@@ -77,7 +77,7 @@
       "url": "https://vitest.dev/guide/learn/async",
       "section": "Testing Asynchronous Code (async/await, Promise control, deterministic unit assertions)",
       "appliesToVersion": "Vitest 5.1.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vitest 异步测试指南（Testing Asynchronous Code）只支撑直接 await Promise 并断言异步结果这一基础做法；可控 Promise（Deferred）编排顺序是凌霄版工程实践，不由该指南背书。",
       "boundary": "Vitest 不强制单一异步控制手法；本条提供的 createDeferred 辅助函数是具体可选实现参考，并非唯一正确方式。"
     },
@@ -88,7 +88,7 @@
       "url": "https://playwright.dev/docs/network",
       "section": "Mock APIs / Intercept network requests (page.route, requestfailed, waitForResponse)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Playwright Network 文档支持通过 page.route() 拦截并手动控制真实浏览器网络响应放行时机，并配合 requestfailed 与 waitForResponse 观察客户端真实请求结果。",
       "boundary": "网络拦截适合真实浏览器端到端链路，而在纯逻辑/状态层验证无法取消或取消过晚的迟到响应时，可控数据加载器更直接且无抖动。"
     },
@@ -99,7 +99,7 @@
       "url": "https://playwright.dev/docs/test-assertions",
       "section": "Web-first auto-retrying assertions (user-visible text, ARIA state, focus)",
       "appliesToVersion": "Playwright 1.66.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Playwright Assertions 文档倡导基于用户可见状态、角色与焦点的 web-first 自动重试断言，替代固定时间等待。",
       "boundary": "自动重试断言可降低 UI 渲染抖动，但仍须在控制层先证明预期的请求与响应先后顺序真实发生。"
     },

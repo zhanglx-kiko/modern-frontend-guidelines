@@ -69,7 +69,7 @@
       "url": "https://www.w3.org/TR/CSS2/visuren.html#layers",
       "section": "9.9.1 Specifying the stack level",
       "appliesToVersion": "CSS 2.1 Recommendation",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "父层绘制时将子层叠上下文视作整体。",
       "boundary": "不能通过比较任意两个后代的 z-index 推断全局先后。"
     },
@@ -80,7 +80,7 @@
       "url": "https://www.w3.org/TR/css-position-4/",
       "section": "3 Top Layer / 3.1 Top Layer Styling",
       "appliesToVersion": "Working Draft (2025-10-07)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "浏览器顶层的元素脱离普通祖先的裁剪与绘制限制。",
       "boundary": "普通挂载节点不会自动变成浏览器顶层。"
     }

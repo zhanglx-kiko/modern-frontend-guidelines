@@ -66,7 +66,7 @@
       "url": "https://playwright.dev/docs/clock",
       "section": "Install the clock / Fast-forward time",
       "appliesToVersion": "Playwright 1.66",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "页面时钟须在使用受控计时 API 前安装。",
       "boundary": "它不改变服务器、测试进程和真实网络的时间。"
     },
@@ -77,7 +77,7 @@
       "url": "https://vitest.dev/guide/learn/async",
       "section": "Testing Asynchronous Code (async/await, Promise control, deterministic unit assertions)",
       "appliesToVersion": "Vitest 5.1.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "测试要返回或等待异步工作。",
       "boundary": "运行器无法自动证明目标分支确实触发。"
     },

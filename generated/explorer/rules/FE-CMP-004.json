@@ -71,7 +71,7 @@
       "url": "https://react.dev/learn/sharing-state-between-components",
       "section": "Controlled and uncontrolled components / A single source of truth",
       "appliesToVersion": "React 19 (sample 19.3.1)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React 文档按某一信息由父级输入还是内部状态驱动来讨论受控与非受控。",
       "boundary": "具体表单控件的受控协议以所用框架为准。"
     },

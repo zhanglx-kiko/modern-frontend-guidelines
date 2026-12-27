@@ -71,7 +71,7 @@
       "url": "https://web.dev/articles/optimize-lcp",
       "section": "Optimize resource load delay",
       "appliesToVersion": "Web 性能指南",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "LCP 图片等待脚本或懒加载会推迟资源请求；fetchpriority 可纠正已发现但优先级被低估的 LCP 图。",
       "boundary": "只有实际首屏候选才有优先加载的理由。"
     },
@@ -82,7 +82,7 @@
       "url": "https://web.dev/articles/font-best-practices",
       "section": "Font delivery / Font rendering",
       "appliesToVersion": "Web 性能指南",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "字体发现和渲染策略会改变文本出现时间及布局。",
       "boundary": "字体回退与字宽匹配需要检查具体语言。"
     },

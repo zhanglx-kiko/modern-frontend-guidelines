@@ -73,7 +73,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-number.issafeinteger",
       "section": "21.1.2.5 Number.isSafeInteger / 21.1.2.6 MAX_SAFE_INTEGER",
       "appliesToVersion": "ECMA-262 17th edition (2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Number 安全整数的绝对值不超过 2 的 53 次方减一。",
       "boundary": "只能判定当前 Number，无法恢复解析前已丢失的位数。"
     },

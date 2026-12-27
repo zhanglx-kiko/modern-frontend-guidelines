@@ -104,7 +104,7 @@
       "url": "https://typescript-eslint.io/rules/no-explicit-any/",
       "section": "Rule Details (prefer unknown or specific union types over any)",
       "appliesToVersion": "typescript-eslint 8.76.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any 规则用于拦截源码中直接书写显式 any 类型注解，促使开发者在未知输入边界改用 unknown、具体联合类型或受约束泛型。",
       "boundary": "该规则仅拦截显式书写的 any 注解，无法防止开发者通过未经运行期校验的双重断言（as unknown as Target）绕过类型收窄，也不能自动验证可辨识联合建模是否消除非法状态组合。"
     },
@@ -115,7 +115,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
       "section": "Type predicates / Discriminated unions / The never type / Exhaustiveness checking",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "TypeScript 官方手册 Narrowing 系统说明了基于控制流分析的类型收窄机制：包括 typeof、Array.isArray、instanceof、in 运算符、用户自定义类型谓词（value is T）、可辨识联合（discriminated unions）以及基于 never 的穷尽性检查。",
       "boundary": "类型谓词（value is T）的正确性由开发者编写的运行期判断逻辑保证，TypeScript 编译器不会自动证明谓词函数体与返回类型完全等价，仍须由单元测试验证边界输入。"
     },
@@ -126,7 +126,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
       "section": "Type Assertions / Non-null Assertion Operator (Postfix !)",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "TypeScript 官方手册 Everyday Types 明确指出：类型断言（as Type）与显式 any 均属于编译期行为，不会在运行期生成任何类型校验代码。",
       "boundary": "开启 TypeScript strict（含 noImplicitAny 与 useUnknownInCatchVariables）只能保护编译期类型传播，不能替代外部不可信数据的运行期守卫。"
     }

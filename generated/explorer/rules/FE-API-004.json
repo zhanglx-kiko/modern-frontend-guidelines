@@ -69,7 +69,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc8259.html#section-6",
       "section": "§4 Objects, §6 Numbers, §8.1 Character Encoding, §11 IANA Considerations",
       "appliesToVersion": "RFC 8259 (December 2017)",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "RFC 8259 §6 提醒以二进制双精度交换数字时存在范围和精度限制，§4 讨论对象成员名唯一性。",
       "boundary": "JSON 不指定金额单位、主键类型或缺字段的更新行为。"
     },

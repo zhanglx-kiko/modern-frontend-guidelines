@@ -85,7 +85,7 @@
       "url": "https://nextjs.org/docs/app/api-reference/functions/revalidatePath",
       "section": "Usage / Relationship with revalidateTag and updateTag",
       "appliesToVersion": "Next.js 16.x App Router",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "revalidatePath 针对服务端路径。Route Handler 标记后在后续访问时重验，其他路径上的同一数据需要单独考虑。",
       "boundary": "仅针对 App Router，不能假定不同入口和其他页面同时更新。"
     },
@@ -96,7 +96,7 @@
       "url": "https://nuxt.com/docs/4.x/api/utils/refresh-nuxt-data",
       "section": "Refresh Specific Data",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "可用 refreshNuxtData 按键触发刷新，持有原实例时优先用对应 refresh。",
       "boundary": "刷新 Nuxt 数据并不自动清理上游代理缓存。"
     },
@@ -107,7 +107,7 @@
       "url": "https://svelte.dev/docs/kit/load",
       "section": "Universal vs server / Rerunning load functions / Manual invalidation",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "load 可用 depends 声明依赖，客户端使用匹配的 invalidate 使相关加载函数重跑。",
       "boundary": "用于当前页面的加载依赖，不能替代服务端缓存清理。"
     },
@@ -118,7 +118,7 @@
       "url": "https://svelte.dev/docs/kit/form-actions",
       "section": "Named actions, Progressive enhancement, Custom event listener",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "SvelteKit 默认表单增强在成功后执行失效处理。",
       "boundary": "自定义回调需要核对是否保留了默认行为，避免重复刷新。"
     }

@@ -69,7 +69,7 @@
       "url": "https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint",
       "section": "Event loop processing model / Perform a microtask checkpoint",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "微任务检查点处理队列直到清空，渲染另有调度条件。",
       "boundary": "不能由一次 await 推断页面已绘制。scheduler.yield/MessageChannel/setTimeout/rAF 的选择口径为本条 LX 约定，来源登记尚无对应条目，补登记前不得冒充其原文。"
     },
@@ -80,7 +80,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-promise.all",
       "section": "27.2.4.1 Promise.all (#sec-promise.all) & 27.2.4.2 Promise.allSettled (#sec-promise.allsettled) / Promise.prototype.then (#sec-promise.prototype.then) / NewPromiseReactionJob (#sec-newpromisereactionjob)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Promise.allSettled 汇集各项状态。",
       "boundary": "并发上限取决于任务何时启动。"
     }

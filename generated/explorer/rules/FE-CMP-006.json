@@ -71,7 +71,7 @@
       "url": "https://react.dev/reference/react/useOptimistic",
       "section": "Optimistic state / reducer / handling failures",
       "appliesToVersion": "React 19 (sample 19.3.1)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React useOptimistic 支持在 Action 期间从基础状态叠加临时更新派生乐观视图，Action 结束后自动回退，仅作概念参照。",
       "boundary": "本条正例是自维护的 settle 状态机（待确认意图可跨 Action 保留并标记待核对），不是 useOptimistic 的实现；客户端状态变化不能证明服务端写入或回滚。"
     },

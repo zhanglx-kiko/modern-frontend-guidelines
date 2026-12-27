@@ -83,7 +83,7 @@
       "url": "https://svelte.dev/docs/svelte/$derived",
       "section": "$derived / $derived.by / Overriding derived values",
       "appliesToVersion": "Svelte 5.61",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Svelte 5 官方 $derived 与 Runes 文档明确要求 $derived / $derived.by 表达式保持纯净无副作用，且组件启用 Runes 模式后不再允许使用旧版 $: 反应式语句与 export let。",
       "boundary": "适用于 Svelte 5 Runes 模式组件及 .svelte.ts / .svelte.js 模块；尚未迁移的存量 Svelte 4 旧模式组件须整文件保持单一模式，不得在同一文件内混写两套响应式语义。"
     },
@@ -94,7 +94,7 @@
       "url": "https://svelte.dev/docs/svelte/v5-migration-guide",
       "section": "Event changes / Component events / Reaction syntax changes",
       "appliesToVersion": "Svelte 5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Runes 下使用回调属性。createEventDispatcher 在 Svelte 5 中已弃用。",
       "boundary": "弃用不等于编译器禁止。是否迁移已有组件由项目确定。"
     },
@@ -105,7 +105,7 @@
       "url": "https://svelte.dev/docs/svelte/$state",
       "section": "Deep state / $state.raw / $state.snapshot",
       "appliesToVersion": "Svelte 5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "大批只读数据可按整体赋值的方式组织。",
       "boundary": "不把 raw 当作对象冻结，取舍见 FE-SVELTE-005。"
     },

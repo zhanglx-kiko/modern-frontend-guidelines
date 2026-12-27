@@ -71,7 +71,7 @@
       "url": "https://tanstack.com/query/v5/docs/framework/react/guides/query-keys",
       "section": "Include dependent variables in the query key",
       "appliesToVersion": "TanStack Query v5, React guide",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "TanStack Query v5 建议把查询函数依赖且影响结果的变量纳入键。",
       "boundary": "各缓存实现对对象、数组和散列的处理不同。"
     },
@@ -82,7 +82,7 @@
       "url": "https://tanstack.com/query/v5/docs/framework/react/guides/query-invalidation",
       "section": "Query matching / targeted invalidation and refetch",
       "appliesToVersion": "TanStack Query v5, React guide",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "失效可标记陈旧并触发特定活动查询重取。",
       "boundary": "不代表所有条目立即获得最新结果。"
     },

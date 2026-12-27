@@ -97,7 +97,7 @@
       "url": "https://www.w3.org/TR/css-cascade-5/",
       "section": "3 Shorthand Properties / 6.1 Cascade Sorting Order / 6.4.3 Layer Ordering",
       "appliesToVersion": "W3C Candidate Recommendation Snapshot (2022-01-13)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C CSS Cascading and Inheritance Level 5 规定：简写属性（shorthand）会展开并重置其涵盖的全部长写子属性（未显式给出的子属性恢复初始值），同块中后写且优先级相同的简写会按源码顺序覆盖此前声明的相关长写。",
       "boundary": "CSS 语法层面并不禁止在长写之后书写简写属性；禁止同块简写覆盖前序长写属于工程防误覆盖规范，不得把该约定误述为 CSS 语法错误。"
     },
@@ -108,7 +108,7 @@
       "url": "https://www.w3.org/TR/css-flexbox-1/#min-size-auto",
       "section": "4.5 Automatic Minimum Size of Flex Items / 5.2 Flex line wrapping",
       "appliesToVersion": "Candidate Recommendation Draft (2025-10-14)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "主轴自动最小尺寸在满足条件时会受内容影响。",
       "boundary": "不必给每个子项强制设置零最小尺寸。"
     },
@@ -119,7 +119,7 @@
       "url": "https://www.w3.org/TR/css-grid-2/",
       "section": "4 Reordering and Accessibility / 6.6 Automatic Minimum Size / 7.2.3 repeat()",
       "appliesToVersion": "Candidate Recommendation Draft (2025-03-26)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "网格项目自动最小尺寸还取决于所跨轨道。",
       "boundary": "应结合实际轨道和内容核对。"
     },
@@ -130,7 +130,7 @@
       "url": "https://stylelint.io/user-guide/rules/declaration-block-no-shorthand-property-overrides/",
       "section": "Rule Details (shorthand properties overriding related longhand properties)",
       "appliesToVersion": "Stylelint 18.2.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。",
       "boundary": "该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。"
     },
@@ -141,7 +141,7 @@
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
       "section": "Intent: 320 CSS pixels vertical scrolling reflow without loss of content or two-dimensional scrolling",
       "appliesToVersion": "WCAG 2.2 Understanding Docs",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，不丢失信息与功能且不出现页面级二维横向滚动。",
       "boundary": "该来源是 WCAG 2.2 SC 1.4.10 的官方理解与实施指导文档（非独立新增规范），且明确豁免因内容含义必须保持二维空间布局的局部区域（如宽数据表、代码块、地图等，须局部横向滚动而非撑破整页）。"
     }

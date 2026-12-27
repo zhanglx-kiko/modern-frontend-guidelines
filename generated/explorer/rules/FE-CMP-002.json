@@ -77,7 +77,7 @@
       "url": "https://vuejs.org/style-guide/",
       "section": "Rule Categories / Priority A–D",
       "appliesToVersion": "Vue 3 style guide",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue 风格指南将建议区分为不同优先级。",
       "boundary": "风格分类不能直接决定本手册的规则等级，输入行为另查 Vue Props 指南。"
     },
@@ -88,7 +88,7 @@
       "url": "https://vuejs.org/guide/components/props",
       "section": "One-Way Data Flow / Mutating Object and Array Props",
       "appliesToVersion": "Vue 3 (sample 3.5.47)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue 的 prop 绑定单向下传，但子组件技术上可以改写共享引用的嵌套属性。官方建议通常通过事件通知父级处理。",
       "boundary": "限制跨组件的隐式修改是这里的工程约定，不能假定框架自动冻结嵌套对象。"
     },
@@ -99,7 +99,7 @@
       "url": "https://react.dev/learn/sharing-state-between-components",
       "section": "Controlled and uncontrolled components / A single source of truth",
       "appliesToVersion": "React 19 (sample 19.3.1)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React props 为只读输入，变更经回调交回所有者，受控组件以单一事实源为准。",
       "boundary": "React 专属契约，跨框架统一口径为凌霄版工程约定。"
     },
@@ -110,7 +110,7 @@
       "url": "https://angular.dev/guide/components/inputs",
       "section": "Model inputs / Two-way binding / Implicit change events",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Angular input() 为只读输入，model() 为显式双向绑定协议，变更经隐式 change 事件回传。",
       "boundary": "Angular 专属契约，跨框架统一口径为凌霄版工程约定。"
     },
@@ -121,7 +121,7 @@
       "url": "https://svelte.dev/docs/svelte/$bindable",
       "section": "Prop ownership / Declaring bindable props",
       "appliesToVersion": "Svelte 5 Runes",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Svelte props 默认单向，$bindable() 显式开放双向绑定，未声明的 prop 不得被子级改写。",
       "boundary": "Svelte 专属契约，跨框架统一口径为凌霄版工程约定。"
     },

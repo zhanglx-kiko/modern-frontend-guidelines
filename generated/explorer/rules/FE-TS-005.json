@@ -72,7 +72,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html",
       "section": "Inference / Guidelines for Writing Good Generic Functions",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "官方建议尽量使用较少的类型参数，并让它们表达输入和输出之间的联系。",
       "boundary": "属于设计指导，不设泛型个数上限。"
     },
@@ -83,7 +83,7 @@
       "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
       "section": "Type Assertions / Non-null Assertion Operator (Postfix !)",
       "appliesToVersion": "TypeScript 6.0.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "断言不执行运行时校验。",
       "boundary": "写出泛型返回类型不能验证外部数据。"
     }

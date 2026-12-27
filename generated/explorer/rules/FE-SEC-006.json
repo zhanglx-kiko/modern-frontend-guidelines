@@ -71,7 +71,7 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html",
       "section": "Major risks / Subresource Integrity",
       "appliesToVersion": "OWASP Cheat Sheet Series",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "页面内第三方脚本可接触页面数据，完整性校验和隔离有不同作用。",
       "boundary": "子资源完整性只核验指定资源的内容，不能审查运行时数据用途。SRI/CSP/Trusted Types 的具体语法为本条 LX 纵深要求，来源登记尚无对应 MDN 条目，补登记前不得冒充其原文。"
     },

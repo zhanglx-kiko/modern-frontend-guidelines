@@ -74,7 +74,7 @@
       "url": "https://svelte.dev/docs/svelte/$state",
       "section": "Deep state / $state.raw / $state.snapshot",
       "appliesToVersion": "Svelte 5.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "$state.raw 不为普通数据创建深层响应式代理，更新容器需重新赋值。",
       "boundary": "优化是否值得取决于数据与更新方式，raw 不会冻结对象。组件导出函数经 bind:this 调用的用法来源登记尚无对应条目，补登记前按本条说明的调用方式使用，不得误作模块导出。"
     }

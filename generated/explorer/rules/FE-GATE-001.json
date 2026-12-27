@@ -75,7 +75,7 @@
       "url": "https://www.w3.org/WAI/test-evaluate/",
       "section": "Easy Checks & Evaluation limits (automated checks cannot replace assistive technology testing)",
       "appliesToVersion": "W3C WAI Living Guidance",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C WAI Evaluating Web Accessibility Overview 明确指出自动化评估工具只能检测部分可形式化判定的规则，无法替代人工评审与真实辅助技术验证，是“存在工具检查不等于整条规范已完整覆盖”的权威实证依据。",
       "boundary": "W3C WAI 文档聚焦无障碍评估局限；将检查器映射统一收口至唯一事实源（SSoT）、禁止平行映射表以及三档覆盖度枚举（full-for-scoped-condition / partial / manual-only）属于凌霄版工程治理强制要求。"
     },

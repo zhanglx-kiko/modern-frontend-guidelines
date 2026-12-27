@@ -78,7 +78,7 @@
       "url": "https://svelte.dev/docs/kit/state-management",
       "section": "Avoid shared state on the server, load functions & context-scoped state · Avoid shared state on the server / No side-effects in load / Using state and stores with context",
       "appliesToVersion": "SvelteKit 3.5.2",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "SvelteKit 官方 State Management 指南明确警告 Node/边缘服务端进程在并发请求间共享模块内存，严禁在模块顶层保存用户态或请求态，应通过单次请求上下文传递隔离数据。",
       "boundary": "跨元框架通用原则：虽然该文档出自 SvelteKit，但进程内模块作用域跨请求共享是 Node.js 与 Edge Worker 运行时的共通特性，同样适用于 Next.js、Nuxt 与自建 SSR。"
     },
@@ -89,7 +89,7 @@
       "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
       "section": "Default Server Components, 'use client' boundary & serialization across network boundary · How do Server and Client Components work? / Passing data from Server to Client Components",
       "appliesToVersion": "Next.js 16.5 (App Router)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Next.js App Router 文档说明 Client Component 的 props 会序列化进 RSC Payload。首次加载时 Payload 内嵌于 HTML，后续站内导航也可能单独取得这份数据。官方建议只传入客户端用到的字段。",
       "boundary": "用于佐证通用渲染下服务端与客户端执行环境隔离原则；Next.js App Router 专属组件指令细则另见 FE-SSR-002。"
     },
@@ -100,7 +100,7 @@
       "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
       "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching · SSR payload / Minimize payload size / Reactive Keys",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。",
       "boundary": "用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。"
     },

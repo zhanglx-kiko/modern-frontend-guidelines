@@ -69,7 +69,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
       "section": "Keyboard Interaction / WAI-ARIA Roles, States, and Properties",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "APG 菜单按钮模式给出 Enter、空格打开菜单并进入第一项的建议。",
       "boundary": "适用真正的命令菜单，不要求普通导航使用 menu。"
     },
@@ -80,7 +80,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/",
       "section": "Keyboard Interaction / Menu and Menubar Pattern",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "APG 给出菜单内方向键移动和 Escape 返回调用处的约定。",
       "boundary": "横向菜单栏、子菜单与普通纵向弹出菜单有不同按键。"
     },
@@ -91,7 +91,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
       "section": "Combobox Keyboard Interaction / Listbox Popup Keyboard Interaction",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "APG 说明带列表弹层的可编辑组合框可保留输入焦点并用 aria-activedescendant 指示活动项。",
       "boundary": "对话框弹层的焦点管理不同，不能把列表模式套到所有组合框。"
     },

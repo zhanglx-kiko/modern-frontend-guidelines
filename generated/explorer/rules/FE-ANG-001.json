@@ -81,7 +81,7 @@
       "url": "https://angular.dev/guide/signals",
       "section": "Readonly signals / Computed signals are both lazily evaluated and memoized",
       "appliesToVersion": "Angular 22.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Angular 22 官方 Signals 指南明确说明 computed() 是惰性求值且带记忆化的纯派生信号，effect() 应仅用于向非响应式外部 API 同步副作用，而不应用于同步本可派生的状态。",
       "boundary": "本条适用于 Angular Signals 响应式模型，不替代 RxJS 在复杂异步事件流、重试/背压或防抖节流中的定位。"
     },
@@ -92,7 +92,7 @@
       "url": "https://angular.dev/guide/signals/linked-signal",
       "section": "Accounting for previous state",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "linkedSignal 的计算函数能取得源数据与前一次的选中值。",
       "boundary": "选择失效后按本例约定回到第一行，空列表不选中。"
     },
@@ -103,7 +103,7 @@
       "url": "https://angular.dev/guide/signals/effect",
       "section": "When to use effects / Effect cleanup functions",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "需要连接非响应式 API 时可用 effect，并通过 onCleanup 释放外部资源。",
       "boundary": "数据传播优先使用派生值，不以 effect 的执行时刻保证同步顺序。"
     },

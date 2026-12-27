@@ -67,7 +67,7 @@
       "url": "https://playwright.dev/docs/test-cli",
       "section": "Common options / All options",
       "appliesToVersion": "Playwright 1.66",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Playwright 支持列出测试、选择项目、按模式筛选及拒绝独占标记。",
       "boundary": "选项能力不等于项目已经开启，也不能用列举代替执行。"
     },
@@ -78,7 +78,7 @@
       "url": "https://eslint.org/docs/latest/use/configure/debug",
       "section": "Print a File’s Calculated Configuration",
       "appliesToVersion": "ESLint 10",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "按文件打印计算后的配置有助于排查目标路径漏检。",
       "boundary": "还需能触发预期诊断的反例。"
     },

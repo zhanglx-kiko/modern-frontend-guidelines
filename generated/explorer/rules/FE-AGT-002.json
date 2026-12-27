@@ -72,7 +72,7 @@
       "url": "https://agentskills.io/specification",
       "section": "Directory structure, SKILL.md YAML frontmatter (name/description/license) & progressive disclosure references/",
       "appliesToVersion": "Agent Skills Specification (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Agent Skills 开放规范只支撑 SKILL.md 元数据与 references/ 渐进披露的文件组织方式；Step-0 环境核对的强制要求是凌霄版工程治理决策（见下一来源），不由该规范背书。",
       "boundary": "Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。"
     },

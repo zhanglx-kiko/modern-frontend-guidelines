@@ -44,7 +44,7 @@
     "compliantExamples": "```js\nexport async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {\n  // 合规一：eqeqeq smart 允许显式判空 value == null；常规比较一律使用 === / !==\n  if (panelIds == null || panelIds.length === 0) {\n    return [];\n  }\n\n  // 使用独立编号快照。async 回调也会把任务创建阶段的同步抛错转为拒绝。\n  const ids = [...panelIds];\n  const tasks = ids.map(async (panelId) => {\n    if (typeof panelId !== 'string' || panelId.trim() === '') {\n      throw new TypeError('panelId 必须为非空字符串');\n    }\n    return fetchPanel(panelId);\n  });\n\n  // 合规二：允许部分区块降级时选用 Promise.allSettled，并显式处理每个 rejected 分支\n  const settled = await Promise.allSettled(tasks);\n  const loadedPanels = [];\n  const failures = [];\n\n  for (let index = 0; index < settled.length; index += 1) {\n    const outcome = settled[index];\n    if (outcome.status === 'fulfilled') {\n      loadedPanels.push(outcome.value);\n    } else {\n      failures.push({ panelId: ids[index], reason: outcome.reason });\n    }\n  }\n\n  if (failures.length > 0) {\n    onPartialFailure(failures);\n  }\n\n  return loadedPanels;\n}\n\n// 合规三：全部成功才有效时用 Promise.all，任一失败经共享 AbortController 取消其余在途请求\nexport async function loadOrderTotal(fetchPart, partIds) {\n  const controller = new AbortController();\n  try {\n    const parts = await Promise.all(\n      partIds.map(async (id) => fetchPart(id, { signal: controller.signal }))\n    );\n    return parts.reduce((sum, part) => sum + part.amountCents, 0);\n  } catch (error) {\n    controller.abort(); // 取消其余在途请求，避免继续消耗资源或产生副作用\n    throw error;\n  }\n}\n```",
     "nonCompliantExamples": "```js\nexport async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode) {\n  // 违规一：宽松比较引发隐式类型转换（如 '' == 0、'0' == false）\n  if (statusCode == 0 || panelIds.length == false) {\n    return [];\n  }\n\n  try {\n    // 违规二：单个非关键接口失败用空 .catch(() => null) 静默吞错，完全丢失故障信号\n    const results = await Promise.all(panelIds.map((id) => fetchPanel(id).catch(() => null)));\n    return results.filter((item) => item != false);\n  } catch {\n    // 违规三：空 catch 块静默吞掉未预期异常\n    return [];\n  }\n}\n```",
     "exceptionsDetail": "- 对任意宿主对象要求精确判空时，不能用 `typeof value === \"undefined\"` 替代严格双判，浏览器中 `typeof document.all` 也返回 `\"undefined\"`。\n- 比较 `NaN`（`NaN === NaN` 为 `false`）或需要区分 `+0` 与 `-0` 时，应采用 `Number.isNaN(value)` 或 `Object.is(a, b)`。\n- 在资源清理辅助函数内部确需隔离局部失败且已记录受控诊断信息时，允许消化异常避免覆盖主业务错误（参见 `FE-JS-001`），但必须留有可观测处理痕迹，不得以空 `catch {}` 静默忽略。",
-    "verificationBoundary": "让一项在创建任务时同步抛错，另一项延迟成功。再用异步拒绝重做一次。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。\n\n- **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。\n- **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义或 `.catch(...)` 是否属于静默吞错，必须通过异步失败分支单元测试与代码评审持续校验。"
+    "verificationBoundary": "让一项在创建任务时同步抛错，另一项延迟成功。再用异步拒绝重做一次。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。\n\n- **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。\n- **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义；`.catch(...)` 静默吞错只查到 `() => {}` 与 `() => null` 两种写法，空 `catch` 块由显式写死的 `no-empty`（`allowEmptyCatch: false`）拦截，只写注释的空 `catch` 会被放行、`.catch(具名空函数)` 查不到，必须通过异步失败分支单元测试与代码评审持续校验。"
   },
   "exceptions": {
     "allowed": true,
@@ -64,7 +64,7 @@
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换。Chromium 回归覆盖 document.all 和装箱字符串。Promise 选型及拒绝处理仍须评审。",
+    "coverageSummary": "生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换；增补 no-empty（allowEmptyCatch: false 显式写死）查空 catch、选择器查 .catch(() => {}) 与 .catch(() => null) 静默吞错。只写注释的空 catch 会被 no-empty 放行、.catch(具名空函数) 查不到，Promise 选型及拒绝处理仍须评审；Chromium 回归覆盖 document.all 和装箱字符串。",
     "checkers": [
       {
         "tool": "ESLint",
@@ -83,11 +83,54 @@
           "examples/rule-explorer/src/controller.ts",
           "tests/unit/contracts.test.ts"
         ]
+      },
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-empty",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "['error', { allowEmptyCatch: false }]（空 catch 块拦截；只写注释的空 catch 仍放行）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "requiredOptions": {
+          "allowEmptyCatch": false
+        },
+        "targetScopes": [
+          "node-js-scripts",
+          "app-ts",
+          "unit-test-ts"
+        ],
+        "targetPaths": [
+          "scripts/generate.mjs",
+          "examples/rule-explorer/src/controller.ts",
+          "tests/unit/contracts.test.ts"
+        ]
+      },
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（.catch(() => {}) / .catch(() => null) 静默吞错）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "node-js-scripts",
+          "app-ts",
+          "unit-test-ts"
+        ],
+        "targetPaths": [
+          "scripts/generate.mjs",
+          "examples/rule-explorer/src/controller.ts",
+          "tests/unit/contracts.test.ts"
+        ]
       }
     ],
     "fixtures": [
       "fixtures/lint/compliant/fe-js-002-strict-equality.js",
-      "fixtures/lint/violations/fe-js-002-loose-equality.js"
+      "fixtures/lint/violations/fe-js-002-loose-equality.js",
+      "fixtures/lint/compliant/fe-js-002-handled-catch.ts",
+      "fixtures/lint/violations/fe-js-002-swallow-catch.ts",
+      "fixtures/lint/compliant/fe-js-002-nonempty-catch.ts",
+      "fixtures/lint/violations/fe-js-002-empty-catch.ts"
     ],
     "tests": [
       "tests/e2e/rule-explorer.real.spec.ts",
@@ -109,7 +152,7 @@
       "url": "https://eslint.org/docs/latest/rules/eqeqeq",
       "section": "Options: smart (allows comparing against null, evaluating typeof, and comparing two literal values of the same type)",
       "appliesToVersion": "ESLint 10.17.0",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "ESLint 10.17.0 的 eqeqeq smart 选项放行 null 字面量、typeof 和两个同类型字面量的比较。这些是语法豁免。",
       "boundary": "eqeqeq: [\"error\", \"smart\"] 属于静态操作符检查且放行范围包含 typeof 与同类型字面量（不仅限于 x == null），同时无法检查 Promise 并发组合选型、中止联动或空 catch 静默吞错等运行期异步语义。"
     },
@@ -120,7 +163,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/abstract-operations.html#sec-islooselyequal",
       "section": "7.2.13 IsLooselyEqual (#sec-islooselyequal) & 7.2.14 IsStrictlyEqual (#sec-isstrictlyequal)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "ECMA-262（第 17 版，ECMAScript 2026）7.2.13 IsLooselyEqual 与 7.2.14 IsStrictlyEqual 精确定义了宽松相等的跨类型强制转换（及 null/undefined 彼此对称相等）与严格相等无类型转换的求值规则。",
       "boundary": "宽松相等 == 在语言语法上合法；默认禁止触发隐式类型转换的比较属于工程可靠性规约。"
     },
@@ -131,7 +174,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/additional-ecmascript-features-for-web-browsers.html#sec-IsHTMLDDA-internal-slot",
       "section": "B.3.6 The [[IsHTMLDDA]] Internal Slot",
       "appliesToVersion": "ECMA-262 17th edition (2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "ECMA-262 附录 B.3.6 说明宿主对象的 [[IsHTMLDDA]] 内部槽影响宽松相等与 typeof 等操作。",
       "boundary": "浏览器必须支持这一历史行为，不能推广为所有宿主中普通对象的规则。"
     },
@@ -142,7 +185,7 @@
       "url": "https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#the-htmlallcollection-interface",
       "section": "The HTMLAllCollection interface",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "HTML 标准赋予 HTMLAllCollection 对象 [[IsHTMLDDA]] 内部槽，document.all 是具体例子。",
       "boundary": "这一兼容特例不改变普通业务数据中数字零、布尔假和空字符串的判空结果。"
     },
@@ -153,7 +196,7 @@
       "url": "https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-promise.all",
       "section": "27.2.4.1 Promise.all (#sec-promise.all) & 27.2.4.2 Promise.allSettled (#sec-promise.allsettled) / Promise.prototype.then (#sec-promise.prototype.then) / NewPromiseReactionJob (#sec-newpromisereactionjob)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "ECMA-262（第 17 版，ECMAScript 2026）27.2.4.1 Promise.all 与 27.2.4.2 Promise.allSettled 精确定义了快速失败并发组合与全量收集 settled 结果的标准语义。",
       "boundary": "Promise.all 遇单项拒绝时并不会自动取消仍在飞行中的其他异步任务，忽略 Promise.allSettled 的 rejected 条目在语法上亦不报错；显式处理拒绝与禁止空 catch 属于工程规约。"
     },

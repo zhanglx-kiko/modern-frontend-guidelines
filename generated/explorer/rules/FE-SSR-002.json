@@ -88,7 +88,7 @@
       "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
       "section": "Default Server Components, 'use client' boundary & serialization across network boundary · How do Server and Client Components work? / Passing data from Server to Client Components",
       "appliesToVersion": "Next.js 16.5 (App Router)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Next.js 16 官方 App Router Server and Client Components 文档明确规定 app/ 下的 layout 与 page 默认为 Server Components，仅在需要交互状态/浏览器 API 的最小边界文件顶部声明 'use client'，且跨边界 props 必须可序列化并避免暴露服务端敏感信息。",
       "boundary": "本条严格限定于 Next.js App Router（app/ 目录），不适用于 Pages Router（pages/ 目录）；Pages Router 不存在 React Server Components 与 'use client' 模块边界语义。"
     },

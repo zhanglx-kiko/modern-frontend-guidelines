@@ -73,7 +73,7 @@
       "url": "https://angular.dev/guide/templates/control-flow",
       "section": "Why is track in @for blocks important? / View reuse",
       "appliesToVersion": "Angular 22.x",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "@for 使用 track 对应数据与视图，track 表达式决定行身份。不要依赖改 track 字段来重建视图：对象引用不变而跟踪字段改变时的复用行为未在线核验原文，不作为本条断言。",
       "boundary": "用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 *ngFor。"
     }

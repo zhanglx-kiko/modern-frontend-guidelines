@@ -72,7 +72,7 @@
       "url": "https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit",
       "section": "4.10.3 The form element / submit() and requestSubmit(submitter)",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "requestSubmit 可携带关联提交按钮，submit() 直接提交会跳过交互校验及 submit 事件。",
       "boundary": "novalidate 与 formnovalidate 仍影响校验。"
     },
@@ -83,7 +83,7 @@
       "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission",
       "section": "4.10.22.2 Implicit submission (#implicit-submission, default button & form owner)",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "默认按钮按归属和树序确定，隐式提交还取决于用户代理与控件。",
       "boundary": "不能假定所有回车都会提交。"
     }

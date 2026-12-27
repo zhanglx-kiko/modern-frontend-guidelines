@@ -73,7 +73,7 @@
       "url": "https://google.github.io/styleguide/tsguide.html",
       "section": "Naming / Comments / Keep try blocks focused / Module exports",
       "appliesToVersion": "Google TypeScript Style Guide (unversioned)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "描述性命名便于看清两个调用点分别承担的责任。",
       "boundary": "命名建议不决定复用范围。"
     },

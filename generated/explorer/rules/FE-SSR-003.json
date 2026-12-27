@@ -97,7 +97,7 @@
       "url": "https://nuxt.com/docs/4.x/api/composables/use-async-data",
       "section": "Watch Parameters / Reactive Keys / Shared State and Option Consistency / Make Your handler Abortable / Params",
       "appliesToVersion": "Nuxt 4.x documentation, checked against 4.7.1",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "响应式键可以区分目标。watch 可以在参数变化时重新读取。同键调用共享数据、错误与加载状态。",
       "boundary": "同键须统一处理器及数据处理选项。监听只负责刷新，不能隔离两个结果。"
     },
@@ -108,7 +108,7 @@
       "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.1.3/packages/nuxt/src/app/composables/asyncData.ts",
       "section": "useAsyncData overloads / createAsyncData · handler(nuxtApp)",
       "appliesToVersion": "Nuxt 4.1.3",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt 4.1.3 以 handler(nuxtApp) 调用处理器。",
       "boundary": "直接解构第二个参数会在进入函数体前失败。"
     },
@@ -119,7 +119,7 @@
       "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.1.3/packages/nuxt/src/app/composables/fetch.ts",
       "section": "useFetch · opts.timeout / AbortController / timeoutLength",
       "appliesToVersion": "Nuxt 4.1.3",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt 4.1.3 的 useFetch 已自行创建取消控制器并设置超时计时器。",
       "boundary": "该能力不能推及同版 useAsyncData，其他版本须按实际实现核对。"
     },
@@ -130,7 +130,7 @@
       "url": "https://nuxt.com/blog/v4-2",
       "section": "Abort Control for Data Fetching",
       "appliesToVersion": "Nuxt 4.2.0",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt 4.2 发布说明介绍了向 useAsyncData 处理器传递取消信号的能力。",
       "boundary": "处理器仍需将信号交给底层请求。"
     },
@@ -141,7 +141,7 @@
       "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.2.0/packages/nuxt/src/app/composables/asyncData.ts",
       "section": "AsyncDataHandler / createAsyncData / getDefaultCachedData / mergeAbortSignals",
       "appliesToVersion": "Nuxt 4.2.0",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt 4.2.0 的 useAsyncData 支持 timeout 并把组合信号传给处理器的第二个参数。",
       "boundary": "示例依赖 AbortSignal.timeout。在水合之外，默认缓存允许 watch 命中 static.data，命中后直接返回 success。refresh:manual 和 refresh:hook 跳过该静态缓存。"
     },
@@ -152,7 +152,7 @@
       "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.2.0/packages/nuxt/src/app/plugins/payload.client.ts",
       "section": "setup · beforeResolve / loadPayload",
       "appliesToVersion": "Nuxt 4.2.0",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-27",
       "basis": "客户端跨路径导航时加载预渲染载荷，将数据写入 nuxtApp.static.data。",
       "boundary": "静态载荷按路由路径加载，不能随页码和筛选自动更新。"
     },
@@ -163,7 +163,7 @@
       "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.2.0/packages/schema/src/config/experimental.ts",
       "section": "experimental.granularCachedData",
       "appliesToVersion": "Nuxt 4.2.0",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-27",
       "basis": "granularCachedData 默认开启，异步数据执行会在监听刷新时检查缓存。",
       "boundary": "示例用当前读取实例的 getCachedData 控制复用条件，保留项目的全局缓存配置。"
     },
@@ -174,7 +174,7 @@
       "url": "https://raw.githubusercontent.com/nuxt/nuxt/v4.7.1/packages/nuxt/src/app/composables/asyncData.ts",
       "section": "getDefaultCachedData / watch / execute / refresh",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-27",
       "basis": "锁定版在水合之外仅为 initial 读取默认静态缓存。",
       "boundary": "首次进入时仍要验证参数。内置 watch 可合并进行中的读取，需及时取消旧请求时可直接调用已有实例的 refresh。"
     },
@@ -185,7 +185,7 @@
       "url": "https://nuxt.com/docs/4.x/api/composables/use-fetch",
       "section": "Reactive Fetch Options / Parameters / timeout / Return Values / refresh",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "Nuxt 4 的 useFetch 可通过 timeout 限制请求等待时间，默认未设置。锁定版本 4.7.1 将其交给 useAsyncData 并向请求传入组合信号。",
       "boundary": "示例截止时间来自项目选择。传入自定义处理器时还要继续向下传递 signal。"
     },
@@ -196,7 +196,7 @@
       "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
       "section": "useFetch / useAsyncData SSR payload reuse vs raw $fetch double fetching · SSR payload / Minimize payload size / Reactive Keys",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "通用渲染页面可用 useFetch 或 useAsyncData 将服务端数据交给水合阶段复用。裸调 $fetch 缺少这一步，可能重复请求。",
       "boundary": "客户端提交可使用 $fetch 或已有请求层。已在 setup 建立的读取实例可以从事件中触发 refresh。"
     },
@@ -207,7 +207,7 @@
       "url": "https://nuxt.com/docs/4.x/api/composables/use-request-headers",
       "section": "useRequestHeaders (returns empty object in browser) & useState (SSR-friendly request-isolated shared state: /docs/4.x/api/composables/use-state)",
       "appliesToVersion": "Nuxt 4.7.1",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "浏览器端 useRequestHeaders 返回空对象。通过 useState 等可序列化状态传递经清洗的公开标识，可使两端的键和查询参数一致。",
       "boundary": "仅可向 useState 传递经清洗的公开展示标识，严禁序列化完整原始请求头、Cookie 或私有认证令牌。"
     },

@@ -41,7 +41,7 @@
     "compliantExamples": "```ts\nexport interface LiveMonitorOptions {\n  target: HTMLElement;\n  endpoint: string;\n  pollIntervalMs: number;\n  onResize: (width: number) => void;\n  onData: (payload: unknown) => void;\n  onError: (error: unknown) => void;\n}\n\n/**\n * 统一托管事件监听、ResizeObserver、轮询定时器与在途请求，返回幂等的 dispose 清理函数。\n */\nexport function mountLiveMonitor(options: LiveMonitorOptions): () => void {\n  const lifecycle = new AbortController();\n  const { signal } = lifecycle;\n  let disposed = false;\n\n  // 请求代次守卫（FE-ASYNC-001）：轮询重叠时只允许最新一轮写回，旧响应不得覆盖新数据\n  let generation = 0;\n  const refresh = async (): Promise<void> => {\n    if (signal.aborted) return;\n    const mine = ++generation;\n    try {\n      const response = await fetch(options.endpoint, { signal });\n      if (!response.ok) throw new Error(`HTTP ${response.status}`);\n      const payload: unknown = await response.json();\n      if (!signal.aborted && mine === generation) {\n        options.onData(payload);\n      }\n    } catch (error) {\n      // 非中止错误必须有出口，禁止吞掉后让界面停在旧数据且无提示\n      if (!signal.aborted && mine === generation) {\n        options.onError(error);\n      }\n    }\n  };\n\n  const handleOnline = (): void => {\n    void refresh();\n  };\n  window.addEventListener('online', handleOnline, { signal });\n\n  const observer = new ResizeObserver((entries) => {\n    if (signal.aborted) return;\n    const width = entries[0]?.contentRect.width;\n    if (typeof width === 'number') {\n      options.onResize(width);\n    }\n  });\n  observer.observe(options.target);\n\n  const timerId = globalThis.setInterval(() => {\n    void refresh();\n  }, options.pollIntervalMs);\n\n  void refresh();\n\n  return () => {\n    if (disposed) return;\n    disposed = true;\n    lifecycle.abort();\n    observer.disconnect();\n    globalThis.clearInterval(timerId);\n  };\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规：匿名全局监听、ResizeObserver、setInterval 与在途 fetch 均无清理出口，反复挂载将叠加泄漏\nexport function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {\n  window.addEventListener('resize', () => {\n    target.dataset.viewport = String(window.innerWidth);\n  });\n\n  const observer = new ResizeObserver(() => {\n    target.dataset.observed = 'true';\n  });\n  observer.observe(target);\n\n  globalThis.setInterval(() => {\n    void fetch(endpoint)\n      .then((res) => res.json())\n      .then((data: unknown) => {\n        target.textContent = JSON.stringify(data);\n      });\n  }, 5000);\n}\n```",
     "exceptionsDetail": "- 应用初始化阶段仅绑定一次且明确随整个文档生命周期共存的顶层全局错误收集器，可不单独卸载，但必须通过单例标记保证不会因热更新或多次入口调用重复绑定。\n- 挂载在局部短期 DOM 节点上且设置 `{ once: true }` 的一次性事件监听在触发后会自动移除；但若事件可能长期不触发且闭包持有大对象，仍应配合 `AbortSignal` 显式清理。\n- 各主流组件框架的专用清理约定与静态检查边界另见 `FE-REACT-003`、`FE-VUE-002`、`FE-ANG-002` 与 `FE-SVELTE-002`。",
-    "verificationBoundary": "连续打开、关闭再打开。每次触发同一操作，打开时只响应一次，关闭后零次。让旧异步回调迟到，确认它不会把新面板状态清空。\n\n- **仅人工评审与项目运行期验证（`manual-only`）**：通用脚本中的资源申请与释放往往跨越函数和类方法边界，通用静态检查器无法可靠保证配对释放。\n- **落地验收建议**：在组件和控制器单元测试中显式断言卸载或 `dispose()` 后监听器移除、定时器不再触发、`observer.disconnect()` 与 `signal.aborted === true`；在复杂 SPA 验收阶段结合浏览器 DevTools Memory 面板反复切换路由比对堆快照，排查分离 DOM（Detached DOM）与残留定时器。"
+    "verificationBoundary": "连续打开、关闭再打开。每次触发同一操作，打开时只响应一次，关闭后零次。让旧异步回调迟到，确认它不会把新面板状态清空。\n\n- **静态检查切片（`static`，`partial`）**：本地自定义规则 `lingxiao/no-anonymous-longlived-listener`（`scripts/eslint-rules/`）查 `window`/`document`/`globalThis` 上匿名监听且没给 `signal`、不是 `once: true` 的写法，只开应用源码与脚本，测试块关掉；命名函数、`signal`、`once`、局部元素放行，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：定时器、Observer、对象 URL、在途请求的释放跨函数跨生命周期，静态查不到，仍靠评审与运行期验证。\n- **落地验收建议**：在组件和控制器单元测试中显式断言卸载或 `dispose()` 后监听器移除、定时器不再触发、`observer.disconnect()` 与 `signal.aborted === true`；在复杂 SPA 验收阶段结合浏览器 DevTools Memory 面板反复切换路由比对堆快照，排查分离 DOM（Detached DOM）与残留定时器。"
   },
   "exceptions": {
     "allowed": true,
@@ -54,13 +54,41 @@
   },
   "verification": {
     "methods": [
+      "static",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "跨函数与跨生命周期的监听器、定时器、Observer 及异步控制器是否对称释放，无法由单一通用静态规则完整判定；需结合人工代码评审、组件卸载单元测试以及浏览器堆快照与反复路由切换验证。",
-    "checkers": [],
-    "fixtures": [],
-    "tests": [],
+    "coverage": "partial",
+    "coverageSummary": "本地自定义规则 lingxiao/no-anonymous-longlived-listener 查 window/document/globalThis 上匿名监听且没给 signal、不是 once:true 的写法，只开应用源码与脚本，测试块 off（e2e 会注入观测监听）；命名函数、signal、once、局部元素放行。定时器、Observer、对象 URL、在途请求的释放查不到，仍靠评审与卸载测试。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "lingxiao/no-anonymous-longlived-listener",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（scripts/eslint-rules/ 本地规则；只开应用源码与脚本，测试块 off）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "node-js-scripts",
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-perf-003-named-listener.ts",
+      "fixtures/lint/violations/fe-perf-003-anonymous-listener.ts"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs"
+    ],
     "manualReviewPoints": [
       "核查所有挂载在 window、document 或长生命周期对象上的 addEventListener 是否通过 AbortController signal 或稳定引用配合 removeEventListener 释放，未留下无法解绑的匿名监听",
       "核查所有 setInterval、长延时 setTimeout、requestAnimationFrame、ResizeObserver、IntersectionObserver、MutationObserver 及 WebSocket/EventSource 是否存在明确且幂等的清理逻辑",
@@ -77,7 +105,7 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static",
       "section": "Description / Syntax",
       "appliesToVersion": "浏览器 Window",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "对象 URL 结束使用后应撤销。",
       "boundary": "触发点击不证明下载消费者已经接管。"
     },
@@ -88,7 +116,7 @@
       "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
       "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
       "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "WHATWG DOM 标准定义了 AbortController 与 AbortSignal（含 aborted、reason 语义），可作为统一取消信号协同解除 addEventListener({ signal }) 事件监听并中止 fetch 等支持信号传播的异步操作。",
       "boundary": "DOM 标准提供取消信号原语，但不会在组件卸载或作用域退出时自动触发 abort()，也无法自动回收未绑定信号的定时器、Observer 或长连接；对称清理仍须由应用代码与框架清理钩子显式落实。"
     },

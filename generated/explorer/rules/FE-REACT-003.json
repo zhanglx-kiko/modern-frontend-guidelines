@@ -102,7 +102,7 @@
       "url": "https://react.dev/learn/you-might-not-need-an-effect",
       "section": "Updating state based on props/state vs synchronizing with external systems & cleanup · Resetting all state when a prop changes / Sending a POST request / Fetching data",
       "appliesToVersion": "React 19.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React 19 官方指南明确指出 useEffect 用于连接并同步 React 之外的外部系统，纯数据派生应在渲染期直接计算，交互动作应放在事件处理器中，且外部同步应成对提供清理逻辑。",
       "boundary": "本条属于 React 架构与副作用治理建议，并非语言语法强制；复杂性能场景下可按需结合 useMemo、外部状态库或数据请求库降低手写 Effect 比例。"
     },
@@ -113,7 +113,7 @@
       "url": "https://react.dev/reference/eslint-plugin-react-hooks",
       "section": "lints/rules-of-hooks & lints/exhaustive-deps",
       "appliesToVersion": "eslint-plugin-react-hooks 7.1.1 (ESLint 10)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。",
       "boundary": "exhaustive-deps 只能检查依赖是否齐全，无法判断某段逻辑是否本就不该写入 useEffect，也无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。"
     }

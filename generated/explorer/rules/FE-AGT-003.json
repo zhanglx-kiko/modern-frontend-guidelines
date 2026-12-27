@@ -40,7 +40,7 @@
     "compliantExamples": "用一次只读任务搜索演示五态。调用 `mountSearch` 时传入已校验响应、设置超时并在失败时拒绝的查询函数，返回标题字符串数组。组件在原位置重用输入框和状态区，页面卸载时调用返回的清理函数。写入回执与防重另见 `FE-API-002`。\n\n```html\n<form id=\"tasks\">\n  <label for=\"term\">任务名称</label>\n  <input id=\"term\" type=\"search\" />\n  <button type=\"submit\" id=\"submit\">查询</button>\n  <button type=\"button\" id=\"reset\" hidden>清空筛选</button>\n  <button type=\"button\" id=\"retry\" hidden>重试查询</button>\n</form>\n<p role=\"status\" id=\"notice\"></p>\n<ul id=\"matches\"></ul>\n```\n\n```js\nfunction mountSearch(search) {\n  const form = document.querySelector('#tasks');\n  const input = document.querySelector('#term');\n  const reset = document.querySelector('#reset');\n  const retry = document.querySelector('#retry');\n  const notice = document.querySelector('#notice');\n  const submit = document.querySelector('#submit');\n  const list = document.querySelector('#matches');\n  const lifetime = new AbortController();\n  const options = { signal: lifetime.signal };\n  let generation = 0;\n  let active;\n\n  let inFlightQuery = null;\n  async function run() {\n    const query = input.value.trim();\n    // 在途锁（同意图防重）：同一查询在途时重复提交/双击直接忽略，只发一次；\n    // 查询词已变化则新意图取代旧请求（abort + 代次守卫），不被锁挡住。\n    // 代次守卫只防迟到写回，不防重复发送，故两者都要。\n    if (inFlightQuery === query) return;\n    inFlightQuery = query;\n    submit.setAttribute('aria-busy', 'true');\n    const mine = ++generation;\n    active?.abort();\n    active = new AbortController();\n    if (reset === document.activeElement || retry === document.activeElement) input.focus();\n    retry.hidden = true;\n    list.replaceChildren();\n    notice.textContent = '正在查询…';\n    try {\n      const titles = await search(query, active.signal);\n      if (mine !== generation) return;\n      for (const title of titles) {\n        const item = document.createElement('li');\n        item.textContent = title;\n        list.append(item);\n      }\n      reset.hidden = !query;\n      notice.textContent = titles.length\n        ? `找到 ${titles.length} 项`\n        : query\n          ? '没有匹配的任务'\n          : '暂无任务';\n    } catch {\n      if (mine !== generation) return;\n      // 可恢复的查询失败用 role=\"status\" 礼貌播报并保留重试入口；\n      // 阻断性失败（如提交被拒且无恢复路径）才用 role=\"alert\"，按紧急程度区分\n      notice.textContent = '查询失败，已保留输入，请重试';\n      retry.hidden = false;\n      reset.hidden = !query; // 失败态保留清空筛选的恢复路径，不藏 reset\n    } finally {\n      if (mine === generation) {\n        inFlightQuery = null;\n        submit.removeAttribute('aria-busy');\n      }\n    }\n  }\n\n  form.addEventListener(\n    'submit',\n    (event) => {\n      event.preventDefault();\n      void run();\n    },\n    options\n  );\n  retry.addEventListener('click', () => void run(), options);\n  reset.addEventListener(\n    'click',\n    () => {\n      input.value = '';\n      void run();\n    },\n    options\n  );\n  void run();\n  return () => {\n    generation++;\n    active?.abort();\n    lifetime.abort();\n  };\n}\n```\n\n检查时让早期请求忽略取消并迟到，再制造一次失败。按键重试后应回到可继续输入的位置，加载完成时若已主动移焦则不再抢回。演示注入的查询只能证明视图行为。真实数据契约另验。",
     "nonCompliantExamples": "```html\n<!-- 违规 1：堆砌无信息量的装饰性口号；违规 2：用 div 代替按钮且不可键盘聚焦 -->\n<section class=\"hero-card\">\n  <span class=\"badge\">AI 智能赋能 · 极速丝滑工作台</span>\n  <p>在这里开启前所未有的高效协作之旅，轻松掌控每一份灵感与数据！</p>\n\n  <!-- 违规 3：虚假保存，未发起任何请求且忽略失败直接提示成功 -->\n  <div class=\"fake-btn\" onclick=\"alert('保存成功！')\">保存更改</div>\n\n  <!-- 违规 4：无动作死按钮，点击毫无实际业务行为 -->\n  <button onclick=\"console.log('TODO: export')\">导出报表</button>\n</section>\n```\n\n上述反例充斥装饰性宣传废话，缺少加载态、空态、错误态与重试恢复机制，用不可键盘访问的 `<div>` 伪造“保存成功”，并留下了仅打印日志的死按钮。",
     "exceptionsDetail": "- 纯静态信息展示页面（不涉及异步请求、筛选或表单提交）不强制构造无实际意义的加载态、空态与重试按钮，但仍须遵守语义化 HTML、键盘可用性与文案克制要求。\n- 若需求方明确要求先输出不可交互的低保真静态布局草图，必须在交付说明及界面显著位置声明“静态草图，尚未接入真实交互与持久化”，且不得把静态草图作为已完成功能交付。",
-    "verificationBoundary": "- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。\n- 建议结合真实浏览器手工走查与 Playwright E2E 断言（覆盖正常流、空结果、失败注入、点击/键盘恢复与保存结果验证）共同验收。"
+    "verificationBoundary": "- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。静态切片只查死按钮一小块：JSX 事件处理函数为空、或只打 `console`，由选择器拦截，正反例夹具在 `fixtures/lint/`；五态、假保存、文案仍靠浏览器走查与评审。\n- 建议结合真实浏览器手工走查与 Playwright E2E 断言（覆盖正常流、空结果、失败注入、点击/键盘恢复与保存结果验证）共同验收。"
   },
   "exceptions": {
     "allowed": true,
@@ -53,15 +53,37 @@
   },
   "verification": {
     "methods": [
+      "static",
       "browser",
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "Chromium 提取本条查询正例验证五态、焦点、过期回调和卸载。注入查询不证明后端联通、真实写入或文案质量。",
-    "checkers": [],
-    "fixtures": [],
+    "coverageSummary": "选择器查 JSX 事件处理函数为空、或只打 console 的死按钮切片；五态齐不齐、假保存、文案质量查不到，仍靠浏览器测试与评审。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-agt-003-real-handler.tsx",
+      "fixtures/lint/violations/fe-agt-003-dead-button.tsx"
+    ],
     "tests": [
-      "tests/e2e/handbook-examples.spec.ts"
+      "tests/e2e/handbook-examples.spec.ts",
+      "scripts/verify-fixtures.mjs"
     ],
     "manualReviewPoints": [
       "切断数据源后不得自动切换成未标注的样本，记录数据来源、验证范围和未接入部分",
@@ -79,7 +101,7 @@
       "url": "https://www.w3.org/TR/WCAG22/",
       "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。",
       "boundary": "WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的完整五态闭环、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。"
     },
@@ -90,7 +112,7 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
       "section": "About This Pattern / Toggle button / aria-pressed, Keyboard Interaction (#keyboard_interaction: Space / Enter activation & post-activation focus placement)",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-20",
+      "verifiedAt": "2026-12-27",
       "basis": "W3C WAI-ARIA APG Button 模式明确按钮需支持 Enter 与 Space 键盘激活，并在上下文变化或动态控件移除后合理归置焦点，避免焦点跌落至页面空白处。",
       "boundary": "APG 是官方交互模式参考指南而非规范标准本身，聚焦按钮按键与焦点管理，不涵盖业务状态机五态建模与文案精简准则。"
     },

@@ -78,7 +78,7 @@
       "url": "https://google.github.io/styleguide/tsguide.html",
       "section": "Naming / Comments / Keep try blocks focused / Module exports",
       "appliesToVersion": "Google TypeScript Style Guide (unversioned)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Google TypeScript Style Guide（INDUSTRY 业界风格参考）在命名、注释与导出边界章节提出使用清晰可读的业务标识符、避免晦涩缩写，并让注释侧重解释代码未能直接表达的设计背景与边界约定。",
       "boundary": "该指南属于企业级 INDUSTRY 风格参考，绝非 ECMAScript 或 TypeScript 语言标准；本手册仅吸收其提升可读性与维护性的通用工程实践，不照搬其特定内部工具链约束。"
     },

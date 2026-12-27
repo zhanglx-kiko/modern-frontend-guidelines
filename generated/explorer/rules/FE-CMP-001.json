@@ -75,7 +75,7 @@
       "url": "https://react.dev/learn/choosing-the-state-structure",
       "section": "Avoid redundant state & Avoid duplication in state",
       "appliesToVersion": "React 19 (sample 19.3.1)",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "React 官方文档 Choosing the State Structure 明确指出应避免冗余状态（Avoid redundant state）与重复对象副本（Avoid duplication in state）：凡是可由 props 或既有 state 直接计算得出的值应于渲染阶段派生，选中项应存 ID 而非整对象副本。",
       "boundary": "属于 React 框架官方文档佐证（FRAMEWORK），具体到渲染期直接计算或 useMemo 缓存语法仅适用于 React；跨框架统一抽象归属凌霄版 LX 工程原则。"
     },
@@ -86,7 +86,7 @@
       "url": "https://vuejs.org/guide/essentials/computed.html",
       "section": "Best Practices: Getters should be side-effect free & Avoid mutating computed value",
       "appliesToVersion": "Vue 3.5+",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Vue.js 官方文档 Computed Properties 规定依赖响应式源状态的数据应通过无副作用的 computed getter 派生，避免手动维护另一份 ref 并用侦听器同步拷贝。",
       "boundary": "属于 Vue 3.5+ 框架官方文档佐证（FRAMEWORK），用于说明 Vue 体系下的标准派生原语。"
     },
@@ -97,7 +97,7 @@
       "url": "https://angular.dev/guide/signals",
       "section": "Readonly signals / Computed signals are both lazily evaluated and memoized",
       "appliesToVersion": "Angular 22.3",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Angular 官方文档 Signals Overview 说明应以最小可写 signal 作为源状态，通过惰性且带记忆化的 computed() signal 派生只读计算状态，而非在 effect() 中写回副本 signal。",
       "boundary": "属于 Angular 22.x 框架官方文档佐证（FRAMEWORK），用于说明 Signals 体系下的标准派生原语。"
     },
@@ -108,7 +108,7 @@
       "url": "https://svelte.dev/docs/svelte/$derived",
       "section": "$derived / $derived.by / Overriding derived values",
       "appliesToVersion": "Svelte 5.61",
-      "verifiedAt": "2026-12-18",
+      "verifiedAt": "2026-12-27",
       "basis": "Svelte 5 官方文档 $derived & Runes 说明应使用无副作用的 $derived / $derived.by 声明式派生值，而非用 $effect 手动把变更同步进冗余 $state。",
       "boundary": "属于 Svelte 5 Runes 官方文档佐证（FRAMEWORK），不适用于 Svelte 4 旧版 $: 反应式语句的混用场景。"
     },
