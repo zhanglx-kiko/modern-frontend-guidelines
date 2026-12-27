@@ -7,7 +7,7 @@
 | 组件                                  | 锁定版本                                | 许可证           | 关键兼容性说明                                                                         |
 | ------------------------------------- | --------------------------------------- | ---------------- | -------------------------------------------------------------------------------------- |
 | Node.js                               | `^24.15.0`（主验证基线 `24.24.0 LTS`）  | MIT              | 满足 Stylelint 18 与 Nuxt 4 对 Node 24 的最低要求（`>=24.15.0`）                       |
-| npm                                   | `11.21.3`（声明 `>=11.0.0`）            | Artistic-2.0     | 严格使用精确锁文件复现安装，禁止 `--force` / `--legacy-peer-deps`                      |
+| npm                                   | `11.21.3`（声明 `^11.0.0`）             | Artistic-2.0     | 严格使用精确锁文件复现安装，禁止 `--force` / `--legacy-peer-deps`                      |
 | TypeScript                            | `6.0.3`                                 | Apache-2.0       | 匹配 `typescript-eslint@8.76.0`（`<6.1`）及 Angular 22（`>=6.0 <6.1`）；本阶段不升 7.x |
 | ESLint                                | `10.17.0`                               | MIT              | Flat Config，覆盖 JS/MJS、TS（type-checked）、React `.tsx` 与 Vue `.vue`               |
 | typescript-eslint                     | `8.76.0`                                | MIT              | 类型感知规则绑定 `tsconfig.app.json` / `tsconfig.node.json` / `tsconfig.fixtures.json` |

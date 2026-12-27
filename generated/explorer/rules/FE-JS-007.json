@@ -38,7 +38,7 @@
   "sections": {
     "specification": "共享模块尽量只在顶层声明类型、常量和函数。依赖 DOM、会话或页面实例的资源，由使用方在该环境就绪时启动，并保存对应释放函数。一次初始化涉及多项资源时，后一步失败也要释放已取得的部分。\n\n检查静态导入整条依赖链。只在调用函数前判断浏览器环境，挡不住被导入模块在求值时访问 `window`。",
     "rationale": "页面尚未挂载，测试仅导入工具就注册了全局监听。路由切换后旧回调持有失效对象。反过来，重进页面也不能指望同一个模块每次重新求值来恢复已释放的监听。",
-    "compliantExamples": "```js\n// host 限定为 window 类对象（具备 innerWidth 与 resize 事件）；\n// 元素尺寸监听应改用 ResizeObserver，不得把元素当 host 传入。\nexport function watchViewport(host, update) {\n  const controller = new AbortController();\n  host.addEventListener('resize', () => update(host.innerWidth), {\n    signal: controller.signal\n  });\n  return () => controller.abort();\n}\n\n// 多资源初始化：后一步失败时逆序释放已取得的部分，不留半初始化状态\nexport function startSessionResources(openSocket, startTimer) {\n  const disposers = [];\n  try {\n    disposers.push(openSocket());\n    disposers.push(startTimer());\n  } catch (error) {\n    for (const dispose of disposers.reverse()) dispose();\n    throw error;\n  }\n  return () => {\n    for (const dispose of disposers.reverse()) dispose();\n  };\n}\n```",
+    "compliantExamples": "```js\n// host 限定为 window 类对象（具备 innerWidth 与 resize 事件）；\n// 元素尺寸监听应改用 ResizeObserver，不得把元素当 host 传入。\nexport function watchViewport(host, update) {\n  const controller = new AbortController();\n  host.addEventListener('resize', () => update(host.innerWidth), {\n    signal: controller.signal\n  });\n  return () => controller.abort();\n}\n\n// 多资源初始化：后一步失败时逆序释放已取得的部分，不留半初始化状态。\n// 释放函数幂等：重复调用只释放一次；某个 dispose 抛错不跳过其余释放。\nexport function startSessionResources(openSocket, startTimer) {\n  const disposers = [];\n  let released = false;\n  const release = () => {\n    if (released) return;\n    released = true;\n    const errors = [];\n    for (const dispose of [...disposers].reverse()) {\n      try {\n        dispose();\n      } catch (error) {\n        errors.push(error);\n      }\n    }\n    if (errors.length > 0) throw new AggregateError(errors, '释放资源失败');\n  };\n  try {\n    disposers.push(openSocket());\n    disposers.push(startTimer());\n  } catch (error) {\n    try {\n      release();\n    } catch (releaseError) {\n      console.error('回滚释放失败', releaseError); // 占位：换成受控上报，别盖住原始 error\n    }\n    throw error;\n  }\n  return release;\n}\n```",
     "nonCompliantExamples": "```js\nexport let width = window.innerWidth;\nwindow.addEventListener('resize', () => {\n  width = window.innerWidth;\n});\n```",
     "exceptionsDetail": "应用入口可以承担明确的全局初始化。例如必须在其他模块前加载的环境补丁，需标明宿主、导入顺序和重复加载策略。",
     "verificationBoundary": "无 window 的环境导入正例不应失败。启动两次，释放一份，再触发 resize，仅剩另一份响应。全部释放后不再响应。\n\n本仓没有自动检测任意导入链副作用的工具，需在目标宿主核验。"
@@ -80,12 +80,12 @@
       "key": "whatwg-dom-abortsignal",
       "type": "STANDARD",
       "name": "WHATWG DOM Living Standard — AbortSignal",
-      "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
-      "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
-      "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
+      "url": "https://dom.spec.whatwg.org/#add-an-event-listener",
+      "section": "EventTarget add an event listener (#add-an-event-listener: signal 已中止则不注册，中止时经 abort steps 移除监听器) / AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort)",
+      "appliesToVersion": "DOM Living Standard",
       "verifiedAt": "2026-12-27",
       "basis": "传入 signal 的事件监听可随对应信号中止而移除。",
-      "boundary": "不会自动释放与信号无关的其他资源。"
+      "boundary": "不会自动释放与信号无关的其他资源。登记锚点落在 add-an-event-listener：信号已中止则不注册，中止时经 abort steps 移除监听器。"
     }
   ],
   "relatedRules": [

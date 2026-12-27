@@ -542,6 +542,26 @@
       "expectedRule": "no-empty",
       "expectedCount": 1,
       "requireTypeInfo": false
+    },
+    {
+      "id": "fe-vue-003-compliant",
+      "ruleId": "FE-VUE-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-vue-003-template-v-for-key.vue",
+      "expectation": "compliant",
+      "expectedRule": "vue/require-v-for-key",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-vue-003-violation",
+      "ruleId": "FE-VUE-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-vue-003-template-v-for-key.vue",
+      "expectation": "violation",
+      "expectedRule": "vue/require-v-for-key",
+      "expectedCount": 2,
+      "requireTypeInfo": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 # 架构设计决策与技术基线说明
 
-本文记录《现代前端开发手册（凌霄版）》（`v0.1.0` 首版完整基线）的关键工程决策（ADR-01..07）、Apache-2.0 许可边界以及框架与工具生态核验记录。
+本文记录《现代前端开发手册（凌霄版）》（`v1.0.0` 首版完整基线，尚未正式发布）的关键工程决策（ADR-01..07）、Apache-2.0 许可边界以及框架与工具生态核验记录。
 
 ---
 
@@ -23,7 +23,7 @@
 ### ADR-03：原生 TypeScript `Rule Explorer` 作为核心参考样板
 
 - **背景**：核心规范体系需要一个零框架依赖、可直接验证 JSON Schema 契约、Unicode 码点校验、过期异步令牌、URL 历史回退、320px 响应式重排与键盘焦点恢复的参考实现。
-- **决策**：采用原生 TypeScript + HTML + CSS + Vite 8（`examples/rule-explorer/`），通过 `publicDir: generated/explorer` 直接托管真实派生索引与 122 份详情 JSON。
+- **决策**：采用原生 TypeScript + HTML + CSS + Vite 8（`examples/rule-explorer/`），通过 `publicDir: generated/explorer` 直接托管真实派生索引与 127 份详情 JSON。
 
 ### ADR-04（P1 历史决策）与 ADR-05（P2–P4 演进）：根仓与多框架/文档站采用显式独立锁文件隔离
 
@@ -42,7 +42,7 @@
 
 - **决策**：
   - `ai/` 提供精炼的下游业务项目常驻模板（`AGENTS.md` / `AGENTS.en.md` / `CLAUDE.md` / Cursor `.mdc` / Copilot / Junie）和选用说明。双语九类任务提示词集中在 `skills/modern-frontend-guidelines/workflows.md`，供站点与离线用户共用；
-  - `skills/modern-frontend-guidelines/` 遵循 [Agent Skills 开放规范](https://agentskills.io/specification)，由 `npm run generate` 自动生成 10 份章节切片、1 份字典、122 张单条规则卡与机器路由 JSON；卡片提取执行摘要、适用条件及核验要点，按目标项目核对。字典与 JSON 共用代码信号，只读命中行或运行包内 `scripts/lookup.mjs`，需要完整条件时按卡片锚点提取单条原文，并由 `npm run verify:skills` 在仓库外临时目录检验 100% 离线自包含与 1:1 规则覆盖。
+  - `skills/modern-frontend-guidelines/` 遵循 [Agent Skills 开放规范](https://agentskills.io/specification)，由 `npm run generate` 自动生成 10 份章节切片、1 份字典、127 张单条规则卡与机器路由 JSON；卡片提取执行摘要、适用条件及核验要点，按目标项目核对。字典与 JSON 共用代码信号，只读命中行或运行包内 `scripts/lookup.mjs`，需要完整条件时按卡片锚点提取单条原文，并由 `npm run verify:skills` 在仓库外临时目录检验 100% 离线自包含与 1:1 规则覆盖。
 
 ---
 
@@ -53,7 +53,7 @@
   - 仓库根目录已创建标准 [`LICENSE`](../LICENSE)，正文与 Apache 官方标准文本（`https://www.apache.org/licenses/LICENSE-2.0.txt`）及 Java 参考仓 `LICENSE` 逐段核对一致，保留标准附录中的通用占位文字（`Copyright [yyyy] [name of copyright owner]`），未自行虚构版权主体、年份或无关法律声明。
   - 根目录及全部五个隔离子项目的 `package.json` 均统一声明 `"license": "Apache-2.0"` 与 `"private": true`；对应 `package-lock.json` 使用 lockfileVersion 3，并保持包名、版本和许可证元数据一致。`npm run verify:repo` 与 `npm run verify:release-readiness` 持续核验这些关系。
   - 当前仓库全部规则说明与示例均为原创表达，无需要独立转述的第三方版权通知，因此不创建无实际内容的空 `NOTICE` 文件。
-- **发布边界声明**：确认开源许可证**不代表授权正式发布**；当前仍处于未发布的 `0.1.0` 开发与独立审核阶段，禁止擅自升版、提交推送、打标签、发布 GitHub Release、发布 npm 包或启用 GitHub Pages。
+- **发布边界声明**：确认开源许可证**不代表授权正式发布**。现在是 `1.0.0` 未发布基线——代码已经进了仓库，但还没打标签、没发 Release，对外不要说成已发布。升版、打标签、发 GitHub Release、发 npm 包、启用 GitHub Pages，都要等项目所有者明确点头；日常的提交推送按仓库维护规则走，不在这条边界里。
 
 ---
 

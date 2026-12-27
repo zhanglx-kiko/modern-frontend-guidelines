@@ -33,12 +33,12 @@
     ]
   },
   "sections": {
-    "specification": "为默认、悬停、键盘焦点、按下和禁用状态分别检查文字、边界和反馈。切换按钮的选中态用语义属性驱动，同时提供形状或文字变化。用控件本身的行为约束禁用，不能只降低透明度。\n\n主题支持“跟随系统”时，仅在该模式读取系统偏好。动效可在 `no-preference` 下增强，关闭动画仍应能完成状态转换和焦点交接。",
+    "specification": "为默认、悬停、键盘焦点、按下和禁用状态分别检查文字、边界和反馈。切换按钮的选中态用语义属性驱动，同时提供形状或文字变化。用控件本身的行为约束禁用，不能只降低透明度。\n\n主题支持“跟随系统”时，仅在该模式读取系统偏好。动效可在 `no-preference` 下增强，关闭动画仍应能完成状态转换和焦点交接。强制颜色模式（`forced-colors`）下再核一遍边框和焦点轮廓，别只靠背景色区分状态，那个模式下背景色会被系统色接管。",
     "rationale": "只在 `:hover` 下出现的操作在触屏上难以发现。若依赖 `transitionend` 才移除遮罩，禁用动画后就可能留下看不见的拦截层。",
-    "compliantExamples": "```css\n.toggle {\n  color: var(--color-text-primary);\n  background: var(--color-surface);\n  /* 预置与选中态同宽边框，切换只改样式/颜色，避免布局位移 */\n  border: 4px solid transparent;\n}\n.toggle:enabled:hover {\n  text-decoration: underline;\n}\n.toggle:focus-visible {\n  outline: 2px solid var(--color-focus-ring);\n  outline-offset: 3px;\n}\n.toggle[aria-pressed='true'] {\n  border-style: double;\n  border-width: 4px;\n}\n.toggle:disabled {\n  /* 禁用态同时给文字与背景区别，不只改边框样式或透明度 */\n  color: var(--color-text-disabled);\n  background: var(--color-surface-disabled);\n  border-style: dashed;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: no-preference) {\n  .toggle {\n    transition: background-color 120ms ease-out;\n  }\n}\n```",
+    "compliantExamples": "```css\n.toggle {\n  color: var(--color-text-primary, #1f2328);\n  background: var(--color-surface, #ffffff);\n  /* 预置与选中态同宽边框，切换只改样式/颜色，避免布局位移 */\n  border: 4px solid transparent;\n}\n.toggle:enabled:hover {\n  text-decoration: underline;\n}\n.toggle:focus-visible {\n  outline: 2px solid var(--color-focus-ring, #0969da);\n  outline-offset: 3px;\n}\n.toggle[aria-pressed='true'] {\n  border-style: double;\n  border-width: 4px;\n}\n.toggle:disabled {\n  /* 禁用态同时给文字与背景区别，不只改边框样式或透明度 */\n  color: var(--color-text-disabled, #6e7781);\n  background: var(--color-surface-disabled, #eaeef2);\n  border-style: dashed;\n  cursor: not-allowed;\n}\n/* 禁用且已选中：选中边框不能被禁用态盖掉 */\n.toggle:disabled[aria-pressed='true'] {\n  border-style: double;\n}\n@media (prefers-reduced-motion: no-preference) {\n  .toggle {\n    transition: background-color 120ms ease-out;\n  }\n}\n```",
     "nonCompliantExamples": "```css\n.toggle {\n  opacity: 0;\n  transition: all 1s;\n}\n.row:hover .toggle {\n  opacity: 1;\n}\n.toggle:focus {\n  outline: none;\n}\n.toggle.is-disabled {\n  opacity: 0.5;\n}\n```",
     "exceptionsDetail": "没有交互的文本无需模拟悬停状态。必须观察运动轨迹的专业视图可保留必要动效，提供暂停或分步查看方式。",
-    "verificationBoundary": "在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。\n\n本仓没有业务主题状态矩阵的自动截图或读屏验证，需评审实际控件。"
+    "verificationBoundary": "在深浅主题下先核对按钮同时获得焦点和选中状态的样子，再禁用，核对焦点去向和选中边框是否还在。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。\n\n本仓没有业务主题状态矩阵的自动截图或读屏验证，需评审实际控件。"
   },
   "exceptions": {
     "allowed": true,
@@ -58,7 +58,7 @@
     "fixtures": [],
     "tests": [],
     "manualReviewPoints": [
-      "在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。"
+      "在深浅主题下先核对按钮同时获得焦点和选中状态的样子，再禁用，核对焦点去向和选中边框是否还在。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。"
     ]
   },
   "sources": [

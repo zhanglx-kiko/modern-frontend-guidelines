@@ -16,7 +16,7 @@ node ./scripts/check-release-readiness.mjs
 
 1. **许可与版本边界**：
    - 确认根目录 `LICENSE` 为完整 Apache License 2.0，且根 `package.json` 与全部 5 个隔离子项目的 `package.json` 均声明 `"license": "Apache-2.0"` 及 `"private": true`；对应 `package-lock.json` 使用 lockfileVersion 3，并与包名、版本和许可证元数据一致。
-   - 确认 `CHANGELOG.md` 已在正式发布授权后将 `[Unreleased]` 整理为目标版本记录。
+   - 确认 `CHANGELOG.md` 里 `[1.0.0] - 未发布（无标签）` 这一节，已在拿到正式发布授权后把「未发布（无标签）」换成实际发布日期；没授权就别提前改。
 2. **唯一事实源与派生产物零漂移**：
    - 运行 `npm run verify:rules` 与只读 `npm run check:generated` 全部退出 `0`。
    - 运行 `npm run verify:skills` 确认离线独立 Skill 在仓库外临时目录零断链。

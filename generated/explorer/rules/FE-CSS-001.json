@@ -33,11 +33,11 @@
     ]
   },
   "sections": {
-    "specification": "1. 在同一个普通 CSS 声明块内，**禁止出现相同值的重复属性声明**，也**禁止出现被其他属性隔开的非连续重复属性声明**。\n2. 当确有必要为旧浏览器提供渐进增强回退（如不支持 `100dvh` 时回退到 `100vh`、不支持 `color-mix()` 时回退到普通色值）时，回退声明与目标声明**必须紧邻书写且取值不同**，并保持回退值在前、现代语法在后。\n3. 本仓在 Stylelint 18 中通过 `declaration-block-no-duplicate-properties` 并配置 `ignore: ['consecutive-duplicates-with-different-values']` 执行自动化检查。",
+    "specification": "1. 在同一个普通 CSS 声明块内，**禁止出现相同值的重复属性声明**，也**禁止出现被其他属性隔开的非连续重复属性声明**。\n2. 当确有必要为旧浏览器提供渐进增强回退（如不支持 `100dvh` 时回退到 `100vh`、不支持 `color-mix()` 时回退到普通色值）时，回退声明与目标声明**必须紧邻书写且取值不同**，并保持回退值在前、现代语法在后。注意 `color: red; color: var(--x)` 不是这种回退：`--x` 无效时后一条在计算期变 `unset`，不会退回 `red`，回退值要写进 `var(--x, red)`。\n3. 本仓在 Stylelint 18 中通过 `declaration-block-no-duplicate-properties` 并配置 `ignore: ['consecutive-duplicates-with-different-values']` 执行自动化检查。",
     "rationale": "CSS 级联规范（CSS Cascading and Inheritance Level 5）允许同一声明块出现同名属性，并按源码先后顺序与解析有效性决定最终生效值；因此重复声明并不是 CSS 语法错误。但在真实前端工程中，无意义的重复声明通常源于合并冲突残留、复制粘贴失误或长样式块修改遗漏，会造成：\n\n- 开发者修改块顶部属性却被块底部遗留声明静默覆盖，排障成本成倍放大；\n- 相同属性重复书写增加样式体积与阅读噪音；\n- 将回退声明分散在声明块不同位置，后续维护者误删其中一条或颠倒前后顺序导致降级失效。",
     "compliantExamples": "```css\n/* 无重复声明，职责清晰 */\n.rule-card {\n  display: grid;\n  gap: 0.5rem;\n  padding: 0.875rem 1rem;\n  border: 1px solid #d0d7de;\n}\n\n/* 合规回退：连续紧邻且值不同，旧引擎忽略 dvh 并保留 vh */\n.rule-viewport-shell {\n  min-height: 100vh;\n  min-height: 100dvh;\n  color: #1f2328;\n}\n```",
     "nonCompliantExamples": "```css\n/* 反例一：相同值的重复属性声明 */\n.rule-badge-same {\n  padding: 0.25rem 0.5rem;\n  padding: 0.25rem 0.5rem;\n  font-weight: 600;\n}\n\n/* 反例二：非连续重复属性声明，后写声明静默覆盖前写声明 */\n.rule-panel-nonconsecutive {\n  padding: 1rem;\n  border: 1px solid #d0d7de;\n  padding: 1.5rem;\n}\n```",
-    "exceptionsDetail": "- 紧邻书写的不同值浏览器降级回退（如旧单位/新单位、静态色值/现代颜色函数）属于明确允许的例外。\n- CSS 自定义属性（`--token-name`）与普通属性同属声明块语法，若在局部通过连续不同值做降级或主题覆盖需在评审中确认意图；使用 Sass/Less 等预处理器时，条件编译或混入（mixin）展开后可能产生静态源码不可见的重复属性，需结合编译产物检查与人工评审。\n- `@supports` 或媒体查询分块中的同名属性位于不同声明块内，不受本条单块重复检查限制。",
+    "exceptionsDetail": "- 紧邻书写的不同值浏览器降级回退（如旧单位/新单位、静态色值/现代颜色函数）属于明确允许的例外。厂商前缀与标准属性是两个不同属性，本就不算重复，不靠本条例外放行；`var()` 回退同理不靠前后两条，回退值写进 `var(--x, red)`。\n- CSS 自定义属性（`--token-name`）与普通属性同属声明块语法，若在局部通过连续不同值做降级或主题覆盖需在评审中确认意图；使用 Sass/Less 等预处理器时，条件编译或混入（mixin）展开后可能产生静态源码不可见的重复属性，需结合编译产物检查与人工评审。\n- `@supports` 或媒体查询分块中的同名属性位于不同声明块内，不受本条单块重复检查限制。",
     "verificationBoundary": "保留连续声明后，再检查目标浏览器实际采用的计算值。两条声明都能解析时，后写值通常获胜。若自定义属性替换后才导致值无效，不能指望浏览器重新选回前一条声明。\n\n- **静态检查（`static`）**：`stylelint.config.mjs` 在 Stylelint 18.2.0 上启用 `declaration-block-no-duplicate-properties`（`ignore: ['consecutive-duplicates-with-different-values']`），并由 `scripts/verify-fixtures.mjs` 通过 Stylelint Node API 核验合规样板（含连续回退）、同值重复反例与非连续重复反例。\n- **覆盖边界与人工评审（`manual`）**：Stylelint 无法判断作者连续书写两个不同值（例如 `font-size: 14px; font-size: 16px;`）是有意兼容回退还是重构遗留错误；同时预处理器变量展开结果不在源码级 CSS 检查覆盖范围内，仍需人工代码审查确认。"
   },
   "exceptions": {
@@ -45,7 +45,7 @@
     "summary": "允许在同一声明块中紧邻编写不同值的普通属性以实现渐进增强回退，但回退值与现代值必须紧邻书写并具有清晰意图。",
     "conditions": [
       "为兼容不支持新单位或新颜色函数的旧引擎，在同一声明块内连续书写旧值与新值（例如 height: 100vh; height: 100dvh;）",
-      "厂商前缀属性与标准属性紧邻书写，且按标准属性在后的顺序排列"
+      "color: red; color: var(--x) 不是回退：--x 无效时声明在计算期变 unset，不会回到 red；要回退把值写进 var(--x, red)"
     ],
     "approvalAndVerification": "连续回退声明须通过 Stylelint 检查且在评审时说明目标兼容特性；严禁使用非连续重复或相同值重复充当“回退”。"
   },

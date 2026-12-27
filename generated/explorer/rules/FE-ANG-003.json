@@ -37,9 +37,9 @@
     ]
   },
   "sections": {
-    "specification": "用 `@for` 渲染动态明细时，为每条明细提供唯一且稳定的跟踪字段。同一商品可以有多条记录，不能把商品编号当作行号。新建行在加入草稿时分配一次本地键，服务端回填的持久 ID 存在另一字段，复制行则分配新键。\n\n切换编辑目标时由父级显式提供新值，或由编辑器按确定的输入变化处理草稿。不要原地改变跟踪字段来强制销毁并重建组件。",
+    "specification": "用 `@for` 渲染动态明细时，为每条明细提供唯一且稳定的跟踪字段。同一商品可以有多条记录，不能把商品编号当作行号。新建行在加入草稿时分配一次本地键，服务端回填的持久 ID 存在另一字段，复制行则分配新键。\n\n切换编辑目标时由父级显式提供新值，或由编辑器按行身份（`lineKey`）变化处理草稿；同 `lineKey` 换新对象引用（服务端回填、列表刷新重构）不算换行，不得重置编辑中的草稿。不要原地改变跟踪字段来强制销毁并重建组件。",
     "rationale": "重复的键会使多行对应同一身份。按对象引用跟踪时，接口重新构造整批记录又可能导致整表重建。若指望改跟踪字段或构造器重跑来清空草稿，行视图被复用时校验错误与旧草稿可能残留，因此重置必须显式处理（见正例）。",
-    "compliantExamples": "`lineKey` 在创建行时确定，`lineId` 可在首次保存后回填。\n\n```html\n@for (line of lines(); track line.lineKey) {\n<app-quantity [line]=\"line\" (changed)=\"edit(line.lineKey, $event)\" />\n} @empty {\n<p>尚未添加明细</p>\n}\n```\n\n编辑器按输入身份显式重置草稿与校验，不靠 track 字段变化或构造器重跑：\n\n```ts\n// app-quantity 内部（片段）：line 身份变化时草稿回到新行值、校验清空\nreadonly line = input.required<Line>();\nreadonly draft = linkedSignal({\n  source: this.line,\n  computation: (line) => line.quantity\n});\nreadonly error = linkedSignal({\n  source: this.line,\n  computation: () => null as string | null\n});\n```",
+    "compliantExamples": "`lineKey` 在创建行时确定，`lineId` 可在首次保存后回填。\n\n```html\n@for (line of lines(); track line.lineKey) {\n<app-quantity [line]=\"line\" (changed)=\"edit(line.lineKey, $event)\" />\n} @empty {\n<p>尚未添加明细</p>\n}\n```\n\n编辑器按行身份（`lineKey`）显式重置草稿与校验，不靠 track 字段变化或构造器重跑，也不以对象引用为源——父级同 key 换新对象时草稿保留：\n\n```ts\n// app-quantity 内部（片段）：lineKey 变化时草稿回到新行值、校验清空\nreadonly line = input.required<Line>();\n// 以 lineKey 为源：同 key 换新对象不重置，只有真正换行才回到新行值、清校验。\n// computation 里用 untracked 读当前行值，避免 line 引用变化本身触发重算。\nreadonly draft = linkedSignal({\n  source: () => this.line().lineKey,\n  computation: () => untracked(() => this.line().quantity)\n});\nreadonly error = linkedSignal({\n  source: () => this.line().lineKey,\n  computation: () => null as string | null\n});\n```",
     "nonCompliantExamples": "```html\n@for (line of lines(); track line.productId) {\n<app-quantity [line]=\"line\" (changed)=\"edit(line.productId, $event)\" />\n}\n```",
     "exceptionsDetail": "只展示固定列名的集合可用 `$index`。若关闭编辑器应丢弃输入，应先完成离开确认，再主动清除草稿和校验结果。",
     "verificationBoundary": "同一商品按两个仓库添加两行，各输入不同数量。交换顺序后保存，记录服务端返回新 ID 时的行组件与焦点。确认第二个仓库仍获得自己的数量，再复制一行，编辑副本不改变原行。需在业务模板运行。"
@@ -62,7 +62,8 @@
     "fixtures": [],
     "tests": [],
     "manualReviewPoints": [
-      "草稿行保存后是否换了键？复制行能否得到独立的行标识？"
+      "草稿行保存后是否换了键？复制行能否得到独立的行标识？",
+      "父级以同 lineKey 换新对象（服务端回填、列表重构）时，编辑中的草稿与校验是否被误重置？$index 例外是否只用于固定集合？"
     ]
   },
   "sources": [
@@ -74,7 +75,7 @@
       "section": "Why is track in @for blocks important? / View reuse",
       "appliesToVersion": "Angular 22.x",
       "verifiedAt": "2026-12-27",
-      "basis": "@for 使用 track 对应数据与视图，track 表达式决定行身份。不要依赖改 track 字段来重建视图：对象引用不变而跟踪字段改变时的复用行为未在线核验原文，不作为本条断言。",
+      "basis": "@for 使用 track 对应数据与视图，track 表达式决定行身份。不要依赖改 track 字段来重建视图：本条不断言对象引用不变而跟踪字段改变时的复用行为，重置一律显式处理。",
       "boundary": "用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 *ngFor。"
     }
   ],

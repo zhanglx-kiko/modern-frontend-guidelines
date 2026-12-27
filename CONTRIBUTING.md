@@ -1,6 +1,6 @@
 # 参与贡献与仓库维护指南
 
-欢迎参与《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，当前开发版本 `0.1.0`，尚未正式发布）的规则共建、工具验证与样板完善。
+欢迎参与《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，当前开发版本 `1.0.0`，尚未正式发布）的规则共建、工具验证与样板完善。
 
 本仓库维护规则见根目录 [`AGENTS.md`](./AGENTS.md)；规范体系与作用域细则见 [`docs/rule-authoring-and-governance.md`](./docs/rule-authoring-and-governance.md)。
 
@@ -37,7 +37,7 @@ level: 强制 # 可选：强制 | 推荐 | 参考
 chapter: '02'
 domain: DOMAIN
 status: active # 可选：active | deprecated | replaced
-introducedIn: '0.1.0'
+introducedIn: '1.0.0' # 填这条规则首次出现的版本；之后新增的规则填届时版本，别照抄这里的旧值
 scope:
   hosts: [browser]
   phases: [authoring, client-runtime]

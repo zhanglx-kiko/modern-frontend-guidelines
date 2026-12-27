@@ -34,9 +34,9 @@
     "browserBaseline": "动态单位和 env() 按目标环境渐进启用"
   },
   "sections": {
-    "specification": "普通表单优先保留文档滚动。短页需要撑满视口时可以用最小高度，内容增长后让页面自然延长。贴边操作区考虑安全区域，已有宿主处理时避免重复留白。\n\n`svh` 对应较小视口，`dvh` 随动态界面变化。需要稳定排版时评估前者，需要跟随工具栏时评估后者。两者都不能单独证明软键盘出现后的可用性。",
+    "specification": "普通表单优先保留文档滚动。短页需要撑满视口时可以用最小高度，内容增长后让页面自然延长。贴边操作区考虑安全区域，已有宿主处理时避免重复留白。用 `env(safe-area-inset-*)` 有个前提：viewport meta 必须带 `viewport-fit=cover`，不带的话 iOS Safari 里 inset 恒为 0，留白写了也白写；带上 cover 之后内容会铺到刘海和手势区下面，其余三边（横屏的左右、顶部）也要一并处理。\n\n`svh` 对应较小视口，`dvh` 随动态界面变化。需要稳定排版时评估前者，需要跟随工具栏时评估后者。两者都不能单独证明软键盘出现后的可用性。",
     "rationale": "固定 `100vh` 后禁用外层滚动，地址栏、横屏或多行校验错误都可能把末尾输入框和提交按钮推到不可达区域。",
-    "compliantExamples": "```css\n.editor {\n  display: flex;\n  flex-direction: column;\n  min-height: 100vh;\n  min-height: 100dvh;\n}\n.editor__actions {\n  margin-top: auto;\n  padding: 1rem;\n  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));\n}\n```",
+    "compliantExamples": "```css\n/* 前提：<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n   不带 viewport-fit=cover 时 iOS 上 safe-area inset 恒为 0。\n   宿主已重置 body margin 时下面才成立；没重置先处理 margin，别靠 100dvh 硬撑出滚动条。 */\n.editor {\n  display: flex;\n  flex-direction: column;\n  min-height: 100vh;\n  min-height: 100dvh;\n}\n.editor__actions {\n  margin-top: auto;\n  padding: 1rem;\n  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));\n  /* 横屏时左右也要让开安全区域 */\n  padding-inline: calc(1rem + env(safe-area-inset-left, 0px))\n    calc(1rem + env(safe-area-inset-right, 0px));\n}\n```",
     "nonCompliantExamples": "```css\n.editor {\n  height: 100vh;\n  overflow: hidden;\n}\n.editor__actions {\n  position: fixed;\n  bottom: 0;\n}\n```",
     "exceptionsDetail": "内嵌面板通常应服从父容器尺寸。固定工作区可独立滚动，前提是输入、错误提示与主要操作均能到达。",
     "verificationBoundary": "在横竖屏分别聚焦最后一项，呼出键盘并触发两行错误，再收起工具栏。确认能看到错误、改值并提交，且底部没有重复留白。\n\n桌面模拟窄屏不能替代实机软键盘、刘海和系统手势区域验证，本仓未覆盖这些设备。"

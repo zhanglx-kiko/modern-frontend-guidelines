@@ -36,9 +36,9 @@
     ]
   },
   "sections": {
-    "specification": "图片承担信息或独立操作时，替代内容必须传达同等信息或操作目的。已有完整可见名称的链接里，纯装饰图片用 `alt=\"\"`。图片是唯一入口时，给出链接目的。图表提供结论和可取得的底层数据，不堆砌所有坐标。\n\n按媒体类型和目标等级提供替代方式。含必要语音的预录同步视频要有同步字幕，包含影响理解的非语音信息。仅靠画面传达的步骤补充描述，纯音频提供等价文字。",
+    "specification": "图片承担信息或独立操作时，替代内容必须传达同等信息或操作目的。已有完整可见名称的链接里，纯装饰图片用 `alt=\"\"`。图片是唯一入口时，给出链接目的。图表提供结论和可取得的底层数据，不堆砌所有坐标。alt 写结论、figcaption 写数据就行，别把同一句写两遍，读屏会连着念两遍。\n\n按媒体类型和目标等级提供替代方式。含必要语音的预录同步视频要有同步字幕（1.2.2），包含影响理解的非语音信息；直播同步媒体按 1.2.4（AA）提供实时字幕。仅靠画面传达的步骤补充描述，预录视频画面信息音轨没讲清时按 1.2.5（AA）补音频描述或等价的媒体替代（如含画面步骤的文字版），不能只靠字幕。纯音频提供等价文字。",
     "rationale": "下载图标称为“蓝色箭头”无法说明激活后会发生什么。趋势图只写“图片”，即使读者知道此处有图，也无法确认哪个月份发生了异常。",
-    "compliantExamples": "```html\n<a href=\"/report/7\"> <img src=\"/icons/report.svg\" alt=\"\" />查看七月报表 </a>\n<figure>\n  <img src=\"/charts/q3.svg\" alt=\"七月退款最多，八月起逐月回落\" />\n  <figcaption>第三季度退款笔数，七月 12 笔，八月 8 笔，九月 3 笔。</figcaption>\n</figure>\n<video controls src=\"/training.mp4\">\n  <track kind=\"captions\" src=\"/training.zh.vtt\" srclang=\"zh\" label=\"简体中文\" default />\n</video>\n```",
+    "compliantExamples": "```html\n<a href=\"/report/7\"> <img src=\"/icons/report.svg\" alt=\"\" />查看七月报表 </a>\n<figure>\n  <img src=\"/charts/q3.svg\" alt=\"七月退款最多，八月起逐月回落\" />\n  <figcaption>第三季度退款笔数，七月 12 笔，八月 8 笔，九月 3 笔。</figcaption>\n</figure>\n<video controls src=\"/training.mp4\">\n  <track kind=\"captions\" src=\"/training.zh.vtt\" srclang=\"zh\" label=\"简体中文\" default />\n</video>\n<!-- 文字版含画面步骤，补字幕听不到的视觉信息 -->\n<p><a href=\"/training-transcript\">培训视频文字版（含画面步骤）</a></p>\n```",
     "nonCompliantExamples": "```html\n<a href=\"/report/7\"><img src=\"/icons/report.svg\" alt=\"\" /></a>\n<img src=\"/charts/q3.svg\" alt=\"q3.svg\" />\n<!-- 本片含操作讲解，无同步字幕 -->\n<video controls src=\"/training.mp4\"></video>\n```",
     "exceptionsDetail": "装饰性插图无需口述。若媒体本身是已有文本的替代且明确标示，按适用成功准则核对具体豁免，不能仅因附近有文案就省略。",
     "verificationBoundary": "关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。\n\n本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。\n\n- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截（`alt=\"\"` 装饰图放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Vue 模板 `img` 查不到，仍靠评审。"
@@ -122,7 +122,7 @@
       "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
       "verifiedAt": "2026-12-27",
-      "basis": "本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。",
+      "basis": "本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.4、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。",
       "boundary": "需核对预录、直播、纯音频等适用条件和例外。"
     }
   ],

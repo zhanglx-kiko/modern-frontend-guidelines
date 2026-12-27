@@ -40,9 +40,9 @@
   "sections": {
     "specification": "先在接近生产的构建下记录一次筛选或切换选中行的耗时。若慢行经常收到相同输入，可缩小 props，将 `selectedId` 在父级转换为每行的 `selected`，传递已有的稳定处理函数，再评估 `memo`。\n\n自定义比较返回 `true` 前要能证明输出和行为都等价，包含函数闭包。不应用深比较掩盖持续重建的对象。子组件自身的状态和所读 Context 变化仍能触发更新。",
     "rationale": "两个工作区都有编号 17。若比较函数只看编号，切换工作区后点击同一行，旧回调可能继续打开旧工作区的订单。只数渲染次数看不出这个错误，也没计算比较自身的成本。",
-    "compliantExamples": "```tsx\nimport { memo } from 'react';\n\ntype RowProps = { id: string; selected: boolean; open: (id: string) => void };\nfunction Row({ id, selected, open }: RowProps) {\n  return (\n    // aria-current 只在选中时传 \"true\"，未选不渲染该属性，避免 aria-current=\"false\" 的含糊语义\n    <button type=\"button\" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>\n      查看订单 {id}\n    </button>\n  );\n}\n\nconst OrderRow = memo(Row);\n\n// 父级须传稳定回调，否则 memo 形同虚设：open 用 useCallback 固定，或传已稳定的处理函数，\n// 禁止在渲染中内联箭头函数逐行新建。节选：\n// const open = useCallback((id: string) => navigate(id), [navigate]);\n// rows.map((row) => <OrderRow key={row.id} id={row.id} selected={row.id === selectedId} open={open} />)\n```",
+    "compliantExamples": "```tsx\nimport { memo, useCallback } from 'react';\n\ntype RowProps = { id: string; selected: boolean; open: (id: string) => void };\nfunction Row({ id, selected, open }: RowProps) {\n  return (\n    // aria-current=\"false\" 是合法显式值；本例偏好未选时不渲染该属性，属取舍而非语义纠错\n    <button type=\"button\" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>\n      查看订单 {id}\n    </button>\n  );\n}\n\nconst OrderRow = memo(Row);\n\n// 父级传稳定回调，memo 才有意义：open 用 useCallback 固定（navigate 变化时才换），\n// 不应在渲染中内联箭头函数逐行新建回调——本条为参考级，这是实测后的取舍而非硬禁\nexport function OrderList({\n  rows,\n  selectedId,\n  navigate\n}: {\n  rows: readonly { id: string }[];\n  selectedId: string;\n  navigate: (id: string) => void;\n}) {\n  const open = useCallback((id: string) => navigate(id), [navigate]);\n  return (\n    <ul>\n      {rows.map((row) => (\n        <li key={row.id}>\n          <OrderRow id={row.id} selected={row.id === selectedId} open={open} />\n        </li>\n      ))}\n    </ul>\n  );\n}\n```",
     "nonCompliantExamples": "```tsx\nconst OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected);\n```",
-    "exceptionsDetail": "回调确实改变时，允许行重新渲染。若团队使用了 React Compiler 自动优化，先检查实际编译结果，再决定是否还需要手动 `memo`（本仓未登记 React Compiler 来源，此为工程提示）。",
+    "exceptionsDetail": "回调确实改变时，允许行重新渲染。若团队使用了 React Compiler 自动优化，先检查实际编译结果，再决定是否还需要手动 `memo`（React Compiler 已稳定但仍为可选接入，手动 `memo` 可保留作逃生口）。",
     "verificationBoundary": "保持编号和选中态不变，依次传入记录到两个独立数组的回调。切换后点击一次，只有第二个数组应收到编号。再比较有无缓存的耗时与交互延迟。此项需要目标工程和代表性设备。"
   },
   "exceptions": {
@@ -77,6 +77,17 @@
       "verifiedAt": "2026-12-27",
       "basis": "memo 默认用 Object.is 逐项比较 props。自定义比较须考虑函数，否则子组件可能一直使用旧闭包。",
       "boundary": "memo 是性能优化，不能依赖跳过渲染保证业务正确。"
+    },
+    {
+      "key": "react-compiler",
+      "type": "FRAMEWORK",
+      "name": "React Learn — React Compiler Introduction",
+      "url": "https://react.dev/learn/react-compiler/introduction",
+      "section": "What does React Compiler do? / Should I try out the compiler? / What should I do about useMemo, useCallback, and React.memo?",
+      "appliesToVersion": "React Compiler (stable)",
+      "verifiedAt": "2026-12-27",
+      "basis": "React Compiler 官方文档：编译器在构建期自动记忆化组件与 Hook 内的值，只优化 React 组件和 Hook、不跨组件共享记忆化；已稳定，但仍为可选接入，手动 memo 可保留作逃生口。",
+      "boundary": "未接入编译器的工程不能宣称已获自动优化；接入后是否还需要手动 memo 看实际编译结果。"
     }
   ],
   "relatedRules": [

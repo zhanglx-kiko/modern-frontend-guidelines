@@ -34,7 +34,7 @@
     ]
   },
   "sections": {
-    "specification": "优先传目的地标识，由接收方映射固定路由。必须接收 URL 时，按以下清单逐项判定，任一项不合规即回到站内安全入口（不透传、不进历史、不继续转发），禁止只比较域名片段、路径前缀或协议：\n\n1. **允许集先登记**：协议（站内相对路径，或登记的 `https:`）、完整源（scheme+host+端口，含 IDN 的 punycode 形式）、路径模板、允许的参数名与值域、fragment 策略（默认拒绝携带跳转语义的 fragment）逐项登记；未登记的源、路径或参数即拒绝。\n2. **解析与重构**：以可信基址 `new URL(input, trustedBase)` 解析后，只取通过校验的 `pathname` 与允许参数重新构造目的地，禁止把原始字符串直接赋给 `location`/`href`；参数重复出现、缺失或多值与契约不符时拒绝。\n3. **绕过形态一律拒绝**：协议相对地址（`//host/...`）、反斜杠（`\\\\host`、路径内单个反斜杠）、前导/内嵌控制字符与空白、`userinfo`（`https://expected@evil/`）、非默认或未登记端口、与登记源不一致的 IDN/同形异义主机、双重编码（如 `%252f`）与编码穿越（`%2e%2e%2f`）、`javascript:`/`data:` 等未登记协议、把回跳地址再嵌进参数的嵌套跳转（`returnTo` 内再带 `returnTo`/`next`/`url`）、以及不在允许集内的中间转发页（同源但会继续转发的路径同样拒绝）。\n4. **授权与转发**：登录完成后按新身份重新鉴权目标资源；只带必要的业务标识，禁止把凭据、上一次查询的完整地址或任意嵌套跳转继续转发。拒绝时只记录拒绝类别，不把完整目标地址写入日志（见 FE-SEC-002）。\n\n开放互联网书签与登录回跳分开处理：书签是用户自主选择并显式确认的站外地址，不得借书签逻辑放行登录回跳参数。",
+    "specification": "优先传目的地标识，由接收方映射固定路由。必须接收 URL 时，按以下清单逐项判定，任一项不合规即回到站内安全入口（不透传、不进历史、不继续转发），禁止只比较域名片段、路径前缀或协议：\n\n1. **允许集先登记**：协议（站内相对路径，或登记的 `https:`）、完整源（scheme+host+端口，含 IDN 的 punycode 形式）、路径模板、允许的参数名与值域、fragment 策略逐项登记；fragment 默认拒绝/丢弃，例外须登记具体形态（如站内锚点 `#section` 的允许模式），不得携带嵌套跳转目标；未登记的源、路径或参数即拒绝。\n2. **解析与重构**：以可信基址 `new URL(input, trustedBase)` 解析后，只取通过校验的 `pathname` 与允许参数重新构造目的地：重构的 origin 取自允许集登记值（站内为当前源、跨源为登记的 `https:` 源），不得取自输入本身；禁止把原始字符串直接赋给 `location`/`href`；参数重复出现、缺失或多值与契约不符时拒绝。\n3. **绕过形态一律拒绝**：协议相对地址（`//host/...`）、反斜杠（`\\\\host`、路径内单个反斜杠）、前导/内嵌控制字符与空白、`userinfo`（`https://expected@evil/`）、非默认或未登记端口、与登记源不一致的 IDN/同形异义主机、双重编码（如 `%252f`）与编码穿越（`%2e%2e%2f`）、`javascript:`/`data:` 等未登记协议、把回跳地址再嵌进参数的嵌套跳转（`returnTo` 内再带 `returnTo`/`next`/`url`）、以及不在允许集内的中间转发页（同源但会继续转发的路径同样拒绝）。\n4. **授权与转发**：登录完成后按新身份重新鉴权目标资源；只带必要的业务标识，禁止把凭据、上一次查询的完整地址或任意嵌套跳转继续转发。拒绝时只记录拒绝类别，不把完整目标地址写入日志（见 FE-SEC-002）。\n\n开放互联网书签与登录回跳分开处理：书签是用户自主选择并显式确认的站外地址，不得借书签逻辑放行登录回跳参数。",
     "rationale": "站外地址也可能使用 HTTPS。同源回跳也可能落到会继续转发的中间页，或者把用户带回前一账号的详情。",
     "compliantExamples": "```js\nconst destinations = new Map([\n  ['orders', '/orders'],\n  ['profile', '/account']\n]);\n/** @param {URLSearchParams} query @returns {string} 仅返回登记的站内路径 */\nfunction returnPath(query) {\n  const keys = query.getAll('returnTo');\n  const key = keys.length === 1 ? keys[0] : undefined;\n  return (key !== undefined && destinations.get(key)) || '/';\n}\n```",
     "nonCompliantExamples": "```js\nfunction returnPath(query) {\n  const target = query.get('returnTo');\n  return target?.startsWith('https:') ? target : '/';\n}\n```",
@@ -74,7 +74,18 @@
       "appliesToVersion": "OWASP Cheat Sheet Series",
       "verifiedAt": "2026-12-27",
       "basis": "使用短标识映射受信目标能避免直接信任输入 URL。",
-      "boundary": "客户端映射只约束界面入口，服务端重定向也要执行自己的校验。URL 解析口径（基址、编码规范化、userinfo/端口/IDN 等）为本条 LX 清单，来源登记尚无 WHATWG URL 条目，补登记前不得把清单细节冒充该标准原文。"
+      "boundary": "客户端映射只约束界面入口，服务端重定向也要执行自己的校验。"
+    },
+    {
+      "key": "whatwg-url",
+      "type": "STANDARD",
+      "name": "WHATWG URL Living Standard — URL parsing",
+      "url": "https://url.spec.whatwg.org/#concept-url-parser",
+      "section": "URL parsing (#concept-url-parser / basic URL parser) / URL record (scheme, username, password, host, port, path)",
+      "appliesToVersion": "URL Living Standard",
+      "verifiedAt": "2026-12-27",
+      "basis": "WHATWG URL 标准定义 URL 解析与规范化：以可信基址解析后，scheme、userinfo（username/password）、host、port 是校验依据，不得用字符串前缀猜测。",
+      "boundary": "标准只定义解析与序列化；哪些 scheme/origin 放行、允许集如何登记与重构目标，仍是本条 LX 工程清单。"
     },
     {
       "key": "lx-engineering-policy",
@@ -82,8 +93,8 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-18",
+      "appliesToVersion": "1.0.0",
+      "verifiedAt": "2026-12-27",
       "basis": "跳转目标与访问权限分别校验，限制转发参数。",
       "boundary": "开放互联网书签允许用户自主选择站外地址，需明确显示目的地。"
     }

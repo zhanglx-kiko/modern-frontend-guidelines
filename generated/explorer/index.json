@@ -204,9 +204,9 @@
     {
       "id": "FE-HTML-002",
       "compactId": "fehtml002",
-      "titleZh": "交互控件优先使用原生语义标签，表单输入必须关联明确 label",
-      "titleEn": "Prefer native semantic interactive elements and associate every form control with an explicit label",
-      "summaryEn": "Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and programmatically associate every form input with a clear <label> rather than relying on placeholder alone.",
+      "titleZh": "交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label",
+      "titleEn": "Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label",
+      "summaryEn": "Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated <label>, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.",
       "level": "强制",
       "chapter": "02",
       "chapterTitleZh": "HTML、语义化与 DOM",
@@ -308,7 +308,7 @@
       "compactId": "fehtml005",
       "titleZh": "把行导航与独立操作分开，区分事件传播和默认行为",
       "titleEn": "Keep row links separate from actions",
-      "summaryEn": "Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.",
+      "summaryEn": "Render adjacent links and buttons. Scope delegated clicks to the intended action and its row in the target list, and cancel only the default behavior you actually replace.",
       "level": "强制",
       "chapter": "02",
       "chapterTitleZh": "HTML、语义化与 DOM",
@@ -440,7 +440,7 @@
     {
       "id": "FE-CSS-003",
       "compactId": "fecss003",
-      "titleZh": "使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器",
+      "titleZh": "使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器",
       "titleEn": "Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors",
       "summaryEn": "Express theme and design tokens via semantic CSS custom properties (--*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.",
       "level": "推荐",
@@ -1206,7 +1206,7 @@
     {
       "id": "FE-CMP-007",
       "compactId": "fecmp007",
-      "titleZh": "乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去",
+      "titleZh": "乐观更新的回滚与冲突须显式呈现并由用户抉择",
       "titleEn": "Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting",
       "summaryEn": "Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.",
       "level": "推荐",
@@ -1518,9 +1518,10 @@
       "domainNameZh": "Vue",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "Vue列表错位",
         "分组行",
@@ -2775,7 +2776,7 @@
         "drawer",
         "focus restoration",
         "non-modal panel",
-        "modal dialog",
+        "modal drawer",
         "breakpoint"
       ],
       "detailPath": "rules/FE-A11Y-008.json"
@@ -3128,7 +3129,7 @@
       "id": "FE-PERF-003",
       "compactId": "feperf003",
       "titleZh": "长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放",
-      "titleEn": "Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit",
+      "titleEn": "Symmetrically dispose event listeners, timers, observers, object URLs, and in-flight requests on unmount or scope exit",
       "summaryEn": "Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.",
       "level": "强制",
       "chapter": "14",

@@ -2,7 +2,7 @@
   "generatedBy": "scripts/generate.mjs",
   "handbookVersion": "1.0.0",
   "id": "FE-CMP-007",
-  "titleZh": "乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去",
+  "titleZh": "乐观更新的回滚与冲突须显式呈现并由用户抉择",
   "titleEn": "Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting",
   "summaryEn": "Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.",
   "level": "推荐",
@@ -36,12 +36,12 @@
     ]
   },
   "sections": {
-    "specification": "FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤自己的操作、结果未知先核对。本条接着讲用户看得见的那一半——回滚和冲突发生时，界面怎么交代。最伤人的不是保存失败，而是界面悄悄把值改回去，用户还以为自己改成功了，过两天才发现数据是旧的。\n\n1. **乐观值要看得出是「还没确认」。** 待确认的值在界面上应有可感知的标记，比如行尾的「同步中」小字、轻微的视觉区分；不能只靠颜色深浅，读屏用户也要能听到状态。标记不是装饰：它是在提前告诉用户「这个值还可能退回去」，真退回时才不算被偷袭。确认成功后标记消失，不要长期挂着。\n2. **回滚只退自己那份，别连坐。** 服务端明确拒绝时，只把本次操作改的字段退回确认值；等待期间用户在别的字段、甚至同一输入框里新敲的内容是草稿，不属于本次操作，不能跟着一起消失（草稿归属见 FE-CMP-004）。回滚后给一句明确提示，说明哪项没保存成功、为什么；提示用 `aria-live` 播报，但不要抢焦点——用户可能正在下一行打字。焦点原本在被回滚的控件上时，把焦点留在原地并让用户能直接改完重提。\n3. **冲突不是失败，是要用户拍板。** 收到 409/412 或等效的版本冲突响应时，说明别人先改了同一份数据。这时不能自动重试覆盖（那是把对方的修改无声抹掉），也不能直接把用户的值丢掉。界面应把三样东西摆出来：你改成的值、服务端现在的值、（有条件时）你动手之前的原值，并给出明确选项——保留我的（以服务端新版本为基线重新提交）、用对方的（放弃我的修改）、逐字段挑（多字段时）。用户选之前，他的修改以草稿形式保留，关掉弹窗不等于放弃。冲突响应最好带服务端当前值与新版本号，省得前端再查一次；契约没带时，前端重新拉取后再呈现，拉取期间保留用户草稿。\n4. **同一对象上的乐观操作要排队或串行。** 用户连改两次同一字段，前一次还没确认，后一次的基线版本就已经不可靠。简单做法是同一对象同时只允许一个待确认操作，后续修改先攒成草稿；确需并发时，每次提交带基线版本，冲突按第 3 条呈现。临时 ID 的新建条目被确认后换成正式 ID，排队中引用临时 ID 的后续操作要跟着改指向，不能发到一个不存在的 ID 上。\n5. **结果未知不许伪装成回滚。** 超时、断网这类没拿到结论的情况，按 FE-CMP-006 标记待核对，界面文案是「结果确认中」，不是「保存失败已退回」。先把值退回去再查证出其实已保存，用户会再改一遍，冲突就是这么人为制造出来的。",
+    "specification": "FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤自己的操作、结果未知先核对。本条接着讲用户看得见的那一半——回滚和冲突发生时，界面怎么交代、怎么让用户抉择。最伤人的不是保存失败，而是界面悄悄把值改回去，用户还以为自己改成功了，过两天才发现数据是旧的。\n\n1. **乐观值要看得出是「还没确认」。** 待确认的值在界面上应有可感知的标记，比如行尾的「同步中」小字、轻微的视觉区分；不能只靠颜色深浅，读屏用户也要能听到状态。标记不是装饰：它是在提前告诉用户「这个值还可能退回去」，真退回时才不意外。确认成功后标记消失，不要长期挂着。「同步中」标记须能被读屏感知（如进入控件的可访问描述），只在视觉上出现一行小字不等于播报。\n2. **回滚只退自己那份。** 服务端明确拒绝时，只把本次操作改的字段退回确认值；等待期间用户在别的字段、甚至同一输入框里新敲的内容是草稿，不属于本次操作，不能跟着一起消失（草稿归属见 FE-CMP-004）。回滚后给一句明确提示，说明哪项没保存成功、为什么；提示用 `aria-live` 播报，但不要抢焦点——用户可能正在下一行打字。live region 须在播报前就已存在于 DOM（临时插入的区域常常播不出来），默认用 `polite`，只有会阻断当前任务的失败才考虑 `assertive`（状态消息的通用口径见 `FE-A11Y-002`）。焦点原本在被回滚的控件上时，把焦点留在原地并让用户能直接改完重提。\n3. **冲突不是失败，是要用户拍板。** 收到 409/412 或等效的版本冲突响应时，说明别人先改了同一份数据。这时不能自动重试覆盖（那是把对方的修改无声抹掉），也不能直接把用户的值丢掉。界面应把三样东西摆出来：你改成的值、服务端现在的值、（有条件时）你动手之前的原值，并给出明确选项——保留我的（以服务端新版本为基线重新提交）、用对方的（放弃我的修改）、逐字段挑（多字段时）。用户选之前，他的修改以草稿形式保留，关掉弹窗不等于放弃：弹窗打开时焦点移入弹窗，关闭后还焦到打开前的触发处（弹窗焦点口径见 `FE-A11Y-008`）；关掉后界面须留常驻入口（如行尾「待处理冲突」标记/按钮）让用户重新进入抉择，状态仍是冲突时不能无处可点。冲突响应最好带服务端当前值与新版本号，省得前端再查一次；契约没带时，前端重新拉取后再呈现，拉取期间保留用户草稿。\n4. **同一对象上的乐观操作要排队或串行。** 用户连改两次同一字段，前一次还没确认，后一次的基线版本就已经不可靠。简单做法是同一对象同时只允许一个待确认操作，后续修改先攒成草稿；确需并发时，每次提交带基线版本，冲突按第 3 条呈现。临时 ID 的新建条目被确认后换成正式 ID，排队中引用临时 ID 的后续操作要跟着改指向，不能发到一个不存在的 ID 上。\n5. **结果未知不许伪装成回滚。** 超时、断网这类没拿到结论的情况，按 FE-CMP-006 标记待核对，界面文案是「结果确认中」，不是「保存失败已退回」。先把值退回去再查证出其实已保存，用户会再改一遍，冲突就是这么人为制造出来的。",
     "rationale": "整表快照回滚是最常见的事故：甲改名被拒，界面恢复到操作前的整份列表，乙刚保存成功的新名字也跟着变回旧的，乙刷新后发现又好了，两个人开始怀疑系统。冲突自动后写覆盖更安静也更危险：甲乙同改标题，甲的提交晚到一秒，乙的修改无声消失，事后谁都说不清。还有一种是回滚时把输入框清空——用户改了一长段说明，保存被拒，界面退回旧值且草稿没了，他只能凭记忆重打。",
-    "compliantExamples": "单字段的冲突裁决（确认值、待确认意图、冲突三态分开；抉择是纯函数，界面只负责呈现）：\n\n```ts\ntype FieldState =\n  | { kind: 'confirmed'; value: string; version: number }\n  | { kind: 'pending'; confirmed: string; version: number; mine: string }\n  | {\n      kind: 'conflict';\n      base: string; // 我动手之前的值\n      mine: string; // 我想改成的值，抉择前一直保留\n      theirs: string; // 服务端当前值\n      serverVersion: number;\n    };\n\n// 收到 409/412：不覆盖、不丢弃，转成冲突态等用户抉择\nexport function onConflict(\n  state: Extract<FieldState, { kind: 'pending' }>,\n  server: { value: string; version: number }\n): FieldState {\n  return {\n    kind: 'conflict',\n    base: state.confirmed,\n    mine: state.mine,\n    theirs: server.value,\n    serverVersion: server.version\n  };\n}\n\nexport function resolveConflict(\n  state: Extract<FieldState, { kind: 'conflict' }>,\n  choice: 'keep-mine' | 'take-theirs'\n): FieldState {\n  if (choice === 'take-theirs') {\n    return { kind: 'confirmed', value: state.theirs, version: state.serverVersion };\n  }\n  // 保留我的：以服务端新版本为基线重新进入待确认，提交时带 serverVersion，\n  // 若期间又被改动，会再次收到冲突而不是悄悄覆盖\n  return {\n    kind: 'pending',\n    confirmed: state.theirs,\n    version: state.serverVersion,\n    mine: state.mine\n  };\n}\n\n// 明确拒绝时的回滚：只退回确认值。用户等待期间新输入的草稿由调用方\n// 单独持有（见 FE-CMP-004），不在这里被清掉。\nexport function onRejected(state: Extract<FieldState, { kind: 'pending' }>): FieldState {\n  return { kind: 'confirmed', value: state.confirmed, version: state.version };\n}\n```\n\n界面侧：`pending` 时行尾显示「同步中」；`conflict` 时弹出抉择，文案如「标题已被同事改成『新版方案』，你改的是『最终版方案』，保留哪一个？」；回滚时用 `aria-live` 播报「标题未保存成功，已恢复为原值，你输入的内容还在」。",
-    "nonCompliantExamples": "```ts\n// 冲突自动重试覆盖：对方的修改被无声抹掉\nasync function saveWithForce(id: string, title: string) {\n  const res = await fetch(`/api/docs/${id}`, {\n    method: 'PUT',\n    body: JSON.stringify({ title })\n  });\n  if (res.status === 409) {\n    // 拿到最新版本后原样再发一遍，等于宣布「我赢」\n    const latest = await (await fetch(`/api/docs/${id}`)).json();\n    await fetch(`/api/docs/${id}`, {\n      method: 'PUT',\n      headers: { 'If-Match': latest.etag },\n      body: JSON.stringify({ title })\n    });\n  }\n}\n```\n\n```ts\n// 整表快照回滚：连带撤销别人已确认的修改，还顺手清掉用户草稿\nfunction onSaveError() {\n  rows = snapshotBeforeEdit;\n  draftInput.value = '';\n  showToast('保存失败');\n}\n```",
+    "compliantExamples": "单字段的冲突裁决（确认值、待确认意图、冲突三态分开，草稿与操作标识都在状态里；抉择是纯函数，界面只负责呈现，提交意图由返回类型显式给出）：\n\n```ts\n// draft 是输入框里用户当前敲的内容，与 mine（已提交的乐观值）分开持有：\n// 输入框受控于 draft，等待期间的新输入写 draft 不写 mine，回滚 mine 时草稿还在。\n// op 是操作标识（与 FE-CMP-006 同口径）：迟到回执/冲突先核对 op，不套到当前操作上\ntype FieldState =\n  | { kind: 'confirmed'; value: string; version: number; draft: string }\n  | { kind: 'pending'; op: string; confirmed: string; version: number; mine: string; draft: string }\n  | {\n      kind: 'conflict';\n      op: string;\n      base: string; // 我动手之前的值\n      mine: string; // 我想改成的值，抉择前一直保留\n      theirs: string; // 服务端当前值\n      serverVersion: number;\n      draft: string;\n    };\n\nexport const inputValue = (state: FieldState): string => state.draft;\nexport const editDraft = (state: FieldState, draft: string): FieldState => ({ ...state, draft });\n\n// 状态迁移返回可判别结果：不匹配信号显式标 ignored 供诊断，不静默吞掉\nexport type Transition =\n  | { readonly kind: 'applied'; readonly state: FieldState }\n  | {\n      readonly kind: 'ignored';\n      readonly state: FieldState;\n      readonly reason: 'op-mismatch' | 'stale-version';\n    };\n\n// 收到 409/412：先核对 op 与版本单调性，再转成冲突态等用户抉择\nexport function onConflict(\n  state: Extract<FieldState, { kind: 'pending' }>,\n  op: string,\n  server: { value: string; version: number }\n): Transition {\n  if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };\n  // 乱序到达的旧冲突（版本未推进）不能生成更低版本的 conflict，否则选 take-theirs 会倒退版本\n  if (server.version <= state.version) return { kind: 'ignored', state, reason: 'stale-version' };\n  // 对方改成了与我相同的值：本无冲突，直接确认，草稿保留\n  if (server.value === state.mine) {\n    return {\n      kind: 'applied',\n      state: { kind: 'confirmed', value: state.mine, version: server.version, draft: state.draft }\n    };\n  }\n  return {\n    kind: 'applied',\n    state: {\n      kind: 'conflict',\n      op: state.op,\n      base: state.confirmed,\n      mine: state.mine,\n      theirs: server.value,\n      serverVersion: server.version,\n      draft: state.draft\n    }\n  };\n}\n\n// keep-mine 返回带提交意图的结果：调用方必须以 serverVersion 为基线、用新 op 真正发请求；\n// 提交再被拒走 onRejected(newOp)，再次冲突走 onConflict(newOp)，不会永久停在「同步中」\nexport type ResolveOutcome =\n  | { readonly kind: 'applied'; readonly state: FieldState }\n  | {\n      readonly kind: 'submit';\n      readonly state: FieldState;\n      readonly request: {\n        readonly op: string;\n        readonly value: string;\n        readonly baseVersion: number;\n      };\n    };\n\nexport function resolveConflict(\n  state: Extract<FieldState, { kind: 'conflict' }>,\n  choice: 'keep-mine' | 'take-theirs',\n  nextOp: string\n): ResolveOutcome {\n  if (choice === 'take-theirs') {\n    return {\n      kind: 'applied',\n      state: {\n        kind: 'confirmed',\n        value: state.theirs,\n        version: state.serverVersion,\n        draft: state.draft\n      }\n    };\n  }\n  const pending: FieldState = {\n    kind: 'pending',\n    op: nextOp,\n    confirmed: state.theirs,\n    version: state.serverVersion,\n    mine: state.mine,\n    draft: state.draft\n  };\n  return {\n    kind: 'submit',\n    state: pending,\n    request: { op: nextOp, value: state.mine, baseVersion: state.serverVersion }\n  };\n}\n\n// 明确拒绝时的回滚：只退回确认值，draft 原样保留，用户新输入不跟着消失\nexport function onRejected(\n  state: Extract<FieldState, { kind: 'pending' }>,\n  op: string\n): Transition {\n  if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };\n  return {\n    kind: 'applied',\n    state: { kind: 'confirmed', value: state.confirmed, version: state.version, draft: state.draft }\n  };\n}\n```\n\n界面侧：输入框受控于状态里的 `draft`（`inputValue`），行内乐观展示读 `mine`，两者分开，回滚才不会吞掉等待期间新敲的内容；`pending` 时行尾显示「同步中」并进入控件的可访问描述；`conflict` 时弹出抉择，文案如「标题已被同事改成『新版方案』，你改的是『最终版方案』，保留哪一个？」，关掉后行尾留「待处理冲突」入口可重开；回滚时用预先存在的 `aria-live=\"polite\"` 区域播报「标题未保存成功，已恢复为原值，你输入的内容还在」，不抢焦点。",
+    "nonCompliantExamples": "```ts\n// 冲突自动重试覆盖：对方的修改被无声抹掉。首次提交带基线 ETag，收到 409 后\n// 重新拉取最新 ETag 原样再发，等于宣布「我赢」\nasync function saveWithForce(id: string, title: string, baseEtag: string) {\n  const put = (etag: string) =>\n    fetch(`/api/docs/${id}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json', 'If-Match': etag },\n      body: JSON.stringify({ title })\n    });\n  const res = await put(baseEtag);\n  if (res.status === 409) {\n    const latest = await fetch(`/api/docs/${id}`);\n    const latestEtag = latest.headers.get('ETag'); // ETag 在响应头，不在 JSON 里\n    if (latestEtag) await put(latestEtag);\n  }\n}\n```\n\n```ts\n// 整表快照回滚：连带撤销别人已确认的修改，还顺手清掉用户草稿\nfunction onSaveError(\n  state: { rows: unknown[]; snapshotBeforeEdit: unknown[]; draftInput: { value: string } },\n  showToast: (message: string) => void\n) {\n  state.rows = state.snapshotBeforeEdit;\n  state.draftInput.value = '';\n  showToast('保存失败');\n}\n```",
     "exceptionsDetail": "点赞、收藏、已读标记这类低后果、可逆、单字段开关，自动退回加一句提示就够了，不必弹抉择。字段本身可安全自动合并的（如标签集合的增删、互不重叠的字段各改各的），可按契约自动合并，但合并结果要让用户看得见、查得到。已经用 CRDT 等机制做实时协同收敛的编辑器，不再叠加本条的抉择界面。支付、发布等高后果操作本来就不该乐观上屏，见 FE-CMP-006。",
-    "verificationBoundary": "开两个账号改同一条记录：乙先保存，甲再保存应看到冲突抉择，分别选「保留我的」与「用对方的」，最终值与版本号都对得上。乐观保存被拒时，等待期间新输入的内容和焦点都还在。只用键盘和读屏走一遍回滚与冲突提示，确认不看颜色也能明白发生了什么、该选什么。\n\n本仓未自动验证冲突呈现与回滚保留输入，双账号并发与读屏体验须在目标应用实测；冲突响应是否携带当前值与版本号取决于项目契约。"
+    "verificationBoundary": "开两个账号改同一条记录：乙先保存，甲再保存应看到冲突抉择，分别选「保留我的」与「用对方的」，最终值与版本号都对得上；「保留我的」须真的发出带新基线版本的提交，再次冲突时回到抉择而不是停在「同步中」。乐观保存被拒时，等待期间新输入的内容和焦点都还在。只用键盘和读屏走一遍回滚与冲突提示：弹窗焦点移入与还焦、关掉后从常驻入口重开、live region 播报都成立，确认不看颜色也能明白发生了什么、该选什么。\n\n本仓未自动验证冲突呈现与回滚保留输入，双账号并发与读屏体验须在目标应用实测；冲突响应是否携带当前值与版本号取决于项目契约。"
   },
   "exceptions": {
     "allowed": true,
@@ -64,7 +64,8 @@
     "manualReviewPoints": [
       "甲乙同改一字段，乙先保存成功，甲保存收到冲突后能看到自己的值与乙的值，并能分别选择保留哪一版",
       "乐观值被拒绝回滚时，用户在等待期间新输入的内容与焦点不丢失",
-      "仅用键盘与读屏走一遍回滚与冲突提示，确认不靠颜色也能感知发生了什么"
+      "仅用键盘与读屏走一遍回滚与冲突提示，确认不靠颜色也能感知发生了什么",
+      "核对冲突弹窗打开时焦点移入、关闭后还焦到触发处，关掉后仍有常驻入口可重新进入抉择；aria-live 区域在播报前已存在于 DOM"
     ]
   },
   "sources": [
@@ -84,10 +85,10 @@
       "type": "STANDARD",
       "name": "IETF RFC 9110 — HTTP Semantics",
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
-      "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410",
+      "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410, §15.5.10 409 Conflict (#section-15.5.10), §15.5.13 412 Precondition Failed (#section-15.5.13)",
       "appliesToVersion": "RFC 9110 (June 2022)",
       "verifiedAt": "2026-12-27",
-      "basis": "409 表示请求与目标资源当前状态冲突，412 表示 If-Match 等前置条件不成立，两者都说明客户端所依据的版本已经过期。",
+      "basis": "RFC 9110 §15.5.10 的 409 表示请求与目标资源当前状态冲突，§15.5.13 的 412 表示 If-Match 等前置条件不成立，两者都说明客户端所依据的版本已经过期。",
       "boundary": "状态码不携带合并策略；冲突响应里是否带服务端当前值与新版本号，由接口契约约定。"
     },
     {
@@ -96,8 +97,8 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "0.1.0",
-      "verifiedAt": "2026-12-18",
+      "appliesToVersion": "1.0.0",
+      "verifiedAt": "2026-12-27",
       "basis": "回滚只撤自己改的字段，保留回滚期间用户新输入的草稿与焦点位置；同字段冲突必须让用户在「我的版本 / 对方版本」之间显式抉择，禁止自动后写覆盖；回滚与冲突都要有可感知的提示，不能只靠颜色变化。",
       "boundary": "低后果、可逆的开关类操作可以简化为自动退回加一句提示；实时协同编辑的自动合并（如 CRDT）不在本条范围。"
     }
@@ -106,6 +107,10 @@
     "FE-CMP-004",
     "FE-CMP-005",
     "FE-CMP-006",
-    "FE-UX-001"
+    "FE-UX-001",
+    "FE-API-002",
+    "FE-ASYNC-001",
+    "FE-A11Y-002",
+    "FE-A11Y-008"
   ]
 }

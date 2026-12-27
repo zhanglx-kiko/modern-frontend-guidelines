@@ -1,6 +1,6 @@
 # 当前工具链、检查覆盖边界与本地验证指南
 
-本文记录《现代前端开发手册（凌霄版）》（`v0.1.0` 首版完整基线）实际安装并验证的工具链组合、职责分工、正式规则映射覆盖边界以及本地可复现验证流程。五个隔离子项目的框架兼容详情另见 [`docs/framework-compatibility.md`](./framework-compatibility.md)。
+本文记录《现代前端开发手册（凌霄版）》（`v1.0.0` 首版完整基线，尚未正式发布）实际安装并验证的工具链组合、职责分工、正式规则映射覆盖边界以及本地可复现验证流程。五个隔离子项目的框架兼容详情另见 [`docs/framework-compatibility.md`](./framework-compatibility.md)。
 
 ---
 
@@ -39,7 +39,7 @@
 ## 2. 工具职责分离与正式规则映射边界
 
 1. **格式归 Prettier，质量归 ESLint / Stylelint**：Prettier 独占排版职责，`eslint.config.mjs` 末尾加载 `eslint-config-prettier`，Stylelint 18 不启用纯排版规则，消除保存循环与冲突。
-2. **根仓已映射正式手册条款（22 条正式规则，其中【强制】21 条、【推荐】1 条；18 个检查器键；55 份夹具，其中正例 27 份、反例 28 份）**。新增的都是切片覆盖：查得住的那一小块查死，剩下的照旧靠评审和测试，每条的漏检面写在手册 `coverageSummary` 里，不冒充整条已覆盖。
+2. **根仓已映射正式手册条款（23 条正式规则，其中【强制】21 条、【推荐】2 条；18 个检查器键；57 份夹具，其中正例 28 份、反例 29 份）**。新增的都是切片覆盖：查得住的那一小块查死，剩下的照旧靠评审和测试，每条的漏检面写在手册 `coverageSummary` 里，不冒充整条已覆盖。
    - `FE-JS-001` -> ESLint `no-unsafe-finally`（`error`）
    - `FE-JS-002` -> ESLint `eqeqeq`（`['error', 'smart']`，按语法豁免 `null`、`typeof` 和同类型字面量比较，无法排除装箱值转换。`document.all` 要用严格双判）；增补 `no-empty`（`allowEmptyCatch: false` 显式写死）与 `.catch(() => {})` / `.catch(() => null)` 选择器查静默吞错
    - `FE-TS-001` -> typescript-eslint `@typescript-eslint/no-floating-promises`（`error`, `ignoreVoid: false`, `ignoreIIFE: false`）
@@ -51,7 +51,7 @@
    - `FE-REACT-003` -> `eslint-plugin-react-hooks` `react-hooks/exhaustive-deps`（`warn`，匹配【推荐】等级）
    - `FE-VUE-001` -> `eslint-plugin-vue` `vue/no-side-effects-in-computed-properties`（`error`）与 `vue/no-mutating-props`（`error`）
    - 选择器切片（共用 ESLint `no-restricted-syntax` 一个键，诊断消息带规则 ID；没有 jsx-a11y，JSX 侧靠选择器，带 `{...spread}` 的元素放行）：`FE-HTML-001` button 缺 `type` / `type` 字面量非法、`FE-HTML-002` `href="#"` 与无 `href` 挂 `onClick`、`FE-HTML-004` `img` 缺 `alt`、`FE-HTML-005` 链接/按钮内嵌交互控件、`FE-A11Y-001` 正数 `tabindex`、`FE-SEC-001` 危险 HTML 注入点绊线、`FE-SEC-002` 公开 env 密钥名与 `_blank` 缺 `rel`、`FE-TEST-002` 测试 `.only`、`FE-AGT-003` 空 / 只打 `console` 的处理函数
-   - Vue 模板切片：`FE-HTML-001` -> `vue/html-button-has-type`、`FE-SEC-001` -> `vue/no-v-html`、`FE-CMP-003` -> `vue/require-v-for-key`（均为 `error`）
+   - Vue 模板切片：`FE-HTML-001` -> `vue/html-button-has-type`、`FE-SEC-001` -> `vue/no-v-html`、`FE-CMP-003`、`FE-VUE-003` -> `vue/require-v-for-key`（均为 `error`）
    - `FE-PERF-003` -> 本地自定义规则 `lingxiao/no-anonymous-longlived-listener`（`scripts/eslint-rules/`，查长生命周期目标上的匿名监听，只开应用源码与脚本，测试块 `off`）
    - `FE-ENG-001` -> 本地脚本 `scripts/check-engines-lockfile.mjs`（查 `engines.node` 非无上限、恰好一份锁文件、`scripts` 无 `--force`/`--legacy-peer-deps`；`verify:fixtures` 真跑脚本并核对退出码与诊断行数）
 3. **框架子项目检查器与边界**：React/Next 与 Vue/Nuxt 的 `.tsx`、`.vue` 静态检查由根仓 `eslint.config.mjs` 负责，两个隔离样板没有独立 `lint` 脚本；

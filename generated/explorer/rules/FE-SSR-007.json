@@ -49,7 +49,7 @@
     ]
   },
   "sections": {
-    "specification": "先核对写入的业务回执，列出会变化的详情、筛选结果、总数与汇总。按各自的数据读取方式刷新，验证更新后的版本。已确认保存但读回失败时提示“已保存，列表刷新失败”，提供只读重试。写入结果未知时先查证，不能以刷新动作本身判定写入成功。\n\n- Next.js App Router 的 `revalidatePath` 只能在 Server Action 或 Route Handler 中调用，禁止写进 Server Component 渲染期间（会报错）；动态路由段须传第二个参数 `type`（`'page'` 或 `'layout'`）才能命中。其他路径复用同一数据时，另行核对共享标签（`revalidateTag`）。Route Handler 标记路径并不代表浏览器已经取到新值：服务端失效解决“下次读取取新值”，当前浏览器已打开页面的即时更新靠 `router.refresh()` 或客户端数据失效，两者分工不要混淆。\n- Nuxt 优先刷新已取得的异步数据实例，需要跨组件刷新时用与读取端一致的键。不要对每个局部变更都全站重取。\n- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效；`invalidate` 来自 `$app/navigation`，只能在客户端调用，服务端模块误引会报错，须把调用点放在浏览器事件/回调中并标注边界。确认默认表单增强是否已经刷新，避免重复执行。",
+    "specification": "先核对写入的业务回执，列出会变化的详情、筛选结果、总数与汇总。按各自的数据读取方式刷新，验证更新后的版本。已确认保存但读回失败时提示“已保存，列表刷新失败”，提供只读重试。写入结果未知时先查证，不能以刷新动作本身判定写入成功。\n\n- Next.js App Router 的 `revalidatePath` 只能在 Server Action 或 Route Handler 中调用，禁止写进 Server Component 渲染期间（会报错）；传动态路由模式（如 `'/blog/[slug]'`）时须传第二个参数 `type`（`'page'` 或 `'layout'`）才能命中，具体路径不需 `type`。其他路径复用同一数据时，另行核对共享标签：Next.js 16 的 `revalidateTag` 必须传第二个参数 profile（如 `revalidateTag(tag, 'max')`，单参旧签名已弃用、TypeScript 下报错）；写入后要自己立刻看到新值，用仅 Server Action 可调用的 `updateTag(tag)`，不要拿 `revalidateTag` 冒充即时失效。Route Handler 标记路径并不代表浏览器已经取到新值：服务端失效解决“下次读取取新值”，当前浏览器已打开页面的即时更新靠 `router.refresh()` 或客户端数据失效，两者分工不要混淆。\n- Nuxt 优先刷新已取得的异步数据实例，需要跨组件刷新时用与读取端一致的键。不要对每个局部变更都全站重取。\n- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效；`invalidate` 来自 `$app/navigation`，只能在客户端调用，服务端模块误引会报错，须把调用点放在浏览器事件/回调中并标注边界。确认默认表单增强是否已经刷新，避免重复执行。",
     "rationale": "一张待审批订单完成审批后，详情状态变了，还应离开待审批列表并减少角标。若失效范围只含详情路径，运营人员返回队列时还可能重复操作。",
     "compliantExamples": "SvelteKit 页面和布局的两个读取函数分别登记 `depends('orders:queue')`。下面是页面端的例子，`readQueue` 对当前身份做授权并返回最小字段。\n\n```ts\n// +page.server.ts\nimport type { PageServerLoad } from './$types';\nimport { readQueue } from './queue.server';\n\nexport const load: PageServerLoad = async ({ depends, locals }) => {\n  depends('orders:queue');\n  // 只传最小身份字段，不整包传 locals（协同 FE-SSR-001/004）\n  return { queue: await readQueue({ tenantId: locals.tenantId, userId: locals.userId }) };\n};\n```\n\n浏览器在收到审批成功回执后触发刷新。调用方还需核对页面的加载结果与回执版本，失败时只重试读取。\n\n```ts\n// 仅客户端调用（浏览器事件回调中）；服务端模块禁止导入 $app/navigation\nimport { invalidate } from '$app/navigation';\n\nexport function refreshQueue() {\n  return invalidate('orders:queue');\n}\n```",
     "nonCompliantExamples": "当前页只声明了 `depends('orders:queue')`，刷新详情标识不会命中队列，列表仍是旧数据：\n\n```ts\n// 违规：失效标识与 load 中 depends 登记的标识不一致，队列不会重跑\nawait invalidate('orders:detail');\n// 合规对照：await invalidate('orders:queue');\n```",
@@ -127,6 +127,7 @@
     "FE-SSR-003",
     "FE-SSR-004",
     "FE-API-002",
-    "FE-UX-001"
+    "FE-UX-001",
+    "FE-SSR-001"
   ]
 }
