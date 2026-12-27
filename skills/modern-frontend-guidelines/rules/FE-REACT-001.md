@@ -20,7 +20,7 @@
 
 ## 验证方法
 
-浏览器测试 + 人工评审 · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/purity`、eslint-plugin-react-hooks `react-hooks/immutability`、eslint-plugin-react-hooks `react-hooks/globals`、eslint-plugin-react-hooks `react-hooks/set-state-in-render`、eslint-plugin-react-hooks `react-hooks/static-components`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核对组件函数体与自定义 Hook 顶层是否对 props、state 数组或对象调用 sort/reverse/splice/push 或直接属性赋值
 - 核对渲染期间是否存在网络请求、DOM 读写、document.title 变更、定时器注册或模块级可变变量自增等外部副作用
@@ -28,6 +28,6 @@
 
 **例外** 允许对本次渲染内新建局部变量执行局部变更（local mutation）以及幂等的只读惰性 Ref 初始化，但仍不得影响已有外部状态或破坏渲染幂等性。
 
-**关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-CSS-006](./FE-CSS-006.md)、[FE-A11Y-006](./FE-A11Y-006.md)、[FE-REACT-002](./FE-REACT-002.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-SSR-002](./FE-SSR-002.md)
+**关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-CSS-006](./FE-CSS-006.md)、[FE-A11Y-006](./FE-A11Y-006.md)、[FE-REACT-002](./FE-REACT-002.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-REACT-007](./FE-REACT-007.md)、[FE-SSR-002](./FE-SSR-002.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-REACT-001 原条款](../references/03-components-react.md#fe-react-001)，读到下一条规则前停止。

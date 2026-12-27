@@ -16,7 +16,7 @@
 
 ## 验证方法
 
-人工评审 · 仅人工评审
+静态检查 + 人工评审（ESLint `no-restricted-syntax`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 逐项核对 Cookie 属性：Secure、HttpOnly、SameSite 取值判据、__Host- 前缀条件、Path/Domain 最小作用范围、过期与登录/提权轮换、注销服务端失效
 - 核对 CSRF 最低组合：令牌绑定会话并在每个状态改变请求校验，Origin/Referer/Fetch Metadata 缺失或不符时对 Cookie 鉴权写请求 fail closed，GET 不改状态

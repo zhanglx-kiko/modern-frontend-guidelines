@@ -19,7 +19,7 @@
 
 ## 验证方法
 
-静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/html-button-has-type`、angular-eslint `@angular-eslint/template/button-has-type`、eslint-plugin-svelte `svelte/button-has-type`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核查 &lt;form&gt; 内部以及通过 form 属性关联到表单的全部 &lt;button&gt; 是否显式声明了 type="submit"、type="button" 或 type="reset"
 - 确认“清空”“取消”“关闭”“切换筛选”等非提交动作使用 type="button"，避免按 Enter 或点击时意外提交表单

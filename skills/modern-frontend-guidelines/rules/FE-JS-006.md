@@ -16,12 +16,12 @@
 
 ## 验证方法
 
-人工评审 · 仅人工评审
+静态检查 + 人工评审（ESLint `no-restricted-syntax`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 让客户端时区分别为 UTC 和洛杉矶，生日始终为 1 月 1 日，示例的上海业务日也应是 2026 年 1 月 1 日。
 
 **例外** 产品要求按设备当地时间显示时可以使用默认时区。
 
-**关联规则** [FE-API-001](./FE-API-001.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-GEN-002](./FE-GEN-002.md)
+**关联规则** [FE-API-001](./FE-API-001.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-008](./FE-SSR-008.md)、[FE-GEN-002](./FE-GEN-002.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-JS-006 原条款](../references/02-javascript-typescript.md#fe-js-006)，读到下一条规则前停止。

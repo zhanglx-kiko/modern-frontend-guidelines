@@ -23,6 +23,6 @@
 
 **例外** 没有局部状态、焦点和行级身份的静态位置可以按位置展示。
 
-**关联规则** [FE-CMP-003](./FE-CMP-003.md)、[FE-CMP-004](./FE-CMP-004.md)、[FE-CMP-001](./FE-CMP-001.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-UX-002](./FE-UX-002.md)
+**关联规则** [FE-CMP-003](./FE-CMP-003.md)、[FE-CMP-004](./FE-CMP-004.md)、[FE-CMP-001](./FE-CMP-001.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-REACT-007](./FE-REACT-007.md)、[FE-UX-002](./FE-UX-002.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-REACT-004 原条款](../references/03-components-react.md#fe-react-004)，读到下一条规则前停止。

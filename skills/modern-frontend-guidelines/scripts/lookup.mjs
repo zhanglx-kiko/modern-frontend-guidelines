@@ -48,11 +48,13 @@ if (process.argv[2] === '--spec') {
   console.log(readSpecification(process.argv[3]));
   process.exitCode = 0;
 } else {
+  const rawQuery = process.argv.slice(2).join(' ').trim().toLowerCase();
   const terms = [
     ...new Set(
       process.argv
         .slice(2)
-        .map((t) => t.trim().toLowerCase())
+        .flatMap((t) => t.toLowerCase().split(/[\s,，。；;：:、！!？?（）()【】\[\]"'“”]+/u))
+        .map((t) => t.trim())
         .filter(Boolean)
     )
   ];
@@ -131,7 +133,11 @@ if (process.argv[2] === '--spec') {
               ? 1
               : 0;
     });
-    const score = scores.reduce((sum, n) => sum + n, 0);
+    // Single-character terms are too generic to rank on: keep them as weak hints.
+    let score = scores.reduce((sum, n, i) => sum + n * ([...terms[i]].length === 1 ? 0.25 : 1), 0);
+    // Without an explicit framework in the query, framework-scoped rules rank
+    // below generic ones instead of crowding them out; they still show.
+    if (!explicitFrameworks.size && scopedFrameworks.length) score *= 0.5;
     if (!score) continue;
     const target = [...scope.frameworks, ...scope.metaFrameworks]
       .map((f) => [f.name, f.version].join(' '))
@@ -151,7 +157,65 @@ if (process.argv[2] === '--spec') {
     });
   }
   hits.sort((a, b) => b.score - a.score || a.levelRank - b.levelRank);
-  for (const hit of hits.slice(0, 6)) console.log(hit.line);
-  if (!hits.length) console.log('No matches. Try another specific signal or ID.');
-  else if (hits.length > 6) console.log(`Showing 6 of ${hits.length}. Refine the query.`);
+  // Whole-sentence fallback: a quoted sentence rarely equals a keyword, so when
+  // direct matching finds nothing (or only weak partials), match keywords and
+  // code signals contained inside the sentence instead of returning empty.
+  let sentenceFallbackUsed = false;
+  const sentenceLike =
+    /\s/u.test(rawQuery) || (rawQuery.match(/[\u4e00-\u9fff]/gu) ?? []).length >= 6;
+  if (sentenceLike && (!hits.length || hits[0].score < 6)) {
+    const contained = [];
+    for (const rule of rules) {
+      const { id, titleZh, titleEn, level, codeSignals, keywordsZh, keywordsEn, scope } = rule;
+      const scopedFrameworks = [...scope.frameworks, ...scope.metaFrameworks].map((framework) =>
+        framework.name.toLowerCase()
+      );
+      if (
+        explicitFrameworks.size &&
+        scopedFrameworks.length &&
+        !scopedFrameworks.some((framework) => allowedFrameworks.has(framework))
+      ) {
+        continue;
+      }
+      const signals = [...codeSignals, ...keywordsZh, ...keywordsEn]
+        .map((s) => s.toLowerCase())
+        .filter((s) => [...s].length >= 2 && rawQuery.includes(s));
+      if (!signals.length) continue;
+      let score = signals.reduce((sum, s) => sum + Math.min([...s].length, 8), 0);
+      if (!explicitFrameworks.size && scopedFrameworks.length) score *= 0.5;
+      const target = [...scope.frameworks, ...scope.metaFrameworks]
+        .map((f) => [f.name, f.version].join(' '))
+        .join(', ');
+      contained.push({
+        score,
+        levelRank: level === '强制' ? 0 : level === '推荐' ? 1 : 2,
+        line: [
+          `rules/${id}.md`,
+          level,
+          titleZh,
+          titleEn,
+          target || scope.languageVersion || scope.languages.join('/'),
+          scope.phases.join('/'),
+          [...new Set(signals)].join(', ')
+        ].join(' | ')
+      });
+    }
+    if (contained.length) {
+      contained.sort((a, b) => b.score - a.score || a.levelRank - b.levelRank);
+      console.log(
+        'Sentence query: matched signals contained in the text. Split into short signals for sharper ranking.'
+      );
+      for (const hit of contained.slice(0, 6)) console.log(hit.line);
+      if (contained.length > 6) console.log(`Showing 6 of ${contained.length}. Refine the query.`);
+      sentenceFallbackUsed = true;
+    }
+  }
+  if (!sentenceFallbackUsed) {
+    for (const hit of hits.slice(0, 6)) console.log(hit.line);
+    if (!hits.length)
+      console.log(
+        'No matches. Split the task into short signals (one symptom or code token each), or pass a rule ID.'
+      );
+    else if (hits.length > 6) console.log(`Showing 6 of ${hits.length}. Refine the query.`);
+  }
 }

@@ -32,6 +32,6 @@
 
 **例外** 当需要把状态单向同步到外部非响应式世界，或派生状态本身允许局部临时覆写时，应按场景选用带清理的 effect() 或 linkedSignal()，而非在 effect() 中无保护互写状态。
 
-**关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-ANG-002](./FE-ANG-002.md)
+**关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-ANG-002](./FE-ANG-002.md)、[FE-ANG-006](./FE-ANG-006.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-ANG-001 原条款](../references/04-vue-angular-svelte.md#fe-ang-001)，读到下一条规则前停止。

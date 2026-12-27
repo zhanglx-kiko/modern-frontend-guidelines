@@ -16,7 +16,7 @@
 
 ## 验证方法
 
-静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 人工评审（eslint-plugin-vue `vue/require-v-for-key`、ESLint `no-restricted-syntax`、ESLint `lingxiao/no-index-key`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后批量目标为空、选中集合默认保留，恢复筛选后自动复选；详情是否保留另见 FE-CMP-001。
 

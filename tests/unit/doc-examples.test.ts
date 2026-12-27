@@ -79,15 +79,22 @@ async function flushMicrotasks(rounds = 8): Promise<void> {
   }
 }
 
-describe('FE-ENG-002 public configuration and clipboard example', () => {
-  const blocks = extractPositiveCodeBlocks('FE-ENG-002').filter((block) => block.lang === 'ts');
-  const example = compileTsCodeBlock(blocks[0]!.text, () => {
+describe('FE-SEC-002 public configuration and FE-ENG-002 clipboard example', () => {
+  const secBlocks = extractPositiveCodeBlocks('FE-SEC-002').filter((block) => block.lang === 'ts');
+  const secExample = compileTsCodeBlock(
+    secBlocks.find((block) => block.text.includes('readPublicConfig'))!.text,
+    () => {
+      throw new Error('FE-SEC-002 example must not import modules');
+    }
+  );
+  const engBlocks = extractPositiveCodeBlocks('FE-ENG-002').filter((block) => block.lang === 'ts');
+  const engExample = compileTsCodeBlock(engBlocks[0]!.text, () => {
     throw new Error('FE-ENG-002 example must not import modules');
   });
-  const readPublicConfig = example.readPublicConfig as (
+  const readPublicConfig = secExample.readPublicConfig as (
     env: Record<string, string | undefined>
   ) => { apiBaseUrl: string; appEnv: string };
-  const copyShareLink = example.copyShareLink as (url: string) => Promise<string>;
+  const copyShareLink = engExample.copyShareLink as (url: string) => Promise<string>;
 
   it('checks an absolute HTTP(S) API URL and rejects missing or invalid configuration', () => {
     expect(
@@ -99,9 +106,9 @@ describe('FE-ENG-002 public configuration and clipboard example', () => {
       apiBaseUrl: 'https://api.example.test/v1',
       appEnv: 'development'
     });
-    expect(() =>
-      readPublicConfig({ VITE_API_BASE_URL: 'https://api.example.test/v1' })
-    ).toThrow('Missing or unsupported VITE_APP_ENV value: (missing)');
+    expect(() => readPublicConfig({ VITE_API_BASE_URL: 'https://api.example.test/v1' })).toThrow(
+      'Missing or unsupported VITE_APP_ENV value: (missing)'
+    );
     expect(
       readPublicConfig({
         VITE_API_BASE_URL: 'http://localhost:3000',
@@ -118,9 +125,7 @@ describe('FE-ENG-002 public configuration and clipboard example', () => {
     ]) {
       expect(() =>
         readPublicConfig({ VITE_API_BASE_URL: value, VITE_APP_ENV: 'development' })
-      ).toThrow(
-        'Missing or invalid public config: VITE_API_BASE_URL'
-      );
+      ).toThrow('Missing or invalid public config: VITE_API_BASE_URL');
     }
     expect(() =>
       readPublicConfig({

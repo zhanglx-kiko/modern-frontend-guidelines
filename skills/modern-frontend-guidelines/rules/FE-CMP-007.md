@@ -24,6 +24,6 @@ FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤
 
 **例外** 点赞、收藏这类低后果可逆操作可自动退回并提示，不必弹冲突抉择。
 
-**关联规则** [FE-CMP-004](./FE-CMP-004.md)、[FE-CMP-005](./FE-CMP-005.md)、[FE-CMP-006](./FE-CMP-006.md)、[FE-UX-001](./FE-UX-001.md)、[FE-API-002](./FE-API-002.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)、[FE-A11Y-008](./FE-A11Y-008.md)
+**关联规则** [FE-CMP-004](./FE-CMP-004.md)、[FE-CMP-005](./FE-CMP-005.md)、[FE-CMP-006](./FE-CMP-006.md)、[FE-UX-001](./FE-UX-001.md)、[FE-API-002](./FE-API-002.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)、[FE-A11Y-001](./FE-A11Y-001.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-CMP-007 原条款](../references/03-components-react.md#fe-cmp-007)，读到下一条规则前停止。

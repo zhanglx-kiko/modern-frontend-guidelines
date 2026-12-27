@@ -24,6 +24,6 @@
 
 **例外** 客户端交互事件回调、纯服务端 Nitro 路由以及显式配置 ssr: false 的纯客户端局部获取场景应按规则选用 $fetch 或 client-only 选项，不属于违规。
 
-**关联规则** [FE-SSR-001](./FE-SSR-001.md)、[FE-VUE-002](./FE-VUE-002.md)、[FE-API-001](./FE-API-001.md)、[FE-API-002](./FE-API-002.md)、[FE-SSR-007](./FE-SSR-007.md)
+**关联规则** [FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-008](./FE-SSR-008.md)、[FE-VUE-002](./FE-VUE-002.md)、[FE-API-001](./FE-API-001.md)、[FE-API-002](./FE-API-002.md)、[FE-SSR-007](./FE-SSR-007.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

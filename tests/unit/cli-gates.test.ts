@@ -93,7 +93,7 @@ describe('CLI verification scripts fail-closed behavior (R8)', () => {
       expect(res.status, `${script} must exit non-zero on unknown flag`).not.toBe(0);
       expect(`${res.stdout}\n${res.stderr}`).toMatch(/Unknown CLI argument/);
     }
-  });
+  }, 60_000);
 });
 
 it('boots ci:all without any package resolution and propagates the first failed npm ci', () => {

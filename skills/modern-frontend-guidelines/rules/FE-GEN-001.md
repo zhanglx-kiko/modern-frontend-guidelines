@@ -19,7 +19,7 @@
 
 ## 验证方法
 
-人工评审 · 仅人工评审
+静态检查 + 人工评审（typescript-eslint `@typescript-eslint/prefer-nullish-coalescing`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核对数值（如 0 页码、0 延迟、0 折扣）、布尔开关（false）与允许清空的文本字段是否误用 || 导致被默认值覆盖
 - 核对使用 ?? 兜底经 parseInt/Number 解析后的数值时，是否先用 Number.isFinite() 处理了 NaN（?? 不会对 NaN 回退）
@@ -27,6 +27,6 @@
 
 **例外** 不机械禁止 ||；在布尔逻辑组合或业务明确要求把空字符串、0 等假值同样视为“未填写/无效”而回退默认值的场景下，允许继续使用 || 或更直观的显式条件判断。
 
-**关联规则** [FE-JS-002](./FE-JS-002.md)、[FE-TS-002](./FE-TS-002.md)、[FE-GEN-005](./FE-GEN-005.md)、[FE-TS-004](./FE-TS-004.md)
+**关联规则** [FE-JS-002](./FE-JS-002.md)、[FE-JS-008](./FE-JS-008.md)、[FE-TS-002](./FE-TS-002.md)、[FE-GEN-005](./FE-GEN-005.md)、[FE-TS-004](./FE-TS-004.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-GEN-001 原条款](../references/01-foundations-html-css.md#fe-gen-001)，读到下一条规则前停止。

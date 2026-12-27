@@ -23,13 +23,13 @@
 
 ## 验证方法
 
-静态检查 + 类型检查 + 单元测试 + 人工评审（typescript-eslint `@typescript-eslint/no-explicit-any`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 类型检查 + 单元测试 + 人工评审（typescript-eslint `@typescript-eslint/no-explicit-any`、ESLint `no-restricted-syntax`、typescript-eslint `@typescript-eslint/ban-ts-comment`、typescript-eslint `@typescript-eslint/switch-exhaustiveness-check`、typescript-eslint `@typescript-eslint/no-unsafe-assignment`、typescript-eslint `@typescript-eslint/no-unsafe-call`、typescript-eslint `@typescript-eslint/no-unsafe-member-access`、typescript-eslint `@typescript-eslint/no-unsafe-argument`、typescript-eslint `@typescript-eslint/no-unsafe-return`） · 部分自动覆盖（需辅以测试/人工评审）
 
-- 核查业务源码、API 解析与测试断言中是否出现显式 any、Record&lt;string, any&gt; 或未经运行期校验的 as unknown as Target 双重断言
-- 核查 JSON.parse、postMessage、localStorage、URL 参数与 catch (error: unknown) 边界是否统一以 unknown 进入并经运行期类型守卫收窄
-- 核查自定义类型谓词（value is T）内部是否确实逐项校验了必填字段类型，未仅靠宽松 truthy 判断放行畸形对象
+- 核查显式 any 与未经运行期校验的双重断言（checker 已拦，豁免须登记）
+- 核查 JSON.parse、postMessage、localStorage、URL 参数与 catch 边界是否以 unknown 进入并收窄
+- 核查类型谓词（value is T）内部是否逐项校验必填字段，未靠 truthy 放行畸形对象
 
-**例外** 业务代码中禁止显式 any 逃逸类型检查；仅在极少数无法用 unknown 或受约束泛型表达的底层类型擦除适配层或第三方无类型库声明补丁中允许局部隔离豁免，且不得泄露至公开 API。
+**例外** 禁止显式 any 逃逸；仅底层类型擦除适配层或无类型库补丁可局部隔离豁免，不得泄露至公开 API。
 
 **关联规则** [FE-TS-001](./FE-TS-001.md)、[FE-API-001](./FE-API-001.md)、[FE-TS-003](./FE-TS-003.md)、[FE-TS-005](./FE-TS-005.md)
 

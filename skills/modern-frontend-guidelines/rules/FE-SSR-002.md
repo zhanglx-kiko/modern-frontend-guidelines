@@ -20,6 +20,6 @@
 
 **例外** 本规则仅适用于 Next.js App Router，不适用于 Pages Router；极少数整页为重型浏览器画布的路由允许以客户端叶容器承载主画布，但外层路由壳与元数据仍应留在服务端。
 
-**关联规则** [FE-SSR-001](./FE-SSR-001.md)、[FE-REACT-001](./FE-REACT-001.md)、[FE-SEC-002](./FE-SEC-002.md)
+**关联规则** [FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-008](./FE-SSR-008.md)、[FE-REACT-001](./FE-REACT-001.md)、[FE-SEC-002](./FE-SEC-002.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

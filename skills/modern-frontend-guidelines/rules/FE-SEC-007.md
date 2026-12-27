@@ -24,6 +24,6 @@
 
 **例外** 正在遭受利用中的注入攻击时可跳过完整观察期直接强制，但须接受功能破坏并保留回退。
 
-**关联规则** [FE-SEC-001](./FE-SEC-001.md)、[FE-SEC-006](./FE-SEC-006.md)、[FE-ENG-003](./FE-ENG-003.md)
+**关联规则** [FE-SEC-001](./FE-SEC-001.md)、[FE-SEC-006](./FE-SEC-006.md)、[FE-ENG-003](./FE-ENG-003.md)、[FE-SEC-009](./FE-SEC-009.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-SEC-007 原条款](../references/08-perf-security.md#fe-sec-007)，读到下一条规则前停止。

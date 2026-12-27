@@ -1,8 +1,8 @@
-# FE-HTML-002 · Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label
+# FE-HTML-002 · Prefer native semantic interactive elements with programmatic names, roles and true states
 
-**执行摘要** 交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label。
+**执行摘要** 交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态。
 
-> v1.0.0 · 【强制】 · Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated &lt;label&gt;, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.
+> v1.0.0 · 【强制】 · Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons. Give input controls a programmatic name, preferably an associated &lt;label&gt;; keep visible text at the start of the accessible name (Label in Name), name icon-only buttons, add the object in repeated rows, and expose true selected/expanded/invalid states.
 
 **适用** 宿主 browser；阶段 authoring/ssr/client-runtime；语言 html/typescript/javascript (HTML Living Standard)；浏览器 所有现代浏览器（基于 WHATWG HTML 4.10.4 与 W3C WCAG 2.2 基础语义）
 
@@ -16,7 +16,7 @@
 
 ## 验证方法
 
-静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 浏览器测试 + 人工评审（ESLint `no-restricted-syntax`、angular-eslint `@angular-eslint/template/click-events-have-key-events`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核查模板与 JSX 中是否存在绑定 click 事件的 &lt;div&gt;、&lt;span&gt; 或 &lt;p&gt; 伪按钮，改为原生 &lt;button type="button|submit"&gt; 或 &lt;a href&gt;
 - 核查每个需用户输入的 &lt;input&gt;、&lt;select&gt;、&lt;textarea&gt; 是否有可编程名称、优先关联 &lt;label&gt;（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签；type=hidden 不标注，submit/button/reset/image 不加 label、名称来自 value/alt
@@ -24,6 +24,6 @@
 
 **例外** 原生 HTML 尚未提供等价语义的复杂复合控件允许采用自定义容器配合完整 WAI-ARIA APG 键盘与角色实现；紧邻明确上下文的极简输入允许使用视觉隐藏标签，但禁止缺失可编程无障碍名称。
 
-**关联规则** [FE-HTML-001](./FE-HTML-001.md)、[FE-A11Y-001](./FE-A11Y-001.md)、[FE-UX-002](./FE-UX-002.md)、[FE-HTML-005](./FE-HTML-005.md)、[FE-CMP-003](./FE-CMP-003.md)
+**关联规则** [FE-HTML-001](./FE-HTML-001.md)、[FE-A11Y-001](./FE-A11Y-001.md)、[FE-UX-002](./FE-UX-002.md)、[FE-HTML-005](./FE-HTML-005.md)、[FE-CMP-003](./FE-CMP-003.md)、[FE-A11Y-006](./FE-A11Y-006.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

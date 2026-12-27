@@ -20,6 +20,6 @@
 
 **例外** 传统 Hooks 的顶层无条件调用不允许例外；唯一官方条件/循环调用例外是 React 19 内置 use(Promise | Context) API，且其仍须在组件或自定义 Hook 内调用。
 
-**关联规则** [FE-REACT-001](./FE-REACT-001.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-TS-001](./FE-TS-001.md)
+**关联规则** [FE-REACT-001](./FE-REACT-001.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-REACT-007](./FE-REACT-007.md)、[FE-TS-001](./FE-TS-001.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

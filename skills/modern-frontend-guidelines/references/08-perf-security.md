@@ -2,7 +2,7 @@
 
 # 14-15 浏览器性能、资源生命周期与前端安全编码
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **13** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **15** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -12,13 +12,15 @@
 | `FE-PERF-004` | 【推荐】 | 14 | 让首屏关键资源尽早被发现，延后屏外开销 | 人工评审 |
 | `FE-PERF-005` | 【参考】 | 14 | 把输入延迟追到长任务、列表渲染或模块加载 | 人工评审 |
 | `FE-PERF-006` | 【推荐】 | 14 | 把长任务切成小片并让出主线程，yield 方式按浏览器可用性选 | 人工评审 |
-| `FE-SEC-001` | 【强制】 | 15 | 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`） |
-| `FE-SEC-002` | 【强制】 | 15 | 严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
+| `FE-SEC-001` | 【强制】 | 15 | 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`） |
+| `FE-SEC-002` | 【强制】 | 15 | 严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-SEC-003` | 【强制】 | 15 | 把登录回跳和跳转参数限制在获准目标内 | 人工评审 |
-| `FE-SEC-004` | 【强制】 | 15 | 区分登录凭据、跨站写入防护与资源授权 | 人工评审 |
+| `FE-SEC-004` | 【强制】 | 15 | 区分登录凭据、跨站写入防护与资源授权 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-SEC-005` | 【强制】 | 15 | 对文件接收、读取和预览分别设防 | 人工评审 |
 | `FE-SEC-006` | 【推荐】 | 15 | 为第三方脚本限定权限、数据和退出路径 | 人工评审 |
 | `FE-SEC-007` | 【推荐】 | 15 | 先以报告模式演练 CSP，再分阶段切换到强制模式 | 人工评审 |
+| `FE-SEC-008` | 【推荐】 | 15 | 外部链接新窗口打开应显式声明 rel="noopener noreferrer" | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-template-target-blank`） |
+| `FE-SEC-009` | 【强制】 | 15 | 前端日志、错误上报与诊断输出严禁输出凭据原文 | 人工评审 |
 
 ## 第 14 章 浏览器兼容性、性能优化、资源与内存管理
 
@@ -28,7 +30,7 @@
 
 - **English**: Base Web platform feature adoption and progressive enhancement on Web Baseline and target browser baselines
 - **Summary**: Evaluate Web platform APIs and CSS features against Web Platform Baseline and project browser baselines, apply capability detection and progressive enhancement for newer features, and never equate build syntax targets with real-browser runtime compatibility.
-- **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime / delivery；语言：html / css / javascript / typescript；浏览器说明：以项目明确登记的目标浏览器基线与 Web Platform Baseline（Widely Available / Newly Available）口径为准；场景：引入现代 CSS 属性、DOM/Web API 或运行时能力前的兼容性判定；基于特性探测的渐进增强、轻量化回退与构建目标口径管理
+- **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime / delivery；语言：html / css / javascript / typescript；浏览器说明：以项目明确登记的目标浏览器基线与 Web Platform Baseline（Widely Available / Newly Available）口径为准；场景：引入现代 CSS 属性、DOM/Web API 或运行时能力前的兼容性判定；靠特性探测做渐进增强、轻量化回退与构建目标口径管理
 - **验证与门禁**：人工评审（仅人工评审）
 - **关联规则**：`FE-AGT-001`、`FE-CSS-001`、`FE-ENG-002`、`FE-PERF-002`、`FE-PERF-006`
 
@@ -152,7 +154,7 @@ export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
 #### 人工评审要点
 
 - 核查项目文档或配置中是否明确登记目标浏览器基线（或 Baseline 口径），使用 Newly Available 或有限支持特性时是否提供了 CSS 层叠/@supports 或 JS 运行时能力探测回退
-- 核查源码是否避免基于 User-Agent 字符串脆弱判断浏览器能力，且核心主流程在不支持增强特性的基线环境中仍可完整使用
+- 核查源码有没有靠 User-Agent 字符串猜浏览器能力，且核心主流程在不支持增强特性的基线环境中仍可完整使用
 - 核查构建说明与交付报告是否严格区分构建语法目标（如 tsconfig target / Vite build.target）与实际测试过的浏览器引擎范围，未把构建成功夸大为多浏览器实机兼容
 
 ---
@@ -319,14 +321,14 @@ export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: s
 - **Summary**: Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime / test；语言：typescript / javascript（ES2022+）；浏览器说明：支持 AbortController、AbortSignal 及 addEventListener signal 选项的现代浏览器与 Node.js 运行时；场景：window/document 全局事件监听、定时器、ResizeObserver/IntersectionObserver/MutationObserver 生命周期管理；组件卸载、路由切换与控制器销毁时的在途异步请求中止与僵尸回调防护
 - **验证与门禁**：静态检查 + 人工评审（ESLint `lingxiao/no-anonymous-longlived-listener`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-API-008`、`FE-ASYNC-001`、`FE-REACT-003`、`FE-VUE-002`、`FE-ANG-002`、`FE-SVELTE-002`、`FE-PERF-002`、`FE-SEC-005`
+- **关联规则**：`FE-API-008`、`FE-ASYNC-001`、`FE-REACT-003`、`FE-REACT-007`、`FE-VUE-002`、`FE-ANG-002`、`FE-SVELTE-002`、`FE-PERF-002`、`FE-SEC-005`
 
 #### 正文规定
 
 凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：
 
 1. **事件监听器对称解绑**：
-   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；
+   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项，卸载时一次集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；
    - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。
 2. **定时器与动画帧显式取消**：
    - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄（短命局部定时器——作用域结束前必然触发且不持有跨视图引用——不在本条范围）并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；
@@ -455,7 +457,7 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 - 应用初始化阶段仅绑定一次且明确随整个文档生命周期共存的顶层全局错误收集器，可不单独卸载，但必须通过单例标记保证不会因热更新或多次入口调用重复绑定。
 - 挂载在局部短期 DOM 节点上且设置 `{ once: true }` 的一次性事件监听在触发后会自动移除；但若事件可能长期不触发且闭包持有大对象，仍应配合 `AbortSignal` 显式清理。
-- 各主流组件框架的专用清理约定与静态检查边界另见 `FE-REACT-003`、`FE-VUE-002`、`FE-ANG-002` 与 `FE-SVELTE-002`。
+- 各主流组件框架的专用清理约定与静态检查边界另见 `FE-REACT-007`、`FE-VUE-002`、`FE-ANG-002` 与 `FE-SVELTE-002`。
 
 连续打开、关闭再打开。每次触发同一操作，打开时只响应一次，关闭后零次。让旧异步回调迟到，确认它不会把新面板状态清空。
 
@@ -642,7 +644,7 @@ async function buildPreview(rows, formatRow, show) {
 场景很具体：用户点了「筛选」，要处理三万行数据，按钮按下去像没按一样，过半秒界面才动。INP 量的是从交互到下一次绘制的整段时间，中间分三段——等主线程空出来的输入延迟、事件处理本身的耗时、处理完到画上屏幕的呈现延迟。FE-PERF-005 讲怎么把延迟追到具体工作，本条讲追到之后、留在主线程上的活怎么切。切分和让出主要救前两段；呈现延迟若来自 DOM 太大、布局太重，让出再多次也没用，那是另一笔账。
 
 1. **按时间切，不按条数切。** 每片给一个时间预算，片内逐项处理、超时就让出。预算取多少没有标准答案：50ms 是长任务的诊断线，单片贴着 50ms 切，输入照样要等近 50ms；实践中常从 8–16ms 起步再按低端机实测调整，这只是试验起点不是规范值。反过来也别逐项 yield——每让出一次都要排一个新任务，活没干多少，调度开销先把总时长撑长了。
-2. **yield 方式先探测、必回退。** `scheduler.yield()` 是目前最顺手的让出方式：等它返回时后续代码已经排进后续任务，浏览器在这中间能先处理排队中的输入；它的续延任务还会排在同优先级普通任务前面，恢复得比 `setTimeout` 回退快。但它还不是 Baseline——核验时 Chrome/Edge 129+、Firefox 142+ 有，Safari 没有。直接裸调用 `scheduler.yield()` 在 Safari 上会当场抛错，所以必须先探测 `globalThis.scheduler?.yield`，没有就回退到 `setTimeout(resolve, 0)`。回退路径排在任务队列尾部、嵌套定时器还可能被钳制到约 4ms，恢复慢一点是正常的，功能不能因此打折。两个常见误会要避开：`await Promise.resolve()` 只是排微任务，微任务会在浏览器处理输入和绘制之前被一口气跑完，等于没让；`requestAnimationFrame` 是等下一帧绘制前回调，页面隐藏时可能长期不触发，它不是通用的让出手段。
+2. **yield 方式先探测、必回退。** `scheduler.yield()` 是目前最顺手的让出方式：等它返回时后续代码已经排进后续任务，浏览器在这中间能先处理排队中的输入；它的续延任务还会排在同优先级普通任务前面，恢复得比 `setTimeout` 回退快。但它还不是 Baseline——核验时 Chrome/Edge 129+、Firefox 142+ 有，Safari 没有。直接裸调用 `scheduler.yield()` 在 Safari 上会当场抛错，所以必须先探测 `globalThis.scheduler?.yield`，没有就回退到 `setTimeout(resolve, 0)`，或用 `MessageChannel` 排宏任务（无定时器钳制，但端口用完要关，别靠 GC，Node 里不关会挂住进程）。回退路径排在任务队列尾部、嵌套定时器还可能被钳制到约 4ms，恢复慢一点是正常的，功能不能因此打折。两个常见误会要避开：`await Promise.resolve()` 只是排微任务，微任务会在浏览器处理输入和绘制之前被一口气跑完，等于没让；`requestAnimationFrame` 是等下一帧绘制前回调，页面隐藏时可能长期不触发，回调内同步重活仍会推迟该帧绘制，它不是通用的让出手段。分批请求（并发上限，见 `FE-JS-004`）与让出主线程（单任务切片）解决不同问题，不能根据其中一个推断另一个已解决。
 3. **优先级别想当然。** 普通事件处理里调用 `scheduler.yield()`，续延任务是默认的 `user-visible` 优先级；只有当代码本身跑在 `scheduler.postTask()` 的任务里时，yield 才继承那个任务的优先级和中止信号。想让后台批处理给交互让路，要么把批处理放进低优先级的 `postTask`，要么老老实实靠切片预算控制占用，别指望 yield 自动变聪明。可延后、可丢弃的活（预热缓存、埋点补发）可以用 `requestIdleCallback`，但要先探测 `typeof globalThis.requestIdleCallback === 'function'`——Safari 不支持它，裸调用当场抛错，和 `scheduler.yield` 一样先探测、必回退（无此 API 时用 `setTimeout` 兜底）；还要带 `timeout`，忙碌页面上空闲期可能迟迟不来。
 4. **先反馈，再干活；恢复时先验明正身。** 点击后先把按下态、加载指示这类可见反馈画出来，再 yield 一次去做重活——顺序反了，用户看到的就是「点了没反应」。每片恢复执行前先检查：这个任务还是当前意图吗？查询已经切换、组件已经卸载、用户已经取消，就直接停，不要把过期结果提交上去。让出期间抛出的错误要有出口，不能变成未处理拒绝。
 
@@ -731,6 +733,7 @@ async function refresh(rows, match, show) {
 
 - OFFICIAL · MDN · Scheduler: yield() method（2026-12-27）。scheduler.yield() 返回一个 Promise，等待它会把后续代码排到后续任务里执行，期间浏览器可以先处理输入等待办工作；默认优先级为 user-visible 且续延任务进入同优先级的优先队列，只有在 scheduler.postTask() 任务内调用时才继承该任务的优先级与中止信号；MDN 要求用 globalThis.scheduler?.yield 做特性探测。 该 API 在 MDN 标为 Limited availability、非 Baseline，核验日兼容数据为 Chrome/Edge 129+、Firefox 142+，Safari 尚不支持；让出只给浏览器处理输入与绘制的机会，不保证某次绘制一定发生，也切不开单个不可分割的同步调用。
 - OFFICIAL · web.dev · Optimize long tasks（2026-12-27）。主线程上超过 50 ms 的任务属于长任务，会推迟输入处理；把长任务拆开、在片间让出主线程，输入才有机会插进来。 50 ms 是诊断线不是切片预算；切片多细要按目标设备实测，片太细时调度开销本身会拖慢总时长。
+- STANDARD · WHATWG HTML — Event loops（2026-12-27）。微任务检查点处理队列直到清空，渲染另有调度条件；await 已完成 Promise 只排微任务，不保证绘制或输入处理机会。 不能由一次 await 推断页面已绘制。MessageChannel/setTimeout/rAF 之间的选择口径为本条 LX 约定。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。切片须带时间预算与过期检查，让出后恢复时先确认任务仍是当前意图再继续或提交；先给用户可见反馈再做重活，反馈与重活不要挤在同一个同步块里。 纯计算且数据可转移时 Worker 往往更合适（见 FE-PERF-005）；本条管的是留在主线程上的工作怎么切、怎么让。
 
 #### 人工评审要点
@@ -750,7 +753,7 @@ async function refresh(rows, match, show) {
 - **English**: Render untrusted text as plain text by default and forbid unsanitized writes to dangerous HTML sinks
 - **Summary**: Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / hydration / client-runtime；语言：html / javascript / typescript；浏览器说明：所有现代桌面与移动浏览器及主流前端模板渲染引擎（原生 DOM、React、Vue、Angular、Svelte）；场景：用户输入、URL 查询参数、API 响应文案与 Markdown 摘要渲染；受控富文本片段展示与动态外部链接 href 绑定
-- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-SEC-003`、`FE-SEC-005`、`FE-HTML-002`、`FE-API-001`、`FE-SEC-002`、`FE-SEC-007`
 
 #### 正文规定
@@ -774,7 +777,7 @@ async function refresh(rows, match, show) {
 
 #### 原因与典型错误后果
 
-当应用程序把不可信文本直接交由浏览器 HTML 解析器解析时，数据与可执行标记之间的边界会被彻底打破，从而引发跨站脚本（XSS）漏洞。OWASP 业界安全参考指出，一旦攻击者能够通过未转义输出点在受害者浏览器上下文中注入可执行代码，就可能窃取前端可读会话状态、伪造用户发起敏感写请求或篡改页面关键业务展示。
+当应用程序把不可信文本直接交由浏览器 HTML 解析器解析时，数据与可执行标记之间的边界就被打破了，跨站脚本（XSS）漏洞随之而来。OWASP 业界安全参考指出，一旦攻击者能够通过未转义输出点在受害者浏览器上下文中注入可执行代码，就可能窃取前端可读会话状态、伪造用户发起敏感写请求或篡改页面关键业务展示。
 
 常见错误实现包括：
 
@@ -800,12 +803,13 @@ function isNonPublicHost(hostname: string): boolean {
   const host = hostname
     .toLowerCase()
     .replace(/^\[|\]$/g, '')
-    .replace(/\.$/, '');
+    .replace(/\.+$/, '');
   if (
     host === 'localhost' ||
     host.endsWith('.localhost') ||
     host.endsWith('.local') ||
-    host.endsWith('.internal')
+    host.endsWith('.internal') ||
+    host.endsWith('.home.arpa')
   ) {
     return true;
   }
@@ -818,9 +822,10 @@ function isNonPublicHost(hostname: string): boolean {
       a === 0 ||
       a === 10 ||
       a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) || // 100.64.0.0/10 运营商级 NAT 共享地址
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 168 || b === 0)) ||
+      (a === 192 && (b === 168 || b === 0 || (b === 88 && c === 99))) ||
       (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
       (a === 203 && b === 0 && c === 113) ||
       a >= 224
@@ -831,10 +836,22 @@ function isNonPublicHost(hostname: string): boolean {
     if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {
       return true;
     }
-    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
-    if (mapped) {
-      const hi = parseInt(mapped[1] ?? '0', 16);
-      const lo = parseInt(mapped[2] ?? '0', 16);
+    // 内嵌 IPv4 的形态一律拆出内嵌地址再判：v4 映射 ::ffff:a.b.c.d、v4 兼容
+    // ::a.b.c.d（规范化后如 ::7f00:1）、NAT64 64:ff9b::/96 与 64:ff9b:1::/48、
+    // 6to4 2002::/16（内嵌地址在第 2、3 组）
+    const embedded =
+      host.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/) ??
+      host.match(/^64:ff9b:.*:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (embedded) {
+      const hi = parseInt(embedded[1] ?? '0', 16);
+      const lo = parseInt(embedded[2] ?? '0', 16);
+      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    if (host.startsWith('64:ff9b:')) return true; // 内嵌地址只剩一组时必为 0.x.x.x 段
+    const sixToFour = host.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/);
+    if (sixToFour) {
+      const hi = parseInt(sixToFour[1] ?? '0', 16);
+      const lo = parseInt(sixToFour[2] ?? '0', 16);
       return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
     }
     const first = parseInt(host.split(':')[0] || '0', 16);
@@ -842,7 +859,8 @@ function isNonPublicHost(hostname: string): boolean {
       (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00
     );
   }
-  return false;
+  // 无点单标签名（如 http://intranet/）只能靠内网 DNS 解析，公开主页场景按非公开处理
+  return !host.includes('.');
 }
 
 /**
@@ -910,6 +928,7 @@ export interface AllowlistSanitizerConfig {
 export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
   allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
   allowedAttributes: { a: ['href', 'title'] },
+  // 富文本内链接可含 mailto:；评论主页链接走 normalizeSafeExternalUrl，不放行 mailto:
   allowedProtocols: ['https:', 'http:', 'mailto:']
 };
 
@@ -973,7 +992,7 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 - 完全由仓库内受审源代码在构建期静态生成、且不包含任何运行期外部输入插值的静态只读片段（如内置静态图标模板），经评审确认无外部数据流入后可按静态资源管理。
 
 - **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
-- **人工评审边界（`manual`）**：净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。
+- **人工评审边界（`manual`）**：净化器配置对不对、动态拼接的链接协议、赋值形态 `location.href = 'javascript:...'` 查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。`javascript:` 字面量 `href`、Vue script 段注入点与 Svelte `{@html}` 已由选择器/`svelte/no-at-html-tags` 切片拦截，eval 族由 `no-eval`/`no-implied-eval`/`no-new-func` 拦截（测试块关掉）。
 - **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。
 
 #### 依据与边界
@@ -994,43 +1013,32 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 <a id="fe-sec-002"></a>
 
-### FE-SEC-002【强制】严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界
+### FE-SEC-002【强制】严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端
 
-- **English**: Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries
-- **Summary**: Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
-- **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / client-runtime / delivery；语言：typescript / javascript / html；浏览器说明：所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）；场景：前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发；外部链接新窗口打开（target="_blank"）与前端日志/错误遥测敏感头脱敏
+- **English**: Never embed secrets in frontend bundles or public env vars; keep private credentials server-side
+- **Summary**: Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data and keep private secrets strictly server-side behind authenticated BFF routes.
+- **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / client-runtime / delivery；语言：typescript / javascript / html；浏览器说明：所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）；场景：前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发
 - **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-SEC-003`、`FE-SEC-004`、`FE-SEC-001`、`FE-SEC-005`、`FE-SSR-001`、`FE-SSR-002`、`FE-ENG-002`、`FE-SEC-006`
+- **关联规则**：`FE-SEC-003`、`FE-SEC-004`、`FE-SEC-001`、`FE-SEC-005`、`FE-SEC-008`、`FE-SEC-009`、`FE-SSR-001`、`FE-SSR-002`、`FE-ENG-002`、`FE-SEC-006`
 
 #### 正文规定
 
+本条的 Node 面只覆盖随前端交付的 BFF/服务端路由代码；纯后端服务自身的密钥托管不在本条范围，由后端规范管，不要把本条读成“服务端代码不许持有密钥”。外链新窗口边界见 `FE-SEC-008`，日志脱敏见 `FE-SEC-009`。
+
 1. **前端构建产物与公开环境变量均视为公开只读**：
    - 所有下发至浏览器的 HTML、JavaScript、CSS、Source Map 及客户端可读配置均对任意终端用户透明，**严禁在前端源码或静态资源中硬编码或内联任何私有密钥、API Secret、签名私钥、数据库连接串或内部管理凭据**；
-   - 构建工具与元框架向浏览器暴露的公开前缀环境变量（如 Vite `VITE_*`、Next.js `NEXT_PUBLIC_*`、Nuxt `NUXT_PUBLIC_*`、SvelteKit `PUBLIC_*`）可能在构建时被替换，也可能作为运行时公开配置随页面下发，**仅允许存放公开非敏感信息**（如站点标题、公开接口前缀、非敏感功能展示开关）。
+   - 构建工具与元框架向浏览器暴露的公开前缀环境变量（如 Vite `VITE_*`、Next.js `NEXT_PUBLIC_*`、Nuxt `NUXT_PUBLIC_*`、SvelteKit `PUBLIC_*`）**仅允许存放公开非敏感信息**（如站点标题、公开接口前缀、非敏感功能展示开关）。公开变量的下发时机按框架核对，别一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 用 `defineEnvVars` 声明 `public: true` 后从 `$app/env/public` 读取，`static: true` 构建时内联，默认动态变量运行时读取；**无论何时下发，只允许存放非敏感的公开配置**。
 2. **私有凭据严格留存服务端**：
    - 凡需携带第三方私有密钥、OAuth Client Secret、支付签名密钥或内部服务令牌才能访问的能力，必须经由受控后端服务或元框架纯服务端路由（如 BFF / Server Route）代为调用，并在服务端完成用户身份认证与最小权限校验；
-   - 服务端缺少必要配置时应明确报错失败，严禁在代码中写入硬编码默认凭据兜底。
-3. **守住外部链接新窗口边界**：
-   - 现代 HTML 链接的 `_blank` 在通常情况下已有隐式 `noopener` 行为。为明确旧宿主策略并控制来源传递，本手册采用更严格的显式约定。
-   - 所有使用 `target="_blank"` 打开外部站点的 `<a>` 链接，必须显式声明 `rel="noopener noreferrer"`；
-   - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样必须显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。注意带 `noopener` 时 `window.open` 返回 `null`、调用方拿不到新窗口句柄，不得据此判断打开失败或再写 `opener` 协作逻辑。
-4. **前端日志、错误上报与诊断输出强制脱敏**：
-   - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；
-   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。
-
-**故障证据也有数据边界。** 表单失败只记录允许的错误码、字段名和可公开的追踪标识。直接复制请求体、带签名的下载地址、整条异常或预览截图，可能把输入内容带入工单和持久日志。
+   - 服务端缺少必要配置时应明确报错失败，严禁在代码中写入硬编码默认凭据兜底；客户端读取公开配置缺失时同样显式报错，不默认回退到开发环境或占位值。
 
 #### 原因与典型错误后果
 
-前端代码运行在不受开发者物理控制的终端浏览器中，任何写入打包产物或由浏览器直接发送的静态密钥，都只需打开浏览器开发者工具的 Network / Sources 面板即可完整提取。常见安全事故包括：
-
-- 开发者为图省事，把需要保密的第三方服务密钥写入 `.env` 中的 `VITE_*` 或 `NEXT_PUBLIC_*` 变量并直接从浏览器发起 `fetch` 请求，上线数分钟即被自动化爬虫扫走导致盗刷与数据泄露；
-- 外部站点链接漏写 `rel="noopener noreferrer"`，导致来源页 URL 中可能附带的业务上下文经 `Referer` 外泄，或在旧嵌入式 WebView 中引发反向标签页劫持（reverse tabnabbing）；
-- 封装请求错误上报时直接把整个 `Request` / `headers` 对象序列化发往第三方监控平台，导致大量线上用户的 `Authorization` Bearer 令牌与 `Cookie` 明文落盘在日志系统中。
+前端代码运行在不受开发者物理控制的终端浏览器中，任何写入打包产物或由浏览器直接发送的静态密钥，都只需打开浏览器开发者工具的 Network / Sources 面板即可完整提取。常见安全事故是开发者为图省事，把需要保密的第三方服务密钥写入 `.env` 中的 `VITE_*` 或 `NEXT_PUBLIC_*` 变量并直接从浏览器发起 `fetch` 请求，上线数分钟即被自动化爬虫扫走导致盗刷与数据泄露。
 
 #### 正例
 
-这里只示范同源传输与日志投影。接口前缀来自受控部署，服务端按 `FE-SEC-004` 验证来源、会话和对象权限。调用方按 `FE-API-002` 处理防重、截止时间和结果未知。
+这里只示范同源传输与公开配置读取。接口前缀来自受控部署，服务端按 `FE-SEC-004` 验证来源、会话和对象权限。调用方按 `FE-API-002` 处理防重、截止时间和结果未知。
 
 ```ts
 // 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力
@@ -1069,77 +1077,82 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
     body: JSON.stringify({ orderId })
   });
 }
-
-// 2. 只记录允许的动作和状态码，不复制请求头、原始错误或响应体。
-export function checkoutDiagnostic(response: Response) {
-  return { action: 'createCheckout', status: response.status };
-}
 ```
 
-```html
-<!-- 3. 外部站点新窗口链接显式声明 rel="noopener noreferrer" -->
-<a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
-  查看外部安全文档
-</a>
+```ts
+// 2. 清晰隔离客户端公开配置：缺失必需配置时显式报错，绝不硬编码私钥或敏感默认值
+export interface PublicRuntimeConfig {
+  readonly apiBaseUrl: string;
+  readonly appEnv: 'development' | 'staging' | 'production';
+}
+
+export function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {
+  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(apiBaseUrl ?? '');
+  } catch {
+    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
+  }
+  if (
+    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||
+    !parsedUrl.hostname ||
+    parsedUrl.username ||
+    parsedUrl.password
+  ) {
+    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
+  }
+  // appEnv 同为必需配置：缺失时显式报错，不默认 development——生产构建漏配时静默标成开发环境比报错更危险
+  const rawEnv = env.VITE_APP_ENV?.trim();
+  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
+    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);
+  }
+  // 返回规范化值且去掉尾斜杠（URL.href 会给无路径的 base 补 '/'），调用方拼 `${apiBaseUrl}/orders` 不会出现双斜杠
+  return { apiBaseUrl: parsedUrl.href.replace(/\/$/, ''), appEnv: rawEnv };
+}
 ```
 
 #### 反例
 
 ```ts
-// 违规一：将应仅留存服务端的私有凭据放入公开前端环境变量前缀，并在浏览器直发给第三方服务
+// 违规：将应仅留存服务端的私有凭据放入公开前端环境变量前缀，并在浏览器直发给第三方服务
 const exposedProviderSecret =
   import.meta.env.VITE_PAYMENT_PROVIDER_SECRET ?? '<PLACEHOLDER_DO_NOT_PUT_SECRETS_IN_CLIENT>';
 
-export async function callThirdPartyDirectlyFromBrowser(
-  requestHeaders: Headers,
-  payload: Record<string, unknown>
-): Promise<Response> {
-  requestHeaders.set('Authorization', `Bearer ${exposedProviderSecret}`);
-
-  // 违规二：直接将包含 Authorization / Cookie 的原始请求头输出到控制台或远端错误日志
-  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));
-
+export async function callThirdPartyDirectlyFromBrowser(payload: Record<string, unknown>) {
   return fetch('https://api.third-party.example/v1/charges', {
     method: 'POST',
-    headers: requestHeaders,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${exposedProviderSecret}`
+    },
     body: JSON.stringify(payload)
   });
 }
 ```
 
-```html
-<!-- 违规三：外部新窗口链接未显式声明 rel="noopener noreferrer" -->
-<a href="https://partner.example/report" target="_blank">打开外部合作页面</a>
-```
-
 #### 例外与检查边界
 
-- 私有密钥禁止进入客户端包体、以及前端日志与遥测禁止输出认证凭据原文均**不设业务豁免**；若发现任何真实凭据曾误入前端仓库、构建产物、日志或公开文档，必须立即移除并执行密钥轮换。
+- 私有密钥禁止进入客户端包体**不设业务豁免**；若发现任何真实凭据曾误入前端仓库、构建产物或公开文档，必须立即移除并执行密钥轮换。
 - 第三方服务明确设计为公开嵌入浏览器的前端发布标识（如受来源域名白名单和服务端独立验签保护的公开站点标识）不属于私有密钥，但仍须在配置注释中显式标注其公开属性与权限边界。
-- 仅在明确需要 `window.opener` 双向通信且严格校验同源 `origin` 的站内弹窗场景下，可经安全评审豁免 `noopener`；所有跨站外部链接均不得省略 `rel="noopener noreferrer"`。
 
-用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。
-
-- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`、以及 `target="_blank"` 缺 `noopener`/`noreferrer`（缺哪个报哪个），由选择器拦截，正反例夹具在 `fixtures/lint/`。
-- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）、日志脱敏查不到，本仓也未内置针对任意业务仓库的秘密扫描器。站内 API 前缀校验须复测绕过样本：`/\host`、`//host`、含 tab/换行的前缀、`/api/../admin`、带查询串或 fragment 的前缀均应被拒绝。
-- **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）、构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）与客户端日志脱敏单元测试纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。
+- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN` 由选择器拦截，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）查不到，本仓也未内置针对任意业务仓库的秘密扫描器。站内 API 前缀校验须复测绕过样本：`/\host`、`//host`、含 tab/换行的前缀、`/api/../admin`、带查询串或 fragment 的前缀均应被拒绝。
+- **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）与构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。
 
 #### 依据与边界
 
-- STANDARD · WHATWG HTML · Link types（2026-12-27）。HTML 区分新窗口 opener 和来源信息的传递。 显式同时设置两项属于本手册的外链策略。
-- FRAMEWORK · Nuxt · Runtime Config（2026-12-27）。Nuxt 4 的 public 运行时配置对客户端可见。 是否公开取决于最终下发范围。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、新窗口外链显式标注 rel="noopener noreferrer"、前端日志与遥测强制脱敏 Authorization/Cookie 等凭据”确立为强制安全红线。 属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。
-- TOOL · Vite · Env Variables and Modes（2026-12-27）。Vite 以 VITE_ 前缀向客户端暴露环境变量，暴露即公开。 只支撑 Vite 前缀口径，其他框架前缀见各自来源。
-- FRAMEWORK · Next.js · Environment Variables（2026-12-27）。Next.js 以 NEXT_PUBLIC_ 前缀把变量打包进浏览器产物。 只支撑 Next.js 前缀口径，运行时服务端变量不得以此方式下发。
-- FRAMEWORK · SvelteKit · Environment Variables（2026-12-27）。SvelteKit 的 PUBLIC_ 变量为公开变量，可进入客户端。 只支撑 SvelteKit 前缀口径，私有变量须走服务端模块。
+- FRAMEWORK · Nuxt · Runtime Config（2026-12-27）。Nuxt 4 的 public 运行时配置对客户端可见，NUXT_PUBLIC_\* 可在服务端运行时覆盖已声明值并随页面载荷公开，预渲染静态文件则在生成时固化。 是否公开取决于最终下发范围；预渲染后客户端收到的公开值不能随静态文件部署环境自动改变。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、缺配置明确报错不硬编码兜底”确立为强制安全红线。 属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。
+- TOOL · Vite · Env Variables and Modes（2026-12-27）。Vite 以 VITE_ 前缀向客户端暴露环境变量，构建时替换进客户端源码，暴露即公开。 只支撑 Vite 前缀口径，其他框架前缀见各自来源。
+- FRAMEWORK · Next.js · Environment Variables（2026-12-27）。Next.js 以 NEXT_PUBLIC_ 前缀把变量在 next build 时打包进浏览器产物，未带该前缀的变量只在服务端可用。 只支撑 Next.js 前缀口径，运行时服务端变量不得以此方式下发。
+- FRAMEWORK · SvelteKit · Environment Variables（2026-12-27）。SvelteKit 3 用 @sveltejs/kit/env 的 defineEnvVars 显式声明变量，只有 public: true 的变量可通过 $app/env/public 读取；static: true 构建时内联，默认动态变量运行时读取。 适用于锁定的 SvelteKit 3.x；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。
 - STANDARD · WHATWG Fetch Standard（2026-12-27）。本条仅借 Fetch 说明浏览器侧构造并发送的请求头对客户端可见：任何发送自浏览器的静态密钥头均对客户端完全可见。 Fetch 标准不提供隐藏私有密钥的能力；登记表 section 其余锚点不构成本条依据。
 
 #### 人工评审要点
 
 - 核查 .env 模板、构建配置与客户端源码中带公开前缀（如 VITE_、NEXT_PUBLIC_、NUXT_PUBLIC_、PUBLIC_）的变量是否仅含非敏感公开配置，确认私有密钥严格留存服务端且未内联进浏览器包体
 - 核查依赖私有密钥或高权限令牌的第三方 API 调用是否已收敛至受控后端或服务端路由（BFF），浏览器仅调用经认证鉴权的自有接口
-- 核查所有使用 target="_blank" 打开外部站点的链接及 window.open 外链调用是否显式配置 rel="noopener noreferrer"（或 noopener,noreferrer 特性参数）
-- 核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数，且缺少配置时明确报错而非回退硬编码默认值
 
 ---
 
@@ -1151,7 +1164,7 @@ export async function callThirdPartyDirectlyFromBrowser(
 - **Summary**: Map untrusted return keys to approved destinations and reauthorize the resolved resource.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / client-runtime / ssr / delivery；语言：any；场景：登录后回跳、通知深链、跨系统导航
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-SEC-001`、`FE-SEC-002`、`FE-API-005`
+- **关联规则**：`FE-SEC-001`、`FE-SEC-002`、`FE-SEC-009`、`FE-API-005`
 
 #### 正文规定
 
@@ -1160,7 +1173,7 @@ export async function callThirdPartyDirectlyFromBrowser(
 1. **允许集先登记**：协议（站内相对路径，或登记的 `https:`）、完整源（scheme+host+端口，含 IDN 的 punycode 形式）、路径模板、允许的参数名与值域、fragment 策略逐项登记；fragment 默认拒绝/丢弃，例外须登记具体形态（如站内锚点 `#section` 的允许模式），不得携带嵌套跳转目标；未登记的源、路径或参数即拒绝。
 2. **解析与重构**：以可信基址 `new URL(input, trustedBase)` 解析后，只取通过校验的 `pathname` 与允许参数重新构造目的地：重构的 origin 取自允许集登记值（站内为当前源、跨源为登记的 `https:` 源），不得取自输入本身；禁止把原始字符串直接赋给 `location`/`href`；参数重复出现、缺失或多值与契约不符时拒绝。
 3. **绕过形态一律拒绝**：协议相对地址（`//host/...`）、反斜杠（`\\host`、路径内单个反斜杠）、前导/内嵌控制字符与空白、`userinfo`（`https://expected@evil/`）、非默认或未登记端口、与登记源不一致的 IDN/同形异义主机、双重编码（如 `%252f`）与编码穿越（`%2e%2e%2f`）、`javascript:`/`data:` 等未登记协议、把回跳地址再嵌进参数的嵌套跳转（`returnTo` 内再带 `returnTo`/`next`/`url`）、以及不在允许集内的中间转发页（同源但会继续转发的路径同样拒绝）。
-4. **授权与转发**：登录完成后按新身份重新鉴权目标资源；只带必要的业务标识，禁止把凭据、上一次查询的完整地址或任意嵌套跳转继续转发。拒绝时只记录拒绝类别，不把完整目标地址写入日志（见 FE-SEC-002）。
+4. **授权与转发**：登录完成后按新身份重新鉴权目标资源；只带必要的业务标识，禁止把凭据、上一次查询的完整地址或任意嵌套跳转继续转发。拒绝时只记录拒绝类别，不把完整目标地址写入日志（见 FE-SEC-009）。
 
 开放互联网书签与登录回跳分开处理：书签是用户自主选择并显式确认的站外地址，不得借书签逻辑放行登录回跳参数。
 
@@ -1221,7 +1234,7 @@ function returnPath(query) {
 - **English**: Separate session transport, CSRF and authorization
 - **Summary**: Keep session identifiers out of local storage and verify cross-site defenses independently of CORS and object authorization.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / client-runtime / ssr / delivery；语言：any；场景：使用 Cookie 会话的管理站点、跨源 API 和权限切换
-- **验证与门禁**：人工评审（仅人工评审）
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-API-005`、`FE-SEC-002`、`FE-SSR-001`
 
 #### 正文规定
@@ -1266,7 +1279,7 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 
 在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。
 
-必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。
+选择器静态拦截令牌类键名写入 `localStorage`，正反例夹具在 `fixtures/lint/`；键名不带敏感词的令牌存储查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。
 
 #### 依据与边界
 
@@ -1292,7 +1305,7 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 - **Summary**: Treat type hints as untrusted, check access on each read and isolate active content from the application origin.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / client-runtime / ssr / delivery；语言：any；场景：工单附件、文档预览和受限下载
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-API-007`、`FE-API-008`、`FE-SEC-001`、`FE-SEC-002`、`FE-PERF-003`
+- **关联规则**：`FE-API-007`、`FE-API-008`、`FE-SEC-001`、`FE-SEC-002`、`FE-SEC-009`、`FE-PERF-003`
 
 #### 正文规定
 
@@ -1306,7 +1319,7 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 
 - **响应头**：`Content-Type` 由服务端按校验结果确定并带 `X-Content-Type-Options: nosniff`；原件与活动内容下载带 `Content-Disposition: attachment`（文件名经编码清洗）；预览文档响应带 CSP 沙箱，两种形态不等效、按预览内容选：只加沙箱限制用 `Content-Security-Policy: sandbox`（不限制子资源加载）；转换后预览不需要任何子资源时用 `default-src 'none'; sandbox`（额外禁一切子资源，含图片/样式的预览会被打空，不要无脑套用）。禁止以应用源的 `text/html` 内联呈现不可信内容。
 - **沙箱形态**：HTML、SVG 等活动内容优先可信转换后的静态结果；确需内嵌预览时用隔离源（独立域名/子域，不携带应用 Cookie、不与应用同源）加 `<iframe sandbox>`：脚本确需运行时按需单给 `allow-scripts`，但不得与 `allow-same-origin` 同给（同源内容两者齐备时可自行移除沙箱），逐项评审并记录。禁止把原始文件写入同源页面（`innerHTML`/`document.write` 等，见 FE-SEC-001）。
-- **短期访问地址**：绑定主体、租户、文件版本与单一用途，设短有效期、可撤销、授权撤销即失效；禁止长期可分享地址，完整地址不得记入日志/遥测（见 FE-SEC-002）。本地预览的对象 URL 在最后消费者释放时回收（见 FE-PERF-003）。
+- **短期访问地址**：绑定主体、租户、文件版本与单一用途，设短有效期、可撤销、授权撤销即失效；禁止长期可分享地址，完整地址不得记入日志/遥测（见 FE-SEC-009）。本地预览的对象 URL 在最后消费者释放时回收（见 FE-PERF-003）。
 
 #### 原因与典型错误后果
 
@@ -1426,13 +1439,13 @@ function recordCheckout(track, order) {
 - **Summary**: Roll out a Content Security Policy in report-only mode with a working reporting endpoint, triage violations, then enforce the same policy and keep reporting on.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / delivery / client-runtime；语言：any；场景：存量站点首次引入 CSP，或收紧既有 script-src/connect-src 等指令；含第三方脚本、内联脚本或多模板页面的站点评估强制 CSP 的破坏面
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-SEC-001`、`FE-SEC-006`、`FE-ENG-003`
+- **关联规则**：`FE-SEC-001`、`FE-SEC-006`、`FE-ENG-003`、`FE-SEC-009`
 
 #### 正文规定
 
 场景：存量站点首次引入 CSP，或要收紧既有策略。直接强制的风险是把自家脚本、字体、接口与第三方组件一起拦下，且破坏面要等用户报错才知道；因此先演练、后强制，分四步走。
 
-1. **先上报告模式，且报告必须真的送得出去。** 用响应头 `Content-Security-Policy-Report-Only` 下发候选策略，并同时声明报告去向：以 `Reporting-Endpoints` 头定义端点名、策略内用 `report-to <端点名>` 引用；过渡期可再带已弃用的 `report-uri <URL>` 覆盖尚不支持 `report-to` 的浏览器（支持 `report-to` 的浏览器会忽略 `report-uri`，两个端点收到的报文格式不同，收集端须都能解析）。没有报告指令的报告模式等于没装：不拦截、也不上报。报告模式头不能写在 `<meta>` 里；`sandbox` 指令在报告模式下被忽略（连报告都不产生），不能靠它演练沙箱效果；`frame-ancestors` 在报告期只上报不拦截，切换当天才真正拦嵌入，这两条都要在切换时单独对待（见第 3 步）。报告端点本身也要治理：限流防刷，报告里的 `documentURL`/`blockedURL` 可能带敏感查询串，收集端按 `FE-SEC-002` 脱敏并设保留期，且不得据报告自动加白。报告模式不提供任何保护，对外口径不得宣称站点「已启用 CSP 防护」。
+1. **先上报告模式，且报告必须真的送得出去。** 用响应头 `Content-Security-Policy-Report-Only` 下发候选策略，并同时声明报告去向：以 `Reporting-Endpoints` 头定义端点名、策略内用 `report-to <端点名>` 引用；过渡期可再带已弃用的 `report-uri <URL>` 覆盖尚不支持 `report-to` 的浏览器（支持 `report-to` 的浏览器会忽略 `report-uri`，两个端点收到的报文格式不同，收集端须都能解析）。没有报告指令的报告模式等于没装：不拦截、也不上报。报告模式头不能写在 `<meta>` 里；`sandbox` 指令在报告模式下被忽略（连报告都不产生），不能靠它演练沙箱效果；`frame-ancestors` 在报告期只上报不拦截，切换当天才真正拦嵌入，这两条都要在切换时单独对待（见第 3 步）。报告端点本身也要治理：限流防刷，报告里的 `documentURL`/`blockedURL` 可能带敏感查询串，收集端按 `FE-SEC-009` 脱敏并设保留期，且不得据报告自动加白。报告模式不提供任何保护，对外口径不得宣称站点「已启用 CSP 防护」。
 2. **观察期按覆盖面而非天数验收。** 观察须覆盖主要页面模板、登录后链路与低频但关键的流程（如支付、找回密码、文件上传），低流量站点靠自然流量凑不齐覆盖时，须用自动化巡检或人工走查补齐。报告按来源分类处置：自有资源漏配就修代码或补最小来源；第三方合法依赖按 FE-SEC-006 评审后给最小指令；浏览器扩展、注入型工具产生的噪声只登记过滤，**严禁为消音把噪声来源写进白名单，更严禁加 `'unsafe-inline'`、`'unsafe-eval'` 或 `*` 让报告清零**——那等于把策略改成不设防。疑似真实注入的报告（陌生域名脚本、异常 `blockedURL`）按安全事件处理，不等观察期结束。
 3. **切换强制时策略字符串不变，只换头名。** 观察结论成立后，把同一份策略从 `Content-Security-Policy-Report-Only` 移到 `Content-Security-Policy`，报告指令保留，强制后继续收集违规（报告中 `disposition` 由 `report` 变为 `enforce`，可据此区分阶段）。切换前预备并演练回退：能在一次发布内退回报告模式或上一版强制策略。禁止在切换同一次发布里顺手改指令——出问题时将分不清是强制本身还是新指令造成的。例外是报告期演练不到的指令：含 `sandbox` 的策略不得只换头名直接全量生效——沙箱限制在报告期被忽略、从未演练，切换当天才第一次作用到页面，须先在预发以强制模式验证沙箱对预览/插件的影响，或分阶段切换（先强制不含 `sandbox` 的版本，再单独一轮加 `sandbox`）；`frame-ancestors` 同理，切换前确认合法嵌入方清单。
 4. **收紧靠下一轮报告模式迭代。** 已强制的策略保持不动，把更严的候选策略（如去掉某个 CDN 来源、改 nonce + `'strict-dynamic'`）以报告模式与强制头并行下发，重复第 2、3 步。多个策略并存时浏览器逐条独立评估，强制头拦截、报告头只上报，正适合这种渐进收紧。nonce 方案中 nonce 须每响应随机生成且不可复用或写死在模板里，写死的 nonce 等同没有。
@@ -1489,5 +1502,140 @@ Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval'
 - 用 curl 或浏览器网络面板核对每个 HTML 响应同时带 Reporting-Endpoints 与报告模式头，且端点为 HTTPS、能收到测试违规报告
 - 抽查违规报告的分类记录：自有漏配已修代码或补最小来源，扩展噪声未被写进策略白名单
 - 切换强制后复测登录、支付/提交、第三方组件等关键链路，并演练一次回退到报告模式或上一版强制策略
+
+---
+
+<a id="fe-sec-008"></a>
+
+### FE-SEC-008【推荐】外部链接新窗口打开应显式声明 rel="noopener noreferrer"
+
+- **English**: Explicitly declare rel="noopener noreferrer" when opening external links in a new window
+- **Summary**: Protect external target="_blank" links and window.open calls with an explicit rel="noopener noreferrer" (or the noopener,noreferrer feature string) instead of relying on implicit browser defaults.
+- **适用作用域**：宿主：browser；阶段：authoring / client-runtime；语言：html / typescript / javascript；浏览器说明：所有现代桌面与移动浏览器；场景：外部链接新窗口打开（target="_blank"）与 window.open 外链调用
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-template-target-blank`）（部分自动覆盖（需辅以测试/人工评审））
+- **关联规则**：`FE-SEC-002`、`FE-SEC-009`、`FE-HTML-005`
+
+#### 正文规定
+
+1. **守住外部链接新窗口边界**：
+   - 现代 HTML 链接的 `_blank` 在通常情况下已有隐式 `noopener` 行为。为明确旧宿主策略并控制来源传递，本手册采用更严格的显式约定。
+   - 所有使用 `target="_blank"` 打开外部站点的 `<a>` 链接，应显式声明 `rel="noopener noreferrer"`；
+   - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样应显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。注意带 `noopener` 时 `window.open` 返回 `null`、调用方拿不到新窗口句柄，不得据此判断打开失败或再写 `opener` 协作逻辑。
+
+#### 原因与典型错误后果
+
+外部站点链接漏写 `rel="noopener noreferrer"`，会导致来源页 URL 中可能附带的业务上下文经 `Referer` 外泄，或在旧嵌入式 WebView 中引发反向标签页劫持（reverse tabnabbing）：外站通过 `window.opener` 把来源页导航到仿冒登录页，用户回到原标签时难以察觉。
+
+#### 正例
+
+```html
+<!-- 外部站点新窗口链接显式声明 rel="noopener noreferrer" -->
+<a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
+  查看外部安全文档
+</a>
+```
+
+```ts
+// window.open 同样显式传入特性参数；带 noopener 时返回 null，不得据此判失败
+export function openExternalReference(url: string): void {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+```
+
+#### 反例
+
+```html
+<!-- 违规：外部新窗口链接未显式声明 rel="noopener noreferrer" -->
+<a href="https://partner.example/report" target="_blank">打开外部合作页面</a>
+```
+
+#### 例外与检查边界
+
+- 仅在明确需要 `window.opener` 双向通信且严格校验同源 `origin` 的站内弹窗场景下，可经安全评审豁免 `noopener`；所有跨站外部链接均不应省略 `rel="noopener noreferrer"`。
+- 同源站内链接新窗口打开不强制 `noreferrer`，但显式声明无副作用，统一写法更易评审。
+
+- **静态检查切片（`static`，`partial`）**：`target="_blank"` 缺 `noopener`/`noreferrer`（缺哪个报哪个）由选择器拦截，正反例夹具在 `fixtures/lint/`；带 `{...spread}` 的元素放行。
+- **人工评审边界（`manual`）**：`window.open` 特性参数、动态拼接的 `rel` 与同源协作豁免的 `origin` 校验查不到，须评审兜底。本仓检查器以 `error` 拦截，严于本条【推荐】等级。
+
+#### 依据与边界
+
+- STANDARD · WHATWG HTML · Link types（2026-12-27）。HTML 区分新窗口 opener 和来源信息的传递。 显式同时设置两项属于本手册的外链策略。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“新窗口外链显式标注 rel="noopener noreferrer"”确立为推荐级外链策略：现代浏览器对 _blank 已有隐式 noopener，显式声明主要为旧宿主策略明确与控制 Referer 来源传递。 本条为【推荐】级；跨站外部链接仍应保持显式声明，同源协作弹窗的豁免见例外条件。
+
+#### 人工评审要点
+
+- 核查所有使用 target="_blank" 打开外部站点的链接及 window.open 外链调用是否显式配置 rel="noopener noreferrer"（或 noopener,noreferrer 特性参数）
+
+---
+
+<a id="fe-sec-009"></a>
+
+### FE-SEC-009【强制】前端日志、错误上报与诊断输出严禁输出凭据原文
+
+- **English**: Never emit credential material in frontend logs, error reports, or diagnostics
+- **Summary**: Redact Authorization, Cookie and other credentials from client logs, telemetry and diagnostic exports; record only allowlisted error codes, field names and public trace identifiers.
+- **适用作用域**：宿主：browser / node / universal；阶段：authoring / ssr / client-runtime / delivery；语言：typescript / javascript；浏览器说明：所有现代桌面与移动浏览器及随前端交付的 BFF/服务端路由；场景：前端日志、全局错误拦截、埋点与排障导出脱敏
+- **验证与门禁**：人工评审（仅人工评审）
+- **关联规则**：`FE-SEC-002`、`FE-SEC-008`、`FE-SEC-003`、`FE-SEC-005`、`FE-SEC-007`
+
+#### 正文规定
+
+本条的 Node 面只覆盖随前端交付的 BFF/服务端路由代码及其日志面；纯后端服务自身的日志治理不在本条范围，由后端规范管。
+
+1. **前端日志、错误上报与诊断输出强制脱敏**：
+   - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；
+   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。
+
+**故障证据也有数据边界。** 表单失败只记录允许的错误码、字段名和可公开的追踪标识。直接复制请求体、带签名的下载地址、整条异常或预览截图，可能把输入内容带入工单和持久日志。
+
+#### 原因与典型错误后果
+
+封装请求错误上报时直接把整个 `Request` / `headers` 对象序列化发往第三方监控平台，会导致大量线上用户的 `Authorization` Bearer 令牌与 `Cookie` 明文落盘在日志系统中；日志的访问面通常比生产数据库宽得多，一次日志泄露等于批量凭据泄露，且事后只能靠轮换补救。
+
+#### 正例
+
+```ts
+// 只记录允许的动作和状态码，不复制请求头、原始错误或响应体。
+export function checkoutDiagnostic(response: Response) {
+  return { action: 'createCheckout', status: response.status };
+}
+
+// 需要保留请求头形状排障时，先逐项脱敏再输出。
+const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'set-cookie', 'proxy-authorization']);
+export function redactedHeaders(headers: Headers): Record<string, string> {
+  const out: Record<string, string> = {};
+  headers.forEach((value, name) => {
+    out[name] = SENSITIVE_HEADERS.has(name.toLowerCase()) ? '[REDACTED]' : value;
+  });
+  return out;
+}
+```
+
+#### 反例
+
+```ts
+export function reportOutboundFailure(requestHeaders: Headers): void {
+  // 违规：直接将包含 Authorization / Cookie 的原始请求头输出到控制台或远端错误日志
+  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));
+}
+```
+
+#### 例外与检查边界
+
+- 前端日志与遥测禁止输出认证凭据原文**不设业务豁免**；若发现任何真实凭据曾误入日志、遥测或公开文档，必须立即移除并执行密钥轮换。
+- 只记录错误码、字段名与可公开追踪标识不属于豁免，而是本条要求的正常形态。
+
+用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。
+
+- **人工评审边界（`manual-only`）**：日志脱敏查不到静态检查器，本仓也未内置针对任意业务仓库的秘密扫描器。
+- **落地验收建议**：在业务仓库中应将客户端日志脱敏单元测试与 CI 秘密扫描纳入交付前检查。
+
+#### 依据与边界
+
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“前端日志与遥测强制脱敏 Authorization/Cookie 等凭据，只记录允许的错误码、字段名与可公开追踪标识”确立为强制安全红线。 本条覆盖随前端交付的浏览器面与 BFF/服务端路由日志面；纯后端服务自身的日志治理由后端规范管。
+
+#### 人工评审要点
+
+- 核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数，且缺少配置时明确报错而非回退硬编码默认值
 
 ---

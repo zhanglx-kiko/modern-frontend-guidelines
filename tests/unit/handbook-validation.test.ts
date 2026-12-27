@@ -158,10 +158,19 @@ function runFixtureVerifierSubprocess(
   targetRepoDir: string,
   envOverrides: Record<string, string | undefined> = {}
 ) {
-  // 链接主仓 node_modules（仅只读解析依赖，不修改主仓）
-  const linkPath = path.join(targetRepoDir, 'node_modules');
-  if (!fs.existsSync(linkPath)) {
-    fs.symlinkSync(path.join(repoRoot, 'node_modules'), linkPath, 'junction');
+  // 链接主仓 node_modules（仅只读解析依赖，不修改主仓）；
+  // 子项目检查器（angular-eslint / eslint-plugin-svelte）由 verify:fixtures 用
+  // 子项目自己的配置真跑，子项目 node_modules 也须一并链接。
+  for (const rel of [
+    'node_modules',
+    'examples/angular/node_modules',
+    'examples/svelte-kit/node_modules'
+  ]) {
+    const linkPath = path.join(targetRepoDir, rel);
+    if (!fs.existsSync(linkPath)) {
+      fs.mkdirSync(path.dirname(linkPath), { recursive: true });
+      fs.symlinkSync(path.join(repoRoot, rel), linkPath, 'junction');
+    }
   }
   const childEnv: NodeJS.ProcessEnv = { ...process.env };
   delete childEnv.TSESTREE_SINGLE_RUN;
@@ -1071,7 +1080,7 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
 });
 
 describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production config & fixture verification regressions', () => {
-  // 子进程真跑 verify:fixtures：57 份夹具 + 60 个生产目标，慢机器上要 25s 以上，超时给 60s。
+  // 子进程真跑 verify:fixtures：149 份夹具 + 155 个生产目标，慢机器上要 25s 以上，超时给 60s。
   it('passes verify:fixtures in fresh subprocess under normal env (without TSESTREE_SINGLE_RUN) (A)', () => {
     const handbook = validateHandbook(repoRoot);
     expect(handbook.valid).toBe(true);
@@ -1364,7 +1373,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     });
     expect(dropOneRes.passed).toBe(false);
     expect(dropOneRes.failures.some((f) => f.includes('missing a compliant fixture'))).toBe(true);
-  });
+  }, 60_000);
 
   it('fails when manifest ruleIds are misbound, checker.ruleKey is nonexistent, or checker.configRef mismatches tool', async () => {
     const baseManifestRaw = fs.readFileSync(
@@ -1428,7 +1437,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(wrongCfgRes.failures.some((f) => f.includes('must reference "eslint.config.mjs"'))).toBe(
       true
     );
-  });
+  }, 60_000);
 
   it('fails on ESLint warning downgrade, contradictory expectedCount, missing TS type info, and ignored fixture paths', async () => {
     // 1. ESLint 规则降级为 warn
@@ -1547,7 +1556,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     });
     expect(ignoredRes.passed).toBe(false);
     expect(ignoredRes.failures.some((f) => f.includes('File is ignored'))).toBe(true);
-  });
+  }, 60_000);
 
   it('fails when default ESLint config ignores production application paths', async () => {
     const ignoredProdConfig = [
@@ -1654,7 +1663,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     });
     expect(cssOffRes.passed).toBe(false);
     expect(cssOffRes.failures.some((f) => f.includes('to be enabled'))).toBe(true);
-  });
+  }, 60_000);
 });
 
 describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfile parity, and no-git fallback', () => {

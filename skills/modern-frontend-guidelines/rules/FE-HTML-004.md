@@ -16,7 +16,7 @@
 
 ## 验证方法
 
-静态检查 + 人工评审（ESLint `no-restricted-syntax`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-restricted-syntax`、angular-eslint `@angular-eslint/template/alt-text`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。
 

@@ -22,6 +22,6 @@
 
 **例外** 应用入口可以承担明确的全局初始化。
 
-**关联规则** [FE-PERF-003](./FE-PERF-003.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-GEN-003](./FE-GEN-003.md)
+**关联规则** [FE-PERF-003](./FE-PERF-003.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-008](./FE-SSR-008.md)、[FE-GEN-003](./FE-GEN-003.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-JS-007 原条款](../references/02-javascript-typescript.md#fe-js-007)，读到下一条规则前停止。

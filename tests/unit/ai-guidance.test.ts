@@ -303,7 +303,24 @@ describe('standalone instructions and task prompts', () => {
         .filter((line) => line.startsWith('rules/'))
     ).toHaveLength(6);
     expect(lookup('missing-signal-zz')).toContain('No matches');
-  });
+    // Natural symptom synonyms route to their rules.
+    expect(lookup('登录过期')).toContain('rules/FE-API-005.md');
+    expect(lookup('筛选条件')).toContain('rules/FE-API-003.md');
+    expect(lookup('页面跳动')).toContain('rules/FE-PERF-002.md');
+    expect(lookup('布局偏移')).toContain('rules/FE-PERF-002.md');
+    expect(lookup('打字卡')).toContain('rules/FE-PERF-005.md');
+    expect(lookup('背景滚动')).toContain('rules/FE-A11Y-008.md');
+    expect(lookup('旧结果覆盖')).toContain('rules/FE-ASYNC-001.md');
+    expect(lookup('滚动位置恢复')).toContain('rules/FE-UX-009.md');
+    // A whole quoted sentence falls back to contained signals instead of empty.
+    const sentence = lookup('用户登录过期了，旧结果覆盖了新结果，页面跳动也很明显');
+    expect(sentence).toContain('Sentence query');
+    expect(sentence).toContain('rules/FE-API-005.md');
+    expect(sentence).toContain('rules/FE-ASYNC-001.md');
+    // Without an explicit framework, generic rules outrank framework-scoped ones.
+    const genericFirst = lookup('清理').split('\n')[0] ?? '';
+    expect(genericFirst).not.toMatch(/FE-(REACT|VUE|ANG|SVELTE)-/u);
+  }, 60_000);
 
   it('rejects downstream templates that route by slices first or require every check', () => {
     const current = read('ai/AGENTS.md');

@@ -20,6 +20,6 @@
 
 **例外** 明确公开的静态资源可以按公开缓存策略读取。
 
-**关联规则** [FE-API-007](./FE-API-007.md)、[FE-API-008](./FE-API-008.md)、[FE-SEC-001](./FE-SEC-001.md)、[FE-SEC-002](./FE-SEC-002.md)、[FE-PERF-003](./FE-PERF-003.md)
+**关联规则** [FE-API-007](./FE-API-007.md)、[FE-API-008](./FE-API-008.md)、[FE-SEC-001](./FE-SEC-001.md)、[FE-SEC-002](./FE-SEC-002.md)、[FE-SEC-009](./FE-SEC-009.md)、[FE-PERF-003](./FE-PERF-003.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

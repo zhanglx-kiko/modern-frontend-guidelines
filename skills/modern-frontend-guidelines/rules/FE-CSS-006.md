@@ -22,6 +22,6 @@
 
 **例外** 没有交互的文本无需模拟悬停状态。
 
-**关联规则** [FE-CSS-003](./FE-CSS-003.md)、[FE-A11Y-001](./FE-A11Y-001.md)、[FE-A11Y-003](./FE-A11Y-003.md)
+**关联规则** [FE-CSS-003](./FE-CSS-003.md)、[FE-CSS-008](./FE-CSS-008.md)、[FE-A11Y-001](./FE-A11Y-001.md)、[FE-A11Y-003](./FE-A11Y-003.md)、[FE-A11Y-009](./FE-A11Y-009.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-CSS-006 原条款](../references/01-foundations-html-css.md#fe-css-006)，读到下一条规则前停止。

@@ -7,7 +7,7 @@
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-ENG-001` | 【强制】 | 16 | 锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装 | 静态检查 + 人工评审（node-script `check-engines-lockfile`） |
-| `FE-ENG-002` | 【推荐】 | 16 | 明确构建编译目标、运行时能力与环境变量边界 | 人工评审 |
+| `FE-ENG-002` | 【推荐】 | 16 | 明确构建编译目标、运行时能力与实测范围 | 人工评审 |
 | `FE-ENG-003` | 【推荐】 | 16 | 按实际安装边界评估依赖和升级 | 人工评审 |
 | `FE-ENG-004` | 【强制】 | 16 | 从最终部署清单核对环境值和源码映射 | 人工评审 |
 | `FE-ARCH-001` | 【推荐】 | 17 | 明确领域模块边界、单向依赖与稳定公共导出入口 | 人工评审 |
@@ -22,10 +22,10 @@
 ### FE-ENG-001【强制】锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装
 
 - **English**: Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs
-- **Summary**: Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, and forbid --force or --legacy-peer-deps to mask incompatibilities.
-- **适用作用域**：宿主：node / universal；阶段：build / test / delivery；语言：any；场景：前端工程初始化、依赖升级与跨成员开发环境对齐；CI/CD 流水线干净安装与可复现构建交付
+- **Summary**: Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, forbid --force or --legacy-peer-deps to mask incompatibilities, and keep framework toolchain versions inside their official compatibility matrix (for example Angular 22).
+- **适用作用域**：宿主：node / universal；阶段：build / test / delivery；语言：any；场景：前端工程初始化、依赖升级与跨成员开发环境对齐；CI/CD 流水线干净安装与可复现构建交付；框架工具链兼容矩阵核对（如 Angular 22 的 Node/TypeScript/RxJS 区间）
 - **验证与门禁**：静态检查 + 人工评审（node-script `check-engines-lockfile`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-ENG-003`、`FE-ENG-002`、`FE-GATE-002`
+- **关联规则**：`FE-ENG-003`、`FE-ENG-002`、`FE-GATE-002`、`FE-ANG-002`、`FE-ANG-006`
 
 #### 正文规定
 
@@ -41,6 +41,8 @@
 4. **严禁使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖冲突**：
    - 遇到 `ERESOLVE`、peerDependencies 版本不兼容或 Node 版本不匹配时，必须核对冲突包的真实版本矩阵，通过升级、降级、替换依赖或按独立子工程隔离来彻底解决；
    - **禁止在本地安装脚本、CI 配置、README、代理自动化命令中使用 `--force` 或 `--legacy-peer-deps` 强行绕过冲突，也禁止在 `.npmrc` 中写 `legacy-peer-deps=true`（或等效配置）静默开启**。
+
+5. **遵守框架官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`、TypeScript `>=6.0.0 <6.1.0` 与 RxJS `^6.5.3 || ^7.4.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。矩阵数值以来源登记的官方 Version compatibility 页为准，升级主版本时重新核对，不得照搬到其他主版本；其他框架同理查各自官方兼容矩阵，并与第 1 点的 `engines` 交集一并核对。
 
 **先找安装边界。** 从实际 CI 工作目录向上查包管理器声明与工作区根。一个共享工作区通常由根锁文件管理。独立安装的样板可以各有自己的锁文件。看到多份锁文件先核对安装命令与归属，避免误删。
 
@@ -128,6 +130,7 @@ npm install --legacy-peer-deps
 - 公开发布的通用工具库或框架插件可在 `engines.node` 声明多个受支持 LTS 主版本的显式并集（如 `^22.22.0 || ^24.15.0`），但禁止开放无上限范围，且自身 CI 仍须以锁文件干净安装验证。
 - 仓库内因历史原因独立隔离的遗留子工程可在其子目录保留独立的 `package.json` 与单一锁文件，但不得与根目录或其他包管理器锁文件混放。
 - 使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖不兼容**不设例外**。
+- **非 Angular 22 主版本**：其他 Angular 主版本的 Node/TypeScript 版本要求应查阅对应版本的官方文档，不直接套用 Angular 22 区间。
 
 在独立检出中将直接依赖改为锁中不满足的范围。npm 项目执行 `npm ci` 应非零退出且锁文件不变。用匹配清单作对照。该命令会重建依赖目录，避免对正在使用的工作区做破坏性试验。
 
@@ -139,6 +142,8 @@ npm install --legacy-peer-deps
 
 - OFFICIAL · Node.js · Releases（2026-12-27）。核对发布表中实际维护阶段和支持期限。 从 Node 27 起发布节奏调整，不能永久用奇偶性推断 LTS。
 - OFFICIAL · npm CLI Documentation — npm ci（2026-12-27）。npm CLI 11 官方文档明确定义 npm ci 严格依据 package-lock.json 执行干净安装，不改写锁文件并在 package.json 与锁文件不一致时直接失败退出，是 CI 与团队环境可复现安装的官方机制。 npm ci 文档仅界定 npm 包管理器的干净安装命令行为（pnpm 对应 --frozen-lockfile、Yarn 对应 --immutable）；锁定受支持 Node LTS 交集范围以及禁止使用 --force 与 --legacy-peer-deps 掩盖依赖冲突属于凌霄版工程治理要求。
+- OFFICIAL · Node.js Documentation — Corepack（2026-12-27）。Node.js Corepack 文档说明 corepack enable 为 pnpm/yarn 设置代理并按 packageManager 声明取用版本；npm 的 shim 默认不启用，packageManager 写 npm 时实际仍用全局 npm。 只支撑 Corepack 代理与 npm shim 的行为口径；npm 项目靠锁定 Node 版本并校验 npm --version 的做法属于凌霄版工程治理要求。
+- FRAMEWORK · Angular Official Docs — Version Compatibility（2026-12-27）。Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript &gt;=6.0.0 &lt;6.1.0 与 RxJS ^6.5.3 || ^7.4.0。 本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。其他框架同理查各自官方兼容矩阵。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版工程环境强制治理条款：显式收敛 Node.js LTS 与包管理器兼容范围、保持单一权威锁文件并从根源解决 peerDependencies 冲突，可避免本地与 CI 解析出不同依赖树或运行时隐性崩溃。 本条约束依赖安装可复现性与版本矩阵一致性，不强迫下游业务项目统一使用某一款包管理器或单一固定 Node 主版本，但要求所选版本处于受支持 LTS 且与核心工具链存在真实交集。
 
 #### 人工评审要点
@@ -149,16 +154,17 @@ npm install --legacy-peer-deps
 - 核对 .npmrc 未写 legacy-peer-deps=true 一类静默开启强装的配置，engines.npm（及等效约束）带主版本上限，engines.node 范围不是 *、含 >= 的并集或已 EOL 主版本（检查器查不到这些形态）
 - 核对包管理器版本锁定方式与所选工具匹配：pnpm/yarn 经 Corepack 按 packageManager 取用，npm 靠锁定 Node 版本并校验 npm --version，未误用 corepack enable 锁 npm
 - 核对新增或升级依赖后同步提交锁文件变更，且在干净环境执行锁文件安装时零 peerDependencies 冲突告警或报错
+- 核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0，RxJS ^6.5.3 || ^7.4.0）；其他框架查各自官方矩阵
 
 ---
 
 <a id="fe-eng-002"></a>
 
-### FE-ENG-002【推荐】明确构建编译目标、运行时能力与环境变量边界
+### FE-ENG-002【推荐】明确构建编译目标、运行时能力与实测范围
 
-- **English**: Separate build targets, runtime capabilities, and env boundaries
-- **Summary**: Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, and keep server secrets out of public client build env vars. Dependency evaluation is governed by FE-ENG-003.
-- **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / delivery；语言：typescript / javascript / css / any；浏览器说明：Baseline Widely Available（能力评估参考；语法编译目标不等于实机多浏览器验证）；场景：浏览器兼容基线声明、构建目标配置与运行时 Web API 降级策略；客户端公开构建变量与服务端敏感配置隔离；新增第三方前端依赖的必要性、许可证与供应链维护评审
+- **English**: Separate build targets, runtime capabilities, and the tested scope
+- **Summary**: Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline. Public env-var secrets are governed by FE-SEC-002 and dependency evaluation by FE-ENG-003.
+- **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / delivery；语言：typescript / javascript / css / any；浏览器说明：Baseline Widely Available（能力评估参考；语法编译目标不等于实机多浏览器验证）；场景：浏览器兼容基线声明、构建目标配置与运行时 Web API 降级策略；新增第三方前端依赖的必要性、许可证与供应链维护评审
 - **验证与门禁**：人工评审（仅人工评审）
 - **关联规则**：`FE-ENG-001`、`FE-ENG-003`、`FE-PERF-001`、`FE-SEC-002`
 
@@ -168,52 +174,18 @@ npm install --legacy-peer-deps
    - **构建编译目标**（如 TypeScript `target`、Vite `build.target`、CSS 降级目标）仅控制源码语法降级，**通常不会自动为缺失的浏览器 Web API 或标准库新增方法注入运行时 polyfill**；
    - 选用浏览器运行时 API 与 CSS 特性时，参考 **Web Platform Baseline** 评估支持状态：优先采用 `Widely Available` 特性；对 `Newly Available` 或实验性能力必须显式实施运行时特性检测与渐进降级，或经评估引入受控 polyfill；
    - 严禁把“配置了 `chrome111` / `firefox114` / `safari16.4` 构建目标”宣称为“已在上述全部浏览器实机测试通过”。
-2. **严守客户端公开环境变量与服务端凭据边界**：
-   - 公开变量的下发时机按框架核对，别一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 用 `defineEnvVars` 声明 `public: true` 后从 `$app/env/public` 读取，`static: true` 构建时内联，默认动态变量运行时读取；**无论何时下发，只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；
-   - 严禁将第三方私有 API Key、签名密钥、管理员 Token 或内部数据库连接信息通过客户端公开变量下发，亦不得在源码中硬编码默认密钥兜底；敏感调用必须由受控服务端或 BFF 代理完成。
+2. **公开环境变量与密钥边界见主条 FE-SEC-002**：公开变量下发时机与密钥禁入统一按 FE-SEC-002 执行，本条不重复规定。
 3. **第三方依赖评估见主条 FE-ENG-003**：新增/升级依赖的必要性、许可、维护、安装脚本、传递依赖与包体评估统一按 FE-ENG-003 执行并留痕，本条不重复规定，避免两处维护漂移。
 
 #### 原因与典型错误后果
 
 - **混淆编译目标与运行时能力**：在源码里调用较新的 Web API（例如某些新型标准集合方法或实验性 DOM API），构建顺利通过但旧版支持浏览器运行期直接抛出 `TypeError`，导致核心页面白屏；
-- **环境变量越界泄漏凭据**：开发者图省事给私密凭证加上 `VITE_` 或 `NEXT_PUBLIC_` 前缀后，密钥随 `assets/*.js` 公开发布到 CDN，任何用户打开开发者工具即可提取并滥用配额或入侵后端；
 - **依赖无序膨胀与供应链风险**：为几行简单格式化或校验逻辑引入多年停更、许可不明或携带数十个深层传递依赖的包，会显著增大首屏 JS 体积、拖慢构建并扩大安全漏洞与合规风险面。
 
 #### 正例
 
 ```ts
-// 1. 清晰隔离客户端公开配置：缺失必需配置时显式报错，绝不硬编码私钥或敏感默认值
-export interface PublicRuntimeConfig {
-  readonly apiBaseUrl: string;
-  readonly appEnv: 'development' | 'staging' | 'production';
-}
-
-export function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {
-  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(apiBaseUrl ?? '');
-  } catch {
-    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
-  }
-  if (
-    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||
-    !parsedUrl.hostname ||
-    parsedUrl.username ||
-    parsedUrl.password
-  ) {
-    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
-  }
-  // appEnv 同为必需配置：缺失时显式报错，不默认 development——生产构建漏配时静默标成开发环境比报错更危险
-  const rawEnv = env.VITE_APP_ENV?.trim();
-  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
-    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);
-  }
-  // 返回规范化值且去掉尾斜杠（URL.href 会给无路径的 base 补 '/'），调用方拼 `${apiBaseUrl}/orders` 不会出现双斜杠
-  return { apiBaseUrl: parsedUrl.href.replace(/\/$/, ''), appEnv: rawEnv };
-}
-
-// 2. 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API
+// 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API
 export async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {
   const writeText =
     typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'
@@ -241,45 +213,31 @@ export async function copyShareLink(url: string): Promise<'copied' | 'manual-fal
 #### 反例
 
 ```ts
-// 违规 1：将私密网关密钥放入客户端公开变量，并在缺失时硬编码默认密钥
-const SECRET_API_KEY = import.meta.env.VITE_INTERNAL_ADMIN_SECRET || 'sk-prod-hardcoded-fallback';
-
-// 违规 2：误以为配置了现代 build.target 就一定存在对应运行时 API，不做任何能力检测直接调用
-export async function sendSignedAudit(payload: unknown): Promise<void> {
-  await navigator.clipboard.writeText(JSON.stringify(payload));
-  await fetch('/api/audit', {
-    method: 'POST',
-    headers: { 'X-Admin-Secret': SECRET_API_KEY },
-    body: JSON.stringify(payload)
-  });
+// 违规：误以为配置了现代 build.target 就一定存在对应运行时 API，不做任何能力检测直接调用
+export async function copyWithoutDetection(text: string): Promise<void> {
+  await navigator.clipboard.writeText(text);
 }
 ```
 
-上述反例将私有密钥明文打入前端静态包并附带硬编码后门默认值，同时未核查目标运行环境的 `navigator.clipboard` 可用性（在非安全上下文或受限宿主下会直接抛出运行期异常）。
+上述反例未核查目标运行环境的 `navigator.clipboard` 可用性，在非安全上下文或受限宿主下会直接抛出运行期异常。
 
 #### 例外与检查边界
 
 - 仅在受控内网固定内核容器（如明确锁死版本号的内部桌面壳）中运行的应用，可根据实测固定内核版本使用对应运行时 API，但仍须在架构文档注明适用宿主限制。
-- 面向公开客户端的敏感凭据隔离属于安全底线，不可因开发便捷性将服务端私钥注入前端公开环境变量。
 - 纯构建期 Node 开发依赖不计入浏览器首屏包体，但仍须核查开源许可证、Node 兼容范围与供应链来源可靠性。
 
-- **仅人工审核（`manual-only`）**：构建目标声明与实际运行时能力是否匹配、公开环境变量语义是否涉密以及第三方包维护健康度与许可证业务适配性，无法由通用语法 linter 自动判定。
-- 建议结合 PR 依赖审查清单、构建产物敏感关键词检索以及浏览器真实运行测试共同把关。
+- **仅人工审核（`manual-only`）**：构建目标声明与实际运行时能力是否匹配，无法由通用语法 linter 自动判定。
+- 建议结合浏览器真实运行测试把关。
 
 #### 依据与边界
 
 - OFFICIAL · web.dev — Web Platform Baseline（2026-12-27）。web.dev Web Platform Baseline 将跨核心浏览器引擎支持度划分为 Widely Available 与 Newly Available 等清晰状态，可作为判断 Web 平台特性可用性与渐进增强边界的客观参考。 Baseline 反映主流浏览器引擎的规范支持阶段，并不意味着打包工具的 build.target 会自动注入缺失的运行时 API polyfill，也不替代在目标真实设备与浏览器上的兼容验证。
-- TOOL · Vite · Env Variables and Modes（2026-12-27）。Vite 官方文档说明，VITE_\* 环境变量会在构建时替换进客户端源码，只有公开值可以使用该前缀。 仅适用于 Vite 的 import.meta.env 注入机制；不能据此推断其他框架的配置下发时机。
-- FRAMEWORK · Next.js · Environment Variables（2026-12-27）。Next.js 官方文档说明，NEXT_PUBLIC_\* 变量在 next build 时被内联到浏览器 JavaScript，未带该前缀的变量只在服务端可用。 仅适用于 Next.js App Router 的环境变量机制；运行时服务端配置仍须通过服务端代码按需下发。
-- FRAMEWORK · Nuxt · Runtime Config（2026-12-27）。Nuxt 4 Runtime Config 将 runtimeConfig.public 作为客户端可见配置，并允许符合命名规则的 NUXT_PUBLIC_\* 环境变量在服务端运行时覆盖已声明值。 服务端运行时下发与预渲染静态文件不同；预渲染后客户端收到的公开值不能随静态文件部署环境自动改变。
-- FRAMEWORK · SvelteKit · Environment Variables（2026-12-27）。SvelteKit 3 官方环境变量指南使用 @sveltejs/kit/env 的 defineEnvVars 显式声明变量，只有 public: true 的变量可通过 $app/env/public 读取；static: true 在构建时内联，默认动态变量在应用运行时读取。 适用于锁定的 SvelteKit 3.x（defineEnvVars、public: true 与 $app/env/public 已按 SvelteKit 3 官方环境变量指南核验；框架升级时须按新版本官方文档复核）；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版构建治理建议：严格区分语法编译目标、运行时 API 能力与实测范围，严禁向客户端公开环境变量注入服务端密钥。依赖引入评估的主条为 FE-ENG-003，本条只保留交叉引用。 本条属于【推荐】级工程实践；具体支持的浏览器清单、组织许可白名单与敏感配置扫描策略应结合项目安全合规基线执行。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版构建治理建议：严格区分语法编译目标、运行时 API 能力与实测范围。公开环境变量密钥边界的主条为 FE-SEC-002，依赖引入评估的主条为 FE-ENG-003，本条只保留交叉引用。 本条属于【推荐】级工程实践；具体支持的浏览器清单应结合项目基线执行。
 
 #### 人工评审要点
 
 - 核对构建配置（如 vite.config.ts 的 build.target、tsconfig.json 的 target/lib、browserslist）与对外文档口径，确认未将语法转译目标误述为多浏览器实机已验证或已自动补齐全部运行时 polyfill
 - 核对使用尚未达到 Baseline Widely Available 的 Web API 时，是否实施特性检测、降级回退或显式 polyfill 决策
-- 核对带客户端暴露前缀的环境变量（Vite 的 VITE_*、Next.js 的 NEXT_PUBLIC_*、Nuxt 的 NUXT_PUBLIC_*、SvelteKit 经 `defineEnvVars` 声明 `public: true` 的变量）仅包含可公开配置，不含密钥、私密令牌、数据库地址或内部签名凭据
 - 核对新增第三方依赖已按主条 FE-ENG-003 完成评估留痕（本条不重复核查其细项）
 
 ---
@@ -289,20 +247,20 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 ### FE-ENG-003【推荐】按实际安装边界评估依赖和升级
 
 - **English**: Evaluate dependencies at their installation boundary
-- **Summary**: Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.
-- **适用作用域**：宿主：node；阶段：authoring / build / test / delivery；语言：any；场景：新引入日期库、UI 套件、构建插件或升级框架
+- **Summary**: Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile, and verify framework package-import aliases (such as SvelteKit 3
+- **适用作用域**：宿主：node；阶段：authoring / build / test / delivery；语言：any；场景：新引入日期库、UI 套件、构建插件或升级框架；框架升级后导入别名变化（如 SvelteKit 3 移除默认 $lib）
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-ENG-001`、`FE-ENG-002`、`FE-SEC-006`、`FE-ARCH-001`
+- **关联规则**：`FE-ENG-001`、`FE-ENG-002`、`FE-SEC-006`、`FE-ARCH-001`、`FE-SSR-004`
 
 #### 正文规定
 
 写出要解决的缺口，先试现有平台能力、共享工具和已装包。比较候选的官方来源、维护和安全公告、运行时与同伴依赖、安装脚本、传递依赖、增量包体及许可义务。区分仅用于构建的工具和随产物交付的代码、图标与字体。
 
-升级时定位锁文件归属，检查直接和传递变动。把必需的配套升级放在一起，隔开无关格式化。保存可恢复的已知可用组合，按变更说明验证实际入口和产物。遇到许可或支持范围不清，列明待核项再决定能否分发。
+升级时定位锁文件归属，检查直接和传递变动。框架升级还要核对导入别名这类工具链配置：SvelteKit 3.x 不再默认提供 `$lib`，未另配别名时继续导入会触发 `module_removed_lib`；可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`，且导入必须带文件扩展名、源文件是 `.ts` 也写 `.js`（如 `#lib/server/rules-service.js`）——省掉扩展名时 `vite build` 能过、`svelte-check` 会报找不到模块。脚手架可代为配置，不能假定所有项目都有映射。把必需的配套升级放在一起，隔开无关格式化。保存可恢复的已知可用组合，按变更说明验证实际入口和产物。遇到许可或支持范围不清，列明待核项再决定能否分发。
 
 #### 原因与典型错误后果
 
-开发机沿用旧依赖可能掩盖干净安装的冲突。一个只用来格式化日期的包也可能带入多套语言资源，改变时区处理并增加分发义务。
+开发机沿用旧依赖可能掩盖干净安装的冲突；假定脚手架已配好导入别名，换个项目就整片导入失败。一个只用来格式化日期的包也可能带入多套语言资源，改变时区处理并增加分发义务。
 
 #### 正例
 
@@ -338,6 +296,7 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 
 - OFFICIAL · Node.js · Releases（2026-12-27）。Node 的生产支持周期应按发布表核对。 不按版本奇偶推断所有未来发布的维护期限。
 - OFFICIAL · npm CLI Documentation — npm ci（2026-12-27）。npm ci 根据现有清单与锁安装。 安装成功不能证明运行兼容或分发许可。
+- FRAMEWORK · SvelteKit — #lib（2026-12-27）。SvelteKit 3 已移除旧版默认 $lib 别名，未另配别名时导入将报 module_removed_lib。可用显式相对路径或在 package.json 配置子路径映射（"#lib/\*": "./src/lib/\*"）。 适用于 SvelteKit 3.x；若未在 package.json 显式配置 imports，严禁假定 #lib 可直接使用；存量 SvelteKit 2 工程升级前须参考官方迁移指南。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。本条为依赖治理主条（FE-ENG-002 只保留引用）：新增依赖前核对维护和退出成本，在实际消费者验证升级。许可、安装脚本、维护状态等要求为 LX 工程决策，来源登记尚无许可/供应链类条目，补登记前不得冒充外部规范。 独立工具实验可先在隔离环境比较候选。
 
 #### 人工评审要点
@@ -346,6 +305,7 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 - 核对许可与分发：许可证类型、传递依赖许可、随产物交付的代码/图标/字体义务
 - 核对维护与安全：维护活跃度、安全公告响应、安装脚本、运行时与同伴依赖
 - 核对影响与退出：传递依赖深度、增量包体、锁文件 diff 逐项解释、可恢复的已知可用组合
+- 核对框架导入别名：SvelteKit 3 路由与工具模块是否采用有效相对路径或已在 package.json 配置的
 
 ---
 
@@ -526,7 +486,7 @@ export function inspectOrderTotal(orderId: string): string {
    - **单一独立工程**：单个业务应用且无对外发包或多端复用需求时，优先使用单根 `package.json` 配合清晰的内部模块分层（见 `FE-ARCH-001`），避免过早引入多层包编排；
    - **Workspace（Monorepo）**：当多个前端应用共享同一套设计系统、接口契约或基础工具库，且需要原子化跨包修改、统一工具链版本与联调验收时，优先使用包管理器原生 Workspace 能力统一管理；
    - **独立子工程隔离**：当同一仓库内并存框架主版本冲突、TypeScript 或编译器插件 peer 范围互斥、或生命周期截然不同的子系统（如新版应用与待下线遗留后台）时，建议通过独立目录、独立 `package.json` 与独立权威锁文件隔离安装与构建，避免把冲突依赖硬塞进同一根依赖树（本条为参考级，强装参数禁令见 FE-ENG-001）。
-2. **存量架构改造优先渐进演进而非盲目重写**：
+2. **存量架构改造先渐进演进，别盲目重写**：
    - 面对高业务复杂度或持续迭代的存量前端项目，优先按路由入口、业务垂直切片或独立组件边界实施渐进替换（绞杀者模式），保证每个阶段都有真实可运行产物、自动化回归基线与明确回滚路径；
    - 在未盘清隐性业务规则与等价验收用例前，建议避免冻结业务需求数月的大爆炸式整体重写。
 3. **沉淀清晰的架构决策边界**：
@@ -616,7 +576,7 @@ commerce-platform/
 #### 依据与边界
 
 - OFFICIAL · npm CLI Documentation — npm ci（2026-12-27）。npm CLI 关于 npm ci 与锁文件严格一致性的机制表明，共享同一依赖树的工程要求锁文件与依赖图高度自洽；当多工程存在无法调和的主版本冲突时，应以独立安装边界隔离而非使用强装参数硬合。 npm 文档仅定义锁文件与干净安装行为，不规定项目必须采用单包、Workspace 或多仓；仓库拓扑权衡与渐进迁移策略属于凌霄版参考级架构建议。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。本条定级为【参考】，旨在帮助团队按真实复用边界、发布节奏与依赖冲突成本选择最简单有效的仓型结构，并优先采用可验证、可回滚的渐进演进替代高风险推倒重写。 本条属于场景化架构权衡参考，不得默认配置为阻断型 CI 门禁；团队须结合组织权限、发布平台与项目生命周期自主裁决。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。本条定级为【参考】，是想帮团队按真实复用边界、发布节奏与依赖冲突成本选择最简单有效的仓型结构，并优先采用可验证、可回滚的渐进演进替代高风险推倒重写。 本条属于场景化架构权衡参考，不得默认配置为阻断型 CI 门禁；团队须结合组织权限、发布平台与项目生命周期自主裁决。
 
 #### 人工评审要点
 

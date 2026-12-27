@@ -12,7 +12,7 @@
 
 ## 验证方法
 
-静态检查 + 类型检查 + 人工评审（typescript-eslint `@typescript-eslint/no-floating-promises`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 类型检查 + 人工评审（typescript-eslint `@typescript-eslint/no-floating-promises`、typescript-eslint `@typescript-eslint/no-misused-promises`、typescript-eslint `@typescript-eslint/await-thenable`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核对 .catch(() =&gt; {}) 是否为空吞错，确认拒绝分支具备明确状态回滚、用户反馈或受控日志记录
 - 核对 DOM 事件监听器（非 async 签名）调用异步流程时，是否在边界统一 catch 并更新界面错误状态
@@ -20,6 +20,6 @@
 
 **例外** 仅当明确需要“即发即忘（fire-and-forget）”且已在 Promise 自身链尾挂载显式拒绝处理器时，才允许不 await；禁止通过裸 void 绕过拒绝处理。
 
-**关联规则** [FE-JS-001](./FE-JS-001.md)、[FE-API-001](./FE-API-001.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-JS-002](./FE-JS-002.md)
+**关联规则** [FE-JS-001](./FE-JS-001.md)、[FE-API-001](./FE-API-001.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-JS-002](./FE-JS-002.md)、[FE-JS-009](./FE-JS-009.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。
