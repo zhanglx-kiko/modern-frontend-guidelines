@@ -467,19 +467,21 @@ expect(await results.count()).toBeGreaterThan(0);
 ### FE-AGT-001【强制】AI 交付必须区分已验证结果和未验证行为
 
 - **English**: AI deliverables must clearly separate verified outcomes from unverified behaviors
-- **Summary**: Require AI coding agents to report build, formatting, static analysis, typecheck, unit tests, and real interactive checks separately, forbid using screenshots or mocks as proof of unverified runtime/external behavior, and explicitly disclose failed, unexecuted, and not-applicable items. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
+- **Summary**: Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
 - **适用作用域**：宿主：universal；阶段：delivery / test；语言：any；场景：AI Coding Agent 代码变更交付、缺陷修复与自检报告；独立技术审核交接与回归验收
 - **验证与门禁**：人工评审（仅人工评审）
 - **关联规则**：`FE-TEST-001`、`FE-A11Y-002`
 
 #### 正文规定
 
-AI Coding Agent（如 Codex、Antigravity、Claude Code 等）在完成前端需求实现、缺陷修复或重构交付时，**必须如实区分已验证结果与未验证行为**：
+按受影响路径选择验证等级。T0 只改非行为文字或文档，核对差异、格式和相关链接。T1 只影响内部计算或类型，做相关单测和静态、类型检查。T2 改变可见状态、样式、语义、交互或请求，补相关测试和真实浏览器操作。T3 涉及权限、安全、文件、并发、支付、非幂等或持久写入，在适用检查上补隔离依赖或独立回读。多项命中取最高等级，项目已有门禁继续生效。
 
-1. **分层分项报告**：必须将**格式检查（format）**、**静态检查（ESLint / Stylelint / 正反例门禁）**、**类型检查（tsc）**、**单元测试（Vitest）**、**构建（build）**与**真实浏览器交互（Playwright）**的结果分别列出，严禁用“构建成功”或“测试数量通过”笼统替代未执行的交互验收。
+AI Coding Agent 在交付前端改动时，**必须如实区分已验证结果与未验证行为**。
+
+1. **按影响报告验证**：先按本次变更选择最低充分验证等级，再报告所有适用检查（如格式、静态、类型、单元、构建、真实浏览器或隔离依赖）的实际命令与结果。不得把每项都写成每轮必跑，也不得以较低等级绕过实际影响。未执行、失败和不适用项须按其重要性披露，不得用“构建成功”或“测试数量通过”笼统替代必需的交互验收。
 2. **禁止用静态截图证明交互正确**：一张页面正常渲染的截图只能说明初始静态画面未明显破损，**不能证明**按钮点击、表单防误提交、异步乱序保护、重试恢复或焦点流转逻辑正确。
 3. **禁止用 Mock 结果冒充真实外部服务已联通**：使用网络拦截、内存替身或静态本地数据时，必须明确写明测试替身边界，不得宣称真实后端接口、认证网关或外部第三方服务已完成联调。
-4. **明确披露失败项、未执行项与不适用项**：对本轮出现过的失败项、未在真机/多浏览器实测、未用真实读屏器测试、未推送触发远端 CI 或因环境限制未能运行的检查，必须单独归类为“未通过”“未验证”或“不适用”，并注明具体原因。
+4. **明确披露失败项、未执行项与不适用项**：对本轮出现的失败和影响验收结论的缺证项（如约定的真机、读屏器或远端 CI 未执行），必须明确归类为“未通过”“未验证”或“不适用”，并注明具体原因。与本次结论无关的检查无需逐项列空表。
 5. **交互验收给出可复验操作与可观察结果**：宣称某交互已验证时，必须写明执行的命令、触发的操作步骤以及断言的可观察页面结果或状态，使独立审核负责人可直接复跑核对。
 
 **开发、审核与验收。** 开工确定目标、支持范围、排除项、基线与候选修订、授权和各阶段通过条件。验收期间固定口径，变更须写清依据、影响和重验范围。审核默认只读。
@@ -500,32 +502,16 @@ AI 编码工具在缺乏严格证据约束时，常见“乐观总结”幻觉�
 
 #### 正例
 
-以下为一份**参数化交付报告模板**（所有 `<...>` 均为必须替换为当轮真实命令输出的占位符，严禁照抄占位符或历史数字作为真实报告）：
+以下为一份**参数化交付报告模板**（所有 `<...>` 均为必须替换为当轮真实命令输出的占位符，严禁照抄占位符或历史数字作为真实报告）。只保留本次适用的验证项，说明未执行或不适用项的理由：
 
 ```markdown
 ### 交付验证摘要（合规模板 — 须替换为本轮实测值）
 
-- **格式检查（独立单列）**：
-  - `<format 命令，如 npm run format:check>` -> `<通过 / 失败及具体文件>`
-- **静态与配置有效性检查**：
-  - `<lint 命令，如 npm run lint>` -> `<通过 / 失败，注明检查工具版本与排除范围>`
-  - `<夹具门禁命令，如 npm run verify:fixtures>` -> `<已验证 N 条生产路径探针 + M 份正反例夹具，0 额外诊断>`
-- **类型检查**：
-  - `<typecheck 命令，如 npm run typecheck>` -> `<通过 / 失败，列明检查的 tsconfig 清单>`
-- **单元测试**：
-  - `<unit 命令，如 npm run test:unit>` -> `<实际通过数>/<实际总数>（列明关键异步/契约回归覆盖范围）`
-- **构建产物**：
-  - `<build 命令，如 npm run build>` -> `<通过 / 失败，明确构建语法目标不等于实机多浏览器兼容>`
-- **真实浏览器交互验收**：
-  - `<e2e 命令，如 npm run test:e2e>` -> `<实际通过数>/<实际总数>（列明浏览器版本、预览地址、无 Mock 真实 HTTP 流程与拦截故障注入的区分，以及键盘/焦点/状态断言结果）`
-- **失败项（如有）**：
-  - `<无；或如实列出未解决失败及复现命令>`
-- **未验证项（如实披露）**：
-  - `<例如：未实测 Firefox / Safari / 实体移动设备>`
-  - `<例如：未在真实读屏器 NVDA / VoiceOver / JAWS 上实测听觉播报>`
-  - `<例如：本地未推送，远端 GitHub Actions 工作流尚未实际运行>`
-- **不适用项（如实标注）**：
-  - `<例如：纯静态演示工程，无真实后端持久化与外部付费服务联调>`
+- **验证等级与选择依据**：`<T0–T3 及与本次实际影响的对应关系>`
+- **本次适用的验证项**：`<只列本轮实际需要的命令、退出码和结果，例如格式、静态、类型、单测、构建、浏览器或隔离依赖>`
+- **失败项（如有）**：`<无；或如实列出未解决失败及复现命令>`
+- **未验证项（如实披露）**：`<列出可能影响结论的未执行项及原因>`
+- **不适用项（如实标注）**：`<说明不适用的检查及理由>`
 ```
 
 #### 反例
@@ -557,7 +543,7 @@ AI 编码工具在缺乏严格证据约束时，常见“乐观总结”幻觉�
 #### 人工评审要点
 
 - 核对原问题编号、候选、独立预期、可观察终态、受影响回归和本阶段关闭证据
-- 核对交付报告是否分别列出格式检查、静态检查、类型检查、单元测试、构建与浏览器 E2E 的实际命令和本轮实测数字
+- 核对适用验证范围是否按变更影响确定，列出对应实际命令与结果，且未把所有检查写成每轮必跑
 - 核对是否明确区分“已通过”“未通过”“未验证”“不适用”，没有把未运行项、跳过的用例、模板占位数字或计划中能力写成通过
 - 核对宣称交互已验证时是否给出具体操作步骤与可观察断言，而非只附一张静态截图
 - 核对是否把 Mock/拦截结果误写为真实外部后端已联通，或把构建目标误写为多浏览器实机兼容

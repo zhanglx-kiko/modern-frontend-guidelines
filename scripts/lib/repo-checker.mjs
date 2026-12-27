@@ -104,6 +104,7 @@ export const REQUIRED_FORMAL_DELIVERABLES = [
   'skills/modern-frontend-guidelines/SKILL.md',
   'skills/modern-frontend-guidelines/workflows.md',
   'skills/modern-frontend-guidelines/agents/openai.yaml',
+  'skills/modern-frontend-guidelines/scripts/lookup.mjs',
   '现代前端开发手册（凌霄版）.md',
   'generated/rules.json',
   'generated/rule-reference.en.md',

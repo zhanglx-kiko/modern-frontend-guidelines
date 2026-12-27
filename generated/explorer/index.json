@@ -1085,6 +1085,7 @@
       "keywordsZh": [
         "列表稳定身份",
         "行号错位",
+        "行索引错位",
         "批量选择",
         "分页勾选",
         "虚拟列表"
@@ -1119,13 +1120,16 @@
         "非受控",
         "未保存草稿",
         "表单回填",
-        "编辑冲突"
+        "编辑冲突",
+        "属性更新覆盖草稿",
+        "草稿"
       ],
       "keywordsEn": [
         "controlled input",
         "uncontrolled",
         "default value",
         "dirty draft",
+        "prop refresh overwrites draft",
         "background refresh"
       ],
       "detailPath": "rules/FE-CMP-004.json"
@@ -3762,7 +3766,7 @@
       "compactId": "feagt001",
       "titleZh": "AI 交付必须区分已验证结果和未验证行为",
       "titleEn": "AI deliverables must clearly separate verified outcomes from unverified behaviors",
-      "summaryEn": "Require AI coding agents to report build, formatting, static analysis, typecheck, unit tests, and real interactive checks separately, forbid using screenshots or mocks as proof of unverified runtime/external behavior, and explicitly disclose failed, unexecuted, and not-applicable items. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.",
+      "summaryEn": "Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.",
       "level": "强制",
       "chapter": "19",
       "chapterTitleZh": "AI 智能体协同编码专项",

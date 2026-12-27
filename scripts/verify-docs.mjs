@@ -550,7 +550,13 @@ async function verifyReadingPaths(page, baseUrl, rules) {
       .locator('h3')
       .filter({ hasText: english ? 'API consistency review' : '接口一致性审核' })
       .waitFor();
-    assert((await doc.locator('h3').count()) === 9, `Missing prompts on ${ai}`);
+    const sections = await doc.locator('h3').allTextContents();
+    const exceptionTitle = english ? 'Record a mandatory-rule exception' : '记录强制规则例外';
+    assert(
+      sections.length === 10 &&
+        sections.filter((title) => title.includes(exceptionTitle)).length === 1,
+      `Expected nine task prompts and an exception record on ${ai}`
+    );
     await checkWidth();
     await verifyLinks();
     console.log(

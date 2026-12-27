@@ -9,7 +9,7 @@
 ## 1. 唯一事实源与同步铁律
 
 - **权威事实源**：全部正式规则、二十章注册表与来源登记均维护在 `handbook/`（`handbook/chapters.json`、`handbook/sources.json`、`handbook/rules/<domain>/FE-XXX-NNN.md`）。
-- **禁止手改派生文件**：根目录 [`现代前端开发手册（凌霄版）.md`](./%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md)、`generated/`、`skills/modern-frontend-guidelines/references/`、`site/guide/` 与 `site/en/rule-reference.md` 均由 `npm run generate` 确定性生成。修改 `handbook/` 后必须执行 `npm run generate`，再以只读模式运行 `npm run check:generated` 确认零漂移与零多余文件。
+- **禁止手改派生文件**：根目录 [`现代前端开发手册（凌霄版）.md`](./%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md)、`generated/`、`skills/modern-frontend-guidelines/references/`、`skills/modern-frontend-guidelines/rules/`、`site/guide/` 与 `site/en/rule-reference.md` 均由 `npm run generate` 确定性生成。修改 `handbook/` 后必须执行 `npm run generate`，再以只读模式运行 `npm run check:generated` 确认零漂移与零多余文件。
 - **规则 ID 生命周期**：规则 ID 须符合 `^FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3}$` 且所属领域已在 `handbook/chapters.json` 登记。章节调整不重编既有 ID；已退役 ID 记入 `retiredIds` 永久禁复用。
 
 ## 2. 来源核实与内容真实性

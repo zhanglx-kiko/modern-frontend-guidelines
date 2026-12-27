@@ -134,7 +134,7 @@ Review read-only by default. Exercise writes only in an authorized isolated envi
 - [ ] Pin the candidate, environment, role and contract. Independently specify a control and the smallest counterexample.
 - [ ] Replay from the user entry point. Record request order, responses, visible state, focus and any receipt and final data. Redact sensitive evidence.
 - [ ] Separate reproduced defects, standards or project deviations, visual preferences and missing evidence. State trigger, impact and applicable rule.
-- [ ] Recheck the original failure, control and affected paths. Report static checks, unit tests, builds, browsers, injected failures and live integration separately. Identify failures, unverified items and exclusions.
+- [ ] Recheck the original failure, control and affected paths. Report applicable checks by impact. Distinguish injected failures from live integration. Identify failures, unverified items and exclusions.
 
 Keep one stable identifier per finding.
 

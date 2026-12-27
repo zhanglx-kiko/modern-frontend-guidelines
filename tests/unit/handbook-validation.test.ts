@@ -1706,7 +1706,7 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
     }
   });
 
-  it('rejects missing/ignored/blank Cursor templates, unknown rule IDs in AI templates, and tampered subproject lockfiles in both verifyRepository and checkReleaseReadiness (R1)', () => {
+  it('rejects missing or blank Cursor instructions and unknown AI rule IDs in both gates (R1)', () => {
     const tmpRepo = createTempRepoCopy();
 
     // 1. 缺失中文 Cursor 模板
@@ -1761,8 +1761,11 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
       )
     ).toBe(true);
     fs.writeFileSync(claudePath, claudeOrig, 'utf8');
+  }, 15_000);
 
-    // 5. 子项目锁文件缺失（examples/angular/package-lock.json）
+  it('rejects missing and tampered subproject lockfiles in both gates (R1)', () => {
+    const tmpRepo = createTempRepoCopy();
+    // 子项目锁文件缺失（examples/angular/package-lock.json）
     const ngLockPath = path.join(tmpRepo, 'examples/angular/package-lock.json');
     const ngLockOrig = fs.readFileSync(ngLockPath, 'utf8');
     fs.unlinkSync(ngLockPath);
@@ -1777,7 +1780,7 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
       )
     ).toBe(true);
 
-    // 6. 子项目锁文件 packages[""].license 篡改为 MIT、version 或依赖篡改
+    // 子项目锁文件 packages[""].license 篡改为 MIT、version 或依赖篡改
     const ngLockMut = JSON.parse(ngLockOrig) as {
       version: string;
       packages: Record<
@@ -1824,8 +1827,11 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
       )
     ).toBe(true);
     fs.writeFileSync(ngLockPath, ngLockOrig, 'utf8');
+  }, 15_000);
 
-    // 7. 真实 git 仓库中模板被 .gitignore 隐藏时，verifyRepository 与 checkReleaseReadiness 均报 [Git] 错误
+  it('rejects ignored Cursor templates and accepts the restored Git-visible copy in both gates (R1)', () => {
+    const tmpRepo = createTempRepoCopy();
+    // 真实 git 仓库中模板被 .gitignore 隐藏时，verifyRepository 与 checkReleaseReadiness 均报 [Git] 错误
     const initRes = spawnSync('git', ['init', '-q'], { cwd: tmpRepo, encoding: 'utf8' });
     expect(initRes.status).toBe(0);
     const gitignorePath = path.join(tmpRepo, '.gitignore');

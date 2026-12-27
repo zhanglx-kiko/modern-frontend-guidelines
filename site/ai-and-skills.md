@@ -15,10 +15,10 @@ description: 从接手项目到独立审核、整改和交付，按任务复制�
 
 按 [FE-ASYNC-001](./guide/ch12.md#fe-async-001) 检查过期响应。再让甲先结束、乙仍在加载，查甲是否提前关掉乙的加载提示。按 [FE-AGT-001](./guide/ch19.md#fe-agt-001) 分列静态结论与实测结果。[Rule Explorer](./examples.md) 的详情请求可用于练习乱序验证，列表搜索本身在本地完成。
 
-## 长期使用与离线选片
+## 长期使用与离线查卡
 
 - **常驻指引**可从 `ai/` 中选择一份，合并到业务项目已有指令。通用中文或英文用 `AGENTS.md`、`AGENTS.en.md` 二选一，Claude Code 用 `CLAUDE.md`。Cursor 选 `.cursor/rules/` 中对应语言的一份并核对匹配范围，Copilot 用 `.github/copilot-instructions.md`，Junie 用 `.junie/guidelines.md`。确认目标工具实际读到的内容。手册根目录的维护指令只适用于本仓。
-- **离线阅读**可复制整个 `skills/modern-frontend-guidelines/`，保留 `SKILL.md`、`workflows.md`、`agents/` 和 `references/`。从 `SKILL.md` 核对锁文件、框架版本和渲染模式，再从 `references/11-gate-dictionary.md` 按 ID 找正文。未自动加载时直接打开 Markdown 或提供实际路径。
-- **按任务选片**。上例先读 06 的请求时序，再按需读 10 的测试。原生页面补 01，React 读 03，Vue、Angular、Svelte 读 04 的对应部分。Next.js、Nuxt、SvelteKit 等涉及服务端渲染时再加 05。专项查键盘与焦点读 07。具体版本和例外以条款为准。
+- **离线阅读**可复制整个 `skills/modern-frontend-guidelines/`，保留 `SKILL.md`、`workflows.md`、`agents/`、`scripts/`、`rules/` 和 `references/`。从 `SKILL.md` 核对锁文件、框架版本和渲染模式，已知编号时直接打开 `rules/<ID>.md`。未自动加载时直接打开 Markdown 或提供实际路径。
+- **查规则卡**。请求乱序先读 `rules/FE-ASYNC-001.md`，设计测试再读 `rules/FE-TEST-001.md`。只取字典命中行，或在离线包中执行 `node scripts/lookup.mjs AbortController`，禁止整读索引。按影响选择 T0–T3，需要例外或证据时只查对应条款。
 
 <!-- @include: ../skills/modern-frontend-guidelines/workflows.md#zh -->

@@ -1,0 +1,150 @@
+const { readFileSync } = await import('node:fs');
+
+// Read only the requested specification from the self-contained chapter slice.
+function readSpecification(id) {
+  if (!/^FE-[A-Z][A-Z0-9]{1,11}-\d{3}$/.test(id)) throw new Error('Expected one formal rule ID.');
+  const card = readFileSync(new URL('../rules/' + id + '.md', import.meta.url), 'utf8');
+  const links = [
+    ...card.matchAll(/\]\(\.\.\/references\/(\d\d-[a-z0-9-]+\.md)#(fe-[a-z0-9]+-\d{3})\)/g)
+  ];
+  if (links.length !== 1 || links[0][2] !== id.toLowerCase())
+    throw new Error('Missing or ambiguous rule link.');
+  const slice = readFileSync(new URL('../references/' + links[0][1], import.meta.url), 'utf8');
+  const lines = slice.split(/\r?\n/);
+  let fence = null;
+  let inside = false;
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (fence) {
+      const close = line.match(/^ {0,3}(\x60{3,}|~{3,})[ \t]*$/);
+      if (close && close[1].startsWith(fence)) fence = null;
+      continue;
+    }
+    const open = line.match(/^ {0,3}(\x60{3,}|~{3,})(.*)$/);
+    if (open && (open[1][0] === '~' || !open[2].includes('\x60'))) {
+      fence = open[1];
+      continue;
+    }
+    if (!inside) {
+      inside = line.startsWith('### ' + id + '【');
+      continue;
+    }
+    if (/^#{1,3} /.test(line) || line.startsWith('<a id="fe-')) break;
+    if (line === '#### 正文规定' && start < 0) start = i + 1;
+    else if (line.startsWith('#### ')) {
+      if (start < 0 || line !== '#### 原因与典型错误后果') break;
+      const body = lines.slice(start, i).join('\n').trim();
+      if (body) return body;
+      break;
+    }
+  }
+  throw new Error('Missing specification or section boundary for ' + id);
+}
+
+if (process.argv[2] === '--spec') {
+  if (process.argv.length !== 4)
+    throw new Error('Usage: node scripts/lookup.mjs --spec FE-XXX-001');
+  console.log(readSpecification(process.argv[3]));
+  process.exitCode = 0;
+} else {
+  const terms = [
+    ...new Set(
+      process.argv
+        .slice(2)
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  ];
+  if (!terms.length) throw new Error('Pass at least one task signal or rule ID.');
+  const { rules } = JSON.parse(
+    readFileSync(new URL('../references/00-signal-router.json', import.meta.url), 'utf8')
+  );
+  const queryText = ` ${terms
+    .join(' ')
+    .replace(/[._/-]+/g, ' ')
+    .replace(/\s+/g, ' ')} `;
+  const frameworkAliases = [
+    ['next.js', 'nextjs'],
+    ['sveltekit', 'svelte kit'],
+    ['nuxt'],
+    ['react'],
+    ['vue'],
+    ['angular'],
+    ['svelte']
+  ];
+  const frameworkFamily = new Map([
+    ['next.js', ['next.js', 'react']],
+    ['nuxt', ['nuxt', 'vue']],
+    ['sveltekit', ['sveltekit', 'svelte']],
+    ['react', ['react']],
+    ['vue', ['vue']],
+    ['angular', ['angular']],
+    ['svelte', ['svelte', 'sveltekit']]
+  ]);
+  const explicitFrameworks = new Set(
+    frameworkAliases
+      .filter((aliases) =>
+        aliases.some((alias) => {
+          const normalizedAlias = alias.replace(/[._/-]+/g, ' ').replace(/\s+/g, ' ');
+          return queryText.includes(` ${normalizedAlias} `);
+        })
+      )
+      .map((aliases) => aliases[0])
+  );
+  const allowedFrameworks = new Set(
+    [...explicitFrameworks].flatMap((framework) => frameworkFamily.get(framework) ?? [framework])
+  );
+  const hits = [];
+  for (const rule of rules) {
+    const { id, titleZh, titleEn, level, codeSignals, keywordsZh, keywordsEn, scope } = rule;
+    const scopedFrameworks = [...scope.frameworks, ...scope.metaFrameworks].map((framework) =>
+      framework.name.toLowerCase()
+    );
+    // An explicit framework in the query narrows framework-scoped candidates while retaining generic rules.
+    if (
+      explicitFrameworks.size &&
+      scopedFrameworks.length &&
+      !scopedFrameworks.some((framework) => allowedFrameworks.has(framework))
+    ) {
+      continue;
+    }
+    const literals = codeSignals.map((s) => s.toLowerCase());
+    const words = [...keywordsZh, ...keywordsEn, ...scope.scenarios, titleZh, titleEn].map((s) =>
+      s.toLowerCase()
+    );
+    const scores = terms.map((t) => {
+      const partialWords = t === 'next' ? words.filter((word) => !word.includes('next')) : words;
+      return id.toLowerCase() === t
+        ? 100
+        : literals.includes(t)
+          ? 10
+          : words.includes(t)
+            ? 6
+            : partialWords.some((w) => w.includes(t))
+              ? 1
+              : 0;
+    });
+    const score = scores.reduce((sum, n) => sum + n, 0);
+    if (!score) continue;
+    const target = [...scope.frameworks, ...scope.metaFrameworks]
+      .map((f) => [f.name, f.version].join(' '))
+      .join(', ');
+    hits.push({
+      score,
+      line: [
+        `rules/${id}.md`,
+        level,
+        titleZh,
+        titleEn,
+        target || scope.languageVersion || scope.languages.join('/'),
+        scope.phases.join('/'),
+        terms.filter((_, i) => scores[i]).join(', ')
+      ].join(' | ')
+    });
+  }
+  hits.sort((a, b) => b.score - a.score);
+  for (const hit of hits.slice(0, 6)) console.log(hit.line);
+  if (!hits.length) console.log('No matches. Try another specific signal or ID.');
+  else if (hits.length > 6) console.log(`Showing 6 of ${hits.length}. Refine the query.`);
+}

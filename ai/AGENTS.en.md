@@ -1,6 +1,10 @@
 # Frontend development and review (Lingxiao Edition v0.1.0)
 
-**Confirm the task.** Check project instructions, local changes, baseline, candidate, allowed scope and observable acceptance criteria. Preserve other work. Reviews are read-only by default. Fixes require separate authorization. If `modern-frontend-guidelines` is available, use `SKILL.md` to select slices by version, rendering mode and task. Pick a prompt from `workflows.md`. Report missing inputs and continue the supported work.
+**Confirm the task.** Check project instructions, local changes, baseline, candidate, allowed scope and observable acceptance criteria. Preserve other work. Reviews are read-only by default. Fixes require separate authorization. If `modern-frontend-guidelines` is available, use `SKILL.md` to search task signals and open matching single-rule cards first. Read a chapter slice only when examples, rationale or evidence boundaries are needed. Skip `workflows.md` unless asked for a prompt, then extract one section only. Report missing inputs and continue the supported work.
+
+Set `<SKILL_DIR>` to the installed directory. Check `<SKILL_DIR>/SKILL.md` against this template version. On mismatch use the project-pinned version, disclose gaps and avoid mixing versions. Search only matching dictionary lines or use `node <SKILL_DIR>/scripts/lookup.mjs <signal>`. Never print the full indexes. Extract only the linked clause. For unlisted versions use applicable generic rules and verify framework APIs separately. When a card marks **必读正文** (`required source text`), extract the bounded rule specification before acting or reviewing. Do not rely on the summary alone.
+
+T0 covers nonfunctional text and docs (diff and format). T1 covers internal logic without visible effects (affected tests, lint and types). T2 covers UI, layout, semantics and requests (affected tests and real browser flows). T3 covers high-impact side effects, with applicable T2 checks plus isolated dependencies or independent read-back. Any hard trigger requires T3 and must never downgrade to T2, even when the visible change looks like a request or UI change: files, downloads or exports; cross-request or shared state; concurrency, out-of-order behavior or races; non-idempotent writes or uncertain receipts; permissions, security, payments or persistent writes. Escalate if uncertain and keep project gates. Apply the checks below to affected paths.
 
 ## Discovery and design
 
@@ -9,7 +13,7 @@
 
 ## Implementation and self-check
 
-- Exercise every control from its real entry point. Verify loading, ready, empty, failure and recovery on data views. Keep safe inputs on failure. Confirm writes before reporting success. Reject inert controls and invented results. Retain labels, consequences and recovery guidance. Cut filler (`FE-AGT-003`).
+- Exercise every affected control from its real entry point. Verify loading, ready, empty, failure and recovery on new or affected data flows. Keep safe inputs on failure. Confirm writes before reporting success. Reject inert controls and invented results. Retain labels, consequences and recovery guidance. Cut filler (`FE-AGT-003`).
 - Use semantic controls and explicit form button types. Check keyboard access, focus after dialog dismissal, status messages and reflow at 320 CSS pixels (`FE-HTML-001`, `FE-A11Y-001`, `FE-CSS-002`).
 - Keep a single state owner and isolate SSR requests. Validate HTTP outcomes and unknown inputs, handle rejections and release resources. Guard against stale responses and duplicate submissions. Resolve uncertain writes before retrying. Render text safely, keep secrets off clients and redact logs (`FE-CMP-001`, `FE-SSR-001`, `FE-API-001`, `FE-API-002`, `FE-ASYNC-001`, `FE-SEC-001`, `FE-SEC-002`).
 
@@ -19,4 +23,4 @@
 
 Derive expectations from contracts and verify final effects. Group findings by cause with stable IDs, triggers, expected and actual outcomes, locations, impact and closure criteria. Separate observations, static reasoning, gaps and suggestions. Save failing cases and rerun them with controls and affected paths. After two failed fixes, minimize the case and inspect state ownership. Reopen passes only on relevant changes, invalid evidence or new counterexamples.
 
-List commands, exit codes and outcomes separately for format, static checks, types, units, builds and real browsers. Report passes, failures, skipped and inapplicable work, risks and missing evidence. Never weaken checks or pass off screenshots, builds or mocks as behavior or integration evidence. Assess development, deployment, environment acceptance and release separately. No external actions are implied (`FE-AGT-001`, `FE-TEST-002`, `FE-GATE-002`).
+List applicable checks, commands, exit codes and observable outcomes according to the change impact. Do not require every check on every task. Report passes, failures, skipped and inapplicable work, risks and missing evidence. Never weaken checks or pass off screenshots, builds or mocks as behavior or integration evidence. Assess development, deployment, environment acceptance and release separately. No external actions are implied (`FE-AGT-001`, `FE-TEST-002`, `FE-GATE-002`).

@@ -54,7 +54,7 @@ export function checkReleaseReadiness(rootDir = repoRoot) {
   validatePackagesAndLockfiles(rootDir, expectedVersion, { usedGit, visibleSet }, fail);
 
   // 核对离线 Skill 自包含性
-  const skillRes = verifySkills(rootDir);
+  const skillRes = verifySkills(rootDir, handbook);
   if (!skillRes.ok) {
     for (const err of skillRes.errors) {
       fail(`[Skill] ${err}`);

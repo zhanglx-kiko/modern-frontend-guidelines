@@ -60,11 +60,14 @@ keywords:
     - 未保存草稿
     - 表单回填
     - 编辑冲突
+    - 属性更新覆盖草稿
+    - 草稿
   en:
     - controlled input
     - uncontrolled
     - default value
     - dirty draft
+    - prop refresh overwrites draft
     - background refresh
 ---
 

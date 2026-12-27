@@ -4,7 +4,15 @@ interface:
     Frontend engineering rules (122 rules across 20 chapters) for TS/JS/HTML/CSS,
     React/Next.js, Vue/Nuxt, Angular, Svelte/SvelteKit, a11y, security, and verification.
   default_prompt: >-
-    Inspect the target repository stack first (Step-0), load only the matching
-    domain reference slices under references/, enforce applicable Lingxiao
-    frontend rules without bypassing checks, and report real verification results
-    honestly.
+    Skip the prompt library for existing tasks. Inspect the target repository stack first (Step-0). Search task signals and
+    open matching single-rule cards under rules/ first. Do not read the full
+    dictionary or JSON router. If a card marks 必读正文, run
+    `node scripts/lookup.mjs --spec <ID>` from the skill directory and extract the
+    bounded specification before acting or reviewing. Hard triggers for files,
+    downloads, exports, cross-request or shared state, concurrency, out-of-order
+    behavior, races, non-idempotent writes, uncertain receipts, permissions,
+    security, payments, or persistent writes. Every hard trigger requires T3 and
+    must never downgrade to T2, even when the visible change looks like a request
+    or UI change. Choose
+    T0–T3 verification by actual impact, enforce applicable Lingxiao rules without
+    bypassing checks, and report real results honestly.

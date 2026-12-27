@@ -1,6 +1,6 @@
 ---
 title: AI development and review tasks
-description: Copy a frontend task prompt, choose offline rule slices and review observable outcomes.
+description: Copy a frontend task prompt, find offline rule cards and review observable outcomes.
 ---
 
 # AI development and review tasks
@@ -18,7 +18,7 @@ Check stale responses against [FE-ASYNC-001](./rule-reference.md#fe-async-001). 
 ## Reuse the guidance offline
 
 - **Project instructions.** Merge one template from `ai/` into your existing instructions. Choose `AGENTS.md` or `AGENTS.en.md` for a general agent, `CLAUDE.md` for Claude Code, one language under `.cursor/rules/` for Cursor, `.github/copilot-instructions.md` for Copilot or `.junie/guidelines.md` for Junie. Confirm the actual file and scope used. The handbook root instructions apply only to handbook maintenance.
-- **Standalone rules.** Copy the entire `skills/modern-frontend-guidelines/` directory. Keep `SKILL.md`, `workflows.md`, `agents/` and `references/` together. Open the Markdown directly or give your agent the local path. Check the lockfile, framework version and rendering mode first. Look up IDs in `references/11-gate-dictionary.md`. Each rule has an English title and summary. Full clauses are in Chinese.
-- **Choose slices.** For the exercise, start with 06 for request ordering and 10 for test design. Add 01 for native controls, 03 for React or the relevant section of 04 for Vue, Angular or Svelte. Check 05 when server rendering is involved, including Next.js, Nuxt and SvelteKit. Use 07 for a keyboard and focus review. Verify versions and exceptions in the selected rules.
+- **Standalone rules.** Copy the entire `skills/modern-frontend-guidelines/` directory. Keep `SKILL.md`, `workflows.md`, `agents/`, `scripts/`, `rules/` and `references/` together. Open the Markdown directly or give your agent the local path. Check the lockfile, framework version and rendering mode first. Open `rules/<ID>.md` directly for known IDs. Each rule has an English title and summary. Full clauses are in Chinese.
+- **Find a rule.** Start with `rules/FE-ASYNC-001.md` for request order. Add `rules/FE-TEST-001.md` for test design. Search only matching dictionary lines or run `node scripts/lookup.mjs AbortController` in the skill directory. Never read entire indexes. Verify scope and versions, then extract only the linked clause if needed. Choose T0–T3 checks by impact.
 
 <!-- @include: ../../skills/modern-frontend-guidelines/workflows.md#en -->

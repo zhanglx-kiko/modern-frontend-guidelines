@@ -1,0 +1,27 @@
+# FE-ENG-003 · Evaluate dependencies at their installation boundary
+
+**执行摘要** 按实际安装边界评估依赖和升级。
+
+> v0.1.0 · 【推荐】 · Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.
+
+**适用** 宿主 node；阶段 authoring/build/test/delivery；语言 any
+
+**场景信号** 新引入日期库、UI 套件、构建插件或升级框架
+
+## 正文规定
+
+写出要解决的缺口，先试现有平台能力、共享工具和已装包。比较候选的官方来源、维护和安全公告、运行时与同伴依赖、安装脚本、传递依赖、增量包体及许可义务。区分仅用于构建的工具和随产物交付的代码、图标与字体。
+
+升级时定位锁文件归属，检查直接和传递变动。把必需的配套升级放在一起，隔开无关格式化。保存可恢复的已知可用组合，按变更说明验证实际入口和产物。遇到许可或支持范围不清，列明待核项再决定能否分发。
+
+## 验证方法
+
+人工评审 · 仅人工评审
+
+- 逐项解释锁文件变更与许可处置，核实有可恢复的构建组合。
+
+**例外** 独立工具实验可先在隔离环境比较候选。
+
+**关联规则** [FE-ENG-001](./FE-ENG-001.md)、[FE-SEC-006](./FE-SEC-006.md)、[FE-ARCH-001](./FE-ARCH-001.md)
+
+按手册自动生成。涉及例外、未列条件或证据时，只查[FE-ENG-003 原条款](../references/09-engineering-architecture.md#fe-eng-003)，读到下一条规则前停止。

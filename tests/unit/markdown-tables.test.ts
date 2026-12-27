@@ -194,7 +194,7 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
       expect(summaryCell.hasUnescapedEmphasis).toBe(false);
     }
 
-    // 3. Skill 全量字典表（11-gate-dictionary.md）与 10 份领域切片目录表
+    // 3. Skill 精简规则卡索引（11-gate-dictionary.md）与 10 份领域切片目录表
     const skillDict: string = artifacts.get(
       'skills/modern-frontend-guidelines/references/11-gate-dictionary.md'
     )!;
@@ -204,19 +204,37 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
     );
     expect(skillDictRows).toHaveLength(data.rules.length);
     const keywordRows = skillDict.split('\n').filter((line) => line.startsWith('- [FE-'));
-    expect(keywordRows).toHaveLength(data.rules.length);
+    expect(keywordRows).toHaveLength(0);
+    const router = JSON.parse(
+      artifacts.get('skills/modern-frontend-guidelines/references/00-signal-router.json')!
+    ) as {
+      rules: Array<{
+        id: string;
+        codeSignals: string[];
+        keywordsZh: string[];
+        keywordsEn: string[];
+      }>;
+    };
     for (let i = 0; i < data.rules.length; i += 1) {
       const exp = data.rules[i]!.metadata;
       const row = skillDictRows[i]!;
-      expect(row, `Skill dictionary row ${exp.id} col count`).toHaveLength(8);
-      const slice = renderVisibleCellText(row[7]!).text;
-      const sliceTarget = row[7]!.match(/\]\(([^)]+)\)/)?.[1];
-      expect(sliceTarget).toBe(`${slice}#${exp.id.toLowerCase()}`);
-      expect(keywordRows[i]).toMatch(`- [${exp.id}](${sliceTarget}) · `);
-      expect(renderVisibleCellText(keywordRows[i]!).text).toBe(
-        [`- ${exp.id}`, ...exp.keywords.zh, ...exp.keywords.en].join(' · ')
-      );
-      const titleCell = renderVisibleCellText(row[4]!);
+      expect(row, `Skill dictionary row ${exp.id} col count`).toHaveLength(6);
+      expect(row[5]).toContain(`](../rules/${exp.id}.md)`);
+      expect(renderVisibleCellText(row[0]!).text).toBe(exp.id);
+      expect(renderVisibleCellText(row[1]!).text).toBe('【' + exp.level + '】');
+      const route = router.rules[i]!;
+      expect(route.id).toBe(exp.id);
+      const terms = [
+        ...new Set([
+          ...route.keywordsZh,
+          ...route.keywordsEn,
+          ...exp.scope.scenarios,
+          ...route.codeSignals
+        ])
+      ];
+      expect(renderVisibleCellText(row[4]!).text).toBe(terms.join(' · '));
+      for (const word of [...exp.keywords.zh, ...exp.keywords.en]) expect(terms).toContain(word);
+      const titleCell = renderVisibleCellText(row[2]!);
       expect(titleCell.text).toBe(exp.titleZh);
       expect(titleCell.hasUnescapedEmphasis).toBe(false);
     }
@@ -225,6 +243,7 @@ describe('R5 & R10-B derived Markdown table escaping, offline parity, special-ch
     for (const [rel, content] of artifacts.entries()) {
       if (
         rel.startsWith('skills/modern-frontend-guidelines/references/') &&
+        rel.endsWith('.md') &&
         !rel.endsWith('11-gate-dictionary.md')
       ) {
         const sliceRows = extractFirstTableAfterHeading(content, '# ');

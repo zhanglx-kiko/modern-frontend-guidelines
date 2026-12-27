@@ -1,0 +1,27 @@
+# FE-REACT-005 · Update controlled React inputs synchronously and defer expensive results separately
+
+**执行摘要** React 受控输入同步回写，耗时结果单独更新。
+
+> v0.1.0 · 【强制】 · Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
+
+**适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
+
+**场景信号** 异步回填的筛选栏、受控复选框和可复用输入组件
+
+## 正文规定
+
+决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖。
+
+把标准化、远端查重和慢列表更新从逐键回写中拆开。需要降低渲染优先级时，可让慢子树消费 `useDeferredValue` 的结果，配合能跳过重复渲染的组件边界。涉及请求次数和时序时另做去抖与过期保护。
+
+## 验证方法
+
+人工评审 · 仅人工评审
+
+- 状态拥有者是否在输入事件内更新？是否从接口默认值覆盖了用户已改动的字段？
+
+**例外** 非受控输入交给 DOM 保存当前值，只提供初始值。
+
+**关联规则** [FE-REACT-004](./FE-REACT-004.md)、[FE-CMP-002](./FE-CMP-002.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)
+
+按手册自动生成。涉及例外、未列条件或证据时，只查[FE-REACT-005 原条款](../references/03-components-react.md#fe-react-005)，读到下一条规则前停止。

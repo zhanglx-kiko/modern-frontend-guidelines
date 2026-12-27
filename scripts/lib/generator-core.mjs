@@ -169,6 +169,26 @@ function formatScopeSummaryEn(scope) {
   return parts.join(' · ');
 }
 
+function formatSkillScope(scope) {
+  const parts = [
+    `宿主 ${scope.hosts.join('/')}`,
+    `阶段 ${scope.phases.join('/')}`,
+    `语言 ${scope.languages.join('/')}${scope.languageVersion ? ` (${scope.languageVersion})` : ''}`
+  ];
+  for (const [label, frameworks] of [
+    ['框架', scope.frameworks],
+    ['元框架', scope.metaFrameworks]
+  ]) {
+    if (frameworks.length > 0) {
+      parts.push(
+        `${label} ${frameworks.map((item) => `${item.name}${item.version ? ` ${item.version}` : ''}`).join('/')}`
+      );
+    }
+  }
+  if (scope.browserBaseline) parts.push(`浏览器 ${scope.browserBaseline}`);
+  return parts.join('；');
+}
+
 function formatPrimaryGateEn(verification) {
   if (verification.checkers.length > 0) {
     const checkerSummary = verification.checkers
@@ -898,47 +918,229 @@ function renderSkillReferenceSlice(sliceDef, details, data) {
 }
 
 function renderSkillGateDictionary(details, indexRecord, data) {
-  const chapterToSlice = new Map();
-  for (const slice of SKILL_SLICE_DEFS) {
-    for (const chCode of slice.chapters) {
-      chapterToSlice.set(chCode, slice.file);
-    }
-  }
-
+  const indexById = new Map(indexRecord.rules.map((rule) => [rule.id, rule]));
   const lines = [];
   lines.push(GENERATED_MD_BANNER);
   lines.push('');
   lines.push(`# 全量规则与可执行门禁离线速查字典（共 ${indexRecord.totalRules} 条）`);
   lines.push('');
   lines.push(
-    `> 自动生成自《现代前端开发手册（凌霄版）v${data.handbookVersion}》唯一事实源（【强制】${indexRecord.levelCounts['强制']}、【推荐】${indexRecord.levelCounts['推荐']}、【参考】${indexRecord.levelCounts['参考']}）。返回主入口见 [SKILL.md](../SKILL.md)。`
+    `> 自动生成自《现代前端开发手册（凌霄版）v${data.handbookVersion}》唯一事实源（【强制】${indexRecord.levelCounts['强制']}、【推荐】${indexRecord.levelCounts['推荐']}、【参考】${indexRecord.levelCounts['参考']}）。仅搜索命中行并打开单条规则卡，禁止逐行通读此表。返回主入口见 [SKILL.md](../SKILL.md)。`
   );
   lines.push('');
-  lines.push(
-    '| 规则 ID | 等级 | 章节 | 领域 | 中文标题 | 检查方式与规则键 | 覆盖程度 | 所属切片 |'
-  );
-  lines.push('| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |');
+  lines.push('| 规则 ID | 等级 | 中文标题 | 检查方式与规则键 | 任务信号 | 单条规则 |');
+  lines.push('| :--- | :--- | :--- | :--- | :--- | :--- |');
 
   for (const detail of details) {
-    const sliceFile = chapterToSlice.get(detail.chapter) ?? '';
-    const sliceTarget = sliceFile ? `${sliceFile}#${detail.id.toLowerCase()}` : '';
-    const sliceLink = sliceTarget ? `[${sliceFile}](${sliceTarget})` : '—';
+    const cardTarget = `../rules/${detail.id}.md`;
+    const indexedRule = indexById.get(detail.id);
+    if (!indexedRule) throw new Error(`Missing indexed rule ${detail.id}`);
+    const signals = [
+      ...new Set([
+        ...indexedRule.keywordsZh,
+        ...indexedRule.keywordsEn,
+        ...detail.scope.scenarios,
+        ...(codeSignals[detail.id] ?? [])
+      ])
+    ]
+      .map((term) => escapeMarkdownTableCell(term))
+      .join(' · ');
     lines.push(
-      `| \`${detail.id}\` | 【${detail.level}】 | ${detail.chapter} | \`${detail.domain}\` | ${escapeMarkdownTableCell(detail.titleZh)} | ${escapeMarkdownTableCell(formatPrimaryGateZh(detail.verification))} | ${COVERAGE_LABEL_ZH.get(detail.verification.coverage)} | ${sliceLink} |`
+      `| \`${detail.id}\` | 【${detail.level}】 | ${escapeMarkdownTableCell(detail.titleZh)} | ${escapeMarkdownTableCell(formatPrimaryGateZh(detail.verification))} | ${signals} | [单条卡片](${cardTarget}) |`
     );
   }
-  // 保持门禁表的列宽，另按一行一条组织双语检索词，便于离线全文查找。
-  lines.push('', '## 按业务词查找 / Find by keyword', '');
-  for (const rule of indexRecord.rules) {
-    const terms = [...rule.keywordsZh, ...rule.keywordsEn].map((term) =>
-      escapeMarkdownInlineText(term)
-    );
-    const sliceFile = chapterToSlice.get(rule.chapter) ?? '';
-    const sliceTarget = sliceFile ? `${sliceFile}#${rule.id.toLowerCase()}` : '';
-    lines.push(`- [${rule.id}](${sliceTarget}) · ${terms.join(' · ')}`);
-  }
+  // 业务信号已在同一行映射，避免重复第二份索引把使用者引回整章切片。
   lines.push('');
   return `${lines.join('\n')}`;
+}
+
+export const codeSignals = {
+  'FE-API-001': ['fetch', 'Content-Type', 'response.ok', 'JSON.parse'],
+  'FE-API-002': ['Idempotency-Key', 'isSubmitting'],
+  'FE-API-007': ['FormData', 'multipart/form-data'],
+  'FE-UX-002': ['requestSubmit', 'aria-invalid', 'isSubmitting'],
+  'FE-REACT-003': ['useEffect', 'cleanup'],
+  'FE-VUE-002': ['onWatcherCleanup', 'watchEffect', 'onCleanup'],
+  'FE-ANG-002': ['DestroyRef', 'takeUntilDestroyed', 'strictTemplates'],
+  'FE-SVELTE-002': ['$effect', 'onDestroy'],
+  'FE-SSR-001': ['SSR', 'hydrateRoot'],
+  'FE-SSR-002': ['App Router', 'use client'],
+  'FE-SSR-003': ['useAsyncData', 'useFetch'],
+  'FE-SSR-004': ['+page.server', 'event.locals'],
+  'FE-TS-001': ['Promise', 'void'],
+  'FE-TS-002': ['unknown', 'any'],
+  'FE-GEN-001': ['||', '??', 'undefined'],
+  'FE-A11Y-001': ['role="dialog"', 'aria-modal', 'Escape', 'focus()', 'tabindex'],
+  'FE-A11Y-002': ['aria-live', 'role="status"', 'aria-busy'],
+  'FE-A11Y-004': ['role="combobox"', 'aria-expanded', 'aria-activedescendant'],
+  'FE-A11Y-005': ['role="tablist"', 'role="tab"', 'aria-selected'],
+  'FE-A11Y-006': ['aria-pressed', 'contrast', 'prefers-color-scheme'],
+  'FE-A11Y-007': ['inputmode', 'virtual keyboard', 'touch target'],
+  'FE-A11Y-008': ['drawer', 'inert', 'tabindex'],
+  'FE-API-008': [
+    'URL.createObjectURL',
+    'createObjectURL',
+    'URL.revokeObjectURL',
+    'revokeObjectURL',
+    'download'
+  ],
+  'FE-ASYNC-001': ['AbortController', 'AbortSignal', 'requestId'],
+  'FE-CSS-002': ['@media', 'min-width', 'max-width', 'overflow-x'],
+  'FE-HTML-001': ['<button', 'type="button"', 'form'],
+  'FE-HTML-005': ['closest(', 'addEventListener', 'aria-pressed'],
+  'FE-HTML-006': ['<form', 'requestSubmit', 'submit'],
+  'FE-JS-003': ['setInterval', 'setTimeout', 'clearInterval', 'clearTimeout'],
+  'FE-PERF-003': [
+    'addEventListener',
+    'removeEventListener',
+    'onUnmounted',
+    'setInterval',
+    'setTimeout',
+    'clearInterval',
+    'clearTimeout',
+    'IntersectionObserver',
+    'ResizeObserver',
+    'disconnect'
+  ],
+  'FE-PERF-004': ['loading="lazy"', 'fetchpriority'],
+  'FE-REACT-002': ['useEffect', 'useMemo', 'useCallback'],
+  'FE-SEC-001': ['innerHTML', 'dangerouslySetInnerHTML', 'v-html'],
+  'FE-UX-001': ['disabled', 'isSubmitting', 'pending']
+};
+
+function renderSkillRuleCard(detail, data) {
+  const slice = SKILL_SLICE_DEFS.find((candidate) => candidate.chapters.includes(detail.chapter));
+  if (!slice) throw new Error(`No skill slice registered for chapter ${detail.chapter}`);
+  // Keep repository-specific contracts and oversized clauses in the explicitly
+  // linked source section. Short, portable specifications travel verbatim so a
+  // card reader cannot miss a numbered obligation that happened to be split into
+  // a list.
+  const portable = (line) =>
+    !/(?:本仓|本手册|本项目|样板|Rule Explorer|rule-explorer|index\.json|no-store|(?:examples|tests|scripts|generated|fixtures|schemas|handbook)\/|verify:|eslint\.config\.mjs|\.test\.ts|\.spec\.ts|lx-engineering-policy)/iu.test(
+      line
+    );
+  const body = detail.sections.specification.trim();
+  const paragraphs = body.split(/\n\s*\n/).map((p) => p.trim());
+  const requirements = [];
+  for (const paragraph of paragraphs) {
+    if (/^(?:例如，|举例|\*\*开发、审核与验收。)/u.test(paragraph)) continue;
+    if (!portable(paragraph) || /[\n]|^(?:#|>|[-*] |\d+\. |```|~~~)|[：:]$/u.test(paragraph))
+      continue;
+    if (Buffer.byteLength([...requirements, paragraph].join('\n\n')) > 950) break;
+    requirements.push(paragraph);
+    if (requirements.length === 2) break;
+  }
+  // Never infer completeness from a paragraph count. Short portable requirements
+  // can travel verbatim, including lists. Otherwise require the linked specification.
+  const mandatory = detail.level === '强制';
+  const complete =
+    portable(body) &&
+    Buffer.byteLength(body) <= 2_000 &&
+    !/^(?: {0,3}(?:#|>|\x60{3,}|~{3,}))|^\*\*开发、审核与验收。/mu.test(body);
+  const needsBody = mandatory && !complete;
+  const incompleteExcerptNotice =
+    !mandatory && !complete
+      ? '**摘录未收全** 以上内容只是执行要求摘录。判断偏离、例外或适用边界时，请打开'
+      : '';
+  const link =
+    '[' + detail.id + ' 原条款](../references/' + slice.file + '#' + detail.id.toLowerCase() + ')';
+  const reason = /^\s*(?:[-*]|\d+\.)\s+/mu.test(body) ? '原条款另有列表要求' : '本卡未收全正文';
+  const excerpt = complete ? body : requirements.join('\n\n');
+  const checks = detail.verification.manualReviewPoints.filter(portable).slice(0, 3);
+  const exceptions = detail.exceptions;
+  const exceptionSummary = portable(exceptions.summary)
+    ? exceptions.summary
+    : '按原条款逐项核对适用条件和审批要求。';
+  const heading = escapeMarkdownInlineText(detail.titleZh);
+  return [
+    `# ${detail.id} · ${escapeMarkdownInlineText(detail.titleEn)}`,
+    '',
+    `**执行摘要** ${heading}${/[。！？]$/u.test(heading) ? '' : '。'}`,
+    '',
+    `> v${data.handbookVersion} · 【${detail.level}】 · ${escapeMarkdownInlineText(detail.summaryEn)}`,
+    '',
+    `**适用** ${escapeMarkdownInlineText(formatSkillScope(detail.scope).replace(/；本仓[^；]*/gu, ''))}`,
+    '',
+    `**场景信号** ${detail.scope.scenarios.map((scenario) => escapeMarkdownInlineText(scenario.replaceAll('（handbook/）', ''))).join('；')}`,
+    '',
+    ...(needsBody
+      ? [
+          '**必读正文** ' +
+            reason +
+            '。执行或审核前必须提取' +
+            link +
+            '的「正文规定」，逐项核对。请在 Skill 根目录运行 `node scripts/lookup.mjs --spec ' +
+            detail.id +
+            '`。',
+          ''
+        ]
+      : []),
+    ...(incompleteExcerptNotice
+      ? [incompleteExcerptNotice + link + '，不要仅凭本卡摘录作出结论。', '']
+      : []),
+    ...(excerpt ? [complete ? '## 正文规定' : '## 执行要求摘录', '', excerpt, ''] : []),
+    '## 验证方法',
+    '',
+    `${escapeMarkdownInlineText(formatPrimaryGateZh(detail.verification))} · ${COVERAGE_LABEL_ZH.get(detail.verification.coverage)}`,
+    '',
+    ...checks.map((point) => `- ${escapeMarkdownInlineText(point)}`),
+    ...(checks.length ? [''] : []),
+    `**例外** ${escapeMarkdownInlineText(exceptionSummary)}`,
+    '',
+    `**关联规则** ${detail.relatedRules.map((id) => `[${id}](./${id}.md)`).join('、') || '无'}`,
+    '',
+    needsBody
+      ? '按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。'
+      : '按手册自动生成。涉及例外、未列条件或证据时，只查' + link + '，读到下一条规则前停止。',
+    ''
+  ].join('\n');
+}
+
+function renderSkillSignalRouter(details, indexRecord, data) {
+  const keywordsById = new Map(indexRecord.rules.map((item) => [item.id, item]));
+  const rules = details.map((detail) => {
+    const keywords = keywordsById.get(detail.id);
+    return {
+      id: detail.id,
+      titleZh: detail.titleZh,
+      titleEn: detail.titleEn,
+      level: detail.level,
+      codeSignals: codeSignals[detail.id] ?? [],
+      keywordsZh: [...keywords.keywordsZh],
+      keywordsEn: [...keywords.keywordsEn],
+      scope: {
+        hosts: [...detail.scope.hosts],
+        phases: [...detail.scope.phases],
+        languages: [...detail.scope.languages],
+        ...(detail.scope.languageVersion ? { languageVersion: detail.scope.languageVersion } : {}),
+        ...(detail.scope.browserBaseline ? { browserBaseline: detail.scope.browserBaseline } : {}),
+        frameworks: detail.scope.frameworks.map((item) => ({ ...item })),
+        metaFrameworks: detail.scope.metaFrameworks.map((item) => ({ ...item })),
+        scenarios: [...detail.scope.scenarios]
+      },
+      detailPath: `../rules/${detail.id}.md`,
+      detailPathBase: 'relative to references/00-signal-router.json'
+    };
+  });
+
+  return `${JSON.stringify(
+    {
+      generatedBy: GENERATED_BY,
+      handbookVersion: data.handbookVersion,
+      totalRules: indexRecord.totalRules,
+      usage: {
+        purpose:
+          'Candidate discovery from task wording, manually mapped code observations, framework, version, runtime and phase.',
+        limits:
+          'A matching keyword or scenario is not proof that a rule applies. Confirm the full rule scope and exceptions before applying it. Rules absent from a keyword match may still apply through project contracts or related behavior.',
+        loading:
+          'Do not read this whole file or the whole dictionary. Query the router with a script and print only matching records. Open only the matched single-rule detail file first. Read neighboring rules only when the current rule explicitly requires them or the task evidence reaches their scope.'
+      },
+      rules
+    },
+    null,
+    2
+  )}\n`;
 }
 
 function escapeVitePressInlineText(text) {
@@ -1266,6 +1468,7 @@ function renderSiteEnglishRuleReference(details, indexRecord, keywordsByRuleId, 
 const MANAGED_DERIVED_DIRS = [
   'generated',
   'skills/modern-frontend-guidelines/references',
+  'skills/modern-frontend-guidelines/rules',
   'site/guide'
 ];
 
@@ -1410,6 +1613,16 @@ export function buildExpectedArtifacts(validatedData) {
   outputs.set(
     'skills/modern-frontend-guidelines/references/11-gate-dictionary.md',
     renderSkillGateDictionary(details, indexRecord, validatedData)
+  );
+  for (const detail of details) {
+    outputs.set(
+      `skills/modern-frontend-guidelines/rules/${detail.id}.md`,
+      renderSkillRuleCard(detail, validatedData)
+    );
+  }
+  outputs.set(
+    'skills/modern-frontend-guidelines/references/00-signal-router.json',
+    renderSkillSignalRouter(details, indexRecord, validatedData)
   );
 
   // VitePress 正式文档站生成页面（site/guide/*.md 与 site/en/rule-reference.md）

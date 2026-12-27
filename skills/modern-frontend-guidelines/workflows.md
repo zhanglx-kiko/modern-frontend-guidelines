@@ -1,14 +1,14 @@
 # 前端任务提示词 / Frontend task prompts
 
-离线使用从 [SKILL.md](./SKILL.md) 选切片。找条款用[门禁字典](./references/11-gate-dictionary.md)。以下中文和英文提示词任选一组。
+离线使用先查 [SKILL.md](./SKILL.md) 的任务分级与路由。命中文件、下载、导出、跨请求、共享状态、并发、乱序、竞态、非幂等、回执、权限、安全、支付或持久写入任一信号时直接判 T3，不得降为 T2，即使表面只是请求或界面变化。按[门禁字典](./references/11-gate-dictionary.md)中的任务信号打开单条规则卡，需要正反例或依据时仅提取切片中的对应条款。卡片标记**必读正文**时，必须在 Skill 根目录运行 `node scripts/lookup.mjs --spec <ID>` 提取该条正文规定后再行动或审核。以下中文和英文提示词任选一组。
 
-For offline use, choose slices in [SKILL.md](./SKILL.md). The [dictionary](./references/11-gate-dictionary.md) maps IDs to files. English prompts follow the Chinese set.
+For offline use, start with task tiers and routing in [SKILL.md](./SKILL.md). Any file, download, export, cross-request or shared state, concurrency, out-of-order behavior, race, non-idempotent write, uncertain receipt, permission, security, payment, or persistent write signal requires T3 and must never downgrade to T2, even when the visible change looks like a request or UI change. Search task signals in the [dictionary](./references/11-gate-dictionary.md) and open matching single-rule cards first. When a card marks **必读正文**, run `node scripts/lookup.mjs --spec <ID>` from the skill directory and extract that bounded specification before acting or reviewing. Extract only the linked rule for examples or evidence. English prompts follow the Chinese set.
 
 <!-- #region zh -->
 
 ## 按任务选提示词
 
-替换方括号，复制对应的引文。附上允许读取的项目路径、脱敏样本和可用的隔离环境。明确授权的改动范围，未授权的部分保持只读。缺少材料时说明影响，继续能独立核实的部分。下列业务场景只作示例，以实际项目契约为准。
+替换方括号，复制对应的引文。附上允许读取的项目路径、脱敏样本和可用的隔离环境。明确授权的改动范围，未授权的部分保持只读。缺少材料时说明影响，继续能独立核实的部分。开始时按 SKILL.md 的 T0–T3 选最低充分验证等级，只执行与影响链路相关的检查。下列业务场景只作示例，以实际项目契约为准。
 
 ### 接手既有项目
 
@@ -92,13 +92,17 @@ For offline use, choose slices in [SKILL.md](./SKILL.md). The [dictionary](./ref
 
 ### 发布前检查
 
-> 只读检查 [候选修订、产物、目标环境和发布条件]。核对本次命令、退出码、产物来源和关键路径证据，分列格式、静态、类型、单测、构建、真实浏览器结果。区分实测、转述和未执行项。列出阻断项、解除条件、回退触发点和部署后才可收集的证据。给出各阶段结论，缺证时不要宣称已通过，不执行发布或部署。
+> 只读检查 [候选修订、产物、目标环境和发布条件]。核对本次命令、退出码、产物来源和关键路径证据，按候选影响分别核实适用的发布门禁及其结果。区分实测、转述和未执行项。列出阻断项、解除条件、回退触发点和部署后才可收集的证据。给出各阶段结论，缺证时不要宣称已通过，不执行发布或部署。
 
 查 `FE-GATE-002`、`FE-AGT-001`。例如前一候选的构建通过，本次产物来源仍需核对。
 
 **可复制实例** · `FE-GATE-003` · `FE-AGT-006`
 
 > 只读复核 [候选、构建标识、必测浏览器、门禁记录]，禁止发布。查用例发现与实际执行、跳过、重试、分片和旧产物。抽查拒绝与回读。缺一个必测环境就标出受影响的验收阶段和补证办法。输出逐项结论，可发布判断只依据该候选的必要条件。
+
+### 记录强制规则例外
+
+> 为 [规则 ID 和版本] 记录 [具体偏离]。列出业务原因、受影响模块和用户范围、替代控制、残余风险、批准人和依据、生效与到期/复查日期、撤销条件、验证证据、责任人及未完成事项。先核对该规则是否允许例外及项目审批流程。未批准前标为待批准，不得描述为已接受风险。依 `FE-AGT-001` 如实记录验证状态。
 
 ## 从反例推导验收
 
@@ -113,7 +117,7 @@ For offline use, choose slices in [SKILL.md](./SKILL.md). The [dictionary](./ref
 
 ## Choose a task prompt
 
-Replace the brackets and copy one quote. Supply permitted paths, redacted samples and an isolated environment if available. Identify the authorized edits. Keep other work read-only. If input is missing, report the effect and continue independent checks. The examples below illustrate decisions governed by the project's own contracts.
+Replace the brackets and copy one quote. Supply permitted paths, redacted samples and an isolated environment if available. Identify the authorized edits. Keep other work read-only. If input is missing, report the effect and continue independent checks. Select the lowest sufficient T0–T3 verification tier from SKILL.md and run checks for affected paths. The examples below illustrate decisions governed by the project's own contracts.
 
 ### Take over an existing project
 
@@ -197,13 +201,17 @@ See `FE-ARCH-001` and `FE-CMP-002`. Verify that Enter still submits once and Can
 
 ### Check release readiness
 
-> Review [candidate, artifacts, environment and release criteria] in read-only mode. Verify provenance, commands, exit codes and key path evidence. Separate format, static checks, types, units, builds and real browsers. Identify observed, reported and untested results. List blockers, closure criteria, rollback triggers and evidence available only after deployment. Give a decision by stage. Withhold unsupported claims. Do not publish or deploy.
+> Review [candidate, artifacts, environment and release criteria] in read-only mode. Verify provenance, commands, exit codes and key path evidence. Report each applicable release check for the affected paths. Identify observed, reported and untested results. List blockers, closure criteria, rollback triggers and evidence available only after deployment. Give a decision by stage. Withhold unsupported claims. Do not publish or deploy.
 
 See `FE-GATE-002` and `FE-AGT-001`. Check the current artifact even if the previous build passed.
 
 **Worked prompt** · `FE-GATE-003` · `FE-AGT-006`
 
 > Check [candidate, build ID, required browsers, gate records] read-only. Do not release. Compare discovery with runs, skips, retries, shards and stale builds. Sample rejection and read-back. For a missing required environment identify the affected stage and evidence needed. Return separate decisions against that candidate’s required conditions.
+
+### Record a mandatory-rule exception
+
+> Record [specific deviation] from [rule ID and version]. State the business reason, affected modules and users, compensating controls, residual risk, approver and authority, effective and expiry/review dates, revocation condition, verification evidence, owner and open work. Check whether the rule permits an exception and follow the project approval process. Mark it pending until approved. Do not describe an unapproved deviation as accepted risk. Follow `FE-AGT-001` when reporting verification status.
 
 ## Turn counterexamples into checks
 

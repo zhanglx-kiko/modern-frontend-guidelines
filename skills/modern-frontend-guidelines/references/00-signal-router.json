@@ -1,0 +1,5836 @@
+{
+  "generatedBy": "scripts/generate.mjs",
+  "handbookVersion": "0.1.0",
+  "totalRules": 122,
+  "usage": {
+    "purpose": "Candidate discovery from task wording, manually mapped code observations, framework, version, runtime and phase.",
+    "limits": "A matching keyword or scenario is not proof that a rule applies. Confirm the full rule scope and exceptions before applying it. Rules absent from a keyword match may still apply through project contracts or related behavior.",
+    "loading": "Do not read this whole file or the whole dictionary. Query the router with a script and print only matching records. Open only the matched single-rule detail file first. Read neighboring rules only when the current rule explicitly requires them or the task evidence reaches their scope."
+  },
+  "rules": [
+    {
+      "id": "FE-GEN-001",
+      "titleZh": "正确区分空值合并（??）与逻辑或（||）避免误覆盖合法假值",
+      "titleEn": "Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values",
+      "level": "强制",
+      "codeSignals": [
+        "||",
+        "??",
+        "undefined"
+      ],
+      "keywordsZh": [
+        "空值合并",
+        "逻辑或",
+        "假值覆盖",
+        "默认值回退",
+        "nullish",
+        "零值丢失"
+      ],
+      "keywordsEn": [
+        "nullish coalescing",
+        "logical or",
+        "falsy fallback",
+        "default value",
+        "zero value bug"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2020+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "配置项、数值阈值与分页偏移默认值回退",
+          "布尔功能开关与允许空字符串的可选字段读取"
+        ]
+      },
+      "detailPath": "../rules/FE-GEN-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-GEN-002",
+      "titleZh": "保持语义化命名、收敛魔法常量与分支嵌套，注释说明意图与边界",
+      "titleEn": "Maintain semantic naming, named constants, shallow branching, and intent-focused comments",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "语义化命名",
+        "魔法常量",
+        "卫语句",
+        "嵌套复杂度",
+        "意图注释",
+        "可读性"
+      ],
+      "keywordsEn": [
+        "semantic naming",
+        "magic constants",
+        "guard clause",
+        "nesting depth",
+        "intent comments",
+        "maintainability"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript",
+          "html",
+          "css"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "业务逻辑编排、状态转换与公共工具模块编写",
+          "团队长期维护与 AI 智能体协同生成代码评审"
+        ]
+      },
+      "detailPath": "../rules/FE-GEN-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-GEN-003",
+      "titleZh": "让判断可重复执行，把写入留给明确的操作入口",
+      "titleEn": "Separate repeatable decisions from commands",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "函数职责",
+        "纯函数",
+        "副作用",
+        "重复执行",
+        "刷新失败"
+      ],
+      "keywordsEn": [
+        "pure function",
+        "side effect",
+        "command",
+        "failed refresh"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "预览和提交共用校验，提交成功后还需刷新列表"
+        ]
+      },
+      "detailPath": "../rules/FE-GEN-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-GEN-004",
+      "titleZh": "按变化原因复用逻辑，避免无意义包装",
+      "titleEn": "Share policies that change together",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "重复逻辑",
+        "过度抽象",
+        "无意义包装",
+        "重复造轮子"
+      ],
+      "keywordsEn": [
+        "duplicate logic",
+        "overengineering",
+        "wrapper",
+        "shared policy"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "多入口校验、共享工具和业务阈值抽取"
+        ]
+      },
+      "detailPath": "../rules/FE-GEN-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-GEN-005",
+      "titleZh": "关键前置条件缺失时停止操作并区分原因",
+      "titleEn": "Stop when a required decision is missing",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "防御性编程",
+        "可选链",
+        "权限未加载",
+        "缺失字段",
+        "默认放行"
+      ],
+      "keywordsEn": [
+        "defensive programming",
+        "optional chaining",
+        "missing permission",
+        "fail closed"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "审批、删除和批量操作所需前置条件可能迟到或缺失"
+        ]
+      },
+      "detailPath": "../rules/FE-GEN-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-HTML-001",
+      "titleZh": "普通业务表单中的按钮必须明确声明操作类型",
+      "titleEn": "Explicitly declare the type attribute on buttons inside ordinary business forms",
+      "level": "强制",
+      "codeSignals": [
+        "<button",
+        "type=\"button\"",
+        "form"
+      ],
+      "keywordsZh": [
+        "按钮类型",
+        "表单提交",
+        "意外提交",
+        "Auto状态",
+        "非提交按钮"
+      ],
+      "keywordsEn": [
+        "button type",
+        "form submit",
+        "accidental submission",
+        "auto state",
+        "html button"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime"
+        ],
+        "languages": [
+          "html",
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "HTML Living Standard",
+        "browserBaseline": "所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "普通业务表单提交与重置",
+          "表单内清空、取消、筛选切换与展开等非提交操作"
+        ]
+      },
+      "detailPath": "../rules/FE-HTML-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-HTML-002",
+      "titleZh": "交互控件优先使用原生语义标签，表单输入必须关联明确 label",
+      "titleEn": "Prefer native semantic interactive elements and associate every form control with an explicit label",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "语义化HTML",
+        "原生按钮",
+        "表单label",
+        "重复ID",
+        "标签关联错误",
+        "伪按钮",
+        "可访问名称",
+        "placeholder陷阱"
+      ],
+      "keywordsEn": [
+        "semantic html",
+        "native button",
+        "form label",
+        "duplicate id",
+        "div button antipattern",
+        "accessible name",
+        "placeholder"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime"
+        ],
+        "languages": [
+          "html",
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "HTML Living Standard",
+        "browserBaseline": "所有现代浏览器（基于 WHATWG HTML 4.10.4 与 W3C WCAG 2.2 基础语义）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "页面动作触发、工具栏按钮与链接跳转控件",
+          "搜索栏、筛选表单、登录与设置页表单输入控件"
+        ]
+      },
+      "detailPath": "../rules/FE-HTML-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-HTML-003",
+      "titleZh": "按内容层次组织标题，让页面可以按结构阅读",
+      "titleEn": "Use headings to expose the page structure",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "标题层级",
+        "页面大纲",
+        "文档结构",
+        "阅读顺序"
+      ],
+      "keywordsEn": [
+        "heading hierarchy",
+        "document outline",
+        "reading order"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "HTML Living Standard",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "多栏详情、嵌套区块和可复用页面片段"
+        ]
+      },
+      "detailPath": "../rules/FE-HTML-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-HTML-004",
+      "titleZh": "按图片用途和媒体内容提供等价信息",
+      "titleEn": "Provide alternatives that preserve the purpose of media",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "替代文本",
+        "装饰图",
+        "图片链接",
+        "图表",
+        "视频字幕",
+        "音频文字稿"
+      ],
+      "keywordsEn": [
+        "alt text",
+        "decorative image",
+        "chart data",
+        "captions",
+        "audio description"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "HTML Living Standard",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "图标操作、订单图表、商品图片和教学媒体"
+        ]
+      },
+      "detailPath": "../rules/FE-HTML-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-HTML-005",
+      "titleZh": "把行导航与独立操作分开，区分事件传播和默认行为",
+      "titleEn": "Keep row links separate from actions",
+      "level": "强制",
+      "codeSignals": [
+        "closest(",
+        "addEventListener",
+        "aria-pressed"
+      ],
+      "keywordsZh": [
+        "交互嵌套",
+        "事件冒泡",
+        "事件委托",
+        "默认行为",
+        "整行点击"
+      ],
+      "keywordsEn": [
+        "nested interactive elements",
+        "event delegation",
+        "stopPropagation",
+        "preventDefault"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "HTML Living Standard",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "带下载、收藏或撤销按钮的可点击行及动态列表事件委托"
+        ]
+      },
+      "detailPath": "../rules/FE-HTML-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-HTML-006",
+      "titleZh": "让鼠标、回车和外部提交按钮共用表单入口",
+      "titleEn": "Route submission through the form",
+      "level": "推荐",
+      "codeSignals": [
+        "<form",
+        "requestSubmit",
+        "submit"
+      ],
+      "keywordsZh": [
+        "原生表单",
+        "回车提交",
+        "表单归属",
+        "外置按钮",
+        "提交者"
+      ],
+      "keywordsEn": [
+        "form owner",
+        "implicit submission",
+        "requestSubmit",
+        "submitter",
+        "native validation"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "HTML Living Standard",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "含多个提交动作、外置页脚或快捷提交的编辑表单"
+        ]
+      },
+      "detailPath": "../rules/FE-HTML-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-001",
+      "titleZh": "避免无意义的重复普通属性声明",
+      "titleEn": "Disallow meaningless duplicate ordinary property declarations in CSS blocks",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "重复属性",
+        "样式覆盖",
+        "浏览器回退",
+        "Stylelint",
+        "声明块"
+      ],
+      "keywordsEn": [
+        "duplicate properties",
+        "css fallback",
+        "stylelint",
+        "cascade",
+        "declaration block"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "build"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "CSS Cascading and Inheritance Level 5",
+        "browserBaseline": "现代浏览器；必要降级回退允许使用连续不同值声明",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "普通 CSS 声明块编写与样式重构",
+          "渐进增强下的浏览器属性回退声明"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-002",
+      "titleZh": "禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排",
+      "titleEn": "Disallow shorthand properties overriding longhand properties in the same block and ensure 320px responsive reflow",
+      "level": "强制",
+      "codeSignals": [
+        "@media",
+        "min-width",
+        "max-width",
+        "overflow-x"
+      ],
+      "keywordsZh": [
+        "简写覆盖长写",
+        "响应式重排",
+        "320px视口",
+        "横向溢出",
+        "现代布局",
+        "min-width: 0"
+      ],
+      "keywordsEn": [
+        "shorthand override",
+        "responsive reflow",
+        "320px viewport",
+        "horizontal overflow",
+        "css grid flexbox",
+        "wcag reflow"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "client-runtime"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "CSS Cascading and Inheritance Level 5",
+        "browserBaseline": "所有现代浏览器（支持 Flexbox / CSS Grid 及 320 CSS 像素窄屏重排）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "普通 CSS 声明块简写与长写属性顺序编排",
+          "移动端窄屏、400% 缩放与含长标识/代码块的响应式布局重排"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-003",
+      "titleZh": "使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器",
+      "titleEn": "Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "CSS自定义属性",
+        "语义令牌",
+        "样式作用域",
+        "禁止滥用important",
+        "选择器特异度",
+        "级联层"
+      ],
+      "keywordsEn": [
+        "css custom properties",
+        "design tokens",
+        "style scoping",
+        "css specificity",
+        "important abuse",
+        "cascade layers"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "client-runtime"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "CSS Custom Properties Level 1 / CSS Cascade Level 5",
+        "browserBaseline": "所有现代浏览器（支持 CSS Custom Properties，采用 @layer 时核对目标浏览器基线）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "设计令牌、浅暗主题与高对比度样式切换",
+          "组件库样式隔离、级联优先级治理与可维护 CSS 架构"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-004",
+      "titleZh": "按内容选择 Flex 或 Grid，先验证最长的那一行",
+      "titleEn": "Choose layout from content constraints",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "弹性布局",
+        "网格",
+        "长译文",
+        "长文本截断",
+        "溢出",
+        "文件名"
+      ],
+      "keywordsEn": [
+        "flex wrap",
+        "grid tracks",
+        "long translation",
+        "ellipsis",
+        "overflow"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "Flexbox 1 / Grid 2",
+        "browserBaseline": "示例使用 CSS min() 与逻辑尺寸属性，须核对目标浏览器",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "工具栏、可变字段列、长译文和无空格标识符"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-005",
+      "titleZh": "先找浮层的层叠上下文和裁剪祖先",
+      "titleEn": "Diagnose stacking contexts before raising z-index",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "浮层遮挡",
+        "层叠上下文",
+        "弹层被裁剪",
+        "定位",
+        "层级"
+      ],
+      "keywordsEn": [
+        "stacking context",
+        "z-index",
+        "top layer",
+        "clipping",
+        "overlay"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "CSS positioning / stacking contexts",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "在滚动表格、吸顶导航和模态框中放置浮层"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-006",
+      "titleZh": "让交互状态在换肤、触控和减少动效时仍可辨认",
+      "titleEn": "Keep controls legible across themes and input methods",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "主题切换",
+        "禁用状态",
+        "悬停",
+        "聚焦",
+        "减少动效",
+        "深浅主题"
+      ],
+      "keywordsEn": [
+        "dark mode",
+        "disabled state",
+        "focus visible",
+        "hover",
+        "reduced motion"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "Media Queries 5 / CSS custom properties",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "主题切换、可切换按钮、触摸屏和键盘导航"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CSS-007",
+      "titleZh": "移动端按视口变化与安全区域布置底部操作",
+      "titleEn": "Allow for viewport changes and safe areas",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "动态视口",
+        "安全区域",
+        "软键盘遮挡",
+        "底部按钮",
+        "移动端布局"
+      ],
+      "keywordsEn": [
+        "dynamic viewport",
+        "safe area",
+        "virtual keyboard",
+        "dvh",
+        "sticky footer"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "css"
+        ],
+        "languageVersion": "CSS Values 4 / Environment Variables 1",
+        "browserBaseline": "动态单位和 env() 按目标环境渐进启用",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "全屏表单、粘性页脚和沉浸式移动页面"
+        ]
+      },
+      "detailPath": "../rules/FE-CSS-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-001",
+      "titleZh": "防止 finally 中的控制流覆盖既有执行结果",
+      "titleEn": "Prevent control flow statements inside finally blocks from overriding try/catch outcomes",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "finally控制流",
+        "吞掉异常",
+        "覆盖返回值",
+        "no-unsafe-finally",
+        "完成记录",
+        "错误传播"
+      ],
+      "keywordsEn": [
+        "unsafe finally",
+        "control flow",
+        "swallowed exception",
+        "no-unsafe-finally",
+        "completion record",
+        "try finally"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "异常捕获与资源释放块",
+          "异步加载态收尾与清理逻辑"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-002",
+      "titleZh": "默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错",
+      "titleEn": "Use strict equality by default and handle Promise concurrency and rejections without silent swallowing",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "严格相等",
+        "eqeqeq",
+        "隐式类型转换",
+        "Promise并发",
+        "Promise.allSettled",
+        "静默吞错"
+      ],
+      "keywordsEn": [
+        "strict equality",
+        "eqeqeq smart",
+        "type coercion",
+        "promise concurrency",
+        "promise allSettled",
+        "swallowed error"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "常规相等性比较与空值判定",
+          "多异步请求并发聚合、部分容错与异常传播"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-003",
+      "titleZh": "明确闭包读取的时点和共享对象的修改权",
+      "titleEn": "Define snapshot timing and mutation ownership",
+      "level": "强制",
+      "codeSignals": [
+        "setInterval",
+        "setTimeout",
+        "clearInterval",
+        "clearTimeout"
+      ],
+      "keywordsZh": [
+        "闭包",
+        "作用域",
+        "引用语义",
+        "原地排序",
+        "浅拷贝",
+        "快照"
+      ],
+      "keywordsEn": [
+        "closure",
+        "lexical scope",
+        "mutation",
+        "shallow copy",
+        "sort in place"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "异步确认、延迟执行、排序和可变行数据"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-004",
+      "titleZh": "按任务边界控制并发，别用微任务等待画面刷新",
+      "titleEn": "Bound concurrency and plan when to yield",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "微任务",
+        "事件循环",
+        "并发上限",
+        "批量加载",
+        "卡顿"
+      ],
+      "keywordsEn": [
+        "event loop",
+        "microtask",
+        "bounded concurrency",
+        "yielding"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "浏览器批量加载预览、生成本地摘要和可取消计算"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-005",
+      "titleZh": "按约定精度处理金额，守住安全整数边界",
+      "titleEn": "Respect monetary precision and safe integer limits",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "金额精度",
+        "浮点误差",
+        "大整数",
+        "舍入",
+        "分转元",
+        "订单号"
+      ],
+      "keywordsEn": [
+        "currency precision",
+        "floating point",
+        "safe integer",
+        "rounding",
+        "large ID"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "交易明细、金额合计、大整数编号以及前后端精度协商"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-006",
+      "titleZh": "区分日历日期、时间点和带时区的业务时间",
+      "titleEn": "Keep dates, instants and zoned schedules distinct",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "时区",
+        "日期偏移",
+        "跨日",
+        "夏令时",
+        "时间戳",
+        "日期筛选"
+      ],
+      "keywordsEn": [
+        "date-only",
+        "time zone",
+        "timestamp",
+        "daylight saving",
+        "calendar day"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "生日、预约、跨时区订单和按日筛选"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-JS-007",
+      "titleZh": "由使用方启动和释放模块资源",
+      "titleEn": "Give module resources an explicit owner",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "模块副作用",
+        "初始化",
+        "导入即执行",
+        "监听器泄漏",
+        "卸载清理"
+      ],
+      "keywordsEn": [
+        "module side effects",
+        "initialization",
+        "import time",
+        "dispose",
+        "subscription"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "共用 ES 模块、页面订阅、测试与服务端导入"
+        ]
+      },
+      "detailPath": "../rules/FE-JS-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TS-001",
+      "titleZh": "明确处理 Promise 的执行结果和拒绝",
+      "titleEn": "Explicitly handle Promise resolutions and rejections with type-aware linting",
+      "level": "强制",
+      "codeSignals": [
+        "Promise",
+        "void"
+      ],
+      "keywordsZh": [
+        "悬空Promise",
+        "未处理拒绝",
+        "ignoreVoid",
+        "异步错误处理",
+        "类型感知检查"
+      ],
+      "keywordsEn": [
+        "floating promises",
+        "unhandled rejection",
+        "no-floating-promises",
+        "ignoreVoid",
+        "typescript-eslint"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 (strict)",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "异步函数调用与事件回调中的 Promise 调度",
+          "后台刷新、状态更新与数据加载调用链"
+        ]
+      },
+      "detailPath": "../rules/FE-TS-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TS-002",
+      "titleZh": "未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查",
+      "titleEn": "Narrow unknown external data with discriminated unions and disallow explicit any escape hatches",
+      "level": "强制",
+      "codeSignals": [
+        "unknown",
+        "any"
+      ],
+      "keywordsZh": [
+        "unknown类型",
+        "禁止any",
+        "类型收窄",
+        "可辨识联合",
+        "穷尽性检查",
+        "类型谓词"
+      ],
+      "keywordsEn": [
+        "unknown type",
+        "no-explicit-any",
+        "type narrowing",
+        "discriminated union",
+        "exhaustiveness check",
+        "type predicate"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 (strict)",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "外部 JSON 响应、URL 查询串、postMessage 与 catch 异常载荷解析",
+          "异步请求状态机、错误枚举与多形态业务事件建模"
+        ]
+      },
+      "detailPath": "../rules/FE-TS-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TS-003",
+      "titleZh": "用真实工程检查空值，断言必须有可核对的前提",
+      "titleEn": "Check nullability in the real project before asserting",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "严格模式",
+        "非空断言",
+        "类型断言",
+        "索引越界",
+        "配置未命中"
+      ],
+      "keywordsEn": [
+        "strict mode",
+        "non-null assertion",
+        "strictNullChecks",
+        "noUncheckedIndexedAccess",
+        "tsconfig"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0.3",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "查找 DOM 节点、读取动态索引及排查业务文件逃逸类型检查"
+        ]
+      },
+      "detailPath": "../rules/FE-TS-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TS-004",
+      "titleZh": "用可选属性表达更新意图，区分省略、清空和赋值",
+      "titleEn": "Encode omission, clearing and assignment separately",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "可选属性",
+        "清空字段",
+        "增量更新",
+        "空字符串",
+        "字段缺失"
+      ],
+      "keywordsEn": [
+        "optional property",
+        "partial update",
+        "exactOptionalPropertyTypes",
+        "omitted field",
+        "null vs undefined"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0.3",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "编辑表单按需更新字段、区分恢复默认值与显式空串"
+        ]
+      },
+      "detailPath": "../rules/FE-TS-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TS-005",
+      "titleZh": "让泛型表达调用者需要的类型关系",
+      "titleEn": "Use type parameters for relationships callers need",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "泛型推导",
+        "类型体操",
+        "泛型滥用",
+        "接口解码"
+      ],
+      "keywordsEn": [
+        "generic inference",
+        "type parameter",
+        "type gymnastics",
+        "decoder"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0.3",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "公共选择器、列表工具、接口解码器和组件类型设计"
+        ]
+      },
+      "detailPath": "../rules/FE-TS-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CMP-001",
+      "titleZh": "坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本",
+      "titleEn": "Maintain a single source of truth by deriving computable data instead of storing redundant state copies",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "单一权威状态源",
+        "派生状态",
+        "冗余状态",
+        "状态漂移",
+        "computed",
+        "单向状态模型"
+      ],
+      "keywordsEn": [
+        "single source of truth",
+        "derived state",
+        "redundant state",
+        "state drift",
+        "computed state",
+        "minimal state"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "列表筛选、排序、统计计数与当前选中项关联状态",
+          "表单校验状态、购物车汇总金额与跨组件共享状态设计"
+        ]
+      },
+      "detailPath": "../rules/FE-CMP-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CMP-002",
+      "titleZh": "保持组件单一职责与单向数据流契约，优先复用既有基础组件",
+      "titleEn": "Keep components focused with unidirectional data flow contracts and reuse existing base components",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "单一职责",
+        "单向数据流",
+        "组件契约",
+        "公共组件API",
+        "禁止修改props",
+        "组件复用",
+        "避免平行封装"
+      ],
+      "keywordsEn": [
+        "single responsibility",
+        "unidirectional data flow",
+        "component contract",
+        "immutable props",
+        "component reuse",
+        "avoid parallel wrappers"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript",
+          "html"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "展示型基础组件与业务容器组件分层设计",
+          "组件 Props/事件契约定义、基础组件库复用与 AI 协作新增页面模块"
+        ]
+      },
+      "detailPath": "../rules/FE-CMP-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CMP-003",
+      "titleZh": "让列表状态跟随业务对象，拒绝按行号提交",
+      "titleEn": "Bind row state and actions to a stable identity",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "列表稳定身份",
+        "行号错位",
+        "行索引错位",
+        "批量选择",
+        "分页勾选",
+        "虚拟列表"
+      ],
+      "keywordsEn": [
+        "stable key",
+        "row identity",
+        "bulk selection",
+        "selection drift",
+        "virtual list"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "排序、筛选、虚拟列表和批量勾选操作"
+        ]
+      },
+      "detailPath": "../rules/FE-CMP-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CMP-004",
+      "titleZh": "区分受控值、初始值和带版本的编辑草稿",
+      "titleEn": "Separate controlled values from versioned drafts",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "受控组件",
+        "非受控",
+        "未保存草稿",
+        "表单回填",
+        "编辑冲突",
+        "属性更新覆盖草稿",
+        "草稿"
+      ],
+      "keywordsEn": [
+        "controlled input",
+        "uncontrolled",
+        "default value",
+        "dirty draft",
+        "prop refresh overwrites draft",
+        "background refresh"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "新增编辑共用表单、后台刷新和切换记录"
+        ]
+      },
+      "detailPath": "../rules/FE-CMP-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CMP-005",
+      "titleZh": "缓存键覆盖结果依赖，写入后按影响范围刷新",
+      "titleEn": "Key cached results by scope and invalidate affected views",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "缓存失效",
+        "查询键",
+        "切换账号",
+        "列表刷新",
+        "脏数据"
+      ],
+      "keywordsEn": [
+        "cache invalidation",
+        "query key",
+        "refetch",
+        "stale count",
+        "account switch"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "按租户或用户缓存分页列表、详情与聚合计数"
+        ]
+      },
+      "detailPath": "../rules/FE-CMP-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-CMP-006",
+      "titleZh": "乐观更新要能撤回自己的改动，保留未知结果",
+      "titleEn": "Reconcile optimistic changes by operation",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "乐观更新",
+        "回滚覆盖",
+        "结果未知",
+        "失败恢复",
+        "并发写入"
+      ],
+      "keywordsEn": [
+        "optimistic update",
+        "rollback",
+        "unknown outcome",
+        "reconciliation"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "可逆的收藏、重命名和列表局部状态变更"
+        ]
+      },
+      "detailPath": "../rules/FE-CMP-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-REACT-001",
+      "titleZh": "保持 React 组件与自定义 Hook 渲染纯度",
+      "titleEn": "Keep React components and custom Hooks pure during rendering",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "React渲染纯度",
+        "幂等渲染",
+        "不可变Props",
+        "不可变State",
+        "渲染副作用",
+        "StrictMode"
+      ],
+      "keywordsEn": [
+        "react render purity",
+        "idempotent render",
+        "immutable props",
+        "immutable state",
+        "side effects in render",
+        "local mutation"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "React 函数组件渲染逻辑与派生值计算",
+          "自定义 Hook（use*）参数转换、派生封装与渲染期逻辑"
+        ]
+      },
+      "detailPath": "../rules/FE-REACT-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-REACT-002",
+      "titleZh": "遵守 React Hooks 调用位置规则并准确区分 React 19 use() 例外",
+      "titleEn": "Follow the Rules of Hooks and distinguish the React 19 use() conditional exception",
+      "level": "强制",
+      "codeSignals": [
+        "useEffect",
+        "useMemo",
+        "useCallback"
+      ],
+      "keywordsZh": [
+        "Rules of Hooks",
+        "Hooks顶层调用",
+        "React 19 use API",
+        "条件调用例外",
+        "自定义Hook命名",
+        "Suspense边界"
+      ],
+      "keywordsEn": [
+        "rules of hooks",
+        "top-level hooks",
+        "react 19 use api",
+        "conditional use exception",
+        "custom hooks",
+        "suspense boundary"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "React 函数组件与自定义 Hook 中的状态、引用与副作用 Hook 编排",
+          "React 19 中使用 use(Promise | Context) 进行条件化资源或上下文读取"
+        ]
+      },
+      "detailPath": "../rules/FE-REACT-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-REACT-003",
+      "titleZh": "仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数",
+      "titleEn": "Use useEffect only to synchronize with external systems with exhaustive dependencies and cleanup",
+      "level": "推荐",
+      "codeSignals": [
+        "useEffect",
+        "cleanup"
+      ],
+      "keywordsZh": [
+        "useEffect边界",
+        "外部系统同步",
+        "依赖数组完整",
+        "清理函数",
+        "避免多余Effect",
+        "过期请求防护"
+      ],
+      "keywordsEn": [
+        "useEffect",
+        "external system sync",
+        "exhaustive deps",
+        "effect cleanup",
+        "derived state",
+        "abort controller"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例",
+          "根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理"
+        ]
+      },
+      "detailPath": "../rules/FE-REACT-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-REACT-004",
+      "titleZh": "用组件类型和同级 key 界定 React 草稿的寿命",
+      "titleEn": "Tie React draft state to component type and sibling keys",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "React列表错位",
+        "行内编辑",
+        "草稿丢失",
+        "组件重挂载"
+      ],
+      "keywordsEn": [
+        "react row identity",
+        "preserve draft",
+        "key reset",
+        "nested component"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "批量调价时插入、重排商品行或切换编辑对象"
+        ]
+      },
+      "detailPath": "../rules/FE-REACT-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-REACT-005",
+      "titleZh": "React 受控输入同步回写，耗时结果单独更新",
+      "titleEn": "Update controlled React inputs synchronously and defer expensive results separately",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "React受控输入",
+        "输入回跳",
+        "复选框",
+        "异步回填"
+      ],
+      "keywordsEn": [
+        "controlled input",
+        "uncontrolled input",
+        "caret jump",
+        "checked",
+        "useDeferredValue"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "异步回填的筛选栏、受控复选框和可复用输入组件"
+        ]
+      },
+      "detailPath": "../rules/FE-REACT-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-REACT-006",
+      "titleZh": "为慢组件使用 memo 前核对重新渲染的原因",
+      "titleEn": "Profile slow React children before introducing memo",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "React表格卡顿",
+        "闭包过期",
+        "自定义比较",
+        "重复渲染"
+      ],
+      "keywordsEn": [
+        "React memo",
+        "stale callback",
+        "custom comparator",
+        "render profiling"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "订单大表格中频繁改变选中项，行渲染或自定义比较耗时"
+        ]
+      },
+      "detailPath": "../rules/FE-REACT-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-VUE-001",
+      "titleZh": "保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约",
+      "titleEn": "Keep Vue computed properties side-effect free and enforce unidirectional Props with explicit Emits",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Vue计算属性纯净",
+        "禁止修改Props",
+        "单向数据流",
+        "defineEmits",
+        "defineModel",
+        "无副作用派生"
+      ],
+      "keywordsEn": [
+        "vue computed purity",
+        "no mutating props",
+        "unidirectional data flow",
+        "defineEmits",
+        "defineModel",
+        "side-effect free getter"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Vue",
+            "version": "3.5+"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Vue 3 <script setup> 组件中的 computed 派生状态建模",
+          "父子组件单向 Props 传入与 defineEmits / defineModel 状态变更回传"
+        ]
+      },
+      "detailPath": "../rules/FE-VUE-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-VUE-002",
+      "titleZh": "在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点",
+      "titleEn": "Register synchronous cleanup callbacks and guard every async commit point in Vue watch and watchEffect",
+      "level": "强制",
+      "codeSignals": [
+        "onWatcherCleanup",
+        "watchEffect",
+        "onCleanup"
+      ],
+      "keywordsZh": [
+        "Vue侦听器清理",
+        "onWatcherCleanup",
+        "onCleanup",
+        "同步注册清理",
+        "过期请求取消",
+        "Vue 3.5"
+      ],
+      "keywordsEn": [
+        "vue watcher cleanup",
+        "onWatcherCleanup",
+        "onCleanup",
+        "synchronous cleanup registration",
+        "abort stale request",
+        "watchEffect teardown"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Vue",
+            "version": "3.5+ (Vue 3.0-3.4 uses onCleanup parameter)"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Vue watch / watchEffect 监听路由参数、查询关键词或选中 ID 发起异步数据拉取",
+          "在侦听器中管理定时器、事件监听、WebSocket 或第三方实例清理"
+        ]
+      },
+      "detailPath": "../rules/FE-VUE-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-VUE-003",
+      "titleZh": "为 Vue 的整组行节点设置键，按行传递变化的属性",
+      "titleEn": "Key Vue row groups and pass stable row props",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Vue列表错位",
+        "分组行",
+        "列表重排",
+        "属性稳定"
+      ],
+      "keywordsEn": [
+        "template v-for",
+        "keyed fragments",
+        "Vue props stability"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Vue",
+            "version": "3.5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "一条发货记录渲染标题与包裹编辑器，支持排序、插入与展开"
+        ]
+      },
+      "detailPath": "../rules/FE-VUE-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-VUE-004",
+      "titleZh": "Vue 命名模型由父级初始化，保持回填、清空与提交一致",
+      "titleEn": "Initialize named Vue models in the parent",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Vue双向绑定",
+        "首次提交为空",
+        "默认值不同步",
+        "命名模型"
+      ],
+      "keywordsEn": [
+        "defineModel",
+        "named v-model",
+        "model default desync",
+        "update event"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Vue",
+            "version": "3.5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "新增和编辑共用的筛选栏、商品编码或邮编输入"
+        ]
+      },
+      "detailPath": "../rules/FE-VUE-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-VUE-005",
+      "titleZh": "在 KeepAlive 停用时暂停仅属于可见页的工作",
+      "titleEn": "Pause view-owned work when a Vue KeepAlive instance deactivates",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Vue页面缓存",
+        "停用不卸载",
+        "后台轮询",
+        "重复监听"
+      ],
+      "keywordsEn": [
+        "KeepAlive",
+        "onActivated",
+        "onDeactivated",
+        "cached instance"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Vue",
+            "version": "3.5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "缓存监控页保留筛选条件，但切走后不应继续刷新或监听窗口"
+        ]
+      },
+      "detailPath": "../rules/FE-VUE-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ANG-001",
+      "titleZh": "使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态",
+      "titleEn": "Express derived state with Angular Signals and pure computed(), avoiding cascading signal writes inside effect()",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Angular Signals",
+        "computed纯派生",
+        "effect副作用边界",
+        "禁止级联写状态",
+        "linkedSignal",
+        "asReadonly"
+      ],
+      "keywordsEn": [
+        "angular signals",
+        "computed signal",
+        "effect side effects",
+        "cascading signal writes",
+        "linkedSignal",
+        "asReadonly"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 (strict, >=6.0.0 <6.1.0)",
+        "frameworks": [
+          {
+            "name": "Angular",
+            "version": "22.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Angular 组件、指令与服务中的响应式状态与派生值建模",
+          "将 Signals 状态同步到浏览器存储、Canvas、日志或第三方非响应式库"
+        ]
+      },
+      "detailPath": "../rules/FE-ANG-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ANG-002",
+      "titleZh": "通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查",
+      "titleEn": "Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking",
+      "level": "强制",
+      "codeSignals": [
+        "DestroyRef",
+        "takeUntilDestroyed",
+        "strictTemplates"
+      ],
+      "keywordsZh": [
+        "DestroyRef",
+        "takeUntilDestroyed",
+        "依赖注入上下文",
+        "strictTemplates",
+        "Angular 22版本矩阵",
+        "订阅泄漏防护"
+      ],
+      "keywordsEn": [
+        "DestroyRef",
+        "takeUntilDestroyed",
+        "injection context",
+        "strictTemplates",
+        "angular 22 compatibility",
+        "subscription teardown"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 (strict, >=6.0.0 <6.1.0)",
+        "frameworks": [
+          {
+            "name": "Angular",
+            "version": "22.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Angular 组件、指令与非根服务中的 RxJS Observable 订阅与浏览器资源释放",
+          "Angular 22 工程的依赖注入上下文、模板严格编译检查与工具链版本矩阵管理"
+        ]
+      },
+      "detailPath": "../rules/FE-ANG-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ANG-003",
+      "titleZh": "Angular 的 @for 按行身份跟踪，显式处理编辑器重置",
+      "titleEn": "Track Angular @for views by row identity and reset editors explicitly",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Angular列表复用",
+        "订单明细",
+        "重复商品",
+        "跟踪键"
+      ],
+      "keywordsEn": [
+        "Angular @for track",
+        "duplicate keys",
+        "view reuse",
+        "line identity"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Angular",
+            "version": "22.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "订单明细中多行属于同一商品，允许重排、复制与服务端回填"
+        ]
+      },
+      "detailPath": "../rules/FE-ANG-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ANG-004",
+      "titleZh": "Angular 控件用 model 回传值，确认动作单独发出",
+      "titleEn": "Use Angular model for editable values and a separate output for confirmation",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Angular双向绑定",
+        "模型输入",
+        "重复提交",
+        "父子通信"
+      ],
+      "keywordsEn": [
+        "Angular model input",
+        "two-way binding",
+        "valueChange",
+        "writable signal"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Angular",
+            "version": "22.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "分页器、数量步进器和需要二次确认的操作"
+        ]
+      },
+      "detailPath": "../rules/FE-ANG-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ANG-005",
+      "titleZh": "Angular 查询流切换到最新请求，单次失败后仍可继续",
+      "titleEn": "Switch Angular reads to the latest request and recover inside the inner stream",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Angular搜索失效",
+        "清空后回显",
+        "切换请求",
+        "错误后重试"
+      ],
+      "keywordsEn": [
+        "switchMap",
+        "catchError",
+        "RxJS cancellation",
+        "HttpClient",
+        "search after error"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Angular",
+            "version": "22.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "只显示最新匹配结果的库存搜索和可清空联想查询"
+        ]
+      },
+      "detailPath": "../rules/FE-ANG-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SVELTE-001",
+      "titleZh": "在 Svelte 5 Runes 模式下使用 $state 与纯净 $derived 建模并禁止混用旧版 $:",
+      "titleEn": "Model reactive state with $state and pure $derived in Svelte 5 Runes mode without mixing legacy $: syntax",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Svelte 5 Runes",
+        "$state响应式状态",
+        "$derived纯净派生",
+        "禁止混用$:",
+        "存量迁移边界",
+        "state_unsafe_mutation"
+      ],
+      "keywordsEn": [
+        "svelte 5 runes",
+        "$state",
+        "$derived",
+        "legacy reactive statements",
+        "runes mode boundary",
+        "pure derivation"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Svelte",
+            "version": "5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Svelte 5 Runes 模式组件的本地响应式状态、属性与派生值声明",
+          "跨组件共享响应式模块（.svelte.ts / .svelte.js）及从 Svelte 4 渐进迁移"
+        ]
+      },
+      "detailPath": "../rules/FE-SVELTE-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SVELTE-002",
+      "titleZh": "仅在同步外部副作用时使用 $effect 并返回清理函数",
+      "titleEn": "Use Svelte 5 $effect only for external side effects with teardown cleanup, never for derivable state",
+      "level": "强制",
+      "codeSignals": [
+        "$effect",
+        "onDestroy"
+      ],
+      "keywordsZh": [
+        "Svelte $effect",
+        "清理函数teardown",
+        "禁止同步派生状态",
+        "同步依赖追踪",
+        "外部副作用",
+        "过期请求防护"
+      ],
+      "keywordsEn": [
+        "svelte $effect",
+        "effect teardown",
+        "no derived state in effect",
+        "synchronous dependency tracking",
+        "external side effects",
+        "abort controller"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Svelte",
+            "version": "5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Svelte 5 组件同步原生 DOM、Canvas、观察者、定时器或第三方外部库实例",
+          "根据 Rune 状态变化触发可取消的客户端外部请求并释放资源"
+        ]
+      },
+      "detailPath": "../rules/FE-SVELTE-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SVELTE-003",
+      "titleZh": "Svelte 用带键 each 保留行实例，用 key 块限定重建区域",
+      "titleEn": "Preserve Svelte rows with keyed each and scope resets with key blocks",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Svelte附件排序",
+        "重建预览",
+        "局部重置"
+      ],
+      "keywordsEn": [
+        "keyed each",
+        "Svelte key block",
+        "remount preview"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Svelte",
+            "version": "5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "多附件重排和单个预览器切换，列表与预览状态寿命不同"
+        ]
+      },
+      "detailPath": "../rules/FE-SVELTE-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SVELTE-004",
+      "titleZh": "只给允许父子同步编辑的 Svelte 属性声明 $bindable",
+      "titleEn": "Opt into Svelte bindings only for shared editable values",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Svelte表单取消",
+        "双向绑定",
+        "组件回调",
+        "误改父级"
+      ],
+      "keywordsEn": [
+        "$bindable",
+        "Svelte callback props",
+        "cancel edit",
+        "prop ownership"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Svelte",
+            "version": "5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "编辑收货人姓名，可取消并回到已保存版本"
+        ]
+      },
+      "detailPath": "../rules/FE-SVELTE-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SVELTE-005",
+      "titleZh": "大批只读数据可用 $state.raw 并整体替换",
+      "titleEn": "Use $state.raw for measured bulk reads with replacement updates",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Svelte大表格",
+        "原地修改不刷新",
+        "深层代理"
+      ],
+      "keywordsEn": [
+        "$state.raw",
+        "replace snapshot",
+        "Svelte deep reactivity"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Svelte",
+            "version": "5.x"
+          }
+        ],
+        "metaFrameworks": [],
+        "scenarios": [
+          "大型报表按批替换结果，本地只展示与筛选"
+        ]
+      },
+      "detailPath": "../rules/FE-SVELTE-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SSR-001",
+      "titleZh": "严格隔离服务端请求上下文与模块可变状态并保证水合输出一致",
+      "titleEn": "Isolate per-request server state from module globals and guarantee deterministic SSR hydration output",
+      "level": "强制",
+      "codeSignals": [
+        "SSR",
+        "hydrateRoot"
+      ],
+      "keywordsZh": [
+        "SSR请求隔离",
+        "禁止模块级用户态",
+        "水合一致性",
+        "Hydration Mismatch",
+        "确定性渲染",
+        "跨用户串号防护"
+      ],
+      "keywordsEn": [
+        "ssr request isolation",
+        "server module global state",
+        "hydration mismatch",
+        "deterministic rendering",
+        "cross-user data leak",
+        "universal rendering"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "通用渲染（Universal SSR）应用的服务端首屏 HTML 生成与客户端水合",
+          "Node.js 长生命周期进程与 Edge Worker 并发请求间的用户态隔离"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SSR-002",
+      "titleZh": "Next.js App Router 默认使用 Server Components 并将客户端边界下沉至叶节点",
+      "titleEn": "Default to Server Components in Next.js App Router and keep 'use client' boundaries at interactive leaf nodes",
+      "level": "强制",
+      "codeSignals": [
+        "App Router",
+        "use client"
+      ],
+      "keywordsZh": [
+        "Next.js App Router",
+        "Server Components",
+        "use client边界",
+        "跨边界序列化",
+        "DTO最小投影",
+        "Pages Router区分"
+      ],
+      "keywordsEn": [
+        "nextjs app router",
+        "react server components",
+        "use client boundary",
+        "props serialization",
+        "server-only guard",
+        "pages router distinction"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [
+          {
+            "name": "Next.js",
+            "version": "16.x (App Router)"
+          }
+        ],
+        "scenarios": [
+          "Next.js App Router（app/ 目录）的布局、页面与 Server/Client 组件边界拆分",
+          "Server Components 向 Client Components 跨网络边界传递裁剪后的序列化 Props"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SSR-003",
+      "titleZh": "Nuxt 4 通用渲染页面使用 useFetch / useAsyncData 复用 SSR Payload 避免重复请求",
+      "titleEn": "Use useFetch or useAsyncData with deterministic keys in Nuxt 4 universal rendering to reuse SSR payloads",
+      "level": "强制",
+      "codeSignals": [
+        "useAsyncData",
+        "useFetch"
+      ],
+      "keywordsZh": [
+        "Nuxt 4数据获取",
+        "useFetch",
+        "useAsyncData",
+        "SSR Payload复用",
+        "避免重复请求",
+        "固定键",
+        "监听刷新",
+        "$fetch边界"
+      ],
+      "keywordsEn": [
+        "nuxt 4 data fetching",
+        "useFetch",
+        "useAsyncData",
+        "ssr payload reuse",
+        "double fetching",
+        "shared state",
+        "reactive keys",
+        "$fetch boundary"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Vue",
+            "version": "3.5+"
+          }
+        ],
+        "metaFrameworks": [
+          {
+            "name": "Nuxt",
+            "version": "4.x"
+          }
+        ],
+        "scenarios": [
+          "Nuxt 4 通用渲染（Universal SSR + Hydration）页面首屏数据预取与 Payload 复用",
+          "准确区分 setup 首屏加载（useFetch / useAsyncData）与交互事件请求（$fetch）"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SSR-004",
+      "titleZh": "SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态",
+      "titleEn": "Forbid shared server module user state in SvelteKit and isolate page state via load functions and Svelte Context",
+      "level": "强制",
+      "codeSignals": [
+        "+page.server",
+        "event.locals"
+      ],
+      "keywordsZh": [
+        "SvelteKit状态管理",
+        "禁止服务端模块共享状态",
+        "load请求隔离",
+        "Svelte Context",
+        "setContext与getContext",
+        "Svelte 5 Runes隔离"
+      ],
+      "keywordsEn": [
+        "sveltekit state management",
+        "no shared server state",
+        "load function isolation",
+        "svelte context",
+        "setContext getContext",
+        "svelte 5 runes ssr"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "Svelte",
+            "version": "5.x"
+          }
+        ],
+        "metaFrameworks": [
+          {
+            "name": "SvelteKit",
+            "version": "3.x"
+          }
+        ],
+        "scenarios": [
+          "SvelteKit 服务端 load（+page.server.ts / +layout.server.ts）与通用 load 数据隔离",
+          "Svelte 5 组件树内使用 Context（setContext / getContext）管理请求级响应式状态及路由复用同步"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SSR-005",
+      "titleZh": "区分请求内复用、共享缓存与浏览器保留的个性化页面",
+      "titleEn": "Separate request reuse, shared caches and personal page state",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "SSR缓存串号",
+        "切换账号",
+        "个性化页面",
+        "私有缓存",
+        "共享缓存"
+      ],
+      "keywordsEn": [
+        "SSR cache isolation",
+        "cross-user data",
+        "private cache",
+        "no-store",
+        "account switch"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "同一路径根据访问者、租户、权限或地区返回不同的服务端页面和导航数据"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SSR-006",
+      "titleZh": "Next.js 页面按异步参数解析导航目标，加载期间保留退路",
+      "titleEn": "Resolve Next.js page parameters before using a navigation target",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Next路由参数",
+        "重复页码",
+        "页面加载",
+        "站内导航"
+      ],
+      "keywordsEn": [
+        "Next.js searchParams",
+        "loading.tsx",
+        "route segment",
+        "interruptible navigation"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [
+          {
+            "name": "React",
+            "version": "19.x"
+          }
+        ],
+        "metaFrameworks": [
+          {
+            "name": "Next.js",
+            "version": "16.x (App Router)"
+          }
+        ],
+        "scenarios": [
+          "从订单列表深链接进入某一页，或在同一路由切换筛选"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SSR-007",
+      "titleZh": "写入确认后按数据依赖刷新列表、详情与汇总",
+      "titleEn": "Refresh dependent SSR views after a confirmed write",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "保存后列表没更新",
+        "缓存失效",
+        "汇总过期",
+        "写后回读"
+      ],
+      "keywordsEn": [
+        "stale list after save",
+        "invalidate",
+        "refreshNuxtData",
+        "revalidatePath",
+        "read after write"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "TypeScript 6.0 / ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [
+          {
+            "name": "Next.js",
+            "version": "16.x (App Router)"
+          },
+          {
+            "name": "Nuxt",
+            "version": "4.x"
+          },
+          {
+            "name": "SvelteKit",
+            "version": "3.x"
+          }
+        ],
+        "scenarios": [
+          "保存后详情已变，返回列表、角标或汇总页仍显示旧数据"
+        ]
+      },
+      "detailPath": "../rules/FE-SSR-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-001",
+      "titleZh": "使用外部响应数据前验证 HTTP 结果及数据契约",
+      "titleEn": "Validate HTTP outcomes and runtime data contracts before consuming external responses",
+      "level": "强制",
+      "codeSignals": [
+        "fetch",
+        "Content-Type",
+        "response.ok",
+        "JSON.parse"
+      ],
+      "keywordsZh": [
+        "数据契约",
+        "运行时校验",
+        "HTTP状态码",
+        "媒体类型",
+        "请求构造",
+        "响应体读取",
+        "AbortSignal",
+        "类型收窄",
+        "非法JSON",
+        "类型断言"
+      ],
+      "keywordsEn": [
+        "data contract",
+        "runtime validation",
+        "fetch response",
+        "Content-Type",
+        "media type",
+        "request construction",
+        "abort reason",
+        "body read error",
+        "type narrowing",
+        "invalid json",
+        "type assertion"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0 (strict)",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "Fetch API 与外部 JSON 接口响应消费",
+          "同源静态索引与按需详情 JSON 读取"
+        ]
+      },
+      "detailPath": "../rules/FE-API-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-002",
+      "titleZh": "非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试",
+      "titleEn": "Guard non-idempotent write operations against duplicate submission, enforce explicit timeouts, and forbid blind retries",
+      "level": "强制",
+      "codeSignals": [
+        "Idempotency-Key",
+        "isSubmitting"
+      ],
+      "keywordsZh": [
+        "防重复提交",
+        "非幂等写操作",
+        "请求超时",
+        "响应体超时",
+        "禁止盲重试",
+        "幂等键",
+        "结果未确认",
+        "AbortSignal"
+      ],
+      "keywordsEn": [
+        "duplicate submission guard",
+        "non-idempotent mutation",
+        "request timeout",
+        "body read timeout",
+        "no blind retry",
+        "idempotency key",
+        "outcome uncertain",
+        "abortsignal"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "worker",
+          "universal"
+        ],
+        "phases": [
+          "ssr",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "创建订单、扣款支付、提交审批、发券等非幂等写接口",
+          "慢网响应头/响应体超时中断、调用方主动取消与可重试读请求/真幂等写请求分级策略"
+        ]
+      },
+      "detailPath": "../rules/FE-API-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-003",
+      "titleZh": "让筛选、排序与翻页共用同一查询条件",
+      "titleEn": "Keep filters, ordering and continuation tokens in the same query",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "游标分页",
+        "空页续查",
+        "列表筛选",
+        "稳定排序",
+        "清空筛选",
+        "末页",
+        "分页查询"
+      ],
+      "keywordsEn": [
+        "cursor pagination",
+        "query filters",
+        "sort order",
+        "page token",
+        "empty page"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "按时间筛选的订单列表和支持游标续查的搜索结果"
+        ]
+      },
+      "detailPath": "../rules/FE-API-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-004",
+      "titleZh": "往返保留标识、金额、枚举和空值的业务含义",
+      "titleEn": "Preserve IDs, money, enum values and field presence on the wire",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "前后端契约",
+        "金额精度",
+        "长整型",
+        "空值",
+        "枚举",
+        "部分更新",
+        "字段映射"
+      ],
+      "keywordsEn": [
+        "integer precision",
+        "wire contract",
+        "unknown enum",
+        "patch semantics",
+        "missing fields"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "含长整型主键、金额字段或部分更新语义的详情与编辑接口"
+        ]
+      },
+      "detailPath": "../rules/FE-API-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-005",
+      "titleZh": "区分认证失效与权限拒绝，阻止跨身份重放",
+      "titleEn": "Distinguish authentication failures from denied access",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "登录失效",
+        "会话过期",
+        "权限拒绝",
+        "并发刷新",
+        "权限不足",
+        "401",
+        "403"
+      ],
+      "keywordsEn": [
+        "session expiry",
+        "unauthorized",
+        "forbidden",
+        "token refresh",
+        "permission denied"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "会话到期、并发刷新、账号或租户切换时的请求恢复"
+        ]
+      },
+      "detailPath": "../rules/FE-API-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-006",
+      "titleZh": "批量写入逐项核对，单独恢复失败项",
+      "titleEn": "Reconcile batch writes against the submitted IDs",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "批量操作",
+        "部分成功",
+        "批量审批",
+        "失败重试",
+        "结果未知",
+        "批量导入"
+      ],
+      "keywordsEn": [
+        "partial success",
+        "batch update",
+        "item reconciliation",
+        "pending job",
+        "failed rows"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "审批、批量导入与逐项返回处理结果的任务"
+        ]
+      },
+      "detailPath": "../rules/FE-API-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-007",
+      "titleZh": "上传按文件跟踪，区分传输、处理与可用",
+      "titleEn": "Track uploads through transfer, processing and availability",
+      "level": "强制",
+      "codeSignals": [
+        "FormData",
+        "multipart/form-data"
+      ],
+      "keywordsZh": [
+        "文件上传",
+        "分片上传",
+        "上传失败",
+        "上传进度",
+        "附件",
+        "取消上传"
+      ],
+      "keywordsEn": [
+        "file upload",
+        "multipart boundary",
+        "attachment",
+        "upload cancellation",
+        "resumable upload"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript",
+          "typescript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "多附件编辑、同名重传、分片合并和异步扫描"
+        ]
+      },
+      "detailPath": "../rules/FE-API-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-API-008",
+      "titleZh": "交付下载前核对响应，移除入口时回收对象 URL",
+      "titleEn": "Validate the file response and release temporary download URLs",
+      "level": "强制",
+      "codeSignals": [
+        "URL.createObjectURL",
+        "createObjectURL",
+        "URL.revokeObjectURL",
+        "revokeObjectURL",
+        "download"
+      ],
+      "keywordsZh": [
+        "文件下载",
+        "下载失败",
+        "导出报表",
+        "对象URL",
+        "资源释放",
+        "文件预览"
+      ],
+      "keywordsEn": [
+        "file download",
+        "export report",
+        "blob URL",
+        "revokeObjectURL",
+        "file preview"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "html"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "小型报表下载、二进制响应和浏览器内的临时 Blob 链接"
+        ]
+      },
+      "detailPath": "../rules/FE-API-008.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ASYNC-001",
+      "titleZh": "过期异步结果不得覆盖当前有效状态",
+      "titleEn": "Prevent stale asynchronous responses from overwriting active view state",
+      "level": "强制",
+      "codeSignals": [
+        "AbortController",
+        "AbortSignal",
+        "requestId"
+      ],
+      "keywordsZh": [
+        "竞态条件",
+        "过期请求",
+        "乱序响应",
+        "AbortController",
+        "请求代次",
+        "加载态保护"
+      ],
+      "keywordsEn": [
+        "race condition",
+        "stale response",
+        "out-of-order async",
+        "abort controller",
+        "request sequence",
+        "loading state"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "ES2022+",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "单视图展示最近一次有效选择或查询结果的异步加载",
+          "详情面板快速切换、搜索联想与筛选刷新"
+        ]
+      },
+      "detailPath": "../rules/FE-ASYNC-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-001",
+      "titleZh": "核心交互支持键盘及可见焦点",
+      "titleEn": "Ensure core interactions are keyboard operable with visible focus indicators",
+      "level": "强制",
+      "codeSignals": [
+        "role=\"dialog\"",
+        "aria-modal",
+        "Escape",
+        "focus()",
+        "tabindex"
+      ],
+      "keywordsZh": [
+        "弹窗焦点恢复",
+        "键盘导航",
+        "可见焦点",
+        "焦点恢复",
+        "无障碍",
+        "focus-visible",
+        "键盘陷阱",
+        "WCAG"
+      ],
+      "keywordsEn": [
+        "modal dialog",
+        "keyboard navigation",
+        "focus visible",
+        "focus management",
+        "accessibility",
+        "wcag 2.2",
+        "keyboard trap",
+        "native controls"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "typescript",
+          "javascript"
+        ],
+        "browserBaseline": "现代桌面与移动浏览器；P1 实测覆盖 Playwright Chromium 键盘导航与焦点恢复",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "检索、筛选、选择列表项、关联跳转、重试与清空等核心交互流程",
+          "动态按钮替换或隐藏后的焦点恢复与非抢占边界",
+          "模态弹窗的初始焦点、双向 Tab 循环与关闭后的焦点恢复"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-002",
+      "titleZh": "已显示的重要状态消息必须能够被辅助技术识别",
+      "titleEn": "Ensure displayed important status messages are programmatically determinable by assistive technologies",
+      "level": "强制",
+      "codeSignals": [
+        "aria-live",
+        "role=\"status\"",
+        "aria-busy"
+      ],
+      "keywordsZh": [
+        "状态消息",
+        "辅助技术",
+        "aria-live",
+        "role=status",
+        "role=alert",
+        "无障碍播报"
+      ],
+      "keywordsEn": [
+        "status messages",
+        "assistive technology",
+        "aria-live",
+        "role status",
+        "role alert",
+        "wcag 4.1.3"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "typescript",
+          "javascript"
+        ],
+        "browserBaseline": "支持 WAI-ARIA Live Regions 的现代浏览器；P1 仅通过 Chromium DOM/ARIA 语义检查，未进行真实读屏器实测",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "搜索结果计数与筛选变化反馈",
+          "异步加载中、空结果与请求失败提示"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-003",
+      "titleZh": "核心页面在 320px 宽度下应支持无二维滚动的响应式重排并尊重减少动效偏好",
+      "titleEn": "Support reflow without two-dimensional scrolling at 320 CSS pixels and respect prefers-reduced-motion",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "响应式重排",
+        "320px",
+        "二维滚动",
+        "减少动效",
+        "prefers-reduced-motion",
+        "WCAG 1.4.10",
+        "窄屏可用性"
+      ],
+      "keywordsEn": [
+        "reflow",
+        "320px viewport",
+        "two-dimensional scrolling",
+        "prefers-reduced-motion",
+        "reduced motion",
+        "wcag 1.4.10",
+        "responsive accessibility"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "css",
+          "html",
+          "typescript",
+          "javascript"
+        ],
+        "browserBaseline": "支持现代流式布局与 CSS Media Queries Level 5 prefers-reduced-motion 的桌面及移动浏览器；本仓实测覆盖 Playwright Chromium 1280px 与 320px 窄屏重排",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "文档页、检索页、表单页与详情页在 320px 窄屏或 400% 缩放下的单维重排",
+          "过渡动画、视差位移、平滑滚动与动态组件对减少动效系统偏好的响应"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-004",
+      "titleZh": "按任务选择菜单、下拉选择或可编辑组合框",
+      "titleEn": "Distinguish command menus, selects and editable comboboxes",
+      "level": "推荐",
+      "codeSignals": [
+        "role=\"combobox\"",
+        "aria-expanded",
+        "aria-activedescendant"
+      ],
+      "keywordsZh": [
+        "下拉框",
+        "菜单按钮",
+        "组合框",
+        "搜索建议",
+        "键盘操作",
+        "下拉菜单"
+      ],
+      "keywordsEn": [
+        "menu button",
+        "dropdown",
+        "combobox",
+        "autocomplete",
+        "keyboard navigation"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "表格行操作、下拉选择、搜索建议和导航展开"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-005",
+      "titleZh": "选项卡分开处理键盘焦点、激活与内容加载",
+      "titleEn": "Separate tab focus, activation and panel loading",
+      "level": "推荐",
+      "codeSignals": [
+        "role=\"tablist\"",
+        "role=\"tab\"",
+        "aria-selected"
+      ],
+      "keywordsZh": [
+        "选项卡",
+        "标签页",
+        "方向键",
+        "键盘焦点",
+        "面板切换"
+      ],
+      "keywordsEn": [
+        "tabs",
+        "tablist",
+        "manual activation",
+        "arrow keys",
+        "tabpanel"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "同页切换详情、历史记录与异步加载的面板"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-006",
+      "titleZh": "让名称、状态与对比度在不同主题下都可辨",
+      "titleEn": "Keep accessible names, states and contrast clear in every theme",
+      "level": "强制",
+      "codeSignals": [
+        "aria-pressed",
+        "contrast",
+        "prefers-color-scheme"
+      ],
+      "keywordsZh": [
+        "可访问名称",
+        "对比度",
+        "深色模式",
+        "颜色",
+        "图标按钮",
+        "读屏"
+      ],
+      "keywordsEn": [
+        "accessible name",
+        "contrast ratio",
+        "dark mode",
+        "label in name",
+        "icon button"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "css"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "有可见文案或图标的控件、状态标签与可切换主题的页面"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-007",
+      "titleZh": "让触控目标可命中，软键盘出现后仍能完成任务",
+      "titleEn": "Keep touch targets usable when the virtual keyboard opens",
+      "level": "推荐",
+      "codeSignals": [
+        "inputmode",
+        "virtual keyboard",
+        "touch target"
+      ],
+      "keywordsZh": [
+        "触控目标",
+        "移动端适配",
+        "软键盘",
+        "窄屏",
+        "底部操作栏",
+        "拖拽排序"
+      ],
+      "keywordsEn": [
+        "touch target",
+        "virtual keyboard",
+        "mobile form",
+        "dragging alternative",
+        "sticky footer"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "移动端长表单、固定操作栏、拖动排序和密集行操作"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-A11Y-008",
+      "titleZh": "按背景是否可操作决定抽屉焦点与关闭行为",
+      "titleEn": "Choose drawer focus behavior based on background availability",
+      "level": "推荐",
+      "codeSignals": [
+        "drawer",
+        "inert",
+        "tabindex"
+      ],
+      "keywordsZh": [
+        "抽屉",
+        "焦点接续",
+        "侧栏",
+        "弹窗",
+        "模态与非模态",
+        "还焦"
+      ],
+      "keywordsEn": [
+        "drawer",
+        "focus restoration",
+        "non-modal panel",
+        "modal dialog",
+        "breakpoint"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "移动端筛选抽屉、桌面详情侧栏及断点切换"
+        ]
+      },
+      "detailPath": "../rules/FE-A11Y-008.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-001",
+      "titleZh": "可恢复错误应尽量保留必要上下文并提供恢复入口",
+      "titleEn": "Preserve essential context and provide a recovery entry on recoverable errors",
+      "level": "推荐",
+      "codeSignals": [
+        "disabled",
+        "isSubmitting",
+        "pending"
+      ],
+      "keywordsZh": [
+        "错误恢复",
+        "保留上下文",
+        "重试入口",
+        "空状态区分",
+        "交互体验"
+      ],
+      "keywordsEn": [
+        "error recovery",
+        "preserve context",
+        "retry action",
+        "empty state",
+        "user experience"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript",
+          "html",
+          "css"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "数据检索、详情加载与表单提交的可恢复错误反馈",
+          "空结果状态与错误状态区分"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-002",
+      "titleZh": "业务表单提交必须提供可理解校验、错误定位关联、提交中状态反馈与重复提交防护",
+      "titleEn": "Business form submissions must provide understandable validation, field-error association, in-flight feedback, and duplicate submission protection",
+      "level": "强制",
+      "codeSignals": [
+        "requestSubmit",
+        "aria-invalid",
+        "isSubmitting"
+      ],
+      "keywordsZh": [
+        "表单校验",
+        "错误定位",
+        "提交中状态",
+        "重复提交防护",
+        "aria-describedby",
+        "aria-invalid",
+        "业务表单"
+      ],
+      "keywordsEn": [
+        "form validation",
+        "error association",
+        "submitting state",
+        "duplicate submission guard",
+        "aria-describedby",
+        "aria-invalid",
+        "business form"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "typescript",
+          "javascript",
+          "css"
+        ],
+        "browserBaseline": "现代桌面与移动浏览器（基于原生 HTML 表单语义与 WAI-ARIA 状态消息约定）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "登录、注册、资料编辑、订单创建与配置保存等业务表单提交",
+          "客户端即时校验、服务端字段错误回填与提交防重控制"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-003",
+      "titleZh": "让页面层级和操作名称服务当前任务",
+      "titleEn": "Make the current task, object and next action easy to identify",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "信息层级",
+        "主次操作",
+        "按钮文案",
+        "冗余说明",
+        "卡片",
+        "视觉干扰"
+      ],
+      "keywordsEn": [
+        "visual hierarchy",
+        "primary action",
+        "button copy",
+        "clutter",
+        "dashboard"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "css"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "审批页、工作台、详情页与具有多个操作区域的编辑页"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-004",
+      "titleZh": "按草稿是否真正变化处理取消和离开",
+      "titleEn": "Protect unsaved edits when users cancel or leave",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "未保存离开",
+        "取消编辑",
+        "草稿恢复",
+        "离开提醒",
+        "返回拦截"
+      ],
+      "keywordsEn": [
+        "unsaved changes",
+        "dirty form",
+        "discard draft",
+        "beforeunload",
+        "navigation guard"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "新增和编辑共用表单、路由跳转、抽屉取消及浏览器离开页面"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-005",
+      "titleZh": "让表格选中项跟随业务记录，明确批量操作范围",
+      "titleEn": "Bind selection to records and show the scope of bulk actions",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "批量选择",
+        "表格排序",
+        "列表稳定身份",
+        "跨页全选",
+        "勾选错位",
+        "批量操作"
+      ],
+      "keywordsEn": [
+        "bulk selection",
+        "sortable table",
+        "select all",
+        "row identity",
+        "cross-page selection"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "待审批表格、跨页多选与筛选后批量操作"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-006",
+      "titleZh": "按后果设计确认、撤销和最终反馈",
+      "titleEn": "Choose confirmation or undo according to the actual consequences",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "危险操作",
+        "删除确认",
+        "撤销",
+        "成功反馈",
+        "二次确认",
+        "不可逆"
+      ],
+      "keywordsEn": [
+        "destructive action",
+        "undo",
+        "confirmation",
+        "delete record",
+        "irreversible"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "删除数据、撤销权限、批量送审和产生法律或资金承诺的操作"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-007",
+      "titleZh": "让翻译、方向与主题变化保留操作含义",
+      "titleEn": "Preserve meaning across locales, text directions and themes",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "国际化",
+        "多语言",
+        "双向文本",
+        "长译文",
+        "主题切换",
+        "长文本"
+      ],
+      "keywordsEn": [
+        "internationalization",
+        "localization",
+        "RTL",
+        "bidirectional text",
+        "long translation",
+        "theme switching"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "javascript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "国际化后台、深浅主题、双向文本和用户生成的长内容"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-007.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-UX-008",
+      "titleZh": "按当前任务区分等待、空结果、失败和完成",
+      "titleEn": "Make loading, empty, failed and completed states unambiguous",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "加载状态",
+        "空状态",
+        "首次使用",
+        "无结果",
+        "任务进度",
+        "操作反馈",
+        "失败恢复"
+      ],
+      "keywordsEn": [
+        "empty state",
+        "loading state",
+        "success feedback",
+        "progress",
+        "error recovery"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "javascript",
+          "typescript",
+          "html"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "搜索结果、异步报表、任务列表和局部刷新"
+        ]
+      },
+      "detailPath": "../rules/FE-UX-008.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-PERF-001",
+      "titleZh": "依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强",
+      "titleEn": "Base Web platform feature adoption and progressive enhancement on Web Baseline and target browser baselines",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Web Baseline",
+        "浏览器兼容性",
+        "渐进增强",
+        "特性探测",
+        "构建目标",
+        "兼容性边界"
+      ],
+      "keywordsEn": [
+        "web baseline",
+        "browser compatibility",
+        "progressive enhancement",
+        "feature detection",
+        "build target",
+        "widely available"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "client-runtime",
+          "delivery"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "javascript",
+          "typescript"
+        ],
+        "browserBaseline": "以项目明确登记的目标浏览器基线与 Web Platform Baseline（Widely Available / Newly Available）口径为准",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "引入现代 CSS 属性、DOM/Web API 或运行时能力前的兼容性判定",
+          "基于特性探测的渐进增强、轻量化回退与构建目标口径管理"
+        ]
+      },
+      "detailPath": "../rules/FE-PERF-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-PERF-002",
+      "titleZh": "使用 Core Web Vitals 区分现场数据与实验室测量并按量化瓶颈优化",
+      "titleEn": "Use Core Web Vitals to distinguish field RUM from lab measurements and optimize quantified bottlenecks",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Core Web Vitals",
+        "LCP",
+        "INP",
+        "CLS",
+        "现场数据",
+        "RUM",
+        "实验室测量",
+        "性能优化"
+      ],
+      "keywordsEn": [
+        "core web vitals",
+        "lcp",
+        "inp",
+        "cls",
+        "rum field data",
+        "lab measurement",
+        "lighthouse",
+        "performance"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "delivery"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "javascript",
+          "typescript"
+        ],
+        "browserBaseline": "支持 PerformanceObserver 与现代加载/渲染指标采集的浏览器；具体指标在各引擎中的支持深度须以实测为准",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "首屏核心内容加载（LCP）、交互响应延迟（INP）与视觉布局稳定性（CLS）评估",
+          "线上 RUM 指标监控、本地实验室诊断与资源加载优先级优化"
+        ]
+      },
+      "detailPath": "../rules/FE-PERF-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-PERF-003",
+      "titleZh": "事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放",
+      "titleEn": "Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit",
+      "level": "强制",
+      "codeSignals": [
+        "addEventListener",
+        "removeEventListener",
+        "onUnmounted",
+        "setInterval",
+        "setTimeout",
+        "clearInterval",
+        "clearTimeout",
+        "IntersectionObserver",
+        "ResizeObserver",
+        "disconnect"
+      ],
+      "keywordsZh": [
+        "内存泄漏",
+        "对称释放",
+        "AbortController",
+        "事件监听器清理",
+        "定时器回收",
+        "Observer断开",
+        "僵尸回调"
+      ],
+      "keywordsEn": [
+        "memory leak",
+        "resource disposal",
+        "abortcontroller",
+        "event listener cleanup",
+        "timer cleanup",
+        "observer disconnect",
+        "zombie callback"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "ES2022+",
+        "browserBaseline": "支持 AbortController、AbortSignal 及 addEventListener signal 选项的现代浏览器与 Node.js 运行时",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "window/document 全局事件监听、定时器、ResizeObserver/IntersectionObserver/MutationObserver 生命周期管理",
+          "组件卸载、路由切换与控制器销毁时的在途异步请求中止与僵尸回调防护"
+        ]
+      },
+      "detailPath": "../rules/FE-PERF-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-PERF-004",
+      "titleZh": "让首屏关键资源尽早被发现，延后屏外开销",
+      "titleEn": "Prioritize the actual first view",
+      "level": "推荐",
+      "codeSignals": [
+        "loading=\"lazy\"",
+        "fetchpriority"
+      ],
+      "keywordsZh": [
+        "图片",
+        "字体",
+        "首屏",
+        "懒加载",
+        "预加载"
+      ],
+      "keywordsEn": [
+        "LCP image",
+        "font swap",
+        "lazy loading",
+        "resource priority"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "javascript",
+          "typescript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "商品详情、新闻封面和首屏含大图的活动页"
+        ]
+      },
+      "detailPath": "../rules/FE-PERF-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-PERF-005",
+      "titleZh": "把输入延迟追到长任务、列表渲染或模块加载",
+      "titleEn": "Locate the work behind delayed input",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "长任务",
+        "大列表",
+        "虚拟滚动",
+        "代码拆分",
+        "包体积"
+      ],
+      "keywordsEn": [
+        "long task",
+        "virtual list",
+        "code splitting",
+        "bundle size"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "javascript",
+          "typescript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "导入预览、大列表筛选、低端机首次打开分析面板"
+        ]
+      },
+      "detailPath": "../rules/FE-PERF-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-001",
+      "titleZh": "不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点",
+      "titleEn": "Render untrusted text as plain text by default and forbid unsanitized writes to dangerous HTML sinks",
+      "level": "强制",
+      "codeSignals": [
+        "innerHTML",
+        "dangerouslySetInnerHTML",
+        "v-html"
+      ],
+      "keywordsZh": [
+        "XSS防护",
+        "纯文本渲染",
+        "textContent",
+        "innerHTML",
+        "dangerouslySetInnerHTML",
+        "v-html",
+        "白名单净化"
+      ],
+      "keywordsEn": [
+        "xss prevention",
+        "plain text rendering",
+        "textcontent",
+        "innerhtml",
+        "dangerouslysetinnerhtml",
+        "html sanitization",
+        "allowlist"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "ssr",
+          "hydration",
+          "client-runtime"
+        ],
+        "languages": [
+          "html",
+          "javascript",
+          "typescript"
+        ],
+        "browserBaseline": "所有现代桌面与移动浏览器及主流前端模板渲染引擎（原生 DOM、React、Vue、Angular、Svelte）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "用户输入、URL 查询参数、API 响应文案与 Markdown 摘要渲染",
+          "受控富文本片段展示与动态外部链接 href 绑定"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-002",
+      "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界",
+      "titleEn": "Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "前端密钥安全",
+        "公开环境变量",
+        "构建产物边界",
+        "noopener noreferrer",
+        "日志脱敏",
+        "凭据保护",
+        "前端安全"
+      ],
+      "keywordsEn": [
+        "frontend secrets",
+        "public env vars",
+        "bundle exposure",
+        "noopener noreferrer",
+        "log redaction",
+        "credential boundary",
+        "frontend security"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "ssr",
+          "client-runtime",
+          "delivery"
+        ],
+        "languages": [
+          "typescript",
+          "javascript",
+          "html"
+        ],
+        "browserBaseline": "所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发",
+          "外部链接新窗口打开（target=\"_blank\"）与前端日志/错误遥测敏感头脱敏"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-003",
+      "titleZh": "把登录回跳和跳转参数限制在获准目标内",
+      "titleEn": "Restrict return destinations",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "登录回跳",
+        "开放重定向",
+        "外链",
+        "白名单"
+      ],
+      "keywordsEn": [
+        "return URL",
+        "open redirect",
+        "deep link"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "ssr",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "登录后回跳、通知深链、跨系统导航"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-004",
+      "titleZh": "区分登录凭据、跨站写入防护与资源授权",
+      "titleEn": "Separate session transport, CSRF and authorization",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "会话",
+        "跨域",
+        "权限",
+        "本地存储",
+        "跨站请求"
+      ],
+      "keywordsEn": [
+        "CSRF",
+        "CORS",
+        "HttpOnly",
+        "session cookie",
+        "localStorage"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "ssr",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "使用 Cookie 会话的管理站点、跨源 API 和权限切换"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-005",
+      "titleZh": "对文件接收、读取和预览分别设防",
+      "titleEn": "Authorize file access and isolate previews",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "附件",
+        "文件预览",
+        "下载授权",
+        "上传安全"
+      ],
+      "keywordsEn": [
+        "file preview",
+        "attachment",
+        "content type",
+        "upload security"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "ssr",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "工单附件、文档预览和受限下载"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-SEC-006",
+      "titleZh": "为第三方脚本限定权限、数据和退出路径",
+      "titleEn": "Bound third-party script privileges",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "第三方脚本",
+        "埋点",
+        "供应链",
+        "完整性"
+      ],
+      "keywordsEn": [
+        "third party script",
+        "analytics",
+        "SRI",
+        "CSP"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "ssr",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "埋点、客服窗口、图表 CDN 与标签管理器"
+        ]
+      },
+      "detailPath": "../rules/FE-SEC-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ENG-001",
+      "titleZh": "锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装",
+      "titleEn": "Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Node LTS",
+        "锁文件",
+        "npm ci",
+        "可复现构建",
+        "包管理器",
+        "禁止强装"
+      ],
+      "keywordsEn": [
+        "node lts",
+        "lockfile",
+        "npm ci",
+        "reproducible build",
+        "package manager",
+        "no legacy peer deps"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "build",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "前端工程初始化、依赖升级与跨成员开发环境对齐",
+          "CI/CD 流水线干净安装与可复现构建交付"
+        ]
+      },
+      "detailPath": "../rules/FE-ENG-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ENG-002",
+      "titleZh": "明确构建编译目标、运行时能力与环境变量边界并审慎引入第三方依赖",
+      "titleEn": "Separate build targets, runtime capabilities, and env boundaries while governing third-party dependencies",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "构建目标",
+        "运行时能力",
+        "Baseline",
+        "环境变量边界",
+        "第三方依赖治理",
+        "开源许可证"
+      ],
+      "keywordsEn": [
+        "build target",
+        "runtime capability",
+        "web platform baseline",
+        "env variable boundary",
+        "dependency governance",
+        "license compliance"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "delivery"
+        ],
+        "languages": [
+          "typescript",
+          "javascript",
+          "css",
+          "any"
+        ],
+        "browserBaseline": "Baseline Widely Available（能力评估参考；语法编译目标不等于实机多浏览器验证）",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "浏览器兼容基线声明、构建目标配置与运行时 Web API 降级策略",
+          "客户端公开构建变量与服务端敏感配置隔离",
+          "新增第三方前端依赖的必要性、许可证与供应链维护评审"
+        ]
+      },
+      "detailPath": "../rules/FE-ENG-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ENG-003",
+      "titleZh": "按实际安装边界评估依赖和升级",
+      "titleEn": "Evaluate dependencies at their installation boundary",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "依赖治理",
+        "许可证",
+        "升级",
+        "锁文件"
+      ],
+      "keywordsEn": [
+        "dependency review",
+        "license",
+        "peer dependencies",
+        "upgrade"
+      ],
+      "scope": {
+        "hosts": [
+          "node"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "新引入日期库、UI 套件、构建插件或升级框架"
+        ]
+      },
+      "detailPath": "../rules/FE-ENG-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ENG-004",
+      "titleZh": "从最终部署清单核对环境值和源码映射",
+      "titleEn": "Verify public configuration and source maps at delivery",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "环境变量",
+        "源码映射",
+        "生产构建",
+        "产物"
+      ],
+      "keywordsEn": [
+        "source map",
+        "sourcemap",
+        "production build",
+        "environment variable"
+      ],
+      "scope": {
+        "hosts": [
+          "node"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "多环境构建、同包推广与错误监控符号化"
+        ]
+      },
+      "detailPath": "../rules/FE-ENG-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ARCH-001",
+      "titleZh": "明确领域模块边界、单向依赖与稳定公共导出入口",
+      "titleEn": "Define domain module boundaries, unidirectional dependencies, and stable public exports",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "模块边界",
+        "单向依赖",
+        "公共导出入口",
+        "深层导入",
+        "循环依赖",
+        "架构分层"
+      ],
+      "keywordsEn": [
+        "module boundary",
+        "unidirectional dependency",
+        "public exports",
+        "deep internal import",
+        "circular dependency",
+        "layered architecture"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "中大型前端应用的目录分层与业务领域模块组织",
+          "共享基础包与业务特性模块的公共导出契约治理"
+        ]
+      },
+      "detailPath": "../rules/FE-ARCH-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ARCH-002",
+      "titleZh": "按真实依赖与复用边界选择仓型隔离策略并优先渐进演进",
+      "titleEn": "Choose repository isolation topology by real dependency boundaries and prefer incremental evolution",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "Monorepo",
+        "Workspace",
+        "独立子工程隔离",
+        "渐进演进",
+        "存量迁移",
+        "仓库拓扑"
+      ],
+      "keywordsEn": [
+        "monorepo",
+        "workspace",
+        "subproject isolation",
+        "incremental evolution",
+        "legacy migration",
+        "repository topology"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "build",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "单应用向多应用或共享组件库演进时的仓库拓扑选型",
+          "存在框架主版本或工具链冲突的存量前端项目渐进迁移"
+        ]
+      },
+      "detailPath": "../rules/FE-ARCH-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ARCH-003",
+      "titleZh": "把地址、请求和页面状态的裁决分开",
+      "titleEn": "Assign route, request and view decisions once",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "路由",
+        "页面组织",
+        "请求层",
+        "状态层",
+        "历史回退"
+      ],
+      "keywordsEn": [
+        "routing",
+        "request layer",
+        "view state",
+        "browser history"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "列表与详情联动、可分享筛选、跨入口返回恢复"
+        ]
+      },
+      "detailPath": "../rules/FE-ARCH-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-ARCH-004",
+      "titleZh": "以消费者行为约束设计系统的变更",
+      "titleEn": "Review design-system changes through consumers",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "设计系统",
+        "公共组件",
+        "跨入口",
+        "回归"
+      ],
+      "keywordsEn": [
+        "design system",
+        "shared component",
+        "consumer regression"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "authoring"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "合并重复弹窗、修改公共组件默认值或替换语义色"
+        ]
+      },
+      "detailPath": "../rules/FE-ARCH-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TEST-001",
+      "titleZh": "使用可控 Promise 构造稳定的异步时序测试",
+      "titleEn": "Use controllable Promises to construct deterministic asynchronous ordering tests",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "可控Promise",
+        "异步时序测试",
+        "Deferred",
+        "确定性测试",
+        "乱序验证",
+        "Vitest"
+      ],
+      "keywordsEn": [
+        "controllable promise",
+        "deferred promise",
+        "deterministic async test",
+        "race condition testing",
+        "vitest",
+        "playwright route"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "browser",
+          "universal"
+        ],
+        "phases": [
+          "test"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0 (strict)",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "并发请求乱序、过期失败、加载态保护与 A-B-A 切换的单元测试",
+          "消除依赖固定 sleep 等待的脆弱异步测试"
+        ]
+      },
+      "detailPath": "../rules/FE-TEST-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TEST-002",
+      "titleZh": "自动化测试围绕用户可见行为与真实契约断言并严守 Mock 边界",
+      "titleEn": "Assert user-visible behavior and real contracts with strict test isolation and mock boundaries",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "用户可见行为断言",
+        "测试隔离",
+        "Mock边界",
+        "真实浏览器E2E",
+        "禁止路由吞错",
+        "Playwright"
+      ],
+      "keywordsEn": [
+        "user-visible assertions",
+        "test isolation",
+        "mock boundary",
+        "real browser e2e",
+        "route error handling",
+        "playwright"
+      ],
+      "scope": {
+        "hosts": [
+          "browser",
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "languageVersion": "ES2022+ / TypeScript 6.0 (strict)",
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "单元测试、组件测试与真实浏览器 E2E 断言设计与用例隔离",
+          "Playwright 真实同源主流程验收与可控网络故障注入分层治理"
+        ]
+      },
+      "detailPath": "../rules/FE-TEST-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TEST-003",
+      "titleZh": "按可能出错的位置选择测试层次",
+      "titleEn": "Choose a test boundary that can expose the failure",
+      "level": "推荐",
+      "codeSignals": [],
+      "keywordsZh": [
+        "测试分层",
+        "组件测试",
+        "集成测试",
+        "焦点循环",
+        "窄屏"
+      ],
+      "keywordsEn": [
+        "test pyramid",
+        "component test",
+        "integration test",
+        "focus trap"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "browser"
+        ],
+        "phases": [
+          "test"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "筛选分页、表单提示、弹窗键盘与跨页批量操作"
+        ]
+      },
+      "detailPath": "../rules/FE-TEST-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TEST-004",
+      "titleZh": "用独立读回验证写入和重复副作用",
+      "titleEn": "Check writes through independent observations",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "真实写入",
+        "业务终态",
+        "回执丢失",
+        "副作用"
+      ],
+      "keywordsEn": [
+        "postcondition",
+        "read back",
+        "lost receipt",
+        "side effect"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "browser"
+        ],
+        "phases": [
+          "test"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "新增、删除、审批、异步导出和操作回执丢失"
+        ]
+      },
+      "detailPath": "../rules/FE-TEST-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-TEST-005",
+      "titleZh": "分开控制页面时钟和请求完成顺序",
+      "titleEn": "Control the clock independently of network completion",
+      "level": "参考",
+      "codeSignals": [],
+      "keywordsZh": [
+        "防抖",
+        "时钟",
+        "固定等待",
+        "乱序"
+      ],
+      "keywordsEn": [
+        "debounce",
+        "fake timers",
+        "clock",
+        "race condition"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "browser"
+        ],
+        "phases": [
+          "test"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "搜索防抖、会话倒计时、到期刷新和请求竞态"
+        ]
+      },
+      "detailPath": "../rules/FE-TEST-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-AGT-001",
+      "titleZh": "AI 交付必须区分已验证结果和未验证行为",
+      "titleEn": "AI deliverables must clearly separate verified outcomes from unverified behaviors",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "AI交付",
+        "验证证据",
+        "未验证披露",
+        "禁止夸大",
+        "独立审核",
+        "真实性红线"
+      ],
+      "keywordsEn": [
+        "ai delivery",
+        "verification evidence",
+        "unverified disclosure",
+        "honesty guardrail",
+        "auditability"
+      ],
+      "scope": {
+        "hosts": [
+          "universal"
+        ],
+        "phases": [
+          "delivery",
+          "test"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "AI Coding Agent 代码变更交付、缺陷修复与自检报告",
+          "独立技术审核交接与回归验收"
+        ]
+      },
+      "detailPath": "../rules/FE-AGT-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-AGT-002",
+      "titleZh": "AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系",
+      "titleEn": "AI agents must verify target repository stack, versions, and design system before coding",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "AI协同",
+        "环境核对",
+        "Step-0",
+        "禁止猜测技术栈",
+        "复用设计变量",
+        "禁止平行体系"
+      ],
+      "keywordsEn": [
+        "ai collaboration",
+        "preflight verification",
+        "stack detection",
+        "design tokens reuse",
+        "no parallel ui system",
+        "agentskills"
+      ],
+      "scope": {
+        "hosts": [
+          "universal"
+        ],
+        "phases": [
+          "authoring",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "AI Coding Agent 接手既有前端项目实施需求开发、缺陷修复与界面改版",
+          "通过项目 AGENTS.md 与 Agent Skill 引导改动前环境核对（Step-0）"
+        ]
+      },
+      "detailPath": "../rules/FE-AGT-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-AGT-003",
+      "titleZh": "AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案",
+      "titleEn": "AI-generated UI must deliver real interactions, all five UI states, keyboard accessibility, and functional copy",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "AI生成界面",
+        "完整五态",
+        "禁止死按钮",
+        "禁止虚假保存",
+        "键盘可访问性",
+        "去装饰化文案"
+      ],
+      "keywordsEn": [
+        "ai generated ui",
+        "five ui states",
+        "no dead buttons",
+        "no fake save",
+        "keyboard operability",
+        "concise ui copy"
+      ],
+      "scope": {
+        "hosts": [
+          "browser"
+        ],
+        "phases": [
+          "authoring",
+          "client-runtime",
+          "delivery"
+        ],
+        "languages": [
+          "html",
+          "css",
+          "javascript",
+          "typescript"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "AI Coding Agent 生成或改造表单、列表、检索面板、配置页与弹窗界面",
+          "拦截“表面完整但点击无效”的空壳 UI、虚假保存提示与堆砌式装饰文案"
+        ]
+      },
+      "detailPath": "../rules/FE-AGT-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-AGT-004",
+      "titleZh": "逐个追踪真实动作、数据来源和完成凭据",
+      "titleEn": "Trace controls to actual effects",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "假保存",
+        "假上传",
+        "假删除",
+        "假导出",
+        "假数据",
+        "无效按钮",
+        "业务结果"
+      ],
+      "keywordsEn": [
+        "fake save",
+        "fake upload",
+        "fake export",
+        "dead button",
+        "mock data",
+        "false success"
+      ],
+      "scope": {
+        "hosts": [
+          "universal",
+          "browser",
+          "node"
+        ],
+        "phases": [
+          "authoring",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "验收 AI 生成的后台页面、上传、导出、删除及保存操作"
+        ]
+      },
+      "detailPath": "../rules/FE-AGT-004.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-AGT-005",
+      "titleZh": "先查复用和影响范围，再接受生成的改动",
+      "titleEn": "Bound generated changes by reuse and impact",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "重复封装",
+        "内联样式",
+        "过度重构",
+        "裁剪页面",
+        "徽章",
+        "版本错配"
+      ],
+      "keywordsEn": [
+        "scope creep",
+        "duplicate client",
+        "inline style",
+        "clipping",
+        "design tokens"
+      ],
+      "scope": {
+        "hosts": [
+          "universal",
+          "browser",
+          "node"
+        ],
+        "phases": [
+          "authoring",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "在已有工程中用 AI 改造页面、复用组件或调整响应式布局"
+        ]
+      },
+      "detailPath": "../rules/FE-AGT-005.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-AGT-006",
+      "titleZh": "让独立审核、授权修复与复验各有依据",
+      "titleEn": "Keep independent review distinct from repair",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "独立审核",
+        "只读",
+        "复验",
+        "关闭条件",
+        "弱化断言",
+        "虚假通过"
+      ],
+      "keywordsEn": [
+        "read-only review",
+        "retest",
+        "weakened assertions",
+        "evidence"
+      ],
+      "scope": {
+        "hosts": [
+          "universal",
+          "browser",
+          "node"
+        ],
+        "phases": [
+          "authoring",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "AI 代码独立审核、缺陷整改和发布前复核"
+        ]
+      },
+      "detailPath": "../rules/FE-AGT-006.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-GATE-001",
+      "titleZh": "自动化检查器映射必须由唯一事实源驱动并如实标注覆盖程度",
+      "titleEn": "Drive automated checker mappings from the single source of truth with honest coverage labels",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "唯一事实源",
+        "检查器映射",
+        "覆盖程度标注",
+        "门禁矩阵",
+        "禁止夸大覆盖",
+        "人工评审边界"
+      ],
+      "keywordsEn": [
+        "single source of truth",
+        "checker mapping",
+        "coverage honesty",
+        "gate matrix",
+        "no coverage overclaiming",
+        "manual review boundary"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "build",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "规范手册唯一事实源（handbook/）向门禁矩阵、规则字典与夹具清单的确定性派生",
+          "团队质量门禁覆盖率核算与自动化/人工评审分工边界声明"
+        ]
+      },
+      "detailPath": "../rules/FE-GATE-001.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-GATE-002",
+      "titleZh": "质量门禁必须通过正反例夹具、有效配置探针与真实非零退出码防伪",
+      "titleEn": "Prevent false-green quality gates with paired fixtures, effective config probes, and real non-zero exit codes",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "质量门禁防伪",
+        "正反例夹具",
+        "有效配置探针",
+        "非零退出码",
+        "禁止假通过",
+        "禁止降级忽略"
+      ],
+      "keywordsEn": [
+        "quality gate anti-falsification",
+        "paired fixtures",
+        "effective config probe",
+        "non-zero exit code",
+        "no false green",
+        "no silent ignore"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "build",
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "javascript",
+          "typescript",
+          "css",
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "ESLint、typescript-eslint 与 Stylelint 规则配置维护及回归防伪",
+          "本地统一验证命令（verify）与 CI 阻断流水线的真实失败传播治理"
+        ]
+      },
+      "detailPath": "../rules/FE-GATE-002.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    },
+    {
+      "id": "FE-GATE-003",
+      "titleZh": "把检查结果绑定到候选、范围和执行条件",
+      "titleEn": "Tie each gate result to the candidate and scope",
+      "level": "强制",
+      "codeSignals": [],
+      "keywordsZh": [
+        "质量门禁",
+        "选择性测试",
+        "跳过",
+        "断言弱化",
+        "假通过"
+      ],
+      "keywordsEn": [
+        "test filtering",
+        "false green",
+        "test discovery",
+        "quality gate"
+      ],
+      "scope": {
+        "hosts": [
+          "node",
+          "universal"
+        ],
+        "phases": [
+          "test",
+          "delivery"
+        ],
+        "languages": [
+          "any"
+        ],
+        "frameworks": [],
+        "metaFrameworks": [],
+        "scenarios": [
+          "本地自检、增量回归、CI 分片与发布候选复核"
+        ]
+      },
+      "detailPath": "../rules/FE-GATE-003.md",
+      "detailPathBase": "relative to references/00-signal-router.json"
+    }
+  ]
+}

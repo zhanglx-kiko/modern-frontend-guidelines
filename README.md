@@ -26,7 +26,7 @@
 
 1. **结构化唯一事实源（SSoT）**：全部 **20** 个章节、22 个受控领域、**122** 条正式规则与 170 条来源登记（外部 169 条，已核验 169 条，内部 LX 1 条）均维护在 `handbook/`，受 `schemas/*.schema.json`（Ajv 8.20.0）与 `scripts/lib/rule-validator.mjs` 严格校验。
 2. **122 条正式生效规则**：覆盖 **67 条【强制】**、**47 条【推荐】**、**8 条【参考】**，贯穿通用编程、HTML/DOM、CSS 现代布局、JavaScript、TypeScript、组件数据流、React 19、Vue 3.5、Angular 22、Svelte 5、Next.js/Nuxt/SvelteKit SSR、API 契约与异步竞态、UI/无障碍、兼容与性能、安全编码、Node 工程环境、架构治理、自动化测试、AI 协同编码与可执行门禁。
-3. **确定性派生产物与只读零漂移校验**：`npm run generate` 从 `handbook/` 一键确定性生成根目录完整中文手册、`generated/`（规则字典、英文速查、门禁映射、Explorer 索引与 122 份详情 JSON）、`skills/modern-frontend-guidelines/references/`（11 份离线切片）以及 `site/guide/` 与 `site/en/rule-reference.md`（VitePress 全部 20 章与英文速查页）；`npm run check:generated` 以只读模式检查零漂移、零缺失、零多余文件。
+3. **确定性派生产物与只读零漂移校验**：`npm run generate` 从 `handbook/` 一键生成 284 份确定性产物，包括根目录完整中文手册、`generated/`（规则字典、英文速查、门禁映射、Explorer 索引与 122 份详情 JSON）、Skill 的 10 份章节切片、1 份字典、122 张单条规则卡与机器路由 JSON，以及 `site/guide/` 和 `site/en/rule-reference.md`；`npm run check:generated` 以只读模式检查零漂移、零缺失、零多余文件。
 4. **真实静态检查器与正反例内存探针**：集成 ESLint 10.17、typescript-eslint 8.76（真实类型感知、`ignoreVoid: false`）、Stylelint 18.2、Prettier 3.10、`eslint-plugin-react-hooks` 7.1 与 `eslint-plugin-vue` 10.13，直接映射 **9 条正式规则（10 个检查器键）**，在普通环境与 `CI=true` 环境下通过 **21 份静态夹具（10 份正例、11 份反例）** 与生产路径内存探针逐项实测。
 5. **原生 TypeScript `Rule Explorer` 样板**：位于 [`examples/rule-explorer/`](./examples/rule-explorer/)，同源加载全部 122 条真实派生规则，支持 20 章下拉筛选、等级/中英文/紧凑编号检索、URL 查询恢复与历史前进后退、非法 URL 降级、复制编号与直达链接、Unicode 码点契约校验、单调令牌防竞态与 `320px`/`1280px` 键盘焦点恢复。
 6. **四大主流框架样板与分层渲染验证**：采用独立锁文件隔离依赖（见 [框架兼容性矩阵](./docs/framework-compatibility.md)），提供 [`examples/react-next/`](./examples/react-next/README.md)（React 19.3 + Next.js 16.5）、[`examples/vue-nuxt/`](./examples/vue-nuxt/README.md)（Vue 3.5 + Nuxt 4.7）、[`examples/angular/`](./examples/angular/README.md)（Angular 22.3 + `angular-eslint` 22.8）与 [`examples/svelte-kit/`](./examples/svelte-kit/README.md)（Svelte 5.61 + SvelteKit 3.5）。React/Next 与 Vue/Nuxt 的静态检查由根仓 ESLint 覆盖，Angular 和 SvelteKit 另有各自 lint。并发 SSR 隔离仅适用于 Next、Nuxt 与 SvelteKit，Angular 只做构建后的 CSR 静态预览，四套样板都执行类型检查、单测、构建和 Chromium 验收。
@@ -84,7 +84,7 @@ npm run verify:examples          # 依次实测 React/Next、Vue/Nuxt、Angular�
 
 ```bash
 npm run ci:all                   # 顺序在根仓与 5 个隔离子项目执行 npm ci（零 --force / --legacy-peer-deps）
-npm run generate                 # 从 handbook/ 确定性生成全部正式派生产物（161 份）
+npm run generate                 # 从 handbook/ 确定性生成全部正式派生产物（284 份）
 npm run check:generated          # 只读检查全部派生产物零漂移、无缺失、无多余文件
 npm run verify:rules             # 校验 handbook/ 规则、Schema、来源、关联与文件引用
 npm run verify:skills            # 校验独立离线 Agent Skill（含外部临时目录断链检验）

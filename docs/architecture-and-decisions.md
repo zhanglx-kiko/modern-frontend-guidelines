@@ -9,7 +9,7 @@
 ### ADR-01：采用“单条规则 Markdown + 结构化 Frontmatter + JSON 注册表”作为唯一事实源
 
 - **背景**：前端生态跨越 HTML、CSS、JS、TS、4 个主流组件框架、3 个元框架与浏览器/Node 双宿主，规则作用域维度远高于单一后端语言生态。
-- **决策**：采用 `handbook/rules/<domain>/FE-XXX-NNN.md` 搭配 `handbook/chapters.json`、`handbook/sources.json` 与 `schemas/*.schema.json` 作为唯一权威源，由 `scripts/generate.mjs` 确定性生成根目录完整中文手册、`generated/`、`skills/modern-frontend-guidelines/references/`、`site/guide/` 与 `site/en/rule-reference.md`。
+- **决策**：采用 `handbook/rules/<domain>/FE-XXX-NNN.md` 搭配 `handbook/chapters.json`、`handbook/sources.json` 与 `schemas/*.schema.json` 作为唯一权威源，由 `scripts/generate.mjs` 确定性生成根目录完整中文手册、`generated/`、`skills/modern-frontend-guidelines/references/`、`skills/modern-frontend-guidelines/rules/`、`site/guide/` 与 `site/en/rule-reference.md`。
 - **收益**：单条规则独立演化、便于 PR 评审与 Ajv Schema 校验；所有人类阅读物、机器字典、文档站页面与离线 Skill 切片共享同一权威源，通过只读 `npm run check:generated` 彻底消除漂移。
 
 ### ADR-02：首版锁定 TypeScript 6.0.3，不强行升级至 TypeScript 7.x
@@ -38,11 +38,11 @@
 - **背景**：VitePress 默认本地搜索对中文双字检索、去连字符规则编号（如 `fereact002`）以及含斜杠/连字符的工具规则键（如 `no-unsafe-finally`、`react-hooks/rules-of-hooks`）召回率不足，且构建期 `JSON.stringify(siteData)` 会剥离函数型 `tokenize` 配置。
 - **决策**：编写独立的 `site/.vitepress/search-tokenizer.mjs`，在 `site/.vitepress/config.mts`（构建期建索引）与 `site/.vitepress/theme/index.ts`（客户端 `enhanceApp` 解包挂载）共享同一配置，并为每条正式规则生成固定 `{#fe-xxx-nnn}` 锚点，默认配置 `/modern-frontend-guidelines/` 子路径并通过 Chromium 实测双语完整和紧凑 ID、业务词与工具键查询与 `320px` 移动端导航。
 
-### ADR-07：Agent Skill 与多 AI 工具模板采用“短规则常驻 + 离线切片按需加载”双层架构
+### ADR-07：Agent Skill 与多 AI 工具模板采用“精简模板与离线规则卡”双层架构
 
 - **决策**：
   - `ai/` 提供精炼的下游业务项目常驻模板（`AGENTS.md` / `AGENTS.en.md` / `CLAUDE.md` / Cursor `.mdc` / Copilot / Junie）和选用说明。双语九类任务提示词集中在 `skills/modern-frontend-guidelines/workflows.md`，供站点与离线用户共用；
-  - `skills/modern-frontend-guidelines/` 遵循 [Agent Skills 开放规范](https://agentskills.io/specification)，由 `npm run generate` 自动生成 11 份不含任何越界相对路径的内部 `references/*.md` 切片，并由 `npm run verify:skills` 在仓库外临时目录检验 100% 离线自包含与 1:1 规则覆盖。
+  - `skills/modern-frontend-guidelines/` 遵循 [Agent Skills 开放规范](https://agentskills.io/specification)，由 `npm run generate` 自动生成 10 份章节切片、1 份字典、122 张单条规则卡与机器路由 JSON；卡片提取执行摘要、适用条件及核验要点，按目标项目核对。字典与 JSON 共用代码信号，只读命中行或运行包内 `scripts/lookup.mjs`，需要完整条件时按卡片锚点提取单条原文，并由 `npm run verify:skills` 在仓库外临时目录检验 100% 离线自包含与 1:1 规则覆盖。
 
 ---
 
