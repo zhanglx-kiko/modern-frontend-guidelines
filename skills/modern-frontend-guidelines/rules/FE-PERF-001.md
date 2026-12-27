@@ -20,6 +20,6 @@
 
 **例外** 运行在单一受控内核的专用应用，或纯装饰性视觉增强特性，可按实际宿主版本或自然忽略原则放宽通用 Baseline 约束。
 
-**关联规则** [FE-AGT-001](./FE-AGT-001.md)、[FE-CSS-001](./FE-CSS-001.md)、[FE-ENG-002](./FE-ENG-002.md)
+**关联规则** [FE-AGT-001](./FE-AGT-001.md)、[FE-CSS-001](./FE-CSS-001.md)、[FE-ENG-002](./FE-ENG-002.md)、[FE-PERF-002](./FE-PERF-002.md)、[FE-PERF-006](./FE-PERF-006.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-PERF-001 原条款](../references/08-perf-security.md#fe-perf-001)，读到下一条规则前停止。

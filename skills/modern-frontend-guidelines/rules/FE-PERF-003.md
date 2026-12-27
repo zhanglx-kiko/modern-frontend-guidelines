@@ -1,4 +1,4 @@
-# FE-PERF-003 · Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit
+# FE-PERF-003 · Symmetrically dispose event listeners, timers, observers, object URLs, and in-flight requests on unmount or scope exit
 
 **执行摘要** 长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放。
 
@@ -24,6 +24,6 @@
 
 **例外** 仅当资源明确与应用整个文档生命周期完全一致且具备防重复注册幂等保护时，可随页面整体卸载交由宿主回收。
 
-**关联规则** [FE-API-008](./FE-API-008.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-VUE-002](./FE-VUE-002.md)、[FE-ANG-002](./FE-ANG-002.md)、[FE-SVELTE-002](./FE-SVELTE-002.md)
+**关联规则** [FE-API-008](./FE-API-008.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-REACT-003](./FE-REACT-003.md)、[FE-VUE-002](./FE-VUE-002.md)、[FE-ANG-002](./FE-ANG-002.md)、[FE-SVELTE-002](./FE-SVELTE-002.md)、[FE-PERF-002](./FE-PERF-002.md)、[FE-SEC-005](./FE-SEC-005.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

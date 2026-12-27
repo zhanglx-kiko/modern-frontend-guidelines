@@ -24,6 +24,6 @@
 
 **例外** 私有密钥禁止进入前端产物及前端日志脱敏红线不允许豁免；仅明确设计为公开分发的前端站点标识或受控同源协作弹窗存在适用界定说明。
 
-**关联规则** [FE-SEC-003](./FE-SEC-003.md)、[FE-SEC-004](./FE-SEC-004.md)、[FE-SEC-001](./FE-SEC-001.md)、[FE-SEC-005](./FE-SEC-005.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-002](./FE-SSR-002.md)、[FE-ENG-002](./FE-ENG-002.md)
+**关联规则** [FE-SEC-003](./FE-SEC-003.md)、[FE-SEC-004](./FE-SEC-004.md)、[FE-SEC-001](./FE-SEC-001.md)、[FE-SEC-005](./FE-SEC-005.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-002](./FE-SSR-002.md)、[FE-ENG-002](./FE-ENG-002.md)、[FE-SEC-006](./FE-SEC-006.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

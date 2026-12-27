@@ -25,6 +25,6 @@
 
 **例外** 不涉及异步或筛选的页面不需要全部状态。
 
-**关联规则** [FE-UX-001](./FE-UX-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)、[FE-API-003](./FE-API-003.md)、[FE-API-002](./FE-API-002.md)、[FE-AGT-003](./FE-AGT-003.md)
+**关联规则** [FE-UX-001](./FE-UX-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)、[FE-API-003](./FE-API-003.md)、[FE-API-002](./FE-API-002.md)、[FE-AGT-003](./FE-AGT-003.md)、[FE-A11Y-005](./FE-A11Y-005.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-UX-008 原条款](../references/07-ux-a11y.md#fe-ux-008)，读到下一条规则前停止。

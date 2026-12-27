@@ -20,6 +20,6 @@
 
 **例外** 按原条款逐项核对适用条件和审批要求。
 
-**关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-CMP-002](./FE-CMP-002.md)、[FE-VUE-002](./FE-VUE-002.md)、[FE-VUE-004](./FE-VUE-004.md)
+**关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-CMP-002](./FE-CMP-002.md)、[FE-VUE-002](./FE-VUE-002.md)、[FE-VUE-004](./FE-VUE-004.md)、[FE-REACT-005](./FE-REACT-005.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

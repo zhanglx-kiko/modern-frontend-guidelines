@@ -4,7 +4,7 @@
 
 > v1.0.0 · 【强制】 · Always declare an explicit type ("submit", "button", or "reset") on every &lt;button&gt; associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules.
 
-**适用** 宿主 browser；阶段 authoring/ssr/client-runtime；语言 html/typescript/javascript (HTML Living Standard)；浏览器 所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）
+**适用** 宿主 browser；阶段 authoring/ssr/client-runtime；语言 html/typescript/javascript (HTML Living Standard)；浏览器 所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）；command/commandfor 与可定制 select 例外须核对目标引擎是否已实现
 
 **场景信号** 普通业务表单提交与重置；表单内清空、取消、筛选切换与展开等非提交操作
 

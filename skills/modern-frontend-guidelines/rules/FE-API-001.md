@@ -24,6 +24,6 @@
 
 **例外** 对不返回 JSON 响应体的接口（如 204 No Content、205 Reset Content、HEAD、二进制流下载）按其实际内容类型与状态契约校验，不套用 JSON 解析流程。
 
-**关联规则** [FE-TS-001](./FE-TS-001.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-UX-001](./FE-UX-001.md)、[FE-API-004](./FE-API-004.md)、[FE-API-005](./FE-API-005.md)、[FE-API-008](./FE-API-008.md)
+**关联规则** [FE-TS-001](./FE-TS-001.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-UX-001](./FE-UX-001.md)、[FE-API-004](./FE-API-004.md)、[FE-API-005](./FE-API-005.md)、[FE-API-008](./FE-API-008.md)、[FE-API-002](./FE-API-002.md)、[FE-JS-001](./FE-JS-001.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

@@ -4,7 +4,7 @@
 
 > v1.0.0 · 【推荐】 · Break interaction-blocking work into time-boxed slices, feature-detect scheduler.yield with a setTimeout fallback, and keep stale work from committing after a yield.
 
-**适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
+**适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript (ES2022+)
 
 **场景信号** 点击筛选后要处理几万行数据，按钮按下后界面半天没反应；输入框边打字边做重计算校验或高亮，INP 居高不下
 
@@ -18,7 +18,7 @@
 
 人工评审 · 仅人工评审
 
-- 在无 scheduler.yield 的浏览器（或手动关掉探测分支）上跑同一交互，确认回退路径不报错且仍能让出
+- 在无 scheduler.yield 的浏览器（或手动关掉探测分支）上跑同一交互，确认回退路径不报错且仍能让出；requestIdleCallback 同样先探测再回退，确认无此 API 时不抛错
 - 录制性能时间线，确认最长任务被切开、输入能在片间得到处理，且总时长没有因切片过细明显变长
 - 切片途中切换查询或离开页面，确认过期结果不提交、未处理拒绝不出现
 

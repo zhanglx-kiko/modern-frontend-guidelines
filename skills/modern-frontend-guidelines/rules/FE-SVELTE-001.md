@@ -16,7 +16,7 @@
    - `$derived` 与 `$derived.by` 内部**严禁**修改任何其他 `$state` 变量（Svelte 5 运行期会主动抛出 `state_unsafe_mutation` 错误）、发起异步请求、修改 DOM 或原地变更上游数组/对象（如 `items.sort()`）；
    - 需要排序、反转或分组时，必须先基于副本（如 `[...items].sort(...)`）计算并返回新派生值。
 3. **严格区分 Runes 模式与旧版模式边界，禁止混用**：
-   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置开启 `compilerOptions: { runes: true }`（配置位置以项目锁定版本的官方文档为准，常见为 `svelte.config.js` 或 Vite 插件选项；SvelteKit 版本与配置位置未在线核验前不得写死照抄），该组件即进入 **Runes 模式**；
+   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置开启 `compilerOptions: { runes: true }`（SvelteKit 3 已移除 `svelte.config.js`，写在 `vite.config` 的 `sveltekit()` 插件选项里；非 Kit 的纯 Vite 项目写在 `svelte.config.js` 或 `svelte()` 插件选项里，不要把 Kit 3 项目引向已失效的配置文件），该组件即进入 **Runes 模式**；
    - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`）。`createEventDispatcher` 在 Svelte 5 已弃用，凌霄版新组件使用回调属性。这项选择与编译器禁止 `$:` 的性质不同。
    - 对存量 Svelte 4 组件执行渐进迁移时，必须以**单组件完整迁移**为最小交付单位，禁止半迁移混写。
 

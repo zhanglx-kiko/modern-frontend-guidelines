@@ -30,6 +30,6 @@
 
 **例外** 当错误不可重试、写操作非幂等或输入包含敏感凭据时，不应提供盲目重试或继续在界面保留敏感内容。
 
-**关联规则** [FE-HTML-001](./FE-HTML-001.md)、[FE-API-001](./FE-API-001.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)、[FE-API-005](./FE-API-005.md)、[FE-UX-008](./FE-UX-008.md)
+**关联规则** [FE-HTML-001](./FE-HTML-001.md)、[FE-API-001](./FE-API-001.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)、[FE-API-005](./FE-API-005.md)、[FE-UX-008](./FE-UX-008.md)、[FE-A11Y-001](./FE-A11Y-001.md)、[FE-A11Y-003](./FE-A11Y-003.md)、[FE-UX-002](./FE-UX-002.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-UX-001 原条款](../references/07-ux-a11y.md#fe-ux-001)，读到下一条规则前停止。

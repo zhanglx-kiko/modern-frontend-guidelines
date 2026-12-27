@@ -8,15 +8,11 @@
 
 **场景信号** 普通 CSS 声明块简写与长写属性顺序编排；移动端窄屏、400% 缩放与含长标识/代码块的响应式布局重排
 
-## 正文规定
+**必读正文** 原条款另有列表要求。执行或审核前必须提取[FE-CSS-002 原条款](../references/01-foundations-html-css.md#fe-css-002)的「正文规定」，逐项核对。请在 Skill 根目录运行 `node scripts/lookup.mjs --spec FE-CSS-002`。
 
-本条双主题须逐项核对。
+## 执行要求摘录
 
-1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。
-2. **现代流式布局与 320px 响应式重排**：
-   - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；
-   - 若 Flex/Grid 子项因自动最小尺寸被长文本、连续标识或 `<pre>` 代码块撑宽，应允许其收缩（例如 `min-width: 0`），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
-   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条，判据为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（`window.innerWidth` 含经典滚动条宽度，用它作分母可能放过实际横向滚动/裁切，不得替代；可用 `visualViewport` 辅助核对缩放态）。该数值判据通过仍须另查焦点可见、核心操作可达与金额/文本未被 `overflow: hidden` 裁切。
+本条双主题须逐项核对：简写覆盖靠静态检查，320px 重排靠浏览器实测，命中一半别漏另一半。
 
 **窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。
 
@@ -32,4 +28,4 @@
 
 **关联规则** [FE-CSS-001](./FE-CSS-001.md)、[FE-A11Y-003](./FE-A11Y-003.md)、[FE-CSS-004](./FE-CSS-004.md)、[FE-CSS-007](./FE-CSS-007.md)
 
-按手册自动生成。涉及例外、未列条件或证据时，只查[FE-CSS-002 原条款](../references/01-foundations-html-css.md#fe-css-002)，读到下一条规则前停止。
+按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

@@ -1,6 +1,6 @@
 # FE-CMP-007 · Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting
 
-**执行摘要** 乐观更新失败时把回滚和冲突摆到用户面前抉择，不悄悄改回去。
+**执行摘要** 乐观更新的回滚与冲突须显式呈现并由用户抉择。
 
 > v1.0.0 · 【推荐】 · Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.
 
@@ -12,7 +12,7 @@
 
 ## 执行要求摘录
 
-FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤自己的操作、结果未知先核对。本条接着讲用户看得见的那一半——回滚和冲突发生时，界面怎么交代。最伤人的不是保存失败，而是界面悄悄把值改回去，用户还以为自己改成功了，过两天才发现数据是旧的。
+FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤自己的操作、结果未知先核对。本条接着讲用户看得见的那一半——回滚和冲突发生时，界面怎么交代、怎么让用户抉择。最伤人的不是保存失败，而是界面悄悄把值改回去，用户还以为自己改成功了，过两天才发现数据是旧的。
 
 ## 验证方法
 
@@ -24,6 +24,6 @@ FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤
 
 **例外** 点赞、收藏这类低后果可逆操作可自动退回并提示，不必弹冲突抉择。
 
-**关联规则** [FE-CMP-004](./FE-CMP-004.md)、[FE-CMP-005](./FE-CMP-005.md)、[FE-CMP-006](./FE-CMP-006.md)、[FE-UX-001](./FE-UX-001.md)
+**关联规则** [FE-CMP-004](./FE-CMP-004.md)、[FE-CMP-005](./FE-CMP-005.md)、[FE-CMP-006](./FE-CMP-006.md)、[FE-UX-001](./FE-UX-001.md)、[FE-API-002](./FE-API-002.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)、[FE-A11Y-008](./FE-A11Y-008.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-CMP-007 原条款](../references/03-components-react.md#fe-cmp-007)，读到下一条规则前停止。

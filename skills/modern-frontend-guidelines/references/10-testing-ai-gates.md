@@ -53,7 +53,7 @@
 
 #### 正例
 
-以下节选自本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法）：6 项时序验证中此处只展示乱序 1 项，其余见仓内测试文件；夹具由 `loadRealIndex` / `loadRealDetail` 从 `generated/explorer/` 读取真实 JSON，此处以调用形式标明来源，片段不可脱离仓内夹具独立运行。
+以下节选自本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法）：7 项时序验证中此处只展示乱序 1 项，其余见仓内测试文件；夹具由 `loadRealIndex` / `loadRealDetail` 从 `generated/explorer/` 读取真实 JSON，此处以调用形式标明来源，片段不可脱离仓内夹具独立运行。
 
 ```ts
 import { RuleExplorerController } from '../../examples/rule-explorer/src/controller.js';
@@ -135,7 +135,7 @@ test('fragile race test', async () => {
 - 涉及真实浏览器渲染、真实 Fetch 管线、HTTP 状态码与 `AbortController` 协作时，应配合 Playwright `page.route()` 拦截器在真实浏览器中完成端到端验证。
 - 若团队已有基于消息屏障、可控队列或 MSW 的确定性时序方案且能同样证明事件顺序与最终状态，无需强行替换为 `createDeferred`。
 
-- **单元测试（`unit`）**：`tests/unit/deferred.ts` 提供零依赖 TypeScript 严格实现，`tests/unit/async-controller.test.ts` 使用该辅助函数对生产 `RuleExplorerController` 完成全部 6 项确定性时序验证。
+- **单元测试（`unit`）**：`tests/unit/deferred.ts` 提供零依赖 TypeScript 严格实现，`tests/unit/async-controller.test.ts` 使用该辅助函数对生产 `RuleExplorerController` 完成全部 7 项确定性时序验证。
 - **人工评审边界（`manual`）**：评审者需核对测试是否真正等待旧请求完全结算、是否直接驱动生产实现，以及是否如实区分单元测试数据层证明与浏览器端到端证明。
 
 #### 依据与边界
@@ -143,7 +143,7 @@ test('fragile race test', async () => {
 - TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-27）。Vitest 异步测试指南（Testing Asynchronous Code）只支撑直接 await Promise 并断言异步结果这一基础做法；可控 Promise（Deferred）编排顺序是凌霄版工程实践，不由该指南背书。 Vitest 不强制单一异步控制手法；本条提供的 createDeferred 辅助函数是具体可选实现参考，并非唯一正确方式。
 - TOOL · Playwright Documentation — Network（2026-12-27）。Playwright Network 文档支持通过 page.route() 拦截并手动控制真实浏览器网络响应放行时机，并配合 requestfailed 与 waitForResponse 观察客户端真实请求结果。 网络拦截适合真实浏览器端到端链路，而在纯逻辑/状态层验证无法取消或取消过晚的迟到响应时，可控数据加载器更直接且无抖动。
 - TOOL · Playwright Documentation — Assertions（2026-12-27）。Playwright Assertions 文档倡导基于用户可见状态、角色与焦点的 web-first 自动重试断言，替代固定时间等待。 自动重试断言可降低 UI 渲染抖动，但仍须在控制层先证明预期的请求与响应先后顺序真实发生。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。本条定级为【参考】，旨在提供可复用的确定性时序测试范式以支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。 允许项目根据测试层级选择可控 Promise、假时钟或 Playwright 路由拦截，但禁止仅靠不可控的固定 setTimeout 猜测竞态顺序。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。本条定级为【参考】，旨在提供可复用的确定性时序测试范式以支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。 允许项目根据测试层级选择可控 Promise、假时钟或 Playwright 路由拦截，但禁止仅靠不可控的固定 setTimeout 猜测竞态顺序。
 
 #### 人工评审要点
 
@@ -176,7 +176,7 @@ test('fragile race test', async () => {
    - **可控网络拦截仅用于故障与时序注入**：使用 Playwright `page.route()` 注入 `500` 错误、断网、慢响应或乱序响应时，必须清晰隔离为专门的故障/时序用例，并明确标注替身边界；**严禁宣称纯 Mock 测试或纯截图测试已证明真实前后端集成联通**。
 4. **严禁在网络路由拦截处理器中吞掉测试自身异常**：
    - 在 `page.route()` 等异步路由回调中处理客户端中止时，**严禁使用空 `catch {}` 将一切错误统一当作“客户端已取消”**；
-   - 仅当结合浏览器 `requestfailed` 事件与 `request.failure()` 观测到真实的客户端中止证据（如 `net::ERR_ABORTED`）时，才允许将其归类为客户端主动取消；任何文件读取失败（如 `ENOENT`）、测试载荷构造异常或无取消证据的 `route.fulfill()` 报错都必须如实向上传播并导致测试失败。
+   - 仅当结合浏览器 `requestfailed` 事件与 `request.failure()` 观测到真实的客户端中止证据（如 `net::ERR_ABORTED`）时，才允许将其归类为客户端主动取消；证据事件的到达时机不保证早于 `route.fulfill()` 抛错，判定前须异步等待同一请求的证据到达（带超时），不得在 catch 里同步查一次就下结论；任何文件读取失败（如 `ENOENT`）、测试载荷构造异常或无取消证据的 `route.fulfill()` 报错都必须如实向上传播并导致测试失败。
 
 **按证据强度拆开一次验收。** 拦截请求返回错误可证明表单保留输入和重试可用。去掉拦截，发出真实请求，重新打开对象并核对返回版本，才能证明本次变更被服务端接受且可重新读取。验证持久化还要查约定的权威记录。
 
@@ -204,7 +204,8 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   const detailResp = page.waitForResponse(
     (res) => res.url().endsWith('/rules/FE-HTML-001.json') && res.status() === 200
   );
-  // 合规：按角色与可见文本定位，不用 CSS 类名/id（data-* 仅在无语义锚点时作最后手段并注明）
+  // 合规：按角色与可见文本定位，不用 CSS 类名/id（data-* 仅在无语义锚点时作最后手段并注明）；
+  // 定位须在页面上唯一，status/heading 多匹配时按可见文本或容器收窄，避免 strict mode 冲突
   await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
@@ -223,8 +224,9 @@ interface StrictRoute {
 export async function fulfillStrictRoute(
   route: StrictRoute,
   buildPayload: () => { status: number; body: string },
-  // 必须与本次请求绑定：调用方按 request 对象登记 requestfailed 观测，禁止全局布尔标记串到其他请求
-  observedAbortForThisRequest: () => boolean
+  // 必须与本次请求绑定：调用方按 request 对象登记 requestfailed 观测并提供等待证据的函数
+  // （如仓内 tracker 的 waitForAbortEvidence(request, 1500)），禁止全局布尔标记串到其他请求
+  waitForAbortEvidence: () => Promise<boolean>
 ): Promise<'fulfilled' | 'aborted-by-client'> {
   // 载荷构造或夹具读取失败直接向外传播，绝不吞掉
   const payload = buildPayload();
@@ -232,9 +234,12 @@ export async function fulfillStrictRoute(
     await route.fulfill(payload);
     return 'fulfilled';
   } catch (error) {
+    // 合规：先异步等待同一请求的 requestfailed 证据到达（带超时，如 1500ms）再判定；
+    // 同步查一次有竞态——证据未到时会把真实客户端中止误判为测试错误向上抛
+    const observedAbort = await waitForAbortEvidence();
     const errText = route.request().failure()?.errorText ?? '';
-    // 合规：同一请求的双证据同时成立才归类为客户端中止；任一单独成立都向上抛
-    if (observedAbortForThisRequest() && errText.includes('ERR_ABORTED')) {
+    // 同一请求的双证据同时成立才归类为客户端中止；任一单独成立都向上抛
+    if (observedAbort && errText.includes('ERR_ABORTED')) {
       return 'aborted-by-client';
     }
     throw error;
@@ -282,7 +287,7 @@ test('fake integration check', async ({ page }) => {
 - TOOL · Playwright Documentation — Assertions（2026-12-27）。Playwright 1.66.0 Assertions 官方文档明确倡导使用面向用户可见文本、ARIA 角色、属性与焦点的 web-first 自动重试断言，避免依赖易碎内部实现或固定 sleep。 Playwright Assertions 聚焦浏览器层断言机制；测试隔离纪律、真实主流程与 Mock 分界以及交付口径限制由凌霄版工程规则统一界定。
 - TOOL · Playwright Documentation — Network（2026-12-27）。Playwright Network 官方文档提供 page.route() 拦截、waitForResponse 与 requestfailed 事件监听能力，可在真实浏览器中观测客户端发包、响应处理与真实取消证据。 路由拦截适合验证故障注入与异步时序，不得替代无 Mock 的真实同源/后端主流程验证，且拦截回调内不得吞掉测试代码自身异常。
 - TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-27）。Vitest 5.1.2 异步测试指南支持针对 Promise 结算、异常传播与纯逻辑边界编写毫秒级确定性单元测试。 纯 Node 或仿真 DOM 环境的单元测试无法替代真实浏览器渲染、真实 HTTP 请求、键盘焦点顺序与窄屏布局重排验证。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版强制测试质量红线：自动化测试必须围绕用户可见行为与真实契约断言、保证用例严格隔离、严禁宣称纯 Mock 或纯截图证明真实集成通过，并严禁在网络路由回调中吞掉测试错误伪装成客户端取消。 本条约束测试断言有效性与测试替身边界的真实性，不限定团队必须使用某单一品牌测试框架。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版强制测试质量红线：自动化测试必须围绕用户可见行为与真实契约断言、保证用例严格隔离、严禁宣称纯 Mock 或纯截图证明真实集成通过，并严禁在网络路由回调中吞掉测试错误伪装成客户端取消。 本条约束测试断言有效性与测试替身边界的真实性，不限定团队必须使用某单一品牌测试框架。
 
 #### 人工评审要点
 
@@ -342,11 +347,13 @@ test('fake integration check', async ({ page }) => {
 
 - TOOL · Playwright Documentation — Assertions（2026-12-27）。浏览器断言可等待元素的可见性、焦点或属性达到预期。 真实读屏效果和业务状态仍需其他证据。
 - OFFICIAL · W3C WAI — Evaluating Web Accessibility Overview（2026-12-27）。自动检查不足以确认完整可访问性。 测试分层是工程选择。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。为每种风险选择能观察其后果的测试，不按层数重复同一条成功断言。 纯计算改动可以只用单测证明。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。为每种风险选择能观察其后果的测试，不按层数重复同一条成功断言。 纯计算改动可以只用单测证明。
 
 #### 人工评审要点
 
-- 逐个核实断言能观察到哪种错误，补查真实设备和辅助技术空白。
+- 逐个核实每条断言能观察到哪种错误
+- 补查真实设备上未覆盖的行为
+- 补查辅助技术（读屏等）的验证空白并明示未验证部分
 
 ---
 
@@ -397,11 +404,13 @@ test('fake integration check', async ({ page }) => {
 #### 依据与边界
 
 - TOOL · Playwright · API testing（2026-12-27）。APIRequestContext 可用于核对浏览器操作后的服务端状态。 能读接口不代表有权在任意环境写入或读取底层数据。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。写入验收要求独立预期，分别核对对象、版本和业务副作用。 纯前端样板可以验证按钮、请求次数与恢复状态。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。写入验收要求独立预期，分别核对对象、版本和业务副作用。 纯前端样板可以验证按钮、请求次数与恢复状态。
 
 #### 人工评审要点
 
-- 核对数据基线、授权环境、独立读回和副作用计数是否相互对应。
+- 核对数据基线与授权环境对应
+- 核对独立读回结果与写入终态对应
+- 核对副作用计数（如重复提交次数）与预期对应
 
 ---
 
@@ -417,7 +426,7 @@ test('fake integration check', async ({ page }) => {
 
 #### 正文规定
 
-与 `FE-TEST-001` 的分工：001 用可控 Promise 编排请求完成顺序，本条用可控时钟验证防抖/截止等时间契约本身。时间本身是需求时，在应用创建计时器前安装可控时钟。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
+与 `FE-TEST-001` 的分工：001 用可控 Promise 编排请求完成顺序，本条用可控时钟验证防抖/截止等时间契约本身。时间本身是需求时，在应用创建计时器前安装可控时钟。注意 `page.clock.install()` 只是接管时钟、时间仍自然流动，并不暂停；要冻结时间须在打开页面后另调 `page.clock.pauseAt(...)`，否则真实耗时会混进防抖窗口，边界断言偶发失败。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
 
 要验证乱序，先确认两个请求都已实际发出再释放响应。覆盖取消被忽略的迟到成功与失败。恢复时钟、路由和共享状态，避免影响后续用例。
 
@@ -429,9 +438,13 @@ test('fake integration check', async ({ page }) => {
 
 ```ts
 // 测试设计片段（不可直接运行）：search 为搜索框定位器，sent 为请求层同步调度探针的记录数组，
-// 网络回执另行控制。时钟必须在打开页面、应用创建计时器之前安装并暂停：
-//   await page.clock.install(); await page.goto('/search');
-// fill 触发 input 事件后防抖计时才开始；299ms 断言的前提是 fill 本身不推进暂停的时钟，
+// 网络回执另行控制。时钟必须在打开页面、应用创建计时器之前安装；
+// install 后时间仍自然流动、不暂停，须 goto 后 pauseAt 到固定时刻再 fill，
+// 否则 fill 与 runFor 之间的真实耗时会越过 300ms 防抖截止，空集断言偶发失败：
+//   await page.clock.install({ time: new Date('2026-12-27T10:00:00+08:00') });
+//   await page.goto('/search');
+//   await page.clock.pauseAt(new Date('2026-12-27T10:02:00+08:00'));
+// fill 触发 input 事件后防抖计时才开始；暂停后 fill 本身不推进时钟，299ms 断言才成立，
 // 且每次 fill 后从该次输入重新计时（第二次 fill 会重置静默期）。
 const search = page.getByLabel('搜索');
 const sent: string[] = []; // 由探针在请求实际发出时同步 push 查询词
@@ -466,7 +479,7 @@ expect(await results.count()).toBeGreaterThan(0);
 
 - TOOL · Playwright · Clock（2026-12-27）。页面时钟须在使用受控计时 API 前安装。 它不改变服务器、测试进程和真实网络的时间。
 - TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-27）。测试要返回或等待异步工作。 运行器无法自动证明目标分支确实触发。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。分别证明触发时间、实际发出与回执归属。 没有计时契约的查询用可控响应和自动重试断言即可。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。分别证明触发时间、实际发出与回执归属。 没有计时契约的查询用可控响应和自动重试断言即可。
 
 #### 人工评审要点
 
@@ -490,7 +503,7 @@ expect(await results.count()).toBeGreaterThan(0);
 
 1. **选值得建基线的面，别全站截图。** 优先给稳定且改坏了代价高的面建基线：设计系统组件的各状态、关键表单页、营销落地页、不同断点与主题下的布局。每个基线都要能回答「它红了说明什么坏了」；答不上来的整页截图只会制造噪声。截图前先用行为断言确认页面到了预期状态（标题可见、数据加载完），否则截到的是加载骨架屏，基线从出生就是错的。
 2. **生成基线的环境就是比对的环境。** 字体渲染、抗锯齿在不同操作系统上不一样，Playwright 的基线文件名带平台后缀正是这个原因。基线在哪个环境生成，就在哪个环境比对——通常是 CI 的容器镜像。本地 macOS 上生成的图不要提交去覆盖 CI 的 Linux 基线；要在本地更新，就用与 CI 相同的容器跑。升级浏览器或 Playwright 版本后基线可能整批漂移，这类更新要单独成批、说明原因，不要混在功能改动里顺手刷掉。
-3. **先把页面变确定，再谈阈值。** 动态内容按顺序处理：数据用固定夹具或拦截请求给死，时间用时钟固定（见 FE-TEST-005），语言、时区、视口写死在用例配置里，动画显式关掉（`animations: 'disabled'` 写明，不靠工具默认值），字体等加载完成再截。实在固定不了的区域（相对时间、头像、广告位）用 `mask` 最小范围遮罩，被遮住的内容另用行为断言覆盖，别一遮一大片把自家界面也遮没了。阈值是最后一道：`threshold` 管单像素色差容忍，`maxDiffPixels`/`maxDiffPixelRatio` 管不同像素的量，两者不是一回事。放宽阈值须逐例写明理由；把比例放到百分之几来「治抖动」，等于宣布小面积错位、文字重叠这类真问题也不用报了。
+3. **先把页面变确定，再谈阈值。** 动态内容按顺序处理：数据用固定夹具或拦截请求给死，时间用时钟固定（见 FE-TEST-005），语言、时区、视口写死在用例配置里，动画显式关掉（`animations: 'disabled'` 写明，不靠工具默认值），字体等加载完成再截。实在固定不了的区域（第三方头像、广告位等；相对时间先固定时钟，固定不了再遮）用 `mask` 最小范围遮罩，被遮住的内容另用行为断言覆盖，别一遮一大片把自家界面也遮没了。阈值是最后一道：`threshold` 管单像素色差容忍，`maxDiffPixels`/`maxDiffPixelRatio` 管不同像素的量，两者不是一回事。放宽阈值须逐例写明理由；把比例放到百分之几来「治抖动」，等于宣布小面积错位、文字重叠这类真问题也不用报了。
 4. **基线更新是代码变更，要逐张审。** 界面有意改版时，只对受影响的用例跑 `--update-snapshots`（限定文件或用例名），更新出的图随 PR 一起评审，评审者要真的看 diff 图，而不是看文件名点头。**禁止在 CI 里自动更新基线把失败变绿**——那等于让被测对象自己批准自己。新增用例首次生成基线也要走评审：第一张图若截错了状态，后面所有比对都在跟错误对齐。基线文件进版本库，与用例同仓同审。
 5. **抖动要治根，隔离要带期限。** 偶发失败先查原因：数据没固定、动画没关、字体晚到、环境不一致，多数抖动都出在这里。查不清的可以临时隔离，但要写明负责人和恢复期限，到期没恢复就删用例或降级为手动巡检，不许长期挂着「已知抖动」让所有人习惯性忽略红色。用重试把视觉用例跑绿同理：重试能掩盖真回归，视觉比对的失败应保留 diff 图供人判断。
 
@@ -503,6 +516,7 @@ expect(await results.count()).toBeGreaterThan(0);
 ```ts
 import { test, expect } from '@playwright/test';
 
+// 视口、语言、时区在 playwright.config 的桌面 project 中写死，本例不重复设置
 test('订单确认页在桌面视口下的长相', async ({ page }) => {
   // 时间与数据先固定，页面才有确定的长相可比
   await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+08:00'));
@@ -511,14 +525,19 @@ test('订单确认页在桌面视口下的长相', async ({ page }) => {
   );
   await page.goto('/orders/42/confirm');
 
-  // 先确认页面到了预期状态，再截图；空白页不该有机会成为基线
+  // 先确认页面到了预期状态再截图：标题可见不够，还要断言数据已加载完，
+  // 否则带标题的骨架屏也能成为基线；空白页同样不该有机会成为基线
   await expect(page.getByRole('heading', { name: '确认订单' })).toBeVisible();
+  await expect(page.getByText('128.00')).toBeVisible();
+  await expect(page.getByText('待支付')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page).toHaveScreenshot('order-confirm-desktop.png', {
     animations: 'disabled',
-    // 相对时间文案固定不了才遮罩，只遮这一小块
-    mask: [page.getByTestId('relative-time')],
+    // 第三方头像固定不了才遮罩，只遮这一小块；该区域无语义锚点，故用 testId 定位并在此注明
+    mask: [page.getByTestId('user-avatar')],
+    // 理由：金额区抗锯齿在 CI 容器内仍有零星像素抖动，0.1% 只容忍这类噪声，
+    // 小面积错位/文字重叠的差异远大于此，仍会被报出来
     maxDiffPixelRatio: 0.001
   });
 });
@@ -556,8 +575,8 @@ await expect(page).toHaveScreenshot({ maxDiffPixelRatio: 0.05, threshold: 0.9 })
 
 #### 依据与边界
 
-- TOOL · Playwright Documentation — Visual comparisons（2026-12-27）。Playwright Test 用 expect(page).toHaveScreenshot() 做视觉比对，首次运行生成参考截图、后续运行与参考比对；浏览器渲染随宿主 OS、版本、设置、硬件、电源与无头模式变化，官方要求在生成基线的同一环境中运行比对；基线文件名带浏览器与平台后缀，不同浏览器与平台需要各自的基线；--update-snapshots 用于更新参考截图，threshold 定义单像素色差容忍、maxDiffPixels 定义可接受的不同像素数。 Playwright 文档说明工具机制，不规定选哪些页面建基线、阈值取多少、谁审批基线变更；截图比对只能发现像素差异，不能证明交互与业务行为正确。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。基线变更须随代码评审逐张看图，更新范围限定在受影响用例；禁止在 CI 中自动更新基线把失败变绿；动态内容优先固定数据与时钟、其次最小范围遮罩，阈值放宽须逐例说明理由；抖动用例隔离须带期限与负责人。 画布、WebGL、第三方嵌入等天生不稳定的区域可遮罩或改用行为断言；探索期页面不必建基线，稳定后再纳入。
+- TOOL · Playwright Documentation — Visual comparisons（2026-12-27）。Playwright Test 用 expect(page).toHaveScreenshot() 做视觉比对，首次运行生成参考截图、后续运行与参考比对；浏览器渲染随宿主 OS、版本、设置、硬件、电源与无头模式变化，官方要求在生成基线的同一环境中运行比对；基线文件名带浏览器与平台后缀，不同浏览器与平台需要各自的基线；--update-snapshots 用于更新参考截图，threshold 定义单像素色差容忍、maxDiffPixels/maxDiffPixelRatio 定义可接受的不同像素数/比例，animations='disabled' 停用动画，mask 遮罩指定元素区域。 Playwright 文档说明工具机制，不规定选哪些页面建基线、阈值取多少、谁审批基线变更；截图比对只能发现像素差异，不能证明交互与业务行为正确。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。基线变更须随代码评审逐张看图，更新范围限定在受影响用例；禁止在 CI 中自动更新基线把失败变绿；动态内容优先固定数据与时钟、其次最小范围遮罩，阈值放宽须逐例说明理由；抖动用例隔离须带期限与负责人。 画布、WebGL、第三方嵌入等天生不稳定的区域可遮罩或改用行为断言；探索期页面不必建基线，稳定后再纳入。
 
 #### 人工评审要点
 
@@ -577,7 +596,7 @@ await expect(page).toHaveScreenshot({ maxDiffPixelRatio: 0.05, threshold: 0.9 })
 - **Summary**: Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
 - **适用作用域**：宿主：universal；阶段：delivery / test；语言：any；场景：AI Coding Agent 代码变更交付、缺陷修复与自检报告；独立技术审核交接与回归验收
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-TEST-001`、`FE-A11Y-002`
+- **关联规则**：`FE-TEST-001`、`FE-A11Y-002`、`FE-AGT-006`、`FE-GATE-003`、`FE-TEST-004`
 
 #### 正文规定
 
@@ -619,7 +638,7 @@ AI 编码工具在缺乏严格证据约束时，常见“乐观总结”幻觉�
 ### 交付验证摘要
 
 - **验证等级与选择依据**：T2——改动筛选栏可见状态与请求参数，未涉及写入与权限。
-- **本次适用的验证项**：`npm run verify:rules` 退出码 0（122 条）；相关单测 14 项通过；真实浏览器中筛选甲→乙乱序放行，页面保留乙的结果，旧错误提示已清除。
+- **本次适用的验证项**：`npm run verify:rules` 退出码 0（127 条）；相关单测 14 项通过；真实浏览器中筛选甲→乙乱序放行，页面保留乙的结果，旧错误提示已清除。
 - **失败项**：无。
 - **未验证项**：真实读屏器未执行（无设备），仅核对了 role 与焦点顺序，不宣称读屏体验已验证。
 - **不适用项**：服务端终态回读不适用——本轮无写入。
@@ -649,7 +668,7 @@ AI 编码工具在缺乏严格证据约束时，常见“乐观总结”幻觉�
 
 #### 依据与边界
 
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。本条属于《现代前端开发手册（凌霄版）》自主制定的 AI 工程治理强制条款，不冒充 W3C、WHATWG、ECMA 或任何框架官方标准。 约束 AI 协同交付口径与验证证据披露；不替代团队自身代码评审与线上发布审批制度。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。本条属于《现代前端开发手册（凌霄版）》自主制定的 AI 工程治理强制条款，不冒充 W3C、WHATWG、ECMA 或任何框架官方标准。 约束 AI 协同交付口径与验证证据披露；不替代团队自身代码评审与线上发布审批制度。
 
 #### 人工评审要点
 
@@ -721,7 +740,7 @@ AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，�
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm, 0.75rem);
+  gap: var(--space-sm);
   padding: var(--space-md);
   /* 不带硬编码回退值：token 缺失应暴露为问题，而不是被回退色掩盖 */
   background-color: var(--color-surface);
@@ -755,13 +774,14 @@ export function renderCard(title: string): string {
 
 - 全新空白仓库（尚无 `package.json`、组件或设计变量）允许在向项目所有者确认选型后创建初始技术栈与设计变量基线。
 - 经过项目所有者正式授权的技术栈升级或设计系统迁移任务，可在授权边界内引入目标新体系并按计划清退旧体系，但仍须在动手前核验现状并写清迁移范围。
+- 未投用项目只维护当前基线是触发式约定，不是默认例外：启用前须逐项确认尚未正式投用、原有数据可舍弃、无需支持旧版本并记录结论；任一项未确认或答复含糊时不启用，按已有支持承诺与渐进演进处理。
 
 - **仅人工审核（`manual-only`）**：是否盲猜技术栈、是否复用既有组件与设计变量属于跨文件工程语义判断，需在代码评审中核对 `package.json`、锁文件变化、样式源码与 AI 交付说明中的环境核对记录。
 
 #### 依据与边界
 
 - OFFICIAL · Agent Skills Open Specification（2026-12-27）。Agent Skills 开放规范只支撑 SKILL.md 元数据与 references/ 渐进披露的文件组织方式；Step-0 环境核对的强制要求是凌霄版工程治理决策（见下一来源），不由该规范背书。 Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版 AI 协同强制条款（Step-0 环境核对）：在动笔编写或修改前端代码前核实目标工程真实配置与设计系统，是防止错套技术栈、破坏锁文件与拼凑平行样式体系的首要防线。 本条规范 AI 协同开发的准备与复用纪律，不限制项目所有者经正式技术评审后主动发起的框架升级或设计体系迁移。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版 AI 协同强制条款（Step-0 环境核对）：在动笔编写或修改前端代码前核实目标工程真实配置与设计系统，是防止错套技术栈、破坏锁文件与拼凑平行样式体系的首要防线。 本条规范 AI 协同开发的准备与复用纪律，不限制项目所有者经正式技术评审后主动发起的框架升级或设计体系迁移。
 
 #### 人工评审要点
 
@@ -817,7 +837,7 @@ AI 界面生成最常见的质量陷阱是“第一眼好看，上手即崩”�
 
 #### 正例
 
-用一次只读任务搜索演示五态。调用 `mountSearch` 时传入已校验响应、设置超时并在失败时拒绝的查询函数，返回标题字符串数组。组件在原位置重用输入框和状态区，页面卸载时调用返回的清理函数。写入回执与防重另见 `FE-API-002`。
+用一次只读任务搜索演示五态。调用 `mountSearch` 时传入已校验响应、设置超时并在失败时拒绝的查询函数，返回标题字符串数组。超时是注入函数的调用方契约：组件本身不另设超时，查询永不结算时在途锁会一直占用、界面停在加载态，所以接入方必须保证超时拒绝，不能把无超时的请求直接传进来。组件在原位置重用输入框和状态区，页面卸载时调用返回的清理函数。写入回执与防重另见 `FE-API-002`。
 
 ```html
 <form id="tasks">
@@ -948,7 +968,7 @@ function mountSearch(search) {
 
 - STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。 WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的完整五态闭环、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。
 - OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-27）。W3C WAI-ARIA APG Button 模式明确按钮需支持 Enter 与 Space 键盘激活，并在上下文变化或动态控件移除后合理归置焦点，避免焦点跌落至页面空白处。 APG 是官方交互模式参考指南而非规范标准本身，聚焦按钮按键与焦点管理，不涵盖业务状态机五态建模与文案精简准则。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版 AI 界面交付质量红线：要求 AI 输出的界面全部控件真实可用、数据视图覆盖加载/正常/空态/失败/恢复五态、基础键盘可访问且文案克制直指任务，杜绝空壳交互与虚假保存。 本条适用于可交付生产或功能验收的交互界面；经用户明确要求仅输出不可交互的低保真视觉草图时，必须显式标注为静态原型且不得冒充完整功能。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版 AI 界面交付质量红线：要求 AI 输出的界面全部控件真实可用、数据视图覆盖加载/正常/空态/失败/恢复五态、基础键盘可访问且文案克制直指任务，杜绝空壳交互与虚假保存。 本条适用于可交付生产或功能验收的交互界面；经用户明确要求仅输出不可交互的低保真视觉草图时，必须显式标注为静态原型且不得冒充完整功能。
 
 #### 人工评审要点
 
@@ -1010,11 +1030,12 @@ function mountSearch(search) {
 #### 依据与边界
 
 - TOOL · Playwright · API testing（2026-12-27）。浏览器操作后可以通过独立 API 核对服务端后置条件。 不能把测试客户端返回值或样本当成真实生产数据。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按操作承诺选择可独立核实的结果，区分静态证据、运行结论和人工判断。 纯客户端导出以实际文件内容为准，无需强造服务器任务。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。按操作承诺选择可独立核实的结果，区分静态证据、运行结论和人工判断。 纯客户端导出以实际文件内容为准，无需强造服务器任务。
 
 #### 人工评审要点
 
-- 比对操作承诺和实际终态，标出只能证明发起或受理的分支。
+- 逐项比对操作承诺与实际终态
+- 标出只能证明发起或受理、不能证明完成的分支
 
 ---
 
@@ -1069,7 +1090,7 @@ function mountSearch(search) {
 
 #### 依据与边界
 
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。以授权范围、受影响调用方与可复现行为为改动依据，避免将审美偏好作为阻断条件。 运行时计算的图表位置可以用内联样式。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。以授权范围、受影响调用方与可复现行为为改动依据，避免将审美偏好作为阻断条件。 运行时计算的图表位置可以用内联样式。
 
 #### 人工评审要点
 
@@ -1123,11 +1144,14 @@ R1 · 候选 B · 列表恢复处理器
 
 #### 依据与边界
 
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。先固定候选与独立预期，按根因集中反馈，避免改动候选后反推初审结果。 已授权的开发自查可以边查边修。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。先固定候选与独立预期，按根因集中反馈，避免改动候选后反推初审结果。 已授权的开发自查可以边查边修。
 
 #### 人工评审要点
 
-- 检查初审候选、修复差异和复验记录能否分别追溯，未验证项是否被误报。
+- 检查初审候选能否追溯到原始证据
+- 检查修复差异与初审问题逐项对应
+- 检查复验记录绑定候选与环境
+- 检查未验证项未被误报为已通过
 
 ---
 
@@ -1179,6 +1203,7 @@ verification:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
       configRef: eslint.config.mjs
+      optionsSummary: "'error'（含 void 场景；ignoreVoid/ignoreIIFE 取有效配置全量值）"
       severity: error
       requireTypeInfo: true
       targetScopes:
@@ -1203,23 +1228,28 @@ export interface DerivedCheckerMapping {
   readonly tool: string;
   readonly ruleKey: string;
   readonly configRef: string;
+  readonly optionsSummary?: string;
   readonly severity: string;
   readonly requireTypeInfo?: boolean;
   readonly targetScopes: readonly string[];
   readonly targetPaths?: readonly string[];
+  readonly fixtures: readonly string[];
   readonly coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
 }
 
-// 派生时保留全部关键字段，禁止丢弃 configRef/severity/targetScopes 后再靠下游猜测
+// 派生时保留全部关键字段，禁止丢弃 configRef/optionsSummary/severity/targetScopes/fixtures 后再靠下游猜测——
+// 丢了 optionsSummary，下游就不知道必需选项，与 FE-GATE-002 的选项探针衔接不上
 export function extractCheckerMappings(
   rules: readonly {
     id: string;
     verification: {
       coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
+      fixtures: readonly string[];
       checkers: readonly {
         tool: string;
         ruleKey: string;
         configRef: string;
+        optionsSummary?: string;
         severity: string;
         requireTypeInfo?: boolean;
         targetScopes: readonly string[];
@@ -1234,10 +1264,12 @@ export function extractCheckerMappings(
       tool: chk.tool,
       ruleKey: chk.ruleKey,
       configRef: chk.configRef,
+      optionsSummary: chk.optionsSummary,
       severity: chk.severity,
       requireTypeInfo: chk.requireTypeInfo,
       targetScopes: chk.targetScopes,
       targetPaths: chk.targetPaths,
+      fixtures: rule.verification.fixtures,
       coverage: rule.verification.coverage
     }))
   );
@@ -1287,7 +1319,7 @@ const HARDCODED_GATE_RULES = [
 #### 依据与边界
 
 - OFFICIAL · W3C WAI — Evaluating Web Accessibility Overview（2026-12-27）。W3C WAI Evaluating Web Accessibility Overview 明确指出自动化评估工具只能检测部分可形式化判定的规则，无法替代人工评审与真实辅助技术验证，是“存在工具检查不等于整条规范已完整覆盖”的权威实证依据。 W3C WAI 文档聚焦无障碍评估局限；将检查器映射统一收口至唯一事实源（SSoT）、禁止平行映射表以及三档覆盖度枚举（full-for-scoped-condition / partial / manual-only）属于凌霄版工程治理强制要求。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版质量门禁治理强制条款：检查器键、配置文件路径、目标作用范围、覆盖度级别与人工评审点必须统一定义在唯一事实源中并确定性派生门禁矩阵，彻底消除文档承诺与真实拦截能力之间的脱节。 本条约束映射唯一性与覆盖度披露的诚实性，不要求每条规范都强行拼凑静态检查器；无法由静态工具判定的强制规范应坦诚标注为 manual-only 或 partial。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版质量门禁治理强制条款：检查器键、配置文件路径、目标作用范围、覆盖度级别与人工评审点必须统一定义在唯一事实源中并确定性派生门禁矩阵，彻底消除文档承诺与真实拦截能力之间的脱节。 本条约束映射唯一性与覆盖度披露的诚实性，不要求每条规范都强行拼凑静态检查器；无法由静态工具判定的强制规范应坦诚标注为 manual-only 或 partial。
 
 #### 人工评审要点
 
@@ -1336,7 +1368,14 @@ const HARDCODED_GATE_RULES = [
 
 ```js
 // 正例：生产路径有效配置核验 + 正反例精确诊断断言 + 遇错必返真实非零退出码
+// 本例布局：日常 lint 配置排除 fixtures/lint/violations/**，专项校验用同一配置的
+// includeViolations 变体（本仓 eslint.config.mjs 导出的 createEslintConfig）检验违规夹具；
+// 未采用此布局的项目可直接用日常配置 lint 违规夹具，并删去下文「日常配置应忽略」一段。
+// 本例只演示 ESLint 单条生产路径的探针切片：实际须对源码/脚本/测试/样式各取代表路径重复
+// 有效配置探针，类型服务启用与 Stylelint 有效配置另行核验，不能只查一条路径就宣称全覆盖。
 import { ESLint } from 'eslint';
+import { isDeepStrictEqual } from 'node:util';
+import { createEslintConfig } from './eslint.config.mjs';
 
 export async function runAntiFalsificationGate(
   targetProdFile,
@@ -1344,15 +1383,29 @@ export async function runAntiFalsificationGate(
   violationFixtureFile,
   expected
 ) {
-  // expected 由夹具登记表给出：{ ruleId, severity, count, lines, requiredOptions }，禁止只断言命中数大于零
-  const eslint = new ESLint({ overrideConfigFile: 'eslint.config.mjs' });
+  // expected 由夹具登记表给出：{ ruleId, severity, count, lines, requiredOptions }，禁止只断言命中数大于零；
+  // severity 须登记为数字 2（messages.severity 是数字，登记 'error' 精确比对必失败），
+  // requiredOptions 须按有效配置的完整形态登记（含工具规范化补齐的默认选项），只写一部分会误报
+  const prodEslint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: createEslintConfig()
+  });
+  const fixtureEslint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: createEslintConfig({ includeViolations: true })
+  });
   const failures = [];
+  if (expected.count !== expected.lines.length) {
+    failures.push(
+      `Registry inconsistency: count ${expected.count} != lines.length ${expected.lines.length}`
+    );
+  }
 
   // 1. 验证生产路径未被忽略，且目标规则最终生效级别仍为 error (2)
-  if (await eslint.isPathIgnored(targetProdFile)) {
+  if (await prodEslint.isPathIgnored(targetProdFile)) {
     failures.push(`Production path unexpectedly ignored: ${targetProdFile}`);
   } else {
-    const config = await eslint.calculateConfigForFile(targetProdFile);
+    const config = await prodEslint.calculateConfigForFile(targetProdFile);
     const ruleEntry = config?.rules?.[expected.ruleId];
     const severity = Array.isArray(ruleEntry) ? ruleEntry[0] : ruleEntry;
     if (severity !== 2 && severity !== 'error') {
@@ -1362,18 +1415,18 @@ export async function runAntiFalsificationGate(
     }
     // 必需选项探针：有效配置中的选项必须与登记值精确相等，未被后续配置块覆盖
     const effectiveOptions = Array.isArray(ruleEntry) ? ruleEntry.slice(1) : [];
-    if (JSON.stringify(effectiveOptions) !== JSON.stringify(expected.requiredOptions)) {
+    if (!isDeepStrictEqual(effectiveOptions, expected.requiredOptions)) {
       failures.push(
         `Expected ${expected.ruleId} options ${JSON.stringify(expected.requiredOptions)} on ${targetProdFile}, got ${JSON.stringify(effectiveOptions)}`
       );
     }
   }
 
-  // 2. 合规正例夹具必须零诊断，且不得因被忽略而看似零诊断
-  if (await eslint.isPathIgnored(compliantFixtureFile)) {
+  // 2. 合规正例夹具必须零诊断，且不得因被忽略而看似零诊断（用日常配置检验）
+  if (await prodEslint.isPathIgnored(compliantFixtureFile)) {
     failures.push(`Compliant fixture unexpectedly ignored: ${compliantFixtureFile}`);
   } else {
-    const okResults = await eslint.lintFiles([compliantFixtureFile]);
+    const okResults = await prodEslint.lintFiles([compliantFixtureFile]);
     const okMessages = okResults.flatMap((r) => r.messages);
     if (okMessages.length !== 0) {
       failures.push(
@@ -1382,12 +1435,21 @@ export async function runAntiFalsificationGate(
     }
   }
 
-  // 3. 反例夹具精确断言：规则键、级别、命中次数与行号全部相等，且无解析错误/意外诊断。
-  //    夹具被 ignores 排除时 lintFiles 返回空结果或带 ignored 标记，必须判失败而非放行。
-  if (await eslint.isPathIgnored(violationFixtureFile)) {
-    failures.push(`Violation fixture unexpectedly ignored: ${violationFixtureFile}`);
+  // 3. 违规夹具安置两段断言：日常配置应忽略它（不污染日常 lint），专项配置不得忽略它。
+  //    用日常配置直接 lint 违规夹具必然被判 ignored——那不是门禁失效，而是用错了配置。
+  if (!(await prodEslint.isPathIgnored(violationFixtureFile))) {
+    failures.push(
+      `Violation fixture not excluded from everyday lint config: ${violationFixtureFile}`
+    );
+  }
+  // 4. 反例夹具精确断言（专项配置）：规则键、级别、命中次数与行号全部相等，且无解析错误/意外诊断。
+  //    专项配置下夹具仍被 ignores 排除时 lintFiles 返回空结果或带 ignored 标记，必须判失败而非放行。
+  if (await fixtureEslint.isPathIgnored(violationFixtureFile)) {
+    failures.push(
+      `Violation fixture unexpectedly ignored by fixture config: ${violationFixtureFile}`
+    );
   } else {
-    const results = await eslint.lintFiles([violationFixtureFile]);
+    const results = await fixtureEslint.lintFiles([violationFixtureFile]);
     const messages = results.flatMap((r) => r.messages);
     const actual = messages.map((m) => ({ ruleId: m.ruleId, severity: m.severity, line: m.line }));
     const wanted = expected.lines.map((line) => ({
@@ -1450,7 +1512,7 @@ export default [
 #### 依据与边界
 
 - TOOL · ESLint · Debug Your Configuration（2026-12-27）。用实际文件路径核对最终生效的 ESLint 配置。 仍需用正反例验证具体规则和退出状态。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版质量门禁防伪强制条款：质量门禁自身必须接受正反双向验证——同时验证成对正反例精确诊断、生产路径上的最终有效配置以及遇错返回真实非零退出码，杜绝配置失效或吞退出码制造的“假绿灯”。 本条约束门禁真实性与防伪机制，不限定具体采用哪一版校验脚本封装，但要求所有阻断型检查具备负向验证与真实失败退出行为。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版质量门禁防伪强制条款：质量门禁自身必须接受正反双向验证——同时验证成对正反例精确诊断、生产路径上的最终有效配置以及遇错返回真实非零退出码，杜绝配置失效或吞退出码制造的“假绿灯”。 本条约束门禁真实性与防伪机制，不限定具体采用哪一版校验脚本封装，但要求所有阻断型检查具备负向验证与真实失败退出行为。
 - TOOL · ESLint — no-unsafe-finally（2026-12-27）。以 ESLint 10.17.0 的 no-unsafe-finally 官方文档与 AST 哨兵行为为例：静态规则对合法写法与违规写法具有明确诊断边界（如放行 finally 内局部函数 return、拦截逃出 finally 的控制流），必须依赖成对正反例与生产路径探针证明配置真实命中且无意外诊断。 eslint-no-unsafe-finally 仅作为本条门禁防伪机制的典型静态规则佐证实例，不代表本条仅适用于该单条 ESLint 规则。
 
 #### 人工评审要点
@@ -1511,10 +1573,12 @@ export default [
 
 - TOOL · Playwright · Test CLI（2026-12-27）。Playwright 支持列出测试、选择项目、按模式筛选及拒绝独占标记。 选项能力不等于项目已经开启，也不能用列举代替执行。
 - TOOL · ESLint · Debug Your Configuration（2026-12-27）。按文件打印计算后的配置有助于排查目标路径漏检。 还需能触发预期诊断的反例。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。报告检查范围和遗漏，证据失效时重跑受影响部分。 排障时允许定向选择。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。报告检查范围和遗漏，证据失效时重跑受影响部分。 排障时允许定向选择。
 
 #### 人工评审要点
 
-- 比对候选、实际产物、执行范围及首轮失败处置。
+- 比对候选与实际产物一致
+- 比对执行范围与交付声明一致
+- 核对首轮失败的处置记录，未被重试掩盖
 
 ---

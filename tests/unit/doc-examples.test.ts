@@ -90,16 +90,24 @@ describe('FE-ENG-002 public configuration and clipboard example', () => {
   const copyShareLink = example.copyShareLink as (url: string) => Promise<string>;
 
   it('checks an absolute HTTP(S) API URL and rejects missing or invalid configuration', () => {
-    expect(readPublicConfig({ VITE_API_BASE_URL: 'https://api.example.test/v1' })).toEqual({
+    expect(
+      readPublicConfig({
+        VITE_API_BASE_URL: 'https://api.example.test/v1',
+        VITE_APP_ENV: 'development'
+      })
+    ).toEqual({
       apiBaseUrl: 'https://api.example.test/v1',
       appEnv: 'development'
     });
+    expect(() =>
+      readPublicConfig({ VITE_API_BASE_URL: 'https://api.example.test/v1' })
+    ).toThrow('Missing or unsupported VITE_APP_ENV value: (missing)');
     expect(
       readPublicConfig({
         VITE_API_BASE_URL: 'http://localhost:3000',
         VITE_APP_ENV: 'staging'
       })
-    ).toEqual({ apiBaseUrl: 'http://localhost:3000/', appEnv: 'staging' });
+    ).toEqual({ apiBaseUrl: 'http://localhost:3000', appEnv: 'staging' });
 
     for (const value of [
       undefined,
@@ -108,7 +116,9 @@ describe('FE-ENG-002 public configuration and clipboard example', () => {
       'https://bad host/',
       'ftp://api.example.test'
     ]) {
-      expect(() => readPublicConfig({ VITE_API_BASE_URL: value })).toThrow(
+      expect(() =>
+        readPublicConfig({ VITE_API_BASE_URL: value, VITE_APP_ENV: 'development' })
+      ).toThrow(
         'Missing or invalid public config: VITE_API_BASE_URL'
       );
     }
@@ -117,7 +127,7 @@ describe('FE-ENG-002 public configuration and clipboard example', () => {
         VITE_API_BASE_URL: 'https://api.example.test',
         VITE_APP_ENV: 'qa'
       })
-    ).toThrow('Unsupported VITE_APP_ENV value: qa');
+    ).toThrow('Missing or unsupported VITE_APP_ENV value: qa');
   });
 
   it('reports success, falls back on permission denial, and rethrows other clipboard errors', async () => {
@@ -961,6 +971,7 @@ describe('R4-C FE-API-002 extracted positive example & Rule Explorer loader time
         ({
           status: 201,
           ok: true,
+          headers: new Headers({ 'content-type': 'application/json' }),
           text: () =>
             new Promise<string>((_resolve, reject) => {
               init?.signal?.addEventListener('abort', () => {

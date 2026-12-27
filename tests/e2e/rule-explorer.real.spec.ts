@@ -90,7 +90,7 @@ test.describe('Rule Explorer real-data browser verification (no network mocks)',
     await indexResponsePromise;
 
     await expect(page.locator('.eyebrow')).toHaveText(
-      'Modern Frontend Guidelines · 二十章完整首版 v0.1.0'
+      'Modern Frontend Guidelines · 二十章完整首版 v1.0.0'
     );
     await expect(page.getByRole('heading', { level: 1, name: '凌霄前端规范检索器' })).toBeVisible();
     await expect(page.locator('#results-status')).toContainText(
@@ -208,7 +208,7 @@ test.describe('Rule Explorer real-data browser verification (no network mocks)',
     expect(unexpectedErrors).toEqual([]);
   });
 
-  test('completes full keyboard workflow from page entry with focus restoration on related-rule nav, clear selection, and empty reset (FE-HTML-001 / FE-A11Y-001 / FE-A11Y-002 / R5)', async ({
+  test('completes full keyboard workflow from page entry with focus return on related-rule nav, clear selection, and empty reset (FE-HTML-001 / FE-A11Y-001 / FE-A11Y-002 / R5)', async ({
     page
   }) => {
     const unexpectedErrors = await attachErrorGuards(page);

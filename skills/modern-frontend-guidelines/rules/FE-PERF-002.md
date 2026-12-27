@@ -20,6 +20,6 @@
 
 **例外** 本条为【参考】级实践；离线工具、低流量内网管理台或重度画布渲染应用可按实际体验瓶颈选用更贴切的度量体系。
 
-**关联规则** [FE-PERF-004](./FE-PERF-004.md)、[FE-PERF-005](./FE-PERF-005.md)、[FE-PERF-001](./FE-PERF-001.md)、[FE-PERF-003](./FE-PERF-003.md)
+**关联规则** [FE-PERF-004](./FE-PERF-004.md)、[FE-PERF-005](./FE-PERF-005.md)、[FE-PERF-001](./FE-PERF-001.md)、[FE-PERF-003](./FE-PERF-003.md)、[FE-PERF-006](./FE-PERF-006.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-PERF-002 原条款](../references/08-perf-security.md#fe-perf-002)，读到下一条规则前停止。

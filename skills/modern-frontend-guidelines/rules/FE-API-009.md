@@ -24,6 +24,6 @@
 
 **例外** 支付、扣款、抢占类不可逆写操作不静默排队，离线时明确告知无法提交。
 
-**关联规则** [FE-API-002](./FE-API-002.md)、[FE-API-005](./FE-API-005.md)、[FE-API-006](./FE-API-006.md)、[FE-CMP-006](./FE-CMP-006.md)
+**关联规则** [FE-API-002](./FE-API-002.md)、[FE-API-005](./FE-API-005.md)、[FE-API-006](./FE-API-006.md)、[FE-CMP-006](./FE-CMP-006.md)、[FE-CMP-007](./FE-CMP-007.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-API-009 原条款](../references/06-api-async.md#fe-api-009)，读到下一条规则前停止。
