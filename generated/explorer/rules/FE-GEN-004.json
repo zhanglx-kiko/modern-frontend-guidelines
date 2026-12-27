@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-GEN-004",
   "titleZh": "按变化原因复用逻辑，避免无意义包装",
   "titleEn": "Share policies that change together",

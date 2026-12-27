@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-REACT-006",
   "titleZh": "为慢组件使用 memo 前核对重新渲染的原因",
   "titleEn": "Profile slow React children before introducing memo",
@@ -40,9 +40,9 @@
   "sections": {
     "specification": "先在接近生产的构建下记录一次筛选或切换选中行的耗时。若慢行经常收到相同输入，可缩小 props，将 `selectedId` 在父级转换为每行的 `selected`，传递已有的稳定处理函数，再评估 `memo`。\n\n自定义比较返回 `true` 前要能证明输出和行为都等价，包含函数闭包。不应用深比较掩盖持续重建的对象。子组件自身的状态和所读 Context 变化仍能触发更新。",
     "rationale": "两个工作区都有编号 17。若比较函数只看编号，切换工作区后点击同一行，旧回调可能继续打开旧工作区的订单。只数渲染次数看不出这个错误，也没计算比较自身的成本。",
-    "compliantExamples": "```tsx\nimport { memo } from 'react';\n\ntype RowProps = { id: string; selected: boolean; open: (id: string) => void };\nfunction Row({ id, selected, open }: RowProps) {\n  return (\n    <button type=\"button\" aria-current={selected} onClick={() => open(id)}>\n      查看订单 {id}\n    </button>\n  );\n}\n\nconst OrderRow = memo(Row);\n```",
+    "compliantExamples": "```tsx\nimport { memo } from 'react';\n\ntype RowProps = { id: string; selected: boolean; open: (id: string) => void };\nfunction Row({ id, selected, open }: RowProps) {\n  return (\n    // aria-current 只在选中时传 \"true\"，未选不渲染该属性，避免 aria-current=\"false\" 的含糊语义\n    <button type=\"button\" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>\n      查看订单 {id}\n    </button>\n  );\n}\n\nconst OrderRow = memo(Row);\n\n// 父级须传稳定回调，否则 memo 形同虚设：open 用 useCallback 固定，或传已稳定的处理函数，\n// 禁止在渲染中内联箭头函数逐行新建。节选：\n// const open = useCallback((id: string) => navigate(id), [navigate]);\n// rows.map((row) => <OrderRow key={row.id} id={row.id} selected={row.id === selectedId} open={open} />)\n```",
     "nonCompliantExamples": "```tsx\nconst OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected);\n```",
-    "exceptionsDetail": "回调确实改变时，允许行重新渲染。若团队使用了能自动优化的编译器，先检查实际结果，再决定是否还需要手动缓存。",
+    "exceptionsDetail": "回调确实改变时，允许行重新渲染。若团队使用了 React Compiler 自动优化，先检查实际编译结果，再决定是否还需要手动 `memo`（本仓未登记 React Compiler 来源，此为工程提示）。",
     "verificationBoundary": "保持编号和选中态不变，依次传入记录到两个独立数组的回调。切换后点击一次，只有第二个数组应收到编号。再比较有无缓存的耗时与交互延迟。此项需要目标工程和代表性设备。"
   },
   "exceptions": {

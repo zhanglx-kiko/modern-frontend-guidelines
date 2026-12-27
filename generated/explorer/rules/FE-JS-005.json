@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-JS-005",
   "titleZh": "按约定精度处理金额，守住安全整数边界",
   "titleEn": "Respect monetary precision and safe integer limits",

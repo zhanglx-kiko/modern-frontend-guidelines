@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-GEN-001",
   "titleZh": "正确区分空值合并（??）与逻辑或（||）避免误覆盖合法假值",
   "titleEn": "Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values",

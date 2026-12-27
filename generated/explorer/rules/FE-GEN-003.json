@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-GEN-003",
   "titleZh": "让判断可重复执行，把写入留给明确的操作入口",
   "titleEn": "Separate repeatable decisions from commands",

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-PERF-001",
   "titleZh": "依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强",
   "titleEn": "Base Web platform feature adoption and progressive enhancement on Web Baseline and target browser baselines",
@@ -37,9 +37,9 @@
     ]
   },
   "sections": {
-    "specification": "1. **以明确基线与 Web Baseline 指导特性选型**：\n   - 项目应书面登记目标浏览器基线（例如所对标的 Web Platform Baseline 年份或具体引擎版本区间）；\n   - 默认优先采用处于 **Baseline Widely Available** 阶段的 Web 平台特性；若业务需要引入 **Newly Available** 或部分引擎尚未普及的特性，必须先核对目标受众占比并提供可控回退方案。\n2. **使用特性探测与渐进增强，避免 User-Agent 嗅探**：\n   - CSS 层优先利用“先写基础回退声明、再写增强声明”的连续不同值回退（参见 `FE-CSS-001`）或 `@supports (...)` 条件规则实现渐进增强；\n   - JavaScript/TypeScript 层应通过运行时特性探测（如 `typeof AbortSignal?.timeout === 'function'`、`'IntersectionObserver' in window`）决定是否启用新 API，严禁靠正则解析 `navigator.userAgent` 猜测引擎能力。\n3. **严禁将构建语法目标等同于运行期兼容与实机结论**：\n   - `tsconfig.json` 的 `target` 与 Vite/esbuild/Babel 的 `build.target` 主要控制语法降级，**不会自动为旧浏览器补齐缺失的运行时 Web API 或 CSS 特性**；\n   - 打包构建成功仅说明语法符合构建工具目标，严禁据此宣称已兼容目标列表中所有浏览器版本，必须与实际在对应引擎完成的测试范围严格区分。\n4. **避免为极少数旧环境向全量用户下发重型垫片**：\n   - 当某增强特性可通过轻量降级满足核心功能时，优先采用渐进增强而非无条件打包庞大的全局 polyfill，防止拖慢现代浏览器首屏解析与执行性能。",
+    "specification": "1. **以明确基线与 Web Baseline 指导特性选型**：\n   - 项目应书面登记目标浏览器基线（例如所对标的 Web Platform Baseline 年份或具体引擎版本区间）；\n   - 默认优先采用处于 **Baseline Widely Available** 阶段的 Web 平台特性；若业务需要引入 **Newly Available** 或部分引擎尚未普及的特性，必须先核对目标受众占比并提供可控回退方案。\n2. **使用特性探测与渐进增强，避免 User-Agent 嗅探**：\n   - CSS 层优先利用“先写基础回退声明、再写增强声明”的连续不同值回退（参见 `FE-CSS-001`）或 `@supports (...)` 条件规则实现渐进增强；\n   - JavaScript/TypeScript 层应通过运行时特性探测（如 `typeof AbortSignal?.timeout === 'function'`、`'IntersectionObserver' in window`）决定是否启用新 API，严禁靠正则解析 `navigator.userAgent` 猜测引擎能力。例外仅限无探测手段的引擎 bug 规避与纯统计场景：须登记 bug 的引擎/版本范围、为何无法探测、以及何时移除该分支；统计用途不得反过来决定功能可用性。\n3. **严禁将构建语法目标等同于运行期兼容与实机结论**：\n   - `tsconfig.json` 的 `target` 与 Vite/esbuild/Babel 的 `build.target` 默认只控制语法降级，**不会自动补齐缺失的运行时 Web API 或 CSS 特性**；Babel preset-env `useBuiltIns`/core-js、Vite legacy 插件等确实能注入 polyfill，但须显式配置并逐项核对覆盖了哪些 API，未配置就不得假设已补齐；\n   - 打包构建成功仅说明语法符合构建工具目标，严禁据此宣称已兼容目标列表中所有浏览器版本，必须与实际在对应引擎完成的测试范围严格区分。\n4. **避免为极少数旧环境向全量用户下发重型垫片**：\n   - 当某增强特性可通过轻量降级满足核心功能时，优先采用渐进增强而非无条件打包庞大的全局 polyfill，防止拖慢现代浏览器首屏解析与执行性能。",
     "rationale": "前端生态更新迅速，如果缺少客观的能力判定基线，团队容易滑向两个极端：要么盲目在源码中引入最新实验 API 导致部分用户白屏报错，要么为了兼容模糊的“老浏览器”无差别引入大量冗余 polyfill 导致包体膨胀。同时，将 `build.target` 误当成兼容保证，是交付口径失真的高频根源。\n\n常见违规后果包括：\n\n- 仅因 `vite build` 配置了某个 `target` 且编译通过，便未加探测直接调用较新 Web API，导致在尚未覆盖该 API 的旧版 Safari 或内嵌 WebView 中抛出 `TypeError: ... is not a function`；\n- 通过 `navigator.userAgent` 判断浏览器名称与版本号来切换逻辑，浏览器冻结 UA 字符串或出现同内核派生浏览器后逻辑瞬间失效；\n- 将只在本地 Chromium 跑过的页面包装成“全浏览器兼容”，线上爆发跨引擎布局错位或接口不兼容。",
-    "compliantExamples": "```css\n/* CSS 渐进增强：先声明广泛支持的回退值，再声明新单位或使用 @supports 包裹增强布局 */\n.page-shell {\n  min-height: 100vh;\n  min-height: 100dvh;\n}\n\n.card-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: 1rem;\n}\n\n@supports (container-type: inline-size) {\n  .card-shell {\n    container-type: inline-size;\n  }\n}\n```\n\n```ts\nexport interface TimeoutSignalHandle {\n  signal: AbortSignal;\n  cleanup: () => void;\n}\n\n/**\n * 运行时特性探测：优先采用原生 AbortSignal.timeout，不支持时平滑回退到 AbortController + setTimeout。\n */\nexport function createTimeoutSignal(timeoutMs: number): TimeoutSignalHandle {\n  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {\n    return {\n      signal: AbortSignal.timeout(timeoutMs),\n      cleanup: () => {}\n    };\n  }\n\n  const controller = new AbortController();\n  const timerId = globalThis.setTimeout(() => {\n    controller.abort(new DOMException('Request timed out', 'TimeoutError'));\n  }, timeoutMs);\n\n  return {\n    signal: controller.signal,\n    cleanup: () => {\n      globalThis.clearTimeout(timerId);\n    }\n  };\n}\n```",
+    "compliantExamples": "```css\n/* CSS 渐进增强：先声明广泛支持的回退值，再声明新单位或使用 @supports 包裹增强布局 */\n.page-shell {\n  min-height: 100vh;\n  min-height: 100dvh;\n}\n\n.card-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n  gap: 1rem;\n}\n\n/* @supports 只证明该声明可解析；要启用容器查询，须把查询条件一并写进探测 */\n@supports (container-type: inline-size) {\n  .card-shell {\n    container-type: inline-size;\n  }\n  @container (min-width: 30rem) {\n    .card-shell .card-title {\n      font-size: 1.25rem;\n    }\n  }\n}\n```\n\n```ts\nexport interface TimeoutSignalHandle {\n  signal: AbortSignal;\n  cleanup: () => void;\n}\n\n/**\n * 运行时特性探测：优先采用原生 AbortSignal.timeout，不支持时平滑回退到 AbortController + setTimeout。\n */\nexport function createTimeoutSignal(timeoutMs: number): TimeoutSignalHandle {\n  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {\n    return {\n      signal: AbortSignal.timeout(timeoutMs),\n      cleanup: () => {}\n    };\n  }\n\n  const controller = new AbortController();\n  const timerId = globalThis.setTimeout(() => {\n    controller.abort(new DOMException('Request timed out', 'TimeoutError'));\n  }, timeoutMs);\n\n  return {\n    signal: controller.signal,\n    cleanup: () => {\n      globalThis.clearTimeout(timerId);\n    }\n  };\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规一：使用脆弱的 User-Agent 字符串猜测浏览器是否支持特定 Web API\nfunction isModernBrowserByUA(): boolean {\n  return navigator.userAgent.includes('Chrome/12') || navigator.userAgent.includes('Safari/17');\n}\n\n// 违规二：误以为打包器 build.target 通过就代表目标浏览器全量具备运行期 API，未做特性探测与回退\nexport async function fetchWithUnsafeTimeout(url: string): Promise<Response> {\n  if (!isModernBrowserByUA()) {\n    throw new Error('请升级浏览器');\n  }\n  return fetch(url, { signal: AbortSignal.timeout(5000) });\n}\n```",
     "exceptionsDetail": "- 明确运行在单一受控客户端内核（如绑定固定版本 Chromium 的 Electron/Tauri 应用或内部统一终端）的工程，可直接以锁定引擎的实际能力矩阵作为判定基线，无需为外部未覆盖浏览器维护额外回退。\n- 对于不影响信息获取与任务完成的纯视觉微增强（如细腻圆角、滚动条外观修饰），允许在不支持的浏览器中自然降级忽略，无需额外编写脚本模拟。",
     "verificationBoundary": "- **仅人工评审与目标环境实测（`manual-only`）**：本仓未配置浏览器兼容扫描插件，且打包构建工具不会替代跨引擎运行时核查。\n- **验收要点**：代码评审时须核对项目浏览器基线文档、特性探测与回退路径，并在交付报告中如实区分“构建语法目标”与“已实际验证的浏览器引擎及版本”（参见 `FE-ENG-002` 与 `FE-AGT-001`）。"
@@ -81,6 +81,28 @@
       "boundary": "Baseline 反映跨主流核心引擎的通用普及阶段，不能代替项目真实用户设备分布核查（如受控内网旧内核或嵌入式 WebView），且构建配置中的语法 target 并不等同于运行时 polyfill 覆盖或真机实测结果。"
     },
     {
+      "key": "whatwg-dom-abortsignal",
+      "type": "STANDARD",
+      "name": "WHATWG DOM Living Standard — AbortSignal",
+      "url": "https://dom.spec.whatwg.org/#dom-abortsignal-reason",
+      "section": "AbortSignal (#dom-abortsignal-aborted, #dom-abortsignal-reason, #dom-abortsignal-abort) / EventTarget.addEventListener (signal option)",
+      "appliesToVersion": "DOM Living Standard (Verified 2026-12-18)",
+      "verifiedAt": "2026-12-18",
+      "basis": "AbortSignal.timeout 的可用性须运行时探测，不支持时以 AbortController 加定时器回退。",
+      "boundary": "探测写法与回退策略为凌霄版工程要求。"
+    },
+    {
+      "key": "w3c-css-viewports",
+      "type": "STANDARD",
+      "name": "W3C CSS Values and Units Level 4",
+      "url": "https://www.w3.org/TR/css-values-4/#viewport-relative-lengths",
+      "section": "6.1.2 Viewport-percentage Lengths / Large, Small, and Dynamic Viewport Sizes",
+      "appliesToVersion": "Working Draft (2024-03-12)",
+      "verifiedAt": "2026-12-18",
+      "basis": "dvh 等动态视口单位须以 vh 回退声明打底，旧引擎忽略不认识的声明而保留回退值。",
+      "boundary": "回退顺序与 @supports 探测范围为凌霄版工程要求。"
+    },
+    {
       "key": "lx-engineering-policy",
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
@@ -93,6 +115,7 @@
     }
   ],
   "relatedRules": [
+    "FE-AGT-001",
     "FE-CSS-001",
     "FE-ENG-002"
   ]

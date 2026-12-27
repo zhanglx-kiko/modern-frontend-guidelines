@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-UX-004",
   "titleZh": "按草稿是否真正变化处理取消和离开",
   "titleEn": "Protect unsaved edits when users cancel or leave",
@@ -34,7 +34,7 @@
   "sections": {
     "specification": "新增页用初始默认值，编辑页用已加载的权威记录，分别建立可编辑字段的比较基线。只按接口允许的等价语义比较。保存成功后用服务端确认的数据更新基线。提交后又改过的字段仍要保留。\n\n在取消、抽屉关闭、浏览器后退、应用内跳转和切换对象时共用一套离开判断。存在可能丢失的修改时，说明将丢失哪个对象的内容，提供继续编辑和明确放弃的路径。选择继续编辑应留在原处且恢复焦点。保存结果未确认时，另行保留核对入口。\n\n只在确有风险时注册 `beforeunload`。它可能不触发，提示文字也由浏览器控制。需要恢复的长表单应在允许时提前保存草稿，按用户和记录隔离，设置过期与清退策略。不得为方便恢复而保存口令等敏感值。",
     "rationale": "首次加载也会触发字段变更事件。按触碰次数判脏会让用户每次返回都收到警告，逐渐忽略真正的风险。无条件把迟到的保存回执设为“干净”又会丢失下一次编辑。",
-    "compliantExamples": "以下是单个备注字段的应用内离开判断。示例按原文精确比较，只允许一次保存，成功时更新基线而不回写输入框。浏览器整页离开另行处理。\n\n```js\nlet confirmed = original.note;\nfunction shouldBlockLeave() {\n  return saving || note.value !== confirmed;\n}\nfunction afterSave(accepted) {\n  confirmed = accepted.note;\n  updateLeaveGuard(shouldBlockLeave());\n}\n```",
+    "compliantExamples": "以下是单个备注字段的应用内离开判断。示例按接口等价语义比较：服务端规范化（如 trim）后，若输入框仍是提交时的值则回写规范化结果，避免精确比较立刻判脏。只允许一次保存。\n\n```js\nlet confirmed = original.note;\nfunction shouldBlockLeave() {\n  return saving || note.value !== confirmed;\n}\nfunction afterSave(submitted, accepted) {\n  confirmed = accepted.note;\n  // 服务端做了 trim 等规范化且用户未再编辑时回写输入框；\n  // 保存途中又改过的值不覆盖，仍按未保存修改处理。\n  if (note.value === submitted) note.value = accepted.note;\n  updateLeaveGuard(shouldBlockLeave());\n}\n// beforeunload 最小写法：仅确有丢失风险时注册，提示文字由浏览器控制\nfunction updateLeaveGuard(block) {\n  if (block) {\n    window.addEventListener('beforeunload', preventLeave);\n  } else {\n    window.removeEventListener('beforeunload', preventLeave);\n  }\n}\nfunction preventLeave(event) {\n  event.preventDefault();\n  event.returnValue = '';\n}\n```",
     "nonCompliantExamples": "```js\n// 用户在保存过程中已经改了第二次，第一次回执却清掉了离开保护。\nawait save(draft);\ndirty = false;\nwindow.onbeforeunload = null;\n```",
     "exceptionsDetail": "无写副作用的即时筛选通常可以直接关闭。已确认自动保存、可从历史版本恢复的编辑器可以省略重复确认，但应显示保存进度和失败状态。",
     "verificationBoundary": "分别执行未编辑、改后还原、修改后取消、提交途中再修改、保存失败及换账号。对照实际保存记录、当前输入和离开提示。移动端另验切后台后恢复，不把弹出一次提示当作草稿已持久化。"
@@ -71,7 +71,7 @@
       "appliesToVersion": "Window beforeunload event, Limited availability",
       "verifiedAt": "2026-12-18",
       "basis": "MDN 说明离开提示依赖用户交互，浏览器控制提示文字，移动端事件可能不触发。",
-      "boundary": "不承诺关闭页面时可靠保存，也不要求所有页面常驻监听。"
+      "boundary": "不承诺关闭页面时可靠保存，也不要求所有页面常驻监听。登记表将该事件标为 Limited availability 与其实际广泛支持不符（未在线核验、存疑），定稿前须复核该标注。"
     },
     {
       "key": "lx-engineering-policy",

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-HTML-003",
   "titleZh": "按内容层次组织标题，让页面可以按结构阅读",
   "titleEn": "Use headings to expose the page structure",

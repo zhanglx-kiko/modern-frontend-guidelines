@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-SSR-006",
   "titleZh": "Next.js 页面按异步参数解析导航目标，加载期间保留退路",
   "titleEn": "Resolve Next.js page parameters before using a navigation target",
@@ -46,9 +46,9 @@
     ]
   },
   "sections": {
-    "specification": "在 Next.js 16 App Router 服务端页面中，等待 `params` 和 `searchParams` 后再取值。明确单值、重复值、空串和越界时的处理。将解析后的目标同时用于查询、页码和选中状态，不能用路由参数代替资源授权。\n\n慢路由可在相应段提供 `loading.tsx`。把返回入口留在共享布局。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。",
-    "rationale": "生成代码常把旧版同步读法带到新工程，或假定 `searchParams` 一定含有 `.get()`。另一个常见问题是接受 `parseInt('2x')`，造成界面页码与服务端过滤条件不一致。",
-    "compliantExamples": "此界面约定页码只能出现一次，范围为 1 到 9999，缺省值为 1。`Orders` 在服务端依当前会话查询。\n\n```tsx\nimport Orders from './orders';\n\ntype Query = Record<string, string | string[] | undefined>;\n\nexport default async function Page({ searchParams }: { searchParams: Promise<Query> }) {\n  const { page = '1' } = await searchParams;\n  if (typeof page !== 'string' || !/^[1-9][0-9]{0,3}$/.test(page)) {\n    return (\n      <p>\n        页码无效，<a href=\"/orders\">返回第一页</a>\n      </p>\n    );\n  }\n  return <Orders page={Number(page)} />;\n}\n```",
+    "specification": "在 Next.js 16 App Router 服务端页面中，等待 `params` 和 `searchParams` 后再取值。明确单值、重复值、空串和越界时的处理。将解析后的目标同时用于查询、页码和选中状态，不能用路由参数代替资源授权。\n\n慢路由可在相应段提供 `loading.tsx`：同段 `layout.tsx` 在 loading 边界之外、等待期间保持可见，嵌套段的 layout 在边界之内、会随等待被替换；把返回入口留在共享布局（边界外）才能在等待期间可用。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。",
+    "rationale": "生成代码常把旧版同步读法带到新工程，或假定服务端 `searchParams` 含有 `.get()`——服务端解析结果是普通对象（重复项为数组），只有客户端 `useSearchParams()` 返回的 `URLSearchParams` 才有 `.get()`，两者类型不要混用。另一个常见问题是接受 `parseInt('2x')`，造成界面页码与服务端过滤条件不一致。",
+    "compliantExamples": "此界面约定页码只能出现一次，范围为 1 到 9999，缺省值为 1。`Orders` 在服务端依当前会话查询。非法参数的响应状态策略由产品约定并保持一致：本例返回普通段落（HTTP 200）提示并给返回入口；若产品约定非法目标应为 404，则改用 `notFound()`，不要同一站点两种口径混用。\n\n```tsx\nimport Orders from './orders';\n\ntype Query = Record<string, string | string[] | undefined>;\n\nexport default async function Page({\n  params,\n  searchParams\n}: {\n  params: Promise<{ id: string }>;\n  searchParams: Promise<Query>;\n}) {\n  const { id } = await params; // 路由段参数同样是 Promise，等待后校验再查询\n  if (!/^[A-Za-z0-9_-]+$/.test(id)) {\n    return (\n      <p>\n        目标无效，<a href=\"/orders\">返回列表</a>\n      </p>\n    );\n  }\n  const { page = '1' } = await searchParams;\n  if (typeof page !== 'string' || !/^[1-9][0-9]{0,3}$/.test(page)) {\n    return (\n      <p>\n        页码无效，<a href=\"/orders\">返回第一页</a>\n      </p>\n    );\n  }\n  return <Orders id={id} page={Number(page)} />;\n}\n```",
     "nonCompliantExamples": "```tsx\nconst { page } = await searchParams;\nconst current = parseInt(String(page), 10) || 1;\nreturn <Orders page={current} />;\n```",
     "exceptionsDetail": "客户端页面可按 React 19 规则通过 `use` 读取传入的 Promise。多选筛选允许重复参数时应按数组处理。Pages Router 走自己的数据获取入口。",
     "verificationBoundary": "分别直达缺省、`?page=2`、`?page=2&page=3` 和 `?page=2x`。前两者显示第 1、2 页，后两者提示非法且不查订单。再延迟一次真实路由段请求，导航至另一段并放行旧请求，最终标题、地址和选中项必须对应最后一次导航。预取已完成时无需强求出现加载提示。"

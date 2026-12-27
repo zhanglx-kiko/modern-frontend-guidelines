@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-REACT-005",
   "titleZh": "React 受控输入同步回写，耗时结果单独更新",
   "titleEn": "Update controlled React inputs synchronously and defer expensive results separately",
@@ -38,9 +38,9 @@
     ]
   },
   "sections": {
-    "specification": "决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖。\n\n把标准化、远端查重和慢列表更新从逐键回写中拆开。需要降低渲染优先级时，可让慢子树消费 `useDeferredValue` 的结果，配合能跳过重复渲染的组件边界。涉及请求次数和时序时另做去抖与过期保护。",
+    "specification": "决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖（草稿冲突处理见 `FE-CMP-004`）。其他控件同理：`select`/`textarea` 用字符串 `value`，单选组用 `checked` 表达选中项；`file` 输入不可受控（浏览器不允许程序设置其值），只能读 `files` 并用 `key` 重置。逐键同步回写时父级不得在输入法组字期间变换值（如强制大写、去空格），否则会打断中文组字；变换应放到失焦或提交时。\n\n把标准化、远端查重和慢列表更新从逐键回写中拆开。需要降低渲染优先级时，可让慢子树消费 `useDeferredValue` 的结果，配合能跳过重复渲染的组件边界。涉及请求次数和时序时另做去抖与过期保护。",
     "rationale": "等待接口返回才回写，React 可能把 DOM 恢复为上次渲染的值。初始 `undefined` 后又传入字符串会切换控制模式。复选框的 `value` 表示表单提交值，不能说明勾选状态。",
-    "compliantExamples": "父级把关键字初始化为 `''`、缺货开关初始化为 `false`，将对应状态更新函数直接传给筛选栏。\n\n```tsx\ntype Filters = {\n  query: string;\n  setQuery: (query: string) => void;\n  missing: boolean;\n  setMissing: (checked: boolean) => void;\n};\n\nfunction StockFilters({ query, setQuery, missing, setMissing }: Filters) {\n  return (\n    <>\n      <label>\n        品名\n        <input value={query} onChange={(e) => setQuery(e.target.value)} />\n      </label>\n      <label>\n        <input type=\"checkbox\" checked={missing} onChange={(e) => setMissing(e.target.checked)} />\n        只看缺货\n      </label>\n    </>\n  );\n}\n```",
+    "compliantExamples": "父级把关键字初始化为 `''`、缺货开关初始化为 `false`，将对应状态更新函数直接传给筛选栏。`useDeferredValue` 与 `SlowResultList`（已用 `memo` 包裹的慢子树）由父级模块导入/定义，此处为节选。\n\n```tsx\ntype Filters = {\n  query: string;\n  setQuery: (query: string) => void;\n  missing: boolean;\n  setMissing: (checked: boolean) => void;\n};\n\nfunction StockFilters({ query, setQuery, missing, setMissing }: Filters) {\n  // 耗时结果单独更新：输入框读同步的 query，慢列表读延迟值，逐键输入不被慢渲染阻塞\n  const deferredQuery = useDeferredValue(query);\n  const isStale = deferredQuery !== query;\n  return (\n    <>\n      <label>\n        品名\n        <input value={query} onChange={(e) => setQuery(e.target.value)} />\n      </label>\n      <label>\n        <input type=\"checkbox\" checked={missing} onChange={(e) => setMissing(e.target.checked)} />\n        只看缺货\n      </label>\n      <SlowResultList query={deferredQuery} missing={missing} aria-busy={isStale} />\n    </>\n  );\n}\n```",
     "nonCompliantExamples": "```tsx\n<input\n  aria-label=\"品名\"\n  value={query || undefined}\n  onChange={(event) => {\n    const next = event.target.value;\n    setTimeout(() => setQuery(next), 300);\n  }}\n/>\n```",
     "exceptionsDetail": "仅需提交时读取的文本框可用 `defaultValue` 配合表单读取。它只设置初值，不能用后来变化的默认值刷新当前编辑。只读字段可用 `readOnly` 明确表达意图。",
     "verificationBoundary": "延迟回填后连续输入、在中间插入字符、清空、用空格切换复选框。核对光标位置、父级值与提交内容，放行旧回填后编辑仍在。仅筛选结果变了无法证明受控输入契约正确。"
@@ -91,6 +91,7 @@
     }
   ],
   "relatedRules": [
+    "FE-CMP-004",
     "FE-REACT-004",
     "FE-CMP-002",
     "FE-ASYNC-001"

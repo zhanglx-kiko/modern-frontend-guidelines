@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-PERF-004",
   "titleZh": "让首屏关键资源尽早被发现，延后屏外开销",
   "titleEn": "Prioritize the actual first view",
@@ -33,7 +33,7 @@
     ]
   },
   "sections": {
-    "specification": "先从目标设备的性能记录确定最大内容元素。首屏主图让浏览器从初始 HTML 发现，提供尺寸和匹配布局的候选图。不要给它加 `loading=\"lazy\"`。只有请求确实被延迟时再提高优先级。屏外图可以按接近视口的时间加载。\n\n检查关键字重的发现时间、回退字体宽度和替换时的换行。预加载只给本页会用、请求参数匹配的关键资源。推迟无关统计与非首屏脚本，同时检查同意策略和初始化顺序。",
+    "specification": "先从目标设备的性能记录确定最大内容元素。首屏主图让浏览器从初始 HTML 发现，提供尺寸和匹配布局的候选图。不要给它加 `loading=\"lazy\"`。当实测发现 LCP 图发现过晚或优先级被低估时，用 `fetchpriority=\"high\"` 提高优先级（与 `FE-PERF-002` 同一判据）；不要给多张图同时高优先级争用带宽。CSS 背景图作 LCP 时浏览器发现更晚，应改为初始 HTML 中的图片元素，或用带 `imagesrcset`/`imagesizes` 的 preload 提前发现。屏外图可以按接近视口的时间加载。\n\n检查关键字重的发现时间、回退字体宽度和替换时的换行。字体预加载须同时写对 `crossorigin`（字体请求默认跨源模式，缺失会重复下载）、`type`，并用 `font-display` 与 `size-adjust` 等指标匹配控制替换跳动。预加载只给本页会用、请求参数匹配的关键资源。脚本按语义区分：`defer` 保序延后、`async` 不保序、模块脚本默认延后，阻塞脚本只留给真正首屏必需者；推迟无关统计与非首屏脚本，同时检查同意策略和初始化顺序。",
     "rationale": "首图等脚本执行后才赋值，下载就排在脚本之后。给整套字体和每张缩略图同样的高优先级，又会让主图争用带宽。",
     "compliantExamples": "```html\n<img\n  src=\"/cover-720.webp\"\n  srcset=\"/cover-720.webp 720w, /cover-1440.webp 1440w\"\n  sizes=\"(max-width: 720px) 100vw, 720px\"\n  width=\"720\"\n  height=\"480\"\n  alt=\"竹编提篮的内部分隔\"\n/>\n<!-- 下方是首屏以外的细节图 -->\n<img loading=\"lazy\" src=\"/handle.webp\" width=\"360\" height=\"240\" alt=\"提手缝线\" />\n```",
     "nonCompliantExamples": "```html\n<!-- 这里的封面已被测为首屏最大内容元素 -->\n<img loading=\"lazy\" src=\"/cover-1440.webp\" alt=\"竹编提篮的内部分隔\" />\n<link rel=\"preload\" as=\"font\" href=\"/unused-display.woff2\" crossorigin />\n```",
@@ -58,7 +58,9 @@
     "fixtures": [],
     "tests": [],
     "manualReviewPoints": [
-      "记录首屏元素、设备和请求瀑布，对照资源失败时的可读性。"
+      "记录首屏元素、设备和请求瀑布，核对 LCP 资源发现时间与优先级，对照资源失败时的可读性。",
+      "核对字体预加载的 crossorigin/type 是否匹配实际请求，替换前后布局是否跳动。",
+      "核对脚本 defer/async/module 选择与同意策略、初始化顺序是否一致，非首屏脚本是否已推迟。"
     ]
   },
   "sources": [
@@ -70,7 +72,7 @@
       "section": "Optimize resource load delay",
       "appliesToVersion": "Web 性能指南",
       "verifiedAt": "2026-12-18",
-      "basis": "LCP 图片等待脚本或懒加载会推迟资源请求。",
+      "basis": "LCP 图片等待脚本或懒加载会推迟资源请求；fetchpriority 可纠正已发现但优先级被低估的 LCP 图。",
       "boundary": "只有实际首屏候选才有优先加载的理由。"
     },
     {

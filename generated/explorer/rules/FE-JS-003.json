@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-JS-003",
   "titleZh": "明确闭包读取的时点和共享对象的修改权",
   "titleEn": "Define snapshot timing and mutation ownership",

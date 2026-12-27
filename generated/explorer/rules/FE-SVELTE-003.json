@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-SVELTE-003",
   "titleZh": "Svelte 用带键 each 保留行实例，用 key 块限定重建区域",
   "titleEn": "Preserve Svelte rows with keyed each and scope resets with key blocks",

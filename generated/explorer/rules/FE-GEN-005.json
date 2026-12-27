@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-GEN-005",
   "titleZh": "关键前置条件缺失时停止操作并区分原因",
   "titleEn": "Stop when a required decision is missing",
