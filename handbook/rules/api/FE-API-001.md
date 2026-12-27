@@ -94,6 +94,8 @@ relatedRules:
   - FE-API-004
   - FE-API-005
   - FE-API-008
+  - FE-API-002
+  - FE-JS-001
 keywords:
   zh:
     - 数据契约
@@ -152,7 +154,7 @@ keywords:
 
 ## 正例
 
-下例改编自本仓 `examples/rule-explorer/src/loader.ts`（样板实现，依赖仓内 `parseRuleDetailDocument`，不可直接移植；可移植的最小解析器形态见代码块末尾 `parseMinimalDetail`）。超时用竞速停等实现（与 `FE-API-002` 同一口径）：即使传输层忽略取消信号，调用方也会在截止时间停止等待，但底层请求可能仍在继续，写操作的结果未确认判定仍按 `FE-API-002`。取消判定统一以 `signal.aborted`/`signal.reason` 为准，不以错误名为 `AbortError` 单独判定——非本信号产生的 `AbortError` 不得冒充本次取消。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
+下例改编自本仓 `examples/rule-explorer/src/loader.ts`（样板实现，依赖仓内 `parseRuleDetailDocument`，不可直接移植；可移植的最小解析器形态见代码块末尾 `parseMinimalDetail`）。超时用竞速停等实现（与 `FE-API-002` 同一口径）：即使传输层忽略取消信号，调用方也会在截止时间停止等待，但底层请求可能仍在继续，写操作的结果未确认判定仍按 `FE-API-002`。取消判定统一以 `signal.aborted`/`signal.reason` 为准，不以错误名为 `AbortError` 单独判定——非本信号产生的 `AbortError` 不得冒充本次取消。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。`fetchImpl` 不要裸传 `globalThis.fetch`：浏览器里未绑定的 `fetch` 会抛 Illegal invocation，传包装函数 `(...args) => globalThis.fetch(...args)`（与 FE-API-002 一致）；Node 环境的 `new Request` 须传绝对 URL，相对 URL 会在构造阶段归 `request-error`。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
 
 ```ts
 import { RULE_ID_RE, parseRuleDetailDocument } from './contracts.js';

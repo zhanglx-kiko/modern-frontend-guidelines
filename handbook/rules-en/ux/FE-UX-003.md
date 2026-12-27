@@ -14,12 +14,13 @@ Both the top of the edit page and the bottom of the modal say "Save". The user t
 
 ```html
 <form action="/orders/A17" method="post" aria-labelledby="review">
-  <h2 id="review">订单 A17 · 待提交</h2>
-  <p>提交后进入财务复核，复核期间不能修改明细。</p>
+  <h2 id="review">Order A17 · Awaiting submission</h2>
+  <p>Submitting sends it to finance review; line items cannot change during review.</p>
+  <label>Review note <input type="text" name="note" /></label>
   <!-- Main submit first: implicit submission via Enter in a field triggers the first submit button,
        so the default action is submit-for-review, not save-draft; if the product wants draft-saving by default, swap the order and say so explicitly -->
-  <button type="submit" name="intent" value="review">提交复核</button>
-  <button type="submit" name="intent" value="draft" formnovalidate>保存草稿</button>
+  <button type="submit" name="intent" value="review">Submit for review</button>
+  <button type="submit" name="intent" value="draft" formnovalidate>Save draft</button>
 </form>
 ```
 
@@ -28,10 +29,10 @@ The buttons belong to the same form. The server distinguishes draft from submiss
 ## Negative example
 
 ```html
-<h2>智能操作中心</h2>
-<p>请点击下方按钮完成您希望进行的操作。</p>
-<button type="button">确定</button>
-<button type="button">确定</button>
+<h2>Smart operations center</h2>
+<p>Click a button below to perform the operation you want.</p>
+<button type="button">OK</button>
+<button type="button">OK</button>
 ```
 
 ## Exceptions and non-applicability

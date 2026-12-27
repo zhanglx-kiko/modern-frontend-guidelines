@@ -7,7 +7,7 @@ level: 强制
 chapter: '16'
 domain: ENG
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - node
@@ -41,7 +41,10 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 逐项核对公开清单与私有映射清单、构建标识对应关系、旧缓存与直接访问结果、sourcesContent 是否夹带源码
+    - 逐项核对公开清单与私有映射清单是否按分发策略分开
+    - 核对私有映射与实际构建标识的对应关系
+    - 核对旧缓存与直接访问私有映射的结果
+    - 核对 sourcesContent 是否夹带未获准分发的源码
 exceptions:
   allowed: true
   summary: 公开源码项目可以明确允许发布映射。

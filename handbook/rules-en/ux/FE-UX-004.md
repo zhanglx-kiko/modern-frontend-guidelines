@@ -4,7 +4,7 @@ For create pages use the initial default values, and for edit pages use the load
 
 Use one shared leave judgment for cancellation, drawer closing, browser back, in-app navigation, and switching objects. When there are changes that may be lost, state which object's content will be lost and provide paths to continue editing and to explicitly abandon. Choosing to continue editing should stay in place and restore focus. When the save outcome is unconfirmed, separately preserve a check entry.
 
-Register `beforeunload` only when there is genuine risk. It may not fire, and the prompt text is also controlled by the browser. Long forms needing recovery should save drafts in advance where allowed, isolated by user and record, with expiry and cleanup policies set. Sensitive values such as passwords must not be saved for recovery convenience.
+Register `beforeunload` only when there is genuine risk. It may not fire (mobile is especially unreliable, and without prior user interaction with the page — sticky activation — there may be no prompt at all), and the prompt text is controlled by the browser. Long forms needing recovery should save drafts in advance where allowed, isolated by user and record, with expiry and cleanup policies set. Sensitive values such as passwords must not be saved for recovery convenience.
 
 ## Rationale and typical failure consequences
 
@@ -15,18 +15,41 @@ Initial loading also triggers field-change events. Judging dirtiness by touch co
 The following is the in-app leave judgment for a single note field. The example compares by interface equivalence semantics: after server normalization (such as trim), if the input box still holds the submitted value, the normalized result is written back, avoiding exact comparison immediately judging it dirty. Only one save is allowed.
 
 ```js
+// This fragment assumes the page provides note (the input), original (the loaded
+// authoritative record), and saveNote (the save request; on failure it throws and
+// the caller shows the error). Only one save at a time, as noted above.
 let confirmed = original.note;
+let saving = false;
 function shouldBlockLeave() {
   return saving || note.value !== confirmed;
 }
 function afterSave(submitted, accepted) {
   confirmed = accepted.note;
-  // When the server applied normalization such as trim and the user has not edited since, write back into the input;
-  // a value edited again during saving is not overwritten and still counts as an unsaved change.
+  // When the server applied normalization such as trim and the user has not edited
+  // since, write back into the input; a value edited again during saving is not
+  // overwritten and still counts as an unsaved change.
   if (note.value === submitted) note.value = accepted.note;
   updateLeaveGuard(shouldBlockLeave());
 }
-// Minimal beforeunload pattern: register only when there is a real risk of loss; the prompt text is controlled by the browser
+// Registration timing: refresh the guard when editing starts and when saving
+// starts and ends — not only after a successful save, or nobody has registered
+// beforeunload while the user is editing or a save is in flight.
+note.addEventListener('input', () => updateLeaveGuard(shouldBlockLeave()));
+async function onSave() {
+  if (saving) return;
+  saving = true;
+  updateLeaveGuard(true); // leaving mid-save risks loss too
+  const submitted = note.value;
+  try {
+    afterSave(submitted, await saveNote(submitted));
+  } finally {
+    saving = false;
+    updateLeaveGuard(shouldBlockLeave()); // failed save with edits left: guard stays on
+  }
+}
+// Minimal beforeunload pattern: register only when there is a real risk of loss;
+// the prompt text is controlled by the browser. Re-adding the same function is
+// deduplicated by the browser, so listeners do not stack.
 function updateLeaveGuard(block) {
   if (block) {
     window.addEventListener('beforeunload', preventLeave);
@@ -35,8 +58,8 @@ function updateLeaveGuard(block) {
   }
 }
 function preventLeave(event) {
-  event.preventDefault();
-  event.returnValue = '';
+  event.preventDefault(); // modern browsers show the prompt because of preventDefault
+  event.returnValue = 'unsaved'; // legacy triggering needs a non-empty truthy value; '' does not trigger, and the browser still controls the text
 }
 ```
 

@@ -29,6 +29,9 @@ sources:
   - key: react-state-position
     basis: React 按渲染树中的位置、组件类型和 key 关联状态。组件移出树后其本地状态会丢失。
     boundary: 只适用于 React 子树的状态身份，哪一层保留草稿由应用决定。
+  - key: react-activity
+    basis: React 19.2+ 官方参考：<Activity mode="hidden"> 以 display:none 隐藏子树、销毁其 Effects，状态与 DOM 保留，隐藏期仍以低优先级响应新 props 重渲染；恢复 visible 时还原状态并重建 Effects。
+    boundary: 它不是持久化，隐藏子树仍占内存，Effects 清理仍须写对；19.2 以下没有这条路径。
 verification:
   methods:
     - manual
@@ -39,6 +42,7 @@ verification:
   tests: []
   manualReviewPoints:
     - 行组件是否在父组件外定义，键是否在显示顺序变化时保持稳定？
+    - 草稿随行消失、上提还是用 Activity 保留，约定是否写明？过滤掉再恢复时按约定清空还是找回？
 exceptions:
   allowed: true
   summary: 没有局部状态、焦点和行级身份的静态位置可以按位置展示。
@@ -68,7 +72,7 @@ keywords:
 
 可编辑的同级行必须使用稳定、唯一的记录标识。在父组件外定义行组件，保持组件类型稳定。行内有多个控件时，把 `key` 放在 `map` 直接返回的组件或显式 `Fragment` 上。需要在切换记录时重置的局部状态，应限定在相应子树内。
 
-先决定草稿能否随行消失。翻页或过滤会把行从树上移除。需要找回的草稿应提前按记录标识存到仍挂载的上层，或在离开前完成保存或确认。
+先决定草稿能否随行消失。翻页或过滤会把行从树上移除。需要找回的草稿应提前按记录标识存到仍挂载的上层，或在离开前完成保存或确认。React 19.2+ 还有一条保状态路径：`<Activity mode="hidden">` 隐藏子树时保留其状态与 DOM、卸载其 Effects，重新可见时恢复状态并重建 Effects，适合大概率会回看的标签页/步骤；它不是持久化，隐藏子树仍占内存并以低优先级渲染，Effects 的清理仍须写对。
 
 ## 原因与典型错误后果
 
@@ -121,4 +125,4 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 
 ## 检查方式与覆盖边界
 
-在 A 行输入“待核价”，在其前插入 B，再倒序。检查 A 仍显示这句话，B 为空。改变父组件的无关设置，核对输入节点没有被替换。再过滤掉 A 后恢复，按业务事先约定判断应清空还是找回（草稿上提与版本化处理见 `FE-CMP-004`，列表身份口径见 `FE-CMP-003`）。这些操作需在业务组件验证。`react/jsx-key`、`react/no-array-index-key` 类 lint 可静态拦截一部分无键/下标键，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。
+在 A 行输入“待核价”，在其前插入 B，再倒序。检查 A 仍显示这句话，B 为空。改变父组件的无关设置，核对输入节点没有被替换。再过滤掉 A 后恢复，按业务事先约定判断应清空还是找回（草稿上提与版本化处理见 `FE-CMP-004`，列表身份口径见 `FE-CMP-003`）。这些操作需在业务组件验证。`react/jsx-key`、`react/no-array-index-key` 类 lint 可静态拦截一部分无键/下标键，但本仓未装 react 插件、尚未为本条登记 checker 与成对夹具，故覆盖仍标 manual-only，登记后改 partial。核查时另问两句：草稿随行消失还是上提/Activity 保留，约定写在哪；过滤掉再恢复时按约定清空还是找回。

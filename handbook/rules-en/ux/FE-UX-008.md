@@ -12,28 +12,33 @@ After filtering, the server denies access, yet the page shows an empty list and 
 
 ## Positive example
 
-The example below only decides the status prompt for a read-only list. `next` is the adapted contract: AIP-158 natively uses an empty `next_page_token` to signal the end; after validation by the FE-API-003 adapter layer, `next` is a non-empty continuation token, or `null`/absent at the end, and the positive example does not consume the native empty-string token directly. `firstPage` means this request starts from the beginning of the query. Only when the first request has reached the end with no records can the whole query be judged to have no results. The actual recovery button is decided by page permissions and error classification.
+The example below only decides the status prompt for a read-only list. `next` is the adapted contract: AIP-158 natively uses an empty `next_page_token` to signal the end; after validation by the FE-API-003 adapter layer, `next` is a non-empty continuation token, or `null` or omitted at the end, and the positive example does not consume the native empty-string token directly. `firstPage` means this request starts from the beginning of the query. Only when the first request has reached the end with no records can the whole query be judged to have no results. The actual recovery button is decided by page permissions and error classification.
 
 ```html
 <p role="status" id="list-status"></p>
-<button type="button" id="list-retry" hidden>重试查询</button>
+<button type="button" id="list-retry" hidden>Retry query</button>
 ```
 
 ```js
-function describeList(state) {
-  if (state.kind === 'idle') return '请选择账期';
-  if (state.kind === 'loading') return '正在查询账单…';
-  if (state.kind === 'error') return state.publicMessage;
-  if (state.kind !== 'loaded') return '状态暂时无法确认，请重试'; // Unknown state: degraded notice plus reporting; do not throw and crash rendering
-  if (state.rows.length) return '本页显示 ' + state.rows.length + ' 笔';
-  if (state.next != null) return '本页暂无账单，可继续加载';
-  if (!state.firstPage) return '本页没有更多账单';
-  return state.filtered ? '当前条件没有匹配的账单' : '本账期还没有账单';
+function describeList(state, reportUnknown = () => {}) {
+  if (state.kind === 'idle') return 'Choose a billing period';
+  if (state.kind === 'loading') return 'Loading bills…';
+  // Fall back when publicMessage is missing or empty; never show undefined
+  if (state.kind === 'error')
+    return state.publicMessage?.trim() ? state.publicMessage : 'Loading failed; please retry';
+  if (state.kind !== 'loaded') {
+    reportUnknown(state.kind); // degraded notice plus reporting (caller injects and dedupes); never throw while rendering
+    return 'Status cannot be confirmed right now; please retry';
+  }
+  if (state.rows.length) return 'Showing ' + state.rows.length + ' on this page';
+  if (state.next != null) return 'No bills on this page; you can keep loading';
+  if (!state.firstPage) return 'No more bills on this page';
+  return state.filtered ? 'No bills match the current filters' : 'No bills yet this period';
 }
 
 // Minimal mounting: copy goes into the role="status" region, and failure also offers a recovery action
-function renderListStatus(output, retryButton, state) {
-  output.textContent = describeList(state);
+function renderListStatus(output, retryButton, state, reportUnknown) {
+  output.textContent = describeList(state, reportUnknown);
   retryButton.hidden = state.kind !== 'error';
 }
 ```
@@ -42,7 +47,7 @@ function renderListStatus(output, retryButton, state) {
 
 ```js
 const rows = await loadBills().catch(() => []);
-message.textContent = rows.length ? '成功' : '暂无数据';
+message.textContent = rows.length ? 'Success' : 'No data';
 ```
 
 ## Exceptions and non-applicability

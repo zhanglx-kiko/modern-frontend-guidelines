@@ -145,7 +145,6 @@ export class RuleFilterStore {
 
 @Component({
   selector: 'app-rule-board',
-  standalone: true,
   template: `
     <p>匹配规则：{{ filteredRules().length }} 条，当前选中：{{ selectedRuleId() ?? '无' }}</p>
   `
@@ -202,7 +201,6 @@ interface MutableRule {
 
 @Component({
   selector: 'app-unsafe-rule-board',
-  standalone: true,
   template: `<p>{{ filteredRules().length }} / {{ brokenSorted().length }}</p>`
 })
 export class UnsafeRuleBoardComponent {
@@ -238,4 +236,4 @@ export class UnsafeRuleBoardComponent {
 ## 检查方式与覆盖边界
 
 - **当前校验状态（`manual-only`）**：`examples/angular/` 已运行独立 Angular 编译和 `angular-eslint`，其中的纯筛选和实际界面不等于本条正例的自动覆盖。单独验证选择第二行后刷新，若该行仍在，应保留选择。再删除该行，应选择首行，清空列表后为 `null`。
-- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，不得依赖旧版 `allowSignalWrites` 兼容选项（Angular 22 不应使用、可能已移除，未在线核验前不要按此选项写代码）；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。
+- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，不得依赖旧版 `allowSignalWrites` 兼容选项（该选项自 Angular 19 起已弃用为无操作，22 下不要再写）；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。

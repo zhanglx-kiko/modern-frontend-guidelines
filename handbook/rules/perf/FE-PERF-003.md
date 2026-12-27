@@ -1,7 +1,7 @@
 ---
 id: FE-PERF-003
 titleZh: 长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放
-titleEn: Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit
+titleEn: Symmetrically dispose event listeners, timers, observers, object URLs, and in-flight requests on unmount or scope exit
 summaryEn: Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 level: 强制
 chapter: '14'
@@ -84,6 +84,8 @@ relatedRules:
   - FE-VUE-002
   - FE-ANG-002
   - FE-SVELTE-002
+  - FE-PERF-002
+  - FE-SEC-005
 keywords:
   zh:
     - 内存泄漏
@@ -115,7 +117,7 @@ keywords:
    - 递归式 `setTimeout` 或帧循环在回调入口必须检查销毁/中止标记，防止清理调用后再次续排下一次任务。
 3. **Observer 与长连接彻底断开**：
    - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；
-   - `WebSocket`、`EventSource`、`BroadcastChannel` 与 `Worker` 必须调用 `close()` 或 `terminate()`。
+   - `WebSocket`、`EventSource`、`BroadcastChannel` 调用 `close()`；`Worker` 调用 `terminate()`（它没有 `close()`，那是 Worker 内部的 `self.close()`）；`SharedWorker` 关闭其 `port`（`port.close()`）。
 4. **在途请求中止与僵尸回调防护**：
    - 离开当前作用域时必须调用 `AbortController.abort()` 请求取消支持该信号且不再需要的在途工作。取消不能证明服务端停止执行。对不支持取消的任务仍需拦住迟到回写；
    - 在异步回调与 `catch` / `finally` 分支中须先核对 `signal.aborted` 或销毁标记（配合 `FE-ASYNC-001` 的请求代次守卫），严禁向已销毁组件状态或已脱离文档树的 DOM 写入数据，也不得把主动卸载引发的中止误报为用户错误。
@@ -154,10 +156,13 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
   const { signal } = lifecycle;
   let disposed = false;
 
-  // 请求代次守卫（FE-ASYNC-001）：轮询重叠时只允许最新一轮写回，旧响应不得覆盖新数据
+  // 请求代次守卫（FE-ASYNC-001）：只允许最新一轮写回，旧响应不得覆盖新数据；
+  // 在途防重入：上一轮没回来时跳过本轮轮询，慢响应下不叠加请求（下一轮定时器会再试）。
   let generation = 0;
+  let inFlight = false;
   const refresh = async (): Promise<void> => {
-    if (signal.aborted) return;
+    if (signal.aborted || inFlight) return;
+    inFlight = true;
     const mine = ++generation;
     try {
       const response = await fetch(options.endpoint, { signal });
@@ -171,6 +176,8 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
       if (!signal.aborted && mine === generation) {
         options.onError(error);
       }
+    } finally {
+      inFlight = false;
     }
   };
 

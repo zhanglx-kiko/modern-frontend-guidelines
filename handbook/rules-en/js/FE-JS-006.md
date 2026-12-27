@@ -1,6 +1,6 @@
 ## Requirements
 
-Calendar dates such as birthdays are passed as the agreed calendar fields and must not be converted into a midnight instant without cause. The instant of a transaction is passed as a time with `Z` or an explicit offset; when a timestamp is used, state whether it is in seconds or milliseconds. When querying by store date, make the store time zone and the start/end boundaries explicit.
+Calendar dates such as birthdays are passed as the agreed calendar fields and must not be converted into a midnight instant without cause. The instant of a transaction is passed as a time with `Z` or an explicit offset; when a timestamp is used, state whether it is in seconds or milliseconds. When querying by store date, make the store time zone explicit and use a half-open interval, [start of day, start of next day) in the store's zone; a daylight-saving transition day is then naturally 23 or 25 hours, so do not derive it from a fixed 24 hours.
 
 If a future appointment is fulfilled by local clock time, retain both the local date-time and the agreed time zone. For times skipped or repeated during a daylight-saving transition, reject them or have the user confirm, according to business rules. Do not compute each local calendar day as a fixed 24 hours.
 
@@ -13,11 +13,13 @@ Once the same `2026-01-01` is parsed as UTC midnight, it displays as the previou
 ```js
 // Validate a calendar date before binding it: accept only if both the format and the actual calendar day are valid
 export function parseCalendarDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('日期须为 YYYY-MM-DD');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('Date must be YYYY-MM-DD');
   const [y, m, d] = text.split('-').map(Number);
-  const probe = new Date(Date.UTC(y, m - 1, d));
+  // Not Date.UTC(y, ...): years 0-99 would be mapped to 1900-1999
+  const probe = new Date(0);
+  probe.setUTCFullYear(y, m - 1, d);
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
-    throw new RangeError('不是真实日历日');
+    throw new RangeError('Not a real calendar day');
   }
   return text;
 }
@@ -25,12 +27,20 @@ export const birthday = parseCalendarDate('2026-01-01'); // Bind directly to the
 
 // Future appointment with a time zone: keep the local wall-clock time plus the agreed zone; do not pre-convert to a fixed-offset instant
 export const appointment = {
-  localDateTime: '2026-03-08T02:30:00',
+  localDateTime: '2026-03-08T03:30:00', // A valid time, after the daylight-saving jump
   timeZone: 'America/New_York'
 };
-// Validate before fulfillment: that time does not exist in the local daylight-saving jump (02:00→03:00),
-// so reject it or ask the user to confirm a new time; for a repeated time (autumn fall-back) the user must choose the offset,
-// never silently convert using one offset. Implement the check with a time-zone library / on the server, with test samples kept.
+// Validate before fulfillment: a nonexistent time (such as 02:30 that day, skipped by the
+// 02:00→03:00 jump) must be rejected or rescheduled with the user; for a repeated time
+// (autumn fall-back) the user must choose the offset. Never silently convert using one offset.
+// validateZonedTime is injected from a time-zone library / the server and returns
+// 'exists' / 'nonexistent' / 'ambiguous'.
+export function assertAppointmentTime(candidate, validateZonedTime) {
+  if (validateZonedTime(candidate) !== 'exists') {
+    throw new RangeError('Local time does not exist or is ambiguous; user confirmation required');
+  }
+  return candidate;
+}
 const localDay = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   dateStyle: 'long'

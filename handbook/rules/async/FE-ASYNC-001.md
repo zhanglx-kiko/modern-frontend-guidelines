@@ -58,6 +58,8 @@ relatedRules:
   - FE-API-001
   - FE-UX-001
   - FE-TEST-001
+  - FE-API-002
+  - FE-VUE-002
 keywords:
   zh:
     - 竞态条件
@@ -109,7 +111,7 @@ export class LatestDetailGuard<T> {
   private controller: AbortController | null = null;
   public loading = false;
   public data: T | null = null;
-  public dataToken = 0; // data 所属代次，界面据此判断旧数据是否仍属当前查询
+  public dataToken = 0; // data 所属代次（data 为 null 时无意义），界面据此判断旧数据是否仍属当前查询
   public error: string | null = null;
 
   public async load(fetcher: (signal: AbortSignal) => Promise<T>): Promise<void> {

@@ -5,7 +5,7 @@
    - The filtered list (`filteredItems`), the number of matches (`matchedCount`), the total amount (`totalPrice`), whether all items are selected (`isAllSelected`), whether the form can be submitted (`canSubmit`), and the current item object corresponding to `selectedId` (`selectedItem`) must all be derived from the source state;
    - It is **prohibited** to store the same business object simultaneously in two independent mutable states, the list array and `selectedItem`, and it is also **prohibited** to use `useEffect`, `watch`, `effect()`, or `$effect` to listen for source-state changes and then manually call `setState` to synchronize a derived copy.
 3. **Uniform cross-framework mapping**:
-   - **React 19**: compute directly in the component render body (use `useMemo` for pure memoization only when measurement shows a high computational cost); see the framework-specific rule `FE-REACT-003`;
+   - **React 19**: compute directly in the component render body (use `useMemo` for pure memoization only when measurement shows a high computational cost; note that `useMemo` is only a performance hint — React may discard its cache and recompute, so the derivation itself must be cheap enough to redo and its result must not depend on a cache hit; build a real cache layer when a guaranteed cache is needed); see the framework-specific rule `FE-REACT-003`;
    - **Vue 3.5+**: use a pure, side-effect-free `computed()`; see the framework-specific rule `FE-VUE-001`;
    - **Angular 22**: use a lazily memoized `computed()` Signal; see the framework-specific rule `FE-ANG-001`;
    - **Svelte 5**: use purely declarative `$derived` / `$derived.by`; see the framework-specific rule `FE-SVELTE-001`; the form in which `$derived` can be temporarily overridden is not a path recommended by this rule, because overriding reintroduces the copy-synchronization problem;
@@ -63,8 +63,9 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
     );
   });
 
-  // The selected detail is derived from the full `rules` list: it stays after being filtered out; whether to keep it is a product decision;
-  // if the product requires clearing the page target when filtered out, clear selectedRuleId on filter change per FE-CMP-003
+  // The selected detail is derived from the full `rules` list: it may stay after being filtered out; whether to keep it is a product decision.
+  // That differs from a batch-operation target, which counts visible rows only (see FE-CMP-003): filtered out means not counted.
+  // If the product requires clearing the detail when filtered out, clear selectedRuleId on filter change
   const selectedRule =
     state.selectedRuleId === null
       ? null
@@ -111,7 +112,7 @@ export class RedundantExplorerStore {
 ## Exceptions and non-applicability
 
 - **Local form-editing drafts**: while the user is editing a form that has not yet been submitted, the initial data passed in by the parent (such as `initialDraft`) represents the "starting point of editing" rather than a real-time mirror; in this case maintaining a local editable copy and writing it back to the authoritative source on save is a reasonable design, but the boundary must be delimited by clear naming (`initial*` / `default*`) and a controlled reset mechanism.
-- **Caching expensive pure derivations**: if performance profiling confirms that a derived computation (such as building an inverted index over tens of thousands of rows) actually causes interaction frame drops, prefer the framework's official memoized derivation primitives (`computed`, `$derived`, `useMemo`) rather than demoting the derived result to mutable copy state manually synchronized through side effects.
+- **Caching expensive pure derivations**: if performance profiling confirms that a derived computation (such as building an inverted index over tens of thousands of rows) actually causes interaction frame drops, prefer the framework's official memoized derivation primitives (`computed`, `$derived`, `useMemo`) rather than demoting the derived result to mutable copy state manually synchronized through side effects. Vue/Angular `computed` and `$derived` are semantic caches; React `useMemo` is not — its cache may be discarded, so do not rely on it skipping computation for correctness or a performance floor.
 
 ## Verification and coverage boundaries
 

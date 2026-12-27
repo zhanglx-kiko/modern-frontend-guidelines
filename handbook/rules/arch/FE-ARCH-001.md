@@ -96,11 +96,13 @@ keywords:
 ## 正例
 
 ```ts
-// 1. 底层共享契约：src/shared/contracts/money.ts（无上层业务依赖）
+// 1. 底层共享契约：src/shared/contracts/money.ts（无上层业务依赖），
+//    经共享契约的公共入口 src/shared/contracts/index.ts 显式导出，消费方不直引 money.ts
 export interface MoneyAmount {
   readonly currency: 'CNY' | 'USD';
   readonly minorUnits: number;
 }
+// src/shared/contracts/index.ts：export type { MoneyAmount } from './money.js';
 
 // 2. 订单领域公共入口：src/modules/orders/index.ts（显式具名导出稳定契约，隐藏 internal/）
 export { calculateOrderSummary } from './internal/summary.js';
@@ -108,7 +110,7 @@ export type { OrderDraft, OrderSummary } from './internal/types.js';
 
 // 3. 结账领域消费方：src/modules/checkout/checkout-service.ts（仅通过公共入口与共享契约单向依赖）
 import { calculateOrderSummary, type OrderDraft } from '../orders/index.js';
-import type { MoneyAmount } from '../../shared/contracts/money.js';
+import type { MoneyAmount } from '../../shared/contracts/index.js';
 
 export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
   const summary = calculateOrderSummary(draft);
@@ -119,9 +121,12 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 ## 反例
 
 ```ts
+// 以下反例文件为 src/modules/checkout/checkout-service.ts
 // 违规 1：结账模块穿透至订单模块私有内部文件，直接耦合未承诺稳定的缓存实现
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
-// 违规 2：形成循环依赖（orders/internal/summary.ts 反向导入 checkout/checkout-service.ts）
+// 违规 2：形成循环依赖——orders/internal/summary.ts 中另有
+//   import { buildPayableAmount } from '../../checkout/checkout-service.js';
+// 与本文件的导入构成 orders <-> checkout 双向边（此处只展示本文件一侧）
 import { formatCheckoutBanner } from '../checkout/checkout-service.js';
 
 export function inspectOrderTotal(orderId: string): string {

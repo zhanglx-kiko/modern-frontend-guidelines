@@ -18,7 +18,7 @@ Even if the browser does not let scripts read the response, the write may still 
 ## Positive example
 
 ```text
-Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<idle-limit>
+Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<idle-limit-seconds> (fictional example; absolute expiry is judged server-side)
 Cancel appointment R7
 Browser → same-origin POST carrying the session cookie and the anti-forgery token bound to that session (request header)
 Server → validate the session, token binding, Origin/Sec-Fetch-Site, R7 ownership, and current cancellable state

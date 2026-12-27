@@ -10,7 +10,7 @@
    - The `target` in `tsconfig.json` and the `build.target` of Vite/esbuild/Babel by default only control syntax lowering; they **do not automatically fill in missing runtime Web APIs or CSS features**. Babel preset-env `useBuiltIns`/core-js, the Vite legacy plugin, and the like can indeed inject polyfills, but they must be explicitly configured and checked item by item for which APIs they cover; without configuration, do not assume anything has been filled in;
    - A successful bundle build only shows that the syntax meets the build tool target; claiming compatibility with all browser versions in the target list on that basis is strictly prohibited, and this must be strictly distinguished from the test scope actually completed on the corresponding engines.
 4. **Avoid shipping heavy shims to all users for a very small number of old environments**:
-   - When an enhancement feature can satisfy core functionality through lightweight degradation, prefer progressive enhancement over unconditionally bundling a large global polyfill, to avoid slowing first-screen parsing and execution in modern browsers.
+   - When an enhancement feature can satisfy core functionality through lightweight degradation, prefer progressive enhancement over unconditionally bundling a large global polyfill, to avoid slowing initial-viewport parsing and execution in modern browsers.
 
 ## Rationale and typical failure consequences
 
@@ -37,7 +37,11 @@ Common violation consequences include:
   gap: 1rem;
 }
 
-/* @supports only proves the declaration parses; to enable container queries, include the query condition in the probe as well */
+/* @supports only proves the container-type declaration parses; it is a proxy
+   probe. Engines supporting the property usually shipped @container in the
+   same batch, but this does not prove the query condition itself evaluates.
+   If a target engine supports only one of the two, test that version or probe
+   in JS instead; without support, the .card-grid base layout above still works. */
 @supports (container-type: inline-size) {
   .card-shell {
     container-type: inline-size;
@@ -92,7 +96,7 @@ function isModernBrowserByUA(): boolean {
 // Violation 2: assuming a passing bundler build.target means target browsers have every runtime API, with no feature detection or fallback
 export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
   if (!isModernBrowserByUA()) {
-    throw new Error('请升级浏览器');
+    throw new Error('Please upgrade your browser');
   }
   return fetch(url, { signal: AbortSignal.timeout(5000) });
 }

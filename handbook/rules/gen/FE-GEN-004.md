@@ -7,7 +7,7 @@ level: 推荐
 chapter: '01'
 domain: GEN
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -30,7 +30,7 @@ scope:
 sources:
   - key: google-ts-styleguide
     basis: 描述性命名便于看清两个调用点分别承担的责任。
-    boundary: 命名建议不决定复用范围。
+    boundary: 命名建议仅作辅助，不决定复用范围，也不支撑复用边界主条款。
   - key: lx-engineering-policy
     basis: 按契约及变更归属选择复用边界。
     boundary: 不以重复行数或调用次数设置门禁。
@@ -88,13 +88,15 @@ function withinLimit(bytes: number, limit: number) {
 }
 export const fitsAvatar = (bytes: number) => withinLimit(bytes, avatarLimitBytes);
 export const fitsReport = (bytes: number) => withinLimit(bytes, reportLimitBytes);
+// 报表预览和发送共用同一个 fitsReport 判断，不各抄一份上限
+export const reportEntryPoints = { preview: fitsReport, send: fitsReport };
 ```
 
 ## 反例
 
 ```ts
 const globalFileLimit = 2 * 1024 ** 2;
-const fits = (size: number) => size > 0 && size <= globalFileLimit;
+const fits = (size: number) => Number.isSafeInteger(size) && size > 0 && size <= globalFileLimit;
 const genericCheck = (size: number) => fits(size);
 export const fitsReport = genericCheck;
 export const fitsAvatar = genericCheck;

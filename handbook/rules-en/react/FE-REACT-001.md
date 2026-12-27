@@ -6,7 +6,7 @@
    - Do not directly modify the current `state` object or nested fields and then pass it to `setState`; construct a new immutable reference;
    - Do not keep modifying a JSX element's `props` object after creation, and do not modify external object arguments already passed to a custom Hook.
 3. **Do not perform external side effects during rendering**: do not directly start network requests, modify the real DOM or `document.title`, write to `localStorage`, register timers, or modify module-level mutable variables at the top level of a component function body or custom Hook. Put user-triggered writes in event handlers, and use an Effect with proper cleanup for continuously synchronizing an external system. Framework-managed server-side read-only loading follows `FE-SSR-002`; do not mistakenly move server reads into a client Effect.
-4. **Do not drive render output with `ref.current` during rendering**: a `ref` is an escape hatch outside React's render data flow, and the render function body must not read or rewrite a `ref.current` value that affects JSX output; the only exception is the null check read for lazy initialization (`if (ref.current === null)`, then assigning an expensive pure object once, without affecting this render's output; see Exceptions).
+4. **Do not drive render output with `ref.current` during rendering**: a `ref` is an escape hatch outside React's render data flow, and the render function body must not read or rewrite a `ref.current` value that affects JSX output; the only exception is lazy initialization (the official rule: do not read or write `ref.current` during rendering, except for initialization) — a null check, then assigning an expensive pure object once; after initialization this render may use it for pure computation such as formatting, but its mutable internal state must not serve as a render input, and it must not be rewritten across renders to change output (see Exceptions).
 
 ## Rationale and typical failure consequences
 
@@ -15,7 +15,7 @@ React 19 concurrent rendering, Transitions interruption and restart, Suspense su
 Once external objects are directly modified or side effects triggered during rendering, the following highly insidious defects arise:
 
 - **State disorder under StrictMode or concurrent re-rendering**: when the render function runs twice, an in-place `push` doubles list items, and incrementing a module-level counter makes sequence numbers jump;
-- **UI not updating or locally distorted**: modifying a `state` array in place and then calling `setItems(items)` leaves the object reference unchanged, so React's `Object.is` check skips the re-render;
+- **UI not updating or locally distorted**: modifying a `state` array in place and then calling `setItems(items)` leaves the object reference unchanged, so React may render the component once and then bail out on `Object.is` equality — the UI may not update, or may update only in part;
 - **SSR and hydration mismatch**: directly reading mutable global variables or performing side effects in the render body easily makes server HTML inconsistent with client first-screen hydration output, and can even cause state cross-talk between concurrent server requests.
 
 ## Positive example
@@ -67,7 +67,7 @@ export function RuleList({ items, activeCategory }: RuleListProps) {
               onClick={() => handleToggleSelect(item.id)}
             >
               {item.title} ({badgeById.get(item.id)})
-              {isSelected && <span aria-hidden="true"> 已选</span>}
+              {isSelected && <span aria-hidden="true"> Selected</span>}
             </button>
           </li>
         );
@@ -104,10 +104,10 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   renderCountRef.current += 1;
 
   // Violation 4: directly modifying external DOM properties during render (side effects belong in useEffect)
-  document.title = `规则总数：${items.length}`; // Under SSR, document does not exist, so this throws outright — it is not merely a side effect
+  document.title = `Total rules: ${items.length}`; // Under SSR, document does not exist, so this throws outright — it is not merely a side effect
 
   function handleSelectBroken(ruleId: string): void {
-    // Violation 5: mutating the existing state array in place and passing the same reference makes React skip the re-render
+    // Violation 5: mutating the existing state array in place and passing the same reference; React may bail out and the UI may not update
     selectedIds.push(ruleId);
     setSelectedIds(selectedIds);
   }
@@ -115,7 +115,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   return (
     <section>
       <p>
-        批次 {renderSequence} / 渲染 {renderCountRef.current}
+        Batch {renderSequence} / render {renderCountRef.current}
       </p>
       {items.map((item) => (
         <button key={item.id} type="button" onClick={() => handleSelectBroken(item.id)}>
@@ -130,10 +130,10 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 ## Exceptions and non-applicability
 
 - **Local object assembly (local mutation) is legal**: calling `.push()` or `.set()` on an array, object, or `Map`/`Set` newly created inside this render call, before it is passed out, affects no external state and is a fully compliant pure-render implementation.
-- **One-time lazy Ref initialization**: if a pure utility object is very expensive to construct and cannot be created at module top level, idempotent `if (ref.current === null) { ref.current = createInstance(); }` during rendering is allowed, but that mutable internal state must not be read during rendering to change render output.
+- **One-time lazy Ref initialization**: if a pure utility object (such as a formatter) is very expensive to construct and cannot be created at module top level, idempotent `if (ref.current === null) { ref.current = createInstance(); }` during rendering is allowed, and this render may then use it to format output; the boundary is that the object's mutable internal state must not serve as a render input, and it must not be rewritten in later renders to change output.
 - **Scope boundary**: this rule applies only to React components and custom Hooks; controlled local in-place modification for performance inside non-React domain algorithms is not restricted by this rule.
 
 ## Verification and coverage boundaries
 
 - `tests/e2e/business-examples.spec.ts` runs the positive example with the React version pinned in `examples/react-next/`. After freezing the input it checks sorting, selects with Space, moves focus away, cancels with Enter, and confirms the name is stable and the pressed state and visible marker stay in sync. This test can only find problems on this example's path.
-- **Downstream engineering supplements and coverage boundaries**: downstream React 19 projects should enable `<StrictMode>` in development to actively expose non-idempotent defects under double rendering, and may adopt React Compiler / `eslint-plugin-react-hooks` purity-related rules as static assistance as needed; but static analysis has difficulty identifying indirect modification of arguments or deep object references across multiple layers of helper functions, so immutable type constraints (`readonly`), unit tests, and manual review are still needed as a backstop.
+- **Downstream engineering supplements and coverage boundaries**: downstream React 19 projects should enable `<StrictMode>` in development to actively expose non-idempotent defects under double rendering, and may adopt React Compiler / `eslint-plugin-react-hooks` purity-related rules as static assistance as needed. This rule has no checker in this repository: although `eslint-plugin-react-hooks` 7.x already ships refs/purity rules, this repository has not registered such a checker with paired fixtures for this rule, so no static coverage is claimed; registering one would change the marking to partial. Static analysis also has difficulty identifying indirect modification of arguments or deep object references across multiple layers of helper functions, so immutable type constraints (`readonly`), unit tests, and manual review are still needed as a backstop.

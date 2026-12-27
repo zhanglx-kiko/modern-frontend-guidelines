@@ -7,7 +7,7 @@ level: 推荐
 chapter: '04'
 domain: JS
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -32,7 +32,7 @@ sources:
     boundary: 与组件挂载次数没有一一对应关系。
   - key: whatwg-dom-abortsignal
     basis: 传入 signal 的事件监听可随对应信号中止而移除。
-    boundary: 不会自动释放与信号无关的其他资源。
+    boundary: 不会自动释放与信号无关的其他资源。登记锚点落在 add-an-event-listener：信号已中止则不注册，中止时经 abort steps 移除监听器。
 verification:
   methods:
     - manual
@@ -91,19 +91,36 @@ export function watchViewport(host, update) {
   return () => controller.abort();
 }
 
-// 多资源初始化：后一步失败时逆序释放已取得的部分，不留半初始化状态
+// 多资源初始化：后一步失败时逆序释放已取得的部分，不留半初始化状态。
+// 释放函数幂等：重复调用只释放一次；某个 dispose 抛错不跳过其余释放。
 export function startSessionResources(openSocket, startTimer) {
   const disposers = [];
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    const errors = [];
+    for (const dispose of [...disposers].reverse()) {
+      try {
+        dispose();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length > 0) throw new AggregateError(errors, '释放资源失败');
+  };
   try {
     disposers.push(openSocket());
     disposers.push(startTimer());
   } catch (error) {
-    for (const dispose of disposers.reverse()) dispose();
+    try {
+      release();
+    } catch (releaseError) {
+      console.error('回滚释放失败', releaseError); // 占位：换成受控上报，别盖住原始 error
+    }
     throw error;
   }
-  return () => {
-    for (const dispose of disposers.reverse()) dispose();
-  };
+  return release;
 }
 ```
 

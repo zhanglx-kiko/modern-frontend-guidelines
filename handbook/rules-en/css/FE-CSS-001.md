@@ -1,7 +1,7 @@
 ## Requirements
 
 1. Within a single ordinary CSS declaration block, **duplicate property declarations with the same value are prohibited**, and **non-consecutive duplicate property declarations separated by other properties are also prohibited**.
-2. When a progressive-enhancement fallback for older browsers is actually needed (for example falling back to `100vh` when `100dvh` is unsupported, or to a plain color value when `color-mix()` is unsupported), the fallback declaration and the target declaration **must be written adjacently with different values**, keeping the fallback value first and the modern syntax after it.
+2. When a progressive-enhancement fallback for older browsers is actually needed (for example falling back to `100vh` when `100dvh` is unsupported, or to a plain color value when `color-mix()` is unsupported), the fallback declaration and the target declaration **must be written adjacently with different values**, keeping the fallback value first and the modern syntax after it. Note that `color: red; color: var(--x)` is not such a fallback: if `--x` is invalid, the later declaration becomes `unset` at computed-value time and does not revert to `red`; put the fallback inside `var(--x, red)`.
 3. This repository enforces this automatically in Stylelint 18 through `declaration-block-no-duplicate-properties` configured with `ignore: ['consecutive-duplicates-with-different-values']`.
 
 ## Rationale and typical failure consequences
@@ -51,7 +51,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
 
 ## Exceptions and non-applicability
 
-- Adjacently written browser-degradation fallbacks with different values (such as old unit/new unit, static color value/modern color function) are an explicitly permitted exception.
+- Adjacently written browser-degradation fallbacks with different values (such as old unit/new unit, static color value/modern color function) are an explicitly permitted exception. A vendor-prefixed property and its standard counterpart are two different properties, so they never counted as duplicates and need no exception here; likewise a `var()` fallback does not come from writing two declarations, so put the fallback inside `var(--x, red)`.
 - CSS custom properties (`--token-name`) belong to the same declaration-block syntax as ordinary properties; if consecutive different values are used locally for degradation or theme overriding, the intent must be confirmed in review; when using preprocessors such as Sass/Less, conditional compilation or mixin expansion may produce duplicate properties invisible in the static source, so the compiled output must be checked together with manual review.
 - Properties with the same name inside `@supports` or media-query blocks sit in different declaration blocks and are not subject to this rule's single-block duplicate check.
 

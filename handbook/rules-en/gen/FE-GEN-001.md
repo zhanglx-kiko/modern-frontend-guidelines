@@ -3,7 +3,7 @@
 1. When the logical intent is "adopt the default value only when the value is `null` or `undefined`", `??` must be used, or `??=` when writing back is allowed; logical OR `||` must not be used as a substitute, ensuring that legitimate `0`, `false`, and the empty string `""` are not silently overridden.
 2. When the logical intent is boolean-condition short-circuiting, or the business explicitly requires falsy values such as the empty string `""` and the number `0` to fall back together, **using `||` or an explicit conditional judgment is allowed and indeed appropriate**; **mechanically prohibiting `||` is strictly prohibited, and blindly batch-replacing boolean expressions or `||` that intentionally filters empty strings with `??` is strictly prohibited**.
 3. When providing a default value for a number obtained externally or by parsing, note that `??` does **not** intercept `NaN`; if the input may produce `NaN`, an explicit numeric check such as `Number.isFinite(value)` must be performed before falling back.
-4. When `??` is directly mixed with `||` or `&&`, parentheses must be added to make the grouping explicit. Before using `??=`, confirm that the target environment or compilation chain supports that syntax. It may write back to the original object; when reading read-only configuration, use `??`.
+4. When `??` is directly mixed with `||` or `&&`, parentheses must be added to make the grouping explicit. Before using `??=` (ES2021 syntax), confirm the target environment or build chain supports it; on ES2020, transpile it or assign with `??` instead. It may write back to the original object; when reading read-only configuration, use `??`.
 
 **First write out what an empty value means.** When the export copy count may be `0`, `count ?? 1` preserves the choice to disable export. If a nickname must not be blank, first validate the result of `trim()`. Writing both fields as `value || fallback` quietly changes the request, while changing them all to `??` lets a blank nickname through.
 
@@ -42,6 +42,8 @@ export interface NormalizedSearchOptions {
 
 export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOptions {
   // Compliant point 1: fall back only when missing, preserving legitimate 0, false, and the empty string ""
+  // Search parameters can afford this leniency: a wrong value falls back like a missing one.
+  // Do not copy this for pricing-like fields, where a wrong value should fail loudly.
   const rawPage = input.pageIndex ?? 0;
   const pageIndex = Number.isSafeInteger(rawPage) && rawPage >= 0 ? rawPage : 0;
 
@@ -49,11 +51,11 @@ export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOp
   const debounceMs = Number.isFinite(rawDebounce) && rawDebounce >= 0 ? rawDebounce : 200;
 
   const enableHighlight = input.enableHighlight ?? true;
-  const emptyPlaceholder = input.emptyPlaceholder ?? '暂无结果';
+  const emptyPlaceholder = input.emptyPlaceholder ?? 'No results yet';
 
   // Compliant point 2: when blank strings must explicitly fall back to the default title, keeping || states that clearly
   const trimmedTitle = (input.displayTitle ?? '').trim();
-  const displayTitle = trimmedTitle || '默认检索视图';
+  const displayTitle = trimmedTitle || 'Default search view';
 
   return {
     pageIndex,
@@ -84,7 +86,7 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
     // Violation 3: a note the user deliberately cleared ("") is overwritten by the old note
     customNote: input.customNote || savedNote,
     // Violation 4: mechanically changing an empty-string-filtering || to ??, so "" can no longer fall back to the default title
-    label: (input.customNote ?? '').trim() ?? '无备注'
+    label: (input.customNote ?? '').trim() ?? 'No note'
   };
 }
 ```

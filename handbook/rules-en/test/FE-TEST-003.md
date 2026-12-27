@@ -21,7 +21,7 @@ Browser → at 320px, enter the confirmation dialog by keyboard, cycle in revers
 ## Negative example
 
 ```text
-Unit, component, and browser tests each assert "1 item selected" (the retained UI copy)
+Unit, component, and browser tests each assert "1 item selected"
 All responses come from the same static array; the request body is never read and objects are never checked
 ```
 

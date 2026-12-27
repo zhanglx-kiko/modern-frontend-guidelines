@@ -10,7 +10,7 @@ Any resource registered on a long-lived host object (such as `window`, `document
    - Recursive `setTimeout` or frame loops must check the destroyed/aborted flag at callback entry, preventing the next task from being rescheduled after cleanup is called.
 3. **Complete disconnection of Observers and long-lived connections**:
    - `ResizeObserver`, `IntersectionObserver`, `MutationObserver`, and `PerformanceObserver` must call `disconnect()` on destruction;
-   - `WebSocket`, `EventSource`, `BroadcastChannel`, and `Worker` must call `close()` or `terminate()`.
+   - `WebSocket`, `EventSource`, and `BroadcastChannel` call `close()`; a `Worker` calls `terminate()` (it has no `close()` — that is `self.close()` inside the worker); a `SharedWorker` closes its `port` (`port.close()`).
 4. **Aborting in-flight requests and guarding against zombie callbacks**:
    - When leaving the current scope, call `AbortController.abort()` to request cancellation of in-flight work that supports the signal and is no longer needed. Cancellation does not prove the server stopped executing. For tasks that do not support cancellation, late write-backs must still be blocked;
    - In async callbacks and `catch` / `finally` branches, first check `signal.aborted` or the destroyed flag (together with the request-generation guard in `FE-ASYNC-001`); never write data into destroyed component state or DOM detached from the document tree, and do not misreport an abort caused by proactive unmounting as a user error.
@@ -49,10 +49,14 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
   const { signal } = lifecycle;
   let disposed = false;
 
-  // Request-generation guard (FE-ASYNC-001): when polls overlap, only the latest round may write back; stale responses must not overwrite new data
+  // Generation guard (FE-ASYNC-001): only the latest round may write back.
+  // In-flight guard: skip a poll while the previous round is still out, so
+  // slow responses do not stack requests (the next timer tick retries).
   let generation = 0;
+  let inFlight = false;
   const refresh = async (): Promise<void> => {
-    if (signal.aborted) return;
+    if (signal.aborted || inFlight) return;
+    inFlight = true;
     const mine = ++generation;
     try {
       const response = await fetch(options.endpoint, { signal });
@@ -66,6 +70,8 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
       if (!signal.aborted && mine === generation) {
         options.onError(error);
       }
+    } finally {
+      inFlight = false;
     }
   };
 
@@ -133,6 +139,6 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 Open, close, and reopen in succession. Trigger the same operation each time: while open it responds only once, and after closing, zero times. Let an old async callback arrive late and confirm it does not clear the new panel's state.
 
-- **Static-check slice (`static`, `partial`)**: the local custom rule `lingxiao/no-anonymous-longlived-listener` (`scripts/eslint-rules/`) checks anonymous listeners on `window`/`document`/`globalThis` with no `signal` and not `once: true`, enabled only for application source and scripts and off for tests; named functions, `signal`, `once`, and local elements are allowed, with paired fixtures in `fixtures/lint/`.
+- **Static checks (partial) (`static`, `partial`)**: the local custom rule `lingxiao/no-anonymous-longlived-listener` (`scripts/eslint-rules/`) checks anonymous listeners on `window`/`document`/`globalThis` with no `signal` and not `once: true`, enabled only for application source and scripts and off for tests; named functions, `signal`, `once`, and local elements are allowed, with paired fixtures in `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: disposal of timers, Observers, object URLs, and in-flight requests spans functions and lifecycles and cannot be checked statically; it still needs review and runtime verification.
-- **Implementation acceptance checks**: in component and controller unit tests, explicitly assert that after unmount or `dispose()`, listeners are removed, timers no longer fire, `observer.disconnect()` was called, and `signal.aborted === true`; during complex SPA acceptance, combine the browser DevTools Memory panel with repeated route switching to compare heap snapshots and hunt for detached DOM and residual timers.
+- **Acceptance checks (recommended)**: in component and controller unit tests, explicitly assert that after unmount or `dispose()`, listeners are removed, timers no longer fire, `observer.disconnect()` was called, and `signal.aborted === true`; during complex SPA acceptance, combine the browser DevTools Memory panel with repeated route switching to compare heap snapshots and hunt for detached DOM and residual timers.

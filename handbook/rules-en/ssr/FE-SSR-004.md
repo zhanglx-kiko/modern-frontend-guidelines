@@ -5,7 +5,7 @@
 1. **Read per request.** When the page needs a database, private services, or identity information in `locals`, keep reads on the server. For example, call authorized services in `load` in `+page.server.ts` or `+layout.server.ts`, returning only the serializable fields the page needs. Avoid writing global state in `load`. Server endpoints and other server data entries must likewise isolate requests.
 2. **Share per component tree.** With shallow hierarchies, pass page data directly. When writable state needs sharing across multiple layers, create an instance for the current render tree during synchronous component initialization, inject it with `setContext`, and have descendants read it with `getContext`. Components may be reused in same-route navigation; pass getters such as `() => data.viewer` to containers so reads follow current page data.
 3. **Decide which state is worth keeping.** Shareable filters, sorting, and pagination go in the URL. If a short-term draft needs restoring after back navigation, first check sensitivity and user boundaries before deciding where it lives (URL, component state, or the framework's page snapshot mechanism); never default it into module-level variables. This example keeps only temporary filters within the current data batch, reusing page initial values after receiving a new data object.
-4. **Check import paths.** SvelteKit 3.x no longer provides `$lib` by default. Continuing to import it without another alias triggers `module_removed_lib`. Use relative paths, or confirm `package.json` already contains `"imports": { "#lib/*": "./src/lib/*" }` before using `#lib/*`. Scaffolding may configure it for you; do not assume every project has the mapping.
+4. **Check import paths.** SvelteKit 3.x no longer provides `$lib` by default. Continuing to import it without another alias triggers `module_removed_lib`. Use relative paths, or confirm `package.json` already contains `"imports": { "#lib/*": "./src/lib/*" }` before using `#lib/*`, and imports must carry a file extension — write `.js` even when the source file is `.ts` (such as `#lib/server/rules-service.js`): without the extension `vite build` passes but `svelte-check` reports the module cannot be found. Scaffolding may configure it for you; do not assume every project has the mapping.
 
 ## Rationale and typical failure consequences
 
@@ -17,7 +17,7 @@ In single-person self-testing on a development machine, a developer writes `expo
 
 ## Positive example
 
-The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). If the project wants to switch to `#lib/*`, first add `"imports": { "#lib/*": "./src/lib/*" }` to `package.json`.
+The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). If the project wants to switch to `#lib/*`, first add `"imports": { "#lib/*": "./src/lib/*" }` to `package.json` and import with the `.js` extension (such as `#lib/server/rules-service.js`, even when the source is `.ts`).
 
 ```ts
 // src/routes/rules/+page.server.ts — server-only load, isolated per request via event.locals with DTO trimming
@@ -60,7 +60,7 @@ export interface ViewerSummary {
 
 export class RuleWorkspaceState {
   private readonly getInitialKeyword: () => string;
-  private readonly getViewer: () => ViewerSummary | null;
+  private readonly getViewer: () => ViewerSummary;
   private readonly getPage: () => object;
   // Isolated by the identity of this page's data; replace wholesale only, never turning the page object into a deep proxy.
   private draftOverride = $state.raw<{ readonly page: object; readonly value: string } | null>(
@@ -69,7 +69,7 @@ export class RuleWorkspaceState {
 
   public constructor(
     getInitialKeyword: () => string,
-    getViewer: () => ViewerSummary | null,
+    getViewer: () => ViewerSummary,
     getPage: () => object
   ) {
     this.getPage = getPage;
@@ -77,7 +77,7 @@ export class RuleWorkspaceState {
     this.getViewer = getViewer;
   }
 
-  public get viewer(): ViewerSummary | null {
+  public get viewer(): ViewerSummary {
     return this.getViewer();
   }
 
@@ -101,7 +101,7 @@ const WORKSPACE_CTX_KEY = Symbol('rule-workspace-state');
 
 export function createRuleWorkspaceContext(
   getInitialKeyword: () => string,
-  getViewer: () => ViewerSummary | null,
+  getViewer: () => ViewerSummary,
   getPage: () => object
 ): RuleWorkspaceState {
   const instance = new RuleWorkspaceState(getInitialKeyword, getViewer, getPage);
@@ -141,7 +141,7 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 </script>
 
 <section>
-  <p>当前用户：{workspace.viewer?.displayName ?? '访客'}</p>
+  <p>Current user: {workspace.viewer.displayName}</p>
   <label>在已载入结果中筛选<input type="search" bind:value={workspace.keyword} /></label>
   <button type="button" onclick={() => workspace.resetDraft()}>恢复路由默认筛选</button>
   <p>匹配结果：{visibleRules.length} 条</p>

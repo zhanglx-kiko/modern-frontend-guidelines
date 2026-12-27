@@ -3,7 +3,7 @@
 1. **Watchers that are async or hold external resources must register a cleanup callback**: when issuing async requests, creating timers, registering browser event listeners, or initializing third-party external connections in `watch` or `watchEffect`, a **cleanup function must be registered**, ensuring that before the watcher re-triggers due to dependency changes and when the owning component/effect scope (`effectScope`) is destroyed, the old request is actively aborted and all resources released.
 2. **Strictly separate Vue 3.5+ modules from Vue 3.0–3.4 compatible modules, and distinguish official constraints from Lingxiao-edition engineering requirements**:
    - **Vue 3.5+-only modules**: `onWatcherCleanup(cleanupFn)` may be imported from `vue`; Vue officially requires it to be **called synchronously before the first `await` in the watcher callback**. Once past the `await` suspension point, the active watcher context is unbound, and the call has no effect and produces a warning;
-   - **Vue 3.0–3.4 and cross-version reuse modules**: these **must be independent modules**. Statically importing `onWatcherCleanup` in the same file is forbidden (old `vue` versions have no such export, causing bundling or runtime failure); use the callback parameter `onCleanup` instead (`watch(source, (newVal, oldVal, onCleanup) => ...)` or `watchEffect((onCleanup) => ...)`);
+   - **Vue 3.0–3.4 and cross-version reuse modules**: these **must be independent modules**. Statically importing `onWatcherCleanup` in the same file is forbidden (old `vue` versions have no such export, causing bundling or runtime failure); use the callback parameter `onCleanup` instead (`watch(source, (newVal, oldVal, onCleanup) => ...)` or `watchEffect((onCleanup) => ...)`); `watchEffect` has no explicit source — its first parameter is `onCleanup` and dependencies are tracked automatically at runtime — and cleanup registration timing follows the same rule as `watch` (before the first `await`);
    - **Boundary between official semantics and Lingxiao-edition constraints**: Vue officially states the `onCleanup` parameter is bound to the watcher instance and not subject to `onWatcherCleanup`'s synchronous-context technical limit; but the **Lingxiao-edition engineering convention requires `onCleanup` to likewise be registered synchronously before the first `await`**, otherwise when the watcher re-runs or unmounts during the first `await` suspension, the cleanup function is not yet registered and the old request cannot be aborted.
 3. **Guard stale state at every async commit point and validate external responses at runtime**:
    - Checking `active` only after `await fetch(...)` is not enough — if old request A has received response headers and entered the `await res.json()` suspension phase, and meanwhile the user switches to B and B completes first, then when A's `res.json()` finishes, without checking `active` again the old data will still overwrite the currently selected B;
@@ -48,7 +48,7 @@ export function parseRuleDetail(payload: unknown, expectedId: string): RuleDetai
     typeof payload.title !== 'string' ||
     payload.title.trim().length === 0
   ) {
-    throw new Error(`规则 ${expectedId} 详情响应结构无效或编号不匹配`);
+    throw new Error(`Rule ${expectedId} detail response has an invalid structure or mismatched ID`);
   }
   return { id: payload.id, title: payload.title };
 }
@@ -81,7 +81,7 @@ export function useRuleDetailVue35(
         active = false;
         controller.abort();
         detail.value = null;
-        errorMessage.value = '加载超时，请重试';
+        errorMessage.value = 'Loading timed out; please retry';
         loading.value = false;
       }, timeoutMs);
 
@@ -111,7 +111,7 @@ export function useRuleDetailVue35(
       } catch (err: unknown) {
         if (!active || controller.signal.aborted) return;
         detail.value = null;
-        errorMessage.value = err instanceof Error ? err.message : '加载失败';
+        errorMessage.value = err instanceof Error ? err.message : 'Loading failed';
       } finally {
         clearTimeout(timer);
         if (active) {
@@ -156,7 +156,7 @@ export function parseRuleDetailCompat(payload: unknown, expectedId: string): Rul
     typeof payload.title !== 'string' ||
     payload.title.trim().length === 0
   ) {
-    throw new Error(`规则 ${expectedId} 详情响应结构无效或编号不匹配`);
+    throw new Error(`Rule ${expectedId} detail response has an invalid structure or mismatched ID`);
   }
   return { id: payload.id, title: payload.title };
 }
@@ -189,7 +189,7 @@ export function useRuleDetailCompat(
         active = false;
         controller.abort();
         detail.value = null;
-        errorMessage.value = '加载超时，请重试';
+        errorMessage.value = 'Loading timed out; please retry';
         loading.value = false;
       }, timeoutMs);
 
@@ -219,7 +219,7 @@ export function useRuleDetailCompat(
       } catch (err: unknown) {
         if (!active || controller.signal.aborted) return;
         detail.value = null;
-        errorMessage.value = err instanceof Error ? err.message : '加载失败';
+        errorMessage.value = err instanceof Error ? err.message : 'Loading failed';
       } finally {
         clearTimeout(timer);
         if (active) {
@@ -287,11 +287,11 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
 
 ## Exceptions and non-applicability
 
-- **Purely synchronous watchers with no resource allocation**: if the `watch` callback has neither async calls nor holds timers, event listeners, or external handles (for example only synchronous analytics reporting or synchronously updating `document.title`), no empty cleanup callback is needed.
+- **Purely synchronous watchers with no resource allocation**: if the `watch` callback has neither async calls nor holds timers, event listeners, or external handles (for example synchronously updating `document.title` or a one-off focus move), no empty cleanup callback is needed. Analytics reporting is usually an async `fetch`/beacon and is not covered by this exception: firing it bare creates a floating async operation, so handle its rejection per `FE-TS-001` and register cleanup.
 - **Independent parallel background tasks**: scenarios like "concurrent multi-file upload", where a new task does not cancel earlier ones, should be managed through explicit interaction events and independent task queues, not by mutually cancelling through a parameter-watching `watch`.
 
 ## Verification and coverage boundaries
 
 - For delayed initialization, unmount the component before the initial ID arrives and while the detail response body is being read, respectively. Then change the shared ID and release the unfinished task. Check that the number of new requests after unmount is zero and neither old errors nor old data were written. This needs separate acceptance testing in the target component.
 - **Automated positive-example testing and example verification (`partial`)**: `tests/unit/doc-examples.test.ts` extracts this rule's two independent positive-example code blocks directly from the generated artifacts and tests them under this repository's locked **Vue `3.5.47`** runtime: waiting-for-headers and body-read timeouts, same-target retry, response-body delay, `A → B` and `A → B → A` out-of-order completion, malformed field payloads (such as `id: false`, `title: 47`), target clearing, and `effectScope.stop()` destruction. The `examples/vue-nuxt/` example also verifies `onWatcherCleanup` timer cleanup in real Chromium.
-- **Untested version boundary and manual review**: this repository has **not yet executed positive example 2 in a real Vue `3.0–3.4` old-version runtime**. Teams publishing shared packages across Vue `3.0–3.4` must run tests against their target minimum Vue version in their own CI matrix, and check through code review that no Vue 3.5-only export is statically imported.
+- **Untested version boundary and manual review**: this repository has **not yet executed positive example 2 in a real Vue `3.0–3.4` old-version runtime**. Teams publishing shared packages across Vue `3.0–3.4` must run tests against their target minimum Vue version in their own CI matrix, and check through code review that no Vue 3.5-only export is statically imported. Note also that the positive examples write `err.message` into `errorMessage` only because those messages are constructed under this module's control (invalid structure / HTTP status / timeout); raw text from unknown exceptions (which may carry internal identifiers and parse details) must not reach the UI — show generic copy and send the details to a diagnostics channel.

@@ -16,16 +16,18 @@
 
 - **Deep internal-path coupling**: once several business pages directly reference a module's internal private files not promised stable, any later directory adjustment, internal state refactor, or file rename becomes a breaking change affecting the whole repository;
 - **Circular-dependency hazards**: under ESM live bindings and bundler module evaluation order, circular references easily trigger runtime `ReferenceError: Cannot access '...' before initialization`, inconsistency between test loading behavior and production artifacts, and hard-to-troubleshoot module initialization races;
-- **Giant unbounded exports**: casual `export *` exposes internal draft functions as de facto public APIs and bundles whole unrelated subtrees into the first-screen artifact when a single utility function is imported.
+- **Giant unbounded exports**: casual `export *` exposes internal draft functions as de facto public APIs and bundles whole unrelated subtrees into the initial bundle when a single utility function is imported.
 
 ## Positive example
 
 ```ts
-// 1. Low-level shared contract: src/shared/contracts/money.ts (no dependency on upper-layer business code)
+// 1. Low-level shared contract: src/shared/contracts/money.ts (no dependency on upper-layer business code),
+//    re-exported explicitly through the shared contracts' public entry src/shared/contracts/index.ts; consumers do not import money.ts directly
 export interface MoneyAmount {
   readonly currency: 'CNY' | 'USD';
   readonly minorUnits: number;
 }
+// src/shared/contracts/index.ts: export type { MoneyAmount } from './money.js';
 
 // 2. Orders domain public entry: src/modules/orders/index.ts (explicit named exports of the stable contract; internal/ stays hidden)
 export { calculateOrderSummary } from './internal/summary.js';
@@ -33,7 +35,7 @@ export type { OrderDraft, OrderSummary } from './internal/types.js';
 
 // 3. Checkout domain consumer: src/modules/checkout/checkout-service.ts (one-way dependency only via the public entry and shared contracts)
 import { calculateOrderSummary, type OrderDraft } from '../orders/index.js';
-import type { MoneyAmount } from '../../shared/contracts/money.js';
+import type { MoneyAmount } from '../../shared/contracts/index.js';
 
 export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
   const summary = calculateOrderSummary(draft);
@@ -44,9 +46,12 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 ## Negative example
 
 ```ts
+// The negative-example file is src/modules/checkout/checkout-service.ts
 // Violation 1: the checkout module reaches into the orders module's private internal files, coupling directly to a cache implementation with no stability commitment
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
-// Violation 2: creates a circular dependency (orders/internal/summary.ts imports back from checkout/checkout-service.ts)
+// Violation 2: creates a circular dependency — orders/internal/summary.ts separately has
+//   import { buildPayableAmount } from '../../checkout/checkout-service.js';
+// which together with this file's imports forms an orders <-> checkout two-way edge (only this file's side is shown here)
 import { formatCheckoutBanner } from '../checkout/checkout-service.js';
 
 export function inspectOrderTotal(orderId: string): string {

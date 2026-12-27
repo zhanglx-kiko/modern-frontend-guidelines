@@ -1,6 +1,6 @@
 ## Requirements
 
-On a `401`, first decide from the authentication challenge and the business contract whether renewal is allowed. When it is, concurrent failures in the same session share one in-flight refresh, the refresh gets a deadline, and the refresh endpoint itself must not enter the same retry flow. On failure, end all waiting and guide the user to sign in in one place. After a successful renewal, recover in a bounded way only requests that still belong to the original session, are allowed by the contract, and have not yet been replayed.
+On a `401`, first decide from the authentication challenge and the business contract whether renewal is allowed. When it is, concurrent failures in the same session share one in-flight refresh, the refresh gets a deadline, and the refresh endpoint itself must not enter the same retry flow. On failure, end all waiting and guide the user to sign in in one place. After a successful renewal, recover, within bounds, only requests that still belong to the original session, are allowed by the contract, and have not yet been replayed.
 
 A `403` means the server understood but refuses to comply. Give a workable way back or a confirmed request-access entry point; do not keep retrying with the same credentials. Exception: when the contract explicitly marks cases such as an expired CSRF token or step-up re-authentication, follow the contract's re-authentication/token-refresh flow instead of treating it as a final refusal; without an explicit marker, do not guess. When switching account, role scope, or tenant, immediately revoke the old session's display and replay eligibility, and re-check the refresh result itself against the session. Sensitive pages withdraw content no longer authorized for display, per the security policy.
 
@@ -16,18 +16,21 @@ The example below only routes recovery. Every sign-in or authorization-scope swi
 
 ```ts
 // canRenew must be judged jointly from the WWW-Authenticate challenge and the business contract; do not guess from the status code alone
+// reauthRequired honors only an explicit contract marker (expired CSRF token, step-up re-authentication); never guess without one
 // operation distinguishes reads/writes: writes are not auto-replayed by default; after renewal, reconcile per FE-API-002 before deciding
+// replayed bounds every recovery path: failing again after a replay/re-authentication goes to sign-in, not another renewal
 function recovery(
   status: number,
   sameSession: boolean,
   canRenew: boolean,
   replayed: boolean,
-  operation: 'read' | 'write'
+  operation: 'read' | 'write',
+  reauthRequired: boolean
 ) {
   if (!sameSession) return 'discard';
-  if (status === 403) return 'denied';
+  if (status === 403) return reauthRequired && !replayed ? 'reauthenticate' : 'denied';
   if (status !== 401) return 'other';
-  if (operation === 'write') return canRenew ? 'renew-then-reconcile' : 'sign-in';
+  if (operation === 'write') return canRenew && !replayed ? 'renew-then-reconcile' : 'sign-in';
   return canRenew && !replayed ? 'join-refresh' : 'sign-in';
 }
 ```
@@ -47,4 +50,4 @@ Unified sign-in redirects or non-renewable sessions can go straight to re-authen
 
 ## Verification and coverage boundaries
 
-Have two read requests return expiry challenges at the same time and verify only one refresh is produced. Then, in turn, make the refresh fail, return `401` again after it returns, and switch identity during refresh. Check there is no infinite waiting, no old data after sign-out, and no cross-user writes. Against a `403`, the refresh count is zero. Verify in the project's identity environment.
+Have two read requests return expiry challenges at the same time and verify only one refresh is produced. Then, in turn, make the refresh fail, return `401` again after it returns, and switch identity during refresh. Check there is no infinite waiting, no old data after sign-out, and no cross-user writes. Against a `403` without a re-authentication marker the refresh count is zero; with a contract marker, re-authentication runs once and failure does not loop. Verify in the project's identity environment.

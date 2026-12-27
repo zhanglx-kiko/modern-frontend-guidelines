@@ -2,7 +2,7 @@
 
 When an overlay is obscured, walk up the DOM to find the ancestors that create stacking contexts and compare precedence at the nearest common level. Then check scrolling and clipping ancestors, the actual containing block, and the overlay coordinates. Merely increasing a descendant's `z-index` cannot solve an ancestor level that lags behind or clipping.
 
-An ordinary overlay may be mounted on a host within the same view but outside the clipping area. A selector inside a modal must still remain within the interactable and focusable range. When using the browser top-layer mechanism, check opening order, closing behavior, and focus restoration separately.
+An ordinary overlay may be mounted on a host within the same view but outside the clipping area. A selector inside a modal must still remain within the interactable and focusable range: mount it under `body` and the modal's inertness blocks it. There are two ways into the browser top layer and they mean different things: `popover` (`showPopover()`) is non-modal, with Esc and light-dismiss on outside click; `dialog.showModal()` is modal, making everything outside inert and trapping focus inside. Decide first whether you want modality, then check opening order, closing behavior, and focus restoration.
 
 ## Rationale and typical failure consequences
 
@@ -11,7 +11,10 @@ The table body and the toolbar are at levels 1 and 2 respectively. Even if a men
 ## Positive example
 
 ```css
-/* Three sibling nodes. The overlay and toolbar sit outside the scroll area. */
+/* DOM: .report > .report__toolbar + .report__body + .report__overlay, three siblings.
+   The overlay and toolbar sit outside the scroll area. Compute coordinates from the
+   trigger and write them to top/left (or use anchor positioning); the inset below
+   only shows the stacking relationship, it is not a top-left corner to ship. */
 .report__body {
   position: relative;
   z-index: 1;

@@ -38,7 +38,7 @@ sources:
     basis: 'Stylelint 18.2.0 的 declaration-block-no-shorthand-property-overrides 规则可在普通声明块中识别后写简写（如 padding、margin、background、border）覆盖同块前写长写（如 padding-left、background-color）的问题。'
     boundary: '该工具规则仅检查同一声明块内的直接覆盖，无法检测跨选择器、跨媒体查询或经预处理器动态混入后的级联覆盖，也无法验证页面级响应式重排效果。'
   - key: w3c-wcag22-reflow
-    basis: 'W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，不丢失信息与功能且不出现页面级二维横向滚动。'
+    basis: 'W3C WAI Understanding Success Criterion 1.4.10: Reflow 解释了纵向滚动内容应在 320 CSS 像素宽度（对应 1280px 视口放大 400%）下正常重排，横向滚动内容则看 256 CSS 像素高度，不丢失信息与功能且不出现页面级二维滚动。'
     boundary: '该来源是 WCAG 2.2 SC 1.4.10 的官方理解与实施指导文档（非独立新增规范），且明确豁免因内容含义必须保持二维空间布局的局部区域（如宽数据表、代码块、地图等，须局部横向滚动而非撑破整页）。'
 verification:
   methods:
@@ -100,13 +100,13 @@ keywords:
 
 ## 正文规定
 
-本条双主题须逐项核对。
+本条双主题须逐项核对：简写覆盖靠静态检查，320px 重排靠浏览器实测，命中一半别漏另一半。
 
 1. **禁止同块简写覆盖长写**：在同一个 CSS 声明块中，**严禁在长写属性之后书写涵盖该长写的简写属性**（例如先写 `padding-left` / `background-color` / `border-top-width`，后写 `padding` / `background` / `border`）。如需统一设定基准值并微调单项，**必须将简写属性写在前面、长写属性写在后面**。
 2. **现代流式布局与 320px 响应式重排**：
    - 顶层与内容区布局优先使用 CSS Grid、Flexbox、百分比、`minmax(0, 1fr)`、`min(100%, ...)` 与流式断行（`flex-wrap: wrap`），禁止在页面主体或常规卡片容器上硬编码超出 `320px` 的固定像素宽度或无保护的 `min-width`；
    - 若 Flex/Grid 子项因自动最小尺寸被长文本、连续标识或 `<pre>` 代码块撑宽，应允许其收缩（例如 `min-width: 0`），并配合 `overflow-wrap: anywhere` 或局部 `overflow-x: auto; max-width: 100%;` 控制溢出；
-   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条，判据为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（`window.innerWidth` 含经典滚动条宽度，用它作分母可能放过实际横向滚动/裁切，不得替代；可用 `visualViewport` 辅助核对缩放态）。该数值判据通过仍须另查焦点可见、核心操作可达与金额/文本未被 `overflow: hidden` 裁切。
+   - 纵向滚动页面在 `320px` CSS 宽度下（等同 `1280px` 视口放大 `400%`）不得产生整页级横向滚动条，判据为 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（`window.innerWidth` 含经典滚动条宽度，用它作分母可能放过实际横向滚动/裁切，不得替代；可用 `visualViewport` 辅助核对缩放态）。该数值判据通过仍须另查焦点可见、核心操作可达与金额/文本未被 `overflow: hidden` 裁切。横向滚动的页面同理，1.4.10 看的是 256 CSS 像素高度，别只查宽度方向。
 
 **窄屏下先找出谁撑宽了页面。** 用最长文件名、长译文和失败重试区替换短样例。网格子项需要时允许 `min-inline-size: 0`，连续文本可用 `overflow-wrap: anywhere`。保留表格行列对应所需的局部横向滚动，筛选、分页和错误恢复仍要在可用宽度内折行。
 
@@ -171,7 +171,7 @@ keywords:
   background: url('/pattern.svg') no-repeat;
 }
 
-/* 违规二：固定双列像素宽度、缺失 min-width: 0 且代码块未限宽，在 320px 视口触发整页横向溢出 */
+/* 违规二：固定双列像素宽度、缺失 min-width: 0，在 320px 视口触发整页横向溢出；代码块未限宽，祖先再不约束也会跟着撑宽 */
 .explorer-layout-bad {
   display: grid;
   grid-template-columns: 320px 640px;

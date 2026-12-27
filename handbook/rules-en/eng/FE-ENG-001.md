@@ -1,8 +1,8 @@
 ## Requirements
 
 1. **Pin the supported Node.js LTS and package-manager compatibility range**:
-   - The supported **Node.js LTS** and package-manager range must be explicitly declared in `engines.node` and `engines.npm` in `package.json` (or the chosen package manager's equivalent constraint, together with `.nvmrc` and the `packageManager` field); `packageManager` is only a declaration, so CI must enable Corepack and verify that the package-manager version actually running matches the declaration, and that range must fall within the real intersection of the `engines` declared by the project's core toolchain (builder, test runner, lint, and type checker);
-   - Broad ranges without an upper major-version bound (such as `>=20.0.0` or `>=24.15.0`) are prohibited, so an unsupported runtime or a future breaking major version does not slip through by default.
+   - The supported **Node.js LTS** and package-manager range must be explicitly declared in `engines.node` and `engines.npm` in `package.json` (or the chosen package manager's equivalent constraint, together with `.nvmrc` and the `packageManager` field); `packageManager` is only a declaration, so CI must verify that the package-manager version actually running matches the declaration: pnpm/yarn may enable Corepack to fetch the declared version; npm's Corepack shim is not enabled by default and `corepack enable` does nothing for npm, so npm projects must pin the Node version (npm ships with Node, e.g. via setup-node) and verify `npm --version` against the declaration — Corepack must not be presented as the way to pin npm. That range must also fall within the real intersection of the `engines` declared by the project's core toolchain (builder, test runner, lint, and type checker);
+   - Broad ranges without an upper major-version bound (such as `>=20.0.0` or `>=24.15.0`) are prohibited, so an unsupported runtime or a future breaking major version does not slip through by default; this prohibition also applies to `engines.npm` (and equivalent package-manager constraints) — `"npm": ">=11.0.0"` without an upper bound does not comply, write a bounded range such as `"npm": "^11.0.0"`.
 2. **Commit and maintain a single authoritative lockfile**:
    - Each independently installed project root must commit exactly one authoritative lockfile matching the chosen package manager (one of `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`);
    - Do not mix multiple lockfiles in the same directory, and do not add the lockfile to `.gitignore`. A pure library package published externally likewise commits a lockfile for its own CI reproducible verification; its external compatibility range is expressed by the union of `engines`, and the lockfile must not be omitted on the grounds that it is a pure library.
@@ -11,7 +11,7 @@
    - When `package.json` and the lockfile are out of sync, the install step must be made to error out directly and be fixed, rather than silently re-resolving the dependency tree in CI.
 4. **Strictly prohibit using `--force` or `--legacy-peer-deps` to mask dependency conflicts**:
    - On encountering `ERESOLVE`, incompatible peerDependencies versions, or a Node version mismatch, the real version matrix of the conflicting packages must be checked and the problem thoroughly resolved by upgrading, downgrading, replacing the dependency, or isolating it as an independent sub-project;
-   - **Using `--force` or `--legacy-peer-deps` to forcibly bypass a conflict in local install scripts, CI configuration, the README, or agent automation commands is prohibited**.
+   - **Using `--force` or `--legacy-peer-deps` to forcibly bypass a conflict in local install scripts, CI configuration, the README, or agent automation commands is prohibited, as is silently enabling it via `legacy-peer-deps=true` (or equivalent) in `.npmrc`**.
 
 **First find the installation boundary.** From the actual CI working directory, search upward for the package-manager declaration and the workspace root. A shared workspace is usually managed by the root lockfile. Independently installed sample projects may each have their own lockfile. On seeing multiple lockfiles, first check the install commands and ownership to avoid deleting the wrong one.
 
@@ -25,7 +25,7 @@ The front-end engineering toolchain (TypeScript, ESLint, Stylelint, Vite, Vitest
 
 ## Positive example
 
-The following fragments show the manifest and the install job respectively. A complete project must also define a `verify` script. `packageManager` is a declaration; the pipeline has enabled Corepack and verifies that the actual npm version matches the declaration.
+The following fragments show the manifest and the install job respectively. A complete project must also define a `verify` script. This example is an npm project: `packageManager` is only a declaration and Corepack does not manage npm, so the pipeline pins Node 24.24.0 via setup-node (which bundles npm 11.21.3) and verifies the actual `npm --version` against the declaration; pnpm/yarn projects instead enable Corepack and verify that package manager's version.
 
 ```json
 {
@@ -58,10 +58,9 @@ jobs:
         with:
           node-version: '24.24.0'
           cache: npm
-      - name: Enable Corepack and verify actual package manager version
-        run: |
-          corepack enable
-          test "$(npm --version)" = "11.21.3"
+      # npm does not go through Corepack (its shim is off by default): the Node version pinned above brings npm, then verify the actual version
+      - name: Verify actual npm version matches packageManager declaration
+        run: test "$(npm --version)" = "11.21.3"
       - name: Clean install strictly from package-lock.json
         run: npm ci
       - name: Run full verification gate
@@ -105,6 +104,6 @@ The negative example above simultaneously violates four baselines: an `engines.n
 
 In an independent checkout, change a direct dependency to a range not satisfied in the lock. An npm project running `npm ci` should exit non-zero with the lockfile unchanged. Use a matching manifest as the control. This command rebuilds the dependency directory, so avoid destructive experiments on a workspace in use.
 
-- **Static-check slice (`static`, `partial`)**: `scripts/check-engines-lockfile.mjs` checks three mechanically decidable things — `engines.node` is declared and is not an unbounded `>=` range, exactly one lockfile sits in the directory, and `scripts` contain no `--force`/`--legacy-peer-deps` — and is run for real against the repository root; directory fixtures are in `fixtures/lint/` (materialized from `.fixture` suffixes before running).
+- **Static-check slice (`static`, `partial`)**: `scripts/check-engines-lockfile.mjs` checks three mechanically decidable things — `engines.node` is declared and is not an unbounded `>=` range, exactly one lockfile sits in the directory, and `scripts` contain no `--force`/`--legacy-peer-deps` — and is run for real against the repository root; directory fixtures are in `fixtures/lint/` (materialized from `.fixture` suffixes before running). The checker does not judge LTS status or range semantics: forms such as `*`, `>=20.0.0 || >=22.0.0`, `>=20.0.0 <99`, and `^18.0.0` (already EOL) all pass it, and it does not check the `engines.npm` upper bound or forced-install parameters in `.npmrc`/CI/README either — those need manual review.
 - **Manual-review boundary (`manual`)**: dependency-matrix intersection calculation and semantic review of CI pipeline scripts still need a human.
 - During review and handoff, check `engines.node` / `packageManager` in `package.json`, the lockfile list in repository version control, the CI workflow install command, and the actual log of re-running `npm ci` (or the corresponding package manager's frozen-lockfile install command) in a clean environment.

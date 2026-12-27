@@ -62,7 +62,6 @@ export class RuleFilterStore {
 
 @Component({
   selector: 'app-rule-board',
-  standalone: true,
   template: `
     <p>匹配规则：{{ filteredRules().length }} 条，当前选中：{{ selectedRuleId() ?? '无' }}</p>
   `
@@ -119,7 +118,6 @@ interface MutableRule {
 
 @Component({
   selector: 'app-unsafe-rule-board',
-  standalone: true,
   template: `<p>{{ filteredRules().length }} / {{ brokenSorted().length }}</p>`
 })
 export class UnsafeRuleBoardComponent {
@@ -155,4 +153,4 @@ export class UnsafeRuleBoardComponent {
 ## Verification and coverage boundaries
 
 - **Current verification status (`manual-only`)**: `examples/angular/` has run independent Angular compilation and `angular-eslint`; its pure filtering and actual interface do not equal automated coverage of this rule's positive example. Separately verify selecting the second row and then refreshing: if that row still exists, the selection should be retained. Then delete that row — the first row should be selected — and after clearing the list it should be `null`.
-- **Downstream project supplementary measures and coverage boundaries**: downstream Angular 22 projects should combine component unit tests to verify `computed()` purity, `linkedSignal()` reset behavior, and `effect()` call counts, and must not rely on the old `allowSignalWrites` compatibility option (Angular 22 should not use it and it may have been removed; do not write code against this option before online verification); static analysis has difficulty discovering cross-module signal writes triggered inside `effect()` through indirect service methods, so architecture review and unit tests must still back this up.
+- **Downstream project supplementary measures and coverage boundaries**: downstream Angular 22 projects should combine component unit tests to verify `computed()` purity, `linkedSignal()` reset behavior, and `effect()` call counts, and must not rely on the old `allowSignalWrites` compatibility option (deprecated as a no-op since Angular 19; do not write it under 22); static analysis has difficulty discovering cross-module signal writes triggered inside `effect()` through indirect service methods, so architecture review and unit tests must still back this up.

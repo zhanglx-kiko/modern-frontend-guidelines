@@ -7,7 +7,7 @@ level: 推荐
 chapter: '02'
 domain: HTML
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -45,9 +45,9 @@ verification:
     - 空值单击应被原生校验拦下。填入 A17 后分别单击、在支持隐式提交的浏览器按回车和调用带按钮的 requestSubmit，每次只发出一次含正确动作的请求。
 exceptions:
   allowed: true
-  summary: 保存不完整草稿时可以跳过部分校验。
+  summary: 保存不完整草稿时可只给草稿按钮加 formnovalidate 跳过校验。
   conditions:
-    - 将例外限定在草稿动作，核对默认按钮顺序，确保正式提交仍受完整约束。
+    - formnovalidate 只加在草稿按钮上，核对默认按钮顺序，确保正式提交仍受完整约束；不要用 form.submit() 绕过校验。
   approvalAndVerification: 评审提交动作矩阵及校验旁路。
 relatedRules:
   - FE-HTML-001
@@ -70,7 +70,7 @@ keywords:
 
 ## 正文规定
 
-把提交逻辑放在表单 `submit` 入口。能直接关联时优先使用原生提交按钮，放在表单外则指定 `form`。脚本确需代为提交时，优先使用 `requestSubmit(提交按钮)` 保留校验、提交事件与按钮语义。
+把提交逻辑放在表单 `submit` 入口。能直接关联时优先使用原生提交按钮，放在表单外则指定 `form`。脚本确需代为提交时，优先使用 `requestSubmit(submitButton)` 保留校验、提交事件与按钮语义。传了参数，它就必须是归属本表单的提交按钮：不是提交按钮抛 `TypeError`，归属别的表单抛 `NotFoundError`。
 
 同一表单有多个动作时核对 `event.submitter` 及其可能为空的情形。若手动组装请求，检查按钮的名称和值是否按契约送出。先决定是否接管导航，再开始异步工作。
 
@@ -84,8 +84,23 @@ keywords:
 <form id="lookup" action="/reports">
   <label for="ref">报表编号</label>
   <input id="ref" name="ref" required />
+  <button type="submit" name="action" value="lookup">查询</button>
+  <!-- 草稿动作单独跳过校验，正式提交不受影响 -->
+  <button type="submit" name="action" value="draft" formnovalidate>存草稿</button>
 </form>
+<!-- 表单外的提交按钮用 form 关联，仍走同一个 submit 入口 -->
 <button type="submit" name="action" value="lookup" form="lookup">查询</button>
+<script>
+  document.getElementById('lookup').addEventListener('submit', (event) => {
+    // 多个动作靠 submitter 区分；隐式提交时它可能是默认按钮，也可能为空
+    const action = event.submitter?.value ?? 'lookup';
+    // 手动组装请求时把 submitter 传给 FormData，按钮的 name/value 才会带上；
+    // 不支持该参数的旧引擎要手动 body.append(submitter.name, submitter.value)
+    const body = new FormData(event.currentTarget, event.submitter ?? undefined);
+    void action;
+    void body; // 此处接管导航或放行原生提交，二选一
+  });
+</script>
 ```
 
 ## 反例
@@ -100,7 +115,7 @@ keywords:
 
 ## 例外与不适用条件
 
-保存不完整草稿时可以跳过部分校验。将例外限定在草稿动作，核对默认按钮顺序，确保正式提交仍受完整约束。
+保存不完整草稿时可以跳过校验，做法是只给草稿按钮加 `formnovalidate`。别用 `form.submit()` 绕：它连 `submit` 监听和里面的防重逻辑一起跳过。将例外限定在草稿动作，核对默认按钮顺序，确保正式提交仍受完整约束。
 
 ## 检查方式与覆盖边界
 

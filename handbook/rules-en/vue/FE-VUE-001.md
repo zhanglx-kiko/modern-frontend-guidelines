@@ -6,7 +6,7 @@
 2. **Do not modify `props` directly in child components**:
    - A child component must not reassign `props.foo`, nor **directly modify nested properties inside an object/array prop** (including binding `v-model` directly to `props.filter.keyword`);
    - When a child needs to edit object data from the parent, the editing state must be reported up through a controlled callback, or explicitly copied locally as draft state and dispatched to the parent as a new object after confirmation.
-3. **Declare the upward contract explicitly with typed `defineEmits` (or `defineModel`)**: every state-change intent a child sends to its parent must declare the event name and payload type through `defineEmits<{ ... }>()`; controlled input components with natural two-way binding semantics may use the Vue 3.4+ `defineModel()` macro instead of hand-written `modelValue` + `update:modelValue` boilerplate.
+3. **Declare the upward contract explicitly with typed `defineEmits` (or `defineModel`)**: every state-change intent a child sends to its parent must declare the event name and payload type through `defineEmits<{ ... }>()`; controlled input components with natural two-way binding semantics may use the Vue 3.4+ `defineModel()` macro instead of hand-written `modelValue` + `update:modelValue` boilerplate. IME composition rule (same as `FE-CMP-002` and `FE-REACT-005`): the parent must not transform input per keystroke (such as trim/uppercase) and write it back; apply transforms on blur or submit. When external sync is truly needed, the component tracks composition state, does not write back into the input during composition, and syncs the latest external value after composition ends.
 
 ## Rationale and typical failure consequences
 
@@ -46,6 +46,7 @@ const sortedFilteredRules = computed<readonly RuleItem[]>(() => {
     .sort((a, b) => a.priority - b.priority);
 });
 
+// The parent must not transform each keystroke and write it back after update:keyword (write-back during composition breaks the IME); transform on blur/submit
 function handleKeywordInput(event: Event): void {
   if (event.target instanceof HTMLInputElement) {
     emit('update:keyword', event.target.value);
@@ -55,7 +56,7 @@ function handleKeywordInput(event: Event): void {
 
 <template>
   <section>
-    <label>关键字<input type="search" :value="props.keyword" @input="handleKeywordInput" /></label>
+    <label>Keyword<input type="search" :value="props.keyword" @input="handleKeywordInput" /></label>
     <ul>
       <li v-for="rule in sortedFilteredRules" :key="rule.id">
         <button type="button" @click="emit('select', rule.id)">
@@ -110,7 +111,7 @@ function clearFilterBroken(): void {
   <div>
     <!-- Violation 4: v-model bound directly to a nested props field, implicitly tampering with parent state -->
     <input v-model="props.filter.keyword" type="search" />
-    <button type="button" @click="clearFilterBroken">清空（共 {{ lastCount }} 项）</button>
+    <button type="button" @click="clearFilterBroken">Clear ({{ lastCount }} items)</button>
     <p>{{ brokenSortedRules.length }}</p>
   </div>
 </template>
@@ -119,7 +120,7 @@ function clearFilterBroken(): void {
 ## Exceptions and non-applicability
 
 - **Writable computed properties**: when a controlled model value needs splitting into a formatted view and deserialized writes (for example comma-separated tag input), `computed({ get, set })` is allowed, but `get` must still be a pure function and `set` may update only through `emit` or a clearly owned state source.
-- **The `defineModel()` macro**: `defineModel()` is available from Vue 3.4+ (this chapter's examples follow 3.5.x). Using it to declare controlled two-way binding does not violate unidirectional data flow, because underneath it still follows the protocol of `props` down and `update:*` events up.
+- **The `defineModel()` macro**: `defineModel()` is available from Vue 3.4+ (this chapter's examples follow 3.5.x). It returns a writable ModelRef whose assignment syncs the parent through an `update:*` event; using it to declare controlled two-way binding does not violate unidirectional data flow, because underneath it still follows the protocol of `props` down and events up (it is not a read-only prop).
 - **Performance-sensitive local temporary collections**: assembly operations on a local `Map`/`Set`/array newly created inside `computed` are local pure computation and are not subject to the in-place mutation ban.
 
 ## Verification and coverage boundaries

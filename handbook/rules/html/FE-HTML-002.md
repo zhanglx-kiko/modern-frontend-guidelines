@@ -1,8 +1,8 @@
 ---
 id: FE-HTML-002
-titleZh: 交互控件优先使用原生语义标签，表单输入必须关联明确 label
-titleEn: Prefer native semantic interactive elements and associate every form control with an explicit label
-summaryEn: Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and programmatically associate every form input with a clear <label> rather than relying on placeholder alone.
+titleZh: 交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label
+titleEn: Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label
+summaryEn: Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated <label>, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.
 level: 强制
 chapter: '02'
 domain: HTML
@@ -61,7 +61,7 @@ verification:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 核查模板与 JSX 中是否存在绑定 click 事件的 <div>、<span> 或 <p> 伪按钮，改为原生 <button type="button|submit"> 或 <a href>
-    - 核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签
+    - 核查每个需用户输入的 <input>、<select>、<textarea> 是否有可编程名称、优先关联 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签；type=hidden 不标注，submit/button/reset/image 不加 label、名称来自 value/alt
     - 核查纯图标按钮（如关闭、清除、复制图标）是否提供了可编程无障碍名称（aria-label 或视觉隐藏文本）
     - 核查页面跳转与页内动作语义是否清晰分离（带目标 URL 的导航用 <a href>，页内操作用 <button>）
 exceptions:
@@ -103,10 +103,10 @@ keywords:
    - 执行页内状态变更、提交、弹窗开关、筛选切换或复制等**动作**，必须使用原生 `<button>`（并在表单上下文中按 `FE-HTML-001` 显式声明 `type`）；
    - 执行跳转到目标 URL、锚点定位或支持右键“在新标签页打开”的**导航**，必须使用带合法 `href` 的 `<a href="...">`，不得使用 `<a href="#">` 或无 `href` 的 `<a>` 充当按钮；
    - 选择、输入、开关等表单交互优先使用原生 `<input>`、`<select>`、`<textarea>` 及 `<fieldset>`/`<legend>` 组合。
-2. **表单输入控件必须与 `<label>` 建立可编程关联**：
-   - 优先使用显式关联（`<label for="field-id">` 搭配同一树中唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；
+2. **需用户输入的表单控件必须有可编程名称，优先与 `<label>` 建立关联**（`type="hidden"` 不可标注、不要硬加 label；`submit`/`button`/`reset`/`image` 不加 label，名称来自 `value`/`alt`）：
+   - 优先使用显式关联（`<label for="field-id">` 搭配同一树中唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；紧凑场景可用 `aria-labelledby` 指向既有可见文本作为等价名称，但别拿它绕开本可写的 label；
    - 同一组件在页面中多次渲染（例如多行列表表单或微前端/SSR 复数实例）时，必须生成唯一 `id`（如框架 `useId` 或作用域前缀），防止 `for`/`id` 冲突导致点击第二行标签却聚焦第一行输入框；
-   - **禁止仅使用 `placeholder` 替代 `<label>`**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
+   - **禁止仅使用 `placeholder` 替代 label 或可编程名称**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
 
 **先检查渲染结果。** `for` 按同一树中首个匹配 `id` 的元素解析。若首个匹配是普通 `div`，后面同名的输入框也不会被关联。列表中每行都写“编辑”会让读者难以判断对象。保留可见动作词，用行标题补足名称，例如“编辑 4 月报表”。多实例输入框要各有唯一的 `id`，不要让第二行的 `label` 指向首行。
 
@@ -125,6 +125,7 @@ keywords:
 <form id="member-filter-form" novalidate>
   <div class="field-group">
     <label for="member-keyword">成员姓名或邮箱</label>
+    <!-- 筛选关键词不是登录字段，关闭自动填充，避免浏览器往里填账号 -->
     <input
       id="member-keyword"
       name="keyword"
@@ -147,7 +148,14 @@ keywords:
     <button type="submit">应用筛选</button>
     <button type="button" data-action="reset">重置条件</button>
     <button type="button" aria-label="导出当前筛选结果">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"></svg>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+        <path
+          d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        />
+      </svg>
     </button>
 
     <!-- 页面跳转使用带真实 URL 的原生链接 -->

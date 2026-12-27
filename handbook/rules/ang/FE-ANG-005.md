@@ -27,7 +27,7 @@ scope:
 sources:
   - key: angular-http-observable
     basis: HttpClient 的请求 Observable 在订阅时发出，解除订阅可中止在途操作。类型参数不验证响应。
-    boundary: 取消客户端等待不能证明服务端写操作未执行。本条不使用 HttpClient 的 timeout 选项（其引入版本未在条文中交代、未在线核验），截止时间统一用 RxJS timeout() 操作符实现。
+    boundary: 取消客户端等待不能证明服务端写操作未执行。本条截止时间统一用 RxJS timeout() 操作符实现，不依赖 HttpClient 的 timeout 选项。
   - key: rx-switch-map
     basis: switchMap 收到新值后取消上一个内部订阅，只转发最新内部流。
     boundary: 仅适用于旧结果可丢弃的查询。
@@ -95,7 +95,8 @@ declare function parseRows(raw: unknown): readonly unknown[];
 
 private readonly http = inject(HttpClient);
 private readonly terms = new Subject<string>();
-readonly state = signal<SearchState>({ kind: 'idle' });
+private readonly writableState = signal<SearchState>({ kind: 'idle' });
+readonly state = this.writableState.asReadonly(); // 对外只读，写权限不外泄（协同 FE-ANG-001）
 
 constructor() {
   this.terms.pipe(
@@ -112,7 +113,7 @@ constructor() {
       );
     }),
     takeUntilDestroyed()
-  ).subscribe((next) => this.state.set(next));
+  ).subscribe((next) => this.writableState.set(next));
 }
 
 search(text: string): void {

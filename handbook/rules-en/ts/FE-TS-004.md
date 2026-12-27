@@ -1,8 +1,8 @@
 ## Requirements
 
-First agree what a missing key, `null`, and `""` each mean in the request body. Construct the update object from explicit intent, avoiding scattering whole-form default values into the request. Using `Partial` to describe all optional fields cannot automatically restrict which fields may be modified.
+First agree what a missing key, `null`, and `""` each mean in the request body. Construct the update object from explicit intent, instead of scattering whole-form default values into the request. Using `Partial` to describe all optional fields cannot automatically restrict which fields may be modified.
 
-When explicit assignment of `undefined` to an optional property must be rejected, evaluate separately enabling `exactOptionalPropertyTypes` and check whether the type explicitly includes it. This repository's root application configuration does not enable this option, and the construction function below does not depend on that switch.
+When explicit assignment of `undefined` to an optional property must be rejected, evaluate separately enabling `exactOptionalPropertyTypes` and check whether the type explicitly includes it. This repository's root application configuration does not enable this option, but the downstream base `downstream/tsconfig.base.json` already does for downstream projects to `extends` — the handbook's recommended posture is to enable it with that base; the construction function below does not depend on the switch and holds with it on.
 
 ## Rationale and typical failure consequences
 
@@ -28,7 +28,7 @@ export function notePatch(edit: Edit): Patch {
 }
 
 function assertNever(value: never): never {
-  throw new Error(`未知的编辑意图: ${JSON.stringify(value)}`);
+  throw new Error(`Unknown edit intent: ${JSON.stringify(value)}`);
 }
 ```
 

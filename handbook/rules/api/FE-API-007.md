@@ -94,9 +94,17 @@ try {
   receipt = await upload(data, attempt.signal);
 } catch (error) {
   // 超时/断连但服务端可能已受理：结果未确认，凭任务号/尝试标识核实，不得直接判失败或盲目重传
-  if (attempts.get(rowId) === attempt) {
-    showUncertain(rowId, attempt.id);
-    await reconcileUploadByAttempt(attempt.id);
+  // 对账本身失败也不能掩盖原始错误：吞掉对账异常、保留未确认状态，等下次核实
+  try {
+    if (attempts.get(rowId) === attempt) {
+      showUncertain(rowId, attempt.id);
+      await reconcileUploadByAttempt(attempt.id);
+    } else {
+      // 已被新尝试取代：远端可能留有孤立对象，同样要核实回收，不能无人过问
+      await reconcileDetachedAttempt(attempt.id);
+    }
+  } catch {
+    // 对账未完成不改变未确认结论，原始错误照常抛出
   }
   throw error;
 }

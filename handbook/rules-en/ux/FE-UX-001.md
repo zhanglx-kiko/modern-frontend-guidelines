@@ -20,7 +20,7 @@ If a frontend page handles all exceptions as "clear all state and show no data y
 
 ## Positive example
 
-The example below simplifies the recovery logic of `examples/rule-explorer/src/view.ts` and `examples/rule-explorer/src/controller.ts`, omitting focus-intent recording, error-container reuse, and styling handling (retry truly calls `controller.retrySelectedRule()` and attaches actual fallback handling for unexpected rejections; see `tests/unit/async-controller.test.ts` and `tests/e2e/rule-explorer.async.spec.ts` for full runtime verification):
+The example below is the target shape, simplifying the recovery logic of `examples/rule-explorer/src/view.ts` and `examples/rule-explorer/src/controller.ts` and omitting error-container reuse and styling. Note the field name differs from the current sample: its `ExplorerErrorState` has only `message`, sourced in part from raw `error.message`, so its publicness is not guaranteed by the type. Before adopting this example, produce a `publicMessage` containing only public copy in the adapter layer and update the type accordingly; do not copy the field name and expect it to compile as-is. Retry truly calls `controller.retrySelectedRule()` and attaches actual fallback handling for unexpected rejections; see `tests/unit/async-controller.test.ts` and `tests/e2e/rule-explorer.async.spec.ts` for full runtime verification:
 
 ```ts
 // 1. Detail-load failure branch: keep state.query, state.levelFilter, and state.selectedRuleId, and provide a keyboard-triggerable retry button
@@ -40,25 +40,44 @@ function renderDetailErrorPanel(
   container.hidden = false;
   const message = document.createElement('p');
   // Use only user-facing copy (consistent with the publicMessage rule in FE-UX-002/FE-UX-008); do not concatenate raw error information
-  message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;
+  message.textContent = `Failed to load rule details: ${state.detailError.publicMessage ?? 'please retry later'}`;
 
   const retryBtn = document.createElement('button');
   retryBtn.type = 'button';
-  retryBtn.textContent = '重试加载当前规则';
+  retryBtn.textContent = 'Retry loading this rule';
   retryBtn.addEventListener('click', () => {
-    // During retry, focus stays on the retry button: do not move focus before the request finishes and the error area disappears,
-    // so the recovery entry stays reachable if it fails again; only when the error area actually disappears (retry succeeded) and focus
-    // is still on the retry button about to be removed, hand it over to the detail heading with tabindex="-1".
+    // Focus intent: hand focus over only if the user did not move it during the
+    // retry. If they deliberately moved focus or clicked elsewhere while waiting,
+    // the intent is cancelled and completion must not steal it back (FE-A11Y-001).
+    let focusIntent = true;
+    const cancelIntent = (event: Event): void => {
+      if (event.target !== retryBtn) focusIntent = false;
+    };
+    document.addEventListener('focusin', cancelIntent);
+    document.addEventListener('pointerdown', cancelIntent);
     controller
       .retrySelectedRule()
       .then(() => {
-        if (document.activeElement === retryBtn) detailHeading.focus();
+        if (!focusIntent) return;
+        if (controller.getState().detailError === null) {
+          // Retry succeeded and the error area is gone: hand over to the
+          // detail heading with tabindex="-1".
+          detailHeading.focus();
+        } else {
+          // Retry failed again: the error area re-rendered and the old button
+          // was removed, so hand focus to the new retry button instead of
+          // letting it fall back to body with the removed button.
+          container.querySelector<HTMLButtonElement>('button')?.focus();
+        }
       })
       .catch((error: unknown) => {
         onUnexpectedError(error, 'retry-detail');
+      })
+      .finally(() => {
+        document.removeEventListener('focusin', cancelIntent);
+        document.removeEventListener('pointerdown', cancelIntent);
       });
   });
-
   container.replaceChildren(message, retryBtn);
 }
 
@@ -69,11 +88,11 @@ function renderEmptyFilterResult(
   searchInput: HTMLInputElement
 ): void {
   const hint = document.createElement('p');
-  hint.textContent = '未找到符合当前检索与筛选条件的规则';
+  hint.textContent = 'No rules match the current search and filters';
 
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
-  resetBtn.textContent = '清空筛选并恢复列表';
+  resetBtn.textContent = 'Clear filters and restore the list';
   resetBtn.addEventListener('click', () => {
     controller.clearFilters();
     // Hand focus to the search box only because the user just activated this button and it disappears with the empty-result area;
@@ -88,13 +107,13 @@ function renderEmptyFilterResult(
 ## Negative example
 
 ```ts
-// Violation: clearing the search box and selection state when the detail load fails, disguising the fault as "no results" (the retained UI copy)
+// Violation: clearing the search box and selection state when the detail load fails, disguising the fault as "no results"
 catch {
   state.query = '';
   state.level = 'ALL';
   state.selectedRuleId = null;
   state.rules = [];
-  renderMessage('暂无符合条件的规则');
+  renderMessage('No matching rules');
 }
 ```
 

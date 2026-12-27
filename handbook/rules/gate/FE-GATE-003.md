@@ -7,7 +7,7 @@ level: 强制
 chapter: '20'
 domain: GATE
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - node
@@ -40,7 +40,9 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 比对候选、实际产物、执行范围及首轮失败处置。
+    - 比对候选与实际产物一致
+    - 比对执行范围与交付声明一致
+    - 核对首轮失败的处置记录，未被重试掩盖
 exceptions:
   allowed: true
   summary: 排障时允许定向选择。

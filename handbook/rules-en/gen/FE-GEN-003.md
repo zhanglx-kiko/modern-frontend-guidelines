@@ -2,7 +2,7 @@
 
 If button availability, preview, and final submission depend on the same condition, extract a read-only judgment. Inputs that change the result, such as time and a permission snapshot, are explicitly provided by the caller. A judgment function should not clear a draft, send a request, consume a quota, or pop up a notification.
 
-Put writes at an entry point with clear intent. If a write already has a success receipt, a subsequent list-refresh failure retries only the read. For a timeout of the write itself, verify the result per `FE-API-002`.
+Put writes at an entry point with clear intent. If a write already has a success receipt, a subsequent list-refresh failure retries only the read, and the refresh failure's reason is carried out for reporting or display rather than reduced to a stale flag. For a timeout of the write itself, verify the result per `FE-API-002`.
 
 ## Rationale and typical failure consequences
 
@@ -12,7 +12,13 @@ Both rendering and form validation may execute many times. Putting a deduction i
 
 ```ts
 export function canReserve(remaining: number, amount: number) {
-  return Number.isSafeInteger(amount) && amount > 0 && amount <= remaining;
+  return (
+    Number.isSafeInteger(remaining) &&
+    remaining >= 0 &&
+    Number.isSafeInteger(amount) &&
+    amount > 0 &&
+    amount <= remaining
+  );
 }
 
 // The caller already limits concurrency per FE-API-002; reserve settles only on confirmed success.
@@ -24,8 +30,9 @@ export async function reserveAndRefresh(
   try {
     await reload();
     return { receipt, stale: false };
-  } catch {
-    return { receipt, stale: true }; // Show the receipt and offer "Refresh list" (the retained UI label)
+  } catch (error) {
+    // Show the receipt and offer "Refresh list"; keep the failure reason for reporting
+    return { receipt, stale: true, refreshError: error };
   }
 }
 ```

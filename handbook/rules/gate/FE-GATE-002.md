@@ -107,7 +107,14 @@ keywords:
 
 ```js
 // 正例：生产路径有效配置核验 + 正反例精确诊断断言 + 遇错必返真实非零退出码
+// 本例布局：日常 lint 配置排除 fixtures/lint/violations/**，专项校验用同一配置的
+// includeViolations 变体（本仓 eslint.config.mjs 导出的 createEslintConfig）检验违规夹具；
+// 未采用此布局的项目可直接用日常配置 lint 违规夹具，并删去下文「日常配置应忽略」一段。
+// 本例只演示 ESLint 单条生产路径的探针切片：实际须对源码/脚本/测试/样式各取代表路径重复
+// 有效配置探针，类型服务启用与 Stylelint 有效配置另行核验，不能只查一条路径就宣称全覆盖。
 import { ESLint } from 'eslint';
+import { isDeepStrictEqual } from 'node:util';
+import { createEslintConfig } from './eslint.config.mjs';
 
 export async function runAntiFalsificationGate(
   targetProdFile,
@@ -115,15 +122,29 @@ export async function runAntiFalsificationGate(
   violationFixtureFile,
   expected
 ) {
-  // expected 由夹具登记表给出：{ ruleId, severity, count, lines, requiredOptions }，禁止只断言命中数大于零
-  const eslint = new ESLint({ overrideConfigFile: 'eslint.config.mjs' });
+  // expected 由夹具登记表给出：{ ruleId, severity, count, lines, requiredOptions }，禁止只断言命中数大于零；
+  // severity 须登记为数字 2（messages.severity 是数字，登记 'error' 精确比对必失败），
+  // requiredOptions 须按有效配置的完整形态登记（含工具规范化补齐的默认选项），只写一部分会误报
+  const prodEslint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: createEslintConfig()
+  });
+  const fixtureEslint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: createEslintConfig({ includeViolations: true })
+  });
   const failures = [];
+  if (expected.count !== expected.lines.length) {
+    failures.push(
+      `Registry inconsistency: count ${expected.count} != lines.length ${expected.lines.length}`
+    );
+  }
 
   // 1. 验证生产路径未被忽略，且目标规则最终生效级别仍为 error (2)
-  if (await eslint.isPathIgnored(targetProdFile)) {
+  if (await prodEslint.isPathIgnored(targetProdFile)) {
     failures.push(`Production path unexpectedly ignored: ${targetProdFile}`);
   } else {
-    const config = await eslint.calculateConfigForFile(targetProdFile);
+    const config = await prodEslint.calculateConfigForFile(targetProdFile);
     const ruleEntry = config?.rules?.[expected.ruleId];
     const severity = Array.isArray(ruleEntry) ? ruleEntry[0] : ruleEntry;
     if (severity !== 2 && severity !== 'error') {
@@ -133,18 +154,18 @@ export async function runAntiFalsificationGate(
     }
     // 必需选项探针：有效配置中的选项必须与登记值精确相等，未被后续配置块覆盖
     const effectiveOptions = Array.isArray(ruleEntry) ? ruleEntry.slice(1) : [];
-    if (JSON.stringify(effectiveOptions) !== JSON.stringify(expected.requiredOptions)) {
+    if (!isDeepStrictEqual(effectiveOptions, expected.requiredOptions)) {
       failures.push(
         `Expected ${expected.ruleId} options ${JSON.stringify(expected.requiredOptions)} on ${targetProdFile}, got ${JSON.stringify(effectiveOptions)}`
       );
     }
   }
 
-  // 2. 合规正例夹具必须零诊断，且不得因被忽略而看似零诊断
-  if (await eslint.isPathIgnored(compliantFixtureFile)) {
+  // 2. 合规正例夹具必须零诊断，且不得因被忽略而看似零诊断（用日常配置检验）
+  if (await prodEslint.isPathIgnored(compliantFixtureFile)) {
     failures.push(`Compliant fixture unexpectedly ignored: ${compliantFixtureFile}`);
   } else {
-    const okResults = await eslint.lintFiles([compliantFixtureFile]);
+    const okResults = await prodEslint.lintFiles([compliantFixtureFile]);
     const okMessages = okResults.flatMap((r) => r.messages);
     if (okMessages.length !== 0) {
       failures.push(
@@ -153,12 +174,21 @@ export async function runAntiFalsificationGate(
     }
   }
 
-  // 3. 反例夹具精确断言：规则键、级别、命中次数与行号全部相等，且无解析错误/意外诊断。
-  //    夹具被 ignores 排除时 lintFiles 返回空结果或带 ignored 标记，必须判失败而非放行。
-  if (await eslint.isPathIgnored(violationFixtureFile)) {
-    failures.push(`Violation fixture unexpectedly ignored: ${violationFixtureFile}`);
+  // 3. 违规夹具安置两段断言：日常配置应忽略它（不污染日常 lint），专项配置不得忽略它。
+  //    用日常配置直接 lint 违规夹具必然被判 ignored——那不是门禁失效，而是用错了配置。
+  if (!(await prodEslint.isPathIgnored(violationFixtureFile))) {
+    failures.push(
+      `Violation fixture not excluded from everyday lint config: ${violationFixtureFile}`
+    );
+  }
+  // 4. 反例夹具精确断言（专项配置）：规则键、级别、命中次数与行号全部相等，且无解析错误/意外诊断。
+  //    专项配置下夹具仍被 ignores 排除时 lintFiles 返回空结果或带 ignored 标记，必须判失败而非放行。
+  if (await fixtureEslint.isPathIgnored(violationFixtureFile)) {
+    failures.push(
+      `Violation fixture unexpectedly ignored by fixture config: ${violationFixtureFile}`
+    );
   } else {
-    const results = await eslint.lintFiles([violationFixtureFile]);
+    const results = await fixtureEslint.lintFiles([violationFixtureFile]);
     const messages = results.flatMap((r) => r.messages);
     const actual = messages.map((m) => ({ ruleId: m.ruleId, severity: m.severity, line: m.line }));
     const wanted = expected.lines.map((line) => ({

@@ -7,13 +7,13 @@
    - A `break` / `continue` in a loop or `switch` inside `finally` that only terminates that inner structure (without targeting an outer label) is consumed internally at runtime and does not change the `normal` completion type of `finally`; ESLint 10.17.0 also allows it;
    - A `try { throw ... } catch { ... }` nested in `finally` is locally caught at runtime and does not escape `finally`, but ESLint 10.17.0 `no-unsafe-finally` still conservatively reports it; in engineering practice such complex cleanup logic should also be extracted into an independent protected function rather than stacked inside the `finally` block;
    - If an external cleanup function called from `finally` throws an uncaught exception at runtime, it likewise overrides the original `try`/`catch` result, and static lint cannot detect this; it must be covered by exception protection in the cleanup function itself and by unit tests.
-4. Cleanup logic must always be extracted into an independent function with no leaking exceptions and then called from `finally`; the positive example must not demonstrate fault tolerance with a `try/catch` nested inside `finally` (consistent with point 3, to avoid it being copied). A Promise returned by async cleanup must be awaited at an async boundary with its rejection caught (a synchronous `try/finally` cannot catch a rejection that happens later), or the contract must state explicitly that it is not awaited and what the consequences are; a cleanup rejection must not become an unhandled rejection or override the original result.
+4. Cleanup logic that needs fault tolerance or may throw is extracted into an independent function with no leaking exceptions and then called from `finally`; the positive example must not demonstrate fault tolerance with a `try/catch` nested inside `finally` (consistent with point 3, to avoid it being copied). A simple assignment such as `loading = false` can sit directly in `finally`; it does not need its own function. Cleanup errors go to controlled reporting (see `FE-JS-002`); the `console.warn` in the example is only a placeholder. A Promise returned by async cleanup must be awaited at an async boundary with its rejection caught (a synchronous `try/finally` cannot catch a rejection that happens later), or the contract must state explicitly that it is not awaited and what the consequences are; a cleanup rejection must not become an unhandled rejection or override the original result.
 
 ## Rationale and typical failure consequences
 
 Under ECMA-262, 17th edition (`14.15.3 Runtime Semantics: Evaluation`), when the engine evaluates `try ... finally`, it first saves the completion record `B` produced by `try` (or `catch`), then evaluates `finally` to produce completion record `F`. **Only when `F.[[Type]]` is not `normal` (that is, an abrupt completion record ultimately escapes the `finally` block) does the engine discard `B` and use `F` instead**; if `F.[[Type]]` is `normal`, the engine restores the original `B`.
 
-Note: **writing `return` / `throw` in `finally` is not an ECMAScript syntax error**; the code parses and runs normally, which makes the defect highly insidious:
+**Writing `return` / `throw` in `finally` is not an ECMAScript syntax error**; the code parses and runs normally, which makes the defect highly insidious:
 
 - A real business error or network exception thrown in `try` is completely swallowed by a `return` in `finally`, and the caller mistakenly believes the operation succeeded;
 - A valid return value computed in `try` is overridden by a default value or a `throw` in `finally`, silently returning wrong data or masking the root cause;
@@ -23,14 +23,15 @@ Note: **writing `return` / `throw` in `finally` is not an ECMAScript syntax erro
 ## Positive example
 
 ```js
-// Independent, guarded cleanup function: fault-tolerant inside, no exception escapes. In this example onCleanup is a synchronous observer;
-// if cleanup is asynchronous, the caller must switch to an async boundary and await this function (which already catches rejections internally),
-// and must not start it in a synchronous finally without waiting.
-function notifyCleanupSafely(onCleanup, result) {
+// Independent, guarded cleanup function: fault-tolerant inside, no exception escapes.
+// onCleanup may be synchronous or return a Promise; rejections are caught here.
+// To wait until cleanup actually finishes, await this function at an async boundary;
+// a synchronous boundary only guarantees it cannot override the original result.
+async function notifyCleanupSafely(onCleanup, result) {
   try {
-    onCleanup(`cleaned:${result}`);
+    await onCleanup(`cleaned:${result}`);
   } catch {
-    console.warn('规则清理记录失败'); // Log only the failure category; preserve the original result or exception
+    console.warn('Cleanup reporting failed'); // Placeholder: use controlled reporting in a real project
   }
 }
 
@@ -44,8 +45,10 @@ export function parseRuleTag(rawInput, onCleanup) {
     result = trimmed.toUpperCase();
     return result;
   } finally {
-    // Cleanup is extracted into an independent guarded function: no nested try/catch and no control flow inside finally
-    notifyCleanupSafely(onCleanup, result);
+    // Cleanup lives in its own guarded function: no nested try/catch, no control flow in finally.
+    // This synchronous boundary explicitly does not wait for cleanup to finish (it may
+    // complete after the return), but its rejection is already caught inside the function.
+    void notifyCleanupSafely(onCleanup, result);
   }
 }
 ```
@@ -83,7 +86,7 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 
 ## Verification and coverage boundaries
 
-Replace the synchronous observer with a function that throws directly. A valid tag should still return uppercase, and an empty tag should still throw the original validation error. If the observer returns a Promise, it must also be awaited at an async boundary with its rejection caught; a synchronous `try` will not catch a rejection that happens later.
+Replace the observer with a function that throws directly, then with one returning a rejected Promise. A valid tag should still return uppercase, an empty tag should still throw the original validation error, and the rejection must not become unhandled. To assert that cleanup has finished, await the cleanup function at an async boundary; a synchronous `try` cannot wait for a rejection that happens later.
 
 - **Static check (`static`)**: `eslint.config.mjs` enables `no-unsafe-finally: 'error'` in ESLint 10.17.0 for JS/MJS/TS production source and fixtures, and `scripts/verify-fixtures.mjs` verifies the default production-path probes and the paired positive/negative fixtures.
 - **Behavior and tool-boundary unit tests (`unit`)**: `tests/unit/rule-behaviors.test.ts` proves at runtime that a direct `return`/`throw` in `finally` and a cleanup function throwing at runtime override the original result, and verifies the real behavior differences of ESLint 10.17.0 for an inner-loop `break` (allowed), a nested-function `return` (allowed), and a locally caught `throw` in a nested `try/catch` (conservatively reported).

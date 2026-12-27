@@ -115,7 +115,6 @@ import { throttleTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-metrics-ticker',
-  standalone: true,
   template: `
     <section>
       <p>容器宽度：{{ containerWidth() }}px</p>
@@ -201,7 +200,6 @@ import { interval } from 'rxjs';
 
 @Component({
   selector: 'app-leaking-ticker',
-  standalone: true,
   template: `<p>{{ ticks() }}</p>`
 })
 export class LeakingTickerComponent implements OnInit {

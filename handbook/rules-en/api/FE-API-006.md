@@ -3,7 +3,7 @@
 Before sending, freeze the business ID, operation type, version, and this request's identifier. When one entity can appear multiple times in the same batch, assign each item an independent operation identifier. Pair responses by the original identifier; never infer results from array order, the current page, or records still checked.
 
 1. Items explicitly successful update to the authoritative state and leave the pending set. Items explicitly not executed show the reason and, after correction, are retried according to permission.
-2. Items being accepted keep their task number and query entry point. Missing results, conflicting receipts for the same item, and transport interruption must all keep a reconciliation entry point and must not be lumped into blindly retryable failures. On finding an unrelated identifier, refuse to update current data with it and report a contract anomaly.
+2. Items being accepted keep their task ID and query entry point. Missing results, conflicting receipts for the same item, and transport interruption must all keep a reconciliation entry point and must not be lumped into blindly retryable failures. On finding an unrelated identifier, refuse to update current data with it and report a contract anomaly.
 3. Summary counts must add up to the original submission count. After returning to the list or refreshing, results should still be findable by task identifier — not just a transient "processed successfully" toast.
 
 ## Rationale and typical failure consequences
@@ -47,7 +47,7 @@ await approveAgain(retry);
 
 ## Exceptions and non-applicability
 
-A genuinely all-or-nothing transaction can be confirmed as a whole batch. If only a task number or a success total is returned, do not guess whether a given row succeeded; obtain the details or refresh records with authoritative state before allowing follow-up operations.
+A genuinely all-or-nothing transaction can be confirmed as a whole batch. If only a task ID or a success total is returned, do not guess whether a given row succeeded; obtain the details or refresh records with authoritative state before allowing follow-up operations.
 
 ## Verification and coverage boundaries
 

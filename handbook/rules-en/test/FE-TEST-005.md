@@ -1,6 +1,6 @@
 ## Requirements
 
-Division of labor with `FE-TEST-001`: 001 uses controllable Promises to orchestrate request completion order, while this rule uses a controllable clock to verify timing contracts themselves, such as debouncing and deadlines. When time itself is a requirement, install the controllable clock before the application creates timers. Check just before the deadline, exactly at the deadline, and re-timing. The test framework's polling assertions suit waiting for observable results, not proving that an action never happened before a certain moment.
+How this splits from `FE-TEST-001`: 001 uses controllable Promises to orchestrate request completion order, while this rule uses a controllable clock to verify timing contracts themselves, such as debouncing and deadlines. When time itself is a requirement, install the controllable clock before the application creates timers. Note that `page.clock.install()` only takes over the clock — time keeps flowing and is not paused; to freeze time, call `page.clock.pauseAt(...)` after opening the page, or real elapsed time leaks into the debounce window and boundary assertions fail intermittently. Check just before the deadline, exactly at the deadline, and re-timing. The test framework's polling assertions suit waiting for observable results, not proving that an action never happened before a certain moment.
 
 To verify out-of-order completion, first confirm both requests have actually been issued before releasing responses. Cover late success and late failure where cancellation is ignored. Restore the clock, routes, and shared state to avoid affecting subsequent cases.
 
@@ -12,10 +12,14 @@ Merely filling twice and then waiting for the final result may mean the first re
 
 ```ts
 // Test-design excerpt (not directly runnable): `search` is the search-box locator and `sent` is the recording array of a synchronous dispatch probe at the request layer;
-// network receipts are controlled separately. The clock must be installed and paused before opening the page and before the app creates timers:
-//   await page.clock.install(); await page.goto('/search');
-// The debounce timer starts only after fill fires the input event; the 299ms assertion assumes fill itself does not advance the paused clock,
-// and that timing restarts from each fill (the second fill resets the quiet period).
+// network receipts are controlled separately. The clock must be installed before opening the page and before the app creates timers;
+// after install, time keeps flowing and is not paused, so pauseAt a fixed moment after goto and only then fill,
+// or the real time between fill and runFor crosses the 300ms debounce deadline and the empty-set assertion fails intermittently:
+//   await page.clock.install({ time: new Date('2026-12-27T10:00:00+08:00') });
+//   await page.goto('/search');
+//   await page.clock.pauseAt(new Date('2026-12-27T10:02:00+08:00'));
+// The debounce timer starts only after fill fires the input event; once paused, fill itself does not advance the clock, which is what makes the 299ms assertion hold,
+// and timing restarts from each fill (the second fill resets the debounce window).
 const search = page.getByLabel('搜索');
 const sent: string[] = []; // The probe pushes the query term synchronously when the request is actually sent
 await search.fill('甲');

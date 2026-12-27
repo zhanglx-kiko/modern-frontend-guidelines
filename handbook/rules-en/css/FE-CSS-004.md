@@ -1,6 +1,6 @@
 ## Requirements
 
-For a group of operations that can wrap independently, consider Flex first. When rows need to share column widths, consider Grid. Use the width at which content starts to be squeezed to decide when to wrap or reduce the number of columns, and confirm that it remains usable after being placed into a narrow drawer.
+For a group of operations that can wrap independently, consider Flex first. When rows need to share column widths, consider Grid. Let the width at which content starts to feel cramped decide when to wrap or drop columns, and confirm that it remains usable after being placed into a narrow drawer.
 
 Let shrinkable items shrink when necessary, and provide line-breaking opportunities for continuous text. When a file extension, an amount unit, or the tail digits of an order number determine the user's choice, preserve the distinction. When a summary needs to be elided, provide the full content reachable by keyboard and touch; do not rely on hover alone.
 
@@ -51,10 +51,10 @@ Two desktop columns each taking 50% plus the gap may already exceed the containe
 
 ## Exceptions and non-applicability
 
-A simple document arranged sequentially top to bottom may use normal flow directly. A data table that needs two-dimensional relationships retains local scrolling per FE-CSS-002, avoiding forcible wrapping that destroys the correspondence.
+A simple document arranged sequentially top to bottom may use normal flow directly. A data table that needs two-dimensional relationships retains local scrolling per FE-CSS-002, rather than forcing wraps that break the row/column correspondence.
 
 ## Verification and coverage boundaries
 
 Place side by side two files that differ only in their tail digits, and switch to button translations of twice the length. Continuously shrink from a wide screen to 320 CSS pixels and confirm that the correct file can be distinguished and opened.
 
-The width assertions in this repository's sample cannot prove that information on other pages is complete; manual checking is required.
+The width assertions in this repository's sample cannot prove that information on other pages is complete; check it by hand.

@@ -4,10 +4,10 @@
    - An **action** that changes in-page state, submits, opens or closes a dialog, switches a filter, or copies must use a native `<button>` (and, in a form context, declare `type` explicitly per `FE-HTML-001`);
    - **Navigation** that jumps to a target URL, locates an anchor, or supports right-click "open in new tab" must use an `<a href="...">` with a valid `href`; do not use `<a href="#">` or an `<a>` without `href` as a button;
    - For form interactions such as selection, input, and switches, prefer native `<input>`, `<select>`, `<textarea>`, and `<fieldset>`/`<legend>` combinations.
-2. **A form input control must have a programmatic association with a `<label>`**:
-   - Prefer explicit association (`<label for="field-id">` paired with a unique `id="field-id"` in the same tree) or implicit wrapping (`<label>Field name <input ... /></label>`);
+2. **A form control that takes user input must have a programmatic name, preferably through an associated `<label>`** (`type="hidden"` cannot be labeled, so do not force a label onto it; `submit`/`button`/`reset`/`image` take no label and are named by `value`/`alt`):
+   - Prefer explicit association (`<label for="field-id">` paired with a unique `id="field-id"` in the same tree) or implicit wrapping (`<label>Field name <input ... /></label>`); in compact layouts `aria-labelledby` pointing at existing visible text is an equivalent name, but do not use it to dodge a label you could simply write;
    - When the same component is rendered multiple times on a page (for example a multi-row list form or multiple micro-frontend/SSR instances), generate a unique `id` (such as a framework `useId` or a scope prefix) to prevent a `for`/`id` conflict from making a click on the second row's label focus the first row's input;
-   - **Never use `placeholder` alone as a substitute for `<label>`**; an icon-only button must provide a programmatic accessible name (such as `aria-label` or visually hidden `.sr-only` text).
+   - **Never use `placeholder` alone as a substitute for a label or programmatic name**; an icon-only button must provide a programmatic accessible name (such as `aria-label` or visually hidden `.sr-only` text).
 
 **Check the rendered result first.** `for` resolves to the first element with a matching `id` in the same tree. If the first match is an ordinary `div`, a later input with the same name will not be associated either. Writing "Edit" on every row of a list makes it hard for readers to tell which object it acts on. Keep the visible action word and complete the name with the row title, for example "Edit April report". Inputs in multiple instances each need a unique `id`; do not let the second row's `label` point at the first row.
 
@@ -25,34 +25,42 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 ```html
 <form id="member-filter-form" novalidate>
   <div class="field-group">
-    <label for="member-keyword">成员姓名或邮箱</label>
+    <label for="member-keyword">Member name or email</label>
+    <!-- A filter keyword is not a sign-in field; keep autofill from dropping an account into it -->
     <input
       id="member-keyword"
       name="keyword"
       type="search"
-      placeholder="例如：zhang@example.com"
+      placeholder="e.g. zhang@example.com"
       autocomplete="off"
     />
   </div>
 
   <fieldset>
-    <legend>成员状态</legend>
+    <legend>Member status</legend>
     <label>
       <input type="checkbox" name="onlyActive" value="1" />
-      仅显示在职成员
+      Active members only
     </label>
   </fieldset>
 
   <div class="action-bar">
     <!-- In-page actions use a native button with an explicit type -->
-    <button type="submit">应用筛选</button>
-    <button type="button" data-action="reset">重置条件</button>
-    <button type="button" aria-label="导出当前筛选结果">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"></svg>
+    <button type="submit">Apply filters</button>
+    <button type="button" data-action="reset">Reset</button>
+    <button type="button" aria-label="Export current filter results">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+        <path
+          d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        />
+      </svg>
     </button>
 
     <!-- Page navigation uses a native link with a real URL -->
-    <a href="/docs/member-roles">查看权限说明</a>
+    <a href="/docs/member-roles">View permission notes</a>
   </div>
 </form>
 ```
@@ -62,11 +70,11 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 ```html
 <div class="bad-filter-form">
   <!-- Violation 1: placeholder alone as the label, with no associated <label>; the meaning disappears once text is entered -->
-  <input type="text" placeholder="请输入成员姓名或邮箱" />
+  <input type="text" placeholder="Enter a member name or email" />
 
   <!-- Violation 2: bare div/span with click handlers impersonating buttons and navigation; not Tab-focusable and without button/link semantics -->
-  <div class="btn-primary" onclick="submitFilter()">应用筛选</div>
-  <span class="btn-link" onclick="location.href='/docs/member-roles'">查看权限说明</span>
+  <div class="btn-primary" onclick="submitFilter()">Apply filters</div>
+  <span class="btn-link" onclick="location.href='/docs/member-roles'">View permission notes</span>
 
   <!-- Violation 3: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
   <a href="#" onclick="resetFilter(); return false;">

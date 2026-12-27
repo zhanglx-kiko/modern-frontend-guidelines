@@ -63,6 +63,8 @@ relatedRules:
   - FE-AGT-001
   - FE-CSS-001
   - FE-ENG-002
+  - FE-PERF-002
+  - FE-PERF-006
 keywords:
   zh:
     - Web Baseline
@@ -119,7 +121,9 @@ keywords:
   gap: 1rem;
 }
 
-/* @supports 只证明该声明可解析；要启用容器查询，须把查询条件一并写进探测 */
+/* @supports 只证明 container-type 声明可解析，是代理探测：支持该属性的引擎通常
+   同批支持 @container，但它不证明查询条件本身能求值。目标引擎若有只支持其一的
+   版本，须实测该版本或改用 JS 探测；不支持时上方 .card-grid 基础布局照常工作。 */
 @supports (container-type: inline-size) {
   .card-shell {
     container-type: inline-size;

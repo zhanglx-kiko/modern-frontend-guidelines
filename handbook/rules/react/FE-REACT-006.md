@@ -29,6 +29,9 @@ sources:
   - key: react-memo-comparator
     basis: memo 默认用 Object.is 逐项比较 props。自定义比较须考虑函数，否则子组件可能一直使用旧闭包。
     boundary: memo 是性能优化，不能依赖跳过渲染保证业务正确。
+  - key: react-compiler
+    basis: React Compiler 官方文档：编译器在构建期自动记忆化组件与 Hook 内的值，只优化 React 组件和 Hook、不跨组件共享记忆化；已稳定，但仍为可选接入，手动 memo 可保留作逃生口。
+    boundary: 未接入编译器的工程不能宣称已获自动优化；接入后是否还需要手动 memo 看实际编译结果。
 verification:
   methods:
     - manual
@@ -75,12 +78,12 @@ keywords:
 ## 正例
 
 ```tsx
-import { memo } from 'react';
+import { memo, useCallback } from 'react';
 
 type RowProps = { id: string; selected: boolean; open: (id: string) => void };
 function Row({ id, selected, open }: RowProps) {
   return (
-    // aria-current 只在选中时传 "true"，未选不渲染该属性，避免 aria-current="false" 的含糊语义
+    // aria-current="false" 是合法显式值；本例偏好未选时不渲染该属性，属取舍而非语义纠错
     <button type="button" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>
       查看订单 {id}
     </button>
@@ -89,10 +92,28 @@ function Row({ id, selected, open }: RowProps) {
 
 const OrderRow = memo(Row);
 
-// 父级须传稳定回调，否则 memo 形同虚设：open 用 useCallback 固定，或传已稳定的处理函数，
-// 禁止在渲染中内联箭头函数逐行新建。节选：
-// const open = useCallback((id: string) => navigate(id), [navigate]);
-// rows.map((row) => <OrderRow key={row.id} id={row.id} selected={row.id === selectedId} open={open} />)
+// 父级传稳定回调，memo 才有意义：open 用 useCallback 固定（navigate 变化时才换），
+// 不应在渲染中内联箭头函数逐行新建回调——本条为参考级，这是实测后的取舍而非硬禁
+export function OrderList({
+  rows,
+  selectedId,
+  navigate
+}: {
+  rows: readonly { id: string }[];
+  selectedId: string;
+  navigate: (id: string) => void;
+}) {
+  const open = useCallback((id: string) => navigate(id), [navigate]);
+  return (
+    <ul>
+      {rows.map((row) => (
+        <li key={row.id}>
+          <OrderRow id={row.id} selected={row.id === selectedId} open={open} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 ```
 
 ## 反例
@@ -103,7 +124,7 @@ const OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected)
 
 ## 例外与不适用条件
 
-回调确实改变时，允许行重新渲染。若团队使用了 React Compiler 自动优化，先检查实际编译结果，再决定是否还需要手动 `memo`（本仓未登记 React Compiler 来源，此为工程提示）。
+回调确实改变时，允许行重新渲染。若团队使用了 React Compiler 自动优化，先检查实际编译结果，再决定是否还需要手动 `memo`（React Compiler 已稳定但仍为可选接入，手动 `memo` 可保留作逃生口）。
 
 ## 检查方式与覆盖边界
 

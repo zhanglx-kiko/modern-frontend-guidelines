@@ -7,7 +7,7 @@ level: 强制
 chapter: '19'
 domain: AGT
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - universal
@@ -39,7 +39,8 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 比对操作承诺和实际终态，标出只能证明发起或受理的分支。
+    - 逐项比对操作承诺与实际终态
+    - 标出只能证明发起或受理、不能证明完成的分支
 exceptions:
   allowed: true
   summary: 纯客户端导出以实际文件内容为准，无需强造服务器任务。

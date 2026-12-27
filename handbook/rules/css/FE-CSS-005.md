@@ -7,7 +7,7 @@ level: 推荐
 chapter: '03'
 domain: CSS
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -26,7 +26,10 @@ scope:
 sources:
   - key: w3c-css-stacking
     basis: 父层绘制时将子层叠上下文视作整体。
-    boundary: 不能通过比较任意两个后代的 z-index 推断全局先后。
+    boundary: 不能通过比较任意两个后代的 z-index 推断全局先后。该登记指向 CSS2 visuren 的绘制顺序，不覆盖现代层叠上下文的触发条件。
+  - key: w3c-css-position-3
+    basis: CSS Positioned Layout §2.2：z-index 为 auto 时 fixed/sticky 仍形成层叠上下文、relative/absolute 不形成，根元素恒形成。
+    boundary: 该节不列 transform/filter/isolation 等属性的触发条件（在各自模块定义），本条不宣称已有完整触发清单；核对具体属性时查其所属模块。
   - key: w3c-css-top-layer
     basis: 浏览器顶层的元素脱离普通祖先的裁剪与绘制限制。
     boundary: 普通挂载节点不会自动变成浏览器顶层。
@@ -69,7 +72,7 @@ keywords:
 
 浮层被遮挡时，沿 DOM 向上找创建层叠上下文的祖先，在最近共同层级比较先后。再检查滚动与裁剪祖先、实际包含块和浮层坐标。单独调大后代 `z-index` 解决不了祖先层级落后或裁剪。
 
-常规浮层可挂到同一视图内、裁剪区外的宿主。模态内的选择器仍要留在可交互和可聚焦的范围内。采用浏览器顶层机制时，分别核对打开顺序、关闭行为和焦点恢复。
+常规浮层可挂到同一视图内、裁剪区外的宿主。模态内的选择器仍要留在可交互和可聚焦的范围内：挂到 `body` 下会被模态的 inert 挡住。进浏览器顶层有两条路，语义不一样：`popover`（`showPopover()`）是非模态的，Esc 和点外部轻关闭；`dialog.showModal()` 是模态的，外部 inert、焦点困在里面。选哪条先想清楚要不要模态，再核对打开顺序、关闭行为和焦点恢复。
 
 ## 原因与典型错误后果
 
@@ -78,7 +81,9 @@ keywords:
 ## 正例
 
 ```css
-/* 三个兄弟节点。浮层与工具栏位于滚动区之外。 */
+/* DOM：.report > .report__toolbar + .report__body + .report__overlay，三个兄弟节点。
+   浮层与工具栏位于滚动区之外。坐标按触发点算好后写入 top/left（或用锚点定位），
+   下面的 inset 只是示意层级关系，不是贴在左上角交付。 */
 .report__body {
   position: relative;
   z-index: 1;

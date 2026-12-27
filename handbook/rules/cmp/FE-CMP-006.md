@@ -36,7 +36,7 @@ verification:
   methods:
     - manual
   coverage: manual-only
-  coverageSummary: 示例只裁决单行回执，未执行查证请求。本仓未自动验证业务回滚与跨对象并发。
+  coverageSummary: 示例只裁决单行回执，未执行查证请求；并发重应用只给了判定函数，未验证跨对象并发。本仓未自动验证业务回滚与跨对象并发。
   checkers: []
   fixtures: []
   tests: []
@@ -53,6 +53,7 @@ relatedRules:
   - FE-API-002
   - FE-ASYNC-001
   - FE-UX-001
+  - FE-CMP-007
 keywords:
   zh:
     - 乐观更新
@@ -69,7 +70,7 @@ keywords:
 
 ## 正文规定
 
-需要即时反馈且错误可恢复时，可以将待确认意图叠加到权威快照上。明确显示等待状态。确认时采用服务端回执，明确拒绝时只撤回对应操作。缺少决定性结果时标记待核对，查证前不要自行宣告失败或重复写入。
+需要即时反馈且错误可恢复时，可以将待确认意图叠加到权威快照上。明确显示等待状态。确认时采用服务端回执，明确拒绝时只撤回对应操作。缺少决定性结果时标记待核对，查证前不要自行宣告失败或重复写入。回滚与冲突在界面上怎么呈现、怎么让用户抉择，见 `FE-CMP-007`。
 
 同一对象的操作可串行处理。确需并发时，要约定顺序和冲突处理，基于新的确认快照重新应用仍有效的意图：最小判定规则是——意图的目标字段未被新确认值改动、且意图仍基于当前确认版本时可重应用；目标字段已被他人改动或版本已推进则停下让用户确认，不得自动重放。不能用较早请求的整份列表备份覆盖当前状态。
 
@@ -88,17 +89,40 @@ type Row = {
 };
 type Result = { state: 'confirmed'; name: string } | { state: 'denied' | 'unknown' };
 
-// 乐观显示 = 确认值叠加待确认意图；界面读这个派生值，不直接读 confirmedName
-export function displayName(row: Row): string {
-  return row.pending ? row.pending.name : row.confirmedName;
+// 乐观显示 = 确认值叠加待确认意图；界面读这个派生值，不直接读 confirmedName。
+// unknown 必须一并暴露给界面显示「待核对」，只返回名字会把未知结果显示成已确认
+export function displayState(row: Row): { name: string; pending: boolean; unknown: boolean } {
+  return {
+    name: row.pending ? row.pending.name : row.confirmedName,
+    pending: row.pending !== undefined,
+    unknown: row.pending?.unknown ?? false
+  };
 }
 
-export function settle(row: Row, op: string, result: Result): Row {
-  if (!row.pending || row.pending.op !== op) return row;
-  if (result.state === 'confirmed') return { confirmedName: result.name };
+// 回执裁决返回可判别结果：op 不匹配的迟到/串话回执显式标 ignored 供诊断，不静默丢弃
+export type SettleOutcome =
+  | { readonly kind: 'applied'; readonly row: Row }
+  | { readonly kind: 'ignored'; readonly row: Row; readonly reason: 'no-pending' | 'op-mismatch' };
+
+export function settle(row: Row, op: string, result: Result): SettleOutcome {
+  if (!row.pending) return { kind: 'ignored', row, reason: 'no-pending' };
+  if (row.pending.op !== op) return { kind: 'ignored', row, reason: 'op-mismatch' };
+  if (result.state === 'confirmed') {
+    return { kind: 'applied', row: { confirmedName: result.name } };
+  }
   // 明确拒绝只撤回本操作，显示自动回到确认值，不动其他已确认写入
-  if (result.state === 'denied') return { confirmedName: row.confirmedName };
-  return { ...row, pending: { ...row.pending, unknown: true } };
+  if (result.state === 'denied') {
+    return { kind: 'applied', row: { confirmedName: row.confirmedName } };
+  }
+  return { kind: 'applied', row: { ...row, pending: { ...row.pending, unknown: true } } };
+}
+
+// 并发重应用的最小判定：目标字段未被新确认值改动、且意图仍基于当前确认版本才可重应用
+export function canReapply(
+  intent: { readonly targetField: string; readonly baseVersion: number },
+  current: { readonly version: number; readonly changedFields: ReadonlySet<string> }
+): boolean {
+  return intent.baseVersion === current.version && !current.changedFields.has(intent.targetField);
 }
 ```
 
@@ -118,4 +142,4 @@ function rejectOne<T>(list: { rows: T[] }, beforeAllWrites: T[]) {
 
 让乙先成功、甲后拒绝，乙的新名称必须保留。将甲改为超时，应显示待核对且保留操作标识，查证确认后再消除标记。
 
-示例只裁决单行回执，未执行查证请求。本仓未自动验证业务回滚与跨对象并发。
+示例只裁决单行回执，未执行查证请求；并发重应用只给了判定函数，未验证跨对象并发。本仓未自动验证业务回滚与跨对象并发。

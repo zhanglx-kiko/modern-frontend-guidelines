@@ -7,7 +7,7 @@ level: 强制
 chapter: '19'
 domain: AGT
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - universal
@@ -36,7 +36,10 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 检查初审候选、修复差异和复验记录能否分别追溯，未验证项是否被误报。
+    - 检查初审候选能否追溯到原始证据
+    - 检查修复差异与初审问题逐项对应
+    - 检查复验记录绑定候选与环境
+    - 检查未验证项未被误报为已通过
 exceptions:
   allowed: true
   summary: 已授权的开发自查可以边查边修。

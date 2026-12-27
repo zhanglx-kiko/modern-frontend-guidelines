@@ -9,7 +9,7 @@ Based on browser DOM security semantics and **OWASP industry security engineerin
    - Never write strings that have not undergone strict allowlist sanitization to `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, React `dangerouslySetInnerHTML`, Vue `v-html`, Svelte `{@html}`, or Angular `bypassSecurityTrustHtml` and its siblings `bypassSecurityTrustUrl`, `bypassSecurityTrustResourceUrl`, `bypassSecurityTrustScript`, and `bypassSecurityTrustStyle` (any call in this family needs equal review; do not check only the Html one);
    - Even if interface data "comes from our own backend", as long as it may contain user-submitted content, historically imported data, or third-party synced text, it likewise must not skip sanitization and be injected directly into HTML.
 3. **Controlled rich text must use centralized DOM-level allowlist sanitization**:
-   - When the business truly needs to render rich text, it must be cleaned through a single security-reviewed, continuously maintained DOM-parsing-level allowlist sanitizer; the sanitizer wrapper must register and expose for review its allowed tag set, attribute set, and URL protocol configuration (exposing only `sanitize(string): string` with invisible configuration does not count as compliant), and evaluate Trusted Types (`require-trusted-types-for 'script'`) as defense in depth; re-parsing sanitized output through `template.innerHTML` carries context-mismatch/mXSS surface, so retest in the final mounting context, and do not splice a result sanitized for one context into another context;
+   - When the business truly needs to render rich text, it must be cleaned through a single security-reviewed, continuously maintained DOM-parsing-level allowlist sanitizer; the sanitizer wrapper must register and expose for review its allowed tag set, attribute set, and URL protocol configuration (exposing only `sanitize(string): string` with invisible configuration does not count as compliant), and evaluate Trusted Types (`require-trusted-types-for 'script'`) as defense in depth (the test: once enabled, sanitized output must reach the sink as `TrustedHTML` produced by a registered Trusted Types policy, because the browser will block plain-string assignment; until then, at least keep the sink inventory and the sanitizer wrapper in one-to-one correspondence so enabling it stays feasible); re-parsing sanitized output through `template.innerHTML` carries context-mismatch/mXSS surface, so retest in the final mounting context, and do not splice a result sanitized for one context into another context;
    - After steps that rewrite HTML, such as Markdown conversion, auto-linking, or highlighting, sanitize again for the final output position. Do not splice raw tags or uncontrolled attributes back in after sanitization. After a library or policy upgrade, retest allowed formatting and rejected items;
    - **Hand-written regex denylists are strictly prohibited** (for example, trying to delete specific tags or attributes with regex) as a substitute for a proper HTML sanitizer.
 4. **Dynamic links and resource addresses must pass protocol allowlist validation**:
@@ -39,13 +39,73 @@ export interface CommentItem {
 
 const ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);
 
+// Reject non-public targets (private, loopback, link-local) by default. This only judges the literal hostname:
+// a public name resolving to a private address (DNS rebinding) is invisible to the client; if the server will fetch the address, it must re-validate after resolution.
+function isNonPublicHost(hostname: string): boolean {
+  const host = hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    return true;
+  }
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4) {
+    const a = Number(ipv4[1]);
+    const b = Number(ipv4[2]);
+    const c = Number(ipv4[3]);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && (b === 168 || b === 0)) ||
+      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+      (a === 203 && b === 0 && c === 113) ||
+      a >= 224
+    );
+  }
+  if (host.includes(':')) {
+    // IPv6 literal (URL parsing has normalized it, e.g. ::ffff:127.0.0.1 becomes ::ffff:7f00:1)
+    if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {
+      return true;
+    }
+    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (mapped) {
+      const hi = parseInt(mapped[1] ?? '0', 16);
+      const lo = parseInt(mapped[2] ?? '0', 16);
+      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    const first = parseInt(host.split(':')[0] || '0', 16);
+    return (
+      (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00
+    );
+  }
+  return false;
+}
+
 /**
- * Explicit protocol-allowlist validation: public off-site homepages in comments may use https:/http: (whether intranet addresses are allowed must be registered per deployment; reject intranet/loopback targets by default); login redirects are separately restricted per FE-SEC-003; reject unknown or untrusted protocols.
+ * Explicit protocol-allowlist validation: public off-site homepages in comments may use https:/http:,
+ * but non-public targets (private/loopback and the like) are rejected by default (a deployment that
+ * truly needs intranet homepages must register that separately and change the criteria; never just
+ * delete the check and allow everything). Login redirects are separately restricted per FE-SEC-003;
+ * unknown or untrusted protocols and addresses containing userinfo are rejected.
  */
 export function normalizeSafeExternalUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl.trim());
-    if (parsed.username || parsed.password || !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol)) {
+    if (
+      parsed.username ||
+      parsed.password ||
+      !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol) ||
+      isNonPublicHost(parsed.hostname)
+    ) {
       return null;
     }
     return parsed.href;
@@ -76,7 +136,7 @@ export function renderCommentCard(item: CommentItem): HTMLElement {
       link.href = safeHref;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = '访问作者主页';
+      link.textContent = 'Visit author homepage';
       article.append(link);
     }
   }
@@ -84,19 +144,48 @@ export function renderCommentCard(item: CommentItem): HTMLElement {
   return article;
 }
 
+export interface AllowlistSanitizerConfig {
+  readonly allowedTags: readonly string[];
+  readonly allowedAttributes: Readonly<Record<string, readonly string[]>>;
+  readonly allowedProtocols: readonly string[];
+}
+
+/**
+ * The sanitizer configuration is registered and reviewed together with the wrapper: changing it
+ * needs a security review and retesting of the rejection samples (non-allowlisted tags, inline
+ * event attributes, dangerous protocols). Exposing only sanitize(string) with invisible
+ * configuration does not count as compliant.
+ */
+export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
+  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
+  allowedAttributes: { a: ['href', 'title'] },
+  allowedProtocols: ['https:', 'http:', 'mailto:']
+};
+
 export interface AllowlistHtmlSanitizer {
+  readonly config: AllowlistSanitizerConfig;
   sanitize(dirtyHtml: string): string;
 }
 
 /**
- * The single encapsulation entry for controlled rich text: inject a security-audited allowlist sanitizer, then mount the sanitized result into the container.
+ * The single encapsulation entry for controlled rich text: the injected sanitizer must be built by
+ * the central module from RICH_TEXT_SANITIZER_CONFIG using an audited DOM-level sanitizer library;
+ * if the configuration is not the registered one, refuse to render, so a caller cannot quietly
+ * swap in a looser configuration and bypass review.
  */
 export function renderSanitizedRichFragment(
   container: HTMLElement,
   untrustedRichHtml: string,
   sanitizer: AllowlistHtmlSanitizer
 ): void {
+  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
+    throw new Error('Unregistered sanitizer configuration');
+  }
   const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
+  // Re-parsing through template only suits ordinary flow-content contexts: if the mount point is
+  // a foreign context such as title/textarea/svg/math, do not reuse this result; sanitize again
+  // for the final context and retest (the mXSS surface). When the sanitizer can return DOM nodes
+  // or TrustedHTML directly, prefer that and skip string re-parsing.
   const template = document.createElement('template');
   template.innerHTML = cleanHtml;
   container.replaceChildren(template.content.cloneNode(true));
@@ -118,7 +207,7 @@ export function renderUnsafeComment(container: HTMLElement, item: UnsafeCommentI
     `<article>` +
     `<strong>${item.authorName}</strong>` +
     `<p>${item.bodyHtml}</p>` +
-    `<a href="${item.homepageUrl}">访问作者主页</a>` +
+    `<a href="${item.homepageUrl}">Visit author homepage</a>` +
     `</article>`;
 }
 

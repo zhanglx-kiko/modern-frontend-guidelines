@@ -14,7 +14,7 @@
 ## Rationale and typical failure consequences
 
 - **The contagious blindness of `any`**: unlike the safe top type `unknown`, `any` simultaneously turns off bidirectional type checking of both inputs and outputs, and silently spreads to downstream modules along function return values and destructuring assignments, turning field renames, null references, and parameter misordering that could have been exposed at compile time into online `TypeError: Cannot read properties of undefined`.
-- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: '超时'` ("timeout"), and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
+- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: 'timed out'` ("timeout"), and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
 - **Pseudo-safe type assertions**: merely changing `const data: any = JSON.parse(raw)` to `const data = JSON.parse(raw) as UserProfile` may escape `no-explicit-any`, but missing external fields will still crash at runtime.
 
 ## Positive example
@@ -36,8 +36,10 @@ export function parseSyncMessage(payload: unknown): SyncMessage | null {
   if (
     payload.kind === 'rule-updated' &&
     typeof payload.ruleId === 'string' &&
+    payload.ruleId.trim().length > 0 &&
     typeof payload.version === 'number' &&
-    Number.isInteger(payload.version)
+    Number.isInteger(payload.version) &&
+    payload.version >= 1
   ) {
     return {
       kind: 'rule-updated',
@@ -62,17 +64,17 @@ export function parseSyncMessage(payload: unknown): SyncMessage | null {
 }
 
 function assertNever(_unexpected: never): never {
-  throw new Error('未处理的同步消息分支');
+  throw new Error('Unhandled sync-message branch');
 }
 
 export function describeSyncMessage(message: SyncMessage): string {
   switch (message.kind) {
     case 'rule-updated':
-      return `规则 ${message.ruleId} 已更新至 v${message.version}`;
+      return `Rule ${message.ruleId} updated to v${message.version}`;
     case 'sync-failed':
       return message.retryable
-        ? `同步失败（可重试）：${message.reason}`
-        : `同步失败：${message.reason}`;
+        ? `Sync failed (retryable): ${message.reason}`
+        : `Sync failed: ${message.reason}`;
     default:
       return assertNever(message);
   }
@@ -85,7 +87,7 @@ export function describeSyncMessage(message: SyncMessage): string {
 // Violation 1: explicit any switches off all type checking; field typos and null accesses are completely silent at compile time
 export function handleSyncMessageBad(payload: any): string {
   if (payload.kind === 'rule-updated') {
-    return `规则 ${payload.ruleId.toUpperCase()} 版本 ${payload.verison}`;
+    return `Rule ${payload.ruleId.toUpperCase()} version ${payload.verison}`;
   }
   return payload.reason.trim();
 }
@@ -98,7 +100,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 ## Exceptions and non-applicability
 
-- If a very few low-level type utilities or declaration adapter layers for untyped third-party libraries truly cannot be expressed with `unknown` due to function-parameter contravariance or conditional-type inference limits, local exemption is allowed in a separately isolated adapter module with explanatory comments, but externally exported types must never expose `any`.
+- If a very few low-level type utilities or declaration adapter layers for untyped third-party libraries truly cannot be expressed with `unknown` due to function-parameter contravariance or conditional-type inference limits, local exemption is allowed in a separately isolated adapter module with explanatory comments, but externally exported types must never expose `any`. The checker is `no-explicit-any: 'error'` covering all TS source, so an exemption must be registered with a reasoned `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <reason and exit condition>`; do not disable it for a whole file.
 - Pure JavaScript files have no TypeScript static type checking and need a safety net of runtime defensive validation (`FE-API-001`, `FE-JS-002`) and unit tests.
 
 ## Verification and coverage boundaries

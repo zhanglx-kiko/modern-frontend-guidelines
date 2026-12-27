@@ -3,7 +3,7 @@
 1. When verifying behavior sensitive to completion order — asynchronous races, stale-result protection, interleaved loading states, error retries, and the like — it is recommended to use deterministic synchronization means such as a **controllable Promise (Deferred)** to explicitly orchestrate when each request is issued, suspended, completed, or failed, and to **avoid guessing execution order with an unstable fixed `setTimeout`**.
 2. Constructing a controllable asynchronous test should follow three basic practices:
    - **Truly connect the controllable loader to the production controller**: inject the `deferred.promise` created on each call as the loader's return value into the real production state controller (such as `RuleExplorerController`) and call real production methods (such as `controller.selectRule(...)`); do not rewrite a demo version of the controller in the test;
-   - **Explicitly observe order and intermediate state**: assert the order in which requests A and B were issued; release B, wait for B to settle, and assert the intermediate state; then release the late A, wait for A to fully settle, and assert the completion order and that the final state still belongs to B;
+   - **Explicitly observe order and intermediate state**: assert the order in which requests A and B were issued; release B, wait for B to settle, and assert the intermediate state; then release the late A, wait for A to fully settle, and assert the completion order and that the terminal state still belongs to B;
    - **Weigh the implementation by layer**: at the pure state/data layer, prefer controllable Promises to verify late responses that cannot be cancelled or were cancelled too late; for timer/debounce logic, prefer fake timers; for real browser interaction and real HTTP paths, verify with Playwright `page.route()` together with `waitForResponse` / `requestfailed`.
 3. This rule is a **[reference]**-level practice guide: a controllable Promise is one concrete implementation verified in this repository as clear and zero-jitter, and it **must not be mandated as the only asynchronous testing means for all projects**; the mandatory force of deterministic timing proof comes from the acceptance criteria of `FE-ASYNC-001`, while this rule only provides an implementation method and imposes no mandate on its own.
 
@@ -17,7 +17,7 @@ If a race test relies on "make request A `setTimeout(100)`, request B `setTimeou
 
 ## Positive example
 
-The following is excerpted from this repository's actually passing `tests/unit/deferred.ts` and `tests/unit/async-controller.test.ts` (calling the `selectRule` method of the production controller `examples/rule-explorer/src/controller.ts`): of the 6 timing verifications, only 1 out-of-order case is shown here; see the test files in the repository for the rest. Fixtures are read as real JSON from `generated/explorer/` by `loadRealIndex` / `loadRealDetail`; their source is indicated here in call form, and the fragment cannot run independently of the in-repository fixtures.
+The following is excerpted from this repository's actually passing `tests/unit/deferred.ts` and `tests/unit/async-controller.test.ts` (calling the `selectRule` method of the production controller `examples/rule-explorer/src/controller.ts`): of the 7 timing verifications, only 1 out-of-order case is shown here; see the test files in the repository for the rest. Fixtures are read as real JSON from `generated/explorer/` by `loadRealIndex` / `loadRealDetail`; their source is indicated here in call form, and the fragment cannot run independently of the in-repository fixtures.
 
 ```ts
 import { RuleExplorerController } from '../../examples/rule-explorer/src/controller.js';
@@ -50,7 +50,7 @@ function createControllableLoader(indexDoc: RuleIndexDocument) {
   return { loader, requests };
 }
 
-// 2. Choreograph deterministically in the test: A sent first -> B sent later -> B succeeds first -> A succeeds late -> assert send order, completion order, and final state
+// 2. Choreograph deterministically in the test: A sent first -> B sent later -> B succeeds first -> A succeeds late -> assert send order, completion order, and terminal state
 const indexDoc = loadRealIndex();
 const detailA = loadRealDetail('FE-HTML-001');
 const detailB = loadRealDetail('FE-CSS-001');
@@ -97,9 +97,9 @@ test('fragile race test', async () => {
 
 - When timers, polling, exponential backoff, or debounce/throttle logic are involved, fake timers fit the behavior under test better than a hand-written Deferred.
 - When real browser rendering, the real Fetch pipeline, HTTP status codes, and `AbortController` cooperation are involved, end-to-end verification should be completed in a real browser with a Playwright `page.route()` interceptor.
-- If a team already has a deterministic timing solution based on message barriers, controllable queues, or MSW that can equally prove event order and final state, there is no need to forcibly replace it with `createDeferred`.
+- If a team already has a deterministic timing solution based on message barriers, controllable queues, or MSW that can equally prove event order and terminal state, there is no need to forcibly replace it with `createDeferred`.
 
 ## Verification and coverage boundaries
 
-- **Unit tests (`unit`)**: `tests/unit/deferred.ts` provides a zero-dependency strict TypeScript implementation, and `tests/unit/async-controller.test.ts` uses that helper to complete all 6 deterministic timing verifications against the production `RuleExplorerController`.
+- **Unit tests (`unit`)**: `tests/unit/deferred.ts` provides a zero-dependency strict TypeScript implementation, and `tests/unit/async-controller.test.ts` uses that helper to complete all 7 deterministic timing verifications against the production `RuleExplorerController`.
 - **Manual review boundary (`manual`)**: reviewers must check whether the test truly waits for the old request to fully settle, whether it directly drives the production implementation, and whether it honestly distinguishes unit-test data-layer proof from browser end-to-end proof.

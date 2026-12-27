@@ -72,7 +72,7 @@ keywords:
 把筛选、排序字段及方向、可见数据范围和分页位置组成一次查询。改变条件或清空筛选时，先将页号归到约定起点或取消游标，再发新请求。旧数据、总数和选择范围按新条件一起核对，迟到响应按 `FE-ASYNC-001` 处理。
 
 - 页号接口要约定从 0 还是 1 开始。若删除使末页越界，按新总数请求合法页，避免无限回退。总数缺失或只是估计值时，不显示虚构的精确页数。
-- 游标接口按原值传回服务端发出的令牌，禁止拆解拼装。按契约判断末页。令牌过期时保留条件，提示从头刷新，不能把新首页接在旧结果之后。连续重复令牌应停止自动加载并报告异常。
+- 游标接口按原值传回服务端发出的令牌，禁止拆解拼装。按契约判断末页。令牌过期时保留条件，提示从头刷新，不能把新首页接在旧结果之后。同一查询内连续出现重复令牌应停止自动加载并报告异常；已见令牌集合属于这一次查询，换条件就换新集合，不得用模块级全局集合跨查询判重——新查询合法返回相同令牌字符串会被误报，续查失败后用同一令牌重试也会被自己拦下。
 - 数据可变时与服务端约定稳定的次序，例如 `createdAt DESC, id DESC`。要求全量不重不漏的导出另约快照边界，唯一排序本身无法冻结期间的增删。
 
 ## 原因与典型错误后果
@@ -81,7 +81,7 @@ keywords:
 
 ## 正例
 
-此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。
+此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。已见令牌集合随查询条件创建：条件一变就新建分页器、丢弃旧集合；令牌在续查请求成功后才登记，请求失败时可用同一令牌重试。
 
 ```ts
 // 筛选、排序、页大小与可见范围共同组成一次查询；本例无可见范围维度时须注明，
@@ -94,19 +94,35 @@ type Filter = {
 function firstPage({ state, order, pageSize }: Filter) {
   return { state, order, pageSize };
 }
-const seenCursors = new Set<string>();
-function continuePage(query: Filter, page: { next?: string | null }) {
-  if (page.next == null) return null;
-  // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
-  if (page.next.trim().length === 0) {
-    throw new Error('分页令牌为空，响应不符合契约');
-  }
-  // 重复令牌停载并报告异常，防止自动加载死循环（调用层若已负责，须在此注明）
-  if (seenCursors.has(page.next)) {
-    throw new Error('分页令牌重复，已停止自动加载');
-  }
-  seenCursors.add(page.next);
-  return { ...firstPage(query), cursor: page.next };
+// 已见令牌集合属于一次查询：换筛选/排序/页大小就新建分页器，旧集合随之丢弃，
+// 绝不能放模块级全局跨查询共享。令牌在续查请求成功后才登记（confirmPage），
+// 请求失败时用同一令牌重试不会被自己拦下。
+function createPager(query: Filter) {
+  const seenCursors = new Set<string>();
+  let pendingCursor: string | null = null;
+  return {
+    first: () => firstPage(query),
+    continuePage(page: { next?: string | null }) {
+      if (page.next == null) return null;
+      // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
+      if (page.next.trim().length === 0) {
+        throw new Error('分页令牌为空，响应不符合契约');
+      }
+      // 同一查询内重复令牌停载并报告异常，防止自动加载死循环
+      if (seenCursors.has(page.next)) {
+        throw new Error('分页令牌重复，已停止自动加载');
+      }
+      pendingCursor = page.next;
+      return { ...firstPage(query), cursor: page.next };
+    },
+    // 续查请求成功拿到响应后调用：此时才把令牌登记为已用
+    confirmPage() {
+      if (pendingCursor !== null) {
+        seenCursors.add(pendingCursor);
+        pendingCursor = null;
+      }
+    }
+  };
 }
 ```
 

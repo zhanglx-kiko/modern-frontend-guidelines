@@ -18,7 +18,7 @@ scope:
   languages:
     - javascript
     - typescript
-  languageVersion: ES2022+ / TypeScript 6.0
+  languageVersion: ES2022+
   frameworks: []
   metaFrameworks: []
   scenarios:
@@ -43,7 +43,7 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 在无 scheduler.yield 的浏览器（或手动关掉探测分支）上跑同一交互，确认回退路径不报错且仍能让出
+    - 在无 scheduler.yield 的浏览器（或手动关掉探测分支）上跑同一交互，确认回退路径不报错且仍能让出；requestIdleCallback 同样先探测再回退，确认无此 API 时不抛错
     - 录制性能时间线，确认最长任务被切开、输入能在片间得到处理，且总时长没有因切片过细明显变长
     - 切片途中切换查询或离开页面，确认过期结果不提交、未处理拒绝不出现
 exceptions:
@@ -51,7 +51,7 @@ exceptions:
   summary: 单次不可分割的同步调用（如解析超大 JSON）切不开，应移入 Worker 或改流式处理，而不是在它前后假装让出。
   conditions:
     - 总耗时本就远低于一帧的工作不必切片，逐项 yield 只增加调度开销
-    - 可延后且可丢弃的后台工作可用 requestIdleCallback，但须带 timeout 上限，不能无限期等空闲
+    - 可延后且可丢弃的后台工作可用 requestIdleCallback，但须先探测（Safari 不支持，裸调用会抛错）并带 timeout 上限，不能无限期等空闲；无此 API 时回退 setTimeout
   approvalAndVerification: 例外须以性能记录说明瓶颈不在可切片的主线程工作上，并留存目标设备的测量条件。
 relatedRules:
   - FE-PERF-001
@@ -81,7 +81,7 @@ keywords:
 
 1. **按时间切，不按条数切。** 每片给一个时间预算，片内逐项处理、超时就让出。预算取多少没有标准答案：50ms 是长任务的诊断线，单片贴着 50ms 切，输入照样要等近 50ms；实践中常从 8–16ms 起步再按低端机实测调整，这只是试验起点不是规范值。反过来也别逐项 yield——每让出一次都要排一个新任务，活没干多少，调度开销先把总时长撑长了。
 2. **yield 方式先探测、必回退。** `scheduler.yield()` 是目前最顺手的让出方式：等它返回时后续代码已经排进后续任务，浏览器在这中间能先处理排队中的输入；它的续延任务还会排在同优先级普通任务前面，恢复得比 `setTimeout` 回退快。但它还不是 Baseline——核验时 Chrome/Edge 129+、Firefox 142+ 有，Safari 没有。直接裸调用 `scheduler.yield()` 在 Safari 上会当场抛错，所以必须先探测 `globalThis.scheduler?.yield`，没有就回退到 `setTimeout(resolve, 0)`。回退路径排在任务队列尾部、嵌套定时器还可能被钳制到约 4ms，恢复慢一点是正常的，功能不能因此打折。两个常见误会要避开：`await Promise.resolve()` 只是排微任务，微任务会在浏览器处理输入和绘制之前被一口气跑完，等于没让；`requestAnimationFrame` 是等下一帧绘制前回调，页面隐藏时可能长期不触发，它不是通用的让出手段。
-3. **优先级别想当然。** 普通事件处理里调用 `scheduler.yield()`，续延任务是默认的 `user-visible` 优先级；只有当代码本身跑在 `scheduler.postTask()` 的任务里时，yield 才继承那个任务的优先级和中止信号。想让后台批处理给交互让路，要么把批处理放进低优先级的 `postTask`，要么老老实实靠切片预算控制占用，别指望 yield 自动变聪明。可延后、可丢弃的活（预热缓存、埋点补发）可以用 `requestIdleCallback`，但要带 `timeout`，忙碌页面上空闲期可能迟迟不来。
+3. **优先级别想当然。** 普通事件处理里调用 `scheduler.yield()`，续延任务是默认的 `user-visible` 优先级；只有当代码本身跑在 `scheduler.postTask()` 的任务里时，yield 才继承那个任务的优先级和中止信号。想让后台批处理给交互让路，要么把批处理放进低优先级的 `postTask`，要么老老实实靠切片预算控制占用，别指望 yield 自动变聪明。可延后、可丢弃的活（预热缓存、埋点补发）可以用 `requestIdleCallback`，但要先探测 `typeof globalThis.requestIdleCallback === 'function'`——Safari 不支持它，裸调用当场抛错，和 `scheduler.yield` 一样先探测、必回退（无此 API 时用 `setTimeout` 兜底）；还要带 `timeout`，忙碌页面上空闲期可能迟迟不来。
 4. **先反馈，再干活；恢复时先验明正身。** 点击后先把按下态、加载指示这类可见反馈画出来，再 yield 一次去做重活——顺序反了，用户看到的就是「点了没反应」。每片恢复执行前先检查：这个任务还是当前意图吗？查询已经切换、组件已经卸载、用户已经取消，就直接停，不要把过期结果提交上去。让出期间抛出的错误要有出口，不能变成未处理拒绝。
 
 ## 原因与典型错误后果
@@ -99,29 +99,45 @@ function yieldToMain() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+// 可延后、可丢弃的活才用空闲回调；Safari 没有 requestIdleCallback，同样先探测再回退，
+// 且必须带 timeout，不能无限期等空闲。
+function scheduleIdle(work) {
+  if (typeof globalThis.requestIdleCallback === 'function') {
+    return globalThis.requestIdleCallback(work, { timeout: 2000 });
+  }
+  return setTimeout(() => work({ didTimeout: true, timeRemaining: () => 0 }), 0);
+}
+
 // budgetMs 是试验起点，按目标设备实测调整；isCurrent 由调用方提供，
-// 查询切换或组件卸载后返回 false，过期切片直接停、不提交
+// 查询切换或组件卸载后返回 false，过期切片直接停、不提交。
+// 调用方漏传 isCurrent 时按“始终当前”处理，不要让校验本身抛错。
 async function filterRows(rows, match, { budgetMs = 8, isCurrent, show, onError }) {
+  const current = typeof isCurrent === 'function' ? isCurrent : () => true;
   const result = [];
-  let sliceStart = performance.now();
   try {
+    // 首片之前先让出一次：调用方刚画的按下态/加载指示要等主线程让出才可能上屏，
+    // 同步跑完首片再 yield，反馈就被首片堵在后面了。
+    await yieldToMain();
+    if (!current()) return;
+    let sliceStart = performance.now();
     for (const row of rows) {
-      if (!isCurrent()) return;
+      if (!current()) return;
       if (match(row)) result.push(row);
       if (performance.now() - sliceStart >= budgetMs) {
         await yieldToMain();
-        if (!isCurrent()) return;
+        if (!current()) return;
         sliceStart = performance.now();
       }
     }
-    if (isCurrent()) show(result);
+    if (current()) show(result);
   } catch (error) {
-    if (isCurrent()) onError(error);
+    // 过期任务的错误不再报 onError，避免旧查询的错误覆盖新界面；需要遥测时在此另行记录。
+    if (current()) onError(error);
   }
 }
 ```
 
-调用方先画反馈再启动重活：按钮按下态或加载指示先上屏，然后才调用 `filterRows`，不要等三万行筛完才第一次更新界面。
+调用方先画反馈再启动重活：先改按钮按下态或加载指示，然后调用 `filterRows`；它在首片之前先 yield 一次，就是给这次反馈绘制留机会（让出不保证绘制一定发生，但不让出则反馈一定被首片堵住）。不要等三万行筛完才第一次更新界面。
 
 ## 反例
 

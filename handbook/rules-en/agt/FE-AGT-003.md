@@ -32,7 +32,7 @@ The most common quality trap in AI interface generation is "looks good at first 
 
 ## Positive example
 
-A single read-only task search demonstrates the five states. When calling `mountSearch`, pass a query function that returns validated responses, sets a timeout, and rejects on failure, returning an array of title strings. The component reuses the input and status area in place, and calls the returned cleanup function when the page unmounts. See `FE-API-002` for write receipts and duplicate prevention.
+A single read-only task search demonstrates the five states. When calling `mountSearch`, pass a query function that returns validated responses, sets a timeout, and rejects on failure, returning an array of title strings. The timeout is the injected function's caller contract: the component sets no timeout of its own, so a query that never settles holds the in-flight lock forever and leaves the UI in its loading state — the integrator must guarantee timeout rejection and must not pass in a request with no timeout. The component reuses the input and status area in place, and calls the returned cleanup function when the page unmounts. See `FE-API-002` for write receipts and duplicate prevention.
 
 ```html
 <form id="tasks">

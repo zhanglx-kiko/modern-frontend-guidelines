@@ -21,19 +21,37 @@ export function watchViewport(host, update) {
   return () => controller.abort();
 }
 
-// Multi-resource initialization: if a later step fails, release what was already acquired in reverse order, leaving no half-initialized state
+// Multi-resource initialization: if a later step fails, release what was already acquired
+// in reverse order, leaving no half-initialized state. The disposer is idempotent:
+// calling it again releases nothing twice, and one throwing dispose skips none of the rest.
 export function startSessionResources(openSocket, startTimer) {
   const disposers = [];
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    const errors = [];
+    for (const dispose of [...disposers].reverse()) {
+      try {
+        dispose();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length > 0) throw new AggregateError(errors, 'Failed to release resources');
+  };
   try {
     disposers.push(openSocket());
     disposers.push(startTimer());
   } catch (error) {
-    for (const dispose of disposers.reverse()) dispose();
+    try {
+      release();
+    } catch (releaseError) {
+      console.error('Rollback release failed', releaseError); // Placeholder: controlled reporting; keep the original error
+    }
     throw error;
   }
-  return () => {
-    for (const dispose of disposers.reverse()) dispose();
-  };
+  return release;
 }
 ```
 
@@ -48,7 +66,7 @@ window.addEventListener('resize', () => {
 
 ## Exceptions and non-applicability
 
-The application entry may take on explicit global initialization. For example, an environment patch that must load before other modules must state its host, import order, and duplicate-loading strategy.
+The application entry may take on explicit global initialization. For example, an environment shim that must load before other modules must state its host, import order, and duplicate-loading strategy.
 
 ## Verification and coverage boundaries
 

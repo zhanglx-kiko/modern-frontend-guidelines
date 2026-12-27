@@ -1,12 +1,12 @@
 ## Requirements
 
-Both themes of this rule must be checked item by item.
+Both themes of this rule must be checked item by item: shorthand overrides are caught by static checks, 320px reflow by measuring in a browser, and matching one half does not excuse missing the other.
 
 1. **Prohibit a shorthand in the same block from overriding a longhand**: within a single CSS declaration block, **it is strictly prohibited to write, after a longhand property, a shorthand property that covers that longhand** (for example writing `padding-left` / `background-color` / `border-top-width` first and then `padding` / `background` / `border`). If a uniform baseline must be set and individual items fine-tuned, **the shorthand property must be written first and the longhand property after it**.
 2. **Modern fluid layout and 320px responsive reflow**:
    - Top-level and content-area layouts should prefer CSS Grid, Flexbox, percentages, `minmax(0, 1fr)`, `min(100%, ...)`, and fluid wrapping (`flex-wrap: wrap`); hard-coding a fixed pixel width exceeding `320px` or an unguarded `min-width` on the page body or an ordinary card container is prohibited;
    - If a Flex/Grid item is forced wider by long text, a continuous identifier, or a `<pre>` code block because of its automatic minimum size, allow it to shrink (for example `min-width: 0`) and combine this with `overflow-wrap: anywhere` or local `overflow-x: auto; max-width: 100%;` to control overflow;
-   - A vertically scrolling page at a `320px` CSS width (equivalent to a `1280px` viewport zoomed to `400%`) must not produce a page-level horizontal scrollbar; the criterion is `document.documentElement.scrollWidth <= document.documentElement.clientWidth` (`window.innerWidth` includes the classic scrollbar width, so using it as the denominator may let actual horizontal scrolling/clipping pass and it must not be substituted; `visualViewport` may be used to assist in checking the zoomed state). Even when this numeric criterion passes, focus visibility, reachability of core operations, and that amounts/text are not clipped by `overflow: hidden` must still be checked separately.
+   - A vertically scrolling page at a `320px` CSS width (equivalent to a `1280px` viewport zoomed to `400%`) must not produce a page-level horizontal scrollbar; the criterion is `document.documentElement.scrollWidth <= document.documentElement.clientWidth` (`window.innerWidth` includes the classic scrollbar width, so using it as the denominator may let actual horizontal scrolling/clipping pass and it must not be substituted; `visualViewport` may be used to assist in checking the zoomed state). Even when this numeric criterion passes, focus visibility, reachability of core operations, and that amounts/text are not clipped by `overflow: hidden` must still be checked separately. For horizontally scrolling pages, 1.4.10 looks at a height of 256 CSS pixels instead, so do not check only the width direction.
 
 **On a narrow screen, first find who is forcing the page wider.** Replace short examples with the longest file name, long translations, and the failure-retry area. Allow `min-inline-size: 0` on grid items when needed, and continuous text may use `overflow-wrap: anywhere`. Retain the local horizontal scrolling needed to preserve table row/column correspondence, while filters, pagination, and error recovery must still wrap within the available width.
 
@@ -71,7 +71,7 @@ In responsive layout, common 320px reflow breakage comes from two kinds of hidde
   background: url('/pattern.svg') no-repeat;
 }
 
-/* Violation 2: fixed two-column pixel widths, missing min-width: 0, and an unbounded code block trigger whole-page horizontal overflow at a 320px viewport */
+/* Violation 2: fixed two-column pixel widths and missing min-width: 0 trigger whole-page horizontal overflow at a 320px viewport; the unbounded code block will widen things further if no ancestor constrains it */
 .explorer-layout-bad {
   display: grid;
   grid-template-columns: 320px 640px;

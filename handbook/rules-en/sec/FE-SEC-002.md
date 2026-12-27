@@ -9,7 +9,7 @@
 3. **Hold the new-window external-link boundary**:
    - Modern HTML links' `_blank` usually already has implicit `noopener` behavior. To make the policy explicit for older hosts and control referrer passing, this handbook adopts a stricter explicit convention.
    - All `<a>` links using `target="_blank"` to open external sites must explicitly declare `rel="noopener noreferrer"`;
-   - When opening an external address with `window.open(url, '_blank', 'noopener,noreferrer')`, likewise explicitly pass `noopener,noreferrer`, both preventing the external site from manipulating the source page through `window.opener` in older host environments and avoiding leaking potentially sensitive information in the current page path or query parameters through `Referer`. Note that with `noopener`, `window.open` returns `null` and the caller cannot get the new window handle; do not judge opening failure from this or write further `opener` collaboration logic.
+   - When opening an external address with `window.open(url, '_blank', 'noopener,noreferrer')`, must likewise explicitly pass `noopener,noreferrer`, both preventing the external site from manipulating the source page through `window.opener` in older host environments and avoiding leaking potentially sensitive information in the current page path or query parameters through `Referer`. Note that with `noopener`, `window.open` returns `null` and the caller cannot get the new window handle; do not judge opening failure from this or write further `opener` collaboration logic.
 4. **Mandatory redaction in front-end logs, error reporting, and diagnostic output**:
    - Browser console logs, global exception-monitoring telemetry, network-interceptor diagnostic logs, and test export artifacts **must never output or report `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization`, private API Keys, passwords, one-time token plaintext, or full URL query strings containing credentials**;
    - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). Execute by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
@@ -31,11 +31,33 @@ This demonstrates only same-origin transport and log projection. The interface p
 ```ts
 // 1. The client reads only explicitly public, non-sensitive configuration and calls backend capabilities that need private secrets through same-origin BFF routes
 const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
-// The prefix allows same-site paths only: reject absolute/protocol-relative URLs so the credentials:'same-origin' expectation is not silently changed
-if (!rawPrefix.startsWith('/') || rawPrefix.startsWith('//')) {
-  throw new Error('VITE_PUBLIC_API_PREFIX 必须为站内路径');
+// The prefix may only be a registered in-site API base: parse it against the current origin first,
+// then validate. Bypass shapes — backslash (/\host), protocol-relative (//host), embedded
+// tab/newline — all resolve to a foreign origin, and path traversal (/api/../admin) no longer
+// resolves to a registered base; reject them all so the credentials:'same-origin' expectation
+// cannot be silently changed.
+const REGISTERED_API_BASES = new Set(['/api']);
+function normalizeApiBase(raw: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw, location.origin);
+  } catch {
+    throw new Error('VITE_PUBLIC_API_PREFIX must be a registered in-site API base');
+  }
+  const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+  if (
+    parsed.origin !== location.origin ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash ||
+    !REGISTERED_API_BASES.has(pathname)
+  ) {
+    throw new Error('VITE_PUBLIC_API_PREFIX must be a registered in-site API base');
+  }
+  return pathname;
 }
-const PUBLIC_API_PREFIX = rawPrefix;
+const PUBLIC_API_PREFIX = normalizeApiBase(rawPrefix);
 
 export async function createCheckoutSession(orderId: string): Promise<Response> {
   return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {
@@ -55,7 +77,7 @@ export function checkoutDiagnostic(response: Response) {
 ```html
 <!-- 3. Links opening external sites in a new window explicitly declare rel="noopener noreferrer" -->
 <a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
-  查看外部安全文档
+  View external security documentation
 </a>
 ```
 
@@ -85,7 +107,7 @@ export async function callThirdPartyDirectlyFromBrowser(
 
 ```html
 <!-- Violation 3: an external new-window link without an explicit rel="noopener noreferrer" -->
-<a href="https://partner.example/report" target="_blank">打开外部合作页面</a>
+<a href="https://partner.example/report" target="_blank">Open the partner page</a>
 ```
 
 ## Exceptions and non-applicability
@@ -98,6 +120,6 @@ export async function callThirdPartyDirectlyFromBrowser(
 
 Fill query parameters and forms with recognizable fictitious markers and make the request fail. Check the console, telemetry payloads, and exported error reports; the markers should not appear in unauthorized places. Test samples must not come from real users.
 
-- **Static-check slice (`static`, `partial`)**: public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`, and `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately), are blocked by selectors, with paired fixtures in `fixtures/lint/`.
-- **Manual-review boundary (`manual`)**: hard-coded secret values themselves (missed when the name carries no sensitive word) and log redaction cannot be checked, and this repository has no built-in secret scanner for arbitrary business repositories.
-- **Implementation acceptance checks**: business repositories should include local and CI secret scanning (such as Gitleaks), build-artifact keyword inspection (verifying no private configuration key names or sensitive values in `dist/`), and client log-redaction unit tests in pre-delivery checks, and check the server-to-client serialization parameter boundary together with `FE-SSR-001` and `FE-SSR-002`.
+- **Static checks (partial) (`static`, `partial`)**: public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`, and `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately), are blocked by selectors, with paired fixtures in `fixtures/lint/`.
+- **Manual-review boundary (`manual`)**: hard-coded secret values themselves (missed when the name carries no sensitive word) and log redaction cannot be checked, and this repository has no built-in secret scanner for arbitrary business repositories. In-site API prefix validation must be retested against bypass samples: `/\host`, `//host`, prefixes containing tab/newline, `/api/../admin`, and prefixes with a query string or fragment must all be rejected.
+- **Acceptance checks (recommended)**: business repositories should include local and CI secret scanning (such as Gitleaks), build-artifact keyword inspection (verifying no private configuration key names or sensitive values in `dist/`), and client log-redaction unit tests in pre-delivery checks, and check the server-to-client serialization parameter boundary together with `FE-SSR-001` and `FE-SSR-002`.

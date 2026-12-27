@@ -78,6 +78,7 @@ exceptions:
 relatedRules:
   - FE-REACT-001
   - FE-REACT-003
+  - FE-TS-001
 keywords:
   zh:
     - Rules of Hooks
@@ -100,10 +101,10 @@ keywords:
 1. **传统 Hooks 必须仅在顶层无条件调用**：在 React 函数组件或自定义 Hook 中调用 `useState`、`useEffect`、`useMemo`、`useCallback`、`useRef`、`useContext` 及任意自定义 `use*` Hook 时，**必须保证它们位于函数顶层、在所有早退 `return` 之前**，严禁置于 `if` 条件分支、`for`/`while`/`.map()` 循环、`try/catch/finally` 代码块或嵌套回调中。
 2. **仅从 React 函数调用 Hooks**：不得在普通 JavaScript 工具函数、类组件方法、事件处理回调或 `useMemo`/`useEffect` 回调体内调用 Hooks。
 3. **准确区分 React 19 `use()` API 的条件调用例外**：
-   - React 19 提供的 `use(Promise | Context)` 允许在 `if` 条件分支、早退 `return` 之后以及循环内部调用，可用于按需读取 `Context` 或解包来自服务端/缓存层的 `Promise`；
+   - React 19 提供的 `use(Promise | Context)` 允许在 `if` 条件分支、早退 `return` 之后以及循环内部调用，可用于按需读取 `Context` 或解包来自服务端/缓存层的 `Promise`；注意用 `use()` 读取 Context 不支持 Server Components，服务端组件里不要照用这一路径；
    - `use()` **仍然必须**在 React 函数组件或自定义 Hook 内部调用，不得在事件处理器或普通模块函数中调用；
    - 不得以 `use()` 的条件调用特性为借口，把传统 Hook（例如 `useContext`、`useState` 或内部调用了传统 Hook 的自定义 Hook）放入条件或循环中；
-   - 当 `use()` 读取 `Promise` 时，外层必须有 `<Suspense>` 承接挂起；Promise 可能拒绝时还必须有 Error Boundary 承接失败。不得在客户端渲染函数内每次无缓存地重新 `new Promise` / `fetch()` 后直接传给 `use()`。
+   - 当 `use()` 读取 `Promise` 时，外层必须有 `<Suspense>` 承接挂起；Promise 可能拒绝时还必须有 Error Boundary 承接失败。不得在客户端渲染函数内每次无缓存地重新 `new Promise` / `fetch()` 后直接传给 `use()`。条件早退而未被 `use()` 消费的 Promise 若随后拒绝，同样须有人接：父级创建 Promise 时就要挂拒绝兜底（如缓存层统一处理），不能指望没执行的 `use()`（与 `FE-TS-001` 同口径）。
    - **禁止把 `use()` 包在 `try/catch/finally` 里**：挂起与拒绝靠外层边界处理，预期拒绝应在资源层先转换为可展示的业务结果。
 4. **保持规范命名**：自定义 Hook 必须以 `use` 加大写字母命名（如 `useRuleFilter`）；内部不调用任何 Hook 或 `use()` 的纯工具函数不得以 `use` 开头命名。
 
@@ -144,7 +145,8 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
   }
 
   // 合法（React 19 官方例外）：use(Context) 与 use(Promise) 允许在早退条件之后调用
-  // 前提：仍在 React 函数组件内部，且 detailPromise 由父级缓存/服务端传入并受 Suspense 保护
+  // 前提：仍在 React 函数组件内部，且 detailPromise 由父级缓存/服务端传入并受 Suspense 保护；
+  // enabled 为假时本组件不消费 detailPromise，其拒绝须由父级缓存层兜底
   const { compact } = use(DensityContext);
   const detail = use(detailPromise);
 

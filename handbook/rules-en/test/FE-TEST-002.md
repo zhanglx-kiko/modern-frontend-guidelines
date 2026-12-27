@@ -7,11 +7,11 @@
    - Each test case must prepare its own initial state and clean up its own side effects at the end (temporary directories, route interception, event listeners, browser storage, and simulated clocks); relying on a fixed execution order between test cases or on shared mutable global state is strictly forbidden.
 3. **Strictly observe the mock boundaries of unit, component, and real-browser E2E tests**:
    - **Unit tests**: focus on pure business logic, contract parsers, state controllers, and boundary error handling; minimal interface doubles conforming to the real contract may be used;
-   - **Real-browser E2E main flow**: must run against the real build artifact and a real browser environment; the core normal read/browse flow follows real same-origin HTTP or a real test backend, and **the main flow must not be hollowed out with full network mocking**;
+   - **Real-browser E2E main flow**: must run against the real build artifact and a real browser environment; the core normal read/browse flow follows real same-origin HTTP or a real test backend, and **the main flow must not be replaced by full network mocking**;
    - **Controllable network interception is only for fault and timing injection**: when using Playwright `page.route()` to inject `500` errors, network disconnection, slow responses, or out-of-order responses, this must be clearly isolated into dedicated fault/timing cases with the double boundary explicitly marked; **claiming that pure mock tests or pure screenshot tests have proven real frontend-backend integration is strictly forbidden**.
 4. **Strictly forbid swallowing the test's own exceptions in network route interception handlers**:
    - When handling client aborts in asynchronous route callbacks such as `page.route()`, **using an empty `catch {}` to treat every error as "the client has cancelled" is strictly forbidden**;
-   - Only when real client-abort evidence (such as `net::ERR_ABORTED`) is observed by combining the browser `requestfailed` event with `request.failure()` may it be classified as a client-initiated cancellation; any file-read failure (such as `ENOENT`), test payload-construction exception, or `route.fulfill()` error without cancellation evidence must propagate up as-is and cause the test to fail.
+   - Only when real client-abort evidence (such as `net::ERR_ABORTED`) is observed by combining the browser `requestfailed` event with `request.failure()` may it be classified as a client-initiated cancellation; the evidence event is not guaranteed to arrive before `route.fulfill()` throws, so wait asynchronously (with a timeout) for the same request's evidence before judging, rather than checking synchronously once in the catch block; any file-read failure (such as `ENOENT`), test payload-construction exception, or `route.fulfill()` error without cancellation evidence must propagate up as-is and cause the test to fail.
 
 **Split one acceptance check by strength of evidence.** Intercepting a request and returning an error can prove the form retains its input and retry works. Removing the interception, issuing a real request, reopening the object, and checking the returned version is what proves this change was accepted by the server and can be read again. Verifying persistence additionally requires checking the agreed authoritative record.
 
@@ -39,7 +39,8 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   const detailResp = page.waitForResponse(
     (res) => res.url().endsWith('/rules/FE-HTML-001.json') && res.status() === 200
   );
-  // Compliant: locate by role and visible text, not CSS class names/ids (data-* only as a last resort when no semantic anchor exists, with a note)
+  // Compliant: locate by role and visible text, not CSS class names/ids (data-* only as a last resort when no semantic anchor exists, with a note);
+  // locators must be unique on the page — narrow status/heading by visible text or container when several match, to avoid strict-mode conflicts
   await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
@@ -58,8 +59,9 @@ interface StrictRoute {
 export async function fulfillStrictRoute(
   route: StrictRoute,
   buildPayload: () => { status: number; body: string },
-  // Must bind to this request: the caller registers requestfailed observations per request object; a global boolean flag must not leak across requests
-  observedAbortForThisRequest: () => boolean
+  // Must bind to this request: the caller registers requestfailed observations per request object and provides a function
+  // that waits for the evidence (e.g. this repository tracker's waitForAbortEvidence(request, 1500)); a global boolean flag must not leak across requests
+  waitForAbortEvidence: () => Promise<boolean>
 ): Promise<'fulfilled' | 'aborted-by-client'> {
   // Payload-construction or fixture-read failures propagate straight out; never swallow them
   const payload = buildPayload();
@@ -67,9 +69,12 @@ export async function fulfillStrictRoute(
     await route.fulfill(payload);
     return 'fulfilled';
   } catch (error) {
+    // Compliant: first wait asynchronously for the same request's requestfailed evidence (with a timeout, e.g. 1500ms), then judge;
+    // checking synchronously once races — evidence not yet arrived misclassifies a real client abort as a test error and rethrows it
+    const observedAbort = await waitForAbortEvidence();
     const errText = route.request().failure()?.errorText ?? '';
-    // Compliant: classify as a client abort only when both pieces of evidence for the same request hold together; either one alone is rethrown
-    if (observedAbortForThisRequest() && errText.includes('ERR_ABORTED')) {
+    // Classify as a client abort only when both pieces of evidence for the same request hold together; either one alone is rethrown
+    if (observedAbort && errText.includes('ERR_ABORTED')) {
       return 'aborted-by-client';
     }
     throw error;
@@ -97,7 +102,7 @@ test('fake integration check', async ({ page }) => {
 });
 ```
 
-The negative example above simultaneously violates several red lines: using full mocking and a single static screenshot in place of real HTTP and user-behavior assertions, relying on a fixed-time wait, and silently swallowing the test code's own exception with an empty `catch` in the route interception callback.
+The negative example above breaks several hard rules at once: using full mocking and a single static screenshot in place of real HTTP and user-behavior assertions, relying on a fixed-time wait, and silently swallowing the test code's own exception with an empty `catch` in the route interception callback.
 
 ## Exceptions and non-applicability
 

@@ -48,7 +48,7 @@ If an AI agent skips the environment check and generates code directly from a "c
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm, 0.75rem);
+  gap: var(--space-sm);
   padding: var(--space-md);
   /* No hard-coded fallback value: a missing token should surface as a problem rather than being masked by a fallback color */
   background-color: var(--color-surface);
@@ -82,6 +82,7 @@ The above negative example, without checking the repository's current state, int
 
 - A brand-new blank repository (with no `package.json`, components, or design variables yet) may create the initial tech stack and design-variable baseline after confirming the selection with the project owner.
 - A tech-stack upgrade or design-system migration task formally authorized by the project owner may introduce the target new system within the authorization boundary and retire the old system as planned, but must still verify the current state before acting and write out the migration scope clearly.
+- Maintaining only the current baseline for a not-yet-deployed project is a triggered arrangement, not a default exception: before enabling it, confirm item by item that the project is not yet formally deployed, existing data may be discarded, and old versions need not be supported, and record the conclusion; if any item is unconfirmed or ambiguous, do not enable it and follow existing support commitments and gradual evolution.
 
 ## Verification and coverage boundaries
 

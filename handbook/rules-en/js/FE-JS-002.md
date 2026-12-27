@@ -1,6 +1,6 @@
 ## Requirements
 
-This rule has three parts: strict equality, Promise concurrency combination, and no silent error swallowing. Review must check each item.
+This rule has three parts: strict equality, Promise concurrency combination, and no silent error swallowing. Review must check each item. Equality is lint-checked; Promise choice and error swallowing are caught by review and tests, so matching one part does not excuse missing the others.
 
 1. **Use strict equality (`===` / `!==`) by default and eliminate implicit type-conversion comparisons**:
    - Ordinary value comparisons must use `===` and `!==`; relying on `==` / `!=` to trigger implicit type conversion between strings, booleans, and numbers is prohibited;
@@ -9,7 +9,7 @@ This rule has three parts: strict equality, Promise concurrency combination, and
 2. **Explicitly choose the `Promise` concurrency combinator by business semantics and handle rejections correctly**:
    - When multiple independent async tasks **must all succeed to form a valid result**, use `Promise.all`, and note that after a single item fails, `Promise.all` rejects immediately; if the remaining in-flight requests should not keep consuming resources or producing side effects, cancel them proactively through a shared `AbortController`;
    - When multiple independent async tasks **allow partial success and partial degradation**, use `Promise.allSettled`, and **explicitly check every item's `status === 'rejected'` branch** (record the reason, report metrics, or output perceptible local degradation information to the UI);
-   - Do not pre-create orphan Promises: do not create Promises ahead of task start and accumulate them in an array; a synchronous throw from a start function must be converted into a rejection (for example by wrapping it in an `async` callback), or a rejection handler must be attached to already-started Promises within the same tick / they must be handed to a combinator, so that no rejection goes unhandled.
+   - Starting work and attaching rejection handling must happen in the same tick: do not start a batch of Promises and only gather them up to await later. Building the tasks array and handing it straight to a combinator in the same tick, as in the example, is fine. A synchronous throw from a start function must be converted into a rejection (for example by wrapping it in an `async` callback), so no rejection goes unhandled.
 3. **No silent error swallowing**:
    - Never write an empty `catch {}`, `.catch(() => {})`, or a `.catch(() => null)` with no log and no feedback to mask an exception;
    - Any locally caught exception must satisfy one of three conditions: it is rethrown upward (context may be wrapped as `cause`), it enters a clearly observable UI error/degraded recovery state, or it is written to controlled error reporting with an explanation of why safe degradation is acceptable.
@@ -31,12 +31,15 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   if (panelIds == null || panelIds.length === 0) {
     return [];
   }
+  if (typeof panelIds === 'string') {
+    throw new TypeError('panelIds must be an array of IDs; a string would be split per character');
+  }
 
   // Use an independent ID snapshot. An async callback also turns a synchronous throw during task creation into a rejection.
   const ids = [...panelIds];
   const tasks = ids.map(async (panelId) => {
     if (typeof panelId !== 'string' || panelId.trim() === '') {
-      throw new TypeError('panelId 必须为非空字符串');
+      throw new TypeError('panelId must be a non-empty string');
     }
     return fetchPanel(panelId);
   });
@@ -56,6 +59,8 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   }
 
   if (failures.length > 0) {
+    // Contract: onPartialFailure must not throw. Reporting code guards itself,
+    // so a throwing callback cannot take the successfully loaded panels down with it.
     onPartialFailure(failures);
   }
 

@@ -1,6 +1,6 @@
 ## Requirements
 
-When measurement confirms proxy overhead for large batches of read-only records is significant, put the whole snapshot in `$state.raw`. Replace the snapshot with a new array, and manage frequently edited data such as selection and drafts separately. Use read-only types externally to make the snapshot boundary explicit, avoiding treating in-place modification as a refresh signal.
+When measurement confirms proxy overhead for large batches of read-only records is significant, you may put the whole snapshot in `$state.raw`. Replace the snapshot with a new array, and manage frequently edited data such as selection and drafts separately. Use read-only types externally to make the snapshot boundary explicit, avoiding treating in-place modification as a refresh signal.
 
 ## Rationale and typical failure consequences
 
@@ -22,7 +22,7 @@ Executing `push` on a raw container of ordinary data may already change the unde
 <p>共 {count} 行</p>
 ```
 
-`export function replaceBatch` is a component instance method, not a module export: the parent obtains the instance with `bind:this` and then calls it, as in `let board; <BatchBoard bind:this={board} />` followed by `board.replaceBatch(next)`. When parent imperative calls are not needed, prefer passing new batches through callbacks/props, avoiding introducing an unexplained export mechanism.
+`export function replaceBatch` is a component instance method, not a module export: the parent obtains the instance with `bind:this` and then calls it, as in `let board: BatchBoard; <BatchBoard bind:this={board} />` followed by `board.replaceBatch(next)` (annotate the instance variable with the component type; do not leave it untyped under strict TS). When parent imperative calls are not needed, prefer passing new batches through callbacks/props, avoiding introducing an unexplained export mechanism.
 
 ## Negative example
 

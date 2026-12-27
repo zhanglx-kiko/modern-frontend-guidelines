@@ -14,7 +14,7 @@ Under the WHATWG HTML Standard (4.10.6 The `button` element), when a `<button>`'
 - `type` is in the `Submit Button` state; or
 - `type` is in the `Auto` state, **neither** the `command` nor the `commandfor` content attribute is declared (the presence of either one defeats this item), and the parent node is not a `<select>`.
 
-Note that **you cannot broadly claim that "every `<button>` missing `type` is always a `submit`"**: if the button is not inside a form and has no associated `form` attribute, activating it submits no form; if the button uses either of the standard `command` and `commandfor` attributes, or its parent node is a `<select>`, it is not a submit button in the `Auto` state either; among these, it is inert only when it is the first element child of the `<select>`, the content model also permits only that position, and placing it in a non-first position is itself a violation.
+**You cannot broadly claim that "every `<button>` missing `type` is always a `submit`"**: if the button is not inside a form and has no associated `form` attribute, activating it submits no form; if the button uses either of the standard `command` and `commandfor` attributes, or its parent node is a `<select>`, it is not a submit button in the `Auto` state either; among these, it is inert only when it is the first element child of the `<select>`, the content model also permits only that position, and placing it in a non-first position is itself a violation.
 
 In an ordinary business form, however, once a developer forgets to write `type="button"` on a "clear", "cancel", "retry", or "filter switch" button inside a `<form>`, those buttons fall into the `Auto` -> `submit button` path, causing typical consequences such as:
 
@@ -25,15 +25,15 @@ In an ordinary business form, however, once a developer forgets to write `type="
 
 ```html
 <form id="rule-search-form" novalidate>
-  <label for="rule-query">检索规则</label>
+  <label for="rule-query">Search rules</label>
   <input id="rule-query" name="query" type="search" />
 
   <!-- The main submit action explicitly declares submit -->
-  <button type="submit">检索</button>
+  <button type="submit">Search</button>
 
   <!-- Clearing and filter toggles are non-submit actions and must declare type="button" -->
-  <button type="button" data-action="clear-filters">清空条件</button>
-  <button type="button" data-level="强制" aria-pressed="false">强制</button>
+  <button type="button" data-action="clear-filters">Clear filters</button>
+  <button type="button" data-level="required" aria-pressed="false">Required</button>
 </form>
 ```
 
@@ -41,24 +41,24 @@ In an ordinary business form, however, once a developer forgets to write `type="
 
 ```html
 <form id="rule-search-form">
-  <label for="rule-query">检索规则</label>
+  <label for="rule-query">Search rules</label>
   <input id="rule-query" name="query" type="search" />
 
   <!-- Violation: inside a form with no command/commandfor set, a missing type enters the Auto state and becomes a submit button -->
-  <button data-action="clear-filters">清空条件</button>
+  <button data-action="clear-filters">Clear filters</button>
 
   <!-- Violation: an invalid type value likewise falls back to the Auto state, so clicking submits the form -->
-  <button type="cancel">取消</button>
+  <button type="cancel">Cancel</button>
 
-  <button type="submit">检索</button>
+  <button type="submit">Search</button>
 </form>
 ```
 
 ## Exceptions and non-applicability
 
 - Clicking a toolbar button that is independent of any `<form>` and has no `form` attribute set does not trigger form submission, but explicitly writing `type="button"` is still recommended, to avoid introducing a hazard if a later refactor moves it into a `<form>`.
-- For a button explicitly using either of the WHATWG HTML `command` and `commandfor` attributes, the standard provides that its `Auto` state does not act as a submit button, and it may be written according to that attribute combination's native semantics (the invocation target must still satisfy requirements such as `commandfor`).
-- A `<button>` whose parent node is a customized `<select>` is not judged a submit button in the `Auto` state; only the first element child is inert and conforms to the content model, while non-first placement is a content-model violation and cannot use this exception as a pass.
+- For a button explicitly using either of the WHATWG HTML `command` and `commandfor` attributes, the standard provides that its `Auto` state does not act as a submit button, and it may be written according to that attribute combination's native semantics (the invocation target must still satisfy requirements such as `commandfor`). Check first that the target engine implements this mechanism; behavior differs where it does not.
+- A `<button>` whose parent node is a customized `<select>` is not judged a submit button in the `Auto` state; only the first element child is inert and conforms to the content model, while non-first placement is a content-model violation and cannot use this exception as a pass. Customizable select needs the same target-engine support check.
 
 ## Verification and coverage boundaries
 

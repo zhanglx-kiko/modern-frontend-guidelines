@@ -2,7 +2,7 @@
 
 First establish, in an authorized isolated environment, a distinguishable precondition state and unrelated objects. Independently write out the expectation from the requirements, recording the subject, resource, operation identifier, and old version. Submit through the real entry point, then check the state and associated effects from a trusted read interface, a new session, or authorized business records. Do not take the submitted parameters as-is as the expected receipt, and do not check only the same frontend cache.
 
-Separately cover explicit rejection, repeated triggering, and the case where the operation took effect but the receipt was lost. Who generates the operation identifier (idempotency key) and whether a retry reuses the same identifier must be stated in the case according to the interface contract and asserted: a retry of the same submission intent reuses the original identifier, a new intent uses a new identifier (see also `FE-API-002`). For asynchronous tasks, distinguish acceptance, execution, and final state, and wait for an observable condition within the agreed window. When the final state has not been obtained, report only the stage observed. At the end of the test, handle only your own data as authorized.
+Separately cover explicit rejection, repeated triggering, and the case where the operation took effect but the receipt was lost. Who generates the operation ID (idempotency key) and whether a retry reuses the same ID must be stated in the case according to the interface contract and asserted: a retry of the same submission intent reuses the original identifier, a new intent uses a new identifier (see also `FE-API-002`). For asynchronous tasks, distinguish acceptance, execution, and terminal state, and wait for an observable condition within the agreed window. When the terminal state has not been obtained, report only the stage observed. At the end of the test, handle only your own data as authorized.
 
 ## Rationale and typical failure consequences
 
@@ -32,4 +32,4 @@ A pure frontend example can verify buttons, request counts, and recovery state. 
 
 Have the real test service return a sample that is accepted but ultimately rejected, and separately perform a normal approval. If both are judged by the test as approved, check whether only the submission response or the optimistic cache was read.
 
-This repository has no business approval or notification service; the adopter must provide final-state evidence from an isolated environment.
+This repository has no business approval or notification service; the integrating project must provide terminal-state evidence from an isolated environment.

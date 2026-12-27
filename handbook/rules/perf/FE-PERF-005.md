@@ -50,6 +50,7 @@ relatedRules:
   - FE-PERF-002
   - FE-ASYNC-001
   - FE-CMP-003
+  - FE-PERF-006
 keywords:
   zh:
     - 长任务
@@ -66,9 +67,9 @@ keywords:
 
 ## 正文规定
 
-用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本：Worker 适合可结构化克隆或可转移对象（ArrayBuffer 等）的大块计算，频繁小消息与大对象克隆的序列化开销可能超过收益，须实测。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。切片预算（如 8ms）是帧预算内给输入与绘制留余量的工程取值，与 50ms 长任务诊断线不是同一概念：单片远小于 50ms 仍可能因连续占用而拖慢交互。
+用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本：Worker 适合可结构化克隆或可转移对象（ArrayBuffer 等）的大块计算，频繁小消息与大对象克隆的序列化开销可能超过收益，须实测。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。切片与 yield 的具体做法（时间预算、探测与回退、先反馈再干活）以 `FE-PERF-006` 为准，本条只管定位瓶颈与 Worker/虚拟化/拆包的取舍，正例中的 yield 实现与 006 是同一份，不要两处各维护一份。切片预算（如 8ms）是帧预算内给输入与绘制留余量的工程取值，与 50ms 长任务诊断线不是同一概念：单片远小于 50ms 仍可能因连续占用而拖慢交互。
 
-如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验；虚拟列表须用 `aria-setsize`/`aria-posinset` 告知读屏总行数与位置，并接受页内查找（Ctrl+F）找不到未渲染行的取舍，必要时提供站内搜索替代。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
+如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验；虚拟列表在行本身是支持该属性的角色（如 `option`/`row`/`listitem`）时，用 `aria-setsize`/`aria-posinset` 告知读屏总行数与位置；普通 `div` 行上硬加是无效 ARIA，不要加，改用可见的总数/位置文本告知，并接受页内查找（Ctrl+F）找不到未渲染行的取舍，必要时提供站内搜索替代。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
 
 ## 原因与典型错误后果
 
@@ -88,20 +89,19 @@ function yieldToHost() {
 async function buildPreview(rows, isCurrent, formatRow, show, onError) {
   const result = [];
   let start = performance.now();
-  for (const row of rows) {
-    if (!isCurrent()) return;
-    result.push(formatRow(row));
-    if (performance.now() - start >= 8) {
-      await yieldToHost();
-      start = performance.now();
+  try {
+    for (const row of rows) {
+      if (!isCurrent()) return;
+      result.push(formatRow(row));
+      if (performance.now() - start >= 8) {
+        await yieldToHost();
+        start = performance.now();
+      }
     }
-  }
-  if (isCurrent()) {
-    try {
-      show(result);
-    } catch (error) {
-      onError(error); // 展示失败须有出口，不得变成未处理拒绝
-    }
+    if (isCurrent()) show(result);
+  } catch (error) {
+    // formatRow 与 show 的抛错都要有出口，不得变成未处理拒绝（与 FE-PERF-006 同口径）
+    if (isCurrent()) onError(error);
   }
 }
 ```

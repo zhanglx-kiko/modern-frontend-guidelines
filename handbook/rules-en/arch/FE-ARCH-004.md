@@ -1,8 +1,8 @@
 ## Requirements
 
-From real callers, list inputs, event timing, slot constraints, controlled state, accessible names, focus restoration, and theme variables. Extract only stable shared semantics, leaving domain decisions such as order approval and member freezing to callers. Avoid piling up boolean switches named after pages.
+From real callers, list inputs, event timing, slot constraints, controlled state, accessible names, focus return, and theme variables. Extract only stable shared semantics, leaving domain decisions such as order approval and member freezing to callers. Avoid piling up boolean switches named after pages.
 
-Before changing default behavior, inventory all callers (both explicit arguments and those relying on defaults must be listed; sampling cannot substitute for the inventory); for behavior verification, pick one ordinary and one exceptional entry point as controls, then cover the remaining callers by impact. When a breaking change occurs, state the switching scope, the withdrawal method, and the old entry point's exit conditions.
+Before changing default behavior, inventory all callers (both explicit arguments and those relying on defaults must be listed; sampling cannot substitute for the inventory); for behavior verification, pick one ordinary and one exceptional entry point as controls, then cover the remaining callers by impact. When a breaking change occurs, state the switching scope, the rollback method, and the old entry point's exit conditions.
 
 ## Rationale and typical failure consequences
 

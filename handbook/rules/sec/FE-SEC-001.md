@@ -96,6 +96,7 @@ relatedRules:
   - FE-HTML-002
   - FE-API-001
   - FE-SEC-002
+  - FE-SEC-007
 keywords:
   zh:
     - XSS防护
@@ -126,7 +127,7 @@ keywords:
    - 严禁将未经严格白名单净化的字符串写入 `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`、React `dangerouslySetInnerHTML`、Vue `v-html`、Svelte `{@html}` 或 Angular `bypassSecurityTrustHtml` 及其同族 `bypassSecurityTrustUrl`、`bypassSecurityTrustResourceUrl`、`bypassSecurityTrustScript`、`bypassSecurityTrustStyle`（同族任一调用都须同等评审，不得只查 Html 一项）；
    - 即使接口数据“来自自家后端”，只要其中可能包含用户提交内容、历史导入数据或第三方同步文本，同样不得跳过净化直接注入 HTML。
 3. **受控富文本必须采用集中式 DOM 级白名单净化**：
-   - 业务确需渲染富文本时，必须通过经安全评审、持续维护的 DOM 解析级白名单净化器统一清洗；净化封装须登记并可审查其允许的标签集、属性集与 URL 协议配置（只暴露 `sanitize(string): string` 而配置不可见不算合规），并评估 Trusted Types（`require-trusted-types-for 'script'`）作为纵深；净化后经 `template.innerHTML` 再解析存在上下文错配/mXSS 面，须以最终挂载上下文复测，不得把为一种上下文净化的结果拼入另一种上下文；
+   - 业务确需渲染富文本时，必须通过经安全评审、持续维护的 DOM 解析级白名单净化器统一清洗；净化封装须登记并可审查其允许的标签集、属性集与 URL 协议配置（只暴露 `sanitize(string): string` 而配置不可见不算合规），并评估 Trusted Types（`require-trusted-types-for 'script'`）作为纵深（判据：启用后净化结果须经登记的 Trusted Types policy 产出 `TrustedHTML` 再写入注入点，普通字符串赋值会被浏览器拦截；未启用时至少保证注入点清单与净化封装一一对应，为启用留出迁移面）；净化后经 `template.innerHTML` 再解析存在上下文错配/mXSS 面，须以最终挂载上下文复测，不得把为一种上下文净化的结果拼入另一种上下文；
    - Markdown 转换、自动补链接或高亮等会改写 HTML 的步骤完成后，再按最终输出位置净化。禁止净化后重新拼入原始标签或不受控属性。库或策略升级后复测允许排版和拒绝项；
    - **严禁手写正则表达式黑名单**（例如试图用正则删除特定标签或属性）替代正规 HTML 净化器。
 4. **动态链接与资源地址必须执行协议白名单校验**：
@@ -156,13 +157,71 @@ export interface CommentItem {
 
 const ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);
 
+// 默认拒绝内网/回环/链路本地等非公开目标。这里只判字面主机名：
+// 公开域名解析到内网地址（DNS rebinding）前端查不到，若服务端会抓取该地址，须在服务端解析后另行校验。
+function isNonPublicHost(hostname: string): boolean {
+  const host = hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    return true;
+  }
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4) {
+    const a = Number(ipv4[1]);
+    const b = Number(ipv4[2]);
+    const c = Number(ipv4[3]);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && (b === 168 || b === 0)) ||
+      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+      (a === 203 && b === 0 && c === 113) ||
+      a >= 224
+    );
+  }
+  if (host.includes(':')) {
+    // IPv6 字面量（URL 解析已规范化，如 ::ffff:127.0.0.1 会变成 ::ffff:7f00:1）
+    if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {
+      return true;
+    }
+    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (mapped) {
+      const hi = parseInt(mapped[1] ?? '0', 16);
+      const lo = parseInt(mapped[2] ?? '0', 16);
+      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    const first = parseInt(host.split(':')[0] || '0', 16);
+    return (
+      (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00
+    );
+  }
+  return false;
+}
+
 /**
- * 显式协议白名单校验：评论区公开站外主页允许 https:/http:（含内网地址的取舍须由部署登记，默认应拒绝内网/回环目标），登录回跳另按 FE-SEC-003 限定目标，拒绝未知或不可信协议。
+ * 显式协议白名单校验：评论区公开站外主页允许 https:/http:，但默认拒绝内网/回环等非公开目标
+ * （确需内网主页的部署须单独登记并改判据，不得删掉检查放行全部）；登录回跳另按 FE-SEC-003
+ * 限定目标，拒绝未知或不可信协议与含 userinfo 的地址。
  */
 export function normalizeSafeExternalUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl.trim());
-    if (parsed.username || parsed.password || !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol)) {
+    if (
+      parsed.username ||
+      parsed.password ||
+      !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol) ||
+      isNonPublicHost(parsed.hostname)
+    ) {
       return null;
     }
     return parsed.href;
@@ -201,19 +260,44 @@ export function renderCommentCard(item: CommentItem): HTMLElement {
   return article;
 }
 
+export interface AllowlistSanitizerConfig {
+  readonly allowedTags: readonly string[];
+  readonly allowedAttributes: Readonly<Record<string, readonly string[]>>;
+  readonly allowedProtocols: readonly string[];
+}
+
+/**
+ * 净化配置与封装一起登记评审：改配置须走安全评审，并复测非白名单标签、
+ * 内联事件属性与危险协议的拒绝样本。只暴露 sanitize(string) 而配置不可见不算合规。
+ */
+export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
+  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
+  allowedAttributes: { a: ['href', 'title'] },
+  allowedProtocols: ['https:', 'http:', 'mailto:']
+};
+
 export interface AllowlistHtmlSanitizer {
+  readonly config: AllowlistSanitizerConfig;
   sanitize(dirtyHtml: string): string;
 }
 
 /**
- * 受控富文本唯一封装入口：必须注入经过安全审计的白名单净化器，再将净化结果挂载至容器。
+ * 受控富文本唯一封装入口：注入的净化器须由集中模块按 RICH_TEXT_SANITIZER_CONFIG
+ * 用经审计的 DOM 级净化库构造；配置不是登记值时拒绝渲染，
+ * 避免调用方随手换一套更宽松的配置绕过评审。
  */
 export function renderSanitizedRichFragment(
   container: HTMLElement,
   untrustedRichHtml: string,
   sanitizer: AllowlistHtmlSanitizer
 ): void {
+  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
+    throw new Error('未登记的净化配置');
+  }
   const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
+  // template 再解析只适用于普通流内容上下文：挂载点若是 title/textarea/svg/math 等
+  // 异类上下文，不得复用这份结果，须按最终上下文重新净化并复测（mXSS 面）。
+  // 净化器能直接返回 DOM 节点或 TrustedHTML 时优先用它，免去字符串再解析。
   const template = document.createElement('template');
   template.innerHTML = cleanHtml;
   container.replaceChildren(template.content.cloneNode(true));

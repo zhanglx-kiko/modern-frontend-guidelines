@@ -86,18 +86,21 @@ keywords:
 
 ```ts
 // canRenew 必须由 WWW-Authenticate 挑战与业务契约共同判定，不得只凭状态码猜测
+// reauthRequired 只认契约明确标识（CSRF 令牌过期、step-up 重新认证），无标识不得猜测
 // operation 区分读/写：写操作默认不自动重放，续期后按 FE-API-002 核对结果再决定
+// replayed 约束所有恢复路径：已重放/已重新认证过再失败，不再续期，直接引导登录
 function recovery(
   status: number,
   sameSession: boolean,
   canRenew: boolean,
   replayed: boolean,
-  operation: 'read' | 'write'
+  operation: 'read' | 'write',
+  reauthRequired: boolean
 ) {
   if (!sameSession) return 'discard';
-  if (status === 403) return 'denied';
+  if (status === 403) return reauthRequired && !replayed ? 'reauthenticate' : 'denied';
   if (status !== 401) return 'other';
-  if (operation === 'write') return canRenew ? 'renew-then-reconcile' : 'sign-in';
+  if (operation === 'write') return canRenew && !replayed ? 'renew-then-reconcile' : 'sign-in';
   return canRenew && !replayed ? 'join-refresh' : 'sign-in';
 }
 ```
@@ -117,4 +120,4 @@ if (response.status === 401 || response.status === 403) {
 
 ## 检查方式与覆盖边界
 
-让两个读请求同时返回过期挑战，验证只产生一次刷新。依次让刷新失败、返回后再收 `401`、刷新中切换身份。核对无无限等待、退出后无旧数据、无跨用户写入。对照 `403` 时刷新次数为零。需在项目身份环境核验。
+让两个读请求同时返回过期挑战，验证只产生一次刷新。依次让刷新失败、返回后再收 `401`、刷新中切换身份。核对无无限等待、退出后无旧数据、无跨用户写入。对照无重新认证标识的 `403` 时刷新次数为零，有契约标识时只走一次重新认证、失败不再循环。需在项目身份环境核验。

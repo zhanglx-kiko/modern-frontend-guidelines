@@ -1,6 +1,6 @@
 ---
 id: FE-CSS-003
-titleZh: 使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器
+titleZh: 使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器
 titleEn: Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors
 summaryEn: Express theme and design tokens via semantic CSS custom properties (--*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.
 level: 推荐
@@ -51,7 +51,7 @@ exceptions:
   allowed: true
   summary: '无障碍强制降级规则、单职责状态工具类以及隔离覆盖第三方遗留组件内联 style 时，允许有限度使用 !important 并注明原因与边界。'
   conditions:
-    - '无障碍兜底样式（如 @media (prefers-reduced-motion: reduce) 中关闭长动画、.sr-only 屏幕阅读器隐藏类）或原子状态属性（如 [hidden] { display: none !important; }）允许使用 !important'
+    - '无障碍兜底样式（如 @media (prefers-reduced-motion: reduce) 中关闭长动画、.sr-only 屏幕阅读器隐藏类）或原子状态属性（如 [hidden]:not([hidden="until-found" i]) { display: none !important; }，排除 until-found 以免破坏页内查找）允许使用 !important'
     - '确需覆盖无法改造源码的第三方组件内联 style 属性时，允许在独立隔离的适配样式文件中局部使用 !important，并注释标明第三方包名、版本与移除条件'
     - '基础排版文章区域（如渲染 Markdown 正文的 .prose 容器）允许按受控父级类限定直接子元素排版标签（如 .prose h3、.prose pre），但不应写多层链式深嵌套'
   approvalAndVerification: '评审任何新增 !important 时须确认是否存在降低既有选择器特异度或调整 @layer 顺序的更优解法，并在浅色/暗色或高对比度主题下验证视觉一致性。'
@@ -84,10 +84,10 @@ keywords:
    - 将颜色、表面层级、文字对比色、边框、间距、圆角、阴影与焦点环等可复用视觉属性定义为语义化自定义属性（例如 `--color-surface`、`--color-text-primary`、`--color-border-subtle`、`--color-focus-ring`、`--space-md`）；
    - 推荐区分**基础色板变量**（如 `--palette-slate-900`）与**语义令牌变量**（如 `--color-text-primary: var(--palette-slate-900)`），组件样式只消费语义令牌，使暗色模式、高对比度或品牌换肤只需覆写根节点或容器子树上的语义令牌。
 2. **使用受控样式作用域管理层叠顺序**：
-   - 组件样式必须通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀），严禁在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。
+   - 组件样式应通过明确机制隔离作用域（如 CSS Modules、框架 SFC `<style scoped>`、统一组件类名前缀），避免在局部业务样式中无约束地改写全局裸元素（如 `button {}`、`a {}`、`ul {}`）影响其他模块。
    - `@layer` 排定级联优先级，不会缩小选择器的匹配范围。例如在 `@layer orders` 中写 `button { ... }` 仍会命中订单区外的按钮。把层名当作命名空间会污染其他页面。
-3. **禁止滥用 `!important` 与高耦合深层选择器**：
-   - 严禁通过添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
+3. **避免滥用 `!important` 与高耦合深层选择器**：
+   - 不要靠添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；
    - 选择器应优先基于扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。
 
 **复用前核对语义和状态。** 危险按钮和校验错误可能恰好同色。先复用组件已有的危险操作变体，避免用错误文本颜色给它上色。缺少变体时在组件边界补齐默认、悬停、禁用和焦点表现，再检查暗色主题。
@@ -120,10 +120,16 @@ keywords:
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-surface: #0d1117;
-    --color-surface-muted: #161b22;
-    --color-text-primary: #e6edf3;
-    --color-focus-ring: #58a6ff;
+    /* 暗色也先建基础色板，语义令牌只做映射，别直接写死 hex */
+    --palette-neutral-950: #0d1117;
+    --palette-neutral-900-dark: #161b22;
+    --palette-neutral-100-dark: #e6edf3;
+    --palette-blue-400: #58a6ff;
+
+    --color-surface: var(--palette-neutral-950);
+    --color-surface-muted: var(--palette-neutral-900-dark);
+    --color-text-primary: var(--palette-neutral-100-dark);
+    --color-focus-ring: var(--palette-blue-400);
   }
 }
 
@@ -139,7 +145,8 @@ keywords:
   background-color: var(--color-surface-muted);
 }
 
-.rule-card:focus-visible {
+/* 卡片本身是链接时才给焦点样式；普通容器别加 tabindex 凑焦点 */
+a.rule-card:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
@@ -163,7 +170,7 @@ button {
 
 ## 例外与不适用条件
 
-- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden] { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。
+- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden="until-found" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。
 - 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
 - 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
 

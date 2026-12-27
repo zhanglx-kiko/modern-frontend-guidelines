@@ -106,13 +106,13 @@ keywords:
    - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；
    - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；
    - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。
-4. 清理逻辑一律抽离为独立的无外泄异常函数再由 `finally` 调用，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
+4. 含容错、可能抛错的清理逻辑抽离为独立的无外泄异常函数再由 `finally` 调用，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）；`loading = false` 这类简单赋值直接写在 `finally` 里就行，不用为它单抽函数。清理错误要进受控上报（见 `FE-JS-002`），正例里的 `console.warn` 只是占位。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
 
 ## 原因与典型错误后果
 
 根据 ECMA-262 第 17 版（`14.15.3 Runtime Semantics: Evaluation`），引擎求值 `try ... finally` 时，会先保存 `try`（或 `catch`）产生的完成记录 `B`，再求值 `finally` 产生完成记录 `F`。**只有当 `F.[[Type]]` 不是 `normal` 时（即非正常完成记录最终逃出了 `finally` 块），引擎才会丢弃 `B` 并改用 `F`**；若 `F.[[Type]]` 为 `normal`，引擎会恢复原始的 `B`。
 
-需要注意：**在 `finally` 中写 `return` / `throw` 并非 ECMAScript 语法错误**，代码可正常解析和执行，因此缺陷极具隐蔽性：
+**在 `finally` 中写 `return` / `throw` 并非 ECMAScript 语法错误**，代码可正常解析和执行，因此缺陷极具隐蔽性：
 
 - `try` 中抛出的真实业务错误或网络异常被 `finally` 的 `return` 完全吞没，调用方误以为操作成功；
 - `try` 中计算出的有效返回值被 `finally` 的默认值或 `throw` 覆盖，导致静默返回错误数据或掩盖根因；
@@ -122,14 +122,14 @@ keywords:
 ## 正例
 
 ```js
-// 独立受保护的清理函数：内部容错、无外泄异常。本例 onCleanup 为同步观察器；
-// 若清理为异步，调用方须改为 async 边界并 await 本函数（其内部已接住拒绝），
-// 不得在同步 finally 中启动后不等待。
-function notifyCleanupSafely(onCleanup, result) {
+// 独立受保护的清理函数：内部容错、无外泄异常。onCleanup 可以是同步的，
+// 也可以返回 Promise，拒绝在这里接住。要等清理真正做完，调用方须在
+// async 边界 await 本函数；同步边界只能保证它不覆盖原结果，等不到它完成。
+async function notifyCleanupSafely(onCleanup, result) {
   try {
-    onCleanup(`cleaned:${result}`);
+    await onCleanup(`cleaned:${result}`);
   } catch {
-    console.warn('规则清理记录失败'); // 只记录失败类别，保留原始结果或异常
+    console.warn('规则清理记录失败'); // 占位：项目里换成受控上报，保留原始结果或异常
   }
 }
 
@@ -143,8 +143,10 @@ export function parseRuleTag(rawInput, onCleanup) {
     result = trimmed.toUpperCase();
     return result;
   } finally {
-    // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流
-    notifyCleanupSafely(onCleanup, result);
+    // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流。
+    // 这里是同步边界，明示不等清理完成（它可能在返回后才结束），
+    // 但拒绝已被函数内部接住，不会变成未处理拒绝。
+    void notifyCleanupSafely(onCleanup, result);
   }
 }
 ```
@@ -182,7 +184,7 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 
 ## 检查方式与覆盖边界
 
-把同步观察器替换成一个直接抛错的函数。有效标签仍应返回大写，空标签仍应抛出原始校验错误。若观察器返回 Promise，还需要在异步边界等待并接住拒绝，同步 `try` 不会捕获稍后发生的拒绝。
+把观察器替换成一个直接抛错的函数，再换成返回拒绝 Promise 的函数。有效标签仍应返回大写，空标签仍应抛出原始校验错误，拒绝不成为未处理拒绝。要断言清理已完成，须在异步边界 await 清理函数，同步 `try` 等不到稍后发生的拒绝。
 
 - **静态检查（`static`）**：`eslint.config.mjs` 在 ESLint 10.17.0 中对 JS/MJS/TS 生产源码与夹具均启用 `no-unsafe-finally: 'error'`，由 `scripts/verify-fixtures.mjs` 核验默认生产路径探针与成对正反例夹具。
 - **行为与工具边界单元测试（`unit`）**：`tests/unit/rule-behaviors.test.ts` 在运行期实测证明 `finally` 直接 `return`/`throw` 与清理函数运行期抛错会覆盖原结果，并实测验证 ESLint 10.17.0 对内部循环 `break`（放行）、嵌套函数 `return`（放行）与内嵌 `try/catch` 局部 `throw`（保守报错）的真实行为差异。

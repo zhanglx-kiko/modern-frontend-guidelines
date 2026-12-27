@@ -44,7 +44,7 @@ sources:
     boundary: '服务端运行时下发与预渲染静态文件不同；预渲染后客户端收到的公开值不能随静态文件部署环境自动改变。'
   - key: sveltekit-public-env
     basis: 'SvelteKit 3 官方环境变量指南使用 @sveltejs/kit/env 的 defineEnvVars 显式声明变量，只有 public: true 的变量可通过 $app/env/public 读取；static: true 在构建时内联，默认动态变量在应用运行时读取。'
-    boundary: '适用于锁定的 SvelteKit 3.x（defineEnvVars 等版本细节未在线核验，框架升级时须按新版本官方文档复核失效）；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。'
+    boundary: '适用于锁定的 SvelteKit 3.x（defineEnvVars、public: true 与 $app/env/public 已按 SvelteKit 3 官方环境变量指南核验；框架升级时须按新版本官方文档复核）；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。'
   - key: lx-engineering-policy
     basis: '凌霄版构建治理建议：严格区分语法编译目标、运行时 API 能力与实测范围，严禁向客户端公开环境变量注入服务端密钥。依赖引入评估的主条为 FE-ENG-003，本条只保留交叉引用。'
     boundary: '本条属于【推荐】级工程实践；具体支持的浏览器清单、组织许可白名单与敏感配置扫描策略应结合项目安全合规基线执行。'
@@ -59,7 +59,7 @@ verification:
   manualReviewPoints:
     - '核对构建配置（如 vite.config.ts 的 build.target、tsconfig.json 的 target/lib、browserslist）与对外文档口径，确认未将语法转译目标误述为多浏览器实机已验证或已自动补齐全部运行时 polyfill'
     - '核对使用尚未达到 Baseline Widely Available 的 Web API 时，是否实施特性检测、降级回退或显式 polyfill 决策'
-    - '核对带客户端暴露前缀的环境变量（Vite 的 VITE_*、Next.js 的 NEXT_PUBLIC_*、Nuxt 的 NUXT_PUBLIC_*、SvelteKit 的 PUBLIC_*）仅包含可公开配置，不含密钥、私密令牌、数据库地址或内部签名凭据'
+    - '核对带客户端暴露前缀的环境变量（Vite 的 VITE_*、Next.js 的 NEXT_PUBLIC_*、Nuxt 的 NUXT_PUBLIC_*、SvelteKit 经 `defineEnvVars` 声明 `public: true` 的变量）仅包含可公开配置，不含密钥、私密令牌、数据库地址或内部签名凭据'
     - '核对新增第三方依赖已按主条 FE-ENG-003 完成评估留痕（本条不重复核查其细项）'
 exceptions:
   allowed: true
@@ -97,7 +97,7 @@ keywords:
    - 选用浏览器运行时 API 与 CSS 特性时，参考 **Web Platform Baseline** 评估支持状态：优先采用 `Widely Available` 特性；对 `Newly Available` 或实验性能力必须显式实施运行时特性检测与渐进降级，或经评估引入受控 polyfill；
    - 严禁把“配置了 `chrome111` / `firefox114` / `safari16.4` 构建目标”宣称为“已在上述全部浏览器实机测试通过”。
 2. **严守客户端公开环境变量与服务端凭据边界**：
-   - 公开前缀环境变量的下发时机必须按框架核对，不能把所有机制一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 通过 `defineEnvVars` 声明 `public: true` 的变量，再从 `$app/env/public` 读取，`static: true` 在构建时内联，默认动态变量在应用运行时读取；**无论何时下发，只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；
+   - 公开变量的下发时机按框架核对，别一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 用 `defineEnvVars` 声明 `public: true` 后从 `$app/env/public` 读取，`static: true` 构建时内联，默认动态变量运行时读取；**无论何时下发，只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；
    - 严禁将第三方私有 API Key、签名密钥、管理员 Token 或内部数据库连接信息通过客户端公开变量下发，亦不得在源码中硬编码默认密钥兜底；敏感调用必须由受控服务端或 BFF 代理完成。
 3. **第三方依赖评估见主条 FE-ENG-003**：新增/升级依赖的必要性、许可、维护、安装脚本、传递依赖与包体评估统一按 FE-ENG-003 执行并留痕，本条不重复规定，避免两处维护漂移。
 
@@ -132,11 +132,13 @@ export function readPublicConfig(env: Record<string, string | undefined>): Publi
   ) {
     throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
   }
-  const rawEnv = env.VITE_APP_ENV ?? 'development';
+  // appEnv 同为必需配置：缺失时显式报错，不默认 development——生产构建漏配时静默标成开发环境比报错更危险
+  const rawEnv = env.VITE_APP_ENV?.trim();
   if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
-    throw new Error(`Unsupported VITE_APP_ENV value: ${rawEnv}`);
+    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);
   }
-  return { apiBaseUrl: parsedUrl.href, appEnv: rawEnv }; // 返回规范化值，不透传原始字符串
+  // 返回规范化值且去掉尾斜杠（URL.href 会给无路径的 base 补 '/'），调用方拼 `${apiBaseUrl}/orders` 不会出现双斜杠
+  return { apiBaseUrl: parsedUrl.href.replace(/\/$/, ''), appEnv: rawEnv };
 }
 
 // 2. 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API

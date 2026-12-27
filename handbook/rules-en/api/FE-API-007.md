@@ -2,8 +2,8 @@
 
 Assign each file to be uploaded a local item identifier and a current attempt identifier. Show queued, transferring, server-processing, and available states. State how transfer progress is implemented: `fetch` upload progress support is limited, so when real progress is needed use `XMLHttpRequest` upload progress or a streaming request body (and probe support); when unsupported, degrade to an indeterminate progress indicator — do not fabricate a percentage. Distinguish failures that are correctable, resumable, and needing verification. Never use the file name as the sole key, and do not treat finishing reading the local file or send progress reaching 100% as the file being available.
 
-- For requests handing native browser `FormData` straight to `fetch`, let the browser generate the `Content-Type` including the boundary. When reusing a JSON request wrapper, check it does not force-write a default JSON request header.
-- A `202` or having received all chunks alone cannot confirm storage. Save the task number and query by deadline, backoff, and cancellation conventions until a matching file identifier and available state are obtained. When submitting the business form, re-check attachment ownership.
+- For requests handing native browser `FormData` straight to `fetch`, let the browser generate the `Content-Type` including the boundary. When reusing a JSON request wrapper, check it does not forcibly write a default JSON request header.
+- A `202` or having received all chunks alone cannot confirm storage. Save the task ID and query by deadline, backoff, and cancellation conventions until a matching file identifier and available state are obtained. When submitting the business form, re-check attachment ownership.
 - Removing or re-uploading invalidates only the corresponding attempt. After aborting the local wait, verify whether the remote side is still processing, and cancel the task or reclaim the unassociated file per protocol. See `FE-SEC-005` for file content and authorization checks.
 
 ## Rationale and typical failure consequences
@@ -20,10 +20,18 @@ let receipt;
 try {
   receipt = await upload(data, attempt.signal);
 } catch (error) {
-  // Timeout/disconnection but the server may have accepted it: outcome unconfirmed; verify by task number/attempt identifier, do not directly judge failure or blindly re-upload
-  if (attempts.get(rowId) === attempt) {
-    showUncertain(rowId, attempt.id);
-    await reconcileUploadByAttempt(attempt.id);
+  // Timeout/disconnection but the server may have accepted it: outcome unconfirmed; verify by task ID/attempt identifier, do not directly judge failure or blindly re-upload
+  // Reconciliation failing must not mask the original error: swallow its failure, keep the unconfirmed state, verify again later
+  try {
+    if (attempts.get(rowId) === attempt) {
+      showUncertain(rowId, attempt.id);
+      await reconcileUploadByAttempt(attempt.id);
+    } else {
+      // Superseded by a newer attempt: a detached remote object may remain and must still be verified and reclaimed
+      await reconcileDetachedAttempt(attempt.id);
+    }
+  } catch {
+    // Incomplete reconciliation does not change the unconfirmed verdict; the original error still throws
   }
   throw error;
 }

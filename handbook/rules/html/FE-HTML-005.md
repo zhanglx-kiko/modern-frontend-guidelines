@@ -2,12 +2,12 @@
 id: FE-HTML-005
 titleZh: 把行导航与独立操作分开，区分事件传播和默认行为
 titleEn: Keep row links separate from actions
-summaryEn: Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.
+summaryEn: Render adjacent links and buttons. Scope delegated clicks to the intended action and its row in the target list, and cancel only the default behavior you actually replace.
 level: 强制
 chapter: '02'
 domain: HTML
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -109,7 +109,7 @@ keywords:
 
 ## 正例
 
-本例只处理 `#reports` 直接子行里的直属收藏按钮。点击文字或图标都能找到按钮，回车与空格由原生按钮生成 `click`。焦点轮廓由浏览器绘制，“已收藏”只重复按下状态，不改变按钮名称。
+本例只处理 `#reports` 直接子行里的收藏按钮，按钮外面包一层容器也没关系。点击文字或图标都能找到按钮，回车与空格由原生按钮生成 `click`。焦点轮廓由浏览器绘制；“已收藏”状态文本带 `aria-hidden="true"`，显现后也只给眼睛看，不进入按钮的可访问名称，名称前后不变，状态靠 `aria-pressed` 表达。
 
 ```html
 <ul id="reports">
@@ -127,8 +127,8 @@ keywords:
   reports.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const action = event.target.closest('button[data-action="favorite"]');
-    const row = action?.parentElement;
-    if (!row?.matches('li') || row.parentElement !== reports) return;
+    const row = action?.closest('li');
+    if (!row || row.parentElement !== reports) return; // 只认 #reports 的直接子行
     const pressed = action.getAttribute('aria-pressed') !== 'true';
     action.setAttribute('aria-pressed', String(pressed));
     action.querySelector('[data-status]').hidden = !pressed;
@@ -145,6 +145,14 @@ keywords:
   七月报表
   <button type="button" onclick="event.stopPropagation()">收藏</button>
 </a>
+<script>
+  // 违规委托一：只按 aria-pressed 匹配，会误收同行其他切换按钮
+  reports.addEventListener('click', (event) => {
+    const action = event.target.closest('button[aria-pressed]');
+    // 违规委托二：只看 closest('ul')，内层 ol 里的动作也会算到外层
+    if (action?.closest('ul') !== reports) return;
+  });
+</script>
 ```
 
 ## 例外与不适用条件

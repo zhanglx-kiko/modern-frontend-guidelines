@@ -47,11 +47,12 @@ verification:
     - 断网录入后杀掉页面重开，队列条目仍在且状态为待同步，界面没有宣称已保存
     - 服务端已落库但回执丢失时重连，靠操作标识对账确认已生效，不产生第二条记录
     - 队列中途登录过期或切换账号，发送暂停且不以新身份重放旧条目
+    - 制造版本冲突、连续暂时性失败与多标签页同时冲刷：冲突转冲突态不覆盖、重试有上限与退避、同一条目不被两个页面同时发出
 exceptions:
   allowed: true
   summary: 支付、扣款、抢占类不可逆写操作不静默排队，离线时明确告知无法提交。
   conditions:
-    - 服务端无幂等契约也无对账查询的写接口不得入队自动重发，只能保留草稿等用户手动确认
+    - 服务端幂等契约与按操作标识对账查询缺一不可，缺任何一个的写接口不得入队自动重发，只能保留草稿等用户手动确认
     - 纯只读数据的离线缓存不适用本条，按缓存失效策略处理
   approvalAndVerification: 哪些写操作可入队须逐项评审并写进接口契约，评审结论与对账接口一并留存。
 relatedRules:
@@ -59,6 +60,7 @@ relatedRules:
   - FE-API-005
   - FE-API-006
   - FE-CMP-006
+  - FE-CMP-007
 keywords:
   zh:
     - 离线队列
@@ -79,11 +81,11 @@ keywords:
 
 场景：巡检员在地下车库录了十条记录，信号时有时无。界面若每条都转圈报错，他会改用纸笔；若界面假装「已保存」而请求根本没发出去，数据丢了都不知道。离线队列要解决的是中间状态：先把写操作可靠地存下来，如实告诉用户还没同步，网络回来后逐项发、逐项核对。
 
-1. **先落盘，再谈发送；入队不等于已保存。** 可入队的写操作先写进持久存储（浏览器里通常是 IndexedDB），条目至少带：客户端生成的操作标识（同时作幂等键）、载荷、它所基于的服务端版本、创建时间与当前状态。写进内存数组不算入队——页面一关就没了。界面状态要诚实：待同步、同步中、冲突、失败分别呈现，「已保存到本机、待同步」和「已提交」是两句话，不能混着说。
-2. **入队资格先审，不是所有写都能排。** 前提是服务端有幂等契约（同键同载荷只生效一次，见 FE-API-002），并且能按操作标识查询这条到底生效没有。两个都没有的接口，自动重发就是在赌会不会重复落库，只能保留草稿、等用户手动确认。支付、扣款这类不可逆操作不静默排队，离线时直接告诉用户现在提交不了。
+1. **先落盘，再谈发送；入队不等于已保存。** 可入队的写操作先写进持久存储（浏览器里通常是 IndexedDB），条目至少带：客户端生成的操作标识（同时作幂等键，用 `crypto.randomUUID()` 这类强唯一方式生成）、入队时的登录主体标识、载荷、它所基于的服务端版本、创建时间、单调递增的入队序号与当前状态。序号不能省：持久存储按主键取回的顺序不等于入队顺序，没有序号就无从保证同对象按序发送。写进内存数组不算入队——页面一关就没了。界面状态要诚实：待同步、同步中、冲突、失败分别呈现，「已保存到本机、待同步」和「已提交」是两句话，不能混着说。
+2. **入队资格先审，不是所有写都能排。** 前提是服务端有幂等契约（同键同载荷只生效一次，见 FE-API-002），并且能按操作标识查询这条到底生效没有，两个缺一不可：只有对账、没有幂等时，查到「未生效」与原请求迟到落库之间仍有竞态，重发照样可能重复。缺任何一个的接口，自动重发就是在赌会不会重复落库，只能保留草稿、等用户手动确认。支付、扣款这类不可逆操作不静默排队，离线时直接告诉用户现在提交不了。
 3. **触发发送的时机要多路，`navigator.onLine` 只能当提示。** 应用启动、收到 `online` 事件、页面重新可见、用户手动点「立即同步」，都应尝试冲刷队列。`onLine` 为真只说明连上了某个网络，不代表你的服务端可达（连着没外网的路由器它也报在线），所以它只能用来决定「值得试一次」，发送成功与否以请求结果为准。Background Sync 可以作为增强：注册 sync 后，Chromium 系浏览器会在网络恢复时唤醒 Service Worker 发送，哪怕页面已关。但它目前只有 Chromium 系支持，Firefox 和 Safari 没有，队列机制不能只靠它；且它只给信号不存数据，队列本体仍在 IndexedDB 里。
-4. **冲刷要防并发、防乱序、防无限重试。** 同一时刻只跑一个冲刷（多标签页时用 Web Locks 或等效互斥，避免两个页面同时发同一条）。同一业务对象上的操作按入队顺序发，不同对象之间可以并行。失败分三类处置：网络错误或 5xx 这类暂时性失败，退避后重试，退避带上限和抖动，别在重连瞬间把积压全砸向服务端；明确的业务拒绝（如校验不通过）不要重试，把条目转成失败态让用户看见、能改、能删；409/412 这类冲突说明服务端版本已变，转冲突态按 FE-CMP-007 呈现，不自动覆盖。登录过期（401）时整队暂停，等重新登录；换了账号登录，旧账号的队列绝不能以新身份发出去（见 FE-API-005）。
-5. **结果未确认时先对账，再决定重不重发。** 最危险的时刻是请求发出去了、回执没回来：服务端可能已经落库。此时条目状态是「未确认」，重连后先按操作标识查询服务端：已生效就清队并更新本地状态；查无此条且服务端幂等契约成立，才用同一操作标识重发；查不到也无法确认的，保留条目并提示用户，不要换个新标识当新操作再发一遍——那正是重复记录的来源。
+4. **冲刷要防并发、防乱序、防无限重试。** 同一时刻只跑一个冲刷（多标签页时用 Web Locks 或等效互斥，避免两个页面同时发同一条）。同一业务对象上的操作按入队序号发，前一条未确认（失败、冲突、未决）时同对象的后一条不许越过它先发；不同对象之间可以并行，某个对象的暂时性失败只堵它自己这一组，不连带停住其他对象。失败分三类处置：网络错误或 5xx 这类暂时性失败，退避后重试，退避带上限和抖动，别在重连瞬间把积压全砸向服务端；明确的业务拒绝（如校验不通过）不要重试，把条目转成失败态让用户看见、能改、能删；409/412 这类冲突说明服务端版本已变，转冲突态按 FE-CMP-007 呈现，不自动覆盖。登录过期（401）时整队暂停，等重新登录；换了账号登录，旧账号的队列绝不能以新身份发出去（见 FE-API-005）。
+5. **结果未确认时先对账，再决定重不重发。** 最危险的时刻是请求发出去了、回执没回来：服务端可能已经落库。此时条目状态是「未确认」；发送途中页面被杀或刷新、条目以「发送中」残留在存储里的，同样按未确认处理——它正是回执可能已丢失的那一条，绝不能当新条目直接重发。重连后先按操作标识查询服务端：已生效就清队并更新本地状态；查无此条且服务端幂等契约成立，才用同一操作标识重发；查不到也无法确认的，保留条目并提示用户，不要换个新标识当新操作再发一遍——那正是重复记录的来源。
 
 ## 原因与典型错误后果
 
@@ -95,10 +97,13 @@ keywords:
 
 ```ts
 type OutboxEntry = {
-  opId: string; // 客户端生成，同时作幂等键，重发不换
+  opId: string; // 客户端生成（crypto.randomUUID() 级唯一），同时作幂等键，重发不换
   aggregateId: string;
+  ownerId: string; // 入队时的登录主体，冲刷时与当前身份逐项核对
   payload: unknown;
   baseVersion: number;
+  createdAt: number;
+  seq: number; // 单调递增入队序号；排序按 seq，不按 opId 主键序
   state: 'queued' | 'sending' | 'unknown' | 'conflict' | 'failed';
   attempts: number;
 };
@@ -112,30 +117,83 @@ type SendResult =
   | { kind: 'unknown' }; // 回执丢失，先对账
 
 // reconcile(opId) 按操作标识查服务端：'applied' 已生效、'absent' 确认未生效、
-// 'undecided' 查不清。查不清时保留条目，绝不换新标识重发。
+// 'undecided' 查不清。查不清时条目保持 unknown，绝不换新标识重发。
+// loadQueued 返回全部未清队条目（含 failed/conflict），本函数按 seq 排序、
+// 显式跳过终态；currentOwnerId 为当前登录主体，不符的条目一律不发。
+// send 抛错按回执丢失（unknown）处理，reconcile 抛错按查不清处理；
+// save/remove 抛错则向上抛——条目停在 sending，下次冲刷走对账恢复，不会盲发。
 async function flushOutbox(deps: {
   loadQueued: () => Promise<OutboxEntry[]>;
   save: (entry: OutboxEntry) => Promise<void>;
   remove: (opId: string) => Promise<void>;
   send: (entry: OutboxEntry) => Promise<SendResult>;
   reconcile: (opId: string) => Promise<'applied' | 'absent' | 'undecided'>;
-}): Promise<'drained' | 'paused-auth' | 'retry-later'> {
-  const entries = await deps.loadQueued();
-  for (const entry of entries) {
+  currentOwnerId: string;
+  maxAttempts: number; // 契约定的尝试上限，至少为 1
+}): Promise<{
+  status: 'drained' | 'partial' | 'paused-auth' | 'retry-later';
+  remaining: number; // 本次冲刷后仍未清队的条目数，drained 时为 0
+}> {
+  const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);
+  const blocked = new Set<string>(); // 前一条未确认的聚合，后一条不许越过
+  let remaining = 0;
+  let retryLater = false;
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i]!;
+    if (blocked.has(entry.aggregateId)) {
+      remaining += 1;
+      continue;
+    }
+    if (entry.ownerId !== deps.currentOwnerId) {
+      blocked.add(entry.aggregateId); // 旧账号条目绝不以新身份发出
+      remaining += 1;
+      continue;
+    }
+    if (entry.state === 'failed' || entry.state === 'conflict') {
+      blocked.add(entry.aggregateId); // 终态等用户处置，不自动重发
+      remaining += 1;
+      continue;
+    }
+    if (entry.state === 'sending') {
+      // 上次发送途中崩溃/刷新残留：请求可能已落库，先转 unknown 对账
+      entry.state = 'unknown';
+      await deps.save(entry);
+    }
     if (entry.state === 'unknown') {
-      const verdict = await deps.reconcile(entry.opId);
+      let verdict: 'applied' | 'absent' | 'undecided';
+      try {
+        verdict = await deps.reconcile(entry.opId);
+      } catch {
+        verdict = 'undecided';
+      }
       if (verdict === 'applied') {
         await deps.remove(entry.opId);
         continue;
       }
-      if (verdict === 'undecided') continue; // 留待下次对账，不盲发
+      if (verdict === 'undecided') {
+        blocked.add(entry.aggregateId); // 留待下次对账，不盲发，后条也不越过
+        remaining += 1;
+        continue;
+      }
       // 'absent' 且服务端幂等契约成立：落回 queued，用同一 opId 重发
       entry.state = 'queued';
+    }
+    if (entry.attempts >= deps.maxAttempts) {
+      entry.state = 'failed'; // 尝试耗尽，转失败态让用户看见，不无限重试
+      await deps.save(entry);
+      blocked.add(entry.aggregateId);
+      remaining += 1;
+      continue;
     }
     entry.state = 'sending';
     entry.attempts += 1;
     await deps.save(entry);
-    const result = await deps.send(entry);
+    let result: SendResult;
+    try {
+      result = await deps.send(entry);
+    } catch {
+      result = { kind: 'unknown' }; // 发送抛错无法证明未落库，按未确认处理
+    }
     switch (result.kind) {
       case 'confirmed':
         await deps.remove(entry.opId);
@@ -143,30 +201,43 @@ async function flushOutbox(deps: {
       case 'rejected':
         entry.state = 'failed';
         await deps.save(entry);
+        blocked.add(entry.aggregateId);
+        remaining += 1;
         break;
       case 'conflict':
         entry.state = 'conflict';
         await deps.save(entry);
+        blocked.add(entry.aggregateId);
+        remaining += 1;
         break;
       case 'auth-expired':
         entry.state = 'queued';
         await deps.save(entry);
-        return 'paused-auth'; // 后面的条目也不发，等重新登录
+        // 身份问题影响全队：本条及其后未处理的都不发，等重新登录
+        return { status: 'paused-auth', remaining: remaining + (entries.length - i) };
       case 'transient':
-        entry.state = 'queued';
+        entry.state = entry.attempts >= deps.maxAttempts ? 'failed' : 'queued';
         await deps.save(entry);
-        return 'retry-later'; // 退避后由下一次触发继续，避免连环砸服务端
+        blocked.add(entry.aggregateId); // 只堵本聚合，其他对象继续
+        remaining += 1;
+        retryLater = true;
+        break;
       case 'unknown':
         entry.state = 'unknown';
         await deps.save(entry);
+        blocked.add(entry.aggregateId);
+        remaining += 1;
         break;
     }
   }
-  return 'drained';
+  return {
+    status: remaining === 0 ? 'drained' : retryLater ? 'retry-later' : 'partial',
+    remaining
+  };
 }
 ```
 
-调用方负责：入队先写 IndexedDB 再更新界面为待同步；启动、`online`、页面可见、手动同步时调用冲刷且保证单飞；支持 Background Sync 时额外注册 sync 作为页面关闭后的兜底触发。
+调用方负责：入队时生成 opId、分配单调 seq、写入 ownerId 与 createdAt，先写 IndexedDB 再更新界面为待同步；启动、`online`、页面可见、手动同步时调用冲刷且保证单飞（多标签页用 Web Locks 互斥）；拿到 `retry-later` 后按带上限和抖动的退避定时再触发，不要立即连环重试，`partial` 时把未清队条数如实呈现，不要宣称同步完成；支持 Background Sync 时额外注册 sync 作为页面关闭后的兜底触发。
 
 ## 反例
 
@@ -183,7 +254,7 @@ window.addEventListener('online', async () => {
 
 ## 例外与不适用条件
 
-支付、扣款、抢占库存这类不可逆或强实时写操作不静默排队，离线时明确告知无法提交并保留填写内容。服务端既无幂等契约、也无按操作标识对账查询的接口，不得入队自动重发。队列载荷含敏感信息时，保留期限、退出登录清理与存储保护按业务安全要求收紧，不能为了同步方便长期明文躺在本地。纯只读数据的离线缓存不适用本条。
+支付、扣款、抢占库存这类不可逆或强实时写操作不静默排队，离线时明确告知无法提交并保留填写内容。服务端幂等契约与按操作标识对账查询缺任何一个的接口，不得入队自动重发。队列载荷含敏感信息时，保留期限、退出登录清理与存储保护按业务安全要求收紧，不能为了同步方便长期明文躺在本地。纯只读数据的离线缓存不适用本条。
 
 ## 检查方式与覆盖边界
 

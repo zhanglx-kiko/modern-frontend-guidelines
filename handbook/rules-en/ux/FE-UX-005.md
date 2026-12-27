@@ -17,26 +17,28 @@ Below is a single-page, single-instance selection list. Order numbers are unique
 ```html
 <table id="orders">
   <caption>
-    待复核订单
+    Orders awaiting review
   </caption>
   <thead>
     <tr>
-      <th scope="col"><input type="checkbox" id="select-page" aria-label="选择本页全部订单" /></th>
-      <th scope="col" aria-sort="descending"><button type="button">订单号</button></th>
+      <th scope="col">
+        <input type="checkbox" id="select-page" aria-label="Select all orders on this page" />
+      </th>
+      <th scope="col" aria-sort="descending"><button type="button">Order ID</button></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><input type="checkbox" value="B" aria-label="选择订单 B" /></td>
+      <td><input type="checkbox" value="B" aria-label="Select order B" /></td>
       <th scope="row">B</th>
     </tr>
     <tr>
-      <td><input type="checkbox" value="A" aria-label="选择订单 A" /></td>
+      <td><input type="checkbox" value="A" aria-label="Select order A" /></td>
       <th scope="row">A</th>
     </tr>
   </tbody>
 </table>
-<p role="status" id="selection">本页未选择</p>
+<p role="status" id="selection">Nothing selected on this page</p>
 ```
 
 ```js
@@ -62,7 +64,9 @@ function mountSelection(table, output) {
     // Select-all checkbox mixed state: indeterminate when partially selected, never impersonating select-all
     selectPage.checked = ids.length > 0 && ids.length === boxes().length;
     selectPage.indeterminate = ids.length > 0 && ids.length < boxes().length;
-    const text = ids.length ? '本页已选 ' + ids.join('、') : '本页未选择';
+    const text = ids.length
+      ? 'Selected on this page: ' + ids.join(', ')
+      : 'Nothing selected on this page';
     // Do not rewrite role="status" when the status text is unchanged, avoiding repeated announcements (see FE-A11Y-002)
     if (output.textContent !== text) output.textContent = text;
   }
@@ -86,7 +90,7 @@ function mountSelection(table, output) {
       document.activeElement instanceof HTMLInputElement ? document.activeElement.value : null;
     body.append(...(asc ? rows : rows.reverse()));
     if (focusedValue !== null) {
-      body.querySelector(`input[value="${focusedValue}"]`)?.focus();
+      body.querySelector(`input[value="${CSS.escape(focusedValue)}"]`)?.focus();
     }
     header.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
     sync();
@@ -112,7 +116,7 @@ function mountSelection(table, output) {
     const ids = boxes()
       .filter((box) => box.checked)
       .map((box) => box.value);
-    output.textContent = '本页已选 ' + ids.join('、');
+    output.textContent = 'Selected on this page: ' + ids.join(', ');
   };
 }
 ```

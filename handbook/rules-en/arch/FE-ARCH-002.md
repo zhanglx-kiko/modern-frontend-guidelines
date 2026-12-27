@@ -20,7 +20,7 @@ Review directory reorganization and behavior changes separately; for a trial spl
 
 ## Positive example
 
-Each workspace must carry its own `verify` script, and a missing one fails (do not silently skip with `--if-present`, consistent with FE-GATE-002's anti-false-green stance); the legacy sub-project's `npm ci` reinstall and verification run separately, with reinstall cost and destructiveness (rebuilding the dependency directory) arranged on their own, not reinstalling on every verification.
+Each workspace should carry its own `verify` script, and a missing one should fail the root verification (do not silently skip with `--if-present`, consistent with FE-GATE-002's stance against false greens; this rule is reference-level, the mandatory anti-false-green requirement is FE-GATE-002); the legacy sub-project's `npm ci` reinstall and verification run separately, with reinstall cost and destructiveness (rebuilding the dependency directory) arranged on their own, not reinstalling on every verification.
 
 ```json
 {
@@ -89,6 +89,6 @@ The negative example above, on one hand, over-splits a single simple site's scat
 
 ## Verification and coverage boundaries
 
-With fixed identical inputs, compare empty conditions, duplicate parameters, forward/back navigation, and API failure. If pagination reset rules change with the split, first restore the original boundary or confirm the requirement separately, then roll out to the remaining pages.
+Verify by topology: in a clean checkout (no `node_modules`), clean-install each sub-project from its own lockfile and run its own `verify`, confirming shared workspaces use only the root lockfile and isolated sub-projects do not depend on the root dependency tree. Then run a negative check: temporarily rename or remove one workspace's `verify` script and confirm the root `verify:workspace` fails explicitly instead of silently skipping it; the legacy sub-project's verification command passes on its own, and its retirement conditions are recorded in the architecture documentation.
 
 - **Manual review only (`manual-only`)**: repository topology reasonableness and migration-path feasibility cannot be judged by static code checkers; assess them in architecture review (RFC/ADR) together with the dependency version matrix, build time, and rollback plan.

@@ -36,7 +36,7 @@ verification:
   methods:
     - manual
   coverage: manual-only
-  coverageSummary: 本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以内容比较为准。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。
+  coverageSummary: 本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以草稿与基准快照 baseName 的内容比较为准，改回原值不报冲突。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。
   checkers: []
   fixtures: []
   tests: []
@@ -53,6 +53,8 @@ relatedRules:
   - FE-CMP-002
   - FE-UX-002
   - FE-API-002
+  - FE-CMP-007
+  - FE-VUE-004
 keywords:
   zh:
     - 受控组件
@@ -75,7 +77,7 @@ keywords:
 
 同一个字段只选一个当前值所有者。受控模式读取上游 `value` 并报告变更意图。非受控模式只在初始化或明确重置时采用 `defaultValue`，不要每次收到新属性都重置用户输入。不同字段可采用不同模式。
 
-进入编辑时记下对象和基准版本，新增时单独建立空草稿。后台刷新可以更新未改动的表单。已修改时保留草稿并提示冲突，不得偷偷把基准版本替换为新版本。切换记录前决定保存、暂存还是放弃。
+进入编辑时记下对象、基准版本和基准内容快照，新增时单独建立空草稿。是否真有分歧以草稿与基准快照比较为准：改了又改回原值等于没改，后台推新版时应直接采用，不得因保守的 dirty 标记误报冲突。后台刷新可以更新未改动的表单。已修改时保留草稿并提示冲突，不得偷偷把基准版本替换为新版本。切换记录前决定保存、暂存还是放弃。
 
 ## 原因与典型错误后果
 
@@ -85,11 +87,13 @@ keywords:
 
 ```ts
 type Entry = { id: string; version: number; name: string };
-type Draft = Entry & { dirty: boolean };
+// baseName 是进入编辑时的基准快照：判分歧拿草稿和它比，不拿和新版比
+type Draft = Entry & { dirty: boolean; baseName: string };
 
 export type RefreshOutcome =
   | { readonly kind: 'switch-required'; readonly draft: Draft; readonly next: Entry }
   | { readonly kind: 'stale'; readonly draft: Draft }
+  | { readonly kind: 'version-conflict'; readonly draft: Draft; readonly next: Entry }
   | { readonly kind: 'conflict'; readonly draft: Draft; readonly next: Entry }
   | { readonly kind: 'adopted'; readonly draft: Draft };
 
@@ -97,15 +101,29 @@ export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
   // 切换到另一条记录：返回显式信号，调用方必须先决定保存/暂存/放弃，
   // 禁止静默返回旧草稿让界面继续显示上一条记录
   if (draft.id !== next.id) return { kind: 'switch-required', draft, next };
-  if (next.version <= draft.version) return { kind: 'stale', draft };
-  // 后台新版内容与草稿相同则不报冲突；dirty 是保守标记（改回原值仍为真），以内容比较兜底
-  if (draft.dirty && draft.name !== next.name) return { kind: 'conflict', draft, next };
-  return { kind: 'adopted', draft: { ...next, dirty: false } };
+  if (next.version < draft.version) return { kind: 'stale', draft };
+  if (next.version === draft.version) {
+    // 同版本但内容与基准不一致：服务端数据自相矛盾，显式信号上报，不静默吞掉
+    return next.name === draft.baseName
+      ? { kind: 'stale', draft }
+      : { kind: 'version-conflict', draft, next };
+  }
+  // 真实分歧 = 草稿内容偏离基准快照；改回原值时 dirty 仍为真，但无分歧，直接采用新版。
+  // 后台新版内容与草稿相同也不报冲突
+  const diverged = draft.name !== draft.baseName;
+  if (diverged && draft.name !== next.name) return { kind: 'conflict', draft, next };
+  return { kind: 'adopted', draft: { ...next, dirty: false, baseName: next.name } };
 }
 
-// 冲突解决动作示例：保留草稿内容、把基准推进到新版，提交时仍带新版 version 做乐观锁校验
+// 冲突解决动作示例：保留草稿内容、把基准推进到新版，提交时仍带新版 version 做乐观锁校验。
+// 参数不匹配（传错记录或版本未推进）是编程错误，显式抛错，不把草稿基准推进到别人的版本
 export function keepDraftOnConflict(draft: Draft, next: Entry): Draft {
-  return { ...draft, version: next.version, dirty: draft.name !== next.name };
+  if (draft.id !== next.id || next.version <= draft.version) {
+    throw new Error(
+      `冲突解决参数不匹配: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}`
+    );
+  }
+  return { ...draft, version: next.version, baseName: next.name, dirty: draft.name !== next.name };
 }
 ```
 
@@ -126,4 +144,4 @@ function overwriteDraft(draft: { name: string; dirty: boolean }, refreshedName: 
 
 编辑甲的版本 3 并输入新名称，再推送版本 4。检查名称和基准版本 3 都保留，同时提示冲突。未修改的对照组应显示版本 4。
 
-本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以内容比较为准。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。
+本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以草稿与基准快照 `baseName` 的内容比较为准。调用方须穷尽处理返回的每个 `kind`：`switch-required` 时先决定保存/暂存/放弃，不得只取 `draft` 字段继续显示旧记录；`version-conflict` 表示同版本内容不一致（服务端数据异常），须显式上报诊断，不得静默采用或丢弃。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。

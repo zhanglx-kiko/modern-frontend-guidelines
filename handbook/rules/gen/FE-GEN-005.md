@@ -7,7 +7,7 @@ level: 强制
 chapter: '01'
 domain: GEN
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -43,7 +43,7 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。
+    - 依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。其他对象的结论应提示重新获取，不要显示成加载中或重试。
 exceptions:
   allowed: true
   summary: 非关键展示信息可以缺省。
@@ -70,7 +70,7 @@ keywords:
 
 ## 正文规定
 
-决定能否删除、发布或扣减的必需数据缺失时，必须停止对应写入。区分尚未加载、加载失败、明确拒绝和允许，为可恢复状态提供重新获取入口。禁止用 `?.`、宽松的否定条件或非空断言把未知当作成功。
+决定能否删除、发布或扣减的必需数据缺失时，必须停止对应写入。区分尚未加载、加载失败、明确拒绝和允许，为可恢复状态提供重新获取入口。结论属于其他对象时单独算过期，别混进加载中或重试。禁止用 `?.`、宽松的否定条件或非空断言把未知当作成功。
 
 操作入口再次核对当前对象与状态。权限来自已校验且与当前会话匹配的响应，服务端仍须检查请求本身。
 
@@ -81,11 +81,13 @@ keywords:
 ## 正例
 
 ```ts
-type Access = { state: 'loading' | 'error' } | { state: 'ready'; id: string; canDelete: boolean };
+type Access =
+  { state: 'loading' | 'error'; id: string } | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
+  if (access.id !== id) return 'stale'; // 他对象的结论过期了，重新获取，别报加载中
   if (access.state === 'error') return 'retry';
-  if (access.state !== 'ready' || access.id !== id) return 'loading';
+  if (access.state === 'loading') return 'loading';
   return access.canDelete ? 'confirm' : 'denied';
 }
 ```
@@ -104,6 +106,6 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 ## 检查方式与覆盖边界
 
-依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。
+依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。其他对象的结论应提示重新获取，不要显示成加载中或重试。
 
 本仓未连接业务权限服务，需要人工核实状态与请求记录。

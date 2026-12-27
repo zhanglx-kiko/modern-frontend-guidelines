@@ -149,7 +149,7 @@ keywords:
 
 ## 正文规定
 
-本条含三部分：严格相等、Promise 并发组合、禁止静默吞错，评审须逐项核对。
+本条含三部分：严格相等、Promise 并发组合、禁止静默吞错，评审须逐项核对。相等性靠 lint 查，Promise 选型和吞错靠评审与测试，命中一半别漏另一半。
 
 1. **默认使用严格相等（`===` / `!==`），杜绝隐式类型转换比较**：
    - 常规值比较必须使用 `===` 与 `!==`，禁止依赖 `==` / `!=` 触发字符串、布尔与数字之间的隐式类型转换；
@@ -158,7 +158,7 @@ keywords:
 2. **按业务语义显式选择 `Promise` 并发组合并正确处理拒绝**：
    - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；
    - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；
-   - 禁止预创建孤立 Promise：任务启动前不提前创建 Promise 再攒数组；启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），或在同一 tick 内为已启动的 Promise 挂载拒绝处理器/交给组合器，避免拒绝无人处理。
+   - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。
 3. **禁止静默吞错**：
    - 严禁编写空的 `catch {}`、`.catch(() => {})` 或无日志无反馈地 `.catch(() => null)` 掩盖异常；
    - 任何被局部捕获的异常必须满足三者之一：向上重新抛出（可包装上下文 `cause`）、进入明确可观测的界面错误/降级恢复态，或写入受控错误上报并附带说明为何可安全降级。
@@ -179,6 +179,9 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   // 合规一：eqeqeq smart 允许显式判空 value == null；常规比较一律使用 === / !==
   if (panelIds == null || panelIds.length === 0) {
     return [];
+  }
+  if (typeof panelIds === 'string') {
+    throw new TypeError('panelIds 须为编号数组，传字符串会被逐字拆开');
   }
 
   // 使用独立编号快照。async 回调也会把任务创建阶段的同步抛错转为拒绝。
@@ -205,6 +208,8 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   }
 
   if (failures.length > 0) {
+    // 约定 onPartialFailure 不抛错：上报逻辑自己兜底，
+    // 别让回调抛错把已成功加载的面板一起丢掉
     onPartialFailure(failures);
   }
 

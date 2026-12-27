@@ -29,8 +29,28 @@ const messages = {
     }
   }
 };
-// The message catalog selects word order, plural forms, and placeholders per language.
-summary.textContent = t('orders.selected', { count: selected.size, store: store.name });
+// Minimal t(): pick the plural form for the language, then fill named
+// placeholders. Real projects use the equivalent mechanism of a mature i18n library.
+function t(key, values, locale) {
+  const entry = messages[locale][key];
+  const template =
+    typeof entry === 'string'
+      ? entry
+      : (entry[new Intl.PluralRules(locale).select(values.count)] ?? entry.other);
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+}
+summary.textContent = t(
+  'orders.selected',
+  { count: selected.size, store: store.name },
+  document.documentElement.lang
+);
+
+// Theme switching only changes the root marker and never rebuilds the form:
+// focus, selection, and unsubmitted values stay exactly as they were.
+// Language switching likewise re-renders only copy nodes, not the inputs.
+function switchTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+}
 ```
 
 ## Negative example

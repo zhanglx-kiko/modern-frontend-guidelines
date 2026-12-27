@@ -2,7 +2,7 @@
 
 1. **Checker mappings must be driven by a single source of truth (SSoT)**:
    - The checking method corresponding to each rule (`static` / `type` / `unit` / `browser` / `manual`), the tool name, the rule key, the configuration-file reference (`configRef`), key options, severity level, and target path scope (`targetScopes` / `targetPaths`) must all be registered in the authoritative rule metadata;
-   - The gate coverage matrix (such as `generated/gate-matrix.md`), the machine-readable rule dictionary (`generated/rules.json`), and the static mapping manifest read by the fixture anti-falsification script must all be deterministically derived from that single source of truth; **manually maintaining a second, mutually disconnected mapping table is strictly prohibited**.
+   - The gate coverage matrix (such as `generated/gate-matrix.md`), the machine-readable rule dictionary (`generated/rules.json`), and the static mapping manifest read by the fixture verification script must all be deterministically derived from that single source of truth; **manually maintaining a second, mutually disconnected mapping table is strictly prohibited**.
 2. **Label coverage honestly; never equate "a tool configuration exists" with "the whole rule is fully covered"**:
    - Keep the three coverage tiers distinct:
      - `full-for-scoped-condition`: used only when an automated checker can completely cover the rule within the static or formalized conditions the rule delimits;
@@ -34,6 +34,7 @@ verification:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
       configRef: eslint.config.mjs
+      optionsSummary: "'error' (including void cases; ignoreVoid/ignoreIIFE at their full effective-config values)"
       severity: error
       requireTypeInfo: true
       targetScopes:
@@ -48,7 +49,7 @@ verification:
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
-    - '确认 catch 分支真实记录错误并向界面提供恢复态，未用空 .catch(() => {}) 掩盖异常'
+    - 'Confirm the catch branch really records the error and gives the UI a recovery state, without masking the exception behind an empty .catch(() => {})'
 ```
 
 ```ts
@@ -58,23 +59,28 @@ export interface DerivedCheckerMapping {
   readonly tool: string;
   readonly ruleKey: string;
   readonly configRef: string;
+  readonly optionsSummary?: string;
   readonly severity: string;
   readonly requireTypeInfo?: boolean;
   readonly targetScopes: readonly string[];
   readonly targetPaths?: readonly string[];
+  readonly fixtures: readonly string[];
   readonly coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
 }
 
-// Preserve every key field when deriving; never drop configRef/severity/targetScopes and leave downstream code to guess
+// Preserve every key field when deriving; never drop configRef/optionsSummary/severity/targetScopes/fixtures and leave downstream code to guess —
+// without optionsSummary, downstream code cannot know the required options and cannot connect to FE-GATE-002's options probe
 export function extractCheckerMappings(
   rules: readonly {
     id: string;
     verification: {
       coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
+      fixtures: readonly string[];
       checkers: readonly {
         tool: string;
         ruleKey: string;
         configRef: string;
+        optionsSummary?: string;
         severity: string;
         requireTypeInfo?: boolean;
         targetScopes: readonly string[];
@@ -89,10 +95,12 @@ export function extractCheckerMappings(
       tool: chk.tool,
       ruleKey: chk.ruleKey,
       configRef: chk.configRef,
+      optionsSummary: chk.optionsSummary,
       severity: chk.severity,
       requireTypeInfo: chk.requireTypeInfo,
       targetScopes: chk.targetScopes,
       targetPaths: chk.targetPaths,
+      fixtures: rule.verification.fixtures,
       coverage: rule.verification.coverage
     }))
   );

@@ -1,15 +1,15 @@
 ## Requirements
 
-In front-end asynchronous scenarios where "the current view should show only the most recent valid selection or query result", state-control logic **must ensure stale requests cannot pollute the current valid state**:
+In front-end asynchronous scenarios where "the current view should show only the most recent valid selection or query result", state-control logic **must ensure stale requests cannot overwrite the current valid state**:
 
 1. **Stale success must not overwrite new results**: request A is sent first and request B later; if B succeeds and displays first, A's data must be discarded when A returns afterwards, and the page keeps showing B.
 2. **Stale failure must not overwrite new success**: after request B has displayed successfully, when old request A fails afterwards (network or HTTP error), it must not clear B's content or pop up A's error state.
 3. **Stale completion must not close the new loading state**: while request B is still loading, when old request A ends first (whether success, failure, or abort), it must not set the current loading indicator to done.
 4. **No backfill after clearing or cancelling**: after the user clears the selection, resets filters, or closes the detail view while request A is in flight, A returning afterwards must not refill the cleared area.
-5. **Repeatedly selecting the same item must not confuse generations (A -> B -> A)**: when the user selects A, switches to B, then switches back to A, the early A's late response must not impersonate the second A request's result; use a monotonically increasing request sequence number or an equivalent independent generation token to identify it, rather than letting it through merely because "the returned ID equals the currently selected ID".
-6. **Distinguish cancellation optimization from stale protection**: `AbortController` may be used to cancel old requests promptly to save bandwidth, but **do not rely on the cancellation action alone** — also validate the current valid request token at the state-commit point, covering cases where the underlying layer cannot cancel or cancellation comes too late.
+5. **Repeatedly selecting the same item must not confuse generations (A -> B -> A)**: when the user selects A, switches to B, then switches back to A, the early A's late response must not be mistaken for the second A request's result; you must use a monotonically increasing request sequence number or an equivalent independent generation token to identify it, rather than letting it through merely because "the returned ID equals the currently selected ID".
+6. **Distinguish cancellation optimization from stale protection**: `AbortController` may be used to cancel old requests promptly to save bandwidth, but **do not rely on the cancellation action alone** — you must also validate the current valid request token at the state-commit point, covering cases where the underlying layer cannot cancel or cancellation comes too late.
 
-The `active` created separately in each watcher callback in `FE-VUE-002` can also serve as a generation token, provided the previous round is permanently invalidated before a new round starts and when the scope exits, and success, failure, and completion all validate this round's token. Multiple rounds sharing one re-settable flag would let an early request take effect again. Calling a cancellation API alone likewise does not prove generations are correct.
+The `active` created separately in each watcher callback in `FE-VUE-002` can also serve as a generation token, provided the previous round is permanently invalidated before a new round starts and when the scope exits, and success, failure, and completion all validate this round's token. Multiple rounds sharing one resettable flag would let an early request take effect again. Calling a cancellation API alone likewise does not prove generations are correct.
 
 **Put all visible results of one query in the same generation.** A change in filters, sorting, page number, or identity may invalidate old results. After response headers arrive, parsing the body and supplementary queries may still take time. Re-validate the generation after the last wait and before writing the list, totals, errors, busy state, or announcements.
 
@@ -32,7 +32,7 @@ export class LatestDetailGuard<T> {
   private controller: AbortController | null = null;
   public loading = false;
   public data: T | null = null;
-  public dataToken = 0; // Generation that `data` belongs to; the UI uses it to tell whether stale data still belongs to the current query
+  public dataToken = 0; // Generation that `data` belongs to (meaningless when data is null); the UI uses it to tell whether stale data still belongs to the current query
   public error: string | null = null;
 
   public async load(fetcher: (signal: AbortSignal) => Promise<T>): Promise<void> {
@@ -69,7 +69,7 @@ export class LatestDetailGuard<T> {
     this.controller = null;
     this.loading = false;
     this.data = null;
-    this.dataToken = this.activeToken;
+    this.dataToken = 0; // data cleared; reset the generation marker too, so it cannot be misread as current-generation data
     this.error = null;
   }
 }

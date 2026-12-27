@@ -2,9 +2,9 @@
 
 First verify the write's business receipt and list the details, filter results, totals, and summaries that will change. Refresh each by its own data-reading method and verify the updated version. When saving is confirmed but read-back fails, prompt "Saved, list refresh failed" and provide a read-only retry. When the write result is unknown, investigate first; do not judge write success by the refresh action itself.
 
-- Next.js App Router `revalidatePath` may only be called in a Server Action or Route Handler, never during Server Component rendering (it errors); dynamic route segments must pass the second `type` parameter (`'page'` or `'layout'`) to hit. When other paths reuse the same data, separately check shared tags (`revalidateTag`). A Route Handler marking a path does not mean the browser has fetched the new value: server invalidation solves "next read gets the new value", while immediate updating of the current browser's already-open page relies on `router.refresh()` or client data invalidation; do not confuse the two roles.
-- In Nuxt, prefer refreshing the already-obtained async data instance; when cross-component refresh is needed, use the same key as the reading end. Do not re-fetch site-wide for every local change.
-- In SvelteKit with custom readers, register dependencies in `load` and invalidate the same identifier on the client; `invalidate` comes from `$app/navigation` and may only be called on the client — mistakenly importing it in a server module errors, so put call sites in browser events/callbacks and label the boundary. Confirm whether default form enhancement has already refreshed, avoiding duplicate execution.
+- Next.js App Router `revalidatePath` may only be called in a Server Action or Route Handler, never during Server Component rendering (it errors); passing a dynamic route pattern (such as `'/blog/[slug]'`) requires the second `type` parameter (`'page'` or `'layout'`) to hit; a concrete path needs no `type`. When other paths reuse the same data, separately check shared tags: in Next.js 16 `revalidateTag` must take a second profile argument (such as `revalidateTag(tag, 'max')`; the one-argument form is deprecated and errors under TypeScript); when the writer must see the new value immediately, use `updateTag(tag)`, callable only from a Server Action, instead of passing `revalidateTag` off as instant invalidation. A Route Handler marking a path does not mean the browser has fetched the new value: server invalidation solves "next read gets the new value", while immediate updating of the current browser's already-open page relies on `router.refresh()` or client data invalidation; do not confuse the two roles.
+- In Nuxt, prefer refreshing the already-obtained async data instance; when cross-component refresh is needed, use the same key as the reader. Do not re-fetch site-wide for every local change.
+- In SvelteKit with custom readers, may register dependencies in `load` and invalidate the same identifier on the client; `invalidate` comes from `$app/navigation` and may only be called on the client — mistakenly importing it in a server module errors, so put call sites in browser events/callbacks and label the boundary. Confirm whether default form enhancement has already refreshed, avoiding duplicate execution.
 
 ## Rationale and typical failure consequences
 
@@ -49,7 +49,7 @@ await invalidate('orders:detail');
 
 ## Exceptions and non-applicability
 
-Format validation without persistent writes needs no broadcast invalidation. Reports allowing eventual consistency should state the statistics cutoff point and refresh conditions, and must not call an old version the current version.
+Format validation without persistent writes needs no broadcast invalidation. Reports allowing eventual consistency should state the as-of point for the statistics and refresh conditions, and must not call an old version the current version.
 
 ## Verification and coverage boundaries
 

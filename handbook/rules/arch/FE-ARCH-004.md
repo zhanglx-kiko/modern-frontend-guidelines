@@ -7,7 +7,7 @@ level: 推荐
 chapter: '17'
 domain: ARCH
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -40,7 +40,9 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 全量盘点消费者（含依赖默认值的），对照常规与异常入口验证焦点、名称与状态语义
+    - 全量盘点消费者，含依赖默认值的调用方
+    - 对照常规与异常入口验证焦点落点与还焦
+    - 验证可访问名称与状态语义在各入口一致
 exceptions:
   allowed: true
   summary: 单一业务入口优先局部实现。

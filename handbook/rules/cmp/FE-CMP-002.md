@@ -27,9 +27,6 @@ scope:
     - 展示型基础组件与业务容器组件分层设计
     - 组件 Props/事件契约定义、基础组件库复用与 AI 协作新增页面模块
 sources:
-  - key: vue-style-guide
-    basis: 'Vue 风格指南将建议区分为不同优先级。'
-    boundary: '风格分类不能直接决定本手册的规则等级，输入行为另查 Vue Props 指南。'
   - key: vue-props-guide
     basis: Vue 的 prop 绑定单向下传，但子组件技术上可以改写共享引用的嵌套属性。官方建议通常通过事件通知父级处理。
     boundary: 限制跨组件的隐式修改是这里的工程约定，不能假定框架自动冻结嵌套对象。
@@ -72,6 +69,9 @@ relatedRules:
   - FE-AGT-002
   - FE-CMP-004
   - FE-TS-002
+  - FE-REACT-005
+  - FE-VUE-001
+  - FE-A11Y-001
 keywords:
   zh:
     - 单一职责
@@ -98,9 +98,10 @@ keywords:
 2. **坚持单向数据流输入输出契约**：
    - 数据自上而下通过只读输入（`props` / `input()` / 构造参数）传入，变更意图自下而上通过语义化回调或显式事件（`onFilterChange`、`emit('select', id)`）交回状态所有者处理；
    - **禁止子组件直接修改父级传入的输入值或原地篡改其嵌套对象/数组字段**，确保状态变更路径唯一且可追踪。
+   - **IME 组字口径（与 `FE-REACT-005`、`FE-VUE-001` 一致）**：父级不得逐键变换输入（如 trim/大写）再回写，变换放到失焦或提交时；确需外部同步时，组件跟踪组字状态，组字期间不回写输入框，组字结束后再同步最新外部值。
 3. **优先复用既有基础组件，避免平行封装**：
-   - 在编写新页面、表单或弹层前（尤其是 AI 协同编码时，联动 `FE-AGT-002`），必须先检索当前仓库已有的基础 UI 组件与设计系统原语并优先复用；
-   - 严禁在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）。
+   - 在编写新页面、表单或弹层前（尤其是 AI 协同编码时，联动 `FE-AGT-002`），应先检索当前仓库已有的基础 UI 组件与设计系统原语并优先复用；
+   - 不应在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）；确需新建时在评审中说明差异（本条为推荐级，复用是默认取向而非硬禁）。
 4. **设计公共 API 时先写两个调用点**。明确输入默认值、何时触发事件、载荷是否为快照、外部更新是否回发事件、禁用时哪些动作停止。互斥模式用带判别字段的输入类型表达，不靠多个相互矛盾的开关。
 
 **用一个真实任务决定复用范围。** 接到“给详情页加删除确认”时，先找列表页已有弹窗，核对标题关联、危险动作、等待中防重、失败保留和关闭还焦。只差按钮文字时传入文案。需要不同权限或批量部分成功时，把业务分支放在调用方。
@@ -126,74 +127,118 @@ export interface FilterBarEvents {
   readonly onReset: () => void;
 }
 
-// 合规：基础展示组件只接收只读输入并派发清晰语义回调，不直接发请求、不原地修改入参
+// 合规：基础展示组件只接收只读输入并派发清晰语义回调，不直接发请求、不原地修改入参。
+// 调用方须提供 levelGroup 容器与带 data-level 的按钮；角色与键盘模型由本组件补齐，
+// 不能只写 aria-checked 就指望标记自己成立。
 export function bindFilterBarView(
   elements: {
     readonly input: HTMLInputElement;
     readonly resetButton: HTMLButtonElement;
+    readonly levelGroup: HTMLElement;
     readonly levelButtons: readonly HTMLButtonElement[];
   },
   initialInput: FilterBarInput,
   events: FilterBarEvents
 ): { readonly update: (nextInput: FilterBarInput) => void; readonly dispose: () => void } {
   const controller = new AbortController();
+  const { signal } = controller;
+  let latest = initialInput;
+  let composing = false;
+
+  const syncInput = (): void => {
+    // 组字期间不回写：父级逐键变换（trim/大写）或外部值变化都会打断 IME 并造成光标跳动，
+    // 变换放到失焦/提交时；组字结束后由 compositionend 用最新外部值同步一次
+    if (!composing && elements.input.value !== latest.query) {
+      elements.input.value = latest.query;
+    }
+  };
 
   const applyView = (input: FilterBarInput): void => {
-    // 父级不得逐键变换输入（如 trim/大写）再回写：组字期回写会打断 IME 并造成光标跳动，
-    // 变换放到失焦/提交时；此处仅在外部值真正变化且不在组字时同步
-    if (elements.input.value !== input.query) {
-      elements.input.value = input.query;
-    }
+    latest = input;
+    syncInput();
     elements.input.disabled = Boolean(input.disabled);
     elements.resetButton.disabled = Boolean(input.disabled);
 
     for (const btn of elements.levelButtons) {
-      const level = btn.dataset.level;
-      // 互斥单选组用 radio 语义（容器 role="radiogroup"、按钮 role="radio"），不用 aria-pressed 的 toggle 语义
-      btn.setAttribute('aria-checked', String(level === input.activeLevel));
+      const checked = btn.dataset.level === input.activeLevel;
+      btn.setAttribute('aria-checked', String(checked));
+      // roving tabindex：组内只有一个 Tab 停靠点，方向键在组内移动
+      btn.tabIndex = checked ? 0 : -1;
       btn.disabled = Boolean(input.disabled);
     }
   };
 
+  // 互斥单选组用 radio 语义，不用 aria-pressed 的 toggle 语义
+  elements.levelGroup.setAttribute('role', 'radiogroup');
+  for (const btn of elements.levelButtons) btn.setAttribute('role', 'radio');
+
+  elements.input.addEventListener(
+    'compositionstart',
+    () => {
+      composing = true;
+    },
+    { signal }
+  );
+  elements.input.addEventListener(
+    'compositionend',
+    () => {
+      composing = false;
+      syncInput();
+    },
+    { signal }
+  );
   elements.input.addEventListener(
     'input',
     () => {
       events.onQueryChange(elements.input.value);
     },
-    { signal: controller.signal }
+    { signal }
   );
-
   elements.resetButton.addEventListener(
     'click',
     () => {
       events.onReset();
     },
-    { signal: controller.signal }
+    { signal }
   );
 
   const VALID_LEVELS: ReadonlySet<string> = new Set(['ALL', '强制', '推荐', '参考']);
   const isValidLevel = (value: string | undefined): value is FilterBarInput['activeLevel'] =>
     value !== undefined && VALID_LEVELS.has(value);
 
+  const selectButton = (btn: HTMLButtonElement): void => {
+    if (btn.disabled) return;
+    const nextLevel = btn.dataset.level;
+    if (isValidLevel(nextLevel)) events.onLevelChange(nextLevel);
+  };
   for (const btn of elements.levelButtons) {
-    btn.addEventListener(
-      'click',
-      () => {
-        const nextLevel = btn.dataset.level;
-        if (isValidLevel(nextLevel)) {
-          events.onLevelChange(nextLevel);
-        }
-      },
-      { signal: controller.signal }
-    );
+    btn.addEventListener('click', () => selectButton(btn), { signal });
   }
 
-  applyView(initialInput);
+  // radio 键盘模型：方向键移动并选中，Home/End 跳首尾；跳过禁用项
+  elements.levelGroup.addEventListener(
+    'keydown',
+    (event) => {
+      const enabled = elements.levelButtons.filter((btn) => !btn.disabled);
+      const current = enabled.indexOf(document.activeElement as HTMLButtonElement);
+      if (current < 0 || enabled.length === 0) return;
+      let next: number;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
+        next = (current + 1) % enabled.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+        next = (current - 1 + enabled.length) % enabled.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = enabled.length - 1;
+      else return;
+      event.preventDefault();
+      enabled[next].focus();
+      selectButton(enabled[next]);
+    },
+    { signal }
+  );
 
-  return {
-    update: applyView,
-    dispose: () => controller.abort()
-  };
+  applyView(initialInput);
+  return { update: applyView, dispose: () => controller.abort() };
 }
 ```
 

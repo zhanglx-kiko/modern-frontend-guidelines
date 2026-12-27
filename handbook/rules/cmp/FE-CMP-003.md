@@ -29,6 +29,9 @@ sources:
   - key: react-rendering-lists
     basis: React 用稳定的兄弟节点 key 匹配重排前后的条目。
     boundary: 组件 key 不会自动成为提交参数或 DOM id。
+  - key: vue-for-state
+    basis: Vue 列表渲染以 key 维持节点状态，模板 v-for 的键放在承载循环的 template 上。
+    boundary: 只支撑 Vue 模板键要求；复合键编码与选中集合口径为本条工程约定。
   - key: lx-engineering-policy
     basis: 可移动行的选中、草稿和提交对象均以稳定身份关联。
     boundary: 选择仅限本页还是跨页保留由产品定义。
@@ -55,7 +58,7 @@ verification:
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
-    - 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
+    - 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后批量目标为空、选中集合默认保留，恢复筛选后自动复选；详情是否保留另见 FE-CMP-001。
 exceptions:
   allowed: true
   summary: 完全固定的无状态展示项可以按位置渲染。
@@ -67,6 +70,7 @@ relatedRules:
   - FE-CMP-001
   - FE-HTML-002
   - FE-API-002
+  - FE-VUE-003
 keywords:
   zh:
     - 列表稳定身份
@@ -85,7 +89,7 @@ keywords:
 
 ## 正文规定
 
-能插入、重排或复用的行，必须用稳定且在对应集合内唯一的身份关联组件状态、草稿与操作对象。不得用当前下标、可变名称或每次渲染新生成的随机数承担这一职责。编号只在租户内唯一时，还要隔离租户。
+能插入、重排或复用的行，必须用稳定且在对应集合内唯一的身份关联组件状态、草稿与操作对象。不得用当前下标、可变名称或每次渲染新生成的随机数承担这一职责。编号只在租户内唯一时，还要隔离租户；复合键须用结构化编码（如 `JSON.stringify([tenantId, id])`），不得用冒号等分隔符拼接——租户或编号含分隔符时拼接键会碰撞串户。
 
 区分三种标识。渲染键用于匹配实例，业务标识用于读写，DOM 标识用于标签和说明关联。新增未保存行可在创建时分配本地键，收到服务器编号后明确如何保留编辑状态。
 
@@ -96,9 +100,10 @@ keywords:
 ## 正例
 
 ```js
-// 选中集合用带租户作用域的复合键，跨租户同号不会串；此操作明确只处理可见选中行
+// 选中集合用带租户作用域的复合键，跨租户同号不会串；此操作明确只处理可见选中行。
+// 结构化编码避免拼接碰撞：`${'t:1'}:${'B'}` 与 `${'t'}:${'1:B'}` 拼接后相同，JSON 编码则不同
 export function scopedKey(tenantId, id) {
-  return `${tenantId}:${id}`;
+  return JSON.stringify([tenantId, id]);
 }
 export function selectedVisibleIds(tenantId, rows, selectedKeys) {
   return rows.filter((row) => selectedKeys.has(scopedKey(tenantId, row.id))).map((row) => row.id);
@@ -110,8 +115,9 @@ selectedVisibleIds('t1', [{ id: 'B' }, { id: 'A' }], selected); // ['B']
 渲染键与业务标识同源（框架写法见 `FE-REACT-004`）：
 
 ```tsx
-// 合规：key 用稳定业务标识，不用下标；行内草稿状态随业务对象走
-rows.map((row) => <RowEditor key={row.id} row={row} />);
+// 合规：key 用带租户作用域的稳定业务标识，不用下标、不用裸 id（多租户同号混排会冲突）；
+// 行内草稿状态随业务对象走。列表已按租户隔离时才可只用 row.id，须在代码处注明前提
+rows.map((row) => <RowEditor key={scopedKey(row.tenantId, row.id)} row={row} />);
 ```
 
 ## 反例
@@ -128,6 +134,6 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 
 ## 检查方式与覆盖边界
 
-在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
+在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后批量操作目标为空（只算可见行），但选中集合默认保留、恢复筛选后自动复选；详情展示可保留与否是另一回事，见 `FE-CMP-001`。产品若要求筛掉即清选择，须在筛选变化时显式清集合，不要靠目标计算顺带丢弃。
 
-本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态切片只覆盖 Vue：`vue/require-v-for-key` 查模板 `v-for` 缺 `key`，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。React 的 `key`（没装 react 插件，选择器分不清 Fragment）、`key` 用得对不对（`key={index}` 照样过）查不到，仍靠评审与测试。
+本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态检查只覆盖 Vue 一片：`vue/require-v-for-key` 查模板 `v-for` 缺 `key`，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。React 的 `key`（没装 react 插件，选择器分不清 Fragment）、`key` 用得对不对（`key={index}` 照样过）查不到，仍靠评审与测试。

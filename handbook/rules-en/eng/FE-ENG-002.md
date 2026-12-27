@@ -13,7 +13,7 @@
 
 - **Confusing compilation targets with runtime capabilities**: calling a newer Web API in source (for example certain new standard collection methods or experimental DOM APIs) builds successfully, but an older supported browser throws a `TypeError` directly at runtime, causing a blank core page;
 - **Environment variables crossing the boundary and leaking credentials**: after a developer, for convenience, adds a `VITE_` or `NEXT_PUBLIC_` prefix to a private credential, the secret is published publicly to the CDN with `assets/*.js`, and any user opening developer tools can extract it and abuse the quota or intrude into the backend;
-- **Disordered dependency bloat and supply-chain risk**: introducing, for a few lines of simple formatting or validation logic, a package that has not been updated for years, has unclear licensing, or carries dozens of deep transitive dependencies significantly increases first-screen JS size, slows the build, and expands the security-vulnerability and compliance risk surface.
+- **Disordered dependency bloat and supply-chain risk**: introducing, for a few lines of simple formatting or validation logic, a package that has not been updated for years, has unclear licensing, or carries dozens of deep transitive dependencies significantly increases initial-load JS size, slows the build, and expands the security-vulnerability and compliance risk surface.
 
 ## Positive example
 
@@ -40,11 +40,15 @@ export function readPublicConfig(env: Record<string, string | undefined>): Publi
   ) {
     throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
   }
-  const rawEnv = env.VITE_APP_ENV ?? 'development';
+  // appEnv is likewise required: fail explicitly when missing instead of defaulting to development —
+  // silently labeling a production build that forgot the variable as development is worse than an error
+  const rawEnv = env.VITE_APP_ENV?.trim();
   if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
-    throw new Error(`Unsupported VITE_APP_ENV value: ${rawEnv}`);
+    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);
   }
-  return { apiBaseUrl: parsedUrl.href, appEnv: rawEnv }; // Return normalized values; do not pass the raw strings through
+  // Return the normalized value without a trailing slash (URL.href adds '/' to a pathless base),
+  // so callers building `${apiBaseUrl}/orders` never produce a double slash
+  return { apiBaseUrl: parsedUrl.href.replace(/\/$/, ''), appEnv: rawEnv };
 }
 
 // 2. Runtime feature detection: do not rely on build.target to guess that a browser necessarily has a runtime API
@@ -95,7 +99,7 @@ The negative example above bakes a private secret in plaintext into the front-en
 
 - An application running only in a controlled intranet fixed-kernel container (such as an internal desktop shell with a clearly locked version number) may use the corresponding runtime APIs according to the actually tested fixed kernel version, but the applicable host restriction must still be noted in the architecture documentation.
 - Sensitive-credential isolation for a public client is a security baseline; a server private key must not be injected into front-end public environment variables for development convenience.
-- Pure build-time Node development dependencies do not count toward the browser first-screen bundle size, but their open-source license, Node compatibility range, and supply-chain source reliability must still be checked.
+- Pure build-time Node development dependencies do not count toward the initial browser bundle size, but their open-source license, Node compatibility range, and supply-chain source reliability must still be checked.
 
 ## Verification and coverage boundaries
 

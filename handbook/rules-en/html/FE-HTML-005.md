@@ -2,7 +2,7 @@
 
 Do not put an independent button inside a link, or embed other interactive controls inside a button. Place the heading link and the action button side by side. With delegated listening, match the business action upward from the actual click target, then check the owning row and list. `aria-pressed` expresses state; it cannot be used to identify the favorite action.
 
-Call `preventDefault()` only when taking over the browser's default action, and confirm that the event is cancelable and the listener is not passive. `stopPropagation()` does not cancel navigation, nor does it stop the remaining listeners on the same node in the same round.
+Call `preventDefault()` only when taking over the browser's default action, and confirm that the event is cancelable and the listener is not passive. `stopPropagation()` does not cancel navigation, nor does it stop the remaining listeners on the same node during the same dispatch.
 
 ## Rationale and typical failure consequences
 
@@ -10,16 +10,16 @@ Wrapping a whole row as a link and then embedding a "favorite" button leaves the
 
 ## Positive example
 
-This example handles only the direct favorite button in a direct child row of `#reports`. Clicking the text or the icon both find the button, and Enter and Space generate `click` through the native button. The focus outline is drawn by the browser, and "favorited" only repeats the pressed state without changing the button name.
+This example handles only the favorite button in a direct child row of `#reports`; wrapping the button in a container is fine. Clicking the text or the icon both find the button, and Enter and Space generate `click` through the native button. The focus outline is drawn by the browser. The "Favorited" status text carries `aria-hidden="true"`, so even when shown it is visual only and never enters the button's accessible name; the name stays put and `aria-pressed` carries the state.
 
 ```html
 <ul id="reports">
   <li>
-    <a href="/report/7">七月报表</a>
+    <a href="/report/7">July report</a>
     <button type="button" data-action="favorite" aria-pressed="false">
       <span aria-hidden="true">★</span>
-      <span>收藏</span>七月报表
-      <span aria-hidden="true" data-status hidden>已收藏</span>
+      <span>Favorite</span> the July report
+      <span aria-hidden="true" data-status hidden>Favorited</span>
     </button>
   </li>
 </ul>
@@ -28,8 +28,8 @@ This example handles only the direct favorite button in a direct child row of `#
   reports.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const action = event.target.closest('button[data-action="favorite"]');
-    const row = action?.parentElement;
-    if (!row?.matches('li') || row.parentElement !== reports) return;
+    const row = action?.closest('li');
+    if (!row || row.parentElement !== reports) return; // Direct child rows of #reports only
     const pressed = action.getAttribute('aria-pressed') !== 'true';
     action.setAttribute('aria-pressed', String(pressed));
     action.querySelector('[data-status]').hidden = !pressed;
@@ -39,13 +39,21 @@ This example handles only the direct favorite button in a direct child row of `#
 
 ## Negative example
 
-Using only `button[aria-pressed]` mistakenly catches other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The button below also directly embeds a link.
+Matching only `button[aria-pressed]` also picks up other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The button below also directly embeds a link.
 
 ```html
 <a href="/report/7">
-  七月报表
-  <button type="button" onclick="event.stopPropagation()">收藏</button>
+  July report
+  <button type="button" onclick="event.stopPropagation()">Favorite</button>
 </a>
+<script>
+  // Bad delegation 1: matching on aria-pressed alone also catches other toggles in the row
+  reports.addEventListener('click', (event) => {
+    const action = event.target.closest('button[aria-pressed]');
+    // Bad delegation 2: closest('ul') alone counts actions in a nested ol toward the outer list
+    if (action?.closest('ul') !== reports) return;
+  });
+</script>
 ```
 
 ## Exceptions and non-applicability

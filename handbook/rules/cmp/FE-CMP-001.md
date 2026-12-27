@@ -93,7 +93,7 @@ keywords:
    - 筛选后的列表（`filteredItems`）、命中条数（`matchedCount`）、汇总金额（`totalPrice`）、是否全选（`isAllSelected`）、表单是否可提交（`canSubmit`）以及由 `selectedId` 对应的当前条目对象（`selectedItem`），均必须由源状态派生；
    - **禁止**把同一业务对象同时存放在列表数组与 `selectedItem` 两个独立可变状态中，也**禁止**利用 `useEffect`、`watch`、`effect()` 或 `$effect` 监听源状态变化后再手动 `setState` 同步一份派生副本。
 3. **跨框架统一映射落地**：
-   - **React 19**：在组件渲染体中直接计算（仅在实测存在高计算开销时以 `useMemo` 纯记忆化），对应专项条款见 `FE-REACT-003`；
+   - **React 19**：在组件渲染体中直接计算（仅在实测存在高计算开销时以 `useMemo` 纯记忆化；注意 `useMemo` 只是性能提示，React 可能丢弃其缓存、重新计算，派生函数本身须便宜到可重算且结果不能依赖缓存命中，需要保证性缓存时另建真正的缓存层），对应专项条款见 `FE-REACT-003`；
    - **Vue 3.5+**：使用纯净无副作用的 `computed()`，对应专项条款见 `FE-VUE-001`；
    - **Angular 22**：使用惰性记忆化的 `computed()` Signal，对应专项条款见 `FE-ANG-001`；
    - **Svelte 5**：使用纯声明式 `$derived` / `$derived.by`，对应专项条款见 `FE-SVELTE-001`；`$derived` 可被临时覆写的写法不属于本条推荐路径，覆写即重新引入副本同步问题；
@@ -151,8 +151,9 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
     );
   });
 
-  // 选中详情从全量 rules 派生：被筛选掉后详情仍保留，是否保留由产品定义；
-  // 若产品要求筛掉即清空本页目标，按 FE-CMP-003 的口径在筛选变化时清 selectedRuleId
+  // 选中详情从全量 rules 派生：被筛选掉后详情仍可保留，是否保留由产品定义；
+  // 这与批量操作目标不同——批量目标只算可见行（见 FE-CMP-003），筛掉即不计入。
+  // 若产品要求筛掉即清空详情，在筛选变化时清 selectedRuleId
   const selectedRule =
     state.selectedRuleId === null
       ? null
@@ -199,7 +200,7 @@ export class RedundantExplorerStore {
 ## 例外与不适用条件
 
 - **表单本地编辑草稿**：用户正在编辑尚未提交的表单时，父级传入的初始数据（如 `initialDraft`）代表“编辑起点”而非实时镜像；此时维护本地可编辑副本并在保存时回写权威源属于合理设计，但须以明确命名（`initial*` / `default*`）和受控重置机制界定边界。
-- **高开销纯派生缓存**：若经性能剖析确认某派生计算（如对数万行数据建倒排索引）确实造成交互掉帧，应优先使用框架官方记忆化派生原语（`computed`、`$derived`、`useMemo`），而不是将派生结果降级为靠副作用手动同步的可变副本状态。
+- **高开销纯派生缓存**：若经性能剖析确认某派生计算（如对数万行数据建倒排索引）确实造成交互掉帧，应优先使用框架官方记忆化派生原语（`computed`、`$derived`、`useMemo`），而不是将派生结果降级为靠副作用手动同步的可变副本状态。其中 Vue/Angular `computed` 与 `$derived` 是语义缓存，React `useMemo` 不是：其缓存可能被丢弃，不得依赖它跳过计算来保证正确性或性能下限。
 
 ## 检查方式与覆盖边界
 

@@ -7,7 +7,7 @@ This rule is at the recommended level: cleanup functions and dependency-array co
    - Values directly derivable from existing `props` and `state` should be computed directly during rendering (use `useMemo` when the cost is significant); do not maintain a redundant `state` and then sync-write it with `useEffect`;
    - Actions triggered by explicit interaction such as user clicks and submissions belong in the corresponding event handler; do not take the roundabout route of "change a state in the event -> listen to it in `useEffect` to send a request";
    - When switching the target entity requires resetting sub-form state, prefer resetting the instance by changing the child component `key`, rather than batch-resetting fields manually in `useEffect`.
-3. **Declare a complete, honest dependency array**: all reactive values read in the Effect body (`props`, `state`, and variables and functions derived in the component body) **must** be truthfully listed in the dependency array. Do not suppress `react-hooks/exhaustive-deps` with `eslint-disable` to "make it run only once on mount"; if dependencies trigger unexpected re-runs, refactor by using functional updates `setState((prev) => ...)`, moving constants or pure functions out of the component, or declaring local functions inside the Effect.
+3. **Declare a complete, honest dependency array**: all reactive values read in the Effect body (`props`, `state`, and variables and functions derived in the component body) **must** be truthfully listed in the dependency array. Do not suppress `react-hooks/exhaustive-deps` with `eslint-disable` to "make it run only once on mount"; if dependencies trigger unexpected re-runs, refactor by using functional updates `setState((prev) => ...)`, moving constants or pure functions out of the component, or declaring local functions inside the Effect. Non-reactive logic that only reads the latest value and must not trigger resubscription should, on React 19.2+, be extracted into `useEffectEvent` (an Effect Event): it reads the latest `props`/`state` when the Effect fires, is itself non-reactive, **must not be listed in the dependency array**, and may only be called from inside an Effect — not during rendering, not in event handlers, and not passed to other components or Hooks; versions before 19.2 do not have this API and still list every dependency. When adopting it, confirm the `eslint-plugin-react-hooks` version understands that Effect Events stay out of dependencies, so lint does not demand adding one back.
 4. **Always return a symmetric cleanup function**: any `useEffect` that registers listeners, timers, observers, or third-party instances, or starts async requests, must return a cleanup function (`return () => { ... }`) that undoes the registration or blocks stale responses from writing back via `AbortController` or equivalent stale protection (such as a local `cancelled` flag) — either one suffices; prefer `AbortController` for requests, and use a generation/flag backstop for non-cancellable tasks (following `FE-ASYNC-001` and `FE-PERF-003` together).
 
 ## Rationale and typical failure consequences
@@ -73,7 +73,7 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
 
   return (
     <section data-viewport={viewportWidth}>
-      <p>匹配条目：{visibleItems.length}</p>
+      <p>Matching items: {visibleItems.length}</p>
       <Detail key={ruleId} ruleId={ruleId} />
     </section>
   );
@@ -102,7 +102,7 @@ function Detail({ ruleId }: { ruleId: string }) {
         const payload: unknown = await response.json();
         if (cancelled) return;
         if (!isRuleDetail(payload, ruleId)) {
-          throw new Error('规则详情返回结构无效或与目标编号不匹配');
+          throw new Error('Rule detail response has an invalid structure or mismatched ID');
         }
         setResult({ status: 'ready', detail: payload });
       } finally {
@@ -130,15 +130,38 @@ function Detail({ ruleId }: { ruleId: string }) {
   return (
     <>
       <p role="status">
-        {result.status === 'loading' && '正在加载详情'}
+        {result.status === 'loading' && 'Loading details'}
         {result.status === 'ready' && result.detail.title}
-        {result.status === 'error' && '详情加载失败，请重新加载'}
+        {result.status === 'error' && 'Failed to load details; please reload'}
       </p>
+      {/* aria-disabled rather than disabled: still focusable while loading so focus is not lost; the guard inside reload blocks the click.
+          Do not copy this choice where true disabling (not focusable) is required */}
       <button type="button" aria-disabled={result.status === 'loading'} onClick={reload}>
-        重新加载
+        Reload
       </button>
     </>
   );
+}
+```
+
+Extracting non-reactive logic into an Effect Event (React 19.2+; `createConnection` / `showToast` are excerpted external-system and notification functions): `theme` is read at its latest value only when the connection succeeds and stays out of the dependencies, so switching theme does not reconnect; `roomId` is a reactive dependency, and changing it cleans up and reconnects.
+
+```tsx
+import { useEffect, useEffectEvent } from 'react';
+
+function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
+  const onConnected = useEffectEvent(() => {
+    showToast(`Connected to ${roomId}`, theme);
+  });
+
+  useEffect(() => {
+    const connection = createConnection(roomId);
+    connection.on('connected', () => onConnected());
+    connection.connect();
+    return () => connection.disconnect();
+  }, [roomId]); // onConnected is not a dependency: Effect Events are non-reactive, and listing one is wrong
+
+  return <p>{roomId}</p>;
 }
 ```
 
@@ -193,12 +216,12 @@ export function BadEffectPanel({
 
 ## Exceptions and non-applicability
 
-- **Layout synchronization scenarios**: when DOM layout dimensions must be read synchronously before browser paint to avoid visual jumps (such as measuring Tooltip positioning), `useLayoutEffect` may be used, but exhaustive dependencies and cleanup are still required, and note that `useLayoutEffect` does not run in SSR environments.
+- **Layout synchronization scenarios**: when DOM layout dimensions must be read synchronously before browser paint to avoid visual jumps (such as measuring Tooltip positioning), `useLayoutEffect` may be used, but exhaustive dependencies and cleanup are still required; note that `useLayoutEffect` does not run during SSR, React warns when it is rendered on the server, and the first hydrated frame may jump in layout, so give the server first frame an acceptable placeholder.
 - **Mature fetching library alternatives**: if the business project uses TanStack Query, SWR, or meta-framework server data loading, prefer the framework layer's caching and cancellation mechanisms; there is no need to hand-write network-request `useEffect`s again.
 - **Recommended-level note**: this rule is rated "recommended", allowing redundant Effects to be removed stepwise during legacy-code refactoring transitions, but cleanup involving external subscriptions, timers, or async races in new code must not be omitted.
 
 ## Verification and coverage boundaries
 
 - **Comparison test**. Open B directly, then switch from A to B and let A arrive late. Both paths show only a loading state before B succeeds; after B fails, retry with the keyboard and check button focus and error disappearance. When restoring a draft, switching theme, or navigating forward/back, count save requests; there should be zero. Separately compare SSR and hydration first frames on a narrow screen; measured values appear only after mount. The above are review steps for this section's positive example; sample tests only cover the sample itself.
-- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'warn'` (consistent with this rule's recommended level), verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`.
+- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'warn'` (consistent with this rule's recommended level), verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`. `warn` means CI does not block and the hard sub-requirements have no gate strength: this repository relies on review to clear warnings, and downstream projects that want dependency completeness as a hard gate should raise it to `error` and state the recommended-level positioning clearly — `warn` does not mean ignorable.
 - **Real-browser sample and manual review boundaries (`browser` / `manual`)**: `scripts/verify-examples.mjs` runs the React 19 sample in real Chromium; static rules cannot identify "redundant Effects replaceable by render-phase derivation", nor verify whether out-of-order write-backs are correctly defended after async cleanup, so unit/browser timing tests and manual review are still required.

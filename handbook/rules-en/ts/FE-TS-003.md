@@ -1,6 +1,6 @@
 ## Requirements
 
-Before claiming strict type checking covers an entry point, confirm that the file is within the scope of the actual `tsc -p` project or framework checker. Check the inherited `strict` and `strictNullChecks`, and separately check `noUncheckedIndexedAccess`. This repository's root `tsconfig.json` already declares `strict: true` and `noUncheckedIndexedAccess: true` (`strictNullChecks` is included in the `strict` family), with that file as the configuration evidence; the third item still cannot be inferred from `strict` alone, and checking should take the final options and file list output by `tsc -p <project> --showConfig` as authoritative.
+Before claiming strict type checking covers an entry point, confirm that the file is within the scope of the actual `tsc -p` project or framework checker. Check the inherited `strict` and `strictNullChecks`, and separately check `noUncheckedIndexedAccess`. This repository's root `tsconfig.json` already declares `strict: true` and `noUncheckedIndexedAccess: true` (`strictNullChecks` is included in the `strict` family), but its `include` does not cover the react-next / vue-nuxt samples, so it cannot serve as configuration evidence for them; each sample stands on its own `tsconfig` (react-next, for example, already carries `strict` and `noUncheckedIndexedAccess`). The third item still cannot be inferred from `strict` alone, and checking should take the final options and file list output by `tsc -p <project> --showConfig` as authoritative.
 
 Branch first on values that may be missing, and validate the actual node type when necessary. Using `!`, `as`, or a query method's generic parameter in place of existence and shape checks is forbidden. When the current node is needed after an asynchronous boundary, re-query it or check its mount ownership.
 
@@ -13,14 +13,16 @@ After a redesign, "Retry" changes from a button into a link, yet `querySelector<
 ```ts
 export function disableRetry(root: ParentNode) {
   const node = root.querySelector('[data-retry]');
-  if (!(node instanceof HTMLButtonElement)) throw new Error('缺少重试按钮');
+  // A cross-window (iframe) node needs its own window's constructor; the current window's HTMLButtonElement test would be false
+  const view = node?.ownerDocument.defaultView;
+  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('Missing retry button');
   node.disabled = true;
 }
 
 // Index reads: under noUncheckedIndexedAccess the result includes undefined, so branch first
 export function firstTotal(rows: readonly { totalCents: number }[]): number {
   const first = rows[0];
-  if (first === undefined) throw new Error('缺少首行');
+  if (first === undefined) throw new Error('Missing first row');
   return first.totalCents;
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
@@ -49,4 +51,4 @@ Use `tsc -p tsconfig.app.json --showConfig` to check the target files and option
 
 This repository's type gate covers the files specified by configuration and does not validate all templates and assertion preconditions.
 
-- **Static-check slice (`static`, `partial`)**: `@typescript-eslint/no-non-null-assertion` is enabled only for application source (rule-explorer, react-next, and fixtures) and explicitly off for tests — non-null assertions in `tests/` are mostly fixture preconditions and would only flood the output. A genuinely checkable precondition is registered with a reasoned `eslint-disable`. `as` assertions and `tsconfig` coverage cannot be checked; paired fixtures are in `fixtures/lint/`.
+- **Static checks (`static`, `partial`)**: `@typescript-eslint/no-non-null-assertion` is enabled only for application source (rule-explorer, react-next, and fixtures) and explicitly off for tests — non-null assertions in `tests/` are mostly fixture preconditions and would only flood the output; the vue-sfc block does not enable it, so `!` inside `.vue` files is not caught and relies on review. A genuinely checkable precondition is registered with a reasoned `eslint-disable`. `as` assertions and `tsconfig` coverage cannot be checked; paired fixtures are in `fixtures/lint/`.

@@ -7,7 +7,7 @@ level: 推荐
 chapter: '17'
 domain: ARCH
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -34,7 +34,10 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 画出地址/请求/页面状态各自的裁决方，复测直接打开、刷新、后退恢复与旧请求失效
+    - 画出地址/请求/页面状态各自的裁决方
+    - 复测直接打开与刷新后状态一致
+    - 复测后退恢复不触发重置写回
+    - 复测旧请求失效、不覆盖当前结果
 exceptions:
   allowed: true
   summary: 短暂的未提交搜索词可以只留在组件。

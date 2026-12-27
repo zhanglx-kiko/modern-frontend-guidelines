@@ -7,7 +7,7 @@ level: 推荐
 chapter: '01'
 domain: GEN
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -30,7 +30,7 @@ scope:
 sources:
   - key: google-ts-styleguide
     basis: Google 建议缩小可能抛错的 try 块，便于识别故障来源。
-    boundary: 企业风格参考，不限制函数行数。
+    boundary: 企业风格参考，仅作辅助，不支撑「判断与写入分离」主条款，也不限制函数行数。
   - key: lx-engineering-policy
     basis: 把可重算的判断与写操作分开，按实际完成阶段决定恢复动作。
     boundary: 按副作用归属拆分，允许同一入口负责编排。
@@ -72,7 +72,7 @@ keywords:
 
 按钮可用性、预览和最终提交若依赖同一条件，提取只读判断。时间、权限快照等会改变结果的输入由调用方明确提供。判断函数不应清草稿、发请求、消费额度或弹通知。
 
-把写入放在意图明确的入口。若写入已有成功回执，后续列表刷新失败只重试读取。写入自身超时按 `FE-API-002` 查证结果。
+把写入放在意图明确的入口。若写入已有成功回执，后续列表刷新失败只重试读取，并把刷新失败的原因带出来上报或展示，别只留一个 stale 标志。写入自身超时按 `FE-API-002` 查证结果。
 
 ## 原因与典型错误后果
 
@@ -82,7 +82,13 @@ keywords:
 
 ```ts
 export function canReserve(remaining: number, amount: number) {
-  return Number.isSafeInteger(amount) && amount > 0 && amount <= remaining;
+  return (
+    Number.isSafeInteger(remaining) &&
+    remaining >= 0 &&
+    Number.isSafeInteger(amount) &&
+    amount > 0 &&
+    amount <= remaining
+  );
 }
 
 // 调用方已按 FE-API-002 限制并发，reserve 只在确认成功时兑现。
@@ -94,8 +100,9 @@ export async function reserveAndRefresh(
   try {
     await reload();
     return { receipt, stale: false };
-  } catch {
-    return { receipt, stale: true }; // 显示回执，提供“刷新列表”
+  } catch (error) {
+    // 显示回执，提供“刷新列表”；失败原因保留下来上报，别吞掉
+    return { receipt, stale: true, refreshError: error };
   }
 }
 ```

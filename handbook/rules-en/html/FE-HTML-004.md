@@ -1,8 +1,8 @@
 ## Requirements
 
-When an image carries information or an independent action, its alternative content must convey equivalent information or the action's purpose. Inside a link that already has a complete visible name, a purely decorative image uses `alt=""`. When the image is the only entry point, give the link's purpose. A chart provides the conclusion and obtainable underlying data; do not pile up every coordinate.
+When an image carries information or an independent action, its alternative content must convey equivalent information or the action's purpose. Inside a link that already has a complete visible name, a purely decorative image uses `alt=""`. When the image is the only entry point, give the link's purpose. A chart provides the conclusion and the underlying data in a form people can get at; do not pile up every coordinate. Put the conclusion in the alt and the data in the figcaption, and do not write the same sentence twice, or a screen reader will read it twice in a row.
 
-Provide alternatives according to media type and target level. A pre-recorded synchronized video containing essential speech needs synchronized captions, including non-speech information that affects understanding. Steps conveyed only visually get a supplementary description, and pure audio gets equivalent text.
+Provide alternatives according to media type and target level. A pre-recorded synchronized video containing essential speech needs synchronized captions (1.2.2), including non-speech information that affects understanding; live synchronized media needs real-time captions under 1.2.4 (AA). Steps conveyed only visually get a supplementary description, and when a pre-recorded video's visuals carry information the audio track does not, add audio description or an equivalent media alternative under 1.2.5 (AA), such as a text version covering the on-screen steps; captions alone do not cover that. Pure audio gets equivalent text.
 
 ## Rationale and typical failure consequences
 
@@ -11,14 +11,16 @@ Calling a download icon a "blue arrow" does not explain what happens on activati
 ## Positive example
 
 ```html
-<a href="/report/7"> <img src="/icons/report.svg" alt="" />查看七月报表 </a>
+<a href="/report/7"> <img src="/icons/report.svg" alt="" />View the July report </a>
 <figure>
-  <img src="/charts/q3.svg" alt="七月退款最多，八月起逐月回落" />
-  <figcaption>第三季度退款笔数，七月 12 笔，八月 8 笔，九月 3 笔。</figcaption>
+  <img src="/charts/q3.svg" alt="Refunds peaked in July, then fell month by month from August" />
+  <figcaption>Q3 refund counts: 12 in July, 8 in August, 3 in September.</figcaption>
 </figure>
 <video controls src="/training.mp4">
-  <track kind="captions" src="/training.zh.vtt" srclang="zh" label="简体中文" default />
+  <track kind="captions" src="/training.zh.vtt" srclang="zh" label="Simplified Chinese" default />
 </video>
+<!-- The text version covers the on-screen steps captions cannot convey -->
+<p><a href="/training-transcript">Training video transcript (including on-screen steps)</a></p>
 ```
 
 ## Negative example

@@ -16,6 +16,24 @@ export function findById<T extends { id: string }>(rows: readonly T[], id: strin
 }
 const row = findById([{ id: 'a', totalCents: 45 }], 'a');
 export const amount = row?.totalCents; // number | undefined
+
+// Legitimate generic: the return type is inferred from the caller-supplied parser,
+// which validates at runtime — unlike the negative decode<T>(payload): T, T has a
+// real source and failure has a branch
+export function decodeWith<T>(payload: unknown, parse: (value: unknown) => T): T {
+  return parse(payload);
+}
+export const decoded = decodeWith({ totalCents: 45 }, (value) => {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('totalCents' in value) ||
+    typeof value.totalCents !== 'number'
+  ) {
+    throw new Error('Payload lacks a numeric totalCents');
+  }
+  return { totalCents: value.totalCents };
+});
 ```
 
 ## Negative example
@@ -36,4 +54,4 @@ Type factories or declaration files may need explicit type arguments. If the cal
 
 Call the positive example with an order row and a member row respectively and check that each one's fields are inferable. Passing a row without id should report a type error, and querying a nonexistent identifier should return undefined.
 
-Generic complexity metrics cannot adjudicate API readability, and this repository sets no gate on generic nesting depth.
+Generic complexity metrics cannot tell whether an API reads well, and this repository sets no limit on generic nesting depth.

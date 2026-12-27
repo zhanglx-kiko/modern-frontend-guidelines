@@ -7,7 +7,7 @@ level: 强制
 chapter: '04'
 domain: JS
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -33,7 +33,7 @@ sources:
     boundary: 该规则不保证非标准输入一致。
   - key: ecma-intl-time-zone
     basis: Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。
-    boundary: 格式化无法决定业务日归属。登记版本为 ECMA-402 2027 draft，与本仓其余 2026 口径不一致且未在线核验，1.0 定稿前须统一版本口径后才可作定稿依据。
+    boundary: 格式化无法决定业务日归属。登记为 ECMA-402 13th edition（ECMAScript 2026）正式版，本条只用既有的 timeZone 选项语义。
 verification:
   methods:
     - manual
@@ -72,7 +72,7 @@ keywords:
 
 ## 正文规定
 
-生日等日历日期按约定的日历字段传递，不得无故转成午夜时间点。成交瞬间传带 `Z` 或明确偏移的时间，使用时间戳时写明秒或毫秒。按门店日期查询，明确门店时区及起止边界。
+生日等日历日期按约定的日历字段传递，不得无故转成午夜时间点。成交瞬间传带 `Z` 或明确偏移的时间，使用时间戳时写明秒或毫秒。按门店日期查询，明确门店时区，起止用半开区间 [当日零点, 次日零点)（按门店时区算），夏令时切换日自然是 23 或 25 小时，别拿固定 24 小时去推。
 
 未来预约若按当地钟表时间履约，需同时保留当地日期时间和约定时区。对夏令时切换时跳过或重复的时刻，按业务规则拒绝或让用户确认。不要用固定 24 小时推算每个本地自然日。
 
@@ -87,7 +87,9 @@ keywords:
 export function parseCalendarDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('日期须为 YYYY-MM-DD');
   const [y, m, d] = text.split('-').map(Number);
-  const probe = new Date(Date.UTC(y, m - 1, d));
+  // 不用 Date.UTC(y, ...)：年份 0-99 会被映射到 1900-1999
+  const probe = new Date(0);
+  probe.setUTCFullYear(y, m - 1, d);
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
     throw new RangeError('不是真实日历日');
   }
@@ -97,12 +99,18 @@ export const birthday = parseCalendarDate('2026-01-01'); // 校验后直接绑�
 
 // 带时区未来预约：保留当地钟表时间 + 约定时区，不预先折算成固定偏移瞬间
 export const appointment = {
-  localDateTime: '2026-03-08T02:30:00',
+  localDateTime: '2026-03-08T03:30:00', // 夏令时跳变后的合法时刻
   timeZone: 'America/New_York'
 };
-// 履约前校验：该时刻在当地夏令时跳变中不存在（02:00→03:00），
-// 须拒绝或请用户确认改期；重复时刻（秋季回拨）须让用户选定偏移，
-// 不得静默按某一偏移折算。校验实现由时区库/服务端完成并留测试样本。
+// 履约前校验：不存在的时刻（如同日 02:30，02:00→03:00 跳过）须拒绝或请用户
+// 改期；重复时刻（秋季回拨）须让用户选定偏移，不得静默按某一偏移折算。
+// validateZonedTime 由时区库/服务端注入，返回 'exists' / 'nonexistent' / 'ambiguous'。
+export function assertAppointmentTime(candidate, validateZonedTime) {
+  if (validateZonedTime(candidate) !== 'exists') {
+    throw new RangeError('当地时刻不存在或重复，须用户确认');
+  }
+  return candidate;
+}
 const localDay = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   dateStyle: 'long'

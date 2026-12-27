@@ -7,7 +7,7 @@ level: 强制
 chapter: '04'
 domain: JS
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser

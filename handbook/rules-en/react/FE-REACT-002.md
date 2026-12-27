@@ -3,10 +3,10 @@
 1. **Traditional Hooks must only be called unconditionally at the top level**: when calling `useState`, `useEffect`, `useMemo`, `useCallback`, `useRef`, `useContext`, or any custom `use*` Hook in a React function component or custom Hook, **they must be at the function top level, before all early `return`s**; never place them in an `if` branch, a `for`/`while`/`.map()` loop, a `try/catch/finally` block, or a nested callback.
 2. **Call Hooks only from React functions**: do not call Hooks in ordinary JavaScript utility functions, class component methods, event-handler callbacks, or inside `useMemo`/`useEffect` callback bodies.
 3. **Distinguish the React 19 `use()` API conditional-call exception accurately**:
-   - React 19 `use(Promise | Context)` may be called inside `if` branches, after an early `return`, and inside loops, to read `Context` on demand or unwrap a `Promise` from the server/cache layer;
+   - React 19 `use(Promise | Context)` may be called inside `if` branches, after an early `return`, and inside loops, to read `Context` on demand or unwrap a `Promise` from the server/cache layer; note that reading Context with `use()` is not supported in Server Components, so do not copy this path into a server component;
    - `use()` **must still** be called inside a React function component or custom Hook, not in event handlers or ordinary module functions;
    - Do not use the conditional-call feature of `use()` as an excuse to put traditional Hooks (such as `useContext`, `useState`, or a custom Hook that internally calls traditional Hooks) into conditionals or loops;
-   - When `use()` reads a `Promise`, an outer `<Suspense>` must catch the suspension; when the Promise may reject, an Error Boundary must also catch the failure. Do not repeatedly create an uncached `new Promise` / `fetch()` inside a client render function and pass it directly to `use()`.
+   - When `use()` reads a `Promise`, an outer `<Suspense>` must catch the suspension; when the Promise may reject, an Error Boundary must also catch the failure. Do not repeatedly create an uncached `new Promise` / `fetch()` inside a client render function and pass it directly to `use()`. A Promise left unconsumed by a conditional early return still needs someone to catch its later rejection: whoever creates it in the parent must attach a rejection backstop (for example in the cache layer) instead of relying on a `use()` that never ran (same rule as `FE-TS-001`).
    - **Do not wrap `use()` in `try/catch/finally`**: suspension and rejection are handled by outer boundaries, and expected rejections should first be converted at the resource layer into displayable business results.
 4. **Follow the naming convention**: custom Hooks must be named `use` plus a capital letter (such as `useRuleFilter`); pure utility functions that call no Hook or `use()` internally must not be named starting with `use`.
 
@@ -47,7 +47,8 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
   }
 
   // Valid (official React 19 exception): use(Context) and use(Promise) may be called after an early-return condition
-  // Premise: still inside a React function component, and detailPromise is cached by the parent / passed from the server and protected by Suspense
+  // Premise: still inside a React function component, and detailPromise is cached by the parent / passed from the server and protected by Suspense;
+  // when enabled is false this component does not consume detailPromise, so its rejection must be caught by the parent's cache layer
   const { compact } = use(DensityContext);
   const detail = use(detailPromise);
 
@@ -55,7 +56,7 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
     <article data-compact={compact}>
       <p>{detail.summary}</p>
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)}>
-        {expanded ? '收起' : '展开'}
+        {expanded ? 'Collapse' : 'Expand'}
       </button>
       {expanded && <p>{detail.body}</p>}
     </article>
@@ -77,7 +78,7 @@ interface BrokenPanelProps {
 
 export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
   if (!ruleId) {
-    return <p>未选择规则</p>;
+    return <p>No rule selected</p>;
   }
 
   // Violation 1: calling a traditional Hook after an early return breaks the Hook list order when ruleId goes from empty to non-empty

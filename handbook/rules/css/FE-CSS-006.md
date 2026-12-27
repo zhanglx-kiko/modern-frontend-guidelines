@@ -7,7 +7,7 @@ level: 推荐
 chapter: '03'
 domain: CSS
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser
@@ -39,7 +39,7 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
+    - 在深浅主题下先核对按钮同时获得焦点和选中状态的样子，再禁用，核对焦点去向和选中边框是否还在。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
 exceptions:
   allowed: true
   summary: 没有交互的文本无需模拟悬停状态。
@@ -70,7 +70,7 @@ keywords:
 
 为默认、悬停、键盘焦点、按下和禁用状态分别检查文字、边界和反馈。切换按钮的选中态用语义属性驱动，同时提供形状或文字变化。用控件本身的行为约束禁用，不能只降低透明度。
 
-主题支持“跟随系统”时，仅在该模式读取系统偏好。动效可在 `no-preference` 下增强，关闭动画仍应能完成状态转换和焦点交接。
+主题支持“跟随系统”时，仅在该模式读取系统偏好。动效可在 `no-preference` 下增强，关闭动画仍应能完成状态转换和焦点交接。强制颜色模式（`forced-colors`）下再核一遍边框和焦点轮廓，别只靠背景色区分状态，那个模式下背景色会被系统色接管。
 
 ## 原因与典型错误后果
 
@@ -80,8 +80,8 @@ keywords:
 
 ```css
 .toggle {
-  color: var(--color-text-primary);
-  background: var(--color-surface);
+  color: var(--color-text-primary, #1f2328);
+  background: var(--color-surface, #ffffff);
   /* 预置与选中态同宽边框，切换只改样式/颜色，避免布局位移 */
   border: 4px solid transparent;
 }
@@ -89,7 +89,7 @@ keywords:
   text-decoration: underline;
 }
 .toggle:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring, #0969da);
   outline-offset: 3px;
 }
 .toggle[aria-pressed='true'] {
@@ -98,10 +98,14 @@ keywords:
 }
 .toggle:disabled {
   /* 禁用态同时给文字与背景区别，不只改边框样式或透明度 */
-  color: var(--color-text-disabled);
-  background: var(--color-surface-disabled);
+  color: var(--color-text-disabled, #6e7781);
+  background: var(--color-surface-disabled, #eaeef2);
   border-style: dashed;
   cursor: not-allowed;
+}
+/* 禁用且已选中：选中边框不能被禁用态盖掉 */
+.toggle:disabled[aria-pressed='true'] {
+  border-style: double;
 }
 @media (prefers-reduced-motion: no-preference) {
   .toggle {
@@ -134,6 +138,6 @@ keywords:
 
 ## 检查方式与覆盖边界
 
-在深浅主题下让按钮同时获得焦点和选中状态，再禁用。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
+在深浅主题下先核对按钮同时获得焦点和选中状态的样子，再禁用，核对焦点去向和选中边框是否还在。关闭动画后仅用键盘重做流程，核对焦点与真实动作次数。
 
 本仓没有业务主题状态矩阵的自动截图或读屏验证，需评审实际控件。

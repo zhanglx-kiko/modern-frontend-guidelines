@@ -20,7 +20,7 @@ scope:
     - typescript
     - javascript
   languageVersion: HTML Living Standard
-  browserBaseline: '所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）'
+  browserBaseline: '所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）；command/commandfor 与可定制 select 例外须核对目标引擎是否已实现'
   frameworks: []
   metaFrameworks: []
   scenarios:
@@ -121,7 +121,7 @@ keywords:
 - `type` 处于 `Submit Button` 状态；或
 - `type` 处于 `Auto` 状态、`command` 与 `commandfor` 内容属性**两者均未声明**（任一存在即不满足此项）、且父节点不是 `<select>`。
 
-需要注意的是，**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command` 与 `commandfor` 中任一属性，或父节点为 `<select>`，其在 `Auto` 状态下也不属于提交按钮；其中仅作为 `<select>` 首个元素子节点时才是 inert（惰性），内容模型也只允许该位置，非首位放置本身违规。
+**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command` 与 `commandfor` 中任一属性，或父节点为 `<select>`，其在 `Auto` 状态下也不属于提交按钮；其中仅作为 `<select>` 首个元素子节点时才是 inert（惰性），内容模型也只允许该位置，非首位放置本身违规。
 
 然而在普通业务表单中，一旦开发者在 `<form>` 内忘记为“清空”“取消”“重试”或“筛选切换”按钮写 `type="button"`，这些按钮会落入 `Auto` -> `submit button` 路径，导致以下典型后果：
 
@@ -164,8 +164,8 @@ keywords:
 ## 例外与不适用条件
 
 - 独立于任何 `<form>` 之外且未设置 `form` 属性的工具栏按钮，点击不会触发表单提交，但为了防止后续重构将其移入 `<form>` 时引入隐患，仍推荐显式写明 `type="button"`。
-- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）。
-- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。
+- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）；用之前先确认目标引擎已实现这套机制，未实现的引擎上行为不同。
+- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。可定制 select 同样先核对目标引擎支持情况。
 
 ## 检查方式与覆盖边界
 

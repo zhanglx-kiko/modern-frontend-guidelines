@@ -97,6 +97,7 @@ relatedRules:
   - FE-SSR-001
   - FE-SSR-002
   - FE-ENG-002
+  - FE-SEC-006
 keywords:
   zh:
     - 前端密钥安全
@@ -149,11 +150,31 @@ keywords:
 ```ts
 // 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力
 const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
-// 前缀只允许站内路径：拒绝绝对/协议相对地址，避免 credentials:'same-origin' 预期被静默改变
-if (!rawPrefix.startsWith('/') || rawPrefix.startsWith('//')) {
-  throw new Error('VITE_PUBLIC_API_PREFIX 必须为站内路径');
+// 前缀只允许登记过的站内 API 基址：先按当前源解析再校验。反斜杠（/\host）、协议相对
+// （//host）、内嵌 tab/换行等绕过形态解析后都会暴露为异源，路径穿越（/api/../admin）
+// 解析后不再是登记基址，一律拒绝，避免 credentials:'same-origin' 预期被静默改变。
+const REGISTERED_API_BASES = new Set(['/api']);
+function normalizeApiBase(raw: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw, location.origin);
+  } catch {
+    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');
+  }
+  const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+  if (
+    parsed.origin !== location.origin ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash ||
+    !REGISTERED_API_BASES.has(pathname)
+  ) {
+    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');
+  }
+  return pathname;
 }
-const PUBLIC_API_PREFIX = rawPrefix;
+const PUBLIC_API_PREFIX = normalizeApiBase(rawPrefix);
 
 export async function createCheckoutSession(orderId: string): Promise<Response> {
   return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {
@@ -217,5 +238,5 @@ export async function callThirdPartyDirectlyFromBrowser(
 用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。
 
 - **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`、以及 `target="_blank"` 缺 `noopener`/`noreferrer`（缺哪个报哪个），由选择器拦截，正反例夹具在 `fixtures/lint/`。
-- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）、日志脱敏查不到，本仓也未内置针对任意业务仓库的秘密扫描器。
+- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）、日志脱敏查不到，本仓也未内置针对任意业务仓库的秘密扫描器。站内 API 前缀校验须复测绕过样本：`/\host`、`//host`、含 tab/换行的前缀、`/api/../admin`、带查询串或 fragment 的前缀均应被拒绝。
 - **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）、构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）与客户端日志脱敏单元测试纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。

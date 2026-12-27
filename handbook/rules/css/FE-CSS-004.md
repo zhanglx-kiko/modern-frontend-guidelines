@@ -7,7 +7,7 @@ level: 推荐
 chapter: '03'
 domain: CSS
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - browser

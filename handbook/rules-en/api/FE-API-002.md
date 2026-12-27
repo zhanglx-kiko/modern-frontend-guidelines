@@ -24,7 +24,7 @@
 
 ## Positive example
 
-This example agrees that `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example agrees an idempotency key must be at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest corresponding to used keys with a retention period (default 10 minutes, which must not exceed the server idempotency promise's validity period, with expiry cleanup), preventing same-key payload swapping without retaining bodies long-term. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server idempotency promise's validity period, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
+This example agrees that `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example agrees an idempotency key must be at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest and first-registration time for used keys, with a retention period (default 10 minutes, which must not exceed the server idempotency promise's validity period). Expiry is fixed at first registration and retries never extend it; after expiry, resubmitting the same key is blocked and must reconcile first and then use a new key — once the server commitment lapses, a same-key resend may be treated as a new intent and stored twice, so the local record must not renew itself through retries. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server idempotency promise's validity period, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -60,8 +60,13 @@ export async function fetchAndReadTextWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
-  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args)
-): Promise<{ readonly response: Response; readonly rawText: string }> {
+  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args),
+  acceptHeaders?: (response: Response) => boolean
+): Promise<{
+  readonly response: Response;
+  readonly rawText: string;
+  readonly headersRejected: boolean;
+}> {
   const controller = new AbortController();
   const externalSignal = init.signal;
   let stage: TimeoutStage = 'headers';
@@ -83,9 +88,14 @@ export async function fetchAndReadTextWithTimeout(
       fetchImpl(url, { ...init, signal: controller.signal }),
       stopped
     ]);
+    // Header contract (e.g. media type) is checked before reading the body (with FE-API-001); a mismatch is not read
+    if (acceptHeaders && !acceptHeaders(response)) {
+      response.body?.cancel().catch(() => undefined);
+      return { response, rawText: '', headersRejected: true };
+    }
     stage = 'body';
     const rawText = await Promise.race([response.text(), stopped]);
-    return { response, rawText };
+    return { response, rawText, headersRejected: false };
   } finally {
     clearTimeout(timerId);
     externalSignal?.removeEventListener('abort', onExternalAbort);
@@ -150,7 +160,10 @@ export function createOrderSubmitter(
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
-  const intents = new Map<string, { readonly digest: string; readonly expiresAt: number }>();
+  const intents = new Map<
+    string,
+    { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }
+  >();
   const digestOf = (body: string): string => {
     // This example uses a length+FNV digest to avoid retaining the request body long-term; in production use a collision-resistant digest (e.g. SHA-256)
     let hash = 0x811c9dc5;
@@ -160,11 +173,7 @@ export function createOrderSubmitter(
     }
     return `${body.length}:${(hash >>> 0).toString(16)}`;
   };
-  const pruneIntents = (now: number): void => {
-    for (const [key, entry] of intents) {
-      if (entry.expiresAt <= now) intents.delete(key);
-    }
-  };
+  // Intent records live as long as the submitter (form): expired ones stay as tombstones blocking same-key reuse
   let inFlight = false;
 
   return {
@@ -176,8 +185,10 @@ export function createOrderSubmitter(
         return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' };
       }
 
+      inFlight = true; // Set before serialization, so a re-entrant payload toJSON cannot bypass the guard
       const externalSignal = callOptions.signal;
       if (externalSignal?.aborted) {
+        inFlight = false;
         return {
           status: 'aborted',
           reason: externalSignal.reason,
@@ -186,7 +197,6 @@ export function createOrderSubmitter(
       }
 
       const trimmedKey = callOptions.idempotencyKey?.trim() ?? '';
-      const safeToRetryWithSameKey = serverIdempotencyGuaranteed && trimmedKey.length >= 8;
 
       // Staged (with FE-API-001): serialization and header construction finish before the request is sent;
       // errors thrown there (circular references, BigInt, invalid header values) are request-error — the request was never sent and must never be judged an unconfirmed network outcome
@@ -195,23 +205,42 @@ export function createOrderSubmitter(
       try {
         body = JSON.stringify(payload);
         if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;
-        new Headers(headers); // Validate header values; invalid ones throw here instead of landing in the network catch
+        new Request(submitUrl, { method: 'POST', headers, body }); // Pre-check URL and headers together: an invalid URL throws here as request-error, never reaching the network catch (Node requires an absolute URL)
       } catch {
+        inFlight = false;
         return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };
       }
 
-      pruneIntents(Date.now());
+      const now = Date.now();
+      let intentExpiresAt = 0;
       if (trimmedKey.length > 0) {
         const existing = intents.get(trimmedKey);
         if (existing && existing.digest !== digestOf(body)) {
+          inFlight = false;
           return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
         }
-        intents.set(trimmedKey, { digest: digestOf(body), expiresAt: Date.now() + intentTtlMs });
+        if (existing && existing.expiresAt <= now) {
+          // The server idempotency commitment may have lapsed: resending the same key could be treated as a new intent and stored twice; reconcile first, then use a new key
+          inFlight = false;
+          return {
+            status: 'intent-conflict',
+            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
+          };
+        }
+        if (!existing) {
+          // Expiry is fixed at first registration; retries never extend it — local retention must not renew itself indefinitely
+          intents.set(trimmedKey, {
+            digest: digestOf(body),
+            firstSeenAt: now,
+            expiresAt: now + intentTtlMs
+          });
+        }
+        intentExpiresAt = intents.get(trimmedKey)!.expiresAt;
       }
-
-      inFlight = true;
+      const safeToRetryWithSameKey =
+        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > now;
       try {
-        const { response, rawText } = await fetchAndReadTextWithTimeout(
+        const { response, rawText, headersRejected } = await fetchAndReadTextWithTimeout(
           submitUrl,
           {
             method: 'POST',
@@ -221,7 +250,16 @@ export function createOrderSubmitter(
             signal: externalSignal
           },
           timeoutMs,
-          fetchImpl
+          fetchImpl,
+          (res) => {
+            // Media type is checked only for the agreed receipt statuses, before reading the body (with FE-API-001)
+            if (res.status !== 201 && res.status !== 422) return true;
+            const mediaType = (res.headers.get('content-type') ?? '')
+              .split(';', 1)[0]
+              ?.trim()
+              .toLowerCase();
+            return mediaType === 'application/json' || mediaType?.endsWith('+json') === true;
+          }
         );
 
         // Compliant point 2: 5xx (including 503) and unagreed non-success statuses are never classified as "definitely not executed"
@@ -237,6 +275,16 @@ export function createOrderSubmitter(
           };
         }
 
+        if (headersRejected) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
+          };
+        }
+
         // Compliant point 3: verify status code and receipt as a pair; 204 or another unexpected 2xx must not be blindly treated as confirmed creation
         if ((response.status !== 201 && response.status !== 422) || rawText.trim().length === 0) {
           return {
@@ -245,21 +293,6 @@ export function createOrderSubmitter(
             httpStatus: response.status,
             safeToRetryWithSameKey,
             message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
-          };
-        }
-
-        // Check the media type before parsing the receipt (with FE-API-001): a non-JSON response must not be parsed as a receipt even if the status code matches
-        const mediaType = (response.headers.get('content-type') ?? '')
-          .split(';', 1)[0]
-          ?.trim()
-          .toLowerCase();
-        if (mediaType !== 'application/json' && !mediaType?.endsWith('+json')) {
-          return {
-            status: 'outcome-uncertain',
-            reason: 'unexpected-response',
-            httpStatus: response.status,
-            safeToRetryWithSameKey,
-            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 

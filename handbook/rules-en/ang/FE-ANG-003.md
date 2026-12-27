@@ -2,7 +2,7 @@
 
 When rendering dynamic line items with `@for`, provide a unique and stable tracking field for each line item. The same product can have multiple records, so the product number cannot be used as the row number. A newly created row is assigned a local key once when added to the draft, the persistent ID backfilled by the server is stored in another field, and a copied row is assigned a new key.
 
-When switching the editing target, the parent explicitly provides the new value, or the editor handles the draft according to a determined input change. Do not mutate the tracking field in place to force component destruction and recreation.
+When switching the editing target, the parent explicitly provides the new value, or the editor handles the draft in response to a change of row identity (`lineKey`); a new object reference with the same `lineKey` (server backfill, list rebuild) is not a row change and must not reset a draft being edited. Do not mutate the tracking field in place to force component destruction and recreation.
 
 ## Rationale and typical failure consequences
 
@@ -20,17 +20,20 @@ Duplicate keys make multiple rows correspond to the same identity. When tracking
 }
 ```
 
-The editor explicitly resets the draft and validation by input identity, without relying on track-field changes or constructor re-runs:
+The editor explicitly resets the draft and validation by row identity (`lineKey`), without relying on track-field changes or constructor re-runs, and without keying on object reference — a new object with the same key keeps the draft:
 
 ```ts
-// Inside app-quantity (fragment): when the line identity changes, the draft returns to the new row's value and validation is cleared
+// Inside app-quantity (fragment): when lineKey changes, the draft returns to the new row's value and validation is cleared
 readonly line = input.required<Line>();
+// Keyed by lineKey: a new object with the same key does not reset; only a real row change
+// restores the new row's value and clears validation. The computation reads the current
+// value via untracked, so a line reference change alone cannot trigger recomputation.
 readonly draft = linkedSignal({
-  source: this.line,
-  computation: (line) => line.quantity
+  source: () => this.line().lineKey,
+  computation: () => untracked(() => this.line().quantity)
 });
 readonly error = linkedSignal({
-  source: this.line,
+  source: () => this.line().lineKey,
   computation: () => null as string | null
 });
 ```

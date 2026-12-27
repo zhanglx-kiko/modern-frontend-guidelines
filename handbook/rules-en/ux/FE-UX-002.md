@@ -33,7 +33,7 @@ The invitation page has only one instance. The request adapter `sendInvite(email
 
 ```html
 <form id="invite" novalidate>
-  <label for="email">工作邮箱（必填）</label>
+  <label for="email">Work email (required)</label>
   <input
     id="email"
     name="email"
@@ -43,10 +43,10 @@ The invitation page has only one instance. The request adapter `sendInvite(email
     aria-describedby="email-error"
   />
   <p id="email-error" hidden></p>
-  <button type="submit">发送邀请</button>
+  <button type="submit">Send invitation</button>
 </form>
 <p id="feedback" role="status"></p>
-<a href="/invitations">查看邀请记录</a>
+<a href="/invitations">View invitation records</a>
 ```
 
 ```js
@@ -74,7 +74,12 @@ function bindInviteForm(form, sendInvite) {
     event.preventDefault();
     if (busy || !canSend) return;
     if (!email.validity.valid) {
-      describe('请输入工作邮箱，例如 name@example.com');
+      // Say empty and malformed separately, so the user knows which it is
+      describe(
+        email.value.trim() === ''
+          ? 'Work email is required; please enter it'
+          : 'Enter a work email, e.g. name@example.com'
+      );
       email.focus();
       return;
     }
@@ -84,16 +89,16 @@ function bindInviteForm(form, sendInvite) {
     email.readOnly = true;
     form.setAttribute('aria-busy', 'true');
     submit.setAttribute('aria-disabled', 'true');
-    status.textContent = '正在发送邀请…';
-    const pending = '发送结果未确认，请先查看邀请记录。';
+    status.textContent = 'Sending invitation…';
+    const pending = 'Send outcome unconfirmed; check the invitation records first.';
     try {
       const result = await sendInvite(email.value);
       if (!active) return;
       if (result.kind === 'created') {
-        status.textContent = '邀请已创建，可查看邀请记录。';
+        status.textContent = 'Invitation created; see the invitation records.';
       } else if (result.kind === 'rejected') {
         canSend = true;
-        status.textContent = result.message || '未发送，请核对输入。';
+        status.textContent = result.message || 'Not sent; check your input.';
         if (result.emailError) {
           describe(result.emailError);
           if (form.contains(document.activeElement)) email.focus();
@@ -122,7 +127,7 @@ function bindInviteForm(form, sendInvite) {
 }
 ```
 
-Here only one invitation is demonstrated. Only on receiving an explicit rejection is modification and resubmission allowed. When the outcome is unclear, investigating the original record and initiating the next independent invitation belong to subsequent flows; it cannot be inferred from clearing the form that the invitation was not created.
+Here only one invitation is demonstrated. Only on receiving an explicit rejection is modification and resubmission allowed. The submit button staying `aria-disabled` after success or an unknown outcome is a single-instance terminal state, and the status region already explains why (created / outcome unconfirmed); a form that can send again must re-enable the button once the terminal state is confirmed and say so — do not copy permanent disabling as a template. When the outcome is unclear, investigating the original record and initiating the next independent invitation belong to subsequent flows; it cannot be inferred from clearing the form that the invitation was not created.
 
 ## Negative example
 
@@ -137,10 +142,10 @@ function bindInviteForm(form, sendInvite) {
       const result = await sendInvite(form.elements.namedItem('email').value);
       if (result.kind === 'rejected') {
         form.reset();
-        status.textContent = '参数错误';
+        status.textContent = 'Invalid parameters';
       }
     } catch {
-      status.textContent = '发送失败，请重新发送';
+      status.textContent = 'Send failed; please send again';
     }
   });
 }

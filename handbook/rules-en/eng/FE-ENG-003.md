@@ -11,7 +11,7 @@ A development machine continuing to use old dependencies may mask clean-install 
 ## Positive example
 
 ```text
-Dependency evaluation record (fill-in template; leave a trace item by item when adding/upgrading)
+Dependency evaluation record (fill-in template; record each item when adding/upgrading; fill the trial line only if a candidate was actually tried — when keeping the existing dependency without a trial, say so instead of copying a passing comparison)
 Need and gap: the existing amount column shows currency by language; the current formatter lacks offline exchange rates
 Candidate and source: <package@version / official repository>; alternative: reuse the existing formatter
 License: <license>; transitive-dependency licenses <list>; obligations when distributing with the artifact <conclusion>
@@ -36,6 +36,6 @@ An independent tool experiment may first compare candidates in an isolated envir
 
 ## Verification and coverage boundaries
 
-Install from an empty install directory according to the target lock, check the newly added packages, peer dependencies, and static assets, then compare the development and production builds with the same set of boundary data. After simulating a withdrawal, re-run the entry points.
+Install from an empty install directory according to the target lock, check the newly added packages, peer dependencies, and static assets, then compare the development and production builds with the same set of boundary data. After simulating a rollback, re-run the entry points.
 
-This repository's lock reconciliation can only verify the in-repository manifest; project trade-offs, maintenance status, and licensing need separate review.
+This repository's lockfile check can only verify the in-repository manifest; project trade-offs, maintenance status, and licensing need separate review.

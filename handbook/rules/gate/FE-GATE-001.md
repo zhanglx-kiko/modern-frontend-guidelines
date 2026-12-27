@@ -107,6 +107,7 @@ verification:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
       configRef: eslint.config.mjs
+      optionsSummary: "'error'（含 void 场景；ignoreVoid/ignoreIIFE 取有效配置全量值）"
       severity: error
       requireTypeInfo: true
       targetScopes:
@@ -131,23 +132,28 @@ export interface DerivedCheckerMapping {
   readonly tool: string;
   readonly ruleKey: string;
   readonly configRef: string;
+  readonly optionsSummary?: string;
   readonly severity: string;
   readonly requireTypeInfo?: boolean;
   readonly targetScopes: readonly string[];
   readonly targetPaths?: readonly string[];
+  readonly fixtures: readonly string[];
   readonly coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
 }
 
-// 派生时保留全部关键字段，禁止丢弃 configRef/severity/targetScopes 后再靠下游猜测
+// 派生时保留全部关键字段，禁止丢弃 configRef/optionsSummary/severity/targetScopes/fixtures 后再靠下游猜测——
+// 丢了 optionsSummary，下游就不知道必需选项，与 FE-GATE-002 的选项探针衔接不上
 export function extractCheckerMappings(
   rules: readonly {
     id: string;
     verification: {
       coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
+      fixtures: readonly string[];
       checkers: readonly {
         tool: string;
         ruleKey: string;
         configRef: string;
+        optionsSummary?: string;
         severity: string;
         requireTypeInfo?: boolean;
         targetScopes: readonly string[];
@@ -162,10 +168,12 @@ export function extractCheckerMappings(
       tool: chk.tool,
       ruleKey: chk.ruleKey,
       configRef: chk.configRef,
+      optionsSummary: chk.optionsSummary,
       severity: chk.severity,
       requireTypeInfo: chk.requireTypeInfo,
       targetScopes: chk.targetScopes,
       targetPaths: chk.targetPaths,
+      fixtures: rule.verification.fixtures,
       coverage: rule.verification.coverage
     }))
   );

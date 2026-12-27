@@ -1,8 +1,8 @@
 ## Requirements
 
-Decide who stores the current value. An editable controlled text box provides a string `value` from the first frame, a checkbox provides a boolean `checked`, and the new DOM value is received synchronously inside `onChange`. A wrapper component hands the value and the change callback to the same owner. If editing is allowed before async backfill arrives, judge per field whether it may still be overwritten (for draft conflict handling, see `FE-CMP-004`). Other controls follow the same pattern: `select`/`textarea` use a string `value`, and a radio group uses `checked` to express the selected item; a `file` input cannot be controlled (the browser does not allow setting its value programmatically), so only read `files` and reset with `key`. With per-keystroke synchronous write-back, the parent must not transform the value during IME composition (such as forcing uppercase or stripping spaces), or it will break Chinese composition; put transformations on blur or submission.
+Decide who stores the current value. An editable controlled text box provides a string `value` from the first frame, a checkbox provides a boolean `checked`, and the new DOM value is received synchronously inside `onChange`. A wrapper component hands the value and the change callback to the same owner. If editing is allowed before async backfill arrives, judge per field whether it may still be overwritten (for draft conflict handling, see `FE-CMP-004`). Other controls follow the same pattern: `select`/`textarea` use a string `value` (`select multiple` takes an array of strings, and `input`/`select` values may also be numbers), and a radio group uses `checked` to express the selected item; a `file` input cannot be controlled (the browser does not allow setting its value programmatically), so only read `files`, and clear it by setting `value` to an empty string or resetting with `key`. IME composition rule (same as `FE-CMP-002` and `FE-VUE-001`): the parent must not transform input per keystroke (such as trim/uppercase) and write it back; apply transforms on blur or submit. When external sync is truly needed, the component tracks composition state, does not write back into the input during composition, and syncs the latest external value after composition ends.
 
-Separate normalization, remote duplicate checking, and slow list updates from per-keystroke write-back. When render priority needs lowering, let the slow subtree consume the `useDeferredValue` result, together with a component boundary that can skip duplicate rendering. Where request count and timing are involved, add debouncing and stale protection separately.
+Separate normalization, remote duplicate checking, and slow list updates from per-keystroke write-back. When render priority needs lowering, let the slow subtree consume the `useDeferredValue` result, together with a component boundary that can skip duplicate rendering; defer multiple filter parameters as one object, not just one of them with the rest passed synchronously, or the slow list renders a parameter combination that never existed. Where request count and timing are involved, add debouncing and stale protection separately.
 
 ## Rationale and typical failure consequences
 
@@ -10,7 +10,7 @@ Waiting for the interface to return before writing back may make React restore t
 
 ## Positive example
 
-The parent initializes the keyword to `''` and the out-of-stock toggle to `false`, passing the corresponding state updaters directly to the filter bar. `useDeferredValue` and `SlowResultList` (a slow subtree already wrapped in `memo`) are imported/defined by the parent module; this is an excerpt.
+The parent initializes the keyword to `''` and the out-of-stock toggle to `false`, passing the corresponding state updaters directly to the filter bar. `useMemo` / `useDeferredValue` and `SlowResultList` (a slow subtree already wrapped in `memo`) are imported/defined by the parent module; this is an excerpt, and `aria-busy` sits on the `section` wrapping the slow list so it truly reaches the DOM.
 
 ```tsx
 type Filters = {
@@ -21,20 +21,29 @@ type Filters = {
 };
 
 function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
-  // Expensive results update separately: the input reads the synchronous query, the slow list reads the deferred value, so per-keystroke input is not blocked by slow rendering
-  const deferredQuery = useDeferredValue(query);
-  const isStale = deferredQuery !== query;
+  // Defer the filter parameters as one object: deferring only query while passing missing
+  // synchronously would render the slow list with old query + new missing, a combination that never existed
+  const filters = useMemo(() => ({ query, missing }), [query, missing]);
+  const deferredFilters = useDeferredValue(filters);
+  const isStale = deferredFilters !== filters;
   return (
     <>
       <label>
-        品名
-        <input value={query} onChange={(e) => setQuery(e.target.value)} />
+        Product name
+        {/* Pass keystrokes through untransformed; normalization such as trim happens on blur, never as a write-back during composition */}
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onBlur={() => setQuery(query.trim())}
+        />
       </label>
       <label>
         <input type="checkbox" checked={missing} onChange={(e) => setMissing(e.target.checked)} />
-        只看缺货
+        Out of stock only
       </label>
-      <SlowResultList query={deferredQuery} missing={missing} aria-busy={isStale} />
+      <section aria-busy={isStale}>
+        <SlowResultList query={deferredFilters.query} missing={deferredFilters.missing} />
+      </section>
     </>
   );
 }
@@ -44,7 +53,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
 
 ```tsx
 <input
-  aria-label="品名"
+  aria-label="Product name"
   value={query || undefined}
   onChange={(event) => {
     const next = event.target.value;

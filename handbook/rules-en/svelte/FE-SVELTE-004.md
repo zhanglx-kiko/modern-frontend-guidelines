@@ -1,6 +1,6 @@
 ## Requirements
 
-In Runes components, mark fields the parent truly needs synchronized as `$bindable`. The parent connects the editable draft value with `bind:`. Actions such as cancel, apply, or send go to the owner through callbacks, avoiding the child directly rewriting the business object saved by the parent.
+In Runes components, mark fields the parent truly needs kept in sync as `$bindable`. The parent connects the editable draft value with `bind:`. Actions such as cancel, apply, or send go to the owner through callbacks, avoiding the child directly rewriting the business object saved by the parent.
 
 ## Rationale and typical failure consequences
 
@@ -8,7 +8,7 @@ A child binding an ordinary object property to an input looks like merely editin
 
 ## Positive example
 
-The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName} />`, and `restoreSavedName` only reassigns the saved name to the draft.
+The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName} />` (the parent's `draftName` must be declared with `$state` for the binding to write back), and `restoreSavedName` only reassigns the saved name to the draft.
 
 ```svelte
 <script lang="ts">
