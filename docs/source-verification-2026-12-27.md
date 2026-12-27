@@ -9,11 +9,11 @@
 
 ## 值得动一下登记的几条
 
-重定向这 6 条，建议把登记 URL 换成落点，省得以后每次核验都要多跳一遍：
+以下 6 条有重定向。TanStack 的两篇指南需要保留版本路径，其余链接可按最终落点复核。
 
 - `owasp-xss-prevention`：owasp.org/www-community/attacks/xss/ 跳了 3 次，最后落在 https://community.owasp.org/attacks/xss/ ，页面还是那篇 XSS 总览，Overview、How to Protect Yourself 都在，撑得住引它的规则。换新地址就行。
 - `mdn-prefers-reduced-motion`：MDN 把路径挪到了 https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion ，内容没变。
-- `tanstack-query-keys`、`tanstack-query-invalidation`：登记写的是 /query/v5/，现在会跳到 /query/latest/。今天 latest 还是 v5，内容对得上；但哪天 TanStack 发 v6，这两条就会悄悄指向新版，跟登记里写的「TanStack Query v5」对不上。建议要么接受 latest 并改掉版本说法，要么找个能钉住 v5 的地址——我没找到不跳转的 v5 地址，这条留给协调者拿主意。
+- `tanstack-query-keys`、`tanstack-query-invalidation` 保留 `/query/v5/`。2026-12-27 复核时，[React Query](https://registry.npmjs.org/@tanstack%2Freact-query) 和 [Query Core](https://registry.npmjs.org/@tanstack%2Fquery-core) 的 npm 最新版均为 `5.108.11`，发布记录里没有 v6。两篇指南都跳到 `/query/latest/`，页面均标为 React v5。前者要求把影响查询结果的变量放入查询键，后者区分标记过期和后台重取。发布 v6 或页面版本变化时，重查两处落点和 `FE-CMP-005` 引用的段落，再更新登记。
 - `json-schema-draft-07-validation`：只是把 .html 后缀跳没了，落点 https://json-schema.org/draft-07/draft-handrews-json-schema-validation-01 ，锚点 #rfc.section.6.3.2 还在。换不换都行。
 - `npm-cli-ci`：就差个结尾斜杠，落点 https://docs.npmjs.com/cli/v11/commands/npm-ci/ 。同上，可换可不换。
 

@@ -63,7 +63,8 @@
 4. **工具基础配置不计入正式规则数**：`@eslint/js` / `typescript-eslint` recommended 其余条目与 `stylelint.config.mjs` 的基础语法规则仅作工具卫生保障，不充当正式手册条款计数。已升正式登记的 `ban-ts-comment` / `no-loss-of-precision` / `no-async-promise-executor` 在各源码块显式写死并补齐 tsx/vue 作用域，不再靠 recommended 间接生效。
 5. **双向一致性与 `CI=true` 内存探针**：
    - `npm run verify:fixtures` 直接从 `handbook/` 读取静态检查器映射，校验 `manifest.json` 双向完整性、源码类别覆盖（`app-ts`、`unit-test-ts`、`node-js-scripts`、`app-css`、`react-tsx`、`vue-sfc`、`angular-ts`、`svelte-sfc`、`repo-root`，含切片检查器显式登记的 `excludedScopes`）、默认 `stylelint.config.mjs` 不得忽略合规 CSS 夹具，以及普通环境与 `CI=true` 下使用独立内存 `ts.Program` 的零落盘生产探针诊断。`warn` 级检查器按登记严重度核对：ESLint 诊断 severity 1，Stylelint 登记 `warn` 对应诊断 `warning`。
-   - 未启用项（试跑后明确不启用，避免误报或重复报告）：`outline: none` 选择器、typescript-eslint `strict-boolean-expressions`、图标按钮选择器、jsx-a11y（peer 未支持 ESLint 10，强装违反 `FE-ENG-001`；待上游放宽 peer 后按子集评估接入，JSX 侧暂靠选择器切片）、`no-script-url`（与 `javascript:` href 选择器双报）。`exactOptionalPropertyTypes` 已在根配置、夹具配置、各框架样板与下游基座启用，不在此列。
+   - 2026-12-27 核对 [npm 发布记录](https://registry.npmjs.org/eslint-plugin-jsx-a11y/6.10.2)，最新版 `eslint-plugin-jsx-a11y@6.10.2` 声明的 ESLint peer 范围为 `^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9`。本仓使用 ESLint 10.17.0，按 `FE-ENG-001` 保留现有 JSX 选择器。等上游支持 ESLint 10 后，先用正反例检查候选规则对 spread 属性的处理和重复诊断，再决定启用哪些规则。
+   - 试跑后因误报或重复诊断暂未启用的检查有 `outline: none` 选择器、typescript-eslint `strict-boolean-expressions`、图标按钮选择器和 `no-script-url`（与 `javascript:` href 选择器双报）。根配置、夹具配置、各框架样板与下游基座均已启用 `exactOptionalPropertyTypes`。
 
 ---
 
