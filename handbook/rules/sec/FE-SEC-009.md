@@ -62,6 +62,12 @@ keywords:
     - token打到日志
     - token打出来
     - 日志里有token
+    - token原文
+    - 打印token
+    - 明文令牌
+    - 上报令牌
+    - 日志泄露
+    - 日志明文
   en:
     - log redaction
     - telemetry redaction

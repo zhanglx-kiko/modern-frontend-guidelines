@@ -67,6 +67,10 @@ keywords:
     - 对象URL
     - 资源释放
     - 文件预览
+    - 下载后内存增长
+    - 下载后内存
+    - 重复下载
+    - 下载链接失效
   en:
     - file download
     - export report

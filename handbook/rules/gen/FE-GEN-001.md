@@ -88,6 +88,10 @@ keywords:
     - 默认值回退
     - nullish
     - 零值丢失
+    - 默认值覆盖
+    - 变成默认值
+    - 零值被替换
+    - 空串被替换
   en:
     - nullish coalescing
     - logical or

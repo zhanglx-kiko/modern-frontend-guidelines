@@ -42,6 +42,36 @@ function readSpecification(id) {
   throw new Error('Missing specification or section boundary for ' + id);
 }
 
+// Chinese text often touches an API or framework name without a space. ASCII
+// identifiers still need both boundaries (e.g. "any" must not match "company").
+function containsSignal(text, signal) {
+  if (!signal) return false;
+  for (let i = text.indexOf(signal); i >= 0; i = text.indexOf(signal, i + 1)) {
+    const end = i + signal.length;
+    if (/^[a-z0-9]/.test(signal) && /[a-z0-9]/.test(text[i - 1] ?? '')) continue;
+    if (/[a-z0-9]$/.test(signal) && /[a-z0-9]/.test(text[end] ?? '')) continue;
+    return true;
+  }
+  return false;
+}
+
+// Allow a short insertion between two parts of a Chinese keyword, such as
+// 表单…提交. Never join across punctuation, reverse the parts or match one alone.
+function matchesAcrossGap(clauses, keyword) {
+  if (!/^[\u4e00-\u9fff]{4,10}$/u.test(keyword)) return false;
+  for (let cut = 2; cut <= keyword.length - 2; cut++) {
+    const left = keyword.slice(0, cut);
+    const right = keyword.slice(cut);
+    for (const clause of clauses) {
+      for (let i = clause.indexOf(left); i >= 0; i = clause.indexOf(left, i + 1)) {
+        const after = i + left.length;
+        if (clause.slice(after, after + 12 + right.length).includes(right)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 if (process.argv[2] === '--spec') {
   if (process.argv.length !== 4)
     throw new Error('Usage: node scripts/lookup.mjs --spec FE-XXX-001');
@@ -89,7 +119,7 @@ if (process.argv[2] === '--spec') {
       .filter((aliases) =>
         aliases.some((alias) => {
           const normalizedAlias = alias.replace(/[._/-]+/g, ' ').replace(/\s+/g, ' ');
-          return queryText.includes(` ${normalizedAlias} `);
+          return containsSignal(queryText, normalizedAlias);
         })
       )
       .map((aliases) => aliases[0])
@@ -103,7 +133,13 @@ if (process.argv[2] === '--spec') {
   // 覆盖 only ever partial-matches compounds (旧结果覆盖, 样式覆盖), so it is
   // demoted the same way and needs a specific companion term to rank.
   const genericTerms = new Set(['覆盖', '图片', 'overflow', '翻页']);
+  let exactSignal = false;
   const hits = [];
+  const sentences = [];
+  const hasLongText = (text) => (text.match(/\p{Script=Han}/gu) ?? []).length >= 6;
+  const longClause = terms.some(hasLongText);
+  const sentenceLike = /\s/u.test(rawQuery) || hasLongText(rawQuery);
+  const singleSignal = terms.length === 1 && terms[0] === rawQuery;
   for (const rule of rules) {
     const { id, titleZh, titleEn, level, codeSignals, keywordsZh, keywordsEn, scope } = rule;
     const scopedFrameworks = [...scope.frameworks, ...scope.metaFrameworks].map((framework) =>
@@ -122,6 +158,7 @@ if (process.argv[2] === '--spec') {
       s.toLowerCase()
     );
     const scores = terms.map((t) => {
+      if (sentenceLike && t.length === 1 && /\p{Script=Han}/u.test(t)) return 0;
       const partialWords = t === 'next' ? words.filter((word) => !word.includes('next')) : words;
       // ASCII terms must match on a word boundary so short generic terms
       // (key/index/props) do not hit keyboard/noUncheckedIndexedAccess.
@@ -146,6 +183,7 @@ if (process.argv[2] === '--spec') {
                 : 1
               : 0;
     });
+    if (singleSignal && scores[0] >= 6) exactSignal = true;
     // Single-character terms are too generic to rank on: keep them as weak hints.
     let score = scores.reduce((sum, n, i) => sum + n * ([...terms[i]].length === 1 ? 0.25 : 1), 0);
     // Co-occurrence is stronger evidence than one exact generic word: a rule
@@ -156,13 +194,11 @@ if (process.argv[2] === '--spec') {
     // Without an explicit framework in the query, framework-scoped rules rank
     // below generic ones instead of crowding them out; they still show.
     if (!explicitFrameworks.size && scopedFrameworks.length) score *= 0.5;
-    if (!score) continue;
     const target = [...scope.frameworks, ...scope.metaFrameworks]
       .map((f) => [f.name, f.version].join(' '))
       .join(', ');
-    hits.push({
+    const result = (score, signals) => ({
       score,
-      matchedNonGeneric: terms.some((t, i) => scores[i] > 0 && !genericTerms.has(t)),
       levelRank: level === '强制' ? 0 : level === '推荐' ? 1 : 2,
       line: [
         `rules/${id}.md`,
@@ -171,85 +207,52 @@ if (process.argv[2] === '--spec') {
         titleEn,
         target || scope.languageVersion || scope.languages.join('/'),
         scope.phases.join('/'),
-        terms.filter((_, i) => scores[i]).join(', ')
+        signals.join(', ')
       ].join(' | ')
     });
-  }
-  hits.sort((a, b) => b.score - a.score || a.levelRank - b.levelRank);
-  // Whole-sentence fallback: a quoted sentence rarely equals a keyword, so when
-  // direct matching finds nothing (or only weak partials), match keywords and
-  // code signals contained inside the sentence instead of returning empty.
-  let sentenceFallbackUsed = false;
-  const sentenceLike =
-    /\s/u.test(rawQuery) || (rawQuery.match(/[\u4e00-\u9fff]/gu) ?? []).length >= 6;
-  // Direct hits on a specific (non-generic) term already rank well even when
-  // generic capping keeps the total under 6 (图片 alt, overflow 浮层), so the
-  // contained-signal fallback only runs when nothing specific matched.
-  if (
-    sentenceLike &&
-    (!hits.length || (hits[0].score < 6 && !hits.some((hit) => hit.matchedNonGeneric)))
-  ) {
-    const contained = [];
-    for (const rule of rules) {
-      const { id, titleZh, titleEn, level, codeSignals, keywordsZh, keywordsEn, scope } = rule;
-      const scopedFrameworks = [...scope.frameworks, ...scope.metaFrameworks].map((framework) =>
-        framework.name.toLowerCase()
-      );
-      if (
-        explicitFrameworks.size &&
-        scopedFrameworks.length &&
-        !scopedFrameworks.some((framework) => allowedFrameworks.has(framework))
-      ) {
-        continue;
-      }
-      // Code signals contained in the sentence are literal evidence and keep
-      // full weight; a generic keyword (图片/翻页/overflow) contained on its
-      // own is weak, so it counts a quarter unless it is also a code signal.
-      const codeSignalSet = new Set(codeSignals.map((s) => s.toLowerCase()));
-      const signals = [...codeSignals, ...keywordsZh, ...keywordsEn]
-        .map((s) => s.toLowerCase())
-        .filter((s) => [...s].length >= 2 && rawQuery.includes(s));
-      if (!signals.length) continue;
-      let score = [...new Set(signals)].reduce(
-        (sum, s) =>
-          sum +
-          Math.min([...s].length, 8) * (genericTerms.has(s) && !codeSignalSet.has(s) ? 0.25 : 1),
-        0
-      );
-      if (!explicitFrameworks.size && scopedFrameworks.length) score *= 0.5;
-      const target = [...scope.frameworks, ...scope.metaFrameworks]
-        .map((f) => [f.name, f.version].join(' '))
-        .join(', ');
-      contained.push({
-        score,
-        levelRank: level === '强制' ? 0 : level === '推荐' ? 1 : 2,
-        line: [
-          `rules/${id}.md`,
-          level,
-          titleZh,
-          titleEn,
-          target || scope.languageVersion || scope.languages.join('/'),
-          scope.phases.join('/'),
-          [...new Set(signals)].join(', ')
-        ].join(' | ')
+    if (score) {
+      hits.push({
+        ...result(
+          score,
+          terms.filter((_, i) => scores[i])
+        ),
+        matchedNonGeneric: terms.some((t, i) => scores[i] > 0 && !genericTerms.has(t))
       });
     }
-    if (contained.length) {
-      contained.sort((a, b) => b.score - a.score || a.levelRank - b.levelRank);
-      console.log(
-        'Sentence query: matched signals contained in the text. Split into short signals for sharper ranking.'
-      );
-      for (const hit of contained.slice(0, 6)) console.log(hit.line);
-      if (contained.length > 6) console.log(`Showing 6 of ${contained.length}. Refine the query.`);
-      sentenceFallbackUsed = true;
+    if (!sentenceLike) continue;
+    const evidence = new Map();
+    for (const word of new Set(
+      [...literals, ...keywordsZh, ...keywordsEn].map((s) => s.toLowerCase())
+    )) {
+      if (word.length < 2) continue;
+      const exact = containsSignal(rawQuery, word);
+      if (!exact && !(longClause && matchesAcrossGap(terms, word))) continue;
+      const weight = genericTerms.has(word) && !literals.includes(word) ? 0.25 : 1;
+      evidence.set(word, Math.min(word.length, 8) * weight * (exact ? 1 : 0.8));
+    }
+    if (evidence.size) {
+      let points = [...evidence.values()].reduce((sum, n) => sum + n, 0);
+      if (!explicitFrameworks.size && scopedFrameworks.length) points *= 0.5;
+      sentences.push(result(points, [...evidence.keys()]));
     }
   }
-  if (!sentenceFallbackUsed) {
-    for (const hit of hits.slice(0, 6)) console.log(hit.line);
-    if (!hits.length)
-      console.log(
-        'No matches. Split the task into short signals (one symptom or code token each), or pass a rule ID.'
-      );
-    else if (hits.length > 6) console.log(`Showing 6 of ${hits.length}. Refine the query.`);
-  }
+  // Short signal queries and exact IDs keep their direct ranking. A separate
+  // token (e.g. LCP) must not mask the rest of a full Chinese sentence.
+  const useSentence =
+    sentences.length > 0 &&
+    !exactSignal &&
+    !terms.some((t) => /^fe-[a-z][a-z0-9]+-\d{3}$/.test(t)) &&
+    (longClause || !hits.some((hit) => hit.matchedNonGeneric));
+  const ranked = useSentence ? sentences : hits;
+  ranked.sort((a, b) => b.score - a.score || a.levelRank - b.levelRank);
+  if (useSentence)
+    console.log(
+      'Sentence query: matched task signals. Split into short signals for sharper ranking.'
+    );
+  for (const hit of ranked.slice(0, 6)) console.log(hit.line);
+  if (!ranked.length)
+    console.log(
+      'No matches. Split the task into short signals (one symptom or code token each), or pass a rule ID.'
+    );
+  else if (ranked.length > 6) console.log('Showing 6 of ' + ranked.length + '. Refine the query.');
 }

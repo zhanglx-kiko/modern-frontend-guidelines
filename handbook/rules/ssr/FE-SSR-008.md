@@ -67,6 +67,10 @@ keywords:
     - 水合不一致
     - 水合错误
     - 水合报错
+    - 渲染对不上
+    - 首次渲染不一致
+    - 首屏不匹配
+    - 水合失败
   en:
     - hydration mismatch
     - deterministic rendering

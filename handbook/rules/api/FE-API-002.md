@@ -106,6 +106,10 @@ keywords:
     - 连点两下
     - 重复下单
     - 提交没反应
+    - 下了两单
+    - 提交两次
+    - 重复扣款
+    - 重复支付
   en:
     - duplicate submission guard
     - non-idempotent mutation

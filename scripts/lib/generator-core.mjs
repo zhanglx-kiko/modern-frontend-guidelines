@@ -997,7 +997,7 @@ export const codeSignals = {
   'FE-UX-002': ['requestSubmit', 'aria-invalid', 'isSubmitting'],
   'FE-REACT-003': ['useEffect', 'cleanup'],
   'FE-REACT-007': ['useEffect', 'exhaustive-deps', 'cleanup'],
-  'FE-VUE-002': ['onWatcherCleanup', 'watchEffect', 'onCleanup'],
+  'FE-VUE-002': ['watch', 'onWatcherCleanup', 'watchEffect', 'onCleanup'],
   'FE-ANG-002': ['DestroyRef', 'takeUntilDestroyed'],
   'FE-ANG-006': ['strictTemplates', 'strictInjectionParameters'],
   'FE-SVELTE-002': ['$effect', 'onDestroy'],

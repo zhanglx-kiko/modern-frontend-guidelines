@@ -109,6 +109,10 @@ keywords:
     - 音频文字稿
     - 替代文字
     - 读屏读不出
+    - 读屏软件
+    - 图片说明
+    - 朗读文件名
+    - 图片没描述
   en:
     - alt text
     - decorative image

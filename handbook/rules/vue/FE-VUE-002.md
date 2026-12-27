@@ -77,6 +77,9 @@ keywords:
     - 同步注册清理
     - 过期请求取消
     - Vue 3.5
+    - 请求没取消
+    - 取消旧请求
+    - 侦听器清理
   en:
     - vue watcher cleanup
     - onWatcherCleanup

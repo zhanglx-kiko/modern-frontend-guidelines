@@ -64,6 +64,10 @@ keywords:
     - 被裁掉
     - 下拉被挡住
     - 菜单看不见
+    - 浮层被截断
+    - 菜单裁掉
+    - 下拉框截断
+    - 弹层被挡住
   en:
     - stacking context
     - z-index

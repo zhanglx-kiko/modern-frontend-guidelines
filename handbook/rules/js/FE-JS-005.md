@@ -86,6 +86,10 @@ keywords:
     - 订单号
     - 金额计算
     - 浮点数金额
+    - 多出小数
+    - 金额小数
+    - 小数位数
+    - 差一分钱
   en:
     - currency precision
     - floating point

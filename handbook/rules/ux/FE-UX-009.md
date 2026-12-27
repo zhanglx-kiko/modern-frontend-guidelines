@@ -63,6 +63,9 @@ keywords:
     - 返回顶部了
     - 后退位置丢了
     - 列表位置没了
+    - 返回列表
+    - 退回列表
+    - 滚动位置丢失
   en:
     - scroll restoration
     - restore scroll position

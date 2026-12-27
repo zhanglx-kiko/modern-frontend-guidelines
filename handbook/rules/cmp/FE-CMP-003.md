@@ -115,6 +115,10 @@ keywords:
     - 批量选择
     - 分页勾选
     - 虚拟列表
+    - 排序后错行
+    - 跑到另一行
+    - 编辑串行
+    - 排序后错位
   en:
     - stable key
     - row identity

@@ -63,6 +63,10 @@ keywords:
     - 并发写入
     - 点赞撤回
     - 失败撤回
+    - 收藏回滚
+    - 失败恢复原值
+    - 失败还原
+    - 失败回滚
   en:
     - optimistic update
     - rollback

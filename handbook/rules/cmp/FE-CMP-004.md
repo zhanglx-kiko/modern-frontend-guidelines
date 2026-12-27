@@ -64,6 +64,10 @@ keywords:
     - 编辑冲突
     - 属性更新覆盖草稿
     - 草稿
+    - 刷新覆盖输入
+    - 未保存的输入
+    - 没保存的输入
+    - 草稿被覆盖
   en:
     - controlled input
     - uncontrolled

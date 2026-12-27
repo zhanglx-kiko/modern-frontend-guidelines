@@ -65,6 +65,10 @@ keywords:
     - 点击没反应
     - 列表滚动卡
     - 一万条
+    - 列表滚动
+    - 滚动不流畅
+    - 打字延迟
+    - 输入延迟
   en:
     - long task
     - virtual list

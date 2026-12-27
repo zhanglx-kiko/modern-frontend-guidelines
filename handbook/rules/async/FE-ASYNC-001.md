@@ -74,6 +74,10 @@ keywords:
     - 迟到响应
     - 旧结果覆盖新结果
     - 快速打字
+    - 请求晚了
+    - 先发后到
+    - 结果被顶掉
+    - 旧请求覆盖
   en:
     - race condition
     - stale response

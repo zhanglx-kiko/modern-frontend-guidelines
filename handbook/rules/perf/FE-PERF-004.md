@@ -66,6 +66,10 @@ keywords:
     - 图片撑开页面
     - 首屏慢
     - 白屏久
+    - 首屏大图
+    - 首页大图
+    - 首屏主图
+    - 首图加载
   en:
     - LCP image
     - font swap

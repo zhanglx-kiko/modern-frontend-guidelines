@@ -64,6 +64,10 @@ keywords:
     - 掉线
     - 被踢下线
     - 重新登录
+    - 登录超时
+    - 没有访问权限
+    - 无权访问
+    - 会话失效
   en:
     - session expiry
     - unauthorized

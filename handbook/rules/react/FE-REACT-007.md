@@ -86,6 +86,11 @@ keywords:
     - exhaustive-deps
     - 过期请求防护
     - useEffectEvent
+    - 少写依赖
+    - 漏写依赖
+    - 缺少依赖
+    - 依赖不全
+    - 卸载后还在监听
   en:
     - useEffect dependencies
     - exhaustive deps
