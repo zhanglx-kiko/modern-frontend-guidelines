@@ -2,7 +2,7 @@
 
 # Modern Frontend Guidelines (Lingxiao Edition) — Full English Text
 
-> Version v1.0.0. All 127 rules in full: requirements, rationale, positive and negative examples, exceptions, and verification boundaries. The Chinese text in `handbook/rules/` is authoritative; if the two ever disagree, the Chinese version wins. English sources live in `handbook/rules-en/`, one file per rule, checked for completeness on every build.
+> Version v1.0.0. All 138 rules in full: requirements, rationale, positive and negative examples, exceptions, and verification boundaries. The Chinese text in `handbook/rules/` is authoritative; if the two ever disagree, the Chinese version wins. English sources live in `handbook/rules-en/`, one file per rule, checked for completeness on every build.
 
 # Chapter 01 · General Programming Conventions
 
@@ -14,8 +14,8 @@ Use nullish coalescing (??) when falling back only on null or undefined so valid
 
 ### Requirements
 
-1. When the logical intent is "adopt the default value only when the value is `null` or `undefined`", `??` must be used, or `??=` when writing back is allowed; logical OR `||` must not be used as a substitute, ensuring that legitimate `0`, `false`, and the empty string `""` are not silently overridden.
-2. When the logical intent is boolean-condition short-circuiting, or the business explicitly requires falsy values such as the empty string `""` and the number `0` to fall back together, **using `||` or an explicit conditional judgment is allowed and indeed appropriate**; **mechanically prohibiting `||` is strictly prohibited, and blindly batch-replacing boolean expressions or `||` that intentionally filters empty strings with `??` is strictly prohibited**.
+1. When you mean "use the default only if the value is `null` or `undefined`", use `??` — or `??=` when writing back is allowed — never `||`, so legitimate `0`, `false`, and `""` are not silently overridden.
+2. When you mean boolean short-circuiting, or the product explicitly wants falsy values such as `""` and `0` to fall back too, **use `||` or an explicit condition — that is the right tool here**. **Never ban `||` outright, and never bulk-replace boolean expressions or empty-string-filtering `||` with `??`**.
 3. When providing a default value for a number obtained externally or by parsing, note that `??` does **not** intercept `NaN`; if the input may produce `NaN`, an explicit numeric check such as `Number.isFinite(value)` must be performed before falling back.
 4. When `??` is directly mixed with `||` or `&&`, parentheses must be added to make the grouping explicit. Before using `??=` (ES2021 syntax), confirm the target environment or build chain supports it; on ES2020, transpile it or assign with `??` instead. It may write back to the original object; when reading read-only configuration, use `??`.
 
@@ -33,7 +33,7 @@ Typical consequences of confusing the two in real front-end engineering include:
 - **Boolean switches failing**: the user explicitly passes `{ enableCache: false }`, but if the component writes `options.enableCache || true`, the switch is forcibly overridden back to `true` and turning the feature off completely fails;
 - **Legitimate zero values being swallowed**: a pagination index `pageIndex = 0`, a debounce delay `debounceMs = 0`, product stock `stock = 0`, or a discount `discount = 0` is replaced under `value || defaultValue` by a non-zero default, causing out-of-range queries or pricing errors;
 - **User-cleared content being unsavable**: the form allows the user to clear a note to `""`, but code written as `draft.note || saved.note` causes the clearing action to be overridden by the old value;
-- **The reverse mechanical-replacement trap**: if a team mechanically stipulates "prohibit `||` everywhere" and forcibly changes `userInput.trim() || 'Unnamed'` to `userInput.trim() ?? 'Unnamed'`, then because `""` is not nullish, the page renders a blank title.
+- **The reverse mechanical-replacement trap**: if a team mechanically bans `||` everywhere and force- changes `userInput.trim() || 'Unnamed'` to `userInput.trim() ?? 'Unnamed'`, then because `""` is not nullish, the page renders a blank title.
 
 ### Positive example
 
@@ -107,15 +107,15 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 
 ### Exceptions and non-applicability
 
-- Boolean condition judgments (such as `if (isLoading || hasError)` and the permission combination `isAdmin || isMaintainer`) are standard boolean-logic short-circuits and should use `||`; they are not objects this rule requires to be changed to `??`.
+- Boolean conditions (such as `if (isLoading || hasError)` and the permission combination `isAdmin || isMaintainer`) are standard boolean-logic short-circuits and should use `||`; this rule does not ask you to change them to `??`.
 - When the business explicitly treats `""` (or the empty string after `trim()`) as "no display content" and needs to fall back to default display copy, using `trimmed || 'default value'` is clear and compliant.
 - If a numeric field may be neither `null`/`undefined` nor `NaN` or negative, an explicit numeric guard (such as `Number.isFinite(v) && v >= 0`) should be used, because `??` does not intercept `NaN`.
 
 ### Verification and coverage boundaries
 
-Check the final request item by item with a missing field, `null`, `0`, `false`, an empty string, and pure spaces. Absence, explicit clearing, and illegal input should be handled according to each field's contract.
+Check the final request item by item with a missing field, `null`, `0`, `false`, an empty string, and pure spaces. Missing, explicitly cleared, and invalid input should each be handled according to each field's contract.
 
-- **Manual review only (`manual-only`)**: this rule currently has no automated static checker or fixtures configured in the repository; even if a rule like `@typescript-eslint/prefer-nullish-coalescing` is introduced in the future, it cannot accurately distinguish "intentionally filtering an empty string" from "mistakenly overriding a legitimate empty string" without business semantics.
+- **Static slice (`static`, `partial`, `warn`)**: `@typescript-eslint/prefer-nullish-coalescing` warns on `||` fallback for numbers/booleans (`ignorePrimitives: { string: true }` permits intentional empty-string fallback, `ignoreTernaryTests` permits ternary tests), with paired fixtures in `fixtures/lint/`; warnings do not block CI, and each hit must be confirmed against business semantics as mistakenly overriding a legitimate falsy value or intentional fallback, with boundary values still checked in review and unit tests.
 - **Testing recommendation**: for public utility functions receiving configuration objects, pagination parameters, boolean switches, and clearable text, explicitly assert the behavior for `0`, `false`, `""`, `null`, `undefined`, and `NaN` in unit tests.
 
 ## FE-GEN-002 · Maintain semantic naming, named constants, shallow branching, and intent-focused comments {#fe-gen-002}
@@ -129,19 +129,19 @@ Use domain-clear names, extract unexplained magic constants, flatten deep condit
 1. **Semantic naming**:
    - Identifiers should directly reflect the business concept, behavioral intent, and necessary units of measure: boolean variables and predicates prefer affirmative expressions such as `is*`, `has*`, `can*`, and `should*` (avoid double negation such as `!isNotDisabled`); function names use verb phrases to express the main action; variables and constants carrying time, size, or quantity units carry a unit suffix (such as `timeoutMs`, `maxPayloadBytes`).
    - Avoid obscure abbreviations or information-free placeholder names (such as `info2`, `flag`, `tempObj`, `handleClick2`) outside local micro-scopes.
-2. **Consolidate magic constants**:
+2. **Name magic values**:
    - Extract raw numeric and string literals that carry business rules, protocol constraints, debounce/timeout thresholds, or cross-location reuse into named constants (defined centrally at the top of the module or in a domain constants module), so that the modification point is unique and the intent self-evident.
 3. **Control branch nesting and function responsibility**:
-   - In pre-validation, permission interception, and boundary-degradation scenarios, prefer **guard clauses (early return / `continue`)**, keeping the core main flow at a low indentation level; when a single branch mixes multiple unrelated responsibilities, extract a named pure helper function.
+   - For up-front validation, permission checks, and fallback cases, prefer **guard clauses (early return / `continue`)**, keeping the core main flow at a low indentation level; when a single branch mixes multiple unrelated responsibilities, extract a named pure helper function.
 4. **Comments explain intent, invariants, and boundaries rather than restating code**:
-   - Prefer achieving self-explanation through clear naming and structure; when code contains non-obvious platform differences, concurrency-timing invariants, security boundaries, performance trade-offs, or deliberately retained compatibility behavior, use a short comment to explain **why** and the **premises/boundaries**.
+   - Prefer achieving self-explanation through clear naming and structure; when code contains non-obvious platform differences, concurrency-timing invariants, security boundaries, performance trade-offs, or deliberately retained compatibility behavior, use a short comment to explain **why**, plus the **assumptions and limits**.
    - When refactoring logic, stale comments must be updated or deleted along with it; retaining comments that contradict the implementation is strictly prohibited.
 
 **Distinguish display values from protocol units.** The same written "5 MB" may mean 5,000,000 bytes in the product or 5 × 1024² bytes. First check the server limit, then unify the constant, the prompt, and the boundary samples.
 
 ### Rationale and typical failure consequences
 
-Front-end code often faces multi-person iteration, cross-platform debugging, and AI Coding Agent search-and-modify at the same time. Obscure naming, magic numbers scattered everywhere, and multi-layer pyramid nesting significantly raise comprehension and change risk:
+Front-end code often faces many contributors, cross-device debugging, and AI agents searching and editing at the same time. Obscure naming, magic numbers scattered everywhere, and multi-layer pyramid nesting significantly raise comprehension and change risk:
 
 - **Magic-value drift**: the same `15000` timeout threshold or `'pending_review'` status literal is copy-pasted into 5 files, and missing one place when requirements change causes silent behavioral inconsistency;
 - **Conditional branches out of control**: 4–5 layers of nested `if / else` accompanied by intermediate variables being repeatedly rewritten make it hard for both reviewers and AI to confirm whether all paths cover the cleanup and return-value boundaries;
@@ -234,7 +234,7 @@ Keep eligibility checks repeatable. Trigger writes once at the action boundary a
 
 ### Requirements
 
-If button availability, preview, and final submission depend on the same condition, extract a read-only judgment. Inputs that change the result, such as time and a permission snapshot, are explicitly provided by the caller. A judgment function should not clear a draft, send a request, consume a quota, or pop up a notification.
+If button availability, preview, and final submission depend on the same condition, extract a read-only predicate. Inputs that change the result, such as time and a permission snapshot, are explicitly provided by the caller. A predicate must not clear a draft, send a request, consume a quota, or pop up a notification.
 
 Put writes at an entry point with clear intent. If a write already has a success receipt, a subsequent list-refresh failure retries only the read, and the refresh failure's reason is carried out for reporting or display rather than reduced to a stale flag. For a timeout of the write itself, verify the result per `FE-API-002`.
 
@@ -299,7 +299,7 @@ Extract shared decisions when callers have the same contract. Keep similar-looki
 
 ### Requirements
 
-First list the callers' inputs, failure handling, and the owner of the rule. If two places both determine the same refund deadline, have both places reference the same domain judgment. If an avatar and a report attachment happen both to have size limits, they may share the byte validation while each retaining its own limit.
+First list the callers' inputs, failure handling, and the owner of the rule. If two places both determine the same refund deadline, have both call the same domain predicate. If an avatar and a report attachment happen both to have size limits, they may share the byte validation while each retaining its own limit.
 
 A new wrapper should explain the conversion, constraint, or isolation responsibility it undertakes. Prefer to remove or shrink a helper layer that only forwards, renames, or needs a page name passed in before it can decide each step.
 
@@ -350,7 +350,7 @@ Keep unresolved, denied and allowed states distinct before consequential actions
 
 ### Requirements
 
-When data required to decide whether deletion, publishing, or deduction is allowed is missing, the corresponding write must be stopped. Distinguish not-yet-loaded, load failure, explicit denial, and an allow decision, and provide a re-fetch entry point for recoverable states. A conclusion that belongs to another object counts as stale on its own; do not fold it into loading or retry. Using `?.`, a loose negation condition, or a non-null assertion to treat the unknown as success is prohibited.
+When data required to decide whether deletion, publishing, or deduction is allowed is missing, the corresponding write must be stopped. Distinguish not-yet-loaded, load failure, explicit denial, and an allow decision, and provide a re-fetch entry point for recoverable states. A decision that belongs to another object is stale, full stop; do not fold it into loading or retry. Using `?.`, a loose negation condition, or a non-null assertion to treat the unknown as success is prohibited.
 
 The operation entry point re-checks the current object and state. Permission comes from a validated response matching the current session, and the server must still check the request itself.
 
@@ -362,7 +362,9 @@ The page switches from item A to item B, and B's permission has not yet returned
 
 ```ts
 type Access =
-  { state: 'loading' | 'error'; id: string } | { state: 'ready'; id: string; canDelete: boolean };
+  | { state: 'loading'; id: string }
+  | { state: 'error'; id: string }
+  | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
   if (access.id !== id) return 'stale'; // Another object's conclusion: re-fetch, do not report loading
@@ -386,7 +388,7 @@ Non-critical display information may be omitted or fall back to a default. For e
 
 ### Verification and coverage boundaries
 
-Test in sequence: not yet returned, denial, failure, an allow decision for another object, and an allow decision for the current object. Only the last kind may enter confirmation, and write requests before confirmation are all zero. Another object's conclusion should prompt a re-fetch, not show as loading or retry.
+Test in sequence: not yet returned, denial, failure, an allow decision for another object, and an allow decision for the current object. Only the last kind may enter confirmation, and write requests before confirmation are all zero. A decision for another object should prompt a re-fetch, not show as loading or retry.
 
 This repository is not connected to a business permission service; states and request records need manual verification.
 
@@ -414,12 +416,12 @@ Under the WHATWG HTML Standard (4.10.6 The `button` element), when a `<button>`'
 - `type` is in the `Submit Button` state; or
 - `type` is in the `Auto` state, **neither** the `command` nor the `commandfor` content attribute is declared (the presence of either one defeats this item), and the parent node is not a `<select>`.
 
-**You cannot broadly claim that "every `<button>` missing `type` is always a `submit`"**: if the button is not inside a form and has no associated `form` attribute, activating it submits no form; if the button uses either of the standard `command` and `commandfor` attributes, or its parent node is a `<select>`, it is not a submit button in the `Auto` state either; among these, it is inert only when it is the first element child of the `<select>`, the content model also permits only that position, and placing it in a non-first position is itself a violation.
+**Do not flatly claim that "every `<button>` missing `type` is always a `submit`"**: if the button is not inside a form and has no associated `form` attribute, activating it submits no form; if the button uses either of the standard `command` and `commandfor` attributes, or its parent node is a `<select>`, it is not a submit button in the `Auto` state either; among these, it is inert only when it is the first element child of the `<select>`, the content model also permits only that position, and placing it in a non-first position is itself a violation.
 
 In an ordinary business form, however, once a developer forgets to write `type="button"` on a "clear", "cancel", "retry", or "filter switch" button inside a `<form>`, those buttons fall into the `Auto` -> `submit button` path, causing typical consequences such as:
 
 - Clicking "clear conditions" or "cancel" unexpectedly fires the form `submit` event, causing a full-page refresh, an unexpected query string appended to the URL, or a duplicate business request;
-- Under WHATWG HTML `4.10.22.2 Implicit submission`, a form's **default button** is the first `submit button` in document tree order belonging to that form (its `form owner`). In a user agent that supports implicit submission (for example, pressing `Enter` while a single-line text-like control has focus), if the form has a default button and that button has activation behavior and is not `disabled`, the browser dispatches a click event to that default button (if the default button is `disabled`, it does not submit); if the form has no default button, implicit submission happens only when the form contains exactly one `<input>` in the `Text`/`Search`/`Telephone`/`URL`/`Email`/`Password`/`Number` state and the trigger source is that very field. So once an auxiliary button missing `type="button"` sits before the primary submit button in the document tree, it wrongly takes over the form's default-button position, and pressing `Enter` in an input that supports implicit submission triggers the auxiliary button instead of the primary submit action (different input controls and user agents differ in implicit-submission support, so you cannot broadly claim that pressing `Enter` in any control triggers submission).
+- Under WHATWG HTML `4.10.22.2 Implicit submission`, a form's **default button** is the first `submit button` in document tree order belonging to that form (its `form owner`). In a user agent that supports implicit submission (for example, pressing `Enter` while a single-line text-like control has focus), if the form has a default button and that button has activation behavior and is not `disabled`, the browser dispatches a click event to that default button (if the default button is `disabled`, it does not submit); if the form has no default button, implicit submission happens only when the form contains exactly one `<input>` in the `Text`/`Search`/`Telephone`/`URL`/`Email`/`Password`/`Number` state and the trigger source is that very field. So once an auxiliary button missing `type="button"` sits before the primary submit button in the document tree, it wrongly takes over the form's default-button position, and pressing `Enter` in an input that supports implicit submission triggers the auxiliary button instead of the primary submit action (different input controls and user agents differ in implicit-submission support, so do not claim that pressing `Enter` in any control triggers submission).
 
 ### Positive example
 
@@ -458,7 +460,7 @@ In an ordinary business form, however, once a developer forgets to write `type="
 
 - Clicking a toolbar button that is independent of any `<form>` and has no `form` attribute set does not trigger form submission, but explicitly writing `type="button"` is still recommended, to avoid introducing a hazard if a later refactor moves it into a `<form>`.
 - For a button explicitly using either of the WHATWG HTML `command` and `commandfor` attributes, the standard provides that its `Auto` state does not act as a submit button, and it may be written according to that attribute combination's native semantics (the invocation target must still satisfy requirements such as `commandfor`). Check first that the target engine implements this mechanism; behavior differs where it does not.
-- A `<button>` whose parent node is a customized `<select>` is not judged a submit button in the `Auto` state; only the first element child is inert and conforms to the content model, while non-first placement is a content-model violation and cannot use this exception as a pass. Customizable select needs the same target-engine support check.
+- A `<button>` whose parent node is a customized `<select>` does not count as a submit button in the `Auto` state; only the first element child is inert and conforms to the content model, while non-first placement is a content-model violation and cannot use this exception as a pass. Customizable select needs the same target-engine support check.
 
 ### Verification and coverage boundaries
 
@@ -468,11 +470,11 @@ In an ordinary business form, however, once a developer forgets to write `type="
 - **Static-check slice (`static`, `partial`)**: a JSX native `button` missing `type`, or with an invalid `type` literal, is blocked by a `no-restricted-syntax` selector in `eslint.config.mjs` (`command`/`commandfor` and spread are allowed); Vue templates are checked by `vue/html-button-has-type`, with paired fixtures in `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: custom Button components, plain HTML templates, and the actual value of `type={variable}` cannot be checked; form ownership still needs code review.
 
-## FE-HTML-002 · Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label {#fe-html-002}
+## FE-HTML-002 · Prefer native semantic interactive elements with programmatic names, roles and true states {#fe-html-002}
 
 **Level**: Mandatory · **Domain**: HTML
 
-Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated <label>, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.
+Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons. Give input controls a programmatic name, preferably an associated <label>; keep visible text at the start of the accessible name (Label in Name), name icon-only buttons, add the object in repeated rows, and expose true selected/expanded/invalid states.
 
 ### Requirements
 
@@ -485,7 +487,12 @@ Use native <button>, <a href>, and form controls instead of clickable <div>/<spa
    - When the same component is rendered multiple times on a page (for example a multi-row list form or multiple micro-frontend/SSR instances), generate a unique `id` (such as a framework `useId` or a scope prefix) to prevent a `for`/`id` conflict from making a click on the second row's label focus the first row's input;
    - **Never use `placeholder` alone as a substitute for a label or programmatic name**; an icon-only button must provide a programmatic accessible name (such as `aria-label` or visually hidden `.sr-only` text).
 
-**Check the rendered result first.** `for` resolves to the first element with a matching `id` in the same tree. If the first match is an ordinary `div`, a later input with the same name will not be associated either. Writing "Edit" on every row of a list makes it hard for readers to tell which object it acts on. Keep the visible action word and complete the name with the row title, for example "Edit April report". Inputs in multiple instances each need a unique `id`; do not let the second row's `label` point at the first row.
+3. **Controls must have a programmatically determinable name, role, and actual state**:
+   - Prefer naming with a visible label. When there is a visible text label, make the accessible name contain that text and preferably start with the visible text (WCAG 2.5.3 Label in Name), so voice control can match what the user sees; do not let a button read "Download" while its `aria-label` says "Get attachment";
+   - Repeated rows may add the object to the name (such as "Download invoice for order A17"), icon-only buttons must have a name explaining their purpose, and decorative icons use `aria-hidden="true"` so they are not read out redundantly;
+   - Expose selected, expanded, and invalid states truthfully through native attributes (`checked`, `disabled`, `aria-expanded`, `aria-invalid`, `aria-selected`, and the like) as the actual control requires; composite-widget pattern details are covered by `FE-A11Y-004`, `FE-A11Y-005`, and `FE-A11Y-008`; not distinguishing state by color alone and contrast are covered by `FE-A11Y-006`.
+
+**Check the rendered result first.** `for` resolves to the first element with a matching `id` in the same tree. If the first match is an ordinary `div`, a later input with the same name will not be associated either. Writing "Edit" on every row of a list makes it hard for readers to tell which object it acts on. Keep the visible action word and complete the name with the row title, for example "Edit the April report". Inputs in multiple instances each need a unique `id`; do not let the second row's `label` point at the first row.
 
 ### Rationale and typical failure consequences
 
@@ -535,6 +542,11 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
       </svg>
     </button>
 
+    <!-- Visible text starts the name, the repeated row adds the object, and the decorative icon is not read out -->
+    <button type="button" aria-label="Download invoice for order A17">
+      <span aria-hidden="true">↓</span> Download
+    </button>
+
     <!-- Page navigation uses a native link with a real URL -->
     <a href="/docs/member-roles">View permission notes</a>
   </div>
@@ -552,7 +564,10 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
   <div class="btn-primary" onclick="submitFilter()">Apply filters</div>
   <span class="btn-link" onclick="location.href='/docs/member-roles'">View permission notes</span>
 
-  <!-- Violation 3: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
+  <!-- Violation 3: visible text and accessible name diverge, so voice control cannot match what is seen -->
+  <button type="button" aria-label="Get attachment">Download</button>
+
+  <!-- Violation 4: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
   <a href="#" onclick="resetFilter(); return false;">
     <svg width="16" height="16" viewBox="0 0 16 16"></svg>
   </a>
@@ -568,7 +583,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 
 Copy two rows and swap their order. Clicking the second row's label should focus only that row's input, and keyboard-activating that row's action should change only the corresponding record. Check whether the accessible name conveys both the action and the object.
 
-- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` (the search box's retained Chinese label, "search rules (Chinese, English, or rule ID)") in real Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
+- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` in real Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
 - **Static-check slice (`static`, `partial`)**: placeholder `href="#"` / `href=""` and an `a` without `href` carrying `onClick` as a button are blocked by selectors, with paired fixtures in `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: a `div` acting as a button and label association cannot be checked, and the sample E2E covers only the `Rule Explorer` page; multi-instance `id` uniqueness, icon-only button naming, composite ARIA controls, and the real screen-reader experience (NVDA / VoiceOver / JAWS, not actually tested in this repository) in a business project must be covered by code review and dedicated accessibility testing.
 
@@ -624,7 +639,7 @@ A purely layout container does not need a heading artificially added. When endin
 
 Read only the headings and levels and confirm that "first payment" belongs to "payment records". Collapse the payment section and expand it again, and check that "delivery address" is still at the same level as the payment section.
 
-This repository has no checker that automatically judges content subordination; compare against the copy and the accessibility tree.
+This repository has no checker that automatically judges how content nests; check it against the copy and the accessibility tree.
 
 ## FE-HTML-004 · Provide alternatives that preserve the purpose of media {#fe-html-004}
 
@@ -672,7 +687,7 @@ A decorative illustration does not need narration. If the media itself is an alt
 
 ### Verification and coverage boundaries
 
-With images turned off, locate the report link and read each month's data. Play muted with captions on, then listen to the audio track only, and confirm that key operations and anomaly prompts remain understandable.
+With images turned off, locate the report link and read each month's data. Play muted with captions on, then listen to the audio track only, and confirm that key operations and warnings remain understandable.
 
 This repository contains no playable media or caption tracks; the example paths must be replaced with real assets, and checking attributes cannot prove that semantics or timing are correct.
 
@@ -686,7 +701,7 @@ Render adjacent links and buttons. Scope delegated clicks to the intended action
 
 ### Requirements
 
-Do not put an independent button inside a link, or embed other interactive controls inside a button. Place the heading link and the action button side by side. With delegated listening, match the business action upward from the actual click target, then check the owning row and list. `aria-pressed` expresses state; it cannot be used to identify the favorite action.
+Do not put an independent button inside a link, or embed other interactive controls inside a button. Place the heading link and the action button side by side. With delegated listening, walk up from the actual click target to find the action, then check which row and list it belongs to. `aria-pressed` expresses state; it cannot be used to identify the favorite action.
 
 Call `preventDefault()` only when taking over the browser's default action, and confirm that the event is cancelable and the listener is not passive. `stopPropagation()` does not cancel navigation, nor does it stop the remaining listeners on the same node during the same dispatch.
 
@@ -762,7 +777,7 @@ Use a shared submit handler and preserve the submitter and native validation whe
 
 Put submission logic at the form's `submit` entry point. When direct association is possible, prefer a native submit button; if it sits outside the form, specify `form`. When a script really needs to submit on the user's behalf, prefer `requestSubmit(submitButton)` to preserve validation, the submit event, and button semantics. If you pass an argument, it must be a submit button owned by this form: anything else throws a `TypeError`, and a button owned by another form throws a `NotFoundError`.
 
-When the same form has multiple actions, check `event.submitter` and the case where it may be empty. If assembling the request manually, check whether the button's name and value are sent per the contract. Decide whether to take over navigation first, then start asynchronous work.
+When the same form has multiple actions, check `event.submitter`, including when it is `null`. If assembling the request manually, check whether the button's name and value are sent per the contract. Decide whether to take over navigation first, then start asynchronous work.
 
 ### Rationale and typical failure consequences
 
@@ -833,7 +848,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
 
 - A developer edits a property at the top of the block only to have it silently overridden by a leftover declaration at the bottom of the block, multiplying troubleshooting cost;
 - Repeatedly writing the same property increases style size and reading noise;
-- Scattering fallback declarations at different positions in the declaration block, so that a later maintainer deletes one of them by mistake or reverses their order, causing the degradation fallback to fail.
+- Scattering fallback declarations at different positions in the declaration block, so that a later maintainer deletes one of them by mistake or reverses their order, so the fallback stops working.
 
 ### Positive example
 
@@ -875,7 +890,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
 ### Exceptions and non-applicability
 
 - Adjacently written browser-degradation fallbacks with different values (such as old unit/new unit, static color value/modern color function) are an explicitly permitted exception. A vendor-prefixed property and its standard counterpart are two different properties, so they never counted as duplicates and need no exception here; likewise a `var()` fallback does not come from writing two declarations, so put the fallback inside `var(--x, red)`.
-- CSS custom properties (`--token-name`) belong to the same declaration-block syntax as ordinary properties; if consecutive different values are used locally for degradation or theme overriding, the intent must be confirmed in review; when using preprocessors such as Sass/Less, conditional compilation or mixin expansion may produce duplicate properties invisible in the static source, so the compiled output must be checked together with manual review.
+- CSS custom properties (`--token-name`) belong to the same declaration-block syntax as ordinary properties; if consecutive different values are used locally as a fallback or theme override, the intent must be confirmed in review; when using preprocessors such as Sass/Less, conditional compilation or mixin expansion may produce duplicate properties invisible in the static source, so the compiled output must be checked together with manual review.
 - Properties with the same name inside `@supports` or media-query blocks sit in different declaration blocks and are not subject to this rule's single-block duplicate check.
 
 ### Verification and coverage boundaries
@@ -885,23 +900,17 @@ After retaining consecutive declarations, also check the computed value actually
 - **Static check (`static`)**: `stylelint.config.mjs` enables `declaration-block-no-duplicate-properties` (`ignore: ['consecutive-duplicates-with-different-values']`) on Stylelint 18.2.0, and `scripts/verify-fixtures.mjs` verifies, through the Stylelint Node API, the compliant sample (including consecutive fallbacks), the same-value duplicate negative example, and the non-consecutive duplicate negative example.
 - **Coverage boundaries and manual review (`manual`)**: Stylelint cannot judge whether an author writing two different values consecutively (for example `font-size: 14px; font-size: 16px;`) is an intentional compatibility fallback or a refactoring leftover error; at the same time, preprocessor variable-expansion results are outside the coverage of source-level CSS checks and still require confirmation by manual code review.
 
-## FE-CSS-002 · Disallow shorthand properties overriding longhand properties in the same block and ensure 320px responsive reflow {#fe-css-002}
+## FE-CSS-002 · Disallow shorthand properties overriding longhand properties in the same block {#fe-css-002}
 
 **Level**: Mandatory · **Domain**: CSS
 
-Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block, and design fluid Flex/Grid layouts with overflow guards that reflow cleanly at 320 CSS pixels without horizontal page scrolling.
+Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block. Responsive reflow at 320 CSS pixels is governed by FE-A11Y-003.
 
 ### Requirements
 
-Both themes of this rule must be checked item by item: shorthand overrides are caught by static checks, 320px reflow by measuring in a browser, and matching one half does not excuse missing the other.
+Responsive reflow at 320px is covered by the main rule `FE-A11Y-003`; this rule governs only shorthand overrides inside a declaration block.
 
-1. **Prohibit a shorthand in the same block from overriding a longhand**: within a single CSS declaration block, **it is strictly prohibited to write, after a longhand property, a shorthand property that covers that longhand** (for example writing `padding-left` / `background-color` / `border-top-width` first and then `padding` / `background` / `border`). If a uniform baseline must be set and individual items fine-tuned, **the shorthand property must be written first and the longhand property after it**.
-2. **Modern fluid layout and 320px responsive reflow**:
-   - Top-level and content-area layouts should prefer CSS Grid, Flexbox, percentages, `minmax(0, 1fr)`, `min(100%, ...)`, and fluid wrapping (`flex-wrap: wrap`); hard-coding a fixed pixel width exceeding `320px` or an unguarded `min-width` on the page body or an ordinary card container is prohibited;
-   - If a Flex/Grid item is forced wider by long text, a continuous identifier, or a `<pre>` code block because of its automatic minimum size, allow it to shrink (for example `min-width: 0`) and combine this with `overflow-wrap: anywhere` or local `overflow-x: auto; max-width: 100%;` to control overflow;
-   - A vertically scrolling page at a `320px` CSS width (equivalent to a `1280px` viewport zoomed to `400%`) must not produce a page-level horizontal scrollbar; the criterion is `document.documentElement.scrollWidth <= document.documentElement.clientWidth` (`window.innerWidth` includes the classic scrollbar width, so using it as the denominator may let actual horizontal scrolling/clipping pass and it must not be substituted; `visualViewport` may be used to assist in checking the zoomed state). Even when this numeric criterion passes, focus visibility, reachability of core operations, and that amounts/text are not clipped by `overflow: hidden` must still be checked separately. For horizontally scrolling pages, 1.4.10 looks at a height of 256 CSS pixels instead, so do not check only the width direction.
-
-**On a narrow screen, first find who is forcing the page wider.** Replace short examples with the longest file name, long translations, and the failure-retry area. Allow `min-inline-size: 0` on grid items when needed, and continuous text may use `overflow-wrap: anywhere`. Retain the local horizontal scrolling needed to preserve table row/column correspondence, while filters, pagination, and error recovery must still wrap within the available width.
+1. **Prohibit a shorthand in the same block from overriding a longhand**: within a single CSS declaration block, **never write a shorthand after a longhand it covers** (for example writing `padding-left` / `background-color` / `border-top-width` first and then `padding` / `background` / `border`). If a uniform baseline must be set and individual items fine-tuned, **the shorthand property must be written first and the longhand property after it**.
 
 ### Rationale and typical failure consequences
 
@@ -910,15 +919,10 @@ According to W3C CSS Cascading and Inheritance Level 5, a shorthand property doe
 - A developer first writes `background-color: #f6f8fa;` and then appends `background: url('/grid.svg') no-repeat;`; the later `background` shorthand silently resets `background-color` to `transparent`;
 - Writing `padding-left: 1.5rem;` first and then `padding: 0.75rem;` makes the left spacing fail outright, and because this is not a syntax error, troubleshooting takes an extreme amount of time.
 
-In responsive layout, common 320px reflow breakage comes from two kinds of hidden problems:
-
-- Hard-coding `width: 720px` or `grid-template-columns: 320px 1fr` on a sidebar or detail container without collapsing it to a single column in a narrow-screen media query;
-- Forgetting that the default minimum size of a Grid/Flex item is `min-width: auto`, so that a somewhat long code block `<pre>` or a long English heading forces the entire `1fr` track wider to `480px`, triggering a page-level horizontal scrollbar, and mobile and low-vision zoom users must frequently drag the screen left and right to read every line of text.
-
 ### Positive example
 
 ```css
-/* Compliant point 1: shorthand first to set the baseline, longhand after for precise adjustment, no silent override */
+/* Compliant: shorthand first to set the baseline, longhand after for precise adjustment, no silent override */
 .rule-detail-card {
   padding: 1rem;
   padding-inline-start: 1.25rem;
@@ -927,94 +931,49 @@ In responsive layout, common 320px reflow breakage comes from two kinds of hidde
   border: 1px solid #d0d7de;
   border-top-width: 3px;
 }
-
-/* Compliant point 2: two columns on desktop, reflowed to one on narrow screens, guarding the 320px viewport with min-width: 0 and local scrolling */
-.explorer-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-  gap: 1rem;
-  max-width: 100%;
-}
-
-.explorer-main {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.explorer-code-block {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-@media (max-width: 48rem) {
-  .explorer-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 ```
 
 ### Negative example
 
 ```css
-/* Violation 1: later padding and background shorthands silently override the earlier padding-left and background-color */
+/* Violation: later padding and background shorthands silently override the earlier padding-left and background-color */
 .rule-detail-card-bad {
   padding-left: 1.5rem;
   padding: 1rem;
   background-color: #f6f8fa;
   background: url('/pattern.svg') no-repeat;
 }
-
-/* Violation 2: fixed two-column pixel widths and missing min-width: 0 trigger whole-page horizontal overflow at a 320px viewport; the unbounded code block will widen things further if no ancestor constrains it */
-.explorer-layout-bad {
-  display: grid;
-  grid-template-columns: 320px 640px;
-  width: 980px;
-}
-
-.explorer-code-block-bad {
-  white-space: pre;
-}
 ```
 
 ### Exceptions and non-applicability
 
 - The declaration order with the shorthand first and the longhand after it (for example `margin: 0;` first and then `margin-block-end: 1rem;`) conforms to cascade expectations and is completely legitimate.
-- Under the exemption in WCAG 2.2 SC 1.4.10 Reflow, local elements such as wide data tables, source code blocks, maps, and flowcharts, which express two-dimensional relationships and cannot be forcibly wrapped, are allowed to provide local horizontal scrolling **within their own container** (`overflow-x: auto; max-width: 100%;`), but the rest of the page body, navigation, and action bars must still reflow normally at a `320px` width.
 
 ### Verification and coverage boundaries
 
-At 320 CSS pixels, reach the last-column operation and the next page outside the table by keyboard. Even if the width after page-level clipping "passes", invisible focus, truncated amounts, and an unclickable retry must still be recorded.
-
 - **Static check (`static`)**: this repository enables `declaration-block-no-shorthand-property-overrides: true` in `stylelint.config.mjs` and continuously verifies it through the positive/negative fixtures in `fixtures/lint/` and the production style-path probe in `scripts/verify-fixtures.mjs`.
-- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` loads `Rule Explorer` and the rule details in real Chromium at `1280×800` and `320×640` viewports respectively; the criterion must be `document.documentElement.scrollWidth <= document.documentElement.clientWidth`, with the form button's right edge not exceeding `320px` and focus and core operations fully visible (if the existing test still asserts with `window.innerWidth`, it must be updated to `clientWidth` as well before it counts as covering this criterion).
-- **Manual review boundary (`manual`)**: the static rule can only intercept shorthand overrides within a single declaration block; cross-selector cascade conflicts, 400% zoom, and the completeness of visual reflow on other business pages still need real browser measurement and manual review to verify.
+- **Manual review boundary (`manual`)**: the static rule can only intercept shorthand overrides within a single declaration block; cross-selector and cross-media-query cascade conflicts still need manual review to verify.
 
-## FE-CSS-003 · Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors {#fe-css-003}
+## FE-CSS-003 · Use semantic CSS custom properties and controlled style scoping {#fe-css-003}
 
 **Level**: Recommended · **Domain**: CSS
 
-Express theme and design tokens via semantic CSS custom properties (--*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.
+Express theme and design tokens via semantic CSS custom properties (--*) and scope component selectors so styles do not leak globally. Cascade layers and specificity are governed by FE-CSS-008.
 
 ### Requirements
 
 1. **Use semantic CSS custom properties (`--*`) to manage design tokens**:
    - Define reusable visual properties such as colors, surface levels, text contrast colors, borders, spacing, corner radii, shadows, and focus rings as semantic custom properties (for example `--color-surface`, `--color-text-primary`, `--color-border-subtle`, `--color-focus-ring`, `--space-md`);
-   - Prefer distinguishing **base palette variables** (such as `--palette-slate-900`) from **semantic token variables** (such as `--color-text-primary: var(--palette-slate-900)`), with component styles consuming only semantic tokens, so that dark mode, high contrast, or brand re-skinning only needs to override the semantic tokens on the root node or a container subtree.
-2. **Use controlled style scoping to manage cascade order**:
+   - Prefer distinguishing **base palette variables** (such as `--palette-slate-900`) from **semantic token variables** (such as `--color-text-primary: var(--palette-slate-900)`), with component styles consuming only semantic tokens, so that dark mode, high contrast, or a rebrand only needs to override the semantic tokens on the root node or a container subtree.
+2. **Use controlled style scoping to isolate component styles**:
    - Component styles should be scope-isolated through an explicit mechanism (such as CSS Modules, framework SFC `<style scoped>`, or a uniform component class-name prefix); avoid rewriting global bare elements without constraint (such as `button {}`, `a {}`, `ul {}`) in local business styles in a way that affects other modules.
-   - `@layer` orders cascade priority; it does not shrink a selector's matching scope. For example, writing `button { ... }` inside `@layer orders` still matches buttons outside the orders area. Treating a layer name as a namespace pollutes other pages.
-3. **Avoid abusing `!important` and highly coupled deep selectors**:
-   - Do not mask selector-weight conflicts inside your own stylesheet by adding `!important`; when a style override fails, prefer lowering selector specificity or straightening out cascade order (rather than continually raising the weight);
-   - Selectors should prefer flat semantic class names (ordinary compound levels not exceeding 3), **avoid using `#id` selectors to write appearance styles**, and also avoid writing long-chain selectors that depend on a specific DOM nesting path (such as `.page .sidebar div > ul li a span`).
+   - Cascade layers and specificity are governed by `FE-CSS-008`: `@layer` only orders the cascade and does not narrow a selector's matching scope, so it cannot replace scoping.
 
 **Before reuse, check semantics and states.** A danger button and a validation error may happen to share the same color. First reuse the component's existing destructive-action variant and avoid coloring it with the error-text color. If a variant is missing, complete the default, hover, disabled, and focus appearances at the component boundary, then check the dark theme.
 
 ### Rationale and typical failure consequences
 
-Under W3C CSS Cascading and Inheritance Level 5, `!important` and high-specificity selectors in cascade resolution break the intuitive expectation that "what is written later in the source overrides what is written earlier":
-
-- **The `!important` arms race**: once `!important` is added in one place for convenience, later ordinary declarations may be unable to override it even with increased specificity. The priority of important declarations reverses between cascade layers, so this cannot be solved simply by moving the override rule to the last layer;
-- **Deep DOM coupling is brittle**: a selector of the form `#app .panel > div > ul > li > button` binds the style rigidly to one generation of HTML structure; as soon as a wrapper `<div>` layer is added or removed for accessibility or layout fine-tuning, the style fails over a large area at once;
+- **Scope leakage pollutes globally**: rewriting global bare elements (such as `button {}`) without constraint in local business styles deforms buttons and links in other modules together, with no traceable source;
 - **Hard-coded color values impede theme evolution**: scattering `#1f2328` and `#ffffff` across dozens of style files without extracting semantic tokens through W3C CSS Custom Properties (`--*`) means that introducing dark mode or forced high-contrast adaptation requires checking and replacing file by file, easily missing contrast defects.
 
 ### Positive example
@@ -1050,7 +1009,7 @@ Under W3C CSS Cascading and Inheritance Level 5, `!important` and high-specifici
   }
 }
 
-/* 2. Controlled flat class selectors consuming semantic tokens; low specificity, easy to override */
+/* 2. Controlled class selectors consuming semantic tokens */
 .rule-card {
   padding: var(--space-md, 1rem);
   border-radius: var(--radius-md, 0.5rem);
@@ -1072,30 +1031,30 @@ a.rule-card:focus-visible {
 ### Negative example
 
 ```css
-/* Violation 1: an #id plus a 5-level DOM-structure chained selector — extremely specific and tightly coupled to the HTML structure */
-#rule-explorer-root .layout-body > aside > ul > li > button span {
-  color: #1f2328 !important;
-  background-color: #ffffff !important;
+/* Violation 1: component styles hard-code scattered color values; a dark theme can only be fixed file by file */
+.rule-card {
+  background-color: #ffffff;
+  color: #1f2328;
+  border: 1px solid #d0d7de;
 }
 
-/* Violation 2: directly overriding global bare tags and abusing !important, polluting unrelated page components */
+/* Violation 2: local business styles directly override a global bare tag, polluting unrelated page components */
 button {
-  padding: 12px !important;
-  border-radius: 4px !important;
+  padding: 12px;
+  border-radius: 4px;
 }
 ```
 
 ### Exceptions and non-applicability
 
-- Accessibility fallback styles (such as `@media (prefers-reduced-motion: reduce)` turning off non-essential long animations, and the `.sr-only` class) and standard state-hiding utility classes (such as `[hidden]:not([hidden="until-found" i]) { display: none !important; }`) are allowed to use `!important` prudently, with a short intent comment. Excluding `until-found` in the selector is not optional: it relies on the UA's `content-visibility: hidden` so find-in-page can still reach the content, and an author-level `display: none !important` destroys that.
-- If a third-party legacy UI library whose source cannot be modified directly outputs an inline `style` attribute, `!important` may be used locally inside a separately named third-party override file, with the target package and version marked in a comment.
-- If `@layer` is used to organize global cascade order, first confirm target-engine support against the project's browser-compatibility baseline, to avoid losing whole segments of styles in older supported browsers.
+- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope direct-child typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting (deep-selector governance is covered by `FE-CSS-008`).
+- Global base styles (reset, typography baseline) may live in a clearly named global layer maintained uniformly; that is not scope leakage. Business component styles must not use it to rewrite bare elements.
 
 ### Verification and coverage boundaries
 
-Place the button on an ordinary page and in a dialog, and switch themes in each. If color is overridden with a high-priority selector on only one page while the focus ring coincides with the background elsewhere, the reuse has missed a state. Corner-radius size by itself does not constitute an accessibility conclusion.
+Place the button on an ordinary page and in a dialog, and switch themes in each. If the focus ring coincides with the background in one place, the reuse has missed a state. Corner-radius size by itself does not constitute an accessibility conclusion.
 
-- **Manual review only (`manual-only`)**: this repository currently has no specificity cap or `!important` static rule configured; even if Stylelint's `declaration-no-important` or `selector-max-compound-selectors` is additionally introduced in a business project, it can only provide local syntax hints and cannot judge whether token naming has genuine semantic layering or whether an override is reasonable.
+- **Manual review only (`manual-only`)**: a general linter cannot judge whether token naming has genuine semantic layering or whether scope boundaries are clear; manual review is required.
 - **Verification recommendation**: in code review, focus on checking the scope boundaries of new style files and the consistency of custom-property references, and measure component style behavior in different themes/high-contrast modes.
 
 ## FE-CSS-004 · Choose layout from content constraints {#fe-css-004}
@@ -1108,7 +1067,7 @@ Wrap independent controls with Flexbox and align shared tracks with Grid. Preser
 
 For a group of operations that can wrap independently, consider Flex first. When rows need to share column widths, consider Grid. Let the width at which content starts to feel cramped decide when to wrap or drop columns, and confirm that it remains usable after being placed into a narrow drawer.
 
-Let shrinkable items shrink when necessary, and provide line-breaking opportunities for continuous text. When a file extension, an amount unit, or the tail digits of an order number determine the user's choice, preserve the distinction. When a summary needs to be elided, provide the full content reachable by keyboard and touch; do not rely on hover alone.
+Let shrinkable items shrink when necessary, and provide line-breaking opportunities for continuous text. When a file extension, an amount unit, or the trailing digits of an order number determine the user's choice, preserve the distinction. When a summary needs to be elided, provide the full content reachable by keyboard and touch; do not rely on hover alone.
 
 ### Rationale and typical failure consequences
 
@@ -1157,11 +1116,11 @@ Two desktop columns each taking 50% plus the gap may already exceed the containe
 
 ### Exceptions and non-applicability
 
-A simple document arranged sequentially top to bottom may use normal flow directly. A data table that needs two-dimensional relationships retains local scrolling per FE-CSS-002, rather than forcing wraps that break the row/column correspondence.
+A simple document arranged sequentially top to bottom may use normal flow directly. A data table that needs two-dimensional relationships retains local scrolling per FE-A11Y-003, rather than forcing wraps that break the row/column correspondence.
 
 ### Verification and coverage boundaries
 
-Place side by side two files that differ only in their tail digits, and switch to button translations of twice the length. Continuously shrink from a wide screen to 320 CSS pixels and confirm that the correct file can be distinguished and opened.
+Place side by side two files that differ only in their trailing digits, and switch to button translations of twice the length. Continuously shrink from a wide screen to 320 CSS pixels and confirm that the correct file can be distinguished and opened.
 
 The width assertions in this repository's sample cannot prove that information on other pages is complete; check it by hand.
 
@@ -1173,7 +1132,7 @@ Compare sibling stacking contexts and clipping ancestors. Choose an overlay host
 
 ### Requirements
 
-When an overlay is obscured, walk up the DOM to find the ancestors that create stacking contexts and compare precedence at the nearest common level. Then check scrolling and clipping ancestors, the actual containing block, and the overlay coordinates. Merely increasing a descendant's `z-index` cannot solve an ancestor level that lags behind or clipping.
+When an overlay is obscured, walk up the DOM to find the ancestors that create stacking contexts and compare precedence at the nearest common level. Then check scrolling and clipping ancestors, the actual containing block, and the overlay coordinates. Merely increasing a descendant's `z-index` does nothing when an ancestor stacking context loses, or when an ancestor clips.
 
 An ordinary overlay may be mounted on a host within the same view but outside the clipping area. A selector inside a modal must still remain within the interactable and focusable range: mount it under `body` and the modal's inertness blocks it. There are two ways into the browser top layer and they mean different things: `popover` (`showPopover()`) is non-modal, with Esc and light-dismiss on outside click; `dialog.showModal()` is modal, making everything outside inert and trapping focus inside. Decide first whether you want modality, then check opening order, closing behavior, and focus restoration.
 
@@ -1231,7 +1190,7 @@ A marker stacked only locally may remain in its original container. An annotatio
 
 ### Verification and coverage boundaries
 
-Open the overlay on the first row and the last row, then scroll and zoom. The overlay should realign with the target or close as designed. Check whether visible items can be clicked and whether focus returns to the invocation point after closing.
+Open the overlay on the first row and the last row, then scroll and zoom. The overlay should realign with the target or close as designed. Check whether visible items can be clicked and whether focus returns to the trigger after closing.
 
 The example shows only the painting relationship. Anchor positioning, collision avoidance, and keyboard behavior require verification on an actual page.
 
@@ -1245,7 +1204,7 @@ Make focus, pressed and disabled states distinct. Add motion only as an enhancem
 
 For the default, hover, keyboard-focus, pressed, and disabled states, check text, borders, and feedback separately. Drive a toggle button's selected state with a semantic attribute and provide a shape or text change at the same time. Constrain the disabled state through the control's own behavior; do not merely reduce opacity.
 
-When the theme supports "follow the system", read the system preference only in that mode. Motion may be enhanced under `no-preference`; with animation turned off, state changes and focus movement should still work end to end. Check borders and the focus outline once more under forced-colors mode, and do not rely on background color alone to tell states apart, since that mode hands background colors over to the system palette.
+When the theme supports "follow the system", read the system preference only in that mode. Motion may be enhanced under `no-preference`; with animation turned off, state changes and focus movement should still work end to end. Check borders and the focus outline once more under `forced-colors` mode, and do not rely on background color alone to tell states apart, since that mode hands background colors over to the system palette.
 
 ### Rationale and typical failure consequences
 
@@ -1325,7 +1284,7 @@ Use viewport units and safe insets as enhancements. Preserve a scroll path to th
 
 ### Requirements
 
-Prefer keeping document scrolling for an ordinary form. When a short page needs to fill the viewport, a minimum height may be used, letting the page extend naturally as content grows. An action bar pinned to the edge should allow for the safe area, and when the host already handles it, avoid duplicate blank space. Using `env(safe-area-inset-*)` has a prerequisite: the viewport meta must include `viewport-fit=cover`, without which the insets are always 0 in iOS Safari and the padding does nothing. With cover in place, content extends under the notch and gesture areas, so the other three sides (left and right in landscape, and the top) need handling too.
+Prefer keeping document scrolling for an ordinary form. When a short page needs to fill the viewport, a minimum height may be used, letting the page extend naturally as content grows. An action bar pinned to the edge should allow for the safe area, and when the host already handles it, avoid double padding. Using `env(safe-area-inset-*)` has a prerequisite: the viewport meta must include `viewport-fit=cover`, without which the insets are always 0 in iOS Safari and the padding does nothing. With cover in place, content extends under the notch and gesture areas, so the other three sides (left and right in landscape, and the top) need handling too.
 
 `svh` corresponds to the smaller viewport, and `dvh` changes with the dynamic interface. Evaluate the former when stable layout is needed and the latter when following the toolbar is needed. Neither alone can prove usability after the soft keyboard appears.
 
@@ -1375,9 +1334,77 @@ An embedded panel should usually follow its parent container's size. A fixed wor
 
 ### Verification and coverage boundaries
 
-In portrait and landscape respectively, focus the last item, bring up the keyboard and trigger a two-line error, then collapse the toolbar. Confirm that the error can be seen, the value changed, and the form submitted, and that there is no duplicate blank space at the bottom.
+In portrait and landscape respectively, focus the last item, bring up the keyboard and trigger a two-line error, then collapse the toolbar. Confirm that the error can be seen, the value changed, and the form submitted, and that there is no double padding at the bottom.
 
 Simulating a narrow screen on the desktop cannot substitute for verification with a real device's soft keyboard, notch, and system gesture area; this repository does not cover these devices.
+
+## FE-CSS-008 · Order the cascade with cascade layers; avoid !important abuse and deeply nested selectors {#fe-css-008}
+
+**Level**: Recommended · **Domain**: CSS
+
+Order cascade layers separately from selector scoping, and avoid escalating specificity with !important or fragile deeply nested selectors.
+
+### Requirements
+
+1. **Order the cascade with cascade layers**:
+   - `@layer` orders cascade priority; it does not narrow a selector's matching scope. For example, writing `button { ... }` inside `@layer orders` still matches buttons outside the orders area. Treating a layer name as a namespace pollutes other pages; selector scoping is covered by `FE-CSS-003`.
+2. **Avoid abusing `!important` and highly coupled deep selectors**:
+   - Do not mask selector-weight conflicts inside your own stylesheet by adding `!important`; when a style override fails, prefer lowering the existing selector's specificity or straightening out the cascade order instead of continually raising weights;
+   - Prefer flat semantic class names for selectors (normally no more than 3 levels of compound nesting), **avoid writing appearance styles with `#id` selectors**, and avoid long-chain selectors that depend on a specific DOM nesting path (such as `.page .sidebar div > ul li a span`).
+
+### Rationale and typical failure consequences
+
+Under W3C CSS Cascading and Inheritance Level 5, `!important` and high-specificity selectors break the intuitive expectation that later source overrides earlier source:
+
+- **The `!important` arms race**: once one place adds `!important` for convenience, later ordinary declarations may not override it even with higher specificity. Important declarations reverse priority between cascade layers, so simply moving the override rule to the last layer does not fix it;
+- **Deep DOM coupling breaks easily**: a selector such as `#app .panel > div > ul > li > button` binds styles tightly to one generation of HTML structure; adding or removing one wrapper `<div>` for accessibility or layout tweaks immediately breaks styles across a wide area.
+
+### Positive example
+
+```css
+/* Cascade layers order the cascade; flat class selectors stay low-specificity and easy to override */
+@layer base, components, utilities;
+
+@layer components {
+  .rule-card {
+    padding: var(--space-md, 1rem);
+    border-radius: var(--radius-md, 0.5rem);
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+  }
+
+  .rule-card--selected {
+    background-color: var(--color-surface-muted);
+  }
+}
+```
+
+### Negative example
+
+```css
+/* Violation 1: an #id plus a 5-level DOM structural chain selector, extremely high specificity and tightly coupled to the HTML structure */
+#rule-explorer-root .layout-body > aside > ul > li > button span {
+  color: #1f2328 !important;
+  background-color: #ffffff !important;
+}
+
+/* Violation 2: directly overriding a global bare tag and abusing !important, polluting unrelated page components */
+button {
+  padding: 12px !important;
+  border-radius: 4px !important;
+}
+```
+
+### Exceptions and non-applicability
+
+- Accessibility fallback styles (such as turning off non-essential long animation under `@media (prefers-reduced-motion: reduce)`, or the `.sr-only` class) and standard state-hiding utility classes (such as `[hidden]:not([hidden="until-found" i]) { display: none !important; }`) may use `!important` carefully with a short intent comment. Excluding `until-found` in the selector is not optional: it relies on the UA's `content-visibility: hidden` so in-page find can still locate the content, and an author-layer `display: none !important` would destroy that capability.
+- If a third-party legacy UI library whose source cannot be modified outputs inline `style` attributes directly, `!important` may be used locally in a separately named third-party override file, with the target package and version noted in a comment.
+- If `@layer` is used to organize the global cascade order, first confirm target-engine support against the project's browser compatibility baseline, so whole style blocks are not lost in older supported browsers.
+
+### Verification and coverage boundaries
+
+- **Static slice (`static`, `partial`, `warning`)**: Stylelint `declaration-no-important`, `selector-max-compound-selectors` (max 3), and `selector-max-id` (no `#id`) warn, with paired fixtures in `fixtures/lint/`; warnings do not block CI, legitimate exemptions (such as the `[hidden]` fallback) must be registered with a reasoned `stylelint-disable`, and whether an override is justified is still judged in review.
+- **Verification advice**: in code review, focus on the exemption reason for each new `!important` and on selector depth, and test component styles under different themes and high-contrast modes.
 
 # Chapter 04 · Modern JavaScript Syntax and Runtime Mechanics
 
@@ -1390,13 +1417,13 @@ Avoid control flow statements whose abrupt completion escapes a finally block an
 ### Requirements
 
 1. A `finally` block is used only for wrap-up and resource cleanup (for example, closing handles, clearing timers, and recording wrap-up state). **Control flow statements that would cause an abrupt completion record to escape `finally` must never be written in a `finally` block** (including a direct `return`, a directly outward-propagating `throw`, and a `break` / `continue` that jumps out of an outer loop or to an outer label).
-2. The normal return value of a function must be returned from `try`, `catch`, or after the `try...finally` statement; an exception that needs to propagate upward must not be silently overridden by a jump in `finally` or by a cleanup function unexpectedly throwing.
+2. Compute the return value inside `try`/`catch`, then `return` it once after the `try...finally` statement; do not `return` directly from `try` or `catch` to skip the wrap-up, and do not let an exception that must propagate upward be silently overridden by a jump in `finally` or by a cleanup function throwing.
 3. Clearly distinguish **ECMAScript runtime semantics**, the **team engineering prohibition**, and **ESLint 10.17.0 tool behavior**:
    - A `return` inside a nested function, arrow function, or class method defined in `finally` acts only on that sub-function itself; it is legal and ESLint allows it;
    - A `break` / `continue` in a loop or `switch` inside `finally` that only terminates that inner structure (without targeting an outer label) is consumed internally at runtime and does not change the `normal` completion type of `finally`; ESLint 10.17.0 also allows it;
    - A `try { throw ... } catch { ... }` nested in `finally` is locally caught at runtime and does not escape `finally`, but ESLint 10.17.0 `no-unsafe-finally` still conservatively reports it; in engineering practice such complex cleanup logic should also be extracted into an independent protected function rather than stacked inside the `finally` block;
    - If an external cleanup function called from `finally` throws an uncaught exception at runtime, it likewise overrides the original `try`/`catch` result, and static lint cannot detect this; it must be covered by exception protection in the cleanup function itself and by unit tests.
-4. Cleanup logic that needs fault tolerance or may throw is extracted into an independent function with no leaking exceptions and then called from `finally`; the positive example must not demonstrate fault tolerance with a `try/catch` nested inside `finally` (consistent with point 3, to avoid it being copied). A simple assignment such as `loading = false` can sit directly in `finally`; it does not need its own function. Cleanup errors go to controlled reporting (see `FE-JS-002`); the `console.warn` in the example is only a placeholder. A Promise returned by async cleanup must be awaited at an async boundary with its rejection caught (a synchronous `try/finally` cannot catch a rejection that happens later), or the contract must state explicitly that it is not awaited and what the consequences are; a cleanup rejection must not become an unhandled rejection or override the original result.
+4. Cleanup logic that may throw is first extracted into its own function that catches its exceptions internally and never throws outward; `finally` then calls that function; the positive example must not demonstrate fault tolerance with a `try/catch` nested inside `finally` (consistent with point 3, to avoid it being copied). A simple assignment such as `loading = false` can sit directly in `finally`; it does not need its own function. Cleanup errors go to controlled reporting (see `FE-JS-002`); the `console.warn` in the example is only a placeholder. A Promise returned by async cleanup must be awaited at an async boundary with its rejection caught (a synchronous `try/finally` cannot catch a rejection that happens later), or the contract must state explicitly that it is not awaited and what the consequences are; a cleanup rejection must not become an unhandled rejection or override the original result.
 
 ### Rationale and typical failure consequences
 
@@ -1481,111 +1508,59 @@ Replace the observer with a function that throws directly, then with one returni
 - **Behavior and tool-boundary unit tests (`unit`)**: `tests/unit/rule-behaviors.test.ts` proves at runtime that a direct `return`/`throw` in `finally` and a cleanup function throwing at runtime override the original result, and verifies the real behavior differences of ESLint 10.17.0 for an inner-loop `break` (allowed), a nested-function `return` (allowed), and a locally caught `throw` in a nested `try/catch` (conservatively reported).
 - **Coverage boundaries and manual review (`manual`)**: because a static AST rule cannot prevent a called cleanup function from throwing at runtime and takes a conservative stance on locally caught `throw`, coverage for this rule is accurately marked `partial`; runtime exception protection in cleanup functions still needs unit tests and manual review as a backstop.
 
-## FE-JS-002 · Use strict equality by default and handle Promise concurrency and rejections without silent swallowing {#fe-js-002}
+## FE-JS-002 · Never swallow errors silently; rethrow, surface an observable error state, or report under control {#fe-js-002}
 
 **Level**: Mandatory · **Domain**: JS
 
-Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons. Handle concurrent Promise failures explicitly.
+Never hide failures behind an empty catch or a silent .catch fallback. Every locally caught exception is rethrown, turned into an observable error or degraded state, or written to controlled error reporting.
 
 ### Requirements
 
-This rule has three parts: strict equality, Promise concurrency combination, and no silent error swallowing. Review must check each item. Equality is lint-checked; Promise choice and error swallowing are caught by review and tests, so matching one part does not excuse missing the others.
-
-1. **Use strict equality (`===` / `!==`) by default and eliminate implicit type-conversion comparisons**:
-   - Ordinary value comparisons must use `===` and `!==`; relying on `==` / `!=` to trigger implicit type conversion between strings, booleans, and numbers is prohibited;
-   - **Nullish checks for ordinary business values**. Once objects with the `[[IsHTMLDDA]]` internal slot are excluded, `value == null` is equivalent to `value === null || value === undefined`. The non-nullish check `value != null` is equivalent to `value !== null && value !== undefined`. For inputs that may contain the browser `document.all`, strict double checks must be used.
-   - **Tool boundary**. ESLint `eqeqeq: ['error', 'smart']` allows comparisons against a `null` literal, `typeof` comparisons, and comparisons of two literals of the same type. This handbook still requires strict comparisons for the latter two categories. With numeric input, `typeof value == new String('number')` passes that rule and evaluates to true, whereas changing it to `===` makes it false.
-2. **Explicitly choose the `Promise` concurrency combinator by business semantics and handle rejections correctly**:
-   - When multiple independent async tasks **must all succeed to form a valid result**, use `Promise.all`, and note that after a single item fails, `Promise.all` rejects immediately; if the remaining in-flight requests should not keep consuming resources or producing side effects, cancel them proactively through a shared `AbortController`;
-   - When multiple independent async tasks **allow partial success and partial degradation**, use `Promise.allSettled`, and **explicitly check every item's `status === 'rejected'` branch** (record the reason, report metrics, or output perceptible local degradation information to the UI);
-   - Starting work and attaching rejection handling must happen in the same tick: do not start a batch of Promises and only gather them up to await later. Building the tasks array and handing it straight to a combinator in the same tick, as in the example, is fine. A synchronous throw from a start function must be converted into a rejection (for example by wrapping it in an `async` callback), so no rejection goes unhandled.
-3. **No silent error swallowing**:
+1. **No silent error swallowing**:
    - Never write an empty `catch {}`, `.catch(() => {})`, or a `.catch(() => null)` with no log and no feedback to mask an exception;
    - Any locally caught exception must satisfy one of three conditions: it is rethrown upward (context may be wrapped as `cause`), it enters a clearly observable UI error/degraded recovery state, or it is written to controlled error reporting with an explanation of why safe degradation is acceptable.
 
-**Choose the combinator by what results are still needed after a failure.** When both the order and the exchange rate are indispensable, `Promise.all` may be used, and no total price is shown after any rejection. Independent inventory and reviews may use `allSettled` to show success and failure separately. Putting two writes into `all` provides no transactional guarantee; after the first fails, the second may still complete.
+Discarding `rejected` entries in a concurrency combinator is also swallowing; combinator choice and per-item handling are covered by `FE-JS-009`, and strict equality and nullish checks by `FE-JS-008`.
 
 ### Rationale and typical failure consequences
 
-1. **The implicit conversion trap of loose equality**: under the ECMA-262 loose equality algorithm, `'' == 0`, `0 == false`, `'0' == false`, `[] == false`, and `' \t\n ' == 0` all evaluate to `true`, while `null == 0` is `false`. Once a back-end field or form string changes type, `==` often judges the wrong branch as a hit, causing silent logic errors. None of `0`, `false`, or `""` is loosely equal to `null`. `document.all` in the browser is the exception: it is loosely equal to both `null` and `undefined` respectively, yet strictly equal to neither.
-2. **Consequences of concurrent `Promise` misuse and silent error swallowing**:
-   - When `Promise.all` is misused for loading multiple mutually independent page sections, a timeout in one non-core recommendation card drags down rendering of the whole page's main content;
-   - Using only `.filter((r) => r.status === 'fulfilled')` on `Promise.allSettled` to discard `rejected` entries, or writing `.catch(() => [])` everywhere, leaves interface authentication failures, contract changes, or server `500`s in a long-lived "no-error blank list" state, so online faults cannot be noticed and located in time.
+Writing `.catch(() => [])` or an empty `catch {}` everywhere leaves interface authentication failures, contract changes, or server `500`s in a long-lived "no-error blank list" state, so online faults cannot be noticed and located in time. Swallowing also merges "no data" and "something broke" into one thing; neither users nor whoever is debugging can tell whether to retry or to wait.
 
 ### Positive example
 
 ```js
-export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {
-  // Compliant point 1: eqeqeq smart permits the explicit null check value == null; all ordinary comparisons use === / !==
-  if (panelIds == null || panelIds.length === 0) {
-    return [];
-  }
-  if (typeof panelIds === 'string') {
-    throw new TypeError('panelIds must be an array of IDs; a string would be split per character');
-  }
-
-  // Use an independent ID snapshot. An async callback also turns a synchronous throw during task creation into a rejection.
-  const ids = [...panelIds];
-  const tasks = ids.map(async (panelId) => {
-    if (typeof panelId !== 'string' || panelId.trim() === '') {
-      throw new TypeError('panelId must be a non-empty string');
-    }
-    return fetchPanel(panelId);
-  });
-
-  // Compliant point 2: when partial degradation is allowed, use Promise.allSettled and handle every rejected branch explicitly
-  const settled = await Promise.allSettled(tasks);
-  const loadedPanels = [];
-  const failures = [];
-
-  for (let index = 0; index < settled.length; index += 1) {
-    const outcome = settled[index];
-    if (outcome.status === 'fulfilled') {
-      loadedPanels.push(outcome.value);
-    } else {
-      failures.push({ panelId: ids[index], reason: outcome.reason });
-    }
-  }
-
-  if (failures.length > 0) {
-    // Contract: onPartialFailure must not throw. Reporting code guards itself,
-    // so a throwing callback cannot take the successfully loaded panels down with it.
-    onPartialFailure(failures);
-  }
-
-  return loadedPanels;
-}
-
-// Compliant point 3: when only all-success counts, use Promise.all; any failure cancels the remaining in-flight requests via a shared AbortController
-export async function loadOrderTotal(fetchPart, partIds) {
-  const controller = new AbortController();
+export async function loadPanels(fetchPanel, panelIds, reportFailure) {
   try {
-    const parts = await Promise.all(
-      partIds.map(async (id) => fetchPart(id, { signal: controller.signal }))
-    );
-    return parts.reduce((sum, part) => sum + part.amountCents, 0);
+    return await Promise.all(panelIds.map(async (id) => fetchPanel(id)));
   } catch (error) {
-    controller.abort(); // Cancel the remaining in-flight requests so they stop consuming resources or causing side effects
+    // Report under control, then rethrow: the caller enters an error state and
+    // the failure signal is not lost
+    reportFailure({ action: 'loadPanels', error });
     throw error;
   }
+}
+
+export async function loadOptionalBadge(fetchBadge, reportFailure) {
+  // A non-critical side task may degrade, but must leave a trace and return a
+  // perceptible degraded result
+  return fetchBadge().catch((error) => {
+    reportFailure({ action: 'loadOptionalBadge', error });
+    return { degraded: true, count: null };
+  });
 }
 ```
 
 ### Negative example
 
 ```js
-export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode) {
-  // Violation 1: loose comparison triggers implicit type coercion (e.g. '' == 0, '0' == false)
-  if (statusCode == 0 || panelIds.length == false) {
-    return [];
-  }
-
+export async function loadPanelsUnsafe(fetchPanel, panelIds) {
   try {
-    // Violation 2: a single non-critical endpoint failure is silently swallowed by an empty .catch(() => null), losing the failure signal entirely
+    // Violation 1: a single interface failure is silently swallowed with
+    // .catch(() => null), losing the failure signal entirely
     const results = await Promise.all(panelIds.map((id) => fetchPanel(id).catch(() => null)));
-    return results.filter((item) => item != false);
+    return results.filter((item) => item !== null);
   } catch {
-    // Violation 3: an empty catch block silently swallows unexpected exceptions
+    // Violation 2: an empty catch block silently swallows unexpected exceptions
     return [];
   }
 }
@@ -1593,16 +1568,13 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 
 ### Exceptions and non-applicability
 
-- When an exact nullish check is required for arbitrary host objects, `typeof value === "undefined"` must not replace strict double checks; in the browser, `typeof document.all` also returns `"undefined"`.
-- When comparing `NaN` (`NaN === NaN` is `false`) or when `+0` and `-0` must be distinguished, use `Number.isNaN(value)` or `Object.is(a, b)`.
-- Inside a resource-cleanup helper, when a local failure genuinely needs isolation and controlled diagnostic information has been recorded, absorbing the exception to avoid overriding the main business error is allowed (see `FE-JS-001`), but an observable handling trace must remain; it must not be silently ignored with an empty `catch {}`.
+- Inside a resource-cleanup helper that genuinely must isolate a local failure and has recorded controlled diagnostic information, digesting the exception to avoid masking the main business error is allowed (see `FE-JS-001`), but an observable trace must remain; a silent empty `catch {}` is not allowed.
+- When a non-critical side task degrades tolerantly, a controlled error log must still be recorded explicitly or a degraded state shown.
 
 ### Verification and coverage boundaries
 
-Make one item throw synchronously when the task is created and another succeed after a delay. Then redo it with an async rejection. Check the error notice, the available sections, and late side effects. Before resubmitting, check already-completed items first, to prevent partial success from becoming duplicate writes.
-
-- **Static check (`static`, `partial`)**: this repository enables `eqeqeq: ['error', 'smart']` in `eslint.config.mjs`, with positive/negative fixtures registered in `fixtures/lint/`, production-config probes in `scripts/verify-fixtures.mjs`, and production-config live tests in `tests/unit/doc-examples.test.ts` (precisely verifying that `x == null`, `typeof` comparisons, and same-type literal comparisons are all allowed by `smart`, while loose comparisons of ordinary variables are precisely blocked under the target key `eqeqeq`).
-- **Behavior and manual review boundaries (`manual`)**: static rules cover only the equality operator and do not block `typeof x == 'string'` or same-type literal `==`; nor can they judge whether `Promise.all` versus `Promise.allSettled` matches the business semantics; silent swallowing in `.catch(...)` is checked only for the `() => {}` and `() => null` forms, empty `catch` blocks are blocked by an explicitly configured `no-empty` (`allowEmptyCatch: false`), a comment-only empty `catch` still passes, and `.catch(namedEmptyFn)` cannot be checked. This must be continuously verified through async failure-branch unit tests and code review.
+- **Static check (`static`, `partial`)**: empty `catch` blocks are flagged by the explicitly pinned `no-empty` (`allowEmptyCatch: false`), and `.catch(...)` swallowing is only caught in the `() => {}` and `() => null` forms, with positive/negative fixtures in `fixtures/lint/`; a comment-only empty `catch` passes, and `.catch(namedEmptyFunction)` is not caught.
+- **Behavior and manual review boundary (`unit` / `manual`)**: whether degradation is truly observable and the error state recoverable must be verified through async failure-branch unit tests and code review.
 
 ## FE-JS-003 · Define snapshot timing and mutation ownership {#fe-js-003}
 
@@ -1614,7 +1586,7 @@ Capture submission values before deferral. Do not sort a borrowed array in place
 
 A callback must make clear whether it reads the value at the time of the operation or the latest value at execution time. When a confirmation dialog, a batch request, or the like is bound to a particular operation, extract the needed fields in advance. Create an independent binding for each callback inside a loop, avoiding a shared, ever-changing index.
 
-Without mutation rights, do not sort an input array in place or rewrite the objects in it. Copying the outer array only isolates the order; modifying nested fields also requires creating new objects along the changed path.
+If you do not own the array, do not sort it in place or rewrite the objects in it. Copying the outer array only isolates the order; modifying nested fields also requires creating new objects along the changed path.
 
 ### Rationale and typical failure consequences
 
@@ -1648,21 +1620,21 @@ Give the second row a smaller sort value, and after generating the callbacks cha
 
 This repository has no general reference analysis; the actual call order and object-sharing relationships must be checked.
 
-## FE-JS-004 · Bound concurrency and plan when to yield {#fe-js-004}
+## FE-JS-004 · Bound how many tasks start at once; do not start everything then group the waiting {#fe-js-004}
 
 **Level**: Recommended · **Domain**: JS
 
-Start work in bounded groups. Awaiting an already fulfilled promise resumes in a microtask and does not guarantee a paint or an opportunity for input.
+Start work in bounded groups, storing functions or inputs until their turn. Grouping already-started tasks does not lower the starting peak. Yielding the main thread is covered by FE-PERF-006.
 
 ### Requirements
 
 For large batches of tasks, limit how many start simultaneously according to service capacity and measured resource cost. Store the functions to execute or the inputs, and call them only when their turn comes. Starting all requests first and then waiting in groups cannot reduce the startup peak.
 
-When input responsiveness is needed, move heavy computation to a suitable Worker, or split it into multiple tasks by time budget and genuinely yield the main thread between slices. `await Promise.resolve()` is not yielding: a microtask checkpoint keeps emptying the queue, and consecutive microtasks can defer rendering and input handling. Choose a compliant yielding mechanism by semantics, after a capability check: `scheduler.yield()` (preferred when available; resumption preserves task-priority semantics; Safari does not implement it yet, hence the capability check and fallback); `setTimeout(0)` yields to a macrotask (with nested-clamping delay); `MessageChannel` yields to a macrotask with no clamping, but port lifecycle must be managed; `requestAnimationFrame` only guarantees a callback before the next paint, and synchronous heavy work inside the callback still defers that frame's paint, so it cannot count as yielding. Batched requests (a concurrency limit) and yielding the main thread (slicing a single task) solve different problems; neither implies the other is solved.
+A single task running too long and needing to yield the main thread is a different matter, covered by `FE-PERF-006`; batched requests (a concurrency limit) and yielding the main thread (slicing a single task) solve different problems, and neither implies the other is solved.
 
 ### Rationale and typical failure consequences
 
-If every item starts a download inside `map`, resources are already occupied simultaneously before the promises are passed to `allSettled`. If a large number of cache hits are instead processed in consecutive microtasks, the cancel button may not respond until everything completes.
+If every item starts a download inside `map`, resources are already occupied simultaneously before the promises are passed to `allSettled`; the peak in connections, memory, and server quota forms at the moment of starting, and later grouped waiting cannot bring it down.
 
 ### Positive example
 
@@ -1679,36 +1651,6 @@ export async function previews(ids, limit, load) {
   }
   return results;
 }
-
-// Yield the main thread: probe scheduler.yield, falling back to a MessageChannel macrotask when unavailable
-export function yieldToHost() {
-  if (typeof globalThis.scheduler?.yield === 'function') {
-    return globalThis.scheduler.yield();
-  }
-  return new Promise((resolve) => {
-    const channel = new MessageChannel();
-    channel.port1.onmessage = () => {
-      channel.port1.close(); // Close the ports when done; do not rely on GC (Node hangs otherwise)
-      channel.port2.close();
-      resolve();
-    };
-    channel.port2.postMessage(null);
-  });
-}
-
-// Slice heavy synchronous work by a time budget and yield between slices so input and painting can interleave.
-// Slicing cannot help when a single item already exceeds the budget; split the item or move it to a Worker.
-export async function processInSlices(items, processOne, budgetMs = 8) {
-  if (!Number.isFinite(budgetMs) || budgetMs < 0) throw new RangeError('budgetMs');
-  let sliceStart = performance.now();
-  for (const item of items) {
-    processOne(item);
-    if (performance.now() - sliceStart >= budgetMs) {
-      await yieldToHost();
-      sliceStart = performance.now();
-    }
-  }
-}
 ```
 
 ### Negative example
@@ -1718,7 +1660,6 @@ export async function previews(ids, load) {
   const pending = ids.map((id) => load(id)); // All already started
   for (const task of pending) {
     await task; // After an earlier item fails, other rejections may still go unhandled
-    await Promise.resolve(); // Does not guarantee a paint
   }
 }
 ```
@@ -1729,9 +1670,9 @@ A small number of independent requests may run concurrently directly. If a group
 
 ### Verification and coverage boundaries
 
-Provide five items with a limit of two, pause the first batch of tasks first, and confirm only two items start. Reject one item and complete another, then check the subsequent batches and all five results. Separately measure input latency with a large number of synchronous hits.
+Provide five items with a limit of two, pause the first batch of tasks first, and confirm only two items start. Reject one item and complete another, then check the subsequent batches and all five results.
 
-This repository does not automatically collect business peaks or frame times; verify separately with controllable tasks and browser performance recordings.
+This repository does not automatically collect business peaks; verify with controllable tasks.
 
 ## FE-JS-005 · Respect monetary precision and safe integer limits {#fe-js-005}
 
@@ -1783,7 +1724,7 @@ Approximate values may be used for display-only trend charts. Estimates should b
 
 ### Verification and coverage boundaries
 
-Check that 29 cents (fen) times 3 gives 87 cents, and that the maximum safe integer times 2 is rejected. Round-trip adjacent large identifiers once and confirm the strings match digit by digit.
+Check that 29 cents times 3 gives 87 cents, and that the maximum safe integer times 2 is rejected. Round-trip adjacent large identifiers once and confirm the strings match digit by digit.
 
 This repository has not verified any payment implementation; the example covers only integer multiplication within a single currency.
 
@@ -1944,6 +1885,156 @@ Importing the positive example in an environment without window should not fail.
 
 This repository has no tool that automatically detects side effects in arbitrary import chains; verify in the target host.
 
+## FE-JS-008 · Use strict equality by default; reserve == null for ordinary business values {#fe-js-008}
+
+**Level**: Mandatory · **Domain**: JS
+
+Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons.
+
+### Requirements
+
+1. **Use strict equality (`===` / `!==`) by default and eliminate implicit type-conversion comparisons**:
+   - Ordinary value comparisons must use `===` and `!==`; relying on `==` / `!=` to trigger implicit type conversion between strings, booleans, and numbers is prohibited;
+   - **Nullish checks for ordinary business values**. Once objects with the `[[IsHTMLDDA]]` internal slot are excluded, `value == null` is equivalent to `value === null || value === undefined`. The non-nullish check `value != null` is equivalent to `value !== null && value !== undefined`. For inputs that may contain the browser `document.all`, strict double checks must be used.
+   - **Tool boundary**. ESLint `eqeqeq: ['error', 'smart']` allows comparisons against a `null` literal, `typeof` comparisons, and comparisons of two literals of the same type. This handbook still requires strict comparisons for the latter two categories. With numeric input, `typeof value == new String('number')` passes that rule and evaluates to true, whereas changing it to `===` makes it false.
+
+### Rationale and typical failure consequences
+
+**The implicit conversion trap of loose equality**: under the ECMA-262 loose equality algorithm, `'' == 0`, `0 == false`, `'0' == false`, `[] == false`, and `' \t\n ' == 0` all evaluate to `true`, while `null == 0` is `false`. Once a back-end field or form string changes type, `==` often judges the wrong branch as a hit, causing silent logic errors. None of `0`, `false`, or `""` is loosely equal to `null`. `document.all` in the browser is the exception: it is loosely equal to both `null` and `undefined` respectively, yet strictly equal to neither.
+
+### Positive example
+
+```js
+export function classifyPanelIds(panelIds) {
+  // eqeqeq smart permits the explicit null check value == null; all ordinary comparisons use === / !==
+  if (panelIds == null || panelIds.length === 0) {
+    return 'empty';
+  }
+  if (typeof panelIds === 'string') {
+    throw new TypeError('panelIds must be an array of ids; a string would be split per character');
+  }
+  return panelIds.length === 1 ? 'single' : 'multiple';
+}
+```
+
+### Negative example
+
+```js
+export function classifyPanelIdsUnsafe(panelIds, statusCode) {
+  // Violation: loose comparisons trigger implicit type conversion (e.g. '' == 0, '0' == false)
+  if (statusCode == 0 || panelIds.length == false) {
+    return 'empty';
+  }
+  return 'ready';
+}
+```
+
+### Exceptions and non-applicability
+
+- When an exact nullish check is required for an arbitrary host object, `typeof value === "undefined"` cannot replace the strict double check; in browsers, `typeof document.all` also returns `"undefined"`.
+- To compare `NaN` (`NaN === NaN` is `false`) or to distinguish `+0` from `-0`, use `Number.isNaN(value)` or `Object.is(a, b)`.
+
+### Verification and coverage boundaries
+
+- **Static check (`static`, `partial`)**: this repository enables `eqeqeq: ['error', 'smart']` in `eslint.config.mjs`, with positive/negative fixtures in `fixtures/lint/`, a production-config probe in `scripts/verify-fixtures.mjs`, and production-config tests in `tests/unit/doc-examples.test.ts` (verifying precisely that `x == null`, `typeof` comparisons, and same-type literal comparisons are all allowed by `smart`, while ordinary variable loose comparisons are flagged under the target key `eqeqeq`).
+- **Manual review boundary (`manual`)**: the static rule does not flag `typeof x == 'string'` or same-type literal `==`, and cannot tell whether a nullish check's domain may contain `document.all`; review must cover both. Chromium regression covers the actual evaluation of `document.all` and boxed strings.
+
+## FE-JS-009 · Choose Promise concurrency combinators by business semantics and handle every rejection explicitly {#fe-js-009}
+
+**Level**: Mandatory · **Domain**: JS
+
+Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.
+
+### Requirements
+
+1. **Explicitly choose the `Promise` concurrency combinator by business semantics and handle rejections correctly**:
+   - When multiple independent async tasks **must all succeed to form a valid result**, use `Promise.all`, and note that after a single item fails, `Promise.all` rejects immediately; if the remaining in-flight requests should not keep consuming resources or producing side effects, cancel them proactively through a shared `AbortController`;
+   - When multiple independent async tasks **allow partial success and partial degradation**, use `Promise.allSettled`, and **explicitly check every item's `status === 'rejected'` branch** (record the reason, report metrics, or output perceptible local degradation information to the UI);
+   - Starting work and attaching rejection handling must happen in the same tick: do not start a batch of Promises and only gather them up to await later. Building the tasks array and handing it straight to a combinator in the same tick, as in the example, is fine. A synchronous throw from a start function must be converted into a rejection (for example by wrapping it in an `async` callback), so no rejection goes unhandled.
+
+**Choose the combinator by what results are still needed after a failure.** When both the order and the exchange rate are indispensable, `Promise.all` may be used, and no total price is shown after any rejection. Independent inventory and reviews may use `allSettled` to show success and failure separately. Putting two writes into `all` provides no transactional guarantee; after the first fails, the second may still complete.
+
+### Rationale and typical failure consequences
+
+- When `Promise.all` is misused for loading multiple mutually independent page sections, a timeout in one non-core recommendation card drags down rendering of the whole page's main content;
+- Using only `.filter((r) => r.status === 'fulfilled')` on `Promise.allSettled` to discard `rejected` entries leaves interface authentication failures, contract changes, or server `500`s in a long-lived "no-error blank list" state, so online faults cannot be noticed and located in time (silent swallowing itself is covered by `FE-JS-002`).
+
+### Positive example
+
+```js
+export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {
+  // Use an independent id snapshot. The async callback also converts synchronous
+  // throws during task creation into rejections.
+  const ids = [...panelIds];
+  const tasks = ids.map(async (panelId) => {
+    if (typeof panelId !== 'string' || panelId.trim() === '') {
+      throw new TypeError('panelId must be a non-empty string');
+    }
+    return fetchPanel(panelId);
+  });
+
+  // When partial degradation is acceptable, use Promise.allSettled and explicitly
+  // handle every rejected branch
+  const settled = await Promise.allSettled(tasks);
+  const loadedPanels = [];
+  const failures = [];
+
+  for (let index = 0; index < settled.length; index += 1) {
+    const outcome = settled[index];
+    if (outcome.status === 'fulfilled') {
+      loadedPanels.push(outcome.value);
+    } else {
+      failures.push({ panelId: ids[index], reason: outcome.reason });
+    }
+  }
+
+  if (failures.length > 0) {
+    // onPartialFailure is contracted not to throw: reporting handles its own
+    // failures so a throwing callback does not discard already loaded panels
+    onPartialFailure(failures);
+  }
+
+  return loadedPanels;
+}
+
+// When all parts must succeed, use Promise.all and cancel the remaining in-flight
+// requests through a shared AbortController on any failure
+export async function loadOrderTotal(fetchPart, partIds) {
+  const controller = new AbortController();
+  try {
+    const parts = await Promise.all(
+      partIds.map(async (id) => fetchPart(id, { signal: controller.signal }))
+    );
+    return parts.reduce((sum, part) => sum + part.amountCents, 0);
+  } catch (error) {
+    controller.abort(); // Cancel remaining in-flight requests to stop resource use and side effects
+    throw error;
+  }
+}
+```
+
+### Negative example
+
+```js
+export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds) {
+  // Violation: only fulfilled entries are kept; rejected entries are silently
+  // discarded and the failure signal is lost entirely
+  const settled = await Promise.allSettled(panelIds.map((id) => fetchPanel(id)));
+  return settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+}
+```
+
+### Exceptions and non-applicability
+
+- Non-critical side tasks outside the main flow (such as optional analytics reporting or secondary badge loading) may tolerate local failure inside `Promise.allSettled`, but must explicitly record a controlled error log or show a degraded state; silent discarding is not allowed.
+- The concurrency limit (how many tasks start at once) is a separate concern, see `FE-JS-004`; choosing the right combinator does not bound the start peak.
+
+### Verification and coverage boundaries
+
+Make one item throw synchronously at creation time and another succeed after a delay. Repeat with an asynchronous rejection. Check the error message, the usable sections, and late side effects. Before resubmitting, check already completed items so partial success does not turn into duplicate writes.
+
+- **Behavior and manual review boundary (`unit` / `manual`, `partial`)**: static rules cannot judge whether `Promise.all` or `Promise.allSettled` matches the business semantics, nor detect `rejected` entries being filtered away; async failure-branch unit tests (all succeed, one fails, all fail) and code review must cover this continuously.
+
 # Chapter 05 · TypeScript Type System and Engineering Practices
 
 ## FE-TS-001 · Explicitly handle Promise resolutions and rejections with type-aware linting {#fe-ts-001}
@@ -1960,14 +2051,14 @@ Handle every Promise via await, return, or explicit error handling rather than l
    - at a synchronous callback boundary (such as a DOM event listener), explicitly attach `.catch(onRejected)` to handle rejection. The second argument of `.then(onFulfilled, onRejected)` handles only upstream rejection and cannot catch an error thrown by `onFulfilled` in the same call. The new Promise returned must also be handled;
    - the chained form `.then(onFulfilled).catch(onRejected)`, where the trailing `.catch` catches both upstream rejection and errors from `onFulfilled` (a downstream rejection from `onRejected` itself throwing still needs handling);
    - combine first with `Promise.all([...])` / `Promise.allSettled([...])`, then handle the combined result by one of the means above.
-2. **Barely calling a function returning a `Promise` without handling its result is forbidden**, as is **merely using `void someAsyncTask()` to discard the Promise**.
+2. **Calling a function that returns a `Promise` and ignoring the result is forbidden**, as is **merely using `void someAsyncTask()` to discard the Promise**.
 3. The ESLint configuration of this repository's checked TypeScript projects must integrate real TypeScript type information and explicitly set both the `ignoreVoid` and `ignoreIIFE` options of `@typescript-eslint/no-floating-promises` to `false` (asynchronous IIFEs must likewise handle rejection and must not bypass via IIFE form).
 
 ### Rationale and typical failure consequences
 
 When a `Promise` is neither `await`ed nor `return`ed and has no rejection handler attached, if its asynchronous operation fails it may become an unhandled rejection reported by the host.
 
-Many teams habitually keep typescript-eslint's default `ignoreVoid: true`, using `void loadRuleDetail(id)` to eliminate the warning. However, the `void` operator only evaluates and discards the expression result at the syntax level and **attaches no rejection-handling logic at all**. Once the request fails or parsing errors, that rejection still escapes as an unhandled exception, and the UI may be stuck forever in a loading state or keep a stale error state.
+Many teams habitually keep `typescript-eslint`'s default `ignoreVoid: true`, using `void loadRuleDetail(id)` to eliminate the warning. However, the `void` operator only evaluates and discards the expression result at the syntax level and **attaches no rejection-handling logic at all**. Once the request fails or parsing errors, that rejection still escapes as an unhandled exception, and the UI may be stuck forever in a loading state or keep a stale error state.
 
 ### Positive example
 
@@ -2028,7 +2119,7 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 
 ### Exceptions and non-applicability
 
-- This rule does not forbid "starting asynchronously without blocking the current synchronous callback", but requires rejections to be explicitly digested at the start point or inside the wrapping function (for example `task().catch(handleError)`), rather than a bare call or bare `void`.
+- This rule does not forbid "starting asynchronously without blocking the current synchronous callback", but requires rejections to be explicitly handled at the start point or inside the wrapping function (for example `task().catch(handleError)`), rather than a bare call or bare `void`.
 - JavaScript files not integrated with the type service cannot run `@typescript-eslint/no-floating-promises` and need runtime `unhandledrejection` monitoring together with code review as the safeguard.
 
 ### Verification and coverage boundaries
@@ -2060,7 +2151,7 @@ Type untrusted external or dynamic payloads as unknown, model mutually exclusive
 ### Rationale and typical failure consequences
 
 - **The contagious blindness of `any`**: unlike the safe top type `unknown`, `any` simultaneously turns off bidirectional type checking of both inputs and outputs, and silently spreads to downstream modules along function return values and destructuring assignments, turning field renames, null references, and parameter misordering that could have been exposed at compile time into online `TypeError: Cannot read properties of undefined`.
-- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: 'timed out'` ("timeout"), and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
+- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: '超时'`, and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
 - **Pseudo-safe type assertions**: merely changing `const data: any = JSON.parse(raw)` to `const data = JSON.parse(raw) as UserProfile` may escape `no-explicit-any`, but missing external fields will still crash at runtime.
 
 ### Positive example
@@ -2147,7 +2238,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 ### Exceptions and non-applicability
 
 - If a very few low-level type utilities or declaration adapter layers for untyped third-party libraries truly cannot be expressed with `unknown` due to function-parameter contravariance or conditional-type inference limits, local exemption is allowed in a separately isolated adapter module with explanatory comments, but externally exported types must never expose `any`. The checker is `no-explicit-any: 'error'` covering all TS source, so an exemption must be registered with a reasoned `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <reason and exit condition>`; do not disable it for a whole file.
-- Pure JavaScript files have no TypeScript static type checking and need a safety net of runtime defensive validation (`FE-API-001`, `FE-JS-002`) and unit tests.
+- Pure JavaScript files have no TypeScript static type checking and need a safety net of runtime defensive validation (`FE-API-001`, `FE-JS-008`) and unit tests.
 
 ### Verification and coverage boundaries
 
@@ -2192,7 +2283,9 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
   return first.totalCents;
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
-  return labels[key] ?? key; // An undeclared key reads as undefined; provide an explicit fallback
+  // Check own properties first: for 'toString'/'constructor', labels[key] reads a prototype
+  // function that ?? cannot catch
+  return Object.hasOwn(labels, key) ? labels[key]! : key;
 }
 ```
 
@@ -2351,11 +2444,11 @@ Store only minimal canonical state as the single source of truth and derive filt
 
 ### Requirements
 
-1. **Maintain a single authoritative source of state (Single Source of Truth)**: a component or state module should store only **minimal, mutually orthogonal canonical source state** (for example the original list `items`, the search term `query`, the filter level `level`, and the currently selected identifier `selectedId`).
+1. **Maintain a single authoritative source of state (Single Source of Truth)**: a component or state module must store only **minimal, mutually orthogonal canonical source state** (for example the original list `items`, the search term `query`, the filter level `level`, and the currently selected identifier `selectedId`).
 2. **Any data that can be computed from existing state or external input must be derived at read time; do not maintain a redundant copy as state** (Vue/Angular `computed` is lazy: it recalculates when read, not immediately):
    - The filtered list (`filteredItems`), the number of matches (`matchedCount`), the total amount (`totalPrice`), whether all items are selected (`isAllSelected`), whether the form can be submitted (`canSubmit`), and the current item object corresponding to `selectedId` (`selectedItem`) must all be derived from the source state;
-   - It is **prohibited** to store the same business object simultaneously in two independent mutable states, the list array and `selectedItem`, and it is also **prohibited** to use `useEffect`, `watch`, `effect()`, or `$effect` to listen for source-state changes and then manually call `setState` to synchronize a derived copy.
-3. **Uniform cross-framework mapping**:
+   - **Never** store the same business object in two independent mutable states at once — the list array and `selectedItem` — and **never** use `useEffect`, `watch`, `effect()`, or `$effect` to listen for source-state changes and then manually call `setState` to synchronize a derived copy.
+3. **How this maps across frameworks**:
    - **React 19**: compute directly in the component render body (use `useMemo` for pure memoization only when measurement shows a high computational cost; note that `useMemo` is only a performance hint — React may discard its cache and recompute, so the derivation itself must be cheap enough to redo and its result must not depend on a cache hit; build a real cache layer when a guaranteed cache is needed); see the framework-specific rule `FE-REACT-003`;
    - **Vue 3.5+**: use a pure, side-effect-free `computed()`; see the framework-specific rule `FE-VUE-001`;
    - **Angular 22**: use a lazily memoized `computed()` Signal; see the framework-specific rule `FE-ANG-001`;
@@ -2472,33 +2565,29 @@ Replace the full set of 56 items with the 6 items of the last page returned by t
 - **Manual review only (`manual-only`)**: a generic static checker cannot automatically determine across frameworks whether a given field is an independent business draft or derivable redundant state, so this rule is marked `manual-only` at the cross-framework layer (for framework-specific anti-pattern checks, such as Vue `vue/no-side-effects-in-computed-properties`, see the framework-specific rules in Chapters 07–10).
 - **Verification recommendation**: in state-module unit tests, explicitly verify that "after the source list is refreshed, the filtered view, the statistics, and the selected item's details always remain consistent", without manually calling any additional synchronization method.
 
-## FE-CMP-002 · Keep components focused with unidirectional data flow contracts and reuse existing base components {#fe-cmp-002}
+## FE-CMP-002 · Keep components focused with unidirectional data flow contracts {#fe-cmp-002}
 
 **Level**: Recommended · **Domain**: CMP
 
-Design components around a single clear responsibility with explicit unidirectional input/output contracts, never mutate parent-owned props in place, and reuse existing base UI components before introducing parallel wrappers.
+Design components around a single clear responsibility with explicit unidirectional input/output contracts, and never mutate parent-owned props in place. Reusing existing base components is governed by FE-AGT-002.
 
 ### Requirements
 
 1. **Keep components single-responsibility and clearly layered**:
-   - Reasonably separate **reusable presentation/basic-interaction components** (focused on visual structure, keyboard accessibility, and controlled event output) from the **business container/orchestration layer** (responsible for data requests, state-machine coordination, routing, and permission decisions);
-   - A single component should not simultaneously take on network requests, complex data formatting, multi-way form validation, global-state write-back, and multi-section DOM assembly; when a component's responsibilities bloat, split it along independent business units or pure helper functions.
+   - Keep **reusable presentation/basic-interaction components** (focused on visual structure, keyboard accessibility, and controlled event output) from the **business container/orchestration layer** (responsible for data requests, state-machine coordination, routing, and permission decisions);
+   - A single component should not simultaneously take on network requests, complex data formatting, multi-field form validation, global-state write-back, and multi-section DOM assembly; when a component's responsibilities bloat, split it along independent business units or pure helper functions.
 2. **Adhere to a unidirectional data-flow input/output contract**:
    - Data is passed top-down through read-only inputs (`props` / `input()` / constructor parameters), and change intent is handed back bottom-up to the state owner through semantic callbacks or explicit events (`onFilterChange`, `emit('select', id)`) for handling;
-   - **A child component must not directly modify input values passed in by the parent or tamper in place with their nested object/array fields**, ensuring that the state-change path is unique and traceable.
+   - **A child component must not directly modify input values passed in by the parent or mutate their nested object/array fields in place**, ensuring that the state-change path is unique and traceable.
    - **IME composition rule (same as `FE-REACT-005` and `FE-VUE-001`)**: the parent must not transform input per keystroke (such as trim/uppercase) and write it back; apply transforms on blur or submit. When external sync is truly needed, the component tracks composition state, does not write back into the input during composition, and syncs the latest external value after composition ends.
-3. **Prefer reusing existing base components and avoid parallel wrappers**:
-   - Before writing a new page, form, or overlay (especially during AI-assisted coding, in conjunction with `FE-AGT-002`), first search the current repository for existing base UI components and design-system primitives and prefer reusing them;
-   - Do not copy a parallel wrapper that only changes the class name or color without checking existing components first (for example, having `SearchInput`, `NewSearchInput`, and `CustomSearchBox` coexist); when a new component is truly needed, state the difference in review (this rule is recommended-level: reuse is the default direction, not a hard ban).
-4. **When designing a public API, write two call sites first.** Make clear the input defaults, when events fire, whether the payload is a snapshot, whether external updates re-emit events, and which actions stop when disabled. Express mutually exclusive modes with a discriminated input type, not with several mutually contradictory switches.
+3. **When designing a public API, write two call sites first.** Make clear the input defaults, when events fire, whether the payload is a snapshot, whether external updates re-emit events, and which actions stop when disabled. Express mutually exclusive modes with a discriminated input type, not with several mutually contradictory switches.
 
-**Use one real task to decide the scope of reuse.** When asked to "add a delete confirmation to the detail page", first find the existing dialog on the list page and check title association, the dangerous action, duplicate-submission prevention while waiting, retention on failure, and focus return on close. If only the button text differs, pass in the copy. If different permissions or partial success in a batch are needed, put the business branching at the call site.
+Before adding a component, prefer reusing existing base components and avoid parallel wrappers; see the main rule `FE-AGT-002`. This rule does not repeat those requirements.
 
 ### Rationale and typical failure consequences
 
 - **Implicit reverse modification destroys predictability**: a child component directly executing `props.filters.keyword = ''` bypasses the parent's state machine, validation logic, and logging hooks, causing occasional desynchronization in neighboring sibling components or derived computations, with no way during troubleshooting to find who changed the data;
 - **Monolithic components are hard to test and evolve**: once `fetch`, debouncing, error retries, permission decisions, and a 500-line template are all crammed into one component, unit tests are forced to construct the entire network and global environment, and a minor UI adjustment may drag in core business regressions;
-- **Parallel wrappers split the experience and accessibility baseline**: if different pages each hand-write their own buttons, dialogs, or search bars, this not only multiplies style and maintenance volume but also causes already-fixed focus management, keyboard support, and `320px` reflow to regress entirely in the newly created parallel component.
 
 ### Positive example
 
@@ -2661,14 +2750,13 @@ export function mountCoupledFilterBarBad(
 
 - When using a framework's official controlled two-way binding syntax in Vue (`defineModel()` / `v-model`), Angular (`model()`), or Svelte (`$bindable()`), change events and state ownership remain constrained by the framework's explicit protocol and may be adopted normally per the framework specification; however, you still must not bypass the protocol to directly modify deep fields of a parent object in place.
 - A simple page-level view with no cross-page reuse need and short, clear code does not need to force 40 lines of code into multiple layers of transparent forwarding components for the sake of formal layering.
-- If an existing base component really does have architectural defects, accessibility gaps, or a completely different interaction contract, a new independent component may be created after review, with the replacement/migration plan recorded.
 
 ### Verification and coverage boundaries
 
-Run the old entry point and the new entry point side by side. Cancellation should return focus in each case; after a rejection, the current object should be retained and recovery should be allowed. If reuse would require passing routing, a permission table, and an API address into a generic component, prefer extracting a smaller interaction part.
+Run the old entry point and the new entry point side by side. Cancellation should return focus in each case; after a rejection, the current object should be retained and recovery should be allowed.
 
-- **Manual review only (`manual-only`)**: component responsibility boundaries, data-flow clarity, and whether a component constitutes a parallel duplicate wrapper of an existing base component are design-layer review topics and must be controlled through manual code review at the cross-framework layer (for the static interception rule against directly rewriting `props` in Vue single-file components, see the framework-specific rule `FE-VUE-001` in Chapter 08).
-- **Review focus**: check whether the existing component library was inventoried before adding a component directory, whether input objects are annotated `readonly` to prevent in-place modification, and whether the presentation component can be verified purely through inputs/event callbacks without starting back-end services.
+- **Manual review only (`manual-only`)**: component responsibility boundaries and data-flow clarity are design-layer review topics and must be controlled through manual code review at the cross-framework layer (for the static interception rule against directly rewriting `props` in Vue single-file components, see the framework-specific rule `FE-VUE-001` in Chapter 08).
+- **Review focus**: check whether input objects are annotated `readonly` to prevent in-place modification, and whether the presentation component can be verified purely through inputs/event callbacks without starting back-end services.
 
 ## FE-CMP-003 · Bind row state and actions to a stable identity {#fe-cmp-003}
 
@@ -2678,7 +2766,7 @@ Use stable keys and selected IDs. After reordering or filtering, derive the visi
 
 ### Requirements
 
-Rows that can be inserted, reordered, or reused must associate component state, drafts, and the operation target with a stable identity that is unique within the corresponding collection. The current index, a mutable name, or a random number newly generated on each render must not serve as that identity. When an identifier is unique only within a tenant, tenants must also be isolated; a composite key must use a structured encoding (such as `JSON.stringify([tenantId, id])`), not separator concatenation — when a tenant or ID contains the separator, concatenated keys collide across tenants.
+Rows that can be inserted, reordered, or reused must associate component state, drafts, and the operation target with a stable identity that is unique within the corresponding collection. The current index, a mutable name, or a random number newly generated on each render must not serve as that identity. When an identifier is unique only within a tenant, tenants must also be isolated; a composite key must use a structured encoding (such as `JSON.stringify([tenantId, id])`), not separator concatenation — if a tenant or ID contains the separator, concatenated keys collide and can cross tenants.
 
 Distinguish three kinds of identifiers. The render key is used to match instances, the business identifier is used for reading and writing, and the DOM identifier is used to associate labels and descriptions. A newly added unsaved row may be assigned a local key at creation time; after the server identifier is received, make clear how the editing state is retained.
 
@@ -2736,9 +2824,9 @@ Choose an owner for each field. Initialize a draft once per editing session and 
 
 ### Requirements
 
-Choose only one current-value owner for the same field. In controlled mode, read the upstream `value` and report change intent. In uncontrolled mode, adopt `defaultValue` only at initialization or on an explicit reset; do not reset user input every time a new property is received. Different fields may use different modes.
+Choose only one current-value owner for the same field. In controlled mode, read the upstream `value` and report change intent. In uncontrolled mode, take `defaultValue` only at initialization or on an explicit reset; do not reset user input every time a new property is received. Different fields may use different modes.
 
-When entering editing, record the object, the base version, and a baseline content snapshot; when adding, create a separate empty draft. Whether there is real divergence is judged by comparing the draft with the baseline snapshot: editing a value and then editing it back to the original counts as no change, so a background refresh should be adopted directly instead of reporting a false conflict from the conservative dirty flag. A background refresh may update a form that has not been modified. If it has been modified, retain the draft and prompt about the conflict; do not secretly replace the base version with the new version. Before switching records, decide whether to save, stash, or discard.
+When entering editing, record the object, the base version, and a baseline content snapshot; when adding, create a separate empty draft. Whether there is real divergence is judged by comparing the draft with the baseline snapshot: editing a value and then editing it back to the original counts as no change, so a background refresh should be adopted directly instead of reporting a false conflict from the conservative dirty flag. A background refresh may update a form that has not been modified. If it has been modified, retain the draft and surface the conflict; do not secretly replace the base version with the new version. Before switching records, decide whether to save, stash, or discard.
 
 ### Rationale and typical failure consequences
 
@@ -2815,9 +2903,9 @@ Include identity, filters, sorting and pagination in cache identity. Invalidate 
 
 ### Requirements
 
-The request layer manages server-data snapshots. Input focus, expanded items, and unsubmitted filter drafts stay on the page. Only submitted parameters that truly affect the response enter the query key, including viewer scope, sorting, page size, and cursor; filter fields must enter the key item by item, because omitting any filter field makes different queries share results. Use a non-sensitive scope identifier and avoid writing credentials into cache keys; entering the original search text into the key may contain sensitive content, so when keys enter logs and persistent caches, assess desensitization or storing only a digest.
+The request layer manages server-data snapshots. Input focus, expanded items, and unsubmitted filter drafts stay on the page. Only submitted parameters that truly affect the response enter the query key, including viewer scope, sorting, page size, and cursor; filter fields must enter the key item by item, because omitting any filter field makes different queries share results. Use a non-sensitive scope identifier and avoid writing credentials into cache keys; entering the original search text into the key may contain sensitive content, so when keys enter logs and persistent caches, consider redacting it or storing only a digest.
 
-After a write is confirmed, list the affected details, lists, filter groups, and totals; the invalidation timing of optimistic writes (`FE-CMP-006`) must be agreed: invalidation after confirmation is the default, whereas invalidating first in the optimistic case lets the refetch result overwrite the pending state. Make clear which entries update immediately and which are marked stale and refetched when they become visible again. When signing out of an account, isolate or clear the old cache and prevent late-arriving old requests from repopulating it; whether a removed query's in-flight request writes back into the cache when it arrives late depends on the library and version in use and must be verified against the actual implementation — do not assume removal alone is safe, and check at the response commit point that the viewer scope is still the current account when needed.
+After a write is confirmed, list the affected details, lists, filter groups, and totals; decide the invalidation timing for optimistic writes (`FE-CMP-006`) up front: invalidation after confirmation is the default, whereas invalidating first in the optimistic case lets the refetch result overwrite the pending state. Make clear which entries update immediately and which are marked stale and refetched when they become visible again. When signing out of an account, isolate or clear the old cache and prevent late-arriving old requests from repopulating it; whether a removed query's in-flight request writes back into the cache when it arrives late depends on the library and version in use and must be verified against the actual implementation — do not assume removal alone is safe, and check at the response commit point that the viewer scope is still the current account when needed.
 
 ### Rationale and typical failure consequences
 
@@ -2884,7 +2972,7 @@ Keep confirmed data separate from pending intent. Revert only the rejected opera
 
 ### Requirements
 
-When immediate feedback is needed and errors are recoverable, a pending intent may be overlaid on the authoritative snapshot. Display the waiting state clearly. On confirmation, adopt the server receipt; on explicit rejection, withdraw only the corresponding operation. When a decisive result is missing, mark the operation as being verified; before verification, do not declare failure on your own or repeat the write. How rollback and conflicts are presented in the UI and put to the user is covered by `FE-CMP-007`.
+When immediate feedback is needed and errors are recoverable, a pending intent may be overlaid on the authoritative snapshot. Display the waiting state clearly. On confirmation, adopt the server receipt; on explicit rejection, withdraw only the corresponding operation. When a decisive result is missing, mark it as awaiting verification; before verification, do not declare failure on your own or repeat the write. How rollback and conflicts are presented in the UI and put to the user is covered by `FE-CMP-007`.
 
 Operations on the same object may be processed serially. If concurrency is really needed, agree on ordering and conflict handling, and reapply still-valid intents on top of the new confirmed snapshot: the minimal decision rule is that an intent may be reapplied when its target field has not been changed by the new confirmed value and the intent is still based on the current confirmed version; if the target field has already been changed by someone else or the version has advanced, stop and let the user confirm, and do not replay automatically. The full-list backup from an earlier request must not be used to overwrite the current state.
 
@@ -2954,7 +3042,7 @@ Irreversible actions may show only a processing state. In high-consequence scena
 
 ### Verification and coverage boundaries
 
-Let B succeed first and A be rejected afterwards; B's new name must be retained. Change A to a timeout: it should display as being verified and retain the operation identifier, and the mark should be removed only after verification confirms the outcome.
+Let B succeed first and A be rejected afterwards; B's new name must be retained. Change A to a timeout: it should show as awaiting verification and retain the operation identifier, and the mark should be removed only after verification confirms the outcome.
 
 The example only settles a single-row receipt and does not execute a verification request; reapplication under concurrency is given only as a decision function, without cross-object concurrency verification. This repository has not automatically verified business rollback and cross-object concurrency.
 
@@ -2970,9 +3058,9 @@ FE-CMP-006 covers the state machine: confirmed data kept apart from pending inte
 
 1. **An optimistic value should look unconfirmed.** Pending values carry a perceptible marker — a small "syncing" note at the end of the row, a subtle visual distinction — and not color alone; screen reader users need the state announced too. The marker isn't decoration. It warns the user up front that this value may still revert, so if it does, it is not a surprise. Once confirmed, the marker goes away; do not leave it up. The "syncing" marker must be perceptible to screen readers (for example in the control's accessible description); a line of small text appearing visually is not an announcement.
 2. **Roll back only your own share.** When the server definitively rejects an operation, revert just the fields that operation touched. Anything the user typed meanwhile — in other fields, or even in the same input — is draft, not part of the failed operation, and must not vanish with it (draft ownership is FE-CMP-004). Say what happened in plain words: which item didn't save and why. Announce it with `aria-live`, but don't steal focus; the user may already be typing in the next row. The live region must already exist in the DOM before the announcement (a region inserted on the spot often never speaks); default to `polite` and reserve `assertive` for failures that block the current task (see `FE-A11Y-002` for the general status-message rule). If focus sits in the reverted control, leave it there so they can fix and resubmit.
-3. **A conflict is not a failure; it's a decision for the user.** A 409/412 (or equivalent version-conflict response) means someone else changed the same data first. Don't auto-retry over their change — that erases their work without a sound — and don't just drop the user's edit either. Show three things: the value they wanted, the value now on the server, and where feasible the value they started from. Then offer real choices: keep mine (resubmit against the new server version), take theirs (discard my edit), or pick field by field when several fields are involved. Until they choose, their edit survives as a draft; closing the dialog is not the same as abandoning it: focus moves into the dialog when it opens and returns to the trigger when it closes (see `FE-A11Y-008` for dialog focus), and after closing, a persistent entry point (such as an "unresolved conflict" marker or button at the end of the row) must let the user re-enter the choice — a conflict state with nowhere to click is a dead end. Ideally the conflict response carries the current server value and new version; if the contract doesn't, refetch before presenting, keeping the draft intact while you do.
+3. **A conflict is not a failure; it's a decision for the user.** A 409/412 (or equivalent version-conflict response) means someone else changed the same data first. Don't auto-retry over their change — that erases their work without a sound — and don't just drop the user's edit either. Show three things: the value they wanted, the value now on the server, and where feasible the value they started from. Then offer real choices: keep mine (resubmit against the new server version), take theirs (discard my edit), or pick field by field when several fields are involved. Until they choose, their edit survives as a draft; closing the dialog is not the same as abandoning it: focus moves into the dialog when it opens and returns to the trigger when it closes (see `FE-A11Y-001` for dialog focus), and after closing, a persistent entry point (such as an "unresolved conflict" marker or button at the end of the row) must let the user re-enter the choice — a conflict state with nowhere to click is a dead end. Ideally the conflict response carries the current server value and new version; if the contract doesn't, refetch before presenting, keeping the draft intact while you do.
 4. **Queue or serialize optimistic operations on the same object.** Two quick edits to the same field mean the second one's baseline version is already unreliable while the first is unconfirmed. The simple approach: one pending operation per object, later edits accumulate as draft. If concurrency is truly needed, every submission carries its baseline version and conflicts surface per point 3. When a newly created item's temporary ID is replaced by the real one, queued operations referencing the temporary ID must be repointed, not sent to an ID that doesn't exist.
-5. **Never dress an unknown outcome up as a rollback.** Timeouts and dropped connections haven't produced a verdict; per FE-CMP-006 they stay marked as being verified, and the wording is "confirming the result", not "save failed, reverted". Revert first and discover later that it actually saved, and the user edits again — manufacturing the very conflict you were trying to avoid.
+5. **Never dress an unknown outcome up as a rollback.** Timeouts and dropped connections haven't produced a verdict; per FE-CMP-006 they stay marked as awaiting verification, and the wording is "confirming the result", not "save failed, reverted". Revert first and discover later that it actually saved, and the user edits again — manufacturing the very conflict you were trying to avoid.
 
 ### Rationale and typical failure consequences
 
@@ -3166,11 +3254,11 @@ Keep React function components and custom Hooks idempotent and side-effect free 
 
 React 19 concurrent rendering, Transitions interruption and restart, Suspense suspension and resumption, development-mode `<StrictMode>` double invocation, and React Compiler automatic memoization all rest on the premise that "the render function is a pure function".
 
-Once external objects are directly modified or side effects triggered during rendering, the following highly insidious defects arise:
+Once external objects are directly modified or side effects triggered during rendering, the following hard-to-spot defects arise:
 
-- **State disorder under StrictMode or concurrent re-rendering**: when the render function runs twice, an in-place `push` doubles list items, and incrementing a module-level counter makes sequence numbers jump;
+- **Corrupted state under StrictMode or concurrent re-rendering**: when the render function runs twice, an in-place `push` doubles list items, and incrementing a module-level counter makes sequence numbers jump;
 - **UI not updating or locally distorted**: modifying a `state` array in place and then calling `setItems(items)` leaves the object reference unchanged, so React may render the component once and then bail out on `Object.is` equality — the UI may not update, or may update only in part;
-- **SSR and hydration mismatch**: directly reading mutable global variables or performing side effects in the render body easily makes server HTML inconsistent with client first-screen hydration output, and can even cause state cross-talk between concurrent server requests.
+- **SSR and hydration mismatch**: directly reading mutable global variables or performing side effects in the render body easily makes server HTML inconsistent with client initial hydration output, and can even cause state cross-talk between concurrent server requests.
 
 ### Positive example
 
@@ -3290,7 +3378,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 ### Verification and coverage boundaries
 
 - `tests/e2e/business-examples.spec.ts` runs the positive example with the React version pinned in `examples/react-next/`. After freezing the input it checks sorting, selects with Space, moves focus away, cancels with Enter, and confirms the name is stable and the pressed state and visible marker stay in sync. This test can only find problems on this example's path.
-- **Downstream engineering supplements and coverage boundaries**: downstream React 19 projects should enable `<StrictMode>` in development to actively expose non-idempotent defects under double rendering, and may adopt React Compiler / `eslint-plugin-react-hooks` purity-related rules as static assistance as needed. This rule has no checker in this repository: although `eslint-plugin-react-hooks` 7.x already ships refs/purity rules, this repository has not registered such a checker with paired fixtures for this rule, so no static coverage is claimed; registering one would change the marking to partial. Static analysis also has difficulty identifying indirect modification of arguments or deep object references across multiple layers of helper functions, so immutable type constraints (`readonly`), unit tests, and manual review are still needed as a backstop.
+- **Downstream engineering supplements and coverage boundaries**: downstream React 19 projects should enable `<StrictMode>` in development to actively expose non-idempotent defects under double rendering, and may adopt React Compiler / `eslint-plugin-react-hooks` purity-related rules as static assistance as needed. This repository registers the five `eslint-plugin-react-hooks` 7.1.1 purity rules (`purity`/`immutability`/`globals`/`set-state-in-render`/`static-components`, all `error`) with paired fixtures, marked `partial`; the conditional render-time state adjustment pattern officially permitted by React is allowed by the rules. Static analysis also has difficulty identifying indirect modification of arguments or deep object references across multiple layers of helper functions, so immutable type constraints (`readonly`), unit tests, and manual review are still needed as a backstop.
 
 ## FE-REACT-002 · Follow the Rules of Hooks and distinguish the React 19 use() conditional exception {#fe-react-002}
 
@@ -3417,33 +3505,30 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
 ### Verification and coverage boundaries
 
 - **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/rules-of-hooks: 'error'`, verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and an in-memory probe on the `examples/react-next/src/components/RuleChecklistClient.tsx` production path.
-- **Real-browser sample and manual review boundaries (`browser` / `manual`)**: `scripts/verify-examples.mjs` verifies the React 19 + Next.js 16 sample interaction in real Chromium; static rules rely on component and `use*` naming conventions and cannot prove whether the Promise passed to `use(promise)` is repeatedly created during rendering or wrapped in `<Suspense>` and an Error Boundary, so those boundaries still require component/browser tests and manual review.
+- **Real-browser sample and manual review boundaries (`browser` / `manual`)**: `scripts/verify-examples.mjs` verifies the React 19 + Next.js 16 sample interaction in real Chromium; static rules rely on component and `use*` naming conventions and cannot prove whether the Promise passed to `use(promise)` is repeatedly created during rendering or wrapped by `<Suspense>` and an Error Boundary, so those boundaries still require component/browser tests and manual review.
 
-## FE-REACT-003 · Use useEffect only to synchronize with external systems with exhaustive dependencies and cleanup {#fe-react-003}
+## FE-REACT-003 · Use useEffect only to synchronize with external systems, not for derived values or event responses {#fe-react-003}
 
 **Level**: Recommended · **Domain**: REACT
 
-Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record, declare all reactive dependencies and clean up pending work.
+Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record with key. Exhaustive dependencies and cleanup are mandatory under FE-REACT-007.
 
 ### Requirements
 
-This rule is at the recommended level: cleanup functions and dependency-array completeness are hard sub-items (missing them means leaks/stale closures), while the Effect-motivation limit (only sync external systems) is an advisory sub-item, weighed by scenario but with a statable reason.
+This rule is at the recommended level: the Effect-motivation limit (sync external systems only) is weighed per scenario, but you must be able to explain why. Cleanup and dependency-array completeness are mandatory under `FE-REACT-007` and are not within this rule's trade-off scope.
 
 1. **Strictly limit the motivation for `useEffect`**: write `useEffect` only when the component needs to stay in sync with an **external system** outside React (such as browser global events, timers, WebSocket, `IntersectionObserver`, third-party non-React DOM components, or network subscription/fetching based on current display parameters).
 2. **Do not use `useEffect` in place of pure derived computation or event response**:
    - Values directly derivable from existing `props` and `state` should be computed directly during rendering (use `useMemo` when the cost is significant); do not maintain a redundant `state` and then sync-write it with `useEffect`;
    - Actions triggered by explicit interaction such as user clicks and submissions belong in the corresponding event handler; do not take the roundabout route of "change a state in the event -> listen to it in `useEffect` to send a request";
    - When switching the target entity requires resetting sub-form state, prefer resetting the instance by changing the child component `key`, rather than batch-resetting fields manually in `useEffect`.
-3. **Declare a complete, honest dependency array**: all reactive values read in the Effect body (`props`, `state`, and variables and functions derived in the component body) **must** be truthfully listed in the dependency array. Do not suppress `react-hooks/exhaustive-deps` with `eslint-disable` to "make it run only once on mount"; if dependencies trigger unexpected re-runs, refactor by using functional updates `setState((prev) => ...)`, moving constants or pure functions out of the component, or declaring local functions inside the Effect. Non-reactive logic that only reads the latest value and must not trigger resubscription should, on React 19.2+, be extracted into `useEffectEvent` (an Effect Event): it reads the latest `props`/`state` when the Effect fires, is itself non-reactive, **must not be listed in the dependency array**, and may only be called from inside an Effect — not during rendering, not in event handlers, and not passed to other components or Hooks; versions before 19.2 do not have this API and still list every dependency. When adopting it, confirm the `eslint-plugin-react-hooks` version understands that Effect Events stay out of dependencies, so lint does not demand adding one back.
-4. **Always return a symmetric cleanup function**: any `useEffect` that registers listeners, timers, observers, or third-party instances, or starts async requests, must return a cleanup function (`return () => { ... }`) that undoes the registration or blocks stale responses from writing back via `AbortController` or equivalent stale protection (such as a local `cancelled` flag) — either one suffices; prefer `AbortController` for requests, and use a generation/flag backstop for non-cancellable tasks (following `FE-ASYNC-001` and `FE-PERF-003` together).
 
 ### Rationale and typical failure consequences
 
 In review, ask about the trigger first. Opening a detail link directly, clicking a search result, or using browser back all need to sync the current record. Only when the user confirms saving is a modification submitted. Triggering submission on "entering the edited state" means restoring a local draft may also unexpectedly send a write request.
 
+- **Events detouring through state**: replacing event handling with "change state -> Effect observes -> send request" lets non-submit actions such as restoring a draft or switching themes trigger write requests unexpectedly;
 - **Redundant state and double-render flicker**: syncing `props` into `state` in `useEffect` makes the component first commit a screen paint with old state, then immediately trigger a second re-render, causing visible flicker and amplifying cascading re-render chains;
-- **Hidden dependencies causing stale closures**: deliberately trimming dependencies and suppressing lint warnings to "avoid re-runs" leaves callbacks holding expired `props`/`state` snapshots for a long time, submitting wrong data after the user switches filter conditions or accounts;
-- **Missing cleanup causing leaks and races**: forgetting to remove `window` listeners, close `setInterval`, or abort old requests causes memory to keep growing after route switches and rapid parameter changes, and can even produce the serious race defect of an old interface arriving late and overwriting the current detail page.
 
 ### Positive example
 
@@ -3571,71 +3656,40 @@ function Detail({ ruleId }: { ruleId: string }) {
 }
 ```
 
-Extracting non-reactive logic into an Effect Event (React 19.2+; `createConnection` / `showToast` are excerpted external-system and notification functions): `theme` is read at its latest value only when the connection succeeds and stays out of the dependencies, so switching theme does not reconnect; `roomId` is a reactive dependency, and changing it cleans up and reconnects.
-
-```tsx
-import { useEffect, useEffectEvent } from 'react';
-
-function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
-  const onConnected = useEffectEvent(() => {
-    showToast(`Connected to ${roomId}`, theme);
-  });
-
-  useEffect(() => {
-    const connection = createConnection(roomId);
-    connection.on('connected', () => onConnected());
-    connection.connect();
-    return () => connection.disconnect();
-  }, [roomId]); // onConnected is not a dependency: Effect Events are non-reactive, and listing one is wrong
-
-  return <p>{roomId}</p>;
-}
-```
-
 ### Negative example
 
 ```tsx
 import { useEffect, useState } from 'react';
 
-interface RuleDetail {
-  readonly id: string;
-  readonly title: string;
-}
-
 export function BadEffectPanel({
-  ruleId,
+  items,
   filterKeyword,
-  items
+  onSave
 }: {
-  ruleId: string;
+  items: readonly string[];
   filterKeyword: string;
-  items: readonly RuleDetail[];
+  onSave: () => void;
 }) {
-  const [visibleItems, setVisibleItems] = useState<readonly RuleDetail[]>([]);
-  const [detail, setDetail] = useState<RuleDetail | null>(null);
+  const [visibleItems, setVisibleItems] = useState<readonly string[]>([]);
+  const [saveRequested, setSaveRequested] = useState(false);
 
-  // Violation 1: using useEffect to sync purely derived state, causing extra renders and a blank first-frame flash
+  // Violation 1: synchronizing purely derived state with useEffect, causing extra renders and first-frame blank flicker
   useEffect(() => {
-    setVisibleItems(items.filter((item) => item.title.includes(filterKeyword)));
+    setVisibleItems(items.filter((item) => item.includes(filterKeyword)));
   }, [items, filterKeyword]);
 
-  // Violation 2: missing the ruleId dependency, no cleanup function, and no guard against stale responses overwriting
+  // Violation 2: a user action detours through state and is executed by an Effect;
+  // non-submit paths such as restoring a draft may also trigger saving by mistake
   useEffect(() => {
-    fetch(`/api/rules/${ruleId}`)
-      .then((res) => res.json())
-      .then((data: RuleDetail) => setDetail(data));
-
-    const timer = window.setInterval(() => {
-      console.info('heartbeat', ruleId);
-    }, 5000);
-    // Violation 3: no clearInterval(timer) returned; the timer leaks forever after unmount
-    void timer;
-  }, []);
+    if (saveRequested) onSave();
+  }, [saveRequested, onSave]);
 
   return (
     <div>
       <p>{visibleItems.length}</p>
-      <p>{detail?.title}</p>
+      <button type="button" onClick={() => setSaveRequested(true)}>
+        Save
+      </button>
     </div>
   );
 }
@@ -3643,15 +3697,14 @@ export function BadEffectPanel({
 
 ### Exceptions and non-applicability
 
-- **Layout synchronization scenarios**: when DOM layout dimensions must be read synchronously before browser paint to avoid visual jumps (such as measuring Tooltip positioning), `useLayoutEffect` may be used, but exhaustive dependencies and cleanup are still required; note that `useLayoutEffect` does not run during SSR, React warns when it is rendered on the server, and the first hydrated frame may jump in layout, so give the server first frame an acceptable placeholder.
+- **Layout synchronization scenarios**: when DOM layout dimensions must be read synchronously before browser paint to avoid visual jumps (such as measuring Tooltip positioning), `useLayoutEffect` may be used (dependencies and cleanup are covered by `FE-REACT-007`); note that `useLayoutEffect` does not run during SSR, React warns when it is rendered on the server, and the first hydrated frame may jump in layout, so give the server first frame an acceptable placeholder.
 - **Mature fetching library alternatives**: if the business project uses TanStack Query, SWR, or meta-framework server data loading, prefer the framework layer's caching and cancellation mechanisms; there is no need to hand-write network-request `useEffect`s again.
-- **Recommended-level note**: this rule is rated "recommended", allowing redundant Effects to be removed stepwise during legacy-code refactoring transitions, but cleanup involving external subscriptions, timers, or async races in new code must not be omitted.
+- **Recommended-level note**: this rule is graded "recommended" and redundant Effects in legacy code may be removed in stages during refactoring; but exhaustive dependencies and symmetric cleanup are mandatory (`FE-REACT-007`) and must not be omitted on the strength of this rule's level.
 
 ### Verification and coverage boundaries
 
 - **Comparison test**. Open B directly, then switch from A to B and let A arrive late. Both paths show only a loading state before B succeeds; after B fails, retry with the keyboard and check button focus and error disappearance. When restoring a draft, switching theme, or navigating forward/back, count save requests; there should be zero. Separately compare SSR and hydration first frames on a narrow screen; measured values appear only after mount. The above are review steps for this section's positive example; sample tests only cover the sample itself.
-- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'warn'` (consistent with this rule's recommended level), verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`. `warn` means CI does not block and the hard sub-requirements have no gate strength: this repository relies on review to clear warnings, and downstream projects that want dependency completeness as a hard gate should raise it to `error` and state the recommended-level positioning clearly — `warn` does not mean ignorable.
-- **Real-browser sample and manual review boundaries (`browser` / `manual`)**: `scripts/verify-examples.mjs` runs the React 19 sample in real Chromium; static rules cannot identify "redundant Effects replaceable by render-phase derivation", nor verify whether out-of-order write-backs are correctly defended after async cleanup, so unit/browser timing tests and manual review are still required.
+- **Static slice (`static`, `partial`, `warn`)**: `react-hooks/no-deriving-state-in-effects` warns when props/state-derived values are synced into state via an Effect, with paired fixtures in `fixtures/lint/`; hits are confirmed in review (switch to render-time derivation or a key reset). Other redundant Effects such as "an event detouring through state" still need manual review, and dependency completeness is covered by the `exhaustive-deps` slice in `FE-REACT-007`.
 
 ## FE-REACT-004 · Tie React draft state to component type and sibling keys {#fe-react-004}
 
@@ -3716,7 +3769,7 @@ Seven fixed display positions from Monday to Sunday may be represented by positi
 
 ### Verification and coverage boundaries
 
-Type "price to confirm" in row A, insert B before it, then reverse the order. Check that A still shows that text and B is empty. Change an unrelated parent setting and verify the input node was not replaced. Then filter A out and restore it, judging by the prior business agreement whether it should be cleared or recovered (for lifting drafts up and versioning, see `FE-CMP-004`; for list identity criteria, see `FE-CMP-003`). These operations need verifying in the business component. Lints such as `react/jsx-key` and `react/no-array-index-key` can statically block some missing-key/index-key cases, but this repository has not yet registered a checker and paired fixtures for this rule, so coverage is marked manual-only, to become partial after registration. Ask two more questions when checking: does the draft disappear with its row, get lifted up, or stay via Activity, and where is that agreement written; after filtering out and restoring, is it cleared or recovered as agreed.
+Type "price to confirm" in row A, insert B before it, then reverse the order. Check that A still shows that text and B is empty. Change an unrelated parent setting and verify the input node was not replaced. Then filter A out and restore it, judging by the prior business agreement whether it should be cleared or recovered (for lifting drafts up and versioning, see `FE-CMP-004`; for list identity criteria, see `FE-CMP-003`). These operations need verifying in the business component. Lints such as `react/jsx-key` and `react/no-array-index-key` can statically block some missing-key/index-key cases, but this repository has not yet registered a checker and paired fixtures for this rule, so coverage is marked `manual-only`, to become `partial` after registration. Ask two more questions when checking: does the draft disappear with its row, get lifted up, or stay via Activity, and where is that agreement written; after filtering out and restoring, is it cleared or recovered as agreed.
 
 ## FE-REACT-005 · Update controlled React inputs synchronously and defer expensive results separately {#fe-react-005}
 
@@ -3866,6 +3919,139 @@ When the callback genuinely changes, let the row re-render. If the team uses Rea
 ### Verification and coverage boundaries
 
 Keep the number and selected state unchanged, and pass in callbacks recording to two independent arrays in turn. Click once after switching; only the second array should receive the ID. Then compare cost and interaction latency with and without caching. This needs the target project and a representative device.
+
+## FE-REACT-007 · Declare exhaustive useEffect dependencies and return symmetric cleanup {#fe-react-007}
+
+**Level**: Mandatory · **Domain**: REACT
+
+Declare all reactive dependencies an effect reads and clean up listeners, timers, subscriptions and pending requests symmetrically, so stale closures and leaks cannot survive unmount or parameter changes.
+
+### Requirements
+
+This rule is at the mandatory level: missing cleanup or an incomplete dependency array means leaks or stale closures, not a trade-off. Whether an Effect should exist at all (the motivation limit) is covered by the recommended-level `FE-REACT-003`; once you decide to write one, this rule must be satisfied.
+
+1. **Declare a complete, honest dependency array**: all reactive values read in the Effect body (`props`, `state`, and variables and functions derived in the component body) **must** be truthfully listed in the dependency array. Do not suppress `react-hooks/exhaustive-deps` with `eslint-disable` to "make it run only once on mount"; if dependencies trigger unexpected re-runs, refactor by using functional updates `setState((prev) => ...)`, moving constants or pure functions out of the component, or declaring local functions inside the Effect. Non-reactive logic that only reads the latest value and must not trigger resubscription should, on React 19.2+, be extracted into `useEffectEvent` (an Effect Event): it reads the latest `props`/`state` when the Effect fires, is itself non-reactive, **must not be listed in the dependency array**, and may only be called from inside an Effect — not during rendering, not in event handlers, and not passed to other components or Hooks; versions before 19.2 do not have this API and still list every dependency. When adopting it, confirm the `eslint-plugin-react-hooks` version understands that Effect Events stay out of dependencies, so lint does not demand adding one back.
+2. **Always return a symmetric cleanup function**: any `useEffect` that registers listeners, timers, observers, or third-party instances, or starts async requests, must return a cleanup function (`return () => { ... }`) that undoes the registration or blocks stale responses from writing back via `AbortController` or equivalent stale protection (such as a local `cancelled` flag) — either one suffices; prefer `AbortController` for requests, and use a generation/flag backstop for non-cancellable tasks (following `FE-ASYNC-001` and `FE-PERF-003` together).
+
+### Rationale and typical failure consequences
+
+- **Hidden dependencies cause stale closures**: deliberately trimming dependencies and suppressing the lint warning to "avoid re-runs" leaves callbacks holding stale `props`/`state` snapshots for a long time, submitting wrong data after the user switches filter conditions or accounts;
+- **Missing cleanup causes leaks and races**: forgetting to remove `window` listeners, close `setInterval`, or abort old requests causes memory to keep growing after route switches and rapid parameter changes, and can even produce the serious race defect of an old interface arriving late and overwriting the current detail page.
+
+### Positive example
+
+```tsx
+import { useEffect, useState } from 'react';
+
+type Result = { status: 'loading' } | { status: 'ready'; title: string } | { status: 'error' };
+
+function Detail({ ruleId }: { ruleId: string }) {
+  const [result, setResult] = useState<Result>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  // Synchronize an external network resource, declaring the target ruleId and the
+  // retry count attempt in full, with symmetric cleanup via AbortController and a
+  // local cancelled flag
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+    const timer = setTimeout(() => controller.abort(), 8_000);
+
+    async function loadDetail(): Promise<void> {
+      try {
+        const response = await fetch(`/api/rules/${encodeURIComponent(ruleId)}`, {
+          signal: controller.signal
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const payload: unknown = await response.json();
+        if (cancelled) return;
+        setResult({ status: 'ready', title: String(payload) });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    loadDetail().catch(() => {
+      if (!cancelled) setResult({ status: 'error' });
+    });
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [ruleId, attempt]);
+
+  return (
+    <p role="status">
+      {result.status === 'loading' && 'Loading details'}
+      {result.status === 'ready' && result.title}
+      {result.status === 'error' && 'Failed to load details'}
+      <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+        Reload
+      </button>
+    </p>
+  );
+}
+```
+
+Extracting non-reactive logic into an Effect Event (React 19.2+; `createConnection` / `showToast` are excerpted external-system and notification functions): `theme` is read at its latest value only when the connection succeeds and stays out of dependencies, so switching themes does not reconnect; `roomId` is a reactive dependency, and changing it cleans up and reconnects.
+
+```tsx
+import { useEffect, useEffectEvent } from 'react';
+
+function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
+  const onConnected = useEffectEvent(() => {
+    showToast(`Connected to ${roomId}`, theme);
+  });
+
+  useEffect(() => {
+    const connection = createConnection(roomId);
+    connection.on('connected', () => onConnected());
+    connection.connect();
+    return () => connection.disconnect();
+  }, [roomId]); // onConnected is not listed: an Effect Event is non-reactive, and listing it would be wrong
+
+  return <p>{roomId}</p>;
+}
+```
+
+### Negative example
+
+```tsx
+import { useEffect, useState } from 'react';
+
+export function BadEffectPanel({ ruleId }: { ruleId: string }) {
+  const [detail, setDetail] = useState<string | null>(null);
+
+  // Violation: ruleId dependency omitted, no cleanup function, no stale-response guard
+  useEffect(() => {
+    fetch(`/api/rules/${ruleId}`)
+      .then((res) => res.json())
+      .then((data) => setDetail(String(data)));
+
+    const timer = window.setInterval(() => {
+      console.info('heartbeat', ruleId);
+    }, 5000);
+    // Violation: clearInterval(timer) is never returned; the timer leaks forever after unmount
+    void timer;
+  }, []);
+
+  return <p>{detail}</p>;
+}
+```
+
+### Exceptions and non-applicability
+
+- **Layout synchronization scenarios**: when DOM layout dimensions must be read synchronously before browser paint to avoid visual jumps (such as measuring Tooltip positioning), `useLayoutEffect` may be used, but exhaustive dependencies and cleanup are still required; note that `useLayoutEffect` does not run during SSR, React warns when it is rendered on the server, and the first hydrated frame may jump in layout, so give the server first frame an acceptable placeholder (hydration determinism is covered by `FE-SSR-008`).
+- **Mature request-library alternative**: if a business project adopts TanStack Query, SWR, or meta-framework server data loading, prefer the framework layer's caching and cancellation mechanisms instead of hand-writing network-fetching `useEffect`s; hand-written Effects remain subject to this rule.
+
+### Verification and coverage boundaries
+
+- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'warn'`, verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`. `warn` means CI does not block: this repository relies on review to clear warnings, and downstream projects that want dependency completeness as a hard gate should raise it to `error` — `warn` does not mean ignorable.
+- **Real-browser sample and manual-review boundary (`browser` / `manual`)**: `scripts/verify-examples.mjs` runs the React 19 sample in real Chromium; static rules cannot verify whether async cleanup correctly defends against out-of-order write-back, so unit/browser timing tests and manual review are still required (no duplicate listeners across StrictMode mount-cleanup-remount, no stale overwrite on rapid parameter switches).
 
 # Chapter 08 · Vue Specific Guidelines
 
@@ -4533,16 +4719,16 @@ Model reactive state in Angular 22 with signal(), input(), and pure memoized com
 ### Requirements
 
 1. **Model state with minimal authoritative `signal()` plus pure `computed()`**:
-   - Components and services should store only non-derivable source data as `signal()` (or component `input()`); synchronous filter results, aggregate counts, and view mappings that need sharing or caching within the Signals model are declared with pure `computed()`. Simple template expressions can be read directly, and existing form validation state need not be mirrored again;
+   - Components and services must store only non-derivable source data as `signal()` (or component `input()`); synchronous filter results, aggregate counts, and view mappings that need sharing or caching within the Signals model must be declared with pure `computed()`. Simple template expressions can be read directly, and existing form validation state need not be mirrored again;
    - The computation function of `computed()` must stay pure and side-effect-free; do not initiate asynchronous requests, modify the DOM, call `.set()`/`.update()` to write other signals, or mutate the source array in place (such as `.sort()`) inside it.
 2. **Do not write state unguarded in `effect()`, causing cascading updates**:
    - Do not write `effect(() => this.b.set(derive(this.a())))` in order to "synchronize signal A's changes to signal B";
    - If a state needs to reset automatically as the source signal changes while also allowing local user modification (for example, defaulting to selecting the first item after switching category, while the user may switch the selected item), use `linkedSignal()` to express it rather than manually calling `.set()` in `effect()`;
-   - Strictly do not let multiple `effect()`s read and write the signals the others listen to, forming cyclic scheduling.
+   - Strictly do not let multiple `effect()`s read and write the signals the others listen to, forming an update cycle.
 3. **Strictly confine `effect()` to synchronization with the non-reactive external world and register cleanup**:
-   - `effect()` is used only to synchronize Signals state to external APIs that cannot perceive Signals (such as `localStorage`, native DOM/Canvas drawing, third-party chart/editor instances, controlled audit logs);
+   - `effect()` is used only to synchronize Signals state to external APIs that are not signal-aware (such as `localStorage`, native DOM/Canvas drawing, third-party chart/editor instances, controlled audit logs);
    - If an `effect()` creates timers, listeners, or external resources, register a symmetric cleanup function via `effect((onCleanup) => { ... onCleanup(() => { ... }); })`.
-4. **Encapsulate write permission and update immutably**: a `WritableSignal` maintained inside a service should be declared `private readonly`, exposing a read-only view to components via `.asReadonly()`; when updating object/array signals, return a new reference via `.set()` or `.update()`, ensuring change detection and equality judgment are predictable. `.asReadonly()` hides the write methods but does not deep-freeze the object. For services containing arrays, also restrict the entry points for modifying elements.
+4. **Encapsulate write permission and update immutably**: a `WritableSignal` held inside a service must be declared `private readonly`, exposing a read-only view to components via `.asReadonly()`; when updating object/array signals, return a new reference via `.set()` or `.update()`, so change detection and equality checks stay predictable. `.asReadonly()` hides the write methods but does not deep-freeze the object. For services containing arrays, also restrict how elements can be mutated.
 
 ### Rationale and typical failure consequences
 
@@ -4551,7 +4737,7 @@ Angular `computed()` is a synchronous derived-graph node that is **lazily evalua
 Conversely, writing other writable signals in `effect()` breaks the unidirectional derivation topology and brings a series of hidden problems:
 
 - **Extra change-detection cycles and intermediate torn states**: writing state again with `effect()` may let two reads span different update phases, trigger extra computation, and make tests depend on scheduling timing;
-- **Cascading updates and infinite loops**: signal A drives an `effect` that rewrites signal B, and signal B triggers another `effect` that writes back to signal A — at best a performance avalanche, at worst a direct infinite loop blocking the main thread;
+- **Cascading updates and infinite loops**: signal A drives an `effect` that rewrites signal B, and signal B triggers another `effect` that writes back to signal A — at best a performance blow-up, at worst an outright infinite loop blocking the main thread;
 - **Hidden write paths that are hard to trace**: a service exposing a writable signal directly to multiple components for arbitrary `.set()` thoroughly destroys state ownership and debuggability.
 
 ### Positive example
@@ -4687,11 +4873,11 @@ export class UnsafeRuleBoardComponent {
 - **Current verification status (`manual-only`)**: `examples/angular/` has run independent Angular compilation and `angular-eslint`; its pure filtering and actual interface do not equal automated coverage of this rule's positive example. Separately verify selecting the second row and then refreshing: if that row still exists, the selection should be retained. Then delete that row — the first row should be selected — and after clearing the list it should be `null`.
 - **Downstream project supplementary measures and coverage boundaries**: downstream Angular 22 projects should combine component unit tests to verify `computed()` purity, `linkedSignal()` reset behavior, and `effect()` call counts, and must not rely on the old `allowSignalWrites` compatibility option (deprecated as a no-op since Angular 19; do not write it under 22); static analysis has difficulty discovering cross-module signal writes triggered inside `effect()` through indirect service methods, so architecture review and unit tests must still back this up.
 
-## FE-ANG-002 · Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking {#fe-ang-002}
+## FE-ANG-002 · Manage subscription and resource teardown with Dependency Injection and DestroyRef {#fe-ang-002}
 
 **Level**: Mandatory · **Domain**: ANG
 
-Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately, enable strictTemplates and check the Angular 22 Node and TypeScript baseline.
+Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately. Strict template checking is FE-ANG-006; the Angular 22 toolchain matrix is FE-ENG-001.
 
 ### Requirements
 
@@ -4701,15 +4887,12 @@ Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDest
    - **Strictly distinguish injection contexts**: in an injection context such as a field initializer or `constructor`, the no-argument `takeUntilDestroyed()` may be called directly; when subscribing in a **non-injection context** such as `ngOnInit`, an event callback, or an asynchronous callback, the handle **must** be obtained in advance in a class field via `private readonly destroyRef = inject(DestroyRef)` and explicitly passed as `takeUntilDestroyed(this.destroyRef)`;
    - For non-RxJS resources (`ResizeObserver`, native `addEventListener`, `setInterval`, third-party instances), register a symmetric cleanup function via `this.destroyRef.onDestroy(() => { ... })` (observe `FE-PERF-003` in coordination).
 2. **Prefer declaring dependencies with `inject()`** (LX engineering convention; see source boundaries): in components, directives, guards, and services, prefer obtaining dependencies via the `inject()` function in an injection context, keeping complete generic type inference and reducing inheritance-chain constructor boilerplate.
-3. **Mandatorily enable strict template type checking** (LX engineering convention; see source boundaries): `angularCompilerOptions` in `tsconfig.json` must enable `strictTemplates: true` and `strictInjectionParameters: true` (together with TypeScript `strict: true`); do not disable strict template checking to accommodate old template errors. `strictInputAccessModifiers` is optional tightening and is not within this rule's mandatory scope; when it appears in an example, note that it is optional.
-4. **Observe the Angular 22.x official toolchain compatibility matrix**: projects adopting Angular `22.x` must lock the runtime environment and compiler versions within the officially supported ranges — Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`, TypeScript `>=6.0.0 <6.1.0`, and RxJS `^6.5.3 || ^7.4.0` — avoiding hidden metadata-generation or incremental-compilation errors from incompatible compiler versions. Matrix values are governed by the official Version compatibility page registered in the sources; re-check when upgrading the major version, and do not copy them to other major versions.
-5. **Choose scope by the resource's actual lifetime**. Work that should stop when leaving the page binds to that component's `DestroyRef`. A root service's own destruction timing is usually later than page exit. For polling that allows only one instance, also check for an existing subscription at the start entry point and allow early stopping as the business needs.
+3. **Choose scope by the resource's actual lifetime**. Work that should stop when leaving the page binds to that component's `DestroyRef`. A root service's own destruction timing is usually later than page exit. For polling that allows only one instance, also check for an existing subscription at the start entry point and allow stopping early when needed.
 
 ### Rationale and typical failure consequences
 
 - **Missed unsubscription causing memory leaks and ghost callbacks**: after a component is destroyed, if subscriptions to a shared service `Subject`, `Router.events`, or `interval()` are not released, the subscription closures keep holding the component instance and DOM references, preventing GC reclamation; every time the user enters and leaves the page, another subscription stacks up, triggering duplicate API requests or operating on a destroyed view.
 - **Misusing no-argument `takeUntilDestroyed()` in a non-injection context**: writing `takeUntilDestroyed()` directly in `ngOnInit` or a button-click event throws `NG0203` (`inject() must be called from an injection context`) at runtime, interrupting the feature.
-- **Disabling `strictTemplates` letting template type defects through**: if strict template checking is disabled, null dereferences in templates, wrong `@Input` types passed in, and mistyped event payload types silently pass at compile time and are finally exposed online at runtime as `TypeError`s or misplaced rendering.
 
 ### Positive example
 
@@ -4782,21 +4965,6 @@ export class MetricsTickerComponent {
 }
 ```
 
-Together with the strict Angular compilation baseline in `tsconfig.json` (where `strictInputAccessModifiers` is optional tightening, not a mandatory item of this rule):
-
-```json
-{
-  "compilerOptions": {
-    "strict": true
-  },
-  "angularCompilerOptions": {
-    "strictInjectionParameters": true,
-    "strictInputAccessModifiers": true,
-    "strictTemplates": true
-  }
-}
-```
-
 ### Negative example
 
 Every click creates a new `interval(5000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...)`. These subscriptions can all end on destruction, yet run simultaneously while the page is alive; three rapid clicks may send three identical requests.
@@ -4835,13 +5003,13 @@ export class LeakingTickerComponent implements OnInit {
 
 - **Declarative APIs with automatically managed subscriptions**: `AsyncPipe` in templates and `toSignal()` in an injection context already bind destroy cleanup internally, so there is no need to manually nest `takeUntilDestroyed()` again.
 - **Finite one-shot request streams**: an `HttpClient` single request automatically `complete`s after the response returns, but if there is a risk of callbacks still updating state or producing side effects after early component destruction, combining with `takeUntilDestroyed(this.destroyRef)` or `switchMap` to abort unfinished requests is still recommended.
-- **Non-Angular-22 major versions**: Node/TypeScript version requirements for other Angular major versions should be checked in the corresponding version's official documentation; do not directly apply the Angular 22 ranges.
+- **Strict templates and the version matrix**: the `strictTemplates` baseline is covered by `FE-ANG-006` and the Angular 22.x toolchain compatibility matrix by `FE-ENG-001`; this rule does not repeat them.
 
 ### Verification and coverage boundaries
 
-- In the positive example's component test, call `startPolling()` twice in succession and advance the virtual clock 5 seconds; the count should be 1. After calling `stopPolling()` and advancing another 5 seconds, the count remains 1. Restart and advance 5 seconds: it should be 2; after destroying the component and continuing to advance, it should stay 2. The existing search-debounce subscription in the sample cannot substitute for this set of polling assertions.
-- **Current verification status (`partial`)**: this repository implements Angular `22.3.3`, TypeScript `6.0.3`, `angular-eslint@22.8.0`, and `strictTemplates: true` in the isolated-dependency sub-project `examples/angular/`, and executes `lint`, `typecheck`, `test`, `ng build`, and real Chromium interaction verification via `scripts/verify-examples.mjs`; the root repository's default `npm run lint` does not directly run `angular-eslint`.
-- **Downstream project supplementary means and coverage boundaries**: downstream Angular 22 projects should include `ng build` / `ngc` (with `strictTemplates: true`) in CI blocking gates, combined with component-destruction unit tests (after calling `fixture.destroy()`, advance the virtual clock and confirm no subsequent callbacks fire); the compiler cannot automatically intercept all omitted manual `.subscribe()` cleanup, so code review and destruction tests must provide the backstop.
+- In the positive example's component test, call `startPolling()` twice in succession and advance the virtual clock 5 seconds; the count should be 1. After calling `stopPolling()` and advancing another 5 seconds, the count remains 1. Restart and advance 5 seconds: it should be 2; after destroying the component and continuing to advance, it should stay 2. The existing search-debounce subscription in the example app is no substitute for this set of polling assertions.
+- **Current verification status (`partial`)**: this repository implements Angular `22.3.3`, TypeScript `6.0.3`, and `angular-eslint@22.8.0` in the isolated-dependency sub-project `examples/angular/`, and executes `lint`, `typecheck`, `test`, `ng build`, and real Chromium interaction verification via `scripts/verify-examples.mjs`; the root repository's default `npm run lint` does not directly run `angular-eslint`.
+- **Additional downstream measures and coverage boundaries**: downstream Angular 22 projects should include `ng build` / `ngc` (with `strictTemplates: true`) in CI blocking gates, combined with component-destruction unit tests (after calling `fixture.destroy()`, advance the virtual clock and confirm no subsequent callbacks fire); the compiler cannot automatically intercept all omitted manual `.subscribe()` cleanup, so code review and destruction tests must provide the backstop.
 
 ## FE-ANG-003 · Track Angular @for views by row identity and reset editors explicitly {#fe-ang-003}
 
@@ -4899,11 +5067,11 @@ readonly error = linkedSignal({
 
 ### Exceptions and non-applicability
 
-A set displaying only fixed column names may use `$index`. If closing the editor should discard input, first complete the leave confirmation, then actively clear the draft and validation results.
+A set displaying only fixed column names may use `$index`. If closing the editor should discard input, first complete the leave confirmation, then explicitly clear the draft and validation results.
 
 ### Verification and coverage boundaries
 
-Add two rows for the same product from two warehouses, entering different quantities for each. Save after swapping the order, and record the row components and focus when the server returns new IDs. Confirm the second warehouse still receives its own quantity, then copy a row; editing the copy does not change the original row. This needs to run in the business template.
+Add two rows for the same product from two warehouses, entering different quantities for each. Save after swapping the order, and record the row components and focus when the server returns new IDs. Confirm the second warehouse still receives its own quantity, then copy a row; editing the copy does not change the original row. Run this in the product's own template.
 
 ## FE-ANG-004 · Use Angular model for editable values and a separate output for confirmation {#fe-ang-004}
 
@@ -4919,11 +5087,11 @@ When a child component can directly adjust the current value, declare that value
 
 ### Rationale and typical failure consequences
 
-Placing a function call that reads a signal in the two-way assignment target may cause template compilation errors. Connecting the same write command to both model changes and the confirm button means the user merely trial-adjusting the quantity once has already produced a side effect.
+Placing a function call that reads a signal in the two-way assignment target may cause template compilation errors. Connecting the same write command to both model changes and the confirm button means the user has already triggered a side effect just by trying a different quantity.
 
 ### Positive example
 
-The following control only changes the draft quantity. The parent component integrates it via `<app-count [(quantity)]="draft" (confirmed)="reserve($event)" />`, where `draft` is a writable signal with an initial value of 1.
+The following control only changes the draft quantity. The parent wires it up with `<app-count [(quantity)]="draft" (confirmed)="reserve($event)" />`, where `draft` is a writable signal with an initial value of 1.
 
 ```ts
 import { Component, model, output } from '@angular/core';
@@ -4970,7 +5138,7 @@ Send empty input through switchMap to cancel pending reads. Handle per-request f
 
 ### Requirements
 
-When only the latest read is needed, hand every input to `switchMap`, including clearing. If the product requires revoking the old query as soon as the input changes, the request can be initiated with a delay inside the new inner stream. Handle this attempt's failure within that stream, passing waiting, empty, failure, and loaded states as data. Place the destroy binding after the switching operation, so in-flight inner subscriptions are released together with it.
+When only the latest read is needed, hand every input to `switchMap`, including clearing. If the product requires cancelling the old query as soon as the input changes, delay starting the request inside the new inner stream. Handle this attempt's failure within that stream, passing waiting, empty, failure, and loaded states as data. Place the destroy binding after the switching operation, so in-flight inner subscriptions are released together with it.
 
 When the same cold request stream has multiple subscribers, requests may be sent multiple times. The component can subscribe only once and save the result in a signal for template reuse.
 
@@ -5033,11 +5201,69 @@ this.terms
 
 ### Exceptions and non-applicability
 
-If the product wants the most recently confirmed result to remain displayed while the user types, label clearly which conditions it corresponds to. Parallel uploads, payments, and saves must not rely solely on subscription switching to determine whether the operation completed. Both durations in the example must be determined according to the actual service budget.
+If the product wants the most recently confirmed result to remain displayed while the user types, label clearly which conditions it corresponds to. For parallel uploads, payments, and saves, switching subscriptions alone cannot tell you whether the operation completed. Set both durations in the example from the actual service budget.
 
 ### Verification and coverage boundaries
 
 Use a virtual clock to trigger request A, clear the input, and immediately check that A is cancelled and the interface is idle. Trigger B and return 500, retry with the same B input and return an empty array; a new request and the no-match state should be visible. Finally, destroy during C's read and confirm C is cancelled. Verifying only that no error occurs after component destruction cannot prove cancellation took effect.
+
+## FE-ANG-006 · Enable strict template type checking in Angular projects {#fe-ang-006}
+
+**Level**: Mandatory · **Domain**: ANG
+
+Enable strictTemplates and strictInjectionParameters in angularCompilerOptions together with TypeScript strict mode; do not disable strict template checks to accommodate legacy template errors.
+
+### Requirements
+
+1. **Strict template type checking must be enabled** (LX engineering convention; see the source boundary): `angularCompilerOptions` in `tsconfig.json` must enable `strictTemplates: true` and `strictInjectionParameters: true` (together with TypeScript `strict: true`); disabling strict template checking to accommodate legacy template errors is prohibited. `strictInputAccessModifiers` is optional hardening, outside this rule's mandatory scope, and must be noted as optional when it appears in examples.
+
+For the toolchain version matrix (Node/TypeScript/RxJS compatibility ranges) see `FE-ENG-001`; for subscription and resource teardown see `FE-ANG-002`.
+
+### Rationale and typical failure consequences
+
+- **Disabling `strictTemplates` lets template type defects through**: with strict template checking off, null dereferences in templates, wrong `@Input` types, and mistyped event payloads pass compilation silently and only surface online at runtime as `TypeError`s or misplaced rendering.
+
+### Positive example
+
+Together with the strict Angular compilation baseline in `tsconfig.json` (where `strictInputAccessModifiers` is optional hardening, not a mandatory item of this rule):
+
+```json
+{
+  "compilerOptions": {
+    "strict": true
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}
+```
+
+### Negative example
+
+```json
+{
+  "compilerOptions": {
+    "strict": false
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": false
+  }
+}
+```
+
+The negative example disables strict checking to accommodate legacy template errors: template null dereferences and wrong input types all pass compilation silently.
+
+### Exceptions and non-applicability
+
+- **Pure runtime-assembled templates**: in the rare custom scenarios where templates are assembled at runtime, they are outside compile-time template checking and need runtime validation and tests as a safety net; this does not justify disabling the project-wide strict baseline.
+- **Non-Angular projects**: this rule constrains only projects using the Angular compiler (ngc).
+
+### Verification and coverage boundaries
+
+- **Current verification state (`partial`)**: this repository's isolated sample `examples/angular/` installs Angular `22.3.3`, TypeScript `6.0.3`, and `strictTemplates: true`, verified through `scripts/verify-examples.mjs` builds.
+- **Downstream measures and coverage boundary**: downstream Angular 22 projects should include `ng build` / `ngc` (with `strictTemplates: true`) as a blocking CI gate; confirming `tsconfig.json` has not downgraded the strict options relies on manual review.
 
 # Chapter 10 · Svelte Specific Guidelines
 
@@ -5169,7 +5395,7 @@ Use Svelte 5 $effect for external systems. Track dependencies synchronously and 
    - Do not declare a redundant `$state` and update it by assignment in `$effect` from other `$state`/`$props`;
    - Business operations triggered by explicit interaction such as user clicks and input submission (such as submitting a form or saving settings) belong directly in event handlers; do not rewrite a flag state and let `$effect` indirectly listen and trigger.
    - Boundary: async request loading/result/error states are results of external-system synchronization and may be written inside `$effect` (such as `detail`/`loading`/`errorMessage` in the positive example); values synchronously derivable from existing state must still use `$derived`, and derived mirroring must not be smuggled into `$effect` on that basis.
-3. **Always return a symmetric cleanup (teardown) function**: whenever event listeners, timers, observers, or third-party external instances are registered, or async requests started, inside `$effect`, **must `return () => { ... }` at the end of the `$effect` callback** to release the corresponding resources and abort unfinished requests. Svelte automatically calls that cleanup function before re-running `$effect` on dependency change and when the component is destroyed.
+3. **Always return a symmetric cleanup (teardown) function**: whenever an `$effect` registers event listeners, timers, observers, or third-party instances, or starts async requests, it **must `return () => { ... }`** to release the corresponding resources and abort unfinished requests. Svelte automatically calls that cleanup function before re-running `$effect` on dependency change and when the component is destroyed.
 4. **Explicitly read all dependencies during synchronous execution**: `$effect` automatically tracks only Rune state read **during synchronous execution**; `$state` first read after `await` or inside `setTimeout`/event callbacks is not registered as a dependency. Async `$effect`s must synchronously capture needed dependencies at the top of the function body, and combine `AbortController` with a local `cancelled` flag in the cleanup function and commit points to prevent out-of-order write-backs (see `FE-ASYNC-001`).
 
 ### Rationale and typical failure consequences
@@ -5180,7 +5406,7 @@ Use Svelte 5 $effect for external systems. Track dependencies synchronously and 
 
 ### Positive example
 
-Below is a client on-demand-loaded detail area. Show "loading" before the first request completes; do not show "no data yet" first. This interface agrees a successful response must contain one matching record, and an empty object takes the contract-error branch. If the business allows no record found, set up a separate validated empty state. Return the cleanup function directly from the synchronous callback and start async work inside the callback.
+Below is a client on-demand-loaded detail area. Show "loading" before the first request completes; do not show "no data yet" first. In this API, a successful response always contains one matching record, and an empty object takes the contract-error branch. If the business allows no record found, set up a separate validated empty state. Return the cleanup function directly from the synchronous callback and start async work inside the callback.
 
 ```svelte
 <script lang="ts">
@@ -5332,7 +5558,7 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
 ### Exceptions and non-applicability
 
 - **Pre-DOM-commit measurement scenarios (`$effect.pre`)**: when scroll offset or element height must be read before DOM updates (for example, a message stream auto-keeping bottom anchoring), `$effect.pre` may be used, but the constraints against derived state and for symmetric cleanup still apply.
-- **Server rendering phase**: `$effect` runs only in the browser and is skipped entirely during SSR; data needed for first-screen HTML must be prepared through the server loading layer (such as SvelteKit `load`) and cannot rely on `$effect` as a remedy.
+- **Server rendering phase**: `$effect` runs only in the browser and is skipped entirely during SSR; data needed for initial HTML must be prepared through the server loading layer (such as SvelteKit `load`) and cannot rely on `$effect` as a remedy.
 
 ### Verification and coverage boundaries
 
@@ -5490,11 +5716,11 @@ Pass in 3 rows, 1 row, and an empty array separately, waiting for each DOM updat
 
 # Chapter 11 · Next.js, Nuxt, SvelteKit, and Server-Side Rendering
 
-## FE-SSR-001 · Isolate per-request server state from module globals and guarantee deterministic SSR hydration output {#fe-ssr-001}
+## FE-SSR-001 · Isolate per-request server state from module globals and check the browser-bound data boundary {#fe-ssr-001}
 
 **Level**: Mandatory · **Domain**: SSR
 
-Never store per-request or per-user mutable state in shared server module globals, and keep initial SSR HTML deterministic so client hydration matches without mismatch warnings or cross-user data leaks.
+Never store per-request or per-user mutable state in shared server module globals, and intersect authorized fields with client-needed fields before anything is sent to the browser.
 
 ### Requirements
 
@@ -5502,19 +5728,14 @@ Never store per-request or per-user mutable state in shared server module global
    - In a Node.js process or an edge runtime reusing Isolates (Edge Worker), ES module top-level variables are shared between multiple concurrent HTTP requests handled by the same instance;
    - **Never** write the current logged-in user, session Token, request headers, tenant ID, form context, or a shared singleton Store into module-level `let` variables or global objects;
    - Any state that varies by request or user **must** be passed through a per-request isolated instance (factory function, meta-framework request-level `load`/context, or controlled `AsyncLocalStorage`, usable only when the runtime supports `node:async_hooks`; edge runtimes may not support it, so confirm first), and released automatically with the scope when the request ends.
-2. **Guarantee SSR first-screen HTML matches client first hydration render output exactly**:
-   - **Do not** directly depend on non-deterministic expressions in first-screen synchronous render logic, including `Math.random()`, `Date.now()`, and `toLocaleString()` / `toLocaleDateString()` without fixed `locale` and `timeZone` passed in;
-   - **Do not** output tag structure, text content, or attributes inconsistent with the server in first-screen synchronous render branches based on `typeof window !== 'undefined'`, `window.innerWidth`, `navigator.language`, or `localStorage`.
-3. **Use "deterministic first frame + progressive enhancement after mount" for browser-only capabilities**:
-   - Content that must depend on browser APIs to compute (such as client local-time-zone relative time, local-storage preferences, measured element sizes) must render a consistent deterministic initial state during server and client first hydration (for example, fixed UTC/passed-through time zone, or a neutral placeholder state), updating in client side-effect hooks only after client hydration and mounting complete;
-   - For preferences such as theme that avoid first-screen flicker, pass them through a server-readable HTTP Cookie and use exactly the same initial value on server and client, rather than reading only `localStorage`.
-4. **Check all data handed to the browser**. List separately the context the server needs to execute queries, the fields the current user is entitled to see, and the fields the client actually needs. Take the intersection of the latter two before assembling view data. The check scope includes first-screen HTML, serialized initial state, and data fetched during in-site navigation. Front-end trimming cannot substitute for server authorization.
+2. **Check all data handed to the browser**. List separately the context the server needs to execute queries, the fields the current user is entitled to see, and the fields the client actually needs. Take the intersection of the latter two before assembling view data. The check scope includes initial HTML, serialized initial state, and data fetched during same-site navigation. Front-end trimming cannot substitute for server authorization.
+
+Deterministic agreement between the first screen and first hydration is covered by `FE-SSR-008` and tested separately from this rule: correct isolation does not imply a deterministic first frame, and a deterministic first frame does not imply no cross-user leakage.
 
 ### Rationale and typical failure consequences
 
 - **Server cross-user data leakage (P0 security incident)**: request A writes user A's profile into module-level `currentUser` and then enters an `await fetch(...)` async wait; at that moment concurrent request B rewrites `currentUser` to user B; after request A resumes rendering, the page renders user B's name, orders, or even private credentials directly into user A's HTML response.
 - **Hidden fields delivered with the data**. The page draws only the display name, but if the whole internal record is passed to the client, the browser can still read unrendered fields. Comparing only visible text misses this leakage.
-- **Hydration mismatch**. Different first-frame text or attributes may trigger framework warnings, node rebuilding, or content flicker. Whether and which nodes are recovered or rebuilt depends on the framework and the specific difference.
 
 ### Positive example
 
@@ -5532,7 +5753,7 @@ export interface RequestScopedStore {
   addNotice: (message: string) => void;
 }
 
-// Compliant point 1: create an independent state container per request via a factory function; never use a module-level shared mutable singleton
+// Compliant: create an independent state container per request via a factory function; never use a module-level shared mutable singleton
 export function createRequestScopedStore(session: RequestSession): RequestScopedStore {
   const notices: string[] = [];
   return {
@@ -5543,37 +5764,12 @@ export function createRequestScopedStore(session: RequestSession): RequestScoped
     }
   };
 }
-
-// Compliant point 2: format once on the server per request and pass the resulting text with the initial data for the client to reuse in the first frame
-export function formatInitialDate(isoTimestamp: string, locale: string, timeZone: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone
-  }).format(new Date(isoTimestamp));
-}
-
-// Compliant point 3: return a deterministic initial state for the first screen; defer browser-only viewport reads to the client mount callback
-export function resolveInitialViewportLabel(): string {
-  return 'standard';
-}
-
-export function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {
-  if (typeof window === 'undefined') {
-    return 'standard';
-  }
-  return window.innerWidth < 768 ? 'compact' : 'standard';
-}
 ```
 
 ### Negative example
 
 ```ts
-// Violation 1: mutable per-user/per-request state at the top level of a server module inevitably leaks data across users under concurrent requests
+// Violation: mutable per-user/per-request state at the top level of a server module inevitably leaks data across users under concurrent requests
 let activeSessionUser: { id: string; email: string } | null = null;
 
 export async function renderProfileUnsafe(
@@ -5585,28 +5781,18 @@ export async function renderProfileUnsafe(
   await Promise.resolve();
   return `<p>当前用户：${activeSessionUser.email}</p>`;
 }
-
-// Violation 2: synchronous first-screen rendering depends on the host's local time zone, random numbers, and browser-only APIs, inevitably causing a hydration mismatch
-export function renderGreetingUnsafe(updatedAtIso: string): string {
-  const randomNonce = Math.floor(Math.random() * 1000);
-  const localTime = new Date(updatedAtIso).toLocaleString();
-  const savedTheme =
-    typeof window !== 'undefined' ? (window.localStorage.getItem('theme') ?? 'light') : 'light';
-  return `<div data-theme="${savedTheme}" data-id="${randomNonce}">${localTime}</div>`;
-}
 ```
 
 ### Exceptions and non-applicability
 
 - **Public read-only constants without user state and controlled connection pools**: read-only configuration tables identical across requests and immutable, compiled static metadata, or thread/request-safe database connection pool objects may be kept at module top level.
-- **Pure client-rendered (CSR) pages**: pure browser single-page applications with SSR explicitly off involve no server concurrent-request sharing or hydration process, but if later upgraded to SSR, module-global mutable user state must still be refactored away.
-- **Local explicit client placeholders**: individual third-party heavy interactive components that cannot be server-rendered (such as WebGL canvases or pure-browser maps) should be wrapped through the meta-framework's official client-only boundary, outputting a placeholder container on the server with the same size as the first frame, avoiding blindly disabling hydration warnings on arbitrary nodes to mask real mismatches.
+- **Pure client-rendered (CSR) pages**: pure browser single-page applications with SSR explicitly off involve no server concurrent-request sharing, but if later upgraded to SSR, module-global mutable user state must still be refactored away.
 
 ### Verification and coverage boundaries
 
-- **Two-identity comparison**. Prepare two isolated sessions A and B, each with a unique visible marker and a server-only fictitious internal marker. Visit separately first as a control, then interleave two reads on the same service instance, confirming they truly overlap. Each response should contain its own visible marker, and neither the other's marker nor any internal marker. Then walk through in-site navigation and back, checking data payloads, page content, and key operations. Samples verified with demo identities alone cannot prove business authorization or upstream cache isolation.
-- **Current verification status (`manual-only`)**: this repository runs concurrent multi-identity SSR HTML isolation and Chromium hydration acceptance through `scripts/verify-examples.mjs` in three isolated SSR samples (`examples/react-next/`, `examples/vue-nuxt/`, `examples/svelte-kit/`); because hidden cross-module state sharing cannot be automatically determined by root-repository general static lint, whole-repository baseline coverage stays `manual-only`, supplemented by concurrency integration tests.
-- **Downstream engineering supplements and coverage boundaries**: downstream SSR projects should concurrently send SSR requests with multiple sets of different-identity Cookies/Tokens in integration tests, asserting HTML outputs are mutually isolated, and listen to `page.on('console')` and `page.on('pageerror')` in Playwright real-browser tests asserting zero Hydration Mismatch warnings (testing under different system time zones); static linters cannot find hidden cross-request shared memory or hydration divergence from time-zone differences, so concurrency tests and browser acceptance are the backstop.
+- **Two-identity comparison**. Prepare two isolated sessions A and B, each with a unique visible marker and a server-only fictitious internal marker. Visit separately first as a control, then interleave two reads on the same service instance, confirming they truly overlap. Each response should contain its own visible marker, and neither the other's marker nor any internal marker. Then walk through same-site navigation and back, checking data payloads, page content, and key operations. Samples verified with demo identities alone cannot prove business authorization or upstream cache isolation.
+- **Current verification status (`manual-only`)**: this repository runs concurrent multi-identity SSR HTML isolation acceptance through `scripts/verify-examples.mjs` in three isolated SSR samples (`examples/react-next/`, `examples/vue-nuxt/`, `examples/svelte-kit/`); because hidden cross-module state sharing cannot be automatically determined by root-repository general static lint, whole-repository baseline coverage stays `manual-only`, supplemented by concurrency integration tests.
+- **Downstream engineering supplements and coverage boundaries**: downstream SSR projects should concurrently send SSR requests with multiple sets of different-identity Cookies/Tokens in integration tests, asserting HTML outputs are mutually isolated; static linters cannot find hidden cross-request shared memory, so concurrency tests are the backstop.
 
 ## FE-SSR-002 · Default to Server Components in Next.js App Router and keep 'use client' boundaries at interactive leaf nodes {#fe-ssr-002}
 
@@ -5617,7 +5803,7 @@ In Next.js 16 App Router, keep layouts and pages as Server Components by default
 ### Requirements
 
 1. **Strictly distinguish App Router and Pages Router applicability**: this rule **applies only to Next.js App Router (`app/` directory)**; Next.js Pages Router (`pages/` directory) has no React Server Components or `'use client'` directive boundary, and this rule must not be mechanically applied to Pages Router.
-2. **Keep Server Components by default and sink `'use client'` to the minimal interactive leaf nodes**:
+2. **Keep Server Components by default and push `'use client'` down to the smallest interactive leaves**:
    - `layout.tsx`, `page.tsx`, and presentational components in App Router that do not depend on browser state/event listeners **must** default to Server Components, without delivering the component's own logic and pure server dependencies to the browser;
    - Only when a component truly needs client capabilities, declare `'use client'` on the first line of the minimal-granularity interactive leaf component file; triggers include but are not limited to `useState`/`useEffect`/`useRef`, Context consumption, event handlers, browser-only APIs, client-only third-party libraries, and client hooks such as `useSearchParams`; this list is not exhaustive;
    - **Do not** casually mark `'use client'` at the top of the root `layout.tsx` or a whole-page `page.tsx`, pulling the whole static render tree together with data-formatting libraries into the client bundle.
@@ -5626,7 +5812,7 @@ In Next.js 16 App Router, keep layouts and pages as Server Components by default
    - When an interactive shell (such as a sidebar collapser, dialog, or Context Provider) needs to wrap server content, it must be assembled and passed in by the outer Server Component through `children` or named ReactNode props.
 4. **Strictly guard Server -> Client cross-network-boundary Props and server-only modules**:
    - Props passed to a Client Component **must be serializable** (following the React Flight serialization boundary; do not pass class instances with methods, database connections, or closure callbacks); allowed exceptions: `children`/ReactNode slots (assembled and passed in by the server, not ordinary prop serialization) and Server Actions; whether types such as `Date`/`Map`/`Set` may be passed is checked against the official React Flight serializable list, not judged by JSON intuition;
-   - Before passing a business entity across the boundary, **minimum field projection (DTO trimming) must be performed**; never pass a complete database record (including `passwordHash`, internal `apiSecret`, risk-control flags, or non-public audit fields) wholesale to a Client Component;
+   - Before passing a business entity across the boundary, **project to the minimal fields (DTO trimming) first**; never pass a complete database record (including `passwordHash`, internal `apiSecret`, risk-control flags, or non-public audit fields) wholesale to a Client Component;
    - Data modules accessing environment-variable secrets, databases, or internal authentication (such as `rules-repo`) should explicitly import `import 'server-only'` at the top, blocking accidental client-module imports at build time; do not put `server-only` in a page component as a token gesture.
 
 ### Rationale and typical failure consequences
@@ -5753,7 +5939,7 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 
 ### Verification and coverage boundaries
 
-- **Current verification status (`manual-only`)**: this repository verifies Server/Client Component boundaries and first-screen SSR HTML in the isolated sample `examples/react-next/` (Next.js `16.5.2` + React `19.3.1` App Router) through `typecheck`, unit tests, production build, and `scripts/verify-examples.mjs`; at the whole-repository rule level, manual code review and build/payload verification remain the basis.
+- **Current verification status (`manual-only`)**: this repository verifies Server/Client Component boundaries and initial SSR HTML in the isolated sample `examples/react-next/` (Next.js `16.5.2` + React `19.3.1` App Router) through `typecheck`, unit tests, production build, and `scripts/verify-examples.mjs`; at the whole-repository rule level, manual code review and build/payload verification remain the basis.
 - **Downstream engineering supplements and coverage boundaries**: downstream Next.js 16 App Router projects should enable the `server-only` package to intercept accidental imports at build time, monitor First Load JS size regressions per route in CI, and directly inspect HTML and RSC Payload in the browser Network panel during integration and security review, confirming zero sensitive-field leakage; static type checking itself will not stop passing "legally existing but sensitive internal fields" to a Client Component, so explicit DTO types and manual review are the gate.
 
 ## FE-SSR-003 · Use useFetch or useAsyncData with deterministic keys in Nuxt 4 universal rendering to reuse SSR payloads {#fe-ssr-003}
@@ -5764,17 +5950,17 @@ Reuse SSR data across hydration in Nuxt 4. Give independent results distinct key
 
 ### Requirements
 
-When fetching first-screen data in `setup` on a Nuxt 4 universal rendering page, use `useFetch` or `useAsyncData` to hand the result to the hydration phase for reuse. Do not bare-call `$fetch` at a top level that executes on both ends. Request handlers should only read data and return meaningful, serializable values. No matching record may return an empty list; avoid using `undefined` to mean loading succeeded.
+When fetching initial data in `setup` on a Nuxt 4 universal rendering page, use `useFetch` or `useAsyncData` to hand the result to the hydration phase for reuse. Do not call `$fetch` bare at a top level that runs on both server and client. Request handlers should only read data and return meaningful, serializable values. No matching record may return an empty list; avoid using `undefined` to mean loading succeeded.
 
 - **Key independently retained results separately.** Server and hydration ends use the same deterministic key for the same target. Details, comparison columns, and paginated results that need simultaneous retention or separate reuse must have keys distinguishing all public parameters affecting the result, such as ID, language, and page number. When the `useFetch` automatic key already satisfies this, there is no need to declare it again. Never build keys from timestamps, random numbers, or credentials.
 - **A single list keeping only the current result may use a fixed key.** Watch every parameter affecting the result and refresh with the latest values on change. Check whether the target version's built-in `watch` meets refresh and cancellation requirements, or call the existing instance's `refresh()` at a unified parameter-change entry. Reuse cache only on first load when the payload matches the current query. Confirm parameter changes, manual refresh, and retry execute the latest query. Choose one parameter-refresh entry. During loading, failure, or out-of-order responses, old results must not be treated as current results.
 - **Same key means willingness to share state.** `data`, `error`, `status`, and the like are shared. Same-key calls must unify the handler and result-affecting options (such as `deep`, `transform`, `pick`, `getCachedData`, `default`); whether options such as `middleware` and `serialize` participate in same-key consistency checks varies by version and must be checked against the documentation for the version used, not assumed from a list. Different `watch` or `immediate` cannot isolate data.
 - **Keep necessary public data.** The server validates permissions first, then trims the legitimate response with the handler, `pick`, or `transform`. Browser-side `useRequestHeaders()` returns an empty object. If the query depends on a public display identifier derived from request headers, pass the cleaned value with per-request isolated `useState()`. Never deliver raw request headers, Cookies, or private tokens.
-- **Distinguish initiating writes from refreshing reads.** User submissions go through the existing write service or `$fetch`. Refresh may call the previously created `refresh` or `execute`; do not temporarily create composition-function instances depending on component initialization context in click callbacks.
+- **Distinguish initiating writes from refreshing reads.** User submissions go through the existing write service or `$fetch`. Refresh may call the previously created `refresh` or `execute`; do not create composable instances that depend on component initialization context inside click callbacks.
 
 ### Rationale and typical failure consequences
 
-Bare `$fetch` does not hand its result to the hydration phase, so the browser may request again. If the two data copies differ, users see first-screen flicker. More insidious is details A and B sharing a static key without declaring refresh conditions. Then the address has changed to B, but the favorite button may still point at A.
+Bare `$fetch` does not hand its result to the hydration phase, so the browser may request again. If the two data copies differ, users see flash on first paint. More insidious is details A and B sharing a static key without declaring refresh conditions. Then the address has changed to B, but the favorite button may still point at A.
 
 ### Positive example
 
@@ -5926,29 +6112,30 @@ await right.refresh();
 ### Exceptions and non-applicability
 
 - **Client events and pure server Nitro routes use `$fetch`**: click submissions, search-debounce button triggers, or service-to-service calls inside `server/api/` are standard `$fetch` scenarios, not constrained by "must use `useFetch`".
-- **Non-first-screen secondary client data**: content explicitly not needing to appear in first-screen SSR HTML may use `useFetch(..., { server: false, lazy: true })` to defer to client loading, shortening server TTFB.
-- **Pure SPA mode (`ssr: false`)**: with SSR off, first-screen Payload reuse is not involved. When using shared state, still distinguish independent targets from a single current result. A fixed key with watch refresh may be used for a single list. If the runtime provides caching, still limit first reuse by the current query and ensure later refreshes execute reads.
+- **Secondary client data not needed for the initial render**: content that does not need to be in the initial SSR HTML may use `useFetch(..., { server: false, lazy: true })` to defer to client loading, shortening server TTFB.
+- **Pure SPA mode (`ssr: false`)**: with SSR off, initial Payload reuse is not involved. When using shared state, still distinguish independent targets from a single current result. A fixed key with watch refresh may be used for a single list. If the runtime provides caching, still limit first reuse by the current query and ensure later refreshes execute reads.
 
 ### Verification and coverage boundaries
 
 - `tests/unit/doc-examples.test.ts` extracts the detail handler, reproduces single-parameter call failure and two-parameter signal forwarding, checks version notes and key strategy, and actually runs the fixed-key positive example's cache callback. Old-version behavior is reproduced from the corresponding source.
-- `scripts/verify-examples.mjs` tests in the Vue 3.5.47 and Nuxt 4.7.1 sample that `useFetch` first-screen hydration has zero duplicate requests, request-header perspectives are consistent, and retry after response-header and body-read timeouts. The sample does not cover all business key combinations.
+- `scripts/verify-examples.mjs` tests in the Vue 3.5.47 and Nuxt 4.7.1 sample that `useFetch` initial hydration has zero duplicate requests, request-header perspectives are consistent, and retry after response-header and body-read timeouts. The sample does not cover all business key combinations.
 - Downstream, open independent targets side by side, refresh one, and confirm the other is not overwritten. For a single list, change page number and filter conditions separately, then let the old response arrive late, confirming only the current result shows. Combine network request counting to hunt duplicate reads inside wrappers.
 
 ## FE-SSR-004 · Forbid shared server module user state in SvelteKit and isolate page state via load functions and Svelte Context {#fe-ssr-004}
 
 **Level**: Mandatory · **Domain**: SSR
 
-Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.
+Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions and share reactive tree state via Svelte Context without stale initial-prop capture.
 
 ### Requirements
 
 **Shared server modules must not store user or request state.** Module-level `let`, `writable`, or `$state` may be shared between requests reusing the same process or runtime instance. Whether written from hooks, load functions, or SSR components, the next request must not read the current person's session, filter conditions, or private query results.
 
-1. **Read per request.** When the page needs a database, private services, or identity information in `locals`, keep reads on the server. For example, call authorized services in `load` in `+page.server.ts` or `+layout.server.ts`, returning only the serializable fields the page needs. Avoid writing global state in `load`. Server endpoints and other server data entries must likewise isolate requests.
+1. **Read per request.** Keep database, private-service, and `locals` identity reads on the server: call authorized services in `load` in `+page.server.ts`/`+layout.server.ts`, return only the serializable fields the page needs, and never write global state. Server endpoints isolate requests the same way.
 2. **Share per component tree.** With shallow hierarchies, pass page data directly. When writable state needs sharing across multiple layers, create an instance for the current render tree during synchronous component initialization, inject it with `setContext`, and have descendants read it with `getContext`. Components may be reused in same-route navigation; pass getters such as `() => data.viewer` to containers so reads follow current page data.
-3. **Decide which state is worth keeping.** Shareable filters, sorting, and pagination go in the URL. If a short-term draft needs restoring after back navigation, first check sensitivity and user boundaries before deciding where it lives (URL, component state, or the framework's page snapshot mechanism); never default it into module-level variables. This example keeps only temporary filters within the current data batch, reusing page initial values after receiving a new data object.
-4. **Check import paths.** SvelteKit 3.x no longer provides `$lib` by default. Continuing to import it without another alias triggers `module_removed_lib`. Use relative paths, or confirm `package.json` already contains `"imports": { "#lib/*": "./src/lib/*" }` before using `#lib/*`, and imports must carry a file extension — write `.js` even when the source file is `.ts` (such as `#lib/server/rules-service.js`): without the extension `vite build` passes but `svelte-check` reports the module cannot be found. Scaffolding may configure it for you; do not assume every project has the mapping.
+3. **Decide which state is worth keeping.** Shareable filters, sorting, and pagination go in the URL. If a short-term draft needs restoring after back navigation, first check sensitivity and user boundaries before deciding where it lives; never default it into module-level variables. This example keeps only temporary filters within the current data batch, reusing page initial values after receiving a new data object.
+
+Import-path aliases (SvelteKit 3 removing the default `$lib`, `#lib/*` mapping, and file extensions) are toolchain configuration, covered by `FE-ENG-003`.
 
 ### Rationale and typical failure consequences
 
@@ -5956,11 +6143,11 @@ In single-person self-testing on a development machine, a developer writes `expo
 
 - **Severe unauthorized access and privacy leakage**: user A's page, during server streaming rendering or an `await` gap, has `sessionState.user` rewritten by user B, so user A receives HTML containing user B's account information and private data;
 - **Stale state on same-route reuse**: reading `data.viewer` and `data.initialKeyword` once at the top level of `+page.svelte` into ordinary class fields means that when the user navigates from `/rules?q=a` to `/rules?q=b` or switches viewer identity, the reused component stays on the old snapshot and triggers the `state_referenced_locally` compile hint;
-- **Component unit-test and hydration disorder**: global module state lingers between requests and tests, causing test-order sensitivity, first-screen flicker, and hydration anomalies.
+- **Component unit-test and hydration disorder**: global module state lingers between requests and tests, causing test-order sensitivity, flash on first paint, and hydration anomalies.
 
 ### Positive example
 
-The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). If the project wants to switch to `#lib/*`, first add `"imports": { "#lib/*": "./src/lib/*" }` to `package.json` and import with the `.js` extension (such as `#lib/server/rules-service.js`, even when the source is `.ts`).
+The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). Import-alias configuration is covered by `FE-ENG-003`.
 
 ```ts
 // src/routes/rules/+page.server.ts — server-only load, isolated per request via event.locals with DTO trimming
@@ -6139,7 +6326,7 @@ Check each cache boundary for personalized HTML and navigation payloads. Isolate
 
 ### Requirements
 
-For each response, first answer "can the next visitor read this copy directly?" First authorize and trim fields on the server by the current identity. Personalized HTML, serialized data, and in-site navigation responses must not be sent to other visitors through shared caches. Merging duplicate reads within the same request does not mean the result may be reused across requests.
+For each response, first answer "can the next visitor read this copy directly?" First authorize and trim fields on the server by the current identity. Personalized HTML, serialized data, and same-site navigation responses must not be sent to other visitors through shared caches. Merging duplicate reads within the same request does not mean the result may be reused across requests.
 
 Check layer by layer, with a concrete measure for each layer; do not just write "check layer by layer":
 
@@ -6201,7 +6388,7 @@ Generated code often carries the old synchronous reading style into new projects
 
 ### Positive example
 
-This UI agrees the page number may appear only once, in the range 1 to 9999, defaulting to 1. `Orders` queries on the server by the current session. The response-status policy for invalid parameters is agreed by the product and kept consistent: this example returns an ordinary paragraph (HTTP 200) with a notice and a return entry; if the product agrees invalid targets should be 404, use `notFound()` instead, and do not mix two criteria on the same site.
+In this UI the page number may appear only once, in the range 1 to 9999, defaulting to 1. `Orders` queries on the server by the current session. Decide the response-status policy for invalid parameters as a product and keep it consistent: this example returns an ordinary paragraph (HTTP 200) with a notice and a return entry; if the product decision is that invalid targets are 404, use `notFound()` instead — do not mix the two conventions on one site.
 
 ```tsx
 import Orders from './orders';
@@ -6249,7 +6436,7 @@ Client pages may read a passed-in Promise through `use` per React 19 rules. When
 
 ### Verification and coverage boundaries
 
-Directly arrive at the default, `?page=2`, `?page=2&page=3`, and `?page=2x` separately. The first two show pages 1 and 2; the latter two report invalid and do not query orders. Then delay one real route-segment request, navigate to another segment, and release the old request; the final title, address, and selected item must correspond to the last navigation. When prefetch has completed, there is no need to force a loading indicator to appear.
+Visit the default, `?page=2`, `?page=2&page=3`, and `?page=2x` directly, one at a time. The first two show pages 1 and 2; the latter two report invalid and do not query orders. Then delay one real route-segment request, navigate to another segment, and release the old request; the final title, address, and selected item must correspond to the last navigation. When prefetch has completed, there is no need to force a loading indicator to appear.
 
 ## FE-SSR-007 · Refresh dependent SSR views after a confirmed write {#fe-ssr-007}
 
@@ -6263,7 +6450,7 @@ First verify the write's business receipt and list the details, filter results, 
 
 - Next.js App Router `revalidatePath` may only be called in a Server Action or Route Handler, never during Server Component rendering (it errors); passing a dynamic route pattern (such as `'/blog/[slug]'`) requires the second `type` parameter (`'page'` or `'layout'`) to hit; a concrete path needs no `type`. When other paths reuse the same data, separately check shared tags: in Next.js 16 `revalidateTag` must take a second profile argument (such as `revalidateTag(tag, 'max')`; the one-argument form is deprecated and errors under TypeScript); when the writer must see the new value immediately, use `updateTag(tag)`, callable only from a Server Action, instead of passing `revalidateTag` off as instant invalidation. A Route Handler marking a path does not mean the browser has fetched the new value: server invalidation solves "next read gets the new value", while immediate updating of the current browser's already-open page relies on `router.refresh()` or client data invalidation; do not confuse the two roles.
 - In Nuxt, prefer refreshing the already-obtained async data instance; when cross-component refresh is needed, use the same key as the reader. Do not re-fetch site-wide for every local change.
-- In SvelteKit with custom readers, may register dependencies in `load` and invalidate the same identifier on the client; `invalidate` comes from `$app/navigation` and may only be called on the client — mistakenly importing it in a server module errors, so put call sites in browser events/callbacks and label the boundary. Confirm whether default form enhancement has already refreshed, avoiding duplicate execution.
+- In SvelteKit with custom readers, register dependencies in `load` and invalidate the same identifier on the client; `invalidate` comes from `$app/navigation` and may only be called on the client — mistakenly importing it in a server module errors, so put call sites in browser events/callbacks and label the boundary. Confirm whether default form enhancement has already refreshed, avoiding duplicate execution.
 
 ### Rationale and typical failure consequences
 
@@ -6314,6 +6501,82 @@ Format validation without persistent writes needs no broadcast invalidation. Rep
 
 Observe detail, queue, and badge simultaneously with the same order. Confirm approval is submitted only once, then make the first queue read-back fail. Clicking retry should add a read without adding an approval request. After recovery, the order is removed from the queue, the badge decreases by one, and back navigation and refresh results agree. This needs verification connected to real business read/write paths.
 
+## FE-SSR-008 · Keep SSR first paint and first client hydration output deterministically identical {#fe-ssr-008}
+
+**Level**: Mandatory · **Domain**: SSR
+
+Keep initial SSR HTML deterministic so client hydration matches without mismatch warnings: no random values, wall-clock reads, or browser-only branches in the first synchronous render.
+
+### Requirements
+
+1. **Guarantee that SSR first-screen HTML and the client's first hydration render output are completely identical**:
+   - **Do not** depend directly on non-deterministic expressions in first-screen synchronous rendering logic, including `Math.random()`, `Date.now()`, and `toLocaleString()` / `toLocaleDateString()` without an explicitly fixed `locale` and `timeZone`;
+   - **Do not** branch first-screen synchronous rendering on `typeof window !== 'undefined'`, `window.innerWidth`, `navigator.language`, or `localStorage` reads to output tag structure, text content, or attributes inconsistent with the server.
+2. **Browser-only capabilities use "deterministic first frame + progressive enhancement after mount"**:
+   - Content that must be computed from browser APIs (such as client-local-timezone relative time, local-storage preferences, or measured element sizes) must render a consistent deterministic initial state during server rendering and the client's first hydration (for example fixed UTC/passed-through time zone, or a neutral placeholder), and only update in client effect hooks after hydration and mounting complete;
+   - For preferences such as theme that avoid first-screen flicker, pass them through a server-readable HTTP Cookie and use completely identical initial values on server and client, rather than reading only `localStorage`.
+
+Server request-context isolation is covered by `FE-SSR-001` and tested separately from this rule: correct isolation does not imply a deterministic first frame, and a deterministic first frame does not imply no cross-user leakage.
+
+### Rationale and typical failure consequences
+
+- **Hydration mismatch.** Different first-frame text or attributes may trigger framework warnings, node rebuilding, or content flicker. Whether recovery happens and which nodes are rebuilt depends on the framework and the specific difference; mismatches also mask real server/client data divergence, leaving whoever is debugging unable to tell a time-zone problem from a data problem.
+
+### Positive example
+
+```ts
+// Compliant 1: format once on the server per request and pass the resulting text
+// with the initial data for the client to reuse directly in the first frame
+export function formatInitialDate(isoTimestamp: string, locale: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone
+  }).format(new Date(isoTimestamp));
+}
+
+// Compliant 2: the first screen returns a deterministic initial state, and
+// browser-only viewport reads are deferred to the client mount callback
+export function resolveInitialViewportLabel(): string {
+  return 'standard';
+}
+
+export function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {
+  if (typeof window === 'undefined') {
+    return 'standard';
+  }
+  return window.innerWidth < 768 ? 'compact' : 'standard';
+}
+```
+
+### Negative example
+
+```ts
+// Violation: first-screen synchronous rendering depends on host local time zone,
+// random numbers, and browser-only APIs, inevitably causing a Hydration Mismatch
+export function renderGreetingUnsafe(updatedAtIso: string): string {
+  const randomNonce = Math.floor(Math.random() * 1000);
+  const localTime = new Date(updatedAtIso).toLocaleString();
+  const savedTheme =
+    typeof window !== 'undefined' ? (window.localStorage.getItem('theme') ?? 'light') : 'light';
+  return `<div data-theme="${savedTheme}" data-id="${randomNonce}">${localTime}</div>`;
+}
+```
+
+### Exceptions and non-applicability
+
+- **Pure client-side rendering (CSR) pages**: a pure browser single-page application with SSR explicitly disabled has no hydration process, but if it later upgrades to SSR, first-frame determinism must still be refactored in.
+- **Local explicit client placeholders**: individual third-party heavy interactive components that cannot be server-rendered (such as WebGL canvases or pure-browser maps) should be wrapped through the meta-framework's official client-only boundary, with the server outputting a placeholder container matching the first-frame size, instead of blindly disabling hydration warnings at arbitrary nodes and masking real mismatches.
+
+### Verification and coverage boundaries
+
+- **Current verification state (`manual-only`)**: this repository runs Chromium hydration acceptance in three isolated SSR samples (`examples/react-next/`, `examples/vue-nuxt/`, `examples/svelte-kit/`) through `scripts/verify-examples.mjs`; hydration divergence from time zones/viewports cannot be judged automatically by the root repository's general static lint.
+- **Downstream measures and coverage boundary**: downstream SSR projects should listen to `page.on('console')` and `page.on('pageerror')` in Playwright real-browser tests and assert zero Hydration Mismatch warnings (and test with different system time zones switched).
+
 # Chapter 12 · Networking, API Contracts, Error Handling, and Backend Integration
 
 ## FE-API-001 · Validate HTTP outcomes and runtime data contracts before consuming external responses {#fe-api-001}
@@ -6324,19 +6587,19 @@ Separate Request construction errors, AbortSignal custom reasons, opaque fetch t
 
 ### Requirements
 
-First check which HTTP statuses, media types, and empty-body conventions the endpoint allows, then parse the payload and validate business fields and their relationships. Hand the parsed business result to the page. A `200` may carry a business rejection; a `202` may mean only that a task was accepted. An empty list, a validation failure, not-yet-complete, and explicit success each must have its own basis for judgment. Handle downloads per `FE-API-008`.
+First check which HTTP statuses, media types, and empty-body conventions the endpoint allows, then parse the payload and validate business fields and their relationships. Hand the parsed business result to the page. A `200` may carry a business rejection; a `202` may mean only that a task was accepted. An empty list, a validation failure, not-yet-complete, and explicit success each needs its own explicit criterion. Handle downloads per `FE-API-008`.
 
 1. When consuming external data with `fetch()`, **layer error handling by the reliably observable execution stages in the WHATWG Fetch and DOM specifications**. Do not rely on regexes over browser or Node English error messages as a platform contract (the error-category identifiers below are a Lingxiao-edition engineering convention, not a WHATWG-mandated enumeration):
-   - **Request construction and parameter errors (`request-error`)**: validate business parameters first (such as rule-number format), then explicitly run `new Request(url, init)`. Exceptions thrown at the Request construction stage (illegal URLs such as `http://[`, forbidden or illegal HTTP methods such as `TRACE`/`BAD METHOD`, `GET`/`HEAD` carrying a `body`, illegal request headers, etc.) are all classified as `request-error`;
+   - **Request construction and parameter errors (`request-error`)**: validate business parameters first (such as the rule ID format), then explicitly run `new Request(url, init)`. Exceptions thrown while constructing the Request (invalid URLs such as `http://[`, forbidden or invalid HTTP methods such as `TRACE`/`BAD METHOD`, `GET`/`HEAD` carrying a `body`, invalid request headers, etc.) are all classified as `request-error`;
    - **Active cancellation (preserve the original `AbortSignal` `reason`)**: following the WHATWG Fetch `#dom-global-fetch` steps, check `signal.aborted` after `new Request(...)`, before sending, and in the `fetch()`/`response.text()` exception branches, and rethrow `signal.reason` as-is (supporting arbitrary custom reasons such as `AbortSignal.abort(new Error('...'))` and strings, as well as the default `AbortError`). **Never misreport a custom abort reason as a network failure or request-construction error**;
    - **Request sending and transport failure (`network`)**: when `new Request(url, init)` succeeded and nothing was aborted, yet `fetch(request)` still rejects with a non-abort exception (disconnection, DNS failure, TLS handshake failure, connection reset, CORS or CSP blocking), classify all of them as `network`. Per the WHATWG Fetch specification, the platform deliberately returns an opaque `TypeError` for these failures and JS cannot reliably subdivide the specific transport cause; do not fabricate subdivided classification by matching engine English message text;
    - **Unexpected HTTP status (`http`)**: do not treat every non-`200` as an error (judge `201`, `204`, etc. by contract); but for APIs required to return a JSON body, explicitly check `response.ok` (`200–299`) and reject null-body statuses such as `204`, `205`, and `304`;
-   - **Media type not per contract (`invalid-contract`)**: after the status passes and before reading the body, check `Content-Type` against the API contract: the contract-declared media type (including `+json` suffix types) and parameter allowlist must be checked item by item; a missing header or contract mismatch means rejection, and even if the bytes happen to be valid JSON they must not be displayed or cached. Whether parameters are allowed, and which values, is decided by each API's contract, not a universal rule.
+   - **Media type that does not match the contract (`invalid-contract`)**: after the status passes and before reading the body, check `Content-Type` against the API contract: the contract-declared media type (including `+json` suffix types) and parameter allowlist must be checked item by item; a missing header or contract mismatch means rejection, and even if the bytes happen to be valid JSON they must not be displayed or cached. Whether parameters are allowed, and which values, is decided by each API's contract, not a universal rule.
    - **Response body read failure (`body-read`)**: after receiving the expected HTTP response, run `await response.text()` separately to read the body; if a stream interruption or unavailable body throws a non-abort exception, classify it as `body-read` and **do not misreport it as "invalid JSON"**;
    - **JSON syntax error (`invalid-json`)**: after the body is fully read, run `JSON.parse(rawText)` separately; parse failure is classified as `invalid-json`;
    - **Data structure and business invariants not matching (`invalid-contract`)**: treat the payload as `unknown` first, and let it enter the state layer only after validation by a layered runtime parser:
      - **Contract layer**: use the API's formal contract (JSON Schema or an equivalent runtime parser) to fully validate required fields, types, regexes/enums, and whether extra fields are allowed; the counting basis for length constraints (code points / code units / grapheme clusters) must match the contract definition and be stated — **never substitute a counting method with a different basis from the contract** — and do not silently apply Unicode normalization or alter the original text;
-     - **Business-invariant layer**: on top of the contract layer, validate cross-field relationships (such as the returned identifier matching the request target, identifiers being unique within a collection, summary counts aligning with details, whitespace-only not counting as valid content). These constraints belong to each product's own business rules and must be explicitly registered in the contract or code; do not pass them off as a universal standard.
+     - **Business-invariant layer**: on top of the contract layer, validate cross-field relationships (such as the returned identifier matching the request target, identifiers being unique within a collection, summary counts aligning with details, whitespace-only not counting as valid content). These constraints belong to each product's own business rules and must be recorded explicitly in the contract or code; do not pass them off as a universal standard.
 
    > **Sample-specific constraints (Rule Explorer, this repository's sample only, not a universally mandatory rule)**: `index.json` and `rules/<id>.json` accept only `application/json`, optionally with one `charset=utf-8` parameter (the value may be double-quoted, case-insensitive); a missing header, another type, or extra parameters are all rejected; both read entry points use `cache: 'no-store'`. The contract files are `schemas/rule-detail.schema.json` and `schemas/rule-index.schema.json` (`additionalProperties: false`); `minLength` counts Unicode code points (JSON Schema Draft-07 §6.3.2, aligned with this repository's pinned Ajv 8.20.0 default `ucs2length`) — do not substitute `String.length`. Additional business constraints: reject whitespace-only strings (including `U+3000`); fields with length thresholds must still reach the threshold number of code points after `trim()` (16 field positions in total, such as `titleZh`/`titleEn` at least 4 and `summaryEn` at least 12); and validate index ID uniqueness, `compactId`/`detailPath` alignment, `levelCounts` distribution alignment, and `payload.id === expectedRuleId`. These constraints are enforced consistently in three places: source-document validation, the generator, and the runtime parser. Downstream projects should borrow only the layering method and must not treat the above file names, regexes, and thresholds as universal requirements.
 
@@ -6354,7 +6617,7 @@ Per the WHATWG Fetch standard (`2.2.3 Statuses`, `5.3 Body mixin`, `5.4 Request 
 
 ### Positive example
 
-The example below is adapted from this repository's `examples/rule-explorer/src/loader.ts` (a sample implementation depending on the in-repo `parseRuleDetailDocument`, not directly portable; a portable minimal parser shape is `parseMinimalDetail` at the end of the code block). The timeout is a race that stops waiting (the same approach as `FE-API-002`): even if the transport layer ignores the cancellation signal, the caller stops waiting at the deadline, but the underlying request may still continue, and unconfirmed-outcome judgment for writes still follows `FE-API-002`. Cancellation is always judged by `signal.aborted`/`signal.reason`, not the error name `AbortError` alone — an `AbortError` not produced by this signal must not impersonate this cancellation. Both index and detail specify `cache: 'no-store'` when calling `fetchJsonChecked`; the detail is used as the example below. Do not pass bare `globalThis.fetch` as `fetchImpl`: unbound `fetch` throws Illegal invocation in browsers, so pass a wrapper `(...args) => globalThis.fetch(...args)` (as in FE-API-002); in Node, `new Request` requires an absolute URL, and a relative URL lands in `request-error` at construction. The sample actually controls the total timeout inside the loader and distinguishes waiting for headers from reading the body. The example directly calls the production detail parser `parseRuleDetailDocument` from `examples/rule-explorer/src/contracts.ts` (executing Schema `minLength` by Unicode code points plus the Lingxiao-edition non-blank business constraints; `tests/unit/contracts.test.ts` extracts and compiles/runs this positive example directly from the generated JSON for this rule, verifying its stage error classification and the boundary behavior of **11 detail field positions** match the production `fetchRuleDetailChecked`; the remaining **5 index field positions** and index business invariants are independently covered by the same test file calling the production `parseRuleIndexDocument` directly, and the production detail and index parsers together cover all 16 length-threshold field positions):
+The example below is adapted from this repository's `examples/rule-explorer/src/loader.ts` (a sample implementation depending on the in-repo `parseRuleDetailDocument`, not directly portable; a portable minimal parser shape is `parseMinimalDetail` at the end of the code block). The timeout is a race that stops waiting (the same approach as `FE-API-002`): even if the transport layer ignores the cancellation signal, the caller stops waiting at the deadline, but the underlying request may still continue, and unconfirmed-outcome judgment for writes still follows `FE-API-002`. Cancellation is always judged by `signal.aborted`/`signal.reason`, not the error name `AbortError` alone — an `AbortError` not produced by this signal must not be passed off as this cancellation. Both index and detail specify `cache: 'no-store'` when calling `fetchJsonChecked`; the detail is used as the example below. Do not pass bare `globalThis.fetch` as `fetchImpl`: unbound `fetch` throws Illegal invocation in browsers, so pass a wrapper `(...args) => globalThis.fetch(...args)` (as in FE-API-002); in Node, `new Request` requires an absolute URL, and a relative URL lands in `request-error` at construction. The sample actually controls the total timeout inside the loader and distinguishes waiting for headers from reading the body. The example directly calls the production detail parser `parseRuleDetailDocument` from `examples/rule-explorer/src/contracts.ts` (executing Schema `minLength` by Unicode code points plus the Lingxiao-edition non-blank business constraints; `tests/unit/contracts.test.ts` extracts and compiles/runs this positive example directly from the generated JSON for this rule, verifying its stage error classification and the boundary behavior of **11 detail field positions** match the production `fetchRuleDetailChecked`; the remaining **5 index field positions** and index business invariants are independently covered by the same test file calling the production `parseRuleIndexDocument` directly, and the production detail and index parsers together cover all 16 length-threshold field positions):
 
 ```ts
 import { RULE_ID_RE, parseRuleDetailDocument } from './contracts.js';
@@ -6563,11 +6826,11 @@ export async function fetchRuleDetailUnsafe(url: string): Promise<RuleDetailDocu
   - `tests/unit/contracts.test.ts` directly calls the production detail parser `parseRuleDetailDocument` (covering **11 detail field positions**) and the production index parser `parseRuleIndexDocument` (covering **5 index field positions**), together covering all **16** length-threshold field positions for Ajv 8.20.0 `minLength` Unicode code-point boundaries, non-blank business constraints, and business invariants; it also extracts, compiles, and runs this rule's positive example from the generated `generated/explorer/rules/FE-API-001.json` (index via `fetchJsonChecked`, detail via `fetchRuleDetailChecked`), verifying its stage error classification and the above **11 detail field positions** match the production implementation (this rule's detail positive example does not directly cover the 5 index field positions).
   - `tests/unit/handbook-validation.test.ts` verifies that `scripts/lib/rule-validator.mjs` and `scripts/lib/generator-core.mjs` synchronously reject non-blank business length violations (including whitespace-only fields such as `verification.checkers[].ruleKey`) at source-document validation and generation stages, staying bidirectionally consistent with the runtime parser.
 - **Real-browser tests (`browser`)**:
-  - **Normal real generated-file loading**: `tests/e2e/rule-explorer.real.spec.ts` loads the project's actually generated `index.json` and all formal rules' `rules/*.json` over same-origin HTTP in real Playwright Chromium (no network Mock, default `Desktop Chrome` `1280×720` viewport plus `1280px`/`320px` responsive-reflow cases);
+  - **Normal real generated-file loading**: `tests/e2e/rule-explorer.real.spec.ts` loads the project's actually generated `index.json` and all published rules' `rules/*.json` over same-origin HTTP in real Playwright Chromium (no network Mock, default `Desktop Chrome` `1280×720` viewport plus `1280px`/`320px` responsive-reflow cases);
   - **Media type and caching**: `tests/e2e/rule-explorer.async.spec.ts` has a local HTTP service return cacheable identical valid bytes, separately checking that index and detail reject `text/html` or missing-header responses, that retry genuinely requests again, and that `application/json; charset=utf-8` is accepted. Unit tests also run this rule's negative example, confirming it wrongly accepts both kinds of responses.
-  - **Dual-viewport controlled anomaly injection and retry recovery (`320px` and `1280px`)**: `tests/e2e/rule-explorer.async.spec.ts` injects supplementary-plane illegal-length titles (`"𠮷规则"`, `"😀😀"`) into the index and the `FE-API-001` detail at both `320px` and `1280px` viewports, verifying rejection from display without retention as valid state, and recovery of display after a real retry receives a valid response;
-  - **Default-viewport controlled anomaly injection and retry recovery (`Desktop Chrome` `1280×720`)**: the same file verifies at the default viewport rejection from display, context retention, and click/keyboard retry recovery for an initial index HTTP 500, a duplicate-ID index, ordinary short titles (`"X"`) in index and `FE-API-001` detail, and `FE-API-001` detail HTTP 500;
-  - **Default-viewport controlled anomaly injection — error classification and rejection only (`Desktop Chrome` `1280×720`)**: the same file verifies at the default viewport the error classification and rejection from display for an `FE-JS-001` detail containing undeclared extra fields (`additionalProperties: false`), illegal JSON, HTTP 204, HTTP 200 response-body stream read interruption, and target-ID-mismatched responses (these 5 cases focus on error classification and rejection and do not extend each to dual-viewport or retry-recovery assertions).
+  - **Dual-viewport controlled fault injection and retry recovery (`320px` and `1280px`)**: `tests/e2e/rule-explorer.async.spec.ts` injects supplementary-plane illegal-length titles (`"𠮷规则"`, `"😀😀"`) into the index and the `FE-API-001` detail at both `320px` and `1280px` viewports, verifying they are not displayed or retained as valid state, and that display recovers after a real retry receives a valid response;
+  - **Default-viewport controlled fault injection and retry recovery (`Desktop Chrome` `1280×720`)**: the same file verifies at the default viewport rejection from display, context retention, and click/keyboard retry recovery for an initial index HTTP 500, a duplicate-ID index, ordinary short titles (`"X"`) in index and `FE-API-001` detail, and `FE-API-001` detail HTTP 500;
+  - **Default-viewport controlled fault injection — error classification and rejection only (`Desktop Chrome` `1280×720`)**: the same file verifies at the default viewport the error classification and rejection from display for an `FE-JS-001` detail containing undeclared extra fields (`additionalProperties: false`), illegal JSON, HTTP 204, HTTP 200 response-body stream read interruption, and target-ID-mismatched responses (these 5 cases focus on error classification and rejection and do not extend each to dual-viewport or retry-recovery assertions).
 - **Manual review boundary (`manual`)**: static type checking and existing unit/browser tests cannot automatically identify whether an external business API omits specific status codes or cross-field domain semantics; review against the API contract documentation is still needed.
 
 ## FE-API-002 · Guard non-idempotent write operations against duplicate submission, enforce explicit timeouts, and forbid blind retries {#fe-api-002}
@@ -6587,12 +6850,12 @@ Lock before awaiting writes, bound headers and body reads, verify status and rec
    - **Do not release the timeout timer early as soon as `fetch()` returns response headers, leaving `response.text()` / `response.json()` hanging indefinitely**: for ordinary short JSON APIs, use a **total deadline covering the whole request and body read** (or set header timeout and body-read timeout separately), and clean up the timer and external `AbortSignal` listener in `finally` in all cases, after the body read completes;
    - **Preserve the caller's `AbortSignal` semantics**: when the external `signal` aborts, preserve `signal.reason` as-is and classify it explicitly as caller cancellation, not confused with timeout, transport interruption, or business rejection.
 3. **Strictly distinguish "contract-confirmed success", "deterministic business rejection", and "submission outcome unconfirmed"**:
-   - **Success judgment must bind to the specific API contract**: do not mechanically treat every `2xx` (for example, the contract requires `201 Created` + an order receipt but `204 No Content` or malformed JSON is returned) directly as business-confirmed success;
+   - **Deciding success must follow the specific API contract**: do not mechanically treat every `2xx` (for example, the contract requires `201 Created` + an order receipt but `204 No Content` or malformed JSON is returned) directly as business-confirmed success;
    - A **deterministic rejection** must have a contract guarantee that no side effect occurred, with status code and receipt consistent. A set of `4xx` alone cannot prove non-execution. The example accepts only `422` with a complete out-of-stock receipt as an explicit rejection.
    - **Unconfirmed outcome** includes contradictory receipts (such as `201` with `accepted: false`), unagreed status or structure, `5xx`, disconnection, and timeout. Guide the user to verify the order record first; blind retry is strictly prohibited.
    - **Cancelling the wait does not undo the business write**. If the signal was already aborted before the call, no request is sent. If waiting stops after the transport layer was called, the server may already have written; preserve the original `reason` and indicate the outcome is unconfirmed.
 
-**Distinguish button unlocking from business re-sendability.** After an order timeout, returning to an operable interface is allowed, but when the outcome is unclear, first provide an entry point to query by business reference. If the query is still processing, keep the original intent and the reconciliation entry point. Only when the server explicitly supports idempotent replay of the same intent may the original key and payload be reused per contract. If the user changed the product or quantity, re-confirm.
+**Unlocking the button is not the same as being able to resend.** After an order timeout, returning to an operable interface is allowed, but when the outcome is unclear, first provide a way to look it up by transaction reference. If the query is still processing, keep the original intent and the reconciliation entry point. Only when the server explicitly supports idempotent replay of the same intent may the original key and payload be reused per contract. If the user changed the product or quantity, re-confirm.
 
 ### Rationale and typical failure consequences
 
@@ -6602,7 +6865,7 @@ Lock before awaiting writes, bound headers and body reads, verify status and rec
 
 ### Positive example
 
-This example agrees that `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example agrees an idempotency key must be at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest and first-registration time for used keys, with a retention period (default 10 minutes, which must not exceed the server idempotency promise's validity period). Expiry is fixed at first registration and retries never extend it; after expiry, resubmitting the same key is blocked and must reconcile first and then use a new key — once the server commitment lapses, a same-key resend may be treated as a new intent and stored twice, so the local record must not renew itself through retries. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server idempotency promise's validity period, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
+In this example, `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example also requires an idempotency key of at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest and first-registration time for used keys, with a retention period (default 10 minutes, which must not exceed the server's idempotency commitment window). Expiry is fixed at first registration and retries never extend it; after expiry, resubmitting the same key is blocked and must reconcile first and then use a new key — once the server commitment lapses, a same-key resend may be treated as a new intent and stored twice, so the local record must not renew itself through retries. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server's idempotency commitment window, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -6645,6 +6908,9 @@ export async function fetchAndReadTextWithTimeout(
   readonly rawText: string;
   readonly headersRejected: boolean;
 }> {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs must be a positive finite number of milliseconds');
+  }
   const controller = new AbortController();
   const externalSignal = init.signal;
   let stage: TimeoutStage = 'headers';
@@ -6735,9 +7001,18 @@ export function createOrderSubmitter(
   ) => Promise<OrderSubmissionResult>;
 } {
   const timeoutMs = options.timeoutMs ?? 10_000;
+  // NaN/Infinity/non-positive values must fail loudly here: a NaN TTL makes expiresAt
+  // NaN so the expiry check is never true (the tombstone neither expires nor blocks),
+  // and a NaN timeout is treated by setTimeout as 0 and fires immediately
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs must be a positive finite number of milliseconds');
+  }
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
+  if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {
+    throw new RangeError('intentTtlMs must be a positive finite number of milliseconds');
+  }
   const intents = new Map<
     string,
     { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }
@@ -6830,8 +7105,10 @@ export function createOrderSubmitter(
           timeoutMs,
           fetchImpl,
           (res) => {
-            // Media type is checked only for the agreed receipt statuses, before reading the body (with FE-API-001)
-            if (res.status !== 201 && res.status !== 422) return true;
+            // Unagreed statuses (5xx, other 4xx/2xx) never have their body read: reading
+            // first would let a slow/hanging 500 body misreport as timeout or disconnect.
+            // Agreed statuses get the media-type check before the body read (with FE-API-001)
+            if (res.status !== 201 && res.status !== 422) return false;
             const mediaType = (res.headers.get('content-type') ?? '')
               .split(';', 1)[0]
               ?.trim()
@@ -6853,6 +7130,17 @@ export function createOrderSubmitter(
           };
         }
 
+        // Compliant point 3: verify status code and receipt as a pair; 204 or another unexpected status must not be blindly treated as confirmed creation
+        if (response.status !== 201 && response.status !== 422) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+          };
+        }
+
         if (headersRejected) {
           return {
             status: 'outcome-uncertain',
@@ -6863,8 +7151,7 @@ export function createOrderSubmitter(
           };
         }
 
-        // Compliant point 3: verify status code and receipt as a pair; 204 or another unexpected 2xx must not be blindly treated as confirmed creation
-        if ((response.status !== 201 && response.status !== 422) || rawText.trim().length === 0) {
+        if (rawText.trim().length === 0) {
           return {
             status: 'outcome-uncertain',
             reason: 'unexpected-response',
@@ -7007,7 +7294,7 @@ Have the server complete the write, then interrupt the receipt. Check the page d
 - **Automated positive-example testing and sample verification (`partial`)**:
   - `tests/unit/doc-examples.test.ts` directly extracts and runs this rule's positive example, verifying item by item `201` confirmed success, `204` unexpected empty response, `422` with the agreed stock-rejection receipt, conflicting receipts and unagreed `4xx`, `503` and uncertain `5xx`, connection disconnection, response-header timeout, response-body slow-read timeout, a local HTTP service first recording the write then cancelling at the header-wait and body-read stages, zero requests on pre-initiation cancellation, original reason and listener cleanup, concurrent duplicate-submission interception, unlocking after failure, the `safeToRetryWithSameKey` distinction with/without a server idempotency contract, and subsequent new-intent recovery;
   - This repository's `Rule Explorer` (`examples/rule-explorer/src/loader.ts`) and the four framework samples have aligned implementations and real Chromium verification for read-only fetch timeout, submission re-entry locking, and form/API contracts respectively.
-- **Manual review boundary**: static code analysis cannot automatically prove whether a remote server API truly implements idempotency storage and concurrent uniqueness constraints; this must be verified in cross-end API contract review and integration testing.
+- **Manual review boundary**: static code analysis cannot automatically prove whether a remote server API truly implements idempotency storage and concurrent uniqueness constraints; this must be verified during front-end/back-end contract review and integration testing.
 
 ## FE-API-003 · Keep filters, ordering and continuation tokens in the same query {#fe-api-003}
 
@@ -7019,9 +7306,9 @@ Carry a cursor only within its query. Reset pagination when the query changes an
 
 Build each query from the filters, sort field and direction, visible data scope, and pagination position together. When conditions change or filters are cleared, first reset the page number to the agreed start or drop the cursor, then send the new request. Recheck old data, totals, and the selection scope against the new conditions, and handle late responses per `FE-ASYNC-001`.
 
-- Page-number APIs must agree on whether numbering starts at 0 or 1. If a deletion pushes the last page out of range, request a valid page based on the new total; do not fall back endlessly. When the total is missing or only an estimate, do not show a fabricated exact page count.
-- Cursor APIs pass the server-issued token back as-is; never take it apart and reassemble it. Judge the last page by the contract. If a token expires, keep the conditions and prompt for a refresh from the start — do not append a new first page after old results. A cursor repeated within the same query should stop automatic loading and report an anomaly; the seen-cursor set belongs to that one query — new conditions mean a new set. Never judge repeats with a module-level global set shared across queries: a new query may legitimately return the same token string and would be falsely flagged, and retrying a failed continuation with the same token would block itself.
-- When data can change, agree a stable order with the server, such as `createdAt DESC, id DESC`. Exports that must be complete with no duplicates or gaps need a separate snapshot boundary; a unique sort alone cannot freeze inserts and deletes during the period.
+- For page-number APIs, the contract must say whether numbering starts at 0 or 1. If a deletion pushes the last page out of range, request a valid page based on the new total; do not fall back endlessly. When the total is missing or only an estimate, do not show a fabricated exact page count.
+- Cursor APIs pass the server-issued token back as-is; never take it apart and reassemble it. Judge the last page by the contract. If a token expires, keep the conditions and prompt for a refresh from the start — do not append a new first page after old results. A cursor repeated within the same query should stop automatic loading and report it as an error; the seen-cursor set belongs to that one query — new conditions mean a new set. Never judge repeats with a module-level global set shared across queries: a new query may legitimately return the same token string and would be falsely flagged, and retrying a failed continuation with the same token would block itself.
+- When data can change, agree on a stable order with the server, such as `createdAt DESC, id DESC`. Exports that must be complete with no duplicates or gaps need a separate snapshot boundary; a unique sort alone cannot freeze inserts and deletes during the period.
 
 ### Rationale and typical failure consequences
 
@@ -7029,7 +7316,7 @@ Sorted by time, several orders can land in the same second. Carrying the previou
 
 ### Positive example
 
-This API agrees that a missing `next`, or `next` being `null`, means the end; otherwise it is a non-empty token. Inputs have already been parsed per `FE-API-001`. Passing the allowed query fields explicitly keeps an old position from slipping back in. The seen-cursor set is created with the query: when conditions change, create a new pager and drop the old set; a token is registered only after its continuation request succeeds, so a failed request can retry with the same token.
+In this API, a missing `next`, or `next` being `null`, means the end; otherwise it is a non-empty token. Inputs have already been parsed per `FE-API-001`. Passing the allowed query fields explicitly keeps an old position from slipping back in. The seen-cursor set is created with the query: when conditions change, create a new pager and drop the old set; a token is registered only after its continuation request succeeds, so a failed request can retry with the same token; if the caller skips confirmation and continues from the next page directly, the pager registers the previous token itself so it cannot escape duplicate detection.
 
 ```ts
 // Filters, sorting, page size, and visible scope together form one query; if this example has no visible-scope dimension, say so,
@@ -7047,12 +7334,22 @@ function firstPage({ state, order, pageSize }: Filter) {
 // registered only after its continuation request succeeds (confirmPage), so retrying a failed
 // request with the same token does not block itself.
 function createPager(query: Filter) {
+  if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
+    throw new RangeError('pageSize must be a positive integer');
+  }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
   return {
     first: () => firstPage(query),
     continuePage(page: { next?: string | null }) {
-      if (page.next == null) return null;
+      if (page.next == null) {
+        // End of the list: the pending token's continuation clearly succeeded; register it
+        if (pendingCursor !== null) {
+          seenCursors.add(pendingCursor);
+          pendingCursor = null;
+        }
+        return null;
+      }
       // An empty/whitespace token is not a valid cursor; treat it as a contract anomaly, do not pass it back as-is
       if (page.next.trim().length === 0) {
         throw new Error('Empty pagination token; response violates the contract');
@@ -7061,6 +7358,13 @@ function createPager(query: Filter) {
       if (seenCursors.has(page.next)) {
         throw new Error('Repeated pagination token; automatic loading stopped');
       }
+      if (pendingCursor !== null && pendingCursor !== page.next) {
+        // The caller moved on to the next page without confirmPage, so the previous
+        // token's request succeeded and produced this page; register it as used so a
+        // later repeat is still caught
+        seenCursors.add(pendingCursor);
+      }
+      // Same as the pending token: a retry after a failed continuation; reissue as-is
       pendingCursor = page.next;
       return { ...firstPage(query), cursor: page.next };
     },
@@ -7101,9 +7405,9 @@ Agree on units, precision and omitted versus null fields. Keep identifiers lossl
 
 In the request adapter layer, list each field's wire name, type, unit, precision, nullability, and read/write direction. Walk through "read → change one item → submit → read back" against a real service sample; do not check only against the TypeScript interface.
 
-- Keep identifiers at their contract value, including leading zeros and case. For IDs beyond the safe-integer range, agree a lossless representation such as text with the server; never convert an already-rounded number to a string as a remedy.
+- Keep identifiers at their contract value, including leading zeros and case. For IDs beyond the safe-integer range, agree with the server on a lossless representation such as text; never convert an already-rounded number to a string as a remedy.
 - Money needs a clear currency and decimal places, with display format kept separate from the submitted value. When using integer minor units, first confirm the range is safe. Dates must distinguish calendar days, instants with offsets, and business time zones.
-- Partial updates must agree on how missing fields, `null`, empty string, `0`, and `false` differ (the semantics of missing vs. `null` are governed by the API contract itself; for PATCH background, RFC 5789 and JSON Merge Patch RFC 7396 may be consulted, but they do not replace the contract). A new enum value may be shown as "status not yet recognized", but approval actions depending on that status stay closed until the semantics are confirmed.
+- For partial updates, the contract must say how missing fields, `null`, empty string, `0`, and `false` differ (the semantics of missing vs. `null` are governed by the API contract itself; for PATCH background, RFC 5789 and JSON Merge Patch RFC 7396 may be consulted, but they do not replace the contract). A new enum value may be shown as "status not yet recognized", but approval actions depending on that status stay closed until the semantics are confirmed.
 
 ### Rationale and typical failure consequences
 
@@ -7111,7 +7415,7 @@ Two adjacent order numbers collapsing into the same number can submit A's refund
 
 ### Positive example
 
-This API interprets an omitted note as keep the original value, `null` as clear, and an empty string as saveable. The record identifier is given directly as text by the API.
+This API interprets an omitted note as keep the original value, `null` as clear, and an empty string as a value to save. The record identifier is given directly as text by the API.
 
 ```ts
 type NoteEdit = { kind: 'keep' } | { kind: 'clear' } | { kind: 'replace'; text: string };
@@ -7148,7 +7452,7 @@ Integers with a complete range guarantee need not all be changed to strings. Wit
 
 ### Verification and coverage boundaries
 
-Use the two identifiers `"0007"` and `"9007199254740993"`. Change the amount to zero, keep and clear the note separately, then inject an unknown status. Compare the raw request text with the read-back values and confirm the unknown status did not open approval. A generic schema cannot infer these business intentions.
+Use the two identifiers `"0007"` and `"9007199254740993"`. Change the amount to zero, keep and clear the note separately, then inject an unknown status. Compare the raw request text with the read-back values and confirm approval stayed unavailable for the unknown status. A generic schema cannot infer these business intentions.
 
 ## FE-API-005 · Distinguish authentication failures from denied access {#fe-api-005}
 
@@ -7158,9 +7462,9 @@ Refresh credentials only under an explicit contract. Bound replays, ignore respo
 
 ### Requirements
 
-On a `401`, first decide from the authentication challenge and the business contract whether renewal is allowed. When it is, concurrent failures in the same session share one in-flight refresh, the refresh gets a deadline, and the refresh endpoint itself must not enter the same retry flow. On failure, end all waiting and guide the user to sign in in one place. After a successful renewal, recover, within bounds, only requests that still belong to the original session, are allowed by the contract, and have not yet been replayed.
+On a `401`, first decide from the authentication challenge and the business contract whether renewal is allowed. When it is, concurrent failures in the same session share one in-flight refresh, the refresh gets a deadline, and the refresh endpoint itself must not enter the same retry flow. On failure, end all waiting and send the user to sign in from one place. After a successful renewal, replay, with a bounded retry, only requests that still belong to the original session, are allowed by the contract, and have not yet been replayed.
 
-A `403` means the server understood but refuses to comply. Give a workable way back or a confirmed request-access entry point; do not keep retrying with the same credentials. Exception: when the contract explicitly marks cases such as an expired CSRF token or step-up re-authentication, follow the contract's re-authentication/token-refresh flow instead of treating it as a final refusal; without an explicit marker, do not guess. When switching account, role scope, or tenant, immediately revoke the old session's display and replay eligibility, and re-check the refresh result itself against the session. Sensitive pages withdraw content no longer authorized for display, per the security policy.
+A `403` means the server understood but refuses to comply. Give a workable way back or a confirmed request-access entry point; do not keep retrying with the same credentials. Exception: when the contract explicitly marks cases such as an expired CSRF token or step-up re-authentication, follow the contract's re-authentication/token-refresh flow instead of treating it as a final refusal; without an explicit marker, do not guess. When switching account, role scope, or tenant, immediately revoke the old session's display and replay eligibility, and re-check the refresh result itself against the session. On sensitive pages, remove content the user is no longer authorized to see, per the security policy.
 
 Do not treat network disconnection, cross-origin blocking, or a `404` that hides a resource's existence all as session expiry. Write operations go to `FE-API-002` to reconcile the outcome; they must not be resent on behalf of the previous user after an account switch.
 
@@ -7170,7 +7474,7 @@ Multiple concurrent refreshes make single-use renewal credentials conflict with 
 
 ### Positive example
 
-The example below only routes recovery. Every sign-in or authorization-scope switch creates a new session object. The caller checks object identity again before the shared refresh completes and before the final submission result.
+The example below only handles the recovery branching. Every sign-in or authorization-scope switch creates a new session object. The caller checks object identity again before the shared refresh completes and before the final submission result.
 
 ```ts
 // canRenew must be judged jointly from the WWW-Authenticate challenge and the business contract; do not guess from the status code alone
@@ -7221,7 +7525,7 @@ Match each item to the original submission. Separate confirmed success, explicit
 Before sending, freeze the business ID, operation type, version, and this request's identifier. When one entity can appear multiple times in the same batch, assign each item an independent operation identifier. Pair responses by the original identifier; never infer results from array order, the current page, or records still checked.
 
 1. Items explicitly successful update to the authoritative state and leave the pending set. Items explicitly not executed show the reason and, after correction, are retried according to permission.
-2. Items being accepted keep their task ID and query entry point. Missing results, conflicting receipts for the same item, and transport interruption must all keep a reconciliation entry point and must not be lumped into blindly retryable failures. On finding an unrelated identifier, refuse to update current data with it and report a contract anomaly.
+2. Items still being processed keep their task ID and a way to check their status. Missing results, conflicting receipts for the same item, and transport interruption must all keep a way to reconcile them and must not be lumped into blindly retryable failures. On finding an unrelated identifier, refuse to update current data with it and report a contract violation.
 3. Summary counts must add up to the original submission count. After returning to the list or refreshing, results should still be findable by task identifier — not just a transient "processed successfully" toast.
 
 ### Rationale and typical failure consequences
@@ -7230,7 +7534,7 @@ Approve ten items: eight complete, one is rejected, one is still queued. If the 
 
 ### Positive example
 
-The example below handles only receipts whose types, status enum, and task ownership have already been validated (`status` enum validation is done before the call and is not repeated inside the function; integration must guarantee this precondition). `operationIds` are this batch's non-duplicated operation identifiers (when the same entity appears multiple times, each item gets an independent identifier; do not pass entity IDs, which would collapse the Map). Duplicate receipts always go to manual or server reconciliation; unrelated identifiers are marked as contract anomalies while the rest of the reconciliation result is kept, not discarded as a whole batch.
+The example below handles only receipts whose types, status enum, and task ownership have already been validated (`status` enum validation is done before the call and is not repeated inside the function; integration must guarantee this precondition). `operationIds` are this batch's non-duplicated operation identifiers (when the same entity appears multiple times, each item gets an independent identifier; do not pass entity IDs, which would collapse the Map). Duplicate receipts always go to manual or server reconciliation; unrelated identifiers are flagged as contract violations while the rest of the reconciliation result is kept, not discarded as a whole batch.
 
 ```js
 function reconcile(operationIds, receipts) {
@@ -7279,11 +7583,11 @@ Give each upload an identity independent of its filename. Wait for server accept
 
 ### Requirements
 
-Assign each file to be uploaded a local item identifier and a current attempt identifier. Show queued, transferring, server-processing, and available states. State how transfer progress is implemented: `fetch` upload progress support is limited, so when real progress is needed use `XMLHttpRequest` upload progress or a streaming request body (and probe support); when unsupported, degrade to an indeterminate progress indicator — do not fabricate a percentage. Distinguish failures that are correctable, resumable, and needing verification. Never use the file name as the sole key, and do not treat finishing reading the local file or send progress reaching 100% as the file being available.
+Assign each file to be uploaded a local item identifier and a current attempt identifier. Show queued, transferring, server-processing, and available states. State how transfer progress is implemented: `fetch` upload progress support is limited, so when real progress is needed use `XMLHttpRequest` upload progress or a streaming request body (and probe support); when unsupported, degrade to an indeterminate progress indicator — do not fabricate a percentage. Distinguish failures the user can fix, failures that can resume, and failures that need verification first. Never use the file name as the sole key, and do not treat finishing reading the local file or send progress reaching 100% as the file being available.
 
 - For requests handing native browser `FormData` straight to `fetch`, let the browser generate the `Content-Type` including the boundary. When reusing a JSON request wrapper, check it does not forcibly write a default JSON request header.
 - A `202` or having received all chunks alone cannot confirm storage. Save the task ID and query by deadline, backoff, and cancellation conventions until a matching file identifier and available state are obtained. When submitting the business form, re-check attachment ownership.
-- Removing or re-uploading invalidates only the corresponding attempt. After aborting the local wait, verify whether the remote side is still processing, and cancel the task or reclaim the unassociated file per protocol. See `FE-SEC-005` for file content and authorization checks.
+- Removing or re-uploading invalidates only the corresponding attempt. After aborting the local wait, verify whether the remote side is still processing, and cancel the task or clean up the unassociated file per the protocol. See `FE-SEC-005` for file content and authorization checks.
 
 ### Rationale and typical failure consequences
 
@@ -7351,9 +7655,9 @@ Reject error documents before creating a download link. Keep the URL alive while
 
 ### Requirements
 
-Before publishing a download entry point, check per API the status code, response type, complete body read, and necessary content constraints. For error pages, error JSON, unauthorized access, or an unexpectedly empty file, provide a recovery entry point. While a generation task is unfinished, show progress or the task ID. Once the file is obtained, "downloadable" may be indicated; do not show "saved to disk" merely because a click was triggered.
+Before exposing a download link, check against the API contract the status code, response type, complete body read, and necessary content constraints. For error pages, error JSON, unauthorized access, or an unexpectedly empty file, provide a recovery entry point. While a generation task is unfinished, show progress or the task ID. Once the file is in hand, you may say it is ready to download; do not show "saved to disk" merely because a click was triggered.
 
-When exposing temporary data with `URL.createObjectURL`, designate a single owner. Keep the URL valid while the link is still usable or a preview still depends on it; on replacement, close, or unmount, withdraw the entry point and revoke the old URL. Do not reclaim by a guessed delay. If multiple requests are allowed, block late results per `FE-ASYNC-001`. Unreviewed content must not be previewed directly as a same-origin active document.
+When exposing temporary data with `URL.createObjectURL`, designate a single owner. Keep the URL valid while the link is still usable or a preview still depends on it; on replacement, close, or unmount, remove the link and revoke the old URL. Do not reclaim by a guessed delay. If multiple requests are allowed, block late results per `FE-ASYNC-001`. Unreviewed content must not be previewed directly as a same-origin active document.
 
 ### Rationale and typical failure consequences
 
@@ -7361,7 +7665,7 @@ A gateway redirects an expired session to the sign-in page, finally returning `2
 
 ### Positive example
 
-The example shows an authorized small plain-text report. The server limits size, and the contract is `200 text/plain` with non-empty bytes. The caller calls `clear()` first when starting a new query and uses the request layer to control timeout, redirects, and cancellation. Only the response from the current request generation is passed to `show`; on failure an error is shown, and on unmount `clear()` is called. Replacement strategy: in this example `show` calls `clear()` first, then validates, so on validation failure the old entry point has already been withdrawn; if the product requires keeping the old entry point, validate the new response before replacing, and state this in the contract. When the contract requires checking the `Content-Disposition` file name and checksum, validate those too before publishing the entry point. This example provides no general preview capability.
+The example shows an authorized small plain-text report. The server limits size, and the contract is `200 text/plain` with non-empty bytes. The caller calls `clear()` first when starting a new query and uses the request layer to control timeout, redirects, and cancellation. Only the latest request's response is passed to `show`; on failure an error is shown, and on unmount `clear()` is called. Replacement strategy: in this example `show` calls `clear()` first, then validates, so on validation failure the old entry point has already been withdrawn; if the product requires keeping the old entry point, validate the new response before replacing, and state this in the contract. When the contract requires checking the `Content-Disposition` file name and checksum, validate those too before publishing the entry point. This example provides no general preview capability.
 
 ```html
 <a id="report" download="report.txt" hidden>下载报表</a>
@@ -7642,7 +7946,7 @@ The `active` created separately in each watcher callback in `FE-VUE-002` can als
 
 ### Rationale and typical failure consequences
 
-Network latency is inherently uncertain; a request sent earlier can perfectly well return later than one sent afterwards. Code that only does "`setState` on receiving a response" or unconditionally writes `loading = false` in `finally` shows, under real weak networks, proxy retries, or rapid user clicks:
+Network latency is inherently uncertain; a request sent earlier can perfectly well return later than one sent afterwards. Code that only does "`setState` on receiving a response" or unconditionally writes `loading = false` in `finally` shows, on poor networks, with proxy retries, or when users click rapidly:
 
 - The interface title or selected item is already rule B, but the detail body is overwritten half a second later by old request A, causing serious data mismatch;
 - B has rendered successfully, and late A's error replaces the whole detail area with an error page;
@@ -7651,7 +7955,7 @@ Network latency is inherently uncertain; a request sent earlier can perfectly we
 
 ### Positive example
 
-The guard below manages only request generations and interface state. If the passed `fetcher` reads ordinary JSON, it must set a deadline covering header-wait and body-read at the request layer per `FE-API-001` (see FE-API-002 for the total-deadline approach) and forward the cancellation signal passed by the guard. Even if the target does not change, it should be able to time out and exit, and calling `load` again can retry. Old `data` retained during loading must be presented masked/labeled together with `loading`, or marked with its generation via `dataToken`; the interface must not display old results as current results.
+The guard below manages only request generations and interface state. If the passed `fetcher` reads ordinary JSON, it must set a deadline covering header-wait and body-read at the request layer per `FE-API-001` (see FE-API-002 for the total-deadline approach) and forward the cancellation signal passed by the guard. Even if the target does not change, it should be able to time out and exit, and calling `load` again can retry. Old `data` retained during loading must be dimmed or labelled alongside `loading`, or marked with its generation via `dataToken`; the interface must not display old results as current results.
 
 ```ts
 export class LatestDetailGuard<T> {
@@ -7752,7 +8056,7 @@ Prefer native controls, preserve keyboard activation and logical Tab order, and 
 
 ### Requirements
 
-1. **Prefer native interactive elements**: use `<button>` for click-activated actions, `<a>` with `href` for page navigation, and native `<input>` / `<select>` for input and filtering. Do not use a `<div>` or `<span>` bound only to a `click` event to impersonate a button.
+1. **Prefer native interactive elements**: use `<button>` for click-activated actions, `<a>` with `href` for page navigation, and native `<input>` / `<select>` for input and filtering. Do not use a `<div>` or `<span>` bound only to a `click` event to stand in for a button.
 2. **Natural Tab order and no keyboard traps**: page interactive controls must be reachable via `Tab` / `Shift+Tab` in an order consistent with the visual and reading logic, and focus must be able to move out smoothly. Never use a positive `tabindex` (such as `tabindex="3"`) to create a false focus order, and never create a trap that the keyboard cannot leave.
 3. **Respect native key semantics of controls**: do not force all controls to use identical key behavior — a native `<button>` supports activation with `Enter` and `Space`, a native `<a href>` supports activation with `Enter`, and form input and selection controls follow their own native shortcut conventions.
 4. **Visible focus indicator**: every focusable control must present a clear, visible focus outline when focused via keyboard (using `:focus-visible` to provide a highly distinguishable outline and offset is recommended); whether `:focus-visible` matches when programmatically focusing a `tabindex="-1"` heading depends on browser heuristics (for example, moving focus after a mouse-triggered action may not show an outline), so if an outline must always be shown, add a style class that draws it explicitly and do not assume `:focus-visible` will necessarily cover it. **Do not globally set `*:focus { outline: none; }` without providing a clear alternative focus style**.
@@ -7761,9 +8065,9 @@ Prefer native controls, preserve keyboard activation and logical Tab order, and 
    - If the user has already actively moved keyboard focus to another control while an asynchronous request was pending, **do not unconditionally steal focus back** when the asynchronous operation completes;
    - Do not force-lock focus through a global focus listener.
 
-6. **Focus restoration for modal dialogs**. On opening, move focus into the named dialog. For long content, focus may first go to a heading with `tabindex="-1"`; for hard-to-undo operations, prefer focusing Cancel. Following the APG pattern, arrange for `Tab` and `Shift+Tab` to cycle within the dialog, and provide a visible close button and an `Escape` cancellation path. Background controls must not be operable while modal. On closing, focus usually returns to the initiating control; if that control has been removed or disabled, move to the next operable record or the list heading. Do not apply this cycling to non-modal overlays.
+6. **Focus restoration for modal dialogs**. On opening, move focus into the named dialog. For long content, focus may first go to a heading with `tabindex="-1"`; for hard-to-undo operations, prefer focusing Cancel. Following the APG pattern, arrange for `Tab` and `Shift+Tab` to cycle within the dialog, and provide a visible close button and an `Escape` cancellation path. Background controls are not operable while the dialog is modal. On closing, focus usually returns to the initiating control; if that control has been removed or disabled, move to the next operable record or the list heading. Do not apply this cycling to non-modal overlays.
    - Native `dialog.showModal()` makes background controls in the same document non-interactive and performs initial focusing. Setting only `open` or `aria-modal="true"` does not achieve complete interaction. Even with a native dialog, verify cycling in both directions. Pressing `Tab` once on the last item reaches the first item, pressing `Shift+Tab` once on the first item reaches the last item, and focus stays inside the dialog throughout.
-   - The Lingxiao edition adopts the APG key and landing-target recommendations. WCAG 2.2 specifies outcomes such as keyboard operability, no keyboard trap, and visible focus. The user must be able to close the dialog with the keyboard and continue operating.
+   - The Lingxiao edition adopts the APG key and focus-placement recommendations. WCAG 2.2 specifies outcomes such as keyboard operability, no keyboard trap, and visible focus. The user must be able to close the dialog with the keyboard and continue operating.
 
 ### Rationale and typical failure consequences
 
@@ -7839,7 +8143,7 @@ On Cancel or `Escape`, the native close flow restores focus. After confirming re
 
 ### Negative example
 
-The dialog only covers the page with a translucent backdrop, Tab can still trigger the underlying "Approve" action, and on close it unconditionally calls `focus()` on an already deleted button. Even if the mouse flow is complete, keyboard users lose their operating position.
+The dialog only covers the page with a translucent backdrop, Tab can still trigger the underlying "Approve" action, and on close it unconditionally calls `focus()` on an already deleted button. Even if the mouse flow is complete, keyboard users lose their place.
 
 ```html
 <!-- Violation: using a non-interactive div with a click binding; it is neither Tab-focusable nor has native keyboard activation or role semantics -->
@@ -7863,9 +8167,9 @@ input:focus {
 
 ### Verification and coverage boundaries
 
-- **Real-browser tests (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` and `tests/e2e/rule-explorer.async.spec.ts` verify, in real Chromium starting from the page entry with keyboard only (`Tab` / `Shift+Tab` / `Enter` / `Space`), the complete behavior of search, filtering, rule detail, related-rule navigation, index-failure retry, detail-failure retry, empty-result recovery, clearing the current selection, and not stealing focus when the user actively moves focus away while waiting asynchronously, asserting the active element and the next `Tab` landing target item by item.
+- **Real-browser tests (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` and `tests/e2e/rule-explorer.async.spec.ts` verify, in real Chromium starting from the page entry with keyboard only (`Tab` / `Shift+Tab` / `Enter` / `Space`), the complete behavior of search, filtering, rule detail, related-rule navigation, index-failure retry, detail-failure retry, empty-result recovery, clearing the current selection, and not stealing focus when the user actively moves focus away while waiting asynchronously, asserting the active element and where the next `Tab` lands, item by item.
 - **Dialog positive example (`browser`)**. `tests/e2e/handbook-examples.spec.ts` runs this rule's positive example directly in Chromium. It finds the dialog by its accessible name, starts from Cancel after opening, then presses `Tab`, `Tab`, `Shift+Tab`, `Shift+Tab` in sequence, with focus landing on Confirm, Cancel, Confirm, Cancel respectively. Each step checks the active button, document focus, and modal open state. It also verifies immediate reverse cycling after opening, background clicks being blocked, `Escape` or Cancel returning to the trigger button, and confirming removal focusing the list heading.
-- **Static checks (partial) (`static`, `partial`)**: a positive `tabIndex`/`tabindex` (either literal form) is blocked by a selector, with paired fixtures in `fixtures/lint/`; visible focus and keyboard traps cannot be checked. An `outline: none` ban was tried and dropped because it flags compliant styles that provide an alternative focus indicator.
+- **Static checks (`static`, `partial`)**: a positive `tabIndex`/`tabindex` (either literal form) is blocked by a selector, with paired fixtures in `fixtures/lint/`; visible focus and keyboard traps cannot be checked. An `outline: none` ban was tried and dropped because it flags compliant styles that provide an alternative focus indicator.
 - **Scope boundaries and manual review (`manual`)**. Automation only spot-checks Rule Explorer and the fixed two-button dialog above. The product still needs walkthroughs on target browsers for focus visibility, the actual first/last order of dynamic controls, and the operating path after closing, plus verification with real assistive technologies.
 
 ## FE-A11Y-002 · Ensure displayed important status messages are programmatically determinable by assistive technologies {#fe-a11y-002}
@@ -7897,7 +8201,7 @@ WCAG 2.2 success criterion `4.1.3 Status Messages` (Level AA) points out: visual
 Common failure consequences include:
 
 - Showing "Loading failed" only through a color change or a non-semantic `<span>`, so assistive technologies notice nothing;
-- Marking the entire detail panel as `aria-live="assertive"`, so every rule switch makes the screen reader read hundreds of characters out of control and forcibly interrupts the current operation;
+- Marking the entire detail panel as `aria-live="assertive"`, so every rule switch makes the screen reader read out hundreds of characters and interrupt the current operation;
 - Forcibly calling `.focus()` on every query-result change, stealing focus from the search box so keyboard users lose input focus with every character typed.
 
 ### Positive example
@@ -7930,45 +8234,45 @@ Common failure consequences include:
 
 ### Exceptions and non-applicability
 
-- Distinguish the **WCAG 4.1.3 normative requirement** from **specific optional implementation techniques**: besides `role="status"` / `role="alert"`, a native `<output>` or a reasonably configured `aria-live` can equally satisfy the programmatically determinable requirement; teams should select based on their actual browser and assistive-technology compatibility strategy and not treat a single tag as the only legitimate way to write it.
+- Distinguish the **WCAG 4.1.3 normative requirement** from **specific optional implementation techniques**: besides `role="status"` / `role="alert"`, a native `<output>` or a reasonably configured `aria-live` can equally satisfy the programmatically determinable requirement; teams should select based on their actual browser and assistive-technology compatibility strategy and not treat a single element as the only valid implementation.
 - If the interface does not present a visual status message (for example, completely silent background cache warm-up), no extra status announcement is required; if an operation conveys its result by opening a controlled dialog and reasonably moving focus, handle it under the dialog pattern.
 
 ### Verification and coverage boundaries
 
 - **Real-browser DOM and interaction tests (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` and `tests/e2e/rule-explorer.async.spec.ts` check in real Chromium that result counts, empty results, and loading states use `role="status"` and failure states use `role="alert"`, and assert that input and button focus is not unexpectedly preempted during search and loading-state transitions.
-- **Strictly state unverified boundaries (`manual`)**: DOM and ARIA attribute checks can only prove that the programmatic semantic markup is in place. **At this stage no auditory announcement testing has been performed on real screen readers (NVDA, VoiceOver, JAWS, etc.), so it is strictly prohibited to claim that the screen-reader experience has been fully verified**; accessibility acceptance before formal launch must add real assistive-technology testing.
+- **Strictly state unverified boundaries (`manual`)**: DOM and ARIA attribute checks can only prove that the programmatic semantic markup is in place. **At this stage no auditory announcement testing has been performed on real screen readers (NVDA, VoiceOver, JAWS, etc.), so it is strictly prohibited to claim that the screen-reader experience has been fully verified**; accessibility acceptance before release must add real assistive-technology testing.
 
-## FE-A11Y-003 · Support reflow without two-dimensional scrolling at 320 CSS pixels and respect prefers-reduced-motion {#fe-a11y-003}
+## FE-A11Y-003 · Support reflow without two-dimensional scrolling at 320 CSS pixels {#fe-a11y-003}
 
 **Level**: Recommended · **Domain**: A11Y
 
-Design vertical-scrolling core pages to reflow cleanly down to 320 CSS pixels without horizontal overflow or lost functionality per WCAG 2.2 SC 1.4.10, and gracefully tone down non-essential animations when prefers-reduced-motion is active.
+Design vertical-scrolling core pages to reflow cleanly down to 320 CSS pixels without horizontal overflow or lost functionality per WCAG 2.2 SC 1.4.10, using fluid Flex/Grid layouts with overflow guards. Reduced-motion handling is FE-A11Y-009.
 
 ### Requirements
 
-Prefer letting content reflow with the available width, preserving complete information and functionality. When assessing against WCAG 2.2 AA, 1.4.10 applies to all relevant content and cannot be waived merely because this engineering recommendation is labeled "recommended". Understanding documents provide non-normative explanation. Responding to the reduced-motion preference is a separate design requirement and is tested separately.
+Prefer letting content reflow with the available width, preserving complete information and functionality. When assessing against WCAG 2.2 AA, 1.4.10 applies to all relevant content and cannot be waived merely because this engineering recommendation is labeled "recommended". Understanding documents provide non-normative explanation. Responding to the reduced-motion preference is a separate design requirement, covered by `FE-A11Y-009` and tested separately.
 
 1. **Reflow without two-dimensional scrolling at 320 CSS pixels**:
    - Core vertically scrolling pages at a `320px` CSS viewport width (corresponding to the common browser `400%` zoom scenario on a `1280px` viewport) should reflow into a clear one-dimensional vertical flow without losing information or interactive functionality, and the whole page must not produce a horizontal scrollbar (the criterion is `document.documentElement.scrollWidth <= document.documentElement.clientWidth`; `innerWidth` includes the classic scrollbar width and would let real overflow through, and this criterion cannot detect `overflow: hidden` clipping, so additionally check whether focus and key operations are clipped);
-   - In CSS Grid / Flex layouts, prefer `minmax(0, 1fr)`, percentage widths, `flex-wrap: wrap`, and `min-width: 0`, and avoid hard-coding a fixed `width` / `min-width` greater than `320px` on main containers or buttons;
+   - For top-level and content-area layouts, prefer CSS Grid, Flexbox, percentages, `minmax(0, 1fr)`, `min(100%, ...)`, and fluid wrapping (`flex-wrap: wrap`), and avoid hard-coding a fixed `width` / `min-width` greater than `320px` on main containers or buttons;
+   - If a Flex/Grid item is stretched wide by long text, continuous identifiers, or a `<pre>` code block because of its automatic minimum size, allow it to shrink (for example `min-width: 0` / `min-inline-size: 0`) and combine `overflow-wrap: anywhere` or local `overflow-x: auto; max-width: 100%;` to control overflow;
+   - For horizontally scrolling pages the same applies in the other direction: 1.4.10 looks at 256 CSS pixels of height, so do not check only the width direction; `visualViewport` can assist in checking the zoomed state.
    - For text nodes that may contain long English identifiers, URLs, or rule numbers, use `overflow-wrap: anywhere` to prevent a single long string from breaking the whole page layout.
 2. **Do not block browser zoom**:
    - Never declare `user-scalable=no` in `<meta name="viewport">` or limit `maximum-scale` to `1`, ensuring low-vision users can freely magnify the page (corresponding to WCAG 1.4.4 Resize Text: text can be enlarged to 200% without loss of content or functionality; this and 1.4.10's 400% reflow are two independent criteria, and sources must cite both).
 3. **Confine scrolling of local two-dimensional content**:
-   - Code, table, or flowchart areas that must preserve two-dimensional relationships should be confined within a local scrolling container with `max-width: 100%; overflow-x: auto;`, avoiding dragging the outer document into whole-page two-dimensional scrolling; the scrollable container itself must be keyboard-reachable: add `tabindex="0"` and an accessible name (such as `role="region" aria-label="代码示例，可横向滚动"` — the label text is kept verbatim from the markup and means "code example, horizontally scrollable"), otherwise keyboard users cannot scroll that area (coordinate with `FE-A11Y-001`). But putting `role="region"` on every code block floods multi-block pages with landmarks: names must be distinguishable and the landmark count assessed; where needed, use `role="group"` + `aria-label` to keep the name without entering the landmark list, and verify what a screen reader announces.
-4. **Respect the `prefers-reduced-motion` user preference**:
-   - Any CSS motion involving translation, scaling, parallax, continuous rotation, elastic entrances, or `scroll-behavior: smooth` should be explicitly degraded inside `@media (prefers-reduced-motion: reduce)` (disabling translation and smooth scrolling, shortening or canceling non-essential transitions);
-   - Scrolling or frame animation triggered by JavaScript (such as `element.scrollIntoView` or `requestAnimationFrame` motion) should likewise first detect the user preference via `window.matchMedia('(prefers-reduced-motion: reduce)').matches` and fall back to instant switching. Pair JS `behavior: 'instant'` with the CSS-side reduce downgrade (the double insurance in the example below) rather than relying on a single point: some older engines treated `instant` as `auto`, and the synchronized CSS downgrade is what covers that.
+   - Code, table, or flowchart areas that must preserve two-dimensional relationships should be confined within a local scrolling container with `max-width: 100%; overflow-x: auto;`, avoiding dragging the outer document into whole-page two-dimensional scrolling; the scrollable container itself must be keyboard-reachable: add `tabindex="0"` and an accessible name (such as `role="region" aria-label="代码示例，可横向滚动"`), otherwise keyboard users cannot scroll that area (coordinate with `FE-A11Y-001`). But putting `role="region"` on every code block floods multi-block pages with landmarks: names must be distinguishable and the landmark count assessed; where needed, use `role="group"` + `aria-label` to keep the name without entering the landmark list, and verify what a screen reader announces.
+
+**On narrow screens, first find what stretched the page wide.** Replace short samples with the longest file name, long translations, and the failure-retry area. Keep the local horizontal scrolling needed for table row/column correspondence, while filters, pagination, and error recovery must still wrap within the available width.
 
 ### Rationale and typical failure consequences
 
-According to the formal WCAG 2.2 provision `1.4.10 Reflow` and its Understanding document, low-vision users often enable `400%` zoom in a desktop browser, at which point the effective content width of a `1280px` screen is exactly `320px` CSS pixels; if the page still maintains rigid multi-column or fixed pixel widths, users must drag the scrollbar back and forth for every line of text and easily lose their reading position. At the same time, for users sensitive to vestibular function or prone to motion sickness, large-range translation, scaling, and parallax motion that does not respond to `prefers-reduced-motion: reduce` directly causes dizziness and discomfort.
+According to the formal WCAG 2.2 provision `1.4.10 Reflow` and its Understanding document, low-vision users often enable `400%` zoom in a desktop browser, at which point the effective content width of a `1280px` screen is exactly `320px` CSS pixels; if the page still maintains rigid multi-column or fixed pixel widths, users must drag the scrollbar back and forth for every line of text and easily lose their reading position.
 
 Common violation consequences include:
 
 - A multi-column layout not collapsing to a single column on narrow screens, or `min-width: 0` not being set, pushing the right-hand detail area and the "Clear/Submit" buttons outside the `320px` viewport;
 - A single long link or code block without local `overflow-x: auto` and a word-breaking strategy, stretching the whole page into a horizontal scrollbar of hundreds of pixels;
-- Long-duration translation animation and `scroll-behavior: smooth` hard-coded at the top of the page or in a drawer panel, forcing users to endure intense sliding animation even after they have checked "Reduce motion" in the operating system.
 
 ### Positive example
 
@@ -7996,43 +8300,6 @@ Common violation consequences include:
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* Ordinary smooth transitions are enabled only when reduced motion is not on, with an explicit reduce degradation */
-html {
-  scroll-behavior: smooth;
-}
-
-.drawer-panel {
-  transition:
-    transform 200ms ease-out,
-    opacity 180ms ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .drawer-panel {
-    transition: opacity 0.01ms linear;
-    transform: none;
-  }
-}
-```
-
-```ts
-export function scrollTargetIntoView(target: HTMLElement): void {
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  target.scrollIntoView({
-    // Note: 'auto' obeys the CSS scroll-behavior, so with global smooth it still scrolls smoothly; use 'instant' for immediate switching, paired with the CSS reduce downgrade above
-    behavior: prefersReducedMotion ? 'instant' : 'smooth',
-    block: 'nearest'
-  });
-}
 ```
 
 ### Negative example
@@ -8046,7 +8313,7 @@ export function scrollTargetIntoView(target: HTMLElement): void {
 ```
 
 ```css
-/* Violation 1: fixed pixel width and no wrapping inevitably cause whole-page horizontal overflow at 320px */
+/* Violation: fixed pixel width and no wrapping inevitably cause whole-page horizontal overflow at 320px */
 .workspace-grid {
   display: flex;
   width: 960px;
@@ -8056,33 +8323,17 @@ export function scrollTargetIntoView(target: HTMLElement): void {
   min-width: 360px;
   white-space: nowrap;
 }
-
-/* Violation 2: continuous large translation animation that does not respond to prefers-reduced-motion: reduce */
-.hero-banner {
-  animation: slide-bounce 2.4s ease-in-out infinite;
-}
-
-@keyframes slide-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-28px);
-  }
-}
 ```
 
 ### Exceptions and non-applicability
 
 - WCAG 2.2 `SC 1.4.10` exempts only parts that must rely on a two-dimensional layout to preserve meaning or operation. For example, in a table requiring horizontal comparison, ordinary explanatory text inside cells should still reflow. When code has semantic indentation or spatial alignment requirements, its meaning must be preserved; an ordinary long string cannot be exempted merely because it is written in a code block. Confine necessary horizontal scrolling locally and verify keyboard reachability.
-- Enabling `prefers-reduced-motion: reduce` does not mean disabling all visual feedback: non-translational, non-flashing status text, focus outlines, and static loading indicators should remain clearly visible.
 
 ### Verification and coverage boundaries
 
 - **Real-browser tests (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` verifies in real Chromium that `Rule Explorer` satisfies `document.documentElement.scrollWidth <= document.documentElement.clientWidth` at both desktop `1280px` and narrow-screen `320px` CSS widths, and completes search filtering and detail loading in the `320px` viewport while checking that key operation button bounds do not exceed `320px`.
 - **Manually check whether information is lost**. Insert long translated text, error summaries, and two numbers differing only in the last few digits. Check whether the complete value can be obtained, edits completed, and results seen. The absence of whole-page horizontal scrolling may still mean content has been clipped.
-- **Uncovered boundaries and manual review (`manual`)**: the `Rule Explorer` sample currently introduces no translation animation, so `tests/e2e/rule-explorer.real.spec.ts` **does not cover** `prefers-reduced-motion: reduce` media-query degradation testing, nor real `400%` browser zoom, Firefox, Safari, or physical mobile devices; business pages with motion and complex layout must additionally add `reducedMotion: 'reduce'` browser cases and manual multi-device walkthroughs.
+- **Uncovered boundaries and manual review (`manual`)**: existing E2E does not cover real `400%` browser zoom, Firefox, Safari, or physical mobile devices; product pages with complex layout must additionally add browser cases and manual multi-device walkthroughs.
 
 ## FE-A11Y-004 · Distinguish command menus, selects and editable comboboxes {#fe-a11y-004}
 
@@ -8268,7 +8519,7 @@ Putting all tabs in the Tab order forces users to pass through them one by one. 
 
 ### Positive example
 
-The following shows only a two-item, fixed, manually activated horizontal group. The browser focus outline indicates the keyboard position, and the "current" marker follows the selected item. The marker repeats the `aria-selected` information, so hide it from assistive technologies to keep tab and panel names stable. A reusable component must also assign a unique ID to each instance.
+The following shows only a two-item, fixed, manually activated horizontal group. The browser focus outline indicates the keyboard position, and the "current" marker follows the selected item. The marker repeats the `aria-selected` information, so hide it from assistive technologies to keep tab and panel names stable. A reusable component also needs to give each instance a unique ID.
 
 ```html
 <div role="tablist" aria-label="Order details" id="order-tabs">
@@ -8340,40 +8591,37 @@ tab.onclick = () => {
 
 ### Exceptions and non-applicability
 
-Navigation between pages should retain links with addresses. Dynamically closable tabs must additionally specify that focus moves to an adjacent item after deletion, and how to continue after the last item is deleted.
+Navigation between pages should retain links with addresses. Dynamically closable tabs also need a defined rule: focus moves to an adjacent item after deletion, and how to continue after the last item is deleted.
 
 ### Verification and coverage boundaries
 
 `tests/e2e/business-examples.spec.ts` runs the above HTML in Chromium. Enter with Tab, press the right key and confirm focus changes while the selected item does not, activate with Space or Enter, and check the name, selection semantics, visible marker, and panel. After focus leaves the group the marker is retained, returning in reverse lands on the current item, and the arrow keys wrap around at both ends. `Home`/`End` land on the first/last item.
 
-Downstream asynchronous components must additionally test slow responses, stale responses, and dynamic deletion separately, and verify with a real screen reader that the old panel is not read out and focus is not forcibly moved to the loading content.
+Downstream asynchronous components also need separate tests for slow responses, stale responses, and dynamic deletion, and verify with a real screen reader that the old panel is not read out and focus is not forcibly moved to the loading content.
 
-## FE-A11Y-006 · Keep accessible names, states and contrast clear in every theme {#fe-a11y-006}
+## FE-A11Y-006 · Do not distinguish state by color alone; keep contrast clear in every theme {#fe-a11y-006}
 
 **Level**: Mandatory · **Domain**: A11Y
 
-Match visible labels to accessible names, expose state without color alone and check text and non-text contrast under each supported theme.
+Distinguish state with text or shape in addition to color, and check text and non-text contrast under each supported theme. Accessible names and programmatic state exposure are covered by FE-HTML-002.
 
 ### Requirements
 
-Controls must have a programmatically determinable name, role, and actual state. Prefer naming with a visible label. When there is a visible text label, make the accessible name contain that text and preferably start with the visible text (WCAG 2.5.3 Label in Name), so voice operation can match by the seen name. Repeated rows may add the object to the name. Icon-only buttons must have a name explaining their purpose, and decorative icons should not be read out redundantly.
+Accessible names, roles, and programmatic state exposure are covered by `FE-HTML-002` (including Label in Name and adding the object in repeated rows); this rule covers only visual distinguishability: state not by color alone, and contrast meeting the thresholds in every theme.
 
 Check the following requirements separately against the WCAG 2.2 AA target.
 
-- Do not rely solely on red/green or light/dark color to distinguish failure, selected, and operable states. Provide text, shape, or another visible distinction at the same time, and express states such as selected, expanded, and invalid according to the actual control.
+- Do not rely solely on red/green or light/dark color to distinguish failure, selected, and operable states. Provide text, shape, or another visible distinction at the same time; programmatic exposure of selected, expanded, and invalid states is covered by `FE-HTML-002`.
 - Ordinary text must have a contrast ratio of at least `4.5:1` against its background, and large text at least `3:1`. Large means at least 18 point (≈24 CSS px), or at least 14 point and bold (≈18.66 CSS px), or an equivalent size meeting the standard's definition. Do not treat CSS pixels directly as points.
 - Visual information needed to identify controls and states, and parts of graphics needed to understand content, must be at least `3:1` against adjacent colors where 1.4.11 applies. This does not impose the same threshold on every border. Sample light, dark, and post-interaction backgrounds separately.
 
 ### Rationale and typical failure consequences
 
-A button reads "Download" but its `aria-label` is "Get attachment", so a visual user issuing a voice command by the seen name may fail to match it. Hint text that is clear on a light background may also become hard to recognize when overlaid on a dark selected row.
+A red dot alone meaning rejection is indistinguishable from approval once color is removed. Hint text that is clear on a light background may also become hard to recognize when overlaid on a dark selected row.
 
 ### Positive example
 
 ```html
-<button type="button" aria-label="Download invoice for order A17">
-  <span aria-hidden="true">↓</span> Download
-</button>
 <p>Review result: <strong>not approved</strong>; please add the invoice number.</p>
 <!-- Contrast sampling example (measured computed values; must be re-measured against the project's actual color values):
      Light-theme body text #1a1a1a / background #ffffff = 17.4:1; secondary text #595959 / #ffffff = 7.0:1
@@ -8384,7 +8632,6 @@ A button reads "Download" but its `aria-label` is "Get attachment", so a visual 
 ### Negative example
 
 ```html
-<button type="button" aria-label="Get attachment">Download</button>
 <!-- Only a red dot of the same shape indicates rejection, and the text does not give the result either. -->
 <p>Review result <span style="color: red">●</span></p>
 ```
@@ -8395,7 +8642,7 @@ A button reads "Download" but its `aria-label` is "Get attachment", so a visual 
 
 ### Verification and coverage boundaries
 
-Check the download button's name and target in the actual accessibility tree, switch states with the keyboard, and measure colors after background compositing separately for text and graphics. Spot-check both themes, focus, hover, error, and selected rows. Contrast values may be measured automatically with a checker and sampling records retained; once the tool measures compliance, humans only judge whether the text points to the correct object and whether state distinctions rely on more than color.
+Switch states with the keyboard and measure colors after background compositing separately for text and graphics. Spot-check both themes, focus, hover, error, and selected rows. Contrast values may be measured automatically with a checker and sampling records retained; once the tool measures compliance, humans only judge whether state distinctions rely on more than color.
 
 ## FE-A11Y-007 · Keep touch targets usable when the virtual keyboard opens {#fe-a11y-007}
 
@@ -8405,7 +8652,7 @@ Check target size or spacing, provide a non-drag alternative and verify the acti
 
 ### Requirements
 
-Mobile pages should let users select the correct operation without shrinking the page. Judge the trigger area by its actual hit range, not by the icon's side length. Long forms must stay scrollable all the way to the last field, the error explanation, and the submit action. A fixed bottom bar adjusts with the available space and must not cover the focused element or required operations.
+Mobile pages should let users select the correct operation without shrinking the page. Judge a target by its actual hit area, not by the icon's size. Long forms need to stay scrollable all the way to the last field, the error explanation, and the submit action. A fixed bottom bar adjusts with the available space and must not cover the focused element or required operations.
 
 When assessing against WCAG 2.2 AA, judge the following conditions item by item; do not lower the applicable criteria because of this rule's engineering-recommendation level.
 
@@ -8415,7 +8662,7 @@ When assessing against WCAG 2.2 AA, judge the following conditions item by item;
 
 ### Rationale and typical failure consequences
 
-A fixed bottom bar presses over the last row; in a desktop screenshot the control is still inside the viewport, but on a phone, after the input method is invoked, the submit button cannot be scrolled to. Nearby icons may also cause "Modify" to be mis-tapped as "Delete".
+A fixed bottom bar covers the last row: in a desktop screenshot the control is still in the viewport, but on a phone, once the on-screen keyboard opens, the submit button can no longer be scrolled into view. Nearby icons may also cause "Modify" to be mis-tapped as "Delete".
 
 ### Positive example
 
@@ -8498,12 +8745,12 @@ Use modal behavior only when background interaction is blocked. Keep non-modal p
 First answer "can the list still be operated after opening?" A detail sidebar that needs to be compared against the list at the same time should keep the background usable, letting users enter and leave through the normal Tab order. A modal drawer that covers the page and requires completing a selection first follows `FE-A11Y-001`: a named dialog, background blocking, initial focus, bidirectional cycling, and focus restoration on close.
 
 - The expand button reflects the real state with `aria-expanded` and points to the controlled region with `aria-controls` (non-modal expansion belongs to the Disclosure pattern; do not apply modal-dialog focus cycling). Escape convention: attach the listener to a common ancestor covering both the trigger button and the sidebar, so pressing Escape while focus is on the trigger button also collapses it; inner components such as an embedded combobox consume Escape first (collapsing their own overlay and calling `preventDefault`), and the drawer only handles Escape not consumed by an inner layer, consistent with the layering in `FE-A11Y-004`. Before collapsing, if focus is still inside the non-modal region about to be hidden, move it to the trigger or the next available position. If focus has already moved elsewhere, do not steal it back.
-- Cancel, Escape, permitted backdrop clicks, and route changes must obey the same draft-handling convention. Clearly distinguish "discard changes" from "clear already-effective conditions".
+- Cancel, Escape, permitted backdrop clicks, and route changes all follow the same draft-handling convention. Clearly distinguish "discard changes" from "clear already-effective conditions".
 - When breakpoints change, release background restrictions and scroll locks left by the old modal, avoiding two copies sharing IDs or each maintaining its own draft. After closing, re-check that the focus target is still usable.
 
 ### Rationale and typical failure consequences
 
-A desktop drawer is merely side-by-side content, yet it cyclically intercepts Tab, so users cannot return to the list to compare data. Conversely, on a narrow screen only a backdrop is laid over, and the keyboard can still trigger approval beneath the backdrop.
+A desktop drawer is merely side-by-side content, yet it traps Tab in a cycle, so users cannot return to the list to compare data. Conversely, on a narrow screen only a backdrop is laid over, and the keyboard can still trigger approval beneath the backdrop.
 
 ### Positive example
 
@@ -8557,7 +8804,94 @@ A fixed sidebar need not simulate a dialog. If a confirmation dialog opens insid
 
 ### Verification and coverage boundaries
 
-Use the keyboard to open the sidebar from the list, move to the close button and press Escape, then open it again and move focus to the background. Check both focus landing points on collapse. After switching the layout to modal, verify one Tab and one Shift+Tab cycle at each end, that the background is not clickable, and that closing restores scrolling and focus. Breakpoint and nesting behavior must be tested against the specific component.
+Use the keyboard to open the sidebar from the list, move to the close button and press Escape, then open it again and move focus to the background. Check where focus lands in both cases when it collapses. After switching the layout to modal, verify one Tab and one Shift+Tab cycle at each end, that the background is not clickable, and that closing restores scrolling and focus. Breakpoint and nesting behavior must be tested against the specific component.
+
+## FE-A11Y-009 · Respect prefers-reduced-motion and degrade non-essential animation {#fe-a11y-009}
+
+**Level**: Recommended · **Domain**: A11Y
+
+Gracefully tone down non-essential animations, parallax and smooth scrolling when prefers-reduced-motion is active, in both CSS and JavaScript-driven motion.
+
+### Requirements
+
+1. **Respect the `prefers-reduced-motion` user preference**:
+   - Any CSS motion involving translation, scaling, parallax, continuous rotation, elastic entrances, or `scroll-behavior: smooth` should be explicitly degraded under `@media (prefers-reduced-motion: reduce)` (turn off translation and smooth scrolling, shorten or cancel non-essential transitions);
+   - JavaScript-triggered scrolling or frame animation (such as `element.scrollIntoView` or `requestAnimationFrame` motion) should likewise first detect the user preference through `window.matchMedia('(prefers-reduced-motion: reduce)').matches` and fall back to instant switching. The JS `behavior: 'instant'` must be paired with CSS-side reduce degradation (the double insurance in the example below); do not rely on a single point: some older engines once treated `instant` as `auto`, and only synchronous CSS-side degradation covers that.
+
+Reflow at 320px and not blocking zoom are covered by `FE-A11Y-003` and tested separately from this rule.
+
+### Rationale and typical failure consequences
+
+For users sensitive to vestibular motion or prone to motion sickness, large translations, scaling, and parallax that do not respond to `prefers-reduced-motion: reduce` directly cause dizziness and discomfort. A common violation is a page header or drawer panel with hard-coded long translation animation and `scroll-behavior: smooth`: even after the user checks "reduce motion" in the operating system, they are still forced through intense sliding animation.
+
+### Positive example
+
+```css
+/* Ordinary smooth transitions only when reduced motion is off, with explicit reduce degradation */
+html {
+  scroll-behavior: smooth;
+}
+
+.drawer-panel {
+  transition:
+    transform 200ms ease-out,
+    opacity 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .drawer-panel {
+    transition: opacity 0.01ms linear;
+    transform: none;
+  }
+}
+```
+
+```ts
+export function scrollTargetIntoView(target: HTMLElement): void {
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  target.scrollIntoView({
+    // Note: 'auto' obeys CSS scroll-behavior, so with global smooth it still scrolls
+    // smoothly; instant switching uses 'instant', paired with the CSS reduce degradation above
+    behavior: prefersReducedMotion ? 'instant' : 'smooth',
+    block: 'nearest'
+  });
+}
+```
+
+### Negative example
+
+```css
+/* Violation: continuous large translation animation that does not respond to prefers-reduced-motion: reduce */
+.hero-banner {
+  animation: slide-bounce 2.4s ease-in-out infinite;
+}
+
+@keyframes slide-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-28px);
+  }
+}
+```
+
+### Exceptions and non-applicability
+
+- Enabling `prefers-reduced-motion: reduce` does not mean disabling all visual feedback: non-translating, non-flashing status text, focus outlines, and static loading indicators should remain clearly visible.
+
+### Verification and coverage boundaries
+
+- **Uncovered boundary and manual review (`browser` / `manual`, `partial`)**: the `Rule Explorer` sample currently introduces no translation animation, so existing E2E does **not cover** `prefers-reduced-motion: reduce` degradation in a real browser; business pages with motion must add `reducedMotion: 'reduce'` browser cases and manual walkthroughs.
 
 ## FE-UX-001 · Preserve essential context and provide a recovery entry on recoverable errors {#fe-ux-001}
 
@@ -8590,6 +8924,20 @@ If a frontend page handles all exceptions as "clear all state and show no data y
 The example below is the target shape, simplifying the recovery logic of `examples/rule-explorer/src/view.ts` and `examples/rule-explorer/src/controller.ts` and omitting error-container reuse and styling. Note the field name differs from the current sample: its `ExplorerErrorState` has only `message`, sourced in part from raw `error.message`, so its publicness is not guaranteed by the type. Before adopting this example, produce a `publicMessage` containing only public copy in the adapter layer and update the type accordingly; do not copy the field name and expect it to compile as-is. Retry truly calls `controller.retrySelectedRule()` and attaches actual fallback handling for unexpected rejections; see `tests/unit/async-controller.test.ts` and `tests/e2e/rule-explorer.async.spec.ts` for full runtime verification:
 
 ```ts
+// Minimal local types so this example stands alone; convert at the adapter layer
+// when aligning with the current sample's field names (see the note above)
+interface ExplorerState {
+  query: string;
+  levelFilter: string;
+  selectedRuleId: string | null;
+  detailError: { publicMessage?: string } | null;
+}
+interface RuleExplorerController {
+  retrySelectedRule(): Promise<void>;
+  getState(): ExplorerState;
+  clearFilters(): void;
+}
+
 // 1. Detail-load failure branch: keep state.query, state.levelFilter, and state.selectedRuleId, and provide a keyboard-triggerable retry button
 function renderDetailErrorPanel(
   container: HTMLElement,
@@ -8634,7 +8982,8 @@ function renderDetailErrorPanel(
           // Retry failed again: the error area re-rendered and the old button
           // was removed, so hand focus to the new retry button instead of
           // letting it fall back to body with the removed button.
-          container.querySelector<HTMLButtonElement>('button')?.focus();
+          const nextRetry = container.querySelector('button');
+          if (nextRetry instanceof HTMLButtonElement) nextRetry.focus();
         }
       })
       .catch((error: unknown) => {
@@ -8677,7 +9026,7 @@ function renderEmptyFilterResult(
 // Violation: clearing the search box and selection state when the detail load fails, disguising the fault as "no results"
 catch {
   state.query = '';
-  state.level = 'ALL';
+  state.levelFilter = 'ALL';
   state.selectedRuleId = null;
   state.rules = [];
   renderMessage('No matching rules');
@@ -8929,7 +9278,7 @@ Compare the editable values with the last confirmed snapshot. Cover in-app navig
 
 For create pages use the initial default values, and for edit pages use the loaded authoritative record, to establish the comparison baseline for editable fields respectively. Compare only by the equivalence semantics the interface allows. After successful saving, update the baseline with the server-confirmed data. Fields changed again after submission must still be preserved.
 
-Use one shared leave judgment for cancellation, drawer closing, browser back, in-app navigation, and switching objects. When there are changes that may be lost, state which object's content will be lost and provide paths to continue editing and to explicitly abandon. Choosing to continue editing should stay in place and restore focus. When the save outcome is unconfirmed, separately preserve a check entry.
+Use one shared leave check for cancellation, drawer closing, browser back, in-app navigation, and switching objects. When there are changes that may be lost, state which object's content will be lost and provide paths to continue editing and to explicitly abandon. Choosing to continue editing should stay in place and restore focus. When the save outcome is unconfirmed, separately preserve a check entry.
 
 Register `beforeunload` only when there is genuine risk. It may not fire (mobile is especially unreliable, and without prior user interaction with the page — sticky activation — there may be no prompt at all), and the prompt text is controlled by the browser. Long forms needing recovery should save drafts in advance where allowed, isolated by user and record, with expiry and cleanup policies set. Sensitive values such as passwords must not be saved for recovery convenience.
 
@@ -8939,7 +9288,7 @@ Initial loading also triggers field-change events. Judging dirtiness by touch co
 
 ### Positive example
 
-The following is the in-app leave judgment for a single note field. The example compares by interface equivalence semantics: after server normalization (such as trim), if the input box still holds the submitted value, the normalized result is written back, avoiding exact comparison immediately judging it dirty. Only one save is allowed.
+The following is the in-app leave check for a single note field. The example compares by interface equivalence semantics: after server normalization (such as trim), if the input box still holds the submitted value, the normalized result is written back, avoiding exact comparison immediately judging it dirty. Only one save is allowed.
 
 ```js
 // This fragment assumes the page provides note (the input), original (the loaded
@@ -9335,6 +9684,81 @@ Fixed explanations and immediate local computation need no simulated waiting sta
 
 Unit tests check, with and without filter conditions, an empty first page, an empty page with a token, and a subsequent empty last page. Business acceptance testing then walks through "not queried → waiting → no matches → results after clearing → refresh failure → retry recovery". Also test permission denial and delayed tasks. At each step check the data, counts, status prompt, actually available actions, and focus. Static screenshots cannot verify recovery actions.
 
+## FE-UX-009 · Restore scroll position on return, start new navigation at the top {#fe-ux-009}
+
+**Level**: Recommended · **Domain**: UX
+
+Save list and page scroll positions per history entry, restore them after content renders when the user goes back, and scroll to the top (or fragment target) on genuinely new navigation.
+
+### Requirements
+
+When a user goes from a list into a detail page and back, they should land at the scroll position they left; when they open a genuinely new page, it should start at the top (or at the fragment target). Handle the two separately instead of papering over both with one mechanism.
+
+- In a multi-page app, do not turn off the browser's automatic restoration: `history.scrollRestoration` defaults to `auto`, and the browser hands the position back on traversal. In a single-page app the content renders asynchronously, so the browser restores before the new content reaches the DOM and the position gets clamped to the height available at that moment. If you take over, set it to `manual` and do all three jobs: save the position before leaving an entry, restore after rendering, and scroll to the top on new navigation. Setting `manual` without restoring anything just loses the back position.
+- Store positions per history entry, not per URL: the same address can appear twice in history with different positions. Key by entry identity, in memory or in `sessionStorage` if restoration must survive a reload.
+- When the list is its own scroll container, browser restoration only covers the document, not the container. Save and restore the container position yourself, under the same rules.
+- Restore only once the content is tall enough: scroll after the data arrives and the list has rendered. Scrolling early clamps to the top, and later growth does not correct it. If the height never comes, give up, stay at the top, and offer a reachable entry point instead of retrying and making the page jump.
+- Changing filters, order, or page size is a new query (see `FE-API-003`): go back to the top and never apply the old position to new results. If the data changed or the original record was deleted, restore to a neighboring position or the top and make what happened visible; do not strand the user in a blank middle.
+- Restoring scroll must not steal focus: focus handling follows `FE-A11Y-001`, and after going back the keyboard position should land somewhere operable instead of being dropped to `body` because the page scrolled.
+
+### Rationale and typical failure consequences
+
+A user scrolls to order 80 in a list, opens the detail to check one thing, goes back, and lands at the top of the list, forced to scroll and hunt again. They may think the filters were cleared, or process the same record twice. The mirror failure is new navigation that does not start at the top: the new page sits half-scrolled and looks half-loaded. Both come from treating "going back" and "arriving somewhere new" as the same event.
+
+### Positive example
+
+```ts
+// SPA-managed restoration: save the document scroll position per entry, restore after render
+const positions = new Map<string, number>();
+
+export function installScrollRestoration(entryKey: () => string) {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  let current = entryKey();
+
+  return {
+    // Call before leaving the current entry (before the route change)
+    save() {
+      positions.set(current, window.scrollY);
+    },
+    // Call after a new navigation renders: top, or the fragment target
+    enterNew() {
+      current = entryKey();
+      const hash = location.hash.slice(1);
+      const target = hash ? document.getElementById(hash) : null;
+      if (target) target.scrollIntoView();
+      else window.scrollTo(0, 0);
+    },
+    // Call after back/forward renders: restore once tall enough, else stay at the top
+    enterRestored() {
+      current = entryKey();
+      const y = positions.get(current) ?? 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      window.scrollTo(0, Math.min(y, Math.max(max, 0)));
+    }
+  };
+}
+```
+
+### Negative example
+
+```ts
+// Violation 1: automatic restoration off, nothing restored — back always lands at the top
+history.scrollRestoration = 'manual';
+
+// Violation 2: positions keyed by URL overwrite each other on repeat visits, and the
+// restore runs before data arrives, so insufficient height clamps it to the top
+const byUrl = new Map<string, number>();
+addEventListener('popstate', () => window.scrollTo(0, byUrl.get(location.href) ?? 0));
+```
+
+### Exceptions and non-applicability
+
+Pages that must always start at the top, such as wizard steps or payment confirmation, may skip restoration, but list them in review with reasons. When the back/forward cache revives a whole page, the position is naturally preserved; do not stack manual restoration on top and cause a jump.
+
+### Verification and coverage boundaries
+
+Scroll a list to the middle, open a detail, go back, and check position and focus; then go forward and reload, one path each. Change a filter and check the view returns to the top. Delay the list data and check restoration happens after rendering, with no jump to the top first and the middle second. This needs acceptance in the target project; this repository has no built-in sample covering it.
+
 # Chapter 14 · Browser Compatibility, Performance, Resources, and Memory
 
 ## FE-PERF-001 · Base Web platform feature adoption and progressive enhancement on Web Baseline and target browser baselines {#fe-perf-001}
@@ -9346,11 +9770,11 @@ Evaluate Web platform APIs and CSS features against Web Platform Baseline and pr
 ### Requirements
 
 1. **Use an explicit baseline and Web Baseline to guide feature selection**:
-   - The project should register its target browser baseline in writing (for example, the Web Platform Baseline year it aligns with, or a specific engine version range);
+   - The project should record its target browser baseline in writing (for example, the Web Platform Baseline year it aligns with, or a specific engine version range);
    - By default, prefer Web platform features at the **Baseline Widely Available** stage; if the business needs to introduce **Newly Available** features or features not yet widespread in some engines, first check the target audience share and provide a controllable fallback plan.
 2. **Use feature detection and progressive enhancement; avoid User-Agent sniffing**:
    - At the CSS layer, prefer consecutive different-value fallbacks of "basic fallback declaration first, enhancement declaration after" (see `FE-CSS-001`) or `@supports (...)` conditional rules to achieve progressive enhancement;
-   - At the JavaScript/TypeScript layer, decide whether to enable a new API through runtime feature detection (such as `typeof AbortSignal?.timeout === 'function'` or `'IntersectionObserver' in window`); guessing engine capability by regex-parsing `navigator.userAgent` is strictly prohibited. Exceptions are limited to engine-bug avoidance with no detection means and purely statistical scenarios: the bug's engine/version range, why detection is impossible, and when the branch will be removed must be registered; statistical use must not in turn decide feature availability.
+   - At the JavaScript/TypeScript layer, decide whether to enable a new API through runtime feature detection (such as `typeof AbortSignal?.timeout === 'function'` or `'IntersectionObserver' in window`); guessing engine capability by regex-parsing `navigator.userAgent` is strictly prohibited. Exceptions are limited to engine-bug avoidance with no detection means and purely statistical scenarios: the bug's engine/version range, why detection is impossible, and when the branch will be removed must be recorded; statistical use must not in turn decide feature availability.
 3. **Never equate build syntax targets with runtime compatibility or real-device conclusions**:
    - The `target` in `tsconfig.json` and the `build.target` of Vite/esbuild/Babel by default only control syntax lowering; they **do not automatically fill in missing runtime Web APIs or CSS features**. Babel preset-env `useBuiltIns`/core-js, the Vite legacy plugin, and the like can indeed inject polyfills, but they must be explicitly configured and checked item by item for which APIs they cover; without configuration, do not assume anything has been filled in;
    - A successful bundle build only shows that the syntax meets the build tool target; claiming compatibility with all browser versions in the target list on that basis is strictly prohibited, and this must be strictly distinguished from the test scope actually completed on the corresponding engines.
@@ -9465,12 +9889,12 @@ Use Core Web Vitals (LCP, INP—which replaced FID—and CLS) as structured UX p
 
 ### Requirements
 
-1. **Build a structured experience view around Core Web Vitals**:
+1. **Structure the experience view around Core Web Vitals**:
    - **Loading experience (LCP, Largest Contentful Paint)**: focus on the render completion time of the largest visible content element in the viewport (official good threshold `<= 2.5s`);
    - **Interaction response (INP, Interaction to Next Paint)**: focus on the latency from click, tap, and key-press interactions across the user's whole page stay to completion of the next visual paint, taking a near-worst value (with many interactions, roughly one worst value is ignored per 50 interactions rather than simply taking the maximum; official good threshold `<= 200ms`; **`INP` has formally replaced the historical `FID` metric**, and `FID`, which measures only the first input, is no longer the primary interaction-response metric);
    - **Visual stability (CLS, Cumulative Layout Shift)**: take the session window with the highest unexpected layout shift score. Adjacent shifts are less than 1 second apart, and the window is at most 5 seconds long (official good threshold `<= 0.1`).
 2. **Strictly distinguish field data (RUM) from lab measurements (Lab)**:
-   - **Real-user field data (Field Data / RUM)** is collected from real users' devices, networks, and complete interaction paths, assessed separately for mobile and desktop at the 75th percentile (`p75`); it is the final basis for measuring real online experience;
+   - **Real-user field data (Field Data / RUM)** is collected from real users' devices, networks, and complete interaction paths, assessed separately for mobile and desktop at the 75th percentile (`p75`); it is the ground truth for real-world experience;
    - **Lab measurements (Lab Data, such as Lighthouse and Chrome DevTools Performance throttling simulation)** run in a fixed controlled environment and suit reproducing and profiling bottlenecks during development and regression, but limited simulated-script coverage means they cannot fully reflect `INP` under real multi-step interaction or real users' long-tail network performance;
    - Never equate one Lighthouse high score on a development machine with online user experience meeting the bar.
 3. **Optimize rendering and resource loading by quantified bottleneck first**:
@@ -9610,9 +10034,9 @@ Require every long-lived event listener, timer, Web Observer, object URL, long-l
 
 ### Requirements
 
-Any resource registered on a long-lived host object (such as `window`, `document`, a global event bus, a timer scheduler, or the network layer) **must be symmetrically disposed when the component unmounts, the panel closes, the route is left, or the controller scope ends**:
+Any resource registered on a long-lived host object (such as `window`, `document`, a global event bus, a timer scheduler, or the network layer) **must be released when the component unmounts, the panel closes, the route is left, or the controller scope ends**:
 
-1. **Symmetric unbinding of event listeners**:
+1. **Unbind event listeners symmetrically**:
    - When calling `addEventListener` on `window`, `document`, or a shared `EventTarget`, prefer passing the `{ signal }` option of a shared `AbortController` for one-shot centralized unbinding, or keep a stable function reference and call `removeEventListener` with matching arguments during cleanup; note that older engines may ignore the `signal` option and silently fail, so when the baseline does not cover it, detect first (see `FE-PERF-001`) or fall back to `removeEventListener`;
    - Never register an inline anonymous listener that cannot be unbound on a long-lived target.
 2. **Explicit cancellation of timers and animation frames**:
@@ -9743,13 +10167,13 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 - A top-level global error collector bound only once during application initialization and explicitly coexisting with the whole document lifecycle need not be unmounted separately, but a singleton flag must guarantee it is not bound repeatedly due to hot updates or multiple entry calls.
 - A one-time event listener mounted on a local short-lived DOM node with `{ once: true }` is removed automatically after firing; but if the event may not fire for a long time and the closure holds large objects, it should still be explicitly cleaned up with an `AbortSignal`.
-- See `FE-REACT-003`, `FE-VUE-002`, `FE-ANG-002`, and `FE-SVELTE-002` for the dedicated cleanup conventions and static-check boundaries of the mainstream component frameworks.
+- See `FE-REACT-007`, `FE-VUE-002`, `FE-ANG-002`, and `FE-SVELTE-002` for the dedicated cleanup conventions and static-check boundaries of the mainstream component frameworks.
 
 ### Verification and coverage boundaries
 
 Open, close, and reopen in succession. Trigger the same operation each time: while open it responds only once, and after closing, zero times. Let an old async callback arrive late and confirm it does not clear the new panel's state.
 
-- **Static checks (partial) (`static`, `partial`)**: the local custom rule `lingxiao/no-anonymous-longlived-listener` (`scripts/eslint-rules/`) checks anonymous listeners on `window`/`document`/`globalThis` with no `signal` and not `once: true`, enabled only for application source and scripts and off for tests; named functions, `signal`, `once`, and local elements are allowed, with paired fixtures in `fixtures/lint/`.
+- **Static checks (`static`, `partial`)**: the local custom rule `lingxiao/no-anonymous-longlived-listener` (`scripts/eslint-rules/`) checks anonymous listeners on `window`/`document`/`globalThis` with no `signal` and not `once: true`, enabled only for application source and scripts and off for tests; named functions, `signal`, `once`, and local elements are allowed, with paired fixtures in `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: disposal of timers, Observers, object URLs, and in-flight requests spans functions and lifecycles and cannot be checked statically; it still needs review and runtime verification.
 - **Acceptance checks (recommended)**: in component and controller unit tests, explicitly assert that after unmount or `dispose()`, listeners are removed, timers no longer fire, `observer.disconnect()` was called, and `signal.aborted === true`; during complex SPA acceptance, combine the browser DevTools Memory panel with repeated route switching to compare heap snapshots and hunt for detached DOM and residual timers.
 
@@ -9810,9 +10234,9 @@ Separate download, evaluation, computation and DOM cost before splitting code, y
 
 ### Requirements
 
-Use the performance timeline to separate network wait, script parsing and execution, data processing, layout, and paint. Heavy computation can be sliced to yield the main thread, or evaluated for Worker transfer cost: Workers suit large computations over structured-cloneable or transferable objects (such as ArrayBuffer); the serialization cost of frequent small messages and large-object cloning may outweigh the benefit, so it must be measured. Consecutive `await Promise.resolve()` only queues microtasks and does not guarantee a chance for input and paint. For the slicing-and-yielding mechanics themselves (time budgets, detection and fallback, feedback before work), `FE-PERF-006` is the reference; this rule covers locating the bottleneck and the Worker/virtualization/code-splitting trade-offs, and the yield implementation in the example is the same one as in 006 — do not maintain two copies. A slice budget (such as 8ms) is an engineering value that leaves headroom for input and paint within the frame budget, and is not the same concept as the 50ms long-task diagnostic line: a single slice far below 50ms can still slow interaction by holding the thread continuously.
+Use the performance timeline to separate network wait, script parsing and execution, data processing, layout, and paint. Heavy computation can be sliced to yield the main thread, or evaluated for Worker transfer cost: Workers suit large computations over structured-cloneable or transferable objects (such as ArrayBuffer); the serialization cost of frequent small messages and large-object cloning may outweigh the benefit, so it must be measured. Consecutive `await Promise.resolve()` only queues microtasks and does not guarantee a chance for input and paint. For the slicing-and-yielding mechanics themselves (time budgets, detection and fallback, feedback before work), `FE-PERF-006` is the reference; this rule covers locating the bottleneck and the Worker/virtualization/code-splitting trade-offs, and the yield implementation in the example is the same one as in FE-PERF-006 — do not maintain two copies. A slice budget (such as 8ms) is an engineering value that leaves headroom for input and paint within the frame budget, and is not the same concept as the 50ms long-task diagnostic line: a single slice far below 50ms can still slow interaction by holding the thread continuously.
 
-If the bottleneck is DOM count, try pagination first. Virtual lists save selection and focus by business ID, and verify row-height changes, keyboard reachability, and screen-reader experience; when rows carry a role that supports them (such as `option`/`row`/`listitem`), virtual lists use `aria-setsize`/`aria-posinset` to tell screen readers the total row count and position; on plain `div` rows those attributes are invalid ARIA — do not add them, and convey the total/position as visible text instead, and accept the trade-off that in-page find (Ctrl+F) cannot find unrendered rows, providing in-site search as an alternative when needed. If the initial bundle contains a rarely used exporter, dynamically import it on the operation, keeping a recovery entry after load failure.
+If the bottleneck is DOM count, try pagination first. Virtual lists save selection and focus by business ID, and verify row-height changes, keyboard reachability, and screen-reader experience; when rows carry a role that supports them (such as `option`/`row`/`listitem`), virtual lists use `aria-setsize`/`aria-posinset` to tell screen readers the total row count and position; on plain `div` rows those attributes are invalid ARIA — do not add them, and convey the total/position as visible text instead, and accept the trade-off that in-page find (Ctrl+F) cannot find unrendered rows, providing site search as an alternative when needed. If the initial bundle contains a rarely used exporter, dynamically import it on the operation, keeping a recovery entry after load failure.
 
 ### Rationale and typical failure consequences
 
@@ -9884,7 +10308,7 @@ Break interaction-blocking work into time-boxed slices, feature-detect scheduler
 The scene is familiar: someone clicks "Filter", thirty thousand rows need processing, and the button looks dead for half a second before anything moves. INP measures the whole stretch from interaction to next paint, in three parts — input delay while the main thread is busy, the event handlers themselves, and presentation delay from handler done to pixels on screen. FE-PERF-005 covers tracing the delay to the work behind it; this rule covers what to do with work that stays on the main thread once you've found it. Slicing and yielding mostly rescue the first two parts. If presentation delay comes from a huge DOM or expensive layout, yielding a hundred times won't help; that's a separate problem.
 
 1. **Slice by time, not by item count.** Give each slice a time budget, process items until the budget runs out, then yield. There's no canonical number: 50 ms is the long-task diagnostic line, and slicing right up against it still leaves input waiting nearly 50 ms. Starting somewhere around 8–16 ms and tuning on a low-end device is a reasonable experiment, not a standard. Don't yield per item either — every yield queues a new task, and the scheduling overhead can stretch the total time well past the work itself.
-2. **Feature-detect the yield mechanism, always keep a fallback.** `scheduler.yield()` is the nicest tool for this right now: awaiting it parks your continuation in a later task, the browser gets to handle queued input in between, and the continuation jumps ahead of ordinary tasks at the same priority, so it resumes sooner than a `setTimeout` fallback would. But it isn't Baseline yet — at verification time Chrome/Edge 129+ and Firefox 142+ have it, Safari doesn't. Calling bare `scheduler.yield()` in Safari throws on the spot, so probe `globalThis.scheduler?.yield` first and fall back to `setTimeout(resolve, 0)`. The fallback queues at the back and nested timers can be clamped to around 4 ms; resuming a bit later is fine; degraded functionality is not. Two misconceptions to avoid: `await Promise.resolve()` only queues a microtask, and microtasks drain before the browser handles input or paints, so nothing has yielded; `requestAnimationFrame` waits for the next frame and may not fire for a long time on a hidden page, so it isn't a general-purpose yield.
+2. **Feature-detect the yield mechanism, always keep a fallback.** `scheduler.yield()` is the nicest tool for this right now: awaiting it parks your continuation in a later task, the browser gets to handle queued input in between, and the continuation jumps ahead of ordinary tasks at the same priority, so it resumes sooner than a `setTimeout` fallback would. But it isn't Baseline yet — at verification time Chrome/Edge 129+ and Firefox 142+ have it, Safari doesn't. Calling bare `scheduler.yield()` in Safari throws on the spot, so probe `globalThis.scheduler?.yield` first and fall back to `setTimeout(resolve, 0)`, or queue a macrotask with `MessageChannel` (no timer clamping, but close the ports when done instead of relying on GC; in Node, unclosed ports hang the process). The fallback queues at the back and nested timers can be clamped to around 4 ms; resuming a bit later is fine; degraded functionality is not. Two misconceptions to avoid: `await Promise.resolve()` only queues a microtask, and microtasks drain before the browser handles input or paints, so nothing has yielded; `requestAnimationFrame` waits for the next frame and may not fire for a long time on a hidden page, and synchronous heavy work inside its callback still defers that frame's paint, so it isn't a general-purpose yield. Batched requests (a concurrency limit, see `FE-JS-004`) and yielding the main thread (slicing a single task) solve different problems; neither implies the other is solved.
 3. **Don't assume the priority is cleverer than it is.** Called from an ordinary event handler, `scheduler.yield()` resumes at the default `user-visible` priority. It inherits a different priority — and an abort signal — only when the code is already running inside a `scheduler.postTask()` task. If background batch work should defer to interaction, put the batch in a low-priority `postTask` or keep its slices short; yield won't figure it out on its own. Work that can wait and can be dropped (cache warming, deferred analytics) can use `requestIdleCallback` — but probe `typeof globalThis.requestIdleCallback === 'function'` first, because Safari doesn't support it and a bare call throws on the spot; same rule as `scheduler.yield`: detect first, always keep a fallback (`setTimeout` when the API is absent). Give it a `timeout` too, because a busy page may not go idle for a long while.
 4. **Feedback first, heavy lifting second; check identity on resume.** Paint the pressed state or loading indicator, then yield, then do the heavy work. Reverse the order and the user sees a click that did nothing. Before each slice resumes, ask whether this task is still the current intent: if the query changed, the component unmounted, or the user cancelled, stop — don't commit stale results. Errors thrown across a yield need an exit, not an unhandled rejection.
 
@@ -9994,13 +10418,13 @@ Based on browser DOM security semantics and **OWASP industry security engineerin
    - Native DOM rendering must use `textContent`, `document.createTextNode()`, and explicit `document.createElement()` structured node assembly; in frameworks such as React, Vue, Angular, and Svelte, use default text interpolation and let the framework escape automatically.
 2. **Do not write directly to dangerous HTML sinks without allowlist sanitization**:
    - Never write strings that have not undergone strict allowlist sanitization to `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, React `dangerouslySetInnerHTML`, Vue `v-html`, Svelte `{@html}`, or Angular `bypassSecurityTrustHtml` and its siblings `bypassSecurityTrustUrl`, `bypassSecurityTrustResourceUrl`, `bypassSecurityTrustScript`, and `bypassSecurityTrustStyle` (any call in this family needs equal review; do not check only the Html one);
-   - Even if interface data "comes from our own backend", as long as it may contain user-submitted content, historically imported data, or third-party synced text, it likewise must not skip sanitization and be injected directly into HTML.
+   - Even if API data "comes from our own backend", as long as it may contain user-submitted content, historically imported data, or third-party synced text, it likewise must not skip sanitization and be injected directly into HTML.
 3. **Controlled rich text must use centralized DOM-level allowlist sanitization**:
    - When the business truly needs to render rich text, it must be cleaned through a single security-reviewed, continuously maintained DOM-parsing-level allowlist sanitizer; the sanitizer wrapper must register and expose for review its allowed tag set, attribute set, and URL protocol configuration (exposing only `sanitize(string): string` with invisible configuration does not count as compliant), and evaluate Trusted Types (`require-trusted-types-for 'script'`) as defense in depth (the test: once enabled, sanitized output must reach the sink as `TrustedHTML` produced by a registered Trusted Types policy, because the browser will block plain-string assignment; until then, at least keep the sink inventory and the sanitizer wrapper in one-to-one correspondence so enabling it stays feasible); re-parsing sanitized output through `template.innerHTML` carries context-mismatch/mXSS surface, so retest in the final mounting context, and do not splice a result sanitized for one context into another context;
    - After steps that rewrite HTML, such as Markdown conversion, auto-linking, or highlighting, sanitize again for the final output position. Do not splice raw tags or uncontrolled attributes back in after sanitization. After a library or policy upgrade, retest allowed formatting and rejected items;
    - **Hand-written regex denylists are strictly prohibited** (for example, trying to delete specific tags or attributes with regex) as a substitute for a proper HTML sanitizer.
 4. **Dynamic links and resource addresses must pass protocol allowlist validation**:
-   - The dynamic-address inventory consistently covers `<a href>`, form `action`, `window.open` targets, `<img src>`, and other navigable/loadable attributes; review points and this rule share that scope. Before assignment, parse with `new URL(...)` and validate by context tier: navigable contexts (href/action/window.open) allow only registered `https:` (`http:` only for explicitly registered public off-site homepage scenarios, with the trade-off recorded) or strictly limited in-site relative paths, rejecting unregistered protocols such as `javascript:`/`data:` and addresses containing userinfo; resource-loading contexts (img src, etc.) additionally check source domains and mixed content. Restricted targets such as login return follow the FE-SEC-003 allowlist separately; do not use this rule's public-homepage criteria to allow intranet/return addresses through.
+   - The dynamic-address inventory consistently covers `<a href>`, form `action`, `window.open` targets, `<img src>`, and other navigable/loadable attributes; review points and this rule share that scope. Before assignment, parse with `new URL(...)` and validate by context tier: navigable contexts (href/action/window.open) allow only registered `https:` (`http:` only for explicitly registered public off-site homepage scenarios, with the trade-off recorded) or strictly limited same-site relative paths, rejecting unregistered protocols such as `javascript:`/`data:` and addresses containing userinfo; resource-loading contexts (img src, etc.) additionally check source domains and mixed content. Restricted targets such as login return follow the FE-SEC-003 allowlist separately; do not use this rule's public-homepage criteria to allow intranet/return addresses through.
 5. **Form defense in depth with server governance and security response headers**:
    - Front-end output encoding and sanitization are a key client-side line of defense and should still be deployed together with server-side validation, minimized sensitive-credential exposure (such as `HttpOnly` session Cookies), and Content Security Policy (CSP).
 
@@ -10032,12 +10456,13 @@ function isNonPublicHost(hostname: string): boolean {
   const host = hostname
     .toLowerCase()
     .replace(/^\[|\]$/g, '')
-    .replace(/\.$/, '');
+    .replace(/\.+$/, '');
   if (
     host === 'localhost' ||
     host.endsWith('.localhost') ||
     host.endsWith('.local') ||
-    host.endsWith('.internal')
+    host.endsWith('.internal') ||
+    host.endsWith('.home.arpa')
   ) {
     return true;
   }
@@ -10050,9 +10475,10 @@ function isNonPublicHost(hostname: string): boolean {
       a === 0 ||
       a === 10 ||
       a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) || // 100.64.0.0/10 carrier-grade NAT shared space
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 168 || b === 0)) ||
+      (a === 192 && (b === 168 || b === 0 || (b === 88 && c === 99))) ||
       (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
       (a === 203 && b === 0 && c === 113) ||
       a >= 224
@@ -10063,10 +10489,22 @@ function isNonPublicHost(hostname: string): boolean {
     if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {
       return true;
     }
-    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
-    if (mapped) {
-      const hi = parseInt(mapped[1] ?? '0', 16);
-      const lo = parseInt(mapped[2] ?? '0', 16);
+    // Forms embedding an IPv4 address are judged by the embedded address: v4-mapped
+    // ::ffff:a.b.c.d, v4-compatible ::a.b.c.d (normalized, e.g. ::7f00:1), NAT64
+    // 64:ff9b::/96 and 64:ff9b:1::/48, and 6to4 2002::/16 (embedded in groups 2-3)
+    const embedded =
+      host.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/) ??
+      host.match(/^64:ff9b:.*:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (embedded) {
+      const hi = parseInt(embedded[1] ?? '0', 16);
+      const lo = parseInt(embedded[2] ?? '0', 16);
+      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    if (host.startsWith('64:ff9b:')) return true; // single trailing group means embedded 0.x.x.x
+    const sixToFour = host.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/);
+    if (sixToFour) {
+      const hi = parseInt(sixToFour[1] ?? '0', 16);
+      const lo = parseInt(sixToFour[2] ?? '0', 16);
       return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
     }
     const first = parseInt(host.split(':')[0] || '0', 16);
@@ -10074,7 +10512,9 @@ function isNonPublicHost(hostname: string): boolean {
       (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00
     );
   }
-  return false;
+  // A dotless single-label name (e.g. http://intranet/) only resolves via intranet DNS;
+  // treat it as non-public in the public-homepage context
+  return !host.includes('.');
 }
 
 /**
@@ -10146,6 +10586,8 @@ export interface AllowlistSanitizerConfig {
 export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
   allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
   allowedAttributes: { a: ['href', 'title'] },
+  // Rich-text links may include mailto:; profile links go through
+  // normalizeSafeExternalUrl, which does not allow it
   allowedProtocols: ['https:', 'http:', 'mailto:']
 };
 
@@ -10207,7 +10649,7 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ### Exceptions and non-applicability
 
-- Only when the business explicitly needs to keep limited rich-text formatting (such as controlled help-center body text or announcement editor output) may controlled HTML be rendered through a centrally encapsulated, security-reviewed DOM-level allowlist sanitizer, with allowed tags, attributes, and safe protocols tightened at the same time.
+- Only when the business explicitly needs to keep limited rich-text formatting (such as controlled help-center body text or announcement editor output) may controlled HTML be rendered through a single shared, security-reviewed DOM-level allowlist sanitizer, with allowed tags, attributes, and safe protocols tightened at the same time.
 - Static read-only fragments generated entirely at build time from reviewed source code in the repository, containing no runtime external input interpolation (such as built-in static icon templates), may be managed as static resources after review confirms no external data flows in.
 
 ### Verification and coverage boundaries
@@ -10216,41 +10658,30 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 - **Manual-review boundary (`manual`)**: whether the sanitizer configuration is right, dynamic link protocols, and sinks in Vue script blocks cannot be checked; combine security review and unit tests for the sanitizer wrapper and protocol allowlist to implement the defense.
 - **Defense-in-depth boundary note**: client-side plain-text output and sanitization policy cannot replace server-side secure encoding, permission validation, and HTTP security header (such as CSP) governance.
 
-## FE-SEC-002 · Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries {#fe-sec-002}
+## FE-SEC-002 · Never embed secrets in frontend bundles or public env vars; keep private credentials server-side {#fe-sec-002}
 
 **Level**: Mandatory · **Domain**: SEC
 
-Treat frontend build artifacts and public environment variables (such as VITE_*, NEXT_PUBLIC_*, NUXT_PUBLIC_*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
+Treat frontend build artifacts and public environment variables (such as VITE_*, NEXT_PUBLIC_*, NUXT_PUBLIC_*) as public read-only data and keep private secrets strictly server-side behind authenticated BFF routes.
 
 ### Requirements
 
+The Node side of this rule covers only BFF/server-route code shipped with the front end; secret custody inside a pure back-end service is out of scope here and governed by back-end standards — do not read this rule as "server code may not hold secrets". The new-window external-link boundary is covered by `FE-SEC-008` and log redaction by `FE-SEC-009`.
+
 1. **Treat front-end build artifacts and public environment variables as public read-only**:
    - All HTML, JavaScript, CSS, Source Maps, and client-readable configuration delivered to the browser are transparent to any end user; **never hardcode or inline any private secret, API Secret, signing private key, database connection string, or internal management credential in front-end source or static resources**;
-   - Public-prefix environment variables exposed to the browser by build tools and meta-frameworks (such as Vite `VITE_*`, Next.js `NEXT_PUBLIC_*`, Nuxt `NUXT_PUBLIC_*`, SvelteKit `PUBLIC_*`) may be substituted at build time or delivered with the page as runtime public configuration, and **may hold only public non-sensitive information** (such as site title, public interface prefix, and non-sensitive feature display toggles).
+   - Public-prefix environment variables exposed to the browser by build tools and meta-frameworks (such as Vite `VITE_*`, Next.js `NEXT_PUBLIC_*`, Nuxt `NUXT_PUBLIC_*`, SvelteKit `PUBLIC_*`) **may hold only public non-sensitive information** (such as site title, public API prefix, and non-sensitive feature toggles). The delivery timing of public variables must be checked per framework; do not describe them all as build-time inlining: Vite `VITE_*` and Next.js `NEXT_PUBLIC_*` are substituted into client assets at production build time; Nuxt 4 `runtimeConfig.public` can be overridden at server runtime by `NUXT_PUBLIC_*` and is made public with the page payload, while pre-rendered static files are fixed at generation time; SvelteKit 3 declares variables with `public: true` through `defineEnvVars` and then reads them from `$app/env/public`, where `static: true` is inlined at build time and default dynamic variables are read at application runtime; **whenever they are delivered, only non-sensitive public configuration may be stored**.
 2. **Keep private credentials strictly on the server**:
    - Any capability requiring a third-party private secret, OAuth Client Secret, payment signing secret, or internal service token must be called through a controlled back-end service or a meta-framework pure server route (such as BFF / Server Route), with user authentication and least-privilege checks completed on the server;
-   - When the server lacks necessary configuration it should error and fail explicitly; never write hardcoded default credentials as a fallback in code.
-3. **Hold the new-window external-link boundary**:
-   - Modern HTML links' `_blank` usually already has implicit `noopener` behavior. To make the policy explicit for older hosts and control referrer passing, this handbook adopts a stricter explicit convention.
-   - All `<a>` links using `target="_blank"` to open external sites must explicitly declare `rel="noopener noreferrer"`;
-   - When opening an external address with `window.open(url, '_blank', 'noopener,noreferrer')`, must likewise explicitly pass `noopener,noreferrer`, both preventing the external site from manipulating the source page through `window.opener` in older host environments and avoiding leaking potentially sensitive information in the current page path or query parameters through `Referer`. Note that with `noopener`, `window.open` returns `null` and the caller cannot get the new window handle; do not judge opening failure from this or write further `opener` collaboration logic.
-4. **Mandatory redaction in front-end logs, error reporting, and diagnostic output**:
-   - Browser console logs, global exception-monitoring telemetry, network-interceptor diagnostic logs, and test export artifacts **must never output or report `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization`, private API Keys, passwords, one-time token plaintext, or full URL query strings containing credentials**;
-   - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). Execute by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
-
-**Failure evidence also has data boundaries.** For form failures, record only allowed error codes, field names, and publicly shareable trace identifiers. Directly copying request bodies, signed download addresses, whole exceptions, or preview screenshots may carry input content into tickets and persistent logs.
+   - When the server lacks necessary configuration it should error and fail explicitly; never write hardcoded default credentials as a fallback in code; client reads of missing public configuration likewise fail explicitly instead of defaulting to a development environment or placeholder value.
 
 ### Rationale and typical failure consequences
 
-Front-end code runs in end-user browsers outside the developer's physical control; any static secret written into bundle artifacts or sent directly by the browser can be fully extracted just by opening the Network / Sources panels in browser developer tools. Common security incidents include:
-
-- A developer, for convenience, writes a third-party service secret that needs confidentiality into a `VITE_*` or `NEXT_PUBLIC_*` variable in `.env` and sends `fetch` requests directly from the browser; within minutes of launch, automated crawlers sweep it away, causing fraudulent use and data leakage;
-- An external-site link omits `rel="noopener noreferrer"`, so business context possibly attached to the source page URL leaks through `Referer`, or reverse tabnabbing occurs in old embedded WebViews;
-- When wrapping request error reporting, the whole `Request` / `headers` object is serialized directly to a third-party monitoring platform, so large numbers of online users' `Authorization` Bearer tokens and `Cookie`s land in plaintext in the log system.
+Front-end code runs in end-user browsers outside the developer's physical control; any static secret written into bundle artifacts or sent directly by the browser can be fully extracted just by opening the Network / Sources panels in browser developer tools. A common security incident: a developer, for convenience, writes a third-party service secret that needs confidentiality into a `VITE_*` or `NEXT_PUBLIC_*` variable in `.env` and sends `fetch` requests directly from the browser; within minutes of launch, automated crawlers sweep it away, causing fraudulent use and data leakage;
 
 ### Positive example
 
-This demonstrates only same-origin transport and log projection. The interface prefix comes from controlled deployment, and the server validates origin, session, and object permissions per `FE-SEC-004`. Callers handle duplicate prevention, deadlines, and unknown results per `FE-API-002`.
+This demonstrates only same-origin transport and public-configuration reading. The API prefix comes from controlled deployment, and the server validates origin, session, and object permissions per `FE-SEC-004`. Callers handle duplicate prevention, deadlines, and unknown results per `FE-API-002`.
 
 ```ts
 // 1. The client reads only explicitly public, non-sensitive configuration and calls backend capabilities that need private secrets through same-origin BFF routes
@@ -10291,62 +10722,74 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
     body: JSON.stringify({ orderId })
   });
 }
-
-// 2. Log only permitted actions and status codes; do not copy request headers, raw errors, or response bodies.
-export function checkoutDiagnostic(response: Response) {
-  return { action: 'createCheckout', status: response.status };
-}
 ```
 
-```html
-<!-- 3. Links opening external sites in a new window explicitly declare rel="noopener noreferrer" -->
-<a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
-  View external security documentation
-</a>
+```ts
+// 2. Clearly isolate client-public configuration: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
+export interface PublicRuntimeConfig {
+  readonly apiBaseUrl: string;
+  readonly appEnv: 'development' | 'staging' | 'production';
+}
+
+export function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {
+  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(apiBaseUrl ?? '');
+  } catch {
+    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
+  }
+  if (
+    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||
+    !parsedUrl.hostname ||
+    parsedUrl.username ||
+    parsedUrl.password
+  ) {
+    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
+  }
+  // appEnv is likewise required: fail explicitly when missing instead of defaulting to development —
+  // silently labeling a production build that forgot the variable as development is worse than an error
+  const rawEnv = env.VITE_APP_ENV?.trim();
+  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
+    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);
+  }
+  // Return the normalized value without a trailing slash (URL.href adds '/' to a pathless base),
+  // so callers building `${apiBaseUrl}/orders` never produce a double slash
+  return { apiBaseUrl: parsedUrl.href.replace(/\/$/, ''), appEnv: rawEnv };
+}
 ```
 
 ### Negative example
 
 ```ts
-// Violation 1: putting private credentials that must stay server-side under a public frontend environment-variable prefix and sending them from the browser straight to a third-party service
+// Violation: putting private credentials that must stay server-side under a public
+// frontend environment-variable prefix and sending them from the browser straight
+// to a third-party service
 const exposedProviderSecret =
   import.meta.env.VITE_PAYMENT_PROVIDER_SECRET ?? '<PLACEHOLDER_DO_NOT_PUT_SECRETS_IN_CLIENT>';
 
-export async function callThirdPartyDirectlyFromBrowser(
-  requestHeaders: Headers,
-  payload: Record<string, unknown>
-): Promise<Response> {
-  requestHeaders.set('Authorization', `Bearer ${exposedProviderSecret}`);
-
-  // Violation 2: printing raw request headers containing Authorization / Cookie directly to the console or a remote error log
-  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));
-
+export async function callThirdPartyDirectlyFromBrowser(payload: Record<string, unknown>) {
   return fetch('https://api.third-party.example/v1/charges', {
     method: 'POST',
-    headers: requestHeaders,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${exposedProviderSecret}`
+    },
     body: JSON.stringify(payload)
   });
 }
 ```
 
-```html
-<!-- Violation 3: an external new-window link without an explicit rel="noopener noreferrer" -->
-<a href="https://partner.example/report" target="_blank">Open the partner page</a>
-```
-
 ### Exceptions and non-applicability
 
-- No business exemptions are allowed for prohibiting private secrets in client bundles, or for prohibiting authentication credential plaintext in front-end logs and telemetry; if any real credential ever mistakenly entered a front-end repository, build artifact, log, or public document, remove it immediately and rotate the secret.
+- No business exemptions are allowed for prohibiting private secrets in client bundles; if any real credential ever mistakenly entered a front-end repository, build artifact, or public document, remove it immediately and rotate the secret.
 - Front-end release identifiers a third-party service explicitly designs for public embedding in the browser (such as a public site identifier protected by a source-domain allowlist and independent server signature verification) are not private secrets, but their public nature and permission boundary must still be explicitly labeled in configuration comments.
-- Only in in-site popup scenarios that explicitly need `window.opener` bidirectional communication with strict same-origin `origin` validation may `noopener` be exempted after security review; no cross-site external link may omit `rel="noopener noreferrer"`.
 
 ### Verification and coverage boundaries
 
-Fill query parameters and forms with recognizable fictitious markers and make the request fail. Check the console, telemetry payloads, and exported error reports; the markers should not appear in unauthorized places. Test samples must not come from real users.
-
-- **Static checks (partial) (`static`, `partial`)**: public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`, and `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately), are blocked by selectors, with paired fixtures in `fixtures/lint/`.
-- **Manual-review boundary (`manual`)**: hard-coded secret values themselves (missed when the name carries no sensitive word) and log redaction cannot be checked, and this repository has no built-in secret scanner for arbitrary business repositories. In-site API prefix validation must be retested against bypass samples: `/\host`, `//host`, prefixes containing tab/newline, `/api/../admin`, and prefixes with a query string or fragment must all be rejected.
-- **Acceptance checks (recommended)**: business repositories should include local and CI secret scanning (such as Gitleaks), build-artifact keyword inspection (verifying no private configuration key names or sensitive values in `dist/`), and client log-redaction unit tests in pre-delivery checks, and check the server-to-client serialization parameter boundary together with `FE-SSR-001` and `FE-SSR-002`.
+- **Static check slice (`static`, `partial`)**: public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN` are blocked by selectors, with paired fixtures in `fixtures/lint/`.
+- **Manual-review boundary (`manual`)**: hard-coded secret values themselves (missed when the name carries no sensitive word) cannot be checked, and this repository has no built-in secret scanner for arbitrary business repositories. In-site API prefix validation must be retested against bypass samples: `/\host`, `//host`, prefixes containing tab/newline, `/api/../admin`, and prefixes with a query string or fragment must all be rejected.
+- **Acceptance checks (recommended)**: business repositories should include local and CI secret scanning (such as Gitleaks), and build-artifact keyword inspection (verifying no private configuration key names or sensitive values in `dist/`) in pre-delivery checks, and check the server-to-client serialization parameter boundary together with `FE-SSR-001` and `FE-SSR-002`.
 
 ## FE-SEC-003 · Restrict return destinations {#fe-sec-003}
 
@@ -10356,12 +10799,12 @@ Map untrusted return keys to approved destinations and reauthorize the resolved 
 
 ### Requirements
 
-Prefer passing a destination identifier, mapped by the receiver to a fixed route. When a URL must be accepted, check it against every item in the following checklist; if any item fails, return to a safe in-site entry (do not pass it through, do not put it in history, do not keep forwarding it). Comparing only a domain fragment, path prefix, or protocol is prohibited:
+Prefer passing a destination identifier, mapped by the receiver to a fixed route. When a URL must be accepted, check it against every item in the following checklist; if any item fails, return to a safe same-site entry (do not pass it through, do not put it in history, do not keep forwarding it). Comparing only a domain fragment, path prefix, or protocol is prohibited:
 
-1. **Register the allowlist first**: protocol (in-site relative paths, or registered `https:`), full origin (scheme+host+port, including the punycode form of IDNs), path templates, allowed parameter names and value domains, and fragment policy are each registered; fragments are rejected/dropped by default, and any exception must register its exact shape (such as an allowed in-page anchor pattern like `#section`) and must not carry a nested redirect target; unregistered origins, paths, or parameters are rejected.
-2. **Parse and reconstruct**: after parsing with a trusted base via `new URL(input, trustedBase)`, reconstruct the destination taking only the validated `pathname` and allowed parameters: the reconstructed origin comes from the registered allowlist entry (the current origin in-site, the registered `https:` origin cross-origin), never from the input itself. Never assign the raw string directly to `location`/`href`. Reject when parameters repeat, are missing, or have multiple values contrary to the contract.
+1. **Register the allowlist first**: protocol (same-site relative paths, or registered `https:`), full origin (scheme+host+port, including the punycode form of IDNs), path templates, allowed parameter names and value domains, and fragment policy are each registered; fragments are rejected/dropped by default, and any exception must register its exact shape (such as an allowed in-page anchor pattern like `#section`) and must not carry a nested redirect target; unregistered origins, paths, or parameters are rejected.
+2. **Parse and reconstruct**: after parsing with a trusted base via `new URL(input, trustedBase)`, reconstruct the destination taking only the validated `pathname` and allowed parameters: the reconstructed origin comes from the registered allowlist entry (the current origin for same-site, the registered `https:` origin for cross-origin), never from the input itself. Never assign the raw string directly to `location`/`href`. Reject when parameters repeat, are missing, or have multiple values contrary to the contract.
 3. **Reject all bypass forms**: protocol-relative addresses (`//host/...`), backslashes (`\\host`, a single backslash inside the path), leading/embedded control characters and whitespace, `userinfo` (`https://expected@evil/`), non-default or unregistered ports, IDN/homograph hosts inconsistent with the registered origin, double encoding (such as `%252f`) and encoding traversal (`%2e%2e%2f`), unregistered protocols such as `javascript:`/`data:`, nested redirects that embed the return address in a parameter again (`returnTo` containing another `returnTo`/`next`/`url`), and intermediate forwarding pages not in the allowlist (same-origin paths that keep forwarding are likewise rejected).
-4. **Authorization and forwarding**: after login completes, re-authorize the target resource under the new identity; carry only necessary business identifiers, and never keep forwarding credentials, the full address of the previous query, or arbitrary nested redirects. On rejection, record only the rejection category; do not write the full target address to logs (see FE-SEC-002).
+4. **Authorization and forwarding**: after login completes, re-authorize the target resource under the new identity; carry only necessary business identifiers, and never keep forwarding credentials, the full address of the previous query, or arbitrary nested redirects. On rejection, record only the rejection category; do not write the full target address to logs (see FE-SEC-009).
 
 Handle open internet bookmarks separately from login return: a bookmark is an off-site address the user chose themselves and explicitly confirmed; bookmark logic must not be borrowed to allow login return parameters through.
 
@@ -10472,12 +10915,12 @@ The file picker's `accept`, extensions, declared types, and size hints are only 
 Reading originals, thumbnails, and previews each requires checking principal, tenant, version, and authorization, with check results bound to the specific version's bytes. Responses and presentation must satisfy:
 
 - **Response headers**: `Content-Type` is determined by the server from validation results, with `X-Content-Type-Options: nosniff`; original and active-content downloads carry `Content-Disposition: attachment` (filename encoded and cleaned); preview document responses carry a CSP sandbox, and the two forms are not equivalent — choose by what the preview contains: `Content-Security-Policy: sandbox` adds sandbox restrictions only and does not limit subresource loading; `default-src 'none'; sandbox` additionally blocks every subresource and suits converted previews that need none (a preview containing images or styles would be emptied by it, so do not apply it blindly). Untrusted content must not be presented inline as `text/html` on the application origin.
-- **Sandbox form**: for active content such as HTML and SVG, prefer static results after trusted conversion; when embedded preview is truly needed, use an isolated origin (independent domain/subdomain, carrying no application Cookies and not same-origin with the application) plus `<iframe sandbox>`: grant `allow-scripts` alone when scripts truly need to run, but never together with `allow-same-origin` (same-origin content holding both can remove its own sandbox), reviewing and recording each grant. Never write raw files into a same-origin page (`innerHTML`/`document.write`, etc.; see FE-SEC-001).
-- **Short-lived access URLs**: bind principal, tenant, file version, and a single purpose, with short validity, revocability, and invalidation on authorization revocation; long-lived shareable URLs are prohibited, and full URLs must not be recorded in logs/telemetry (see FE-SEC-002). Local-preview object URLs are reclaimed when the last consumer releases them (see FE-PERF-003).
+- **Sandboxing**: for active content such as HTML and SVG, prefer static results after trusted conversion; when embedded preview is truly needed, use an isolated origin (independent domain/subdomain, carrying no application Cookies and not same-origin with the application) plus `<iframe sandbox>`: grant `allow-scripts` alone when scripts truly need to run, but never together with `allow-same-origin` (same-origin content holding both can remove its own sandbox), reviewing and recording each grant. Never write raw files into a same-origin page (`innerHTML`/`document.write`, etc.; see FE-SEC-001).
+- **Short-lived access URLs**: bind principal, tenant, file version, and a single purpose, with short validity, revocability, and invalidation on authorization revocation; long-lived shareable URLs are prohibited, and full URLs must not be recorded in logs/telemetry (see FE-SEC-009). Local-preview object URLs are reclaimed when the last consumer releases them (see FE-PERF-003).
 
 ### Rationale and typical failure consequences
 
-After an attachment is replaced, old check results may be applied to new bytes. Even if the detail interface rejects access, an unauthenticated preview URL may keep exposing the file.
+After an attachment is replaced, old check results may be applied to new bytes. Even if the detail API rejects access, an unauthenticated preview URL may keep exposing the file.
 
 ### Positive example
 
@@ -10513,7 +10956,7 @@ Review vendor code, data flows and failure behavior before loading it in a privi
 
 ### Requirements
 
-First list the pages, storage, and network the script can read, and verify whether it can be changed to minimum-field events or a restricted frame. A third-party script loaded in the same page has the same privileges as first-party scripts: it can read the DOM and storage and send requests with the page origin, so "limiting privileges" cannot be achieved by agreement; it requires isolation — prefer minimum-field event forwarding, next a cross-origin `iframe sandbox` (grant `allow-scripts` alone when the script truly needs to run, but never together with `allow-same-origin`: same-origin content holding both can remove its own sandbox). Permissions Policy can only supplement an iframe embedding by narrowing powerful features (camera, geolocation); it cannot narrow a same-page third-party script's ability to read the DOM and storage or send requests, so never treat it as isolation for same-page scripts. When a same-page script is truly needed, review it to the same standard as same-origin code. Load lazily per the authorization policy, and stop collection and forwarding on refusal or withdrawal. Make clear the source of downstream scripts actually executed.
+First list the pages, storage, and network the script can read, and verify whether it can be changed to minimal-field events or a restricted frame. A third-party script loaded in the same page has the same privileges as first-party scripts: it can read the DOM and storage and send requests with the page origin, so "limiting privileges" cannot be achieved by agreement; it requires isolation — prefer minimal-field event forwarding, next a cross-origin `iframe sandbox` (grant `allow-scripts` alone when the script truly needs to run, but never together with `allow-same-origin`: same-origin content holding both can remove its own sandbox). Permissions Policy can only supplement an iframe embedding by narrowing powerful features (camera, geolocation); it cannot narrow a same-page third-party script's ability to read the DOM and storage or send requests, so never treat it as isolation for same-page scripts. When a same-page script is truly needed, review it to the same standard as same-origin code. Load lazily per the authorization policy, and stop collection and forwarding on refusal or withdrawal. Make clear the source of downstream scripts actually executed.
 
 After authorization is withdrawn, an already-loaded script cannot truly be unloaded: stop collection, clear queues and listeners, delete/disable via the vendor API, and when you cannot confirm it has fully stopped, require a page refresh before counting withdrawal as effective, recording the residual handling. CSP `script-src` (including nonce/strict-dynamic) and Trusted Types serve as defense in depth, limiting executable sources and dangerous sinks.
 
@@ -10557,7 +11000,7 @@ When an essential service such as payments is unavailable, explicitly block the 
 
 In a test environment, refuse script loading, withdraw authorization, and repeatedly enter and leave the page, checking requests, queues, listeners, and the main flow. After adding an order field, re-check the actual outbound payload.
 
-This repository integrates no third-party collection service; actual authorization and network behavior need acceptance in the target application.
+This repository integrates no third-party tracking service; actual authorization and network behavior need acceptance in the target application.
 
 ## FE-SEC-007 · Rehearse CSP in report-only mode before enforcing it {#fe-sec-007}
 
@@ -10569,7 +11012,7 @@ Roll out a Content Security Policy in report-only mode with a working reporting 
 
 Picture an existing site getting its first CSP, or an old policy being tightened. Enforce it cold and you may block your own scripts, fonts, API calls, and third-party widgets in one go — and you'll find out from user complaints. Rehearse first, then enforce, in four steps.
 
-1. **Start in report-only mode, and make sure reports actually go somewhere.** Send the candidate policy as `Content-Security-Policy-Report-Only` and declare where violations should be posted: define an endpoint name in the `Reporting-Endpoints` header and reference it with `report-to <name>` in the policy. During the transition you can also keep the deprecated `report-uri <URL>` for browsers that don't support `report-to` yet; browsers that do support `report-to` ignore `report-uri`, and the two produce different payload formats, so your collector has to parse both. A report-only policy with no reporting directive does nothing at all — it neither blocks nor reports. The report-only header can't be delivered in a `<meta>` element, and the `sandbox` directive is ignored in report-only mode (it doesn't even produce reports), so you can't rehearse sandboxing that way; `frame-ancestors` only reports during observation and starts actually blocking embedding on switch day, so both need separate handling at the switch (step 3). Govern the report endpoint itself, too: rate-limit it against flooding, redact `documentURL`/`blockedURL` — which can carry sensitive query strings — per `FE-SEC-002` with a retention limit, and never auto-allowlist anything based on reports. Report-only mode protects nothing; don't tell anyone the site is "protected by CSP" while you're still only watching.
+1. **Start in report-only mode, and make sure reports actually go somewhere.** Send the candidate policy as `Content-Security-Policy-Report-Only` and declare where violations should be posted: define an endpoint name in the `Reporting-Endpoints` header and reference it with `report-to <name>` in the policy. During the transition you can also keep the deprecated `report-uri <URL>` for browsers that don't support `report-to` yet; browsers that do support `report-to` ignore `report-uri`, and the two produce different payload formats, so your collector has to parse both. A report-only policy with no reporting directive does nothing at all — it neither blocks nor reports. The report-only header can't be delivered in a `<meta>` element, and the `sandbox` directive is ignored in report-only mode (it doesn't even produce reports), so you can't rehearse sandboxing that way; `frame-ancestors` only reports during observation and starts actually blocking embedding on switch day, so both need separate handling at the switch (step 3). Govern the report endpoint itself, too: rate-limit it against flooding, redact `documentURL`/`blockedURL` — which can carry sensitive query strings — per `FE-SEC-009` with a retention limit, and never auto-allowlist anything based on reports. Report-only mode protects nothing; don't tell anyone the site is "protected by CSP" while you're still only watching.
 2. **Judge the observation period by coverage, not by days on a calendar.** It has to cover the main page templates, the signed-in flows, and the low-traffic paths that still matter — payment, password reset, file upload. If natural traffic won't get you there on a quiet site, fill the gaps with automated crawls or manual walkthroughs. Sort every report into a bucket and act accordingly: your own resource missing from the policy means fix the code or add the narrowest source that covers it; a legitimate third-party dependency gets the smallest directive that works, after the review in FE-SEC-006; noise from browser extensions and injected tooling gets logged and filtered, never allowlisted. **Never silence reports by adding `'unsafe-inline'`, `'unsafe-eval'`, or `*`** — that turns the policy into decoration. A report that smells like a real injection (a script from a domain nobody recognizes, a strange `blockedURL`) is a security incident, not something to revisit after the observation period.
 3. **When you enforce, change the header name, not the policy.** Once the observation holds up, move the exact same string from `Content-Security-Policy-Report-Only` to `Content-Security-Policy`, keep the reporting directives in place, and keep collecting violations (the `disposition` field flips from `report` to `enforce`, which tells the phases apart). Have the rollback ready and rehearsed before you switch: one release should be enough to fall back to report-only or to the previous enforced policy. Don't sneak directive changes into the same release as the switch — if something breaks, you won't know whether enforcement itself or the new directive did it. The exception is directives observation cannot rehearse: a policy containing `sandbox` must not go fully live by header rename alone — the sandbox restrictions were ignored throughout observation and act on the page for the first time on switch day, so verify their effect on previews and plugins under enforcement in staging first, or switch in stages (enforce the version without `sandbox`, then add `sandbox` in its own round). The same goes for `frame-ancestors`: confirm the list of legitimate embedders before switching.
 4. **Tighten in later rounds of report-only.** Leave the enforced policy alone and send the stricter candidate — dropping a CDN origin, say, or moving to nonce plus `'strict-dynamic'` — as a report-only header alongside it, then repeat steps 2 and 3. Browsers evaluate each policy independently: the enforced one blocks, the report-only one just reports. That's exactly what makes gradual tightening workable. If you use nonces, generate a fresh random one per response and never reuse it; a nonce baked into the template is no nonce at all.
@@ -10620,13 +11063,125 @@ Check the HTML response headers across templates in staging or production, confi
 
 This repository has no production site or report collector, so report delivery rates, browser differences, and the effect of switching have to be verified in the target application. Browser support for `report-to` was not tested here; the compatibility picture follows MDN as of the verification date.
 
+## FE-SEC-008 · Explicitly declare rel="noopener noreferrer" when opening external links in a new window {#fe-sec-008}
+
+**Level**: Recommended · **Domain**: SEC
+
+Protect external target="_blank" links and window.open calls with an explicit rel="noopener noreferrer" (or the noopener,noreferrer feature string) instead of relying on implicit browser defaults.
+
+### Requirements
+
+1. **Hold the new-window external-link boundary**:
+   - Modern HTML links' `_blank` usually already has implicit `noopener` behavior. To make the policy explicit for older hosts and control referrer passing, this handbook adopts a stricter explicit convention.
+   - All `<a>` links using `target="_blank"` to open external sites should explicitly declare `rel="noopener noreferrer"`;
+   - When opening an external address with `window.open(url, '_blank', 'noopener,noreferrer')`, likewise pass `noopener,noreferrer` explicitly, both preventing the external site from manipulating the source page through `window.opener` in older host environments and avoiding leaking potentially sensitive information in the current page path or query parameters through `Referer`. Note that with `noopener`, `window.open` returns `null` and the caller cannot get the new window handle; do not judge opening failure from this or write further `opener` collaboration logic.
+
+### Rationale and typical failure consequences
+
+An external-site link that omits `rel="noopener noreferrer"` can leak business context possibly attached to the source page URL through `Referer`, or cause reverse tabnabbing in old embedded WebViews: the external site navigates the source page to a look-alike login page through `window.opener`, and the user returning to the original tab can hardly notice.
+
+### Positive example
+
+```html
+<!-- Links opening external sites in a new window explicitly declare rel="noopener noreferrer" -->
+<a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
+  View external security documentation
+</a>
+```
+
+```ts
+// window.open likewise passes the feature string explicitly; with noopener it
+// returns null, which must not be judged as failure
+export function openExternalReference(url: string): void {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+```
+
+### Negative example
+
+```html
+<!-- Violation: an external new-window link without an explicit rel="noopener noreferrer" -->
+<a href="https://partner.example/report" target="_blank">Open the partner page</a>
+```
+
+### Exceptions and non-applicability
+
+- Only in same-site popup scenarios that explicitly need `window.opener` bidirectional communication with strict same-origin `origin` validation may `noopener` be exempted after security review; no cross-site external link should omit `rel="noopener noreferrer"`.
+- Same-origin in-site links opening in a new window do not require `noreferrer`, but declaring it explicitly is harmless and a uniform form is easier to review.
+
+### Verification and coverage boundaries
+
+- **Static check slice (`static`, `partial`)**: `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately) is blocked by selectors, with paired fixtures in `fixtures/lint/`; elements with `{...spread}` pass.
+- **Manual-review boundary (`manual`)**: `window.open` feature strings, dynamically assembled `rel` values, and `origin` validation for same-origin collaboration exemptions cannot be checked and need review. This repository's checker blocks at `error`, stricter than this rule's Recommended level.
+
+## FE-SEC-009 · Never emit credential material in frontend logs, error reports, or diagnostics {#fe-sec-009}
+
+**Level**: Mandatory · **Domain**: SEC
+
+Redact Authorization, Cookie and other credentials from client logs, telemetry and diagnostic exports; record only allowlisted error codes, field names and public trace identifiers.
+
+### Requirements
+
+The Node side of this rule covers only BFF/server-route code shipped with the front end and its log surface; log governance inside a pure back-end service is out of scope here and governed by back-end standards.
+
+1. **Mandatory redaction in front-end logs, error reporting, and diagnostic output**:
+   - Browser console logs, global exception-monitoring telemetry, network-interceptor diagnostic logs, and test export artifacts **must never output or report `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization`, private API Keys, passwords, one-time token plaintext, or full URL query strings containing credentials**;
+   - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). Split by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
+
+**Failure evidence also has data boundaries.** For form failures, record only allowed error codes, field names, and publicly shareable trace identifiers. Directly copying request bodies, signed download addresses, whole exceptions, or preview screenshots may carry input content into tickets and persistent logs.
+
+### Rationale and typical failure consequences
+
+When wrapping request error reporting, serializing the whole `Request` / `headers` object directly to a third-party monitoring platform lands large numbers of online users' `Authorization` Bearer tokens and `Cookie`s in plaintext in the log system; log access is usually far broader than production database access, so one log leak equals a bulk credential leak, remediable afterwards only by rotation.
+
+### Positive example
+
+```ts
+// Log only permitted actions and status codes; do not copy request headers, raw errors, or response bodies.
+export function checkoutDiagnostic(response: Response) {
+  return { action: 'createCheckout', status: response.status };
+}
+
+// When the header shape is needed for debugging, redact item by item before output.
+const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'set-cookie', 'proxy-authorization']);
+export function redactedHeaders(headers: Headers): Record<string, string> {
+  const out: Record<string, string> = {};
+  headers.forEach((value, name) => {
+    out[name] = SENSITIVE_HEADERS.has(name.toLowerCase()) ? '[REDACTED]' : value;
+  });
+  return out;
+}
+```
+
+### Negative example
+
+```ts
+export function reportOutboundFailure(requestHeaders: Headers): void {
+  // Violation: printing raw request headers containing Authorization / Cookie
+  // directly to the console or a remote error log
+  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));
+}
+```
+
+### Exceptions and non-applicability
+
+- No business exemptions are allowed for prohibiting authentication credential plaintext in front-end logs and telemetry; if any real credential ever mistakenly entered a log, telemetry, or public document, remove it immediately and rotate the secret.
+- Recording only error codes, field names, and publicly shareable trace identifiers is not an exemption but the normal form this rule requires.
+
+### Verification and coverage boundaries
+
+Fill query parameters and forms with recognizable fictitious markers and make the request fail. Check the console, telemetry payloads, and exported error reports; the markers should not appear in unauthorized places. Test samples must not come from real users.
+
+- **Manual-review boundary (`manual-only`)**: log redaction cannot be checked by a static checker, and this repository has no built-in secret scanner for arbitrary business repositories.
+- **Acceptance checks (recommended)**: business repositories should include client log-redaction unit tests and CI secret scanning in pre-delivery checks.
+
 # Chapter 16 · Node.js Frontend Environment, Package Management, Build, and Dependencies
 
 ## FE-ENG-001 · Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs {#fe-eng-001}
 
 **Level**: Mandatory · **Domain**: ENG
 
-Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, and forbid --force or --legacy-peer-deps to mask incompatibilities.
+Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, forbid --force or --legacy-peer-deps to mask incompatibilities, and keep framework toolchain versions inside their official compatibility matrix (for example Angular 22).
 
 ### Requirements
 
@@ -10635,13 +11190,15 @@ Declare explicit supported Node.js LTS and package manager compatibility ranges,
    - Broad ranges without an upper major-version bound (such as `>=20.0.0` or `>=24.15.0`) are prohibited, so an unsupported runtime or a future breaking major version does not slip through by default; this prohibition also applies to `engines.npm` (and equivalent package-manager constraints) — `"npm": ">=11.0.0"` without an upper bound does not comply, write a bounded range such as `"npm": "^11.0.0"`.
 2. **Commit and maintain a single authoritative lockfile**:
    - Each independently installed project root must commit exactly one authoritative lockfile matching the chosen package manager (one of `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`);
-   - Do not mix multiple lockfiles in the same directory, and do not add the lockfile to `.gitignore`. A pure library package published externally likewise commits a lockfile for its own CI reproducible verification; its external compatibility range is expressed by the union of `engines`, and the lockfile must not be omitted on the grounds that it is a pure library.
+   - Do not mix multiple lockfiles in the same directory, and do not add the lockfile to `.gitignore`. A library-only package published externally likewise commits a lockfile so its own CI builds are reproducible; its external compatibility range is expressed by the union of `engines`, and being library-only is no reason to omit the lockfile.
 3. **Ensure reproducible builds through a clean-install command**:
    - CI/CD pipelines, release builds, and cross-machine reproduction environments must use a clean-install command that strictly follows the lockfile and does not rewrite it (such as `npm ci`, `pnpm install --frozen-lockfile`, or `yarn install --immutable`);
    - When `package.json` and the lockfile are out of sync, the install step must be made to error out directly and be fixed, rather than silently re-resolving the dependency tree in CI.
 4. **Strictly prohibit using `--force` or `--legacy-peer-deps` to mask dependency conflicts**:
    - On encountering `ERESOLVE`, incompatible peerDependencies versions, or a Node version mismatch, the real version matrix of the conflicting packages must be checked and the problem thoroughly resolved by upgrading, downgrading, replacing the dependency, or isolating it as an independent sub-project;
    - **Using `--force` or `--legacy-peer-deps` to forcibly bypass a conflict in local install scripts, CI configuration, the README, or agent automation commands is prohibited, as is silently enabling it via `legacy-peer-deps=true` (or equivalent) in `.npmrc`**.
+
+5. **Observe the framework's official toolchain compatibility matrix**: projects adopting Angular `22.x` must pin the runtime environment and compiler versions inside the officially supported ranges — Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`, TypeScript `>=6.0.0 <6.1.0`, and RxJS `^6.5.3 || ^7.4.0` — avoiding hidden metadata-generation or incremental-compilation errors from incompatible compiler versions. Matrix values follow the registered official Version compatibility page; re-check them when upgrading the major version and do not copy them to other major versions. Other frameworks likewise follow their own official compatibility matrices, checked together with the `engines` intersection in point 1.
 
 **First find the installation boundary.** From the actual CI working directory, search upward for the package-manager declaration and the workspace root. A shared workspace is usually managed by the root lockfile. Independently installed sample projects may each have their own lockfile. On seeing multiple lockfiles, first check the install commands and ownership to avoid deleting the wrong one.
 
@@ -10722,82 +11279,47 @@ git ls-files "*lock*"
 npm install --legacy-peer-deps
 ```
 
-The negative example above simultaneously violates four baselines: an `engines.node` without an upper major-version bound lets through unsupported non-LTS versions; mixing dual lockfiles destroys the single source of truth for dependencies; `npm install` in CI permits transitive dependencies to drift; and `--legacy-peer-deps` / `--force` mask the real version incompatibility.
+The negative example above breaks four rules at once: an `engines.node` without an upper major-version bound lets through unsupported non-LTS versions; mixing dual lockfiles destroys the single source of truth for dependencies; `npm install` in CI permits transitive dependencies to drift; and `--legacy-peer-deps` / `--force` mask the real version incompatibility.
 
 ### Exceptions and non-applicability
 
 - A publicly released general-purpose tool library or framework plugin may declare in `engines.node` an explicit union of multiple supported LTS major versions (such as `^22.22.0 || ^24.15.0`), but open-ended ranges without an upper bound are prohibited, and its own CI must still verify with a lockfile clean install.
 - A legacy sub-project independently isolated in the repository for historical reasons may retain an independent `package.json` and a single lockfile in its subdirectory, but it must not be mixed with the root directory's or another package manager's lockfile.
 - Using `--force` or `--legacy-peer-deps` to mask dependency incompatibility has **no exception**.
+- **Non-Angular-22 major versions**: Node/TypeScript version requirements for other Angular major versions should be checked against the corresponding version's official documentation; do not apply the Angular 22 ranges directly.
 
 ### Verification and coverage boundaries
 
 In an independent checkout, change a direct dependency to a range not satisfied in the lock. An npm project running `npm ci` should exit non-zero with the lockfile unchanged. Use a matching manifest as the control. This command rebuilds the dependency directory, so avoid destructive experiments on a workspace in use.
 
-- **Static-check slice (`static`, `partial`)**: `scripts/check-engines-lockfile.mjs` checks three mechanically decidable things — `engines.node` is declared and is not an unbounded `>=` range, exactly one lockfile sits in the directory, and `scripts` contain no `--force`/`--legacy-peer-deps` — and is run for real against the repository root; directory fixtures are in `fixtures/lint/` (materialized from `.fixture` suffixes before running). The checker does not judge LTS status or range semantics: forms such as `*`, `>=20.0.0 || >=22.0.0`, `>=20.0.0 <99`, and `^18.0.0` (already EOL) all pass it, and it does not check the `engines.npm` upper bound or forced-install parameters in `.npmrc`/CI/README either — those need manual review.
+- **Static-check slice (`static`, `partial`)**: `scripts/check-engines-lockfile.mjs` checks three mechanically decidable things — `engines.node` is declared and is not an unbounded `>=` range, exactly one lockfile sits in the directory, and `scripts` contain no `--force`/`--legacy-peer-deps` — and is run for real against the repository root; directory fixtures are in `fixtures/lint/` (materialized from `.fixture` suffixes before running). The checker does not judge LTS status or range semantics: forms such as `*`, `>=20.0.0 || >=22.0.0`, `>=20.0.0 <99`, and `^18.0.0` (already EOL) all pass it, and it does not check the `engines.npm` upper bound or force-install flags in `.npmrc`/CI/README either — those need manual review.
 - **Manual-review boundary (`manual`)**: dependency-matrix intersection calculation and semantic review of CI pipeline scripts still need a human.
 - During review and handoff, check `engines.node` / `packageManager` in `package.json`, the lockfile list in repository version control, the CI workflow install command, and the actual log of re-running `npm ci` (or the corresponding package manager's frozen-lockfile install command) in a clean environment.
 
-## FE-ENG-002 · Separate build targets, runtime capabilities, and env boundaries {#fe-eng-002}
+## FE-ENG-002 · Separate build targets, runtime capabilities, and the tested scope {#fe-eng-002}
 
 **Level**: Recommended · **Domain**: ENG
 
-Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, and keep server secrets out of public client build env vars. Dependency evaluation is governed by FE-ENG-003.
+Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline. Public env-var secrets are governed by FE-SEC-002 and dependency evaluation by FE-ENG-003.
 
 ### Requirements
 
 1. **Strictly distinguish build compilation targets, runtime capabilities, and the actually tested scope**:
-   - A **build compilation target** (such as TypeScript `target`, Vite `build.target`, or a CSS downgrade target) only controls source-syntax downgrading and **usually does not automatically inject runtime polyfills for missing browser Web APIs or new standard-library methods**;
+   - A **build compilation target** (such as TypeScript `target`, Vite `build.target`, or a CSS transpilation target) only controls syntax transpilation and **usually does not automatically inject runtime polyfills for missing browser Web APIs or new standard-library methods**;
    - When choosing browser runtime APIs and CSS features, refer to **Web Platform Baseline** to assess support status: prefer `Widely Available` features; for `Newly Available` or experimental capabilities, runtime feature detection and graceful degradation must be explicitly implemented, or a controlled polyfill introduced after assessment;
    - Never claim that "configuring `chrome111` / `firefox114` / `safari16.4` build targets" means "actually tested and passing on all of the above browsers".
-2. **Strictly guard the boundary between client public environment variables and server credentials**:
-   - The delivery timing of public-prefix environment variables must be checked per framework; not all mechanisms may be written as build-time inlining: Vite `VITE_*` and Next.js `NEXT_PUBLIC_*` are substituted into client assets at production build time; Nuxt 4 `runtimeConfig.public` can be overridden at server runtime by `NUXT_PUBLIC_*` and is made public with the page payload, while pre-rendered static files are fixed at generation time; SvelteKit 3 declares variables with `public: true` through `defineEnvVars` and then reads them from `$app/env/public`, where `static: true` is inlined at build time and default dynamic variables are read at application runtime; **whenever they are delivered, only non-sensitive public configuration may be stored** (such as a public API root path, a public site identifier, or a feature switch);
-   - Never deliver a third-party private API Key, a signing secret, an administrator Token, or internal database connection information through client public variables, and a default secret fallback must not be hard-coded in source either; sensitive calls must be completed by a controlled server or BFF proxy.
+2. **For the public environment-variable and secret boundary, see the main rule FE-SEC-002**: delivery timing of public variables and the ban on secrets in them are governed uniformly by FE-SEC-002; this rule does not repeat those requirements.
 3. **For third-party dependency assessment, see the main rule FE-ENG-003**: the necessity, licensing, maintenance, install scripts, transitive dependencies, and bundle-size assessment for adding/upgrading dependencies are all carried out and recorded under FE-ENG-003; this rule does not repeat those requirements, to avoid maintenance drift in two places.
 
 ### Rationale and typical failure consequences
 
 - **Confusing compilation targets with runtime capabilities**: calling a newer Web API in source (for example certain new standard collection methods or experimental DOM APIs) builds successfully, but an older supported browser throws a `TypeError` directly at runtime, causing a blank core page;
-- **Environment variables crossing the boundary and leaking credentials**: after a developer, for convenience, adds a `VITE_` or `NEXT_PUBLIC_` prefix to a private credential, the secret is published publicly to the CDN with `assets/*.js`, and any user opening developer tools can extract it and abuse the quota or intrude into the backend;
 - **Disordered dependency bloat and supply-chain risk**: introducing, for a few lines of simple formatting or validation logic, a package that has not been updated for years, has unclear licensing, or carries dozens of deep transitive dependencies significantly increases initial-load JS size, slows the build, and expands the security-vulnerability and compliance risk surface.
 
 ### Positive example
 
 ```ts
-// 1. Clearly isolate client-public configuration: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
-export interface PublicRuntimeConfig {
-  readonly apiBaseUrl: string;
-  readonly appEnv: 'development' | 'staging' | 'production';
-}
-
-export function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {
-  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(apiBaseUrl ?? '');
-  } catch {
-    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
-  }
-  if (
-    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||
-    !parsedUrl.hostname ||
-    parsedUrl.username ||
-    parsedUrl.password
-  ) {
-    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
-  }
-  // appEnv is likewise required: fail explicitly when missing instead of defaulting to development —
-  // silently labeling a production build that forgot the variable as development is worse than an error
-  const rawEnv = env.VITE_APP_ENV?.trim();
-  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
-    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);
-  }
-  // Return the normalized value without a trailing slash (URL.href adds '/' to a pathless base),
-  // so callers building `${apiBaseUrl}/orders` never produce a double slash
-  return { apiBaseUrl: parsedUrl.href.replace(/\/$/, ''), appEnv: rawEnv };
-}
-
-// 2. Runtime feature detection: do not rely on build.target to guess that a browser necessarily has a runtime API
+// Runtime feature detection: do not rely on build.target to guess that a browser necessarily has a runtime API
 export async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {
   const writeText =
     typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'
@@ -10825,48 +11347,39 @@ export async function copyShareLink(url: string): Promise<'copied' | 'manual-fal
 ### Negative example
 
 ```ts
-// Violation 1: putting a private gateway secret in a client-public variable, with a hard-coded default secret when it is missing
-const SECRET_API_KEY = import.meta.env.VITE_INTERNAL_ADMIN_SECRET || 'sk-prod-hardcoded-fallback';
-
-// Violation 2: assuming a modern build.target guarantees the corresponding runtime APIs exist, and calling them with no capability detection
-export async function sendSignedAudit(payload: unknown): Promise<void> {
-  await navigator.clipboard.writeText(JSON.stringify(payload));
-  await fetch('/api/audit', {
-    method: 'POST',
-    headers: { 'X-Admin-Secret': SECRET_API_KEY },
-    body: JSON.stringify(payload)
-  });
+// Violation: assuming a modern build.target guarantees the corresponding runtime APIs exist, and calling them with no capability detection
+export async function copyWithoutDetection(text: string): Promise<void> {
+  await navigator.clipboard.writeText(text);
 }
 ```
 
-The negative example above bakes a private secret in plaintext into the front-end static bundle with a hard-coded backdoor default value, and at the same time does not check the availability of `navigator.clipboard` in the target runtime environment (in a non-secure context or a restricted host it throws a runtime exception directly).
+The negative example above does not check the availability of `navigator.clipboard` in the target runtime environment; in a non-secure context or a restricted host it throws a runtime exception directly.
 
 ### Exceptions and non-applicability
 
 - An application running only in a controlled intranet fixed-kernel container (such as an internal desktop shell with a clearly locked version number) may use the corresponding runtime APIs according to the actually tested fixed kernel version, but the applicable host restriction must still be noted in the architecture documentation.
-- Sensitive-credential isolation for a public client is a security baseline; a server private key must not be injected into front-end public environment variables for development convenience.
 - Pure build-time Node development dependencies do not count toward the initial browser bundle size, but their open-source license, Node compatibility range, and supply-chain source reliability must still be checked.
 
 ### Verification and coverage boundaries
 
-- **Manual review only (`manual-only`)**: whether build-target declarations match actual runtime capabilities, whether public environment-variable semantics involve secrets, and third-party package maintenance health and license business fit cannot be automatically judged by a generic syntax linter.
-- It is recommended to control this jointly through the PR dependency-review checklist, sensitive-keyword searching of build artifacts, and real browser runtime tests.
+- **Manual review only (`manual-only`)**: whether build-target declarations match actual runtime capabilities cannot be automatically judged by a generic syntax linter.
+- Real browser runtime tests are recommended as the backstop.
 
 ## FE-ENG-003 · Evaluate dependencies at their installation boundary {#fe-eng-003}
 
 **Level**: Recommended · **Domain**: ENG
 
-Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.
+Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile, and verify framework package-import aliases (such as SvelteKit 3
 
 ### Requirements
 
 Write out the gap to be solved, and first try existing platform capabilities, shared utilities, and already-installed packages. Compare candidates' official sources, maintenance and security advisories, runtime and peer dependencies, install scripts, transitive dependencies, incremental bundle size, and license obligations. Distinguish tools used only for building from code, icons, and fonts delivered with the artifact.
 
-When upgrading, locate lockfile ownership and check direct and transitive changes. Put necessary companion upgrades together and separate unrelated formatting. Save a recoverable known-good combination and verify the actual entry points and artifacts against the changelog. When licensing or the support range is unclear, list the items to be verified before deciding whether distribution is possible.
+When upgrading, locate lockfile ownership and check direct and transitive changes. Framework upgrades must also verify toolchain configuration such as import aliases: SvelteKit 3.x no longer provides `$lib` by default, and continuing to import it without another alias triggers `module_removed_lib`; use relative paths, or confirm `package.json` already contains `"imports": { "#lib/*": "./src/lib/*" }` before using `#lib/*`, and imports must carry a file extension — write `.js` even when the source file is `.ts` (such as `#lib/server/rules-service.js`): without the extension `vite build` passes but `svelte-check` reports the module cannot be found. Scaffolding may configure it for you; do not assume every project has the mapping. Put necessary companion upgrades together and separate unrelated formatting. Save a recoverable known-good combination and verify the actual entry points and artifacts against the changelog. When licensing or the support range is unclear, list the items to be verified before deciding whether distribution is possible.
 
 ### Rationale and typical failure consequences
 
-A development machine continuing to use old dependencies may mask clean-install conflicts. A package used only to format dates may also bring in multiple sets of language resources, change time-zone handling, and increase distribution obligations.
+A development machine continuing to use old dependencies may mask clean-install conflicts; assuming scaffolding already configured import aliases makes imports fail wholesale in another project. A package used only to format dates may also bring in multiple sets of language resources, change time-zone handling, and increase distribution obligations.
 
 ### Positive example
 
@@ -10892,7 +11405,7 @@ Basis: the home page opens on this machine
 
 ### Exceptions and non-applicability
 
-An independent tool experiment may first compare candidates in an isolated environment. Before entering the formal dependency tree, source, support, and licensing still need to be checked.
+An independent tool experiment may first compare candidates in an isolated environment. Before it enters the real dependency tree, source, support, and licensing still need to be checked.
 
 ### Verification and coverage boundaries
 
@@ -10910,11 +11423,11 @@ Build with explicit modes, parse public settings and inspect served files as wel
 
 Record the execution command, the mode, whether variables come from the build or the runtime environment, and their consumers. Parse booleans, numbers, and enums; when a required value is missing or invalid, fail explicitly. Switching the server environment does not rewrite client constants that have already been inlined. When the same bundle is deployed across environments, check the runtime public configuration's loading order, caching, and version.
 
-List pages, chunks, static assets, and Source Maps separately according to the distribution strategy. A private map corresponds to the actual build identifier and stays in a controlled symbolication channel; check the public manifest, old caches, and direct-access results. Using deletion of the reference comment as a basis for confidentiality is prohibited; also check whether the map's `sourcesContent` carries original source text not approved for distribution.
+List pages, chunks, static assets, and Source Maps separately according to the distribution strategy. A private map corresponds to the actual build identifier and stays in a controlled symbolication channel; check the public manifest, old caches, and direct-access results. Do not rely on removing the reference comment to keep a map secret; also check whether the map's `sourcesContent` carries original source text not approved for distribution.
 
 ### Rationale and typical failure consequences
 
-The string `false` is truthy in a conditional judgment. A payment entry point that appears closed in the test environment may be unexpectedly enabled in the production bundle. A map file with its reference hidden may also become public when the whole directory is copied.
+The string `false` is truthy in a condition. A payment entry point that appears closed in the test environment may be unexpectedly enabled in the production bundle. A map file with its reference hidden may also become public when the whole directory is copied.
 
 ### Positive example
 
@@ -10941,7 +11454,7 @@ An open-source project may explicitly permit publishing maps. Even if the source
 
 ### Verification and coverage boundaries
 
-Build three variants — missing value, misspelled value, and explicit false — and check the actual entry point in each. Serve files according to the manifest from an isolated static site, verify that the private map is not delivered, and at the same time restore one test stack trace with the matching build.
+Build three variants — missing value, misspelled value, and explicit false — and check the actual entry point in each. Serve files according to the manifest from an isolated static site, verify that the private map is not delivered, and at the same time symbolicate one test stack trace with the matching build.
 
 You need the actual target pipeline and static hosting in hand for this; type checking cannot verify CDN or map access permissions.
 
@@ -10964,7 +11477,7 @@ Organize frontend code along clear domain and architectural layers with unidirec
 3. **No deep internal-path coupling across modules**:
    - When an external module consumes a target capability, it must import only from the target module's public export entry point. **Never penetrate into the other side's internal directories through deep relative paths** (for example `../../../orders/internal/price-cache.js`).
 4. **No circular dependencies, and control barrel-file side effects**:
-   - Strictly no runtime `A -> B -> A` circular imports between modules; pure type cycles (both directions `import type`, with no runtime edge after compilation) may be exempted, but must be marked in review and must not mix in value imports — a value import in either direction is treated as a runtime cycle. When multiple domain modules need to share interface types or validation logic, sink the shared contract into a common foundation contract module both depend on;
+   - Strictly no runtime `A -> B -> A` circular imports between modules; pure type cycles (both directions `import type`, with no runtime edge after compilation) may be exempted, but must be marked in review and must not mix in value imports — a value import in either direction is treated as a runtime cycle. When multiple domain modules need to share interface types or validation logic, move the shared contract down into a foundation contract module both depend on;
    - Public export entry points prefer explicit named exports (`export { ... }` / `export type { ... }`); avoid stuffing modules with top-level side effects or whole heavy dependency sets indiscriminately via `export *` into a giant single barrel file. Whether `export *` breaks tree-shaking depends on module side-effect declarations and bundler handling and must not be asserted across the board — judge by artifact analysis — while the risks of slowing hot updates and exposing internal APIs always exist.
 
 ### Rationale and typical failure consequences
@@ -11015,12 +11528,12 @@ export function inspectOrderTotal(orderId: string): string {
 }
 ```
 
-The negative example above binds external callers to the internal implementation detail `__rawOrderCache` and simultaneously creates an `orders <-> checkout` bidirectional circular reference; refactoring either side causes chain breakage or initialization-order anomalies.
+The negative example above binds external callers to the internal implementation detail `__rawOrderCache` and simultaneously creates an `orders <-> checkout` bidirectional circular reference; refactoring either side breaks the other side or scrambles initialization order.
 
 ### Exceptions and non-applicability
 
 - Very small single-page tools or teaching demo projects (very few files, no multi-domain division) need not force-split multiple directory layers for formal layering's sake, but should still avoid circular dependencies and implicit global coupling.
-- During governance of a legacy large front-end system, temporary compatibility forwarding exits with `@deprecated` comments may be used to eliminate deep imports in stages, with a clear cleanup deadline.
+- During governance of a legacy large front-end system, temporary compatibility re-export shims marked `@deprecated` may be used to eliminate deep imports in stages, with a clear cleanup deadline.
 - Same-module unit tests may import the module's internal pure functions as needed for white-box boundary testing, but business code should not reuse that internal path.
 
 ### Verification and coverage boundaries
@@ -11039,14 +11552,14 @@ Reference guidance for choosing between a single package, workspaces, or isolate
 1. **Choose the lightest repository topology by real reuse and release boundaries**:
    - **Single standalone project**: for a single business application with no external package publishing or multi-end reuse needs, prefer a single root `package.json` with clear internal module layering (see `FE-ARCH-001`), avoiding premature multi-layer package orchestration;
    - **Workspace (monorepo)**: when multiple front-end applications share the same design system, API contracts, or base utility libraries and need atomic cross-package changes, unified toolchain versions, and integration acceptance, prefer the package manager's native Workspace capability for unified management;
-   - **Independent sub-project isolation**: when one repository contains conflicting framework major versions, mutually exclusive TypeScript or compiler-plugin peer ranges, or subsystems with entirely different lifecycles (such as a new application and a legacy admin slated for decommissioning), isolate installation and builds through independent directories, independent `package.json`, and independent authoritative lockfiles, avoiding forcing conflicting dependencies into the same root dependency tree (this rule is reference-level; see FE-ENG-001 for the forced-install parameter prohibition).
+   - **Independent sub-project isolation**: when one repository contains conflicting framework major versions, mutually exclusive TypeScript or compiler-plugin peer ranges, or subsystems with entirely different lifecycles (such as a new application and a legacy admin slated for decommissioning), prefer isolating installation and builds in independent directories, independent `package.json`, and independent authoritative lockfiles, avoiding forcing conflicting dependencies into the same root dependency tree (this rule is reference-level; see FE-ENG-001 for the forced-install parameter prohibition).
 2. **Legacy architecture rework prefers gradual evolution over blind rewriting**:
    - For legacy front-end projects with high business complexity or continuous iteration, prefer gradual replacement along route entry points, business vertical slices, or independent component boundaries (the strangler pattern), ensuring every stage has a genuinely runnable artifact, an automated regression baseline, and a clear rollback path;
    - Before inventorying hidden business rules and equivalence acceptance cases, avoid big-bang whole rewrites that freeze business requirements for months.
-3. **Settle clear architecture decision boundaries**:
+3. **Record the architecture decision boundaries**:
    - When adjusting repository topology or introducing independent isolation directories, note in the architecture documentation each sub-project's responsibility ownership, its respective verification commands, the shared-contract approach, and the final exit conditions for temporary isolation directories.
 
-Review directory reorganization and behavior changes separately; for a trial split of state ownership for filter conditions from route to request to list, see FE-ARCH-003 — not repeated here.
+Review directory reorganization and behavior changes separately; for a worked example of splitting filter-condition state ownership from route to request to list, see FE-ARCH-003 — not repeated here.
 
 ### Rationale and typical failure consequences
 
@@ -11056,7 +11569,7 @@ Review directory reorganization and behavior changes separately; for a trial spl
 
 ### Positive example
 
-Each workspace should carry its own `verify` script, and a missing one should fail the root verification (do not silently skip with `--if-present`, consistent with FE-GATE-002's stance against false greens; this rule is reference-level, the mandatory anti-false-green requirement is FE-GATE-002); the legacy sub-project's `npm ci` reinstall and verification run separately, with reinstall cost and destructiveness (rebuilding the dependency directory) arranged on their own, not reinstalling on every verification.
+Each workspace should carry its own `verify` script, and a missing one should fail the root verification (do not silently skip with `--if-present`, consistent with FE-GATE-002's guard against false greens; this rule is reference-level, and the mandatory requirement lives in FE-GATE-002); the legacy sub-project's `npm ci` reinstall and verification run separately, with reinstall cost and destructiveness (rebuilding the dependency directory) arranged on their own, not reinstalling on every verification.
 
 ```json
 {
@@ -11139,7 +11652,7 @@ Give route parsing, response validation and visible state transitions explicit o
 
 Answer three questions first. Which information must survive a refresh, which parameters does the server accept, and can the current result still be shown? The route entry point parses shareable conditions, the domain query converts them to API parameters and validates the response, and page state decides result ownership and recovery. The view displays state and emits intent.
 
-When the user actively changes conditions, the page number may be reset. When handling history back navigation, restore according to the target URL; do not trigger another reset write-back. Sensitive drafts do not go into the URL. A small page can complete these responsibilities with functions in the same file.
+When the user actively changes conditions, the page number may be reset. When handling history back navigation, restore according to the target URL; do not trigger another reset write-back. Sensitive drafts do not go into the URL. A small page can cover these responsibilities with functions in the same file.
 
 ### Rationale and typical failure consequences
 
@@ -11211,7 +11724,7 @@ Every close path focuses the first button on the page
 
 ### Exceptions and non-applicability
 
-A single business entry point prefers a local implementation. Move something up only when multiple consumers share a describable behavior contract or unified maintenance is clearly needed.
+For a single business entry point, prefer a local implementation. Move something up only when multiple consumers share a well-defined behavior contract or unified maintenance is clearly needed.
 
 ### Verification and coverage boundaries
 
@@ -11716,7 +12229,7 @@ When delivering front-end changes, an AI Coding Agent **must truthfully distingu
 
 **The sole source for the review and acceptance process is `FE-AGT-006`** (independent review, root-cause numbering, closing conditions, and re-review rules); this rule is responsible only for verification tiering and delivery disclosure and does not repeat the review process. See `FE-GATE-003` for evidence-binding details and `FE-TEST-004` for checking the terminal state of writes. Tier-crossing cases take the highest tier by actual impact: for example, changing only styling but simultaneously changing request parameters or visible-state semantics is T2, not T1; changing only internal computation without changing any visible output or request is T1.
 
-For example, the user first filters by A, then by B. Let B's response arrive first and save the actual return order. The page must retain B's results. Check request parameters, visible rows, the selected item, and subsequent export. If interception is used only to simulate out-of-order arrival, the conclusion is limited to the frontend's response handling.
+For example, the user first filters by A, then by B. Let B's response arrive first and save the actual return order. The page must retain B's results. Check request parameters, visible rows, the selected item, and subsequent export. If interception is used only to simulate out-of-order arrival, the conclusion is limited to the front end's response handling.
 
 ### Rationale and typical failure consequences
 
@@ -11742,7 +12255,7 @@ A filled-in qualified report example (numbers are illustrative; an actual report
 ### Delivery verification summary
 
 - **Verification tier and selection basis**: T2 — changed the filter bar's visible state and request parameters, without involving writes or permissions.
-- **Verification items applicable this time**: `npm run verify:rules` exit code 0 (127 rules); 14 related unit tests passed; in a real browser, filtering A→B with out-of-order release retained B's results on the page and cleared the old error notice.
+- **Verification items applicable this time**: `npm run verify:rules` exit code 0 (128 rules); 14 related unit tests passed; in a real browser, filtering A→B with out-of-order release retained B's results on the page and cleared the old error notice.
 - **Failed items**: none.
 - **Unverified items**: real screen reader not executed (no device); only roles and focus order were checked, and the screen-reading experience is not claimed as verified.
 - **Non-applicable items**: server-side terminal-state read-back not applicable — no writes this round.
@@ -11761,7 +12274,7 @@ The following is a typical violating delivery report example (must not appear):
 - A complete API and CI quality gates are integrated, fully passing WCAG 2.2 certification.
 ```
 
-The above negative example commits multiple serious errors at once: using the build and a single static screenshot to impersonate interaction acceptance, omitting independent formatting and static-check results, exaggerating compile targets into multi-browser tested compatibility, exaggerating DOM attribute checks into full WCAG certification, and exaggerating local offline configuration files into remote CI having actually run and passed.
+The above negative example commits multiple serious errors at once: using the build and a single static screenshot as interaction acceptance, omitting independent formatting and static-check results, exaggerating compile targets into multi-browser tested compatibility, exaggerating DOM attribute checks into full WCAG certification, and exaggerating local offline configuration files into remote CI having actually run and passed.
 
 ### Exceptions and non-applicability
 
@@ -11776,7 +12289,7 @@ The above negative example commits multiple serious errors at once: using the bu
 
 **Level**: Mandatory · **Domain**: AGT
 
-Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems. Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.
+Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems.
 
 ### Requirements
 
@@ -11786,27 +12299,21 @@ Before writing, refactoring, or fixing any front-end business code, an AI Coding
    - First read the target root directory's and sub-projects' `package.json`, the actual lockfile (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` / `bun.lock`), and `engines` / `.nvmrc` / `packageManager`;
    - Strictly follow the project's established package manager and script commands; **do not add third-party dependencies, upgrade major versions, or replace the lockfile without the project owner's explicit approval**.
 2. **Check the framework major version, compilation configuration, and rendering boundaries**:
-   - Read `tsconfig*.json`, build configuration, lint configuration, and real entry source code, and establish the project's framework and version (for example native TypeScript, React, Vue, Angular, Svelte, Next.js App Router, Nuxt, SvelteKit; specific versions are always governed by the target repository's lockfiles, and no version numbers are listed here to avoid expiry misleading), rendering mode (CSR / SSR / SSG), and browser baseline;
+   - Read `tsconfig*.json`, build configuration, lint configuration, and real entry source code, and establish the project's framework and version (for example native TypeScript, React, Vue, Angular, Svelte, Next.js App Router, Nuxt, SvelteKit; specific versions are always governed by the target repository's lockfiles, and no version numbers are listed here, since they would go stale and mislead), rendering mode (CSR / SSR / SSG), and browser baseline;
    - When information is missing, handle it in a conservatively compatible way; do not assume the target environment is the highest version, and do not apply incompatible APIs in old-version or heterogeneous projects.
 3. **Inventory and reuse the existing component library, request wrappers, and design variables**:
    - Before changing UI or adding features, first search the repository's existing base components, form controls, state/API wrappers, and CSS custom properties (design tokens);
-   - **Prefer reusing existing components and design variables; strictly do not introduce a second component library or an additional atomic-CSS framework on your own, or hard-code in business styles a parallel palette and spacing system detached from theme variables**.
+   - **Existing components and design variables must be reused first; never introduce a second component library or an additional atomic-CSS framework on your own, or hard-code in business styles a parallel palette and spacing system detached from theme variables**;
+   - Do not copy a parallel wrapper that only changes the class name or color without checking existing components first (for example, having `SearchInput`, `NewSearchInput`, and `CustomSearchBox` coexist); parallel wrappers cause already-fixed focus management, keyboard support, and `320px` reflow to regress entirely in the newly created component. When a new component is truly needed, state the difference in review (when an existing component lacks the required accessibility semantics or custom interaction and forcing in branches would break its clarity, a dedicated new component is allowed with the non-reuse reason stated).
 4. **Check against the back-end contract**. Trace from the page call to adapters, generated types, and the current API definition, checking permissions, units, null values, enums, and write receipts. On conflict, list both sides' paths and the fields awaiting adjudication; do not secretly fill in default values to make the page look normal.
 5. **Respect workspace and instruction-file boundaries**:
    - Prefer reading the target repository's `AGENTS.md` and configured Agent Skill constraints; before changing anything, check existing workspace diffs and do not overwrite or clean up others' uncommitted code.
 
-**Projects not yet in production maintain only the current baseline (a triggered convention separate from Step-0).** Before enabling, the confirmation process must be followed: confirm with the project owner item by item that the project is not yet formally in production, existing data is disposable, and old versions need not be supported, and record the confirmation conclusion; if any item is unconfirmed or the answer is ambiguous, do not enable it, and observe existing support commitments and gradual evolution (see `FE-ARCH-002`). Mistaken triggering would delete compatibility and migration paths that still need retaining, at high cost; do not enable it on your own based on "it looks like it hasn't launched yet". When the project formally enters production, data must be retained, or new external commitments are added, re-confirm the support and protection scope. Before confirmation, protect the data and do not add compatibility on your own.
-
-- Directly revise current requirements, contracts, models, configuration, initialization definitions, and seeds, allowing breaking adjustments. Update all controlled callers at once. Delete entry points, interfaces, fields, aliases, configuration, protocols and parsing, probing, compatibility branches, dual-read/dual-write, bridges, fallbacks, and runtime structure-filling logic kept only for old versions.
-- Delete cross-version upgrade, migration, backfill, supplementary-entry, takeover, conversion, old-data correction, and old-structure restoration scripts, parameters, commands, dependencies, and entry points. Synchronously clean up all ends, the database, SDKs, generated code, examples, tests, fixtures, mock data, templates, deployment, CI, quality checks, packaging, and deliverables. Delete old samples and cross-version special acceptance; do not retain old implementations through renaming, comments, empty shells, deprecation markers, switches, or archiving.
-- Formal documentation writes only the current design, contracts, operations, and acceptance. Clean up old architecture, migration routes, version comparisons, old-version compatibility matrices, old commands and format descriptions, and their directories and references. No incompatibility statement or deletion list is needed, and subsequent tasks must not require restoration. Retain auditing, operation records, idempotency, permissions, transactions, key rotation, retries, compensation, and same-version recovery needed by current business; strictly do not weaken functionality, security, or assertions.
-- Check source code, call chains, and actual artifacts, and verify by impact: clean first install, current seeds, same-version interruption recovery, duplicate protection, illegal-input rejection, and business terminal state; there is no need to verify old-version upgrades or imports. Clearing databases, deleting volumes, deleting external materials, rewriting Git history, and actual rebuilding require separate authorization. First check the target, ownership, users, and impact; on encountering real data, shared resources, or unclear ownership, stop the corresponding operation. Installers must not clear data by default.
-
-Judge the frontend by business version. For example, when retiring a form field not yet in production, check the form, requests, generated client, mock data, and final build bundle. Browser support scope, accessibility requirements, and offline data still in use must be checked separately.
+**Use one real task to decide the scope of reuse.** When asked to "add a delete confirmation to the detail page", first find the existing dialog on the list page and check title association, the dangerous action, duplicate-submission prevention while waiting, retention on failure, and focus return on close. If only the button text differs, pass in the copy. If different permissions or partial success in a batch are needed, put the business branching at the call site. The triggered convention for projects not yet in production to maintain only the current baseline is covered by `FE-AGT-007`, separate from Step-0; do not enable it on a guess.
 
 ### Rationale and typical failure consequences
 
-If an AI agent skips the environment check and generates code directly from a "common template", it easily creates hard-to-clean engineering pollution:
+If an AI agent skips the environment check and generates code directly from a "common template", it easily leaves a mess that is hard to clean up:
 
 - Arbitrarily introducing Tailwind class names or large inline styles in a project driven by native CSS variables, forming two mutually conflicting theme systems and breaking dark mode across the board and responsive breakpoints;
 - Running `npm install` directly in a repository using `pnpm-lock.yaml`, introducing a conflicting `package-lock.json` and polluting the workspace;
@@ -11862,7 +12369,7 @@ The above negative example, without checking the repository's current state, int
 
 - A brand-new blank repository (with no `package.json`, components, or design variables yet) may create the initial tech stack and design-variable baseline after confirming the selection with the project owner.
 - A tech-stack upgrade or design-system migration task formally authorized by the project owner may introduce the target new system within the authorization boundary and retire the old system as planned, but must still verify the current state before acting and write out the migration scope clearly.
-- Maintaining only the current baseline for a not-yet-deployed project is a triggered arrangement, not a default exception: before enabling it, confirm item by item that the project is not yet formally deployed, existing data may be discarded, and old versions need not be supported, and record the conclusion; if any item is unconfirmed or ambiguous, do not enable it and follow existing support commitments and gradual evolution.
+- Maintaining only the current baseline for a project not yet in production is a triggered convention, not a default exception; see `FE-AGT-007`. Do not enable it before item-by-item confirmation.
 
 ### Verification and coverage boundaries
 
@@ -11878,33 +12385,33 @@ Require AI-generated frontend interfaces to wire genuine event handlers and stat
 
 When generating, completing, or redesigning a front-end user interface, an AI Coding Agent must deliver a complete implementation that is **genuinely runnable, complete in its state handling, keyboard-reachable, and restrained in copy**:
 
-1. **No actionless buttons or fake saves**:
-   - Every button, form submission, filter, reset, and close control presented in the interface must lead to a verifiable result. First check native default behavior, delegated handlers, and framework actions; do not conclude solely from an element having no explicit event attribute. **Do not deliver actionless buttons with no bound event, an empty function `() => {}`, only a `console.log`, or forever stuck at `TODO`**;
-   - Write operations such as save, submit, and delete may be marked finally successful only after a real asynchronous request or persistence returns a successful result. An optimistic interface must distinguish pending confirmation, rejected, and unknown outcome; **strictly do not pop up a "Saved successfully" notice without initiating a real request or while ignoring a failure response**. If a feature currently has no backend or data-source support, do not render a button that pretends to work.
+1. **No dead buttons or fake saves**:
+   - Every button, form submission, filter, reset, and close control presented in the interface must lead to a verifiable result. First check native default behavior, delegated handlers, and framework actions; do not conclude solely from an element having no explicit event attribute. **Do not deliver dead buttons with no handler bound, an empty function `() => {}`, only a `console.log`, or forever stuck at `TODO`**;
+   - Write operations such as save, submit, and delete may be reported as successful only after a real asynchronous request or persistence returns a successful result. An optimistic interface must distinguish pending confirmation, rejected, and unknown outcome; **strictly do not pop up a "Saved successfully" notice without initiating a real request or while ignoring a failure response**. If a feature currently has no backend or data-source support, do not render a button that pretends to work.
 2. **Fully cover the five interface states**:
-   - For flows involving data fetching, filtering, or asynchronous submission, check the five states item by item, fully implement the business-reachable states and transitions, and explain non-applicable items:
+   - For flows involving data fetching, filtering, or asynchronous submission, check the five states item by item, fully implement every state and transition the flow can actually reach, and explain non-applicable items:
      - **Loading**: clearly indicate loading is in progress, preventing duplicate mistaken submission or feedback-free freezing;
      - **Ready**: accurately present the target data and primary operations;
-     - **Empty**: distinguish "no matching results under the current conditions" from "the business has no data yet", and provide clear guidance such as clearing filters or creating new;
+     - **Empty**: distinguish "no matching results under the current conditions" from "there is no data yet", and provide clear guidance such as clearing filters or creating new;
      - **Error**: clearly state a summary of the failure reason, do not disguise it as an empty list, and preserve necessary input/filter context as far as possible;
      - **Recovery**: provide a retry or condition-reset button that does not require refreshing the whole page, and thoroughly clear the old error notice after successful recovery.
 3. **Built-in basic keyboard accessibility and reasonable focus**:
    - Core interactions prefer native `<button type="submit|button|reset">`, `<a href>`, and form controls with explicitly associated `<label>`s, ensuring natural `Tab` navigation, `Enter`/`Space` activation, no keyboard traps, and a visible `:focus-visible` focus outline;
    - Choose `role="status"`, `role="alert"`, or equivalent semantics by urgency to expose asynchronous loading, save results, and error notices, and state updates must not gratuitously preempt the focus the user is typing or browsing with.
-4. **Maintain de-decorated functional copy**:
+4. **Keep copy functional, not decorative**:
    - UI copy serves only clear tasks, field meanings, operation consequences, state changes, and error recovery;
    - Delete piled-up marketing slogans, repetitive subtitles, meaningless badges, and "congratulations/ultimate experience" filler; do not mask poor layout or vague button naming by continually appending lengthy explanatory text.
 
-5. **Distinguish real results from demo data**. When an API is not connected, clearly label the sample source, covered branches, and missing capabilities. After a request failure, do not backfill fixed rankings, inventory, or transaction records to impersonate real-time results. A demo switch must not quietly change the production environment's failure path. Show states only when the task has the corresponding state; for example, a single save need not fabricate an "empty list", and recovery can be the action of returning from error to loading and then entering the ready or empty state.
-6. **Review comments must give the operation and consequence**. For example, "at 320 pixels the confirm key is obscured and unreachable by keyboard" is reproducible. A mere preference for another card style should be listed as a suggestion. Check existing components, themes, and mobile constraints, and retain necessary units, fees, risks, and undo conditions.
+5. **Distinguish real results from demo data**. When an API is not connected, clearly label the sample source, covered branches, and missing capabilities. After a request failure, do not backfill fixed rankings, inventory, or transaction records to pass off as real-time results. A demo switch must not quietly change the production environment's failure path. Show states only when the task has the corresponding state; for example, a single save need not fabricate an "empty list", and recovery can be the action of returning from error to loading and then entering the ready or empty state.
+6. **Review comments must give the operation and consequence**. For example, "at 320 pixels the confirm button is covered and unreachable by keyboard" is reproducible. A mere preference for another card style should be listed as a suggestion. Check existing components, themes, and mobile constraints, and retain necessary units, fees, risks, and undo conditions.
 
 ### Rationale and typical failure consequences
 
 The most common quality trap in AI interface generation is "looks good at first glance, collapses on use":
 
 - The interface is full of buttons such as "Export CSV", "Save preferences", and "Advanced filters" that do nothing when clicked, or clicking "Save" uses `setTimeout` to fake success and all data is lost after refreshing the page;
-- Only the "happy path" when data returns normally is implemented; once the API returns an empty array or `500`, the page either white-screens with an error or is permanently stuck on a skeleton screen with no retry entry point;
-- Using `<div onClick>` to impersonate buttons and disabling the focus border makes operation completely impossible for keyboard and assistive-technology users; at the same time, large amounts of hollow decorative copy stuffed around the form dilute key error information and operation-consequence notices.
+- Only the "happy path" when data returns normally is implemented; once the API returns an empty array or `500`, the page either goes blank with an error or is permanently stuck on a skeleton screen with no retry entry point;
+- Using `<div onClick>` to stand in for buttons and disabling the focus border makes operation completely impossible for keyboard and assistive-technology users; at the same time, large amounts of hollow decorative copy stuffed around the form dilute key error information and operation-consequence notices.
 
 ### Positive example
 
@@ -12034,8 +12541,8 @@ The above negative example is full of decorative promotional filler, lacks loadi
 
 ### Verification and coverage boundaries
 
-- **Browser and manual division of labor**. `tests/e2e/handbook-examples.spec.ts` directly runs the query positive example, simulating late arrival, rejection, and recovery. Other operations still require review: whether interaction is genuinely complete end to end, whether save results are faithful to the real asynchronous state, whether the five states are complete, and whether copy is restrained cannot be judged by a single static syntax checker. The static slice covers only the dead-button corner: a JSX event handler that is empty or only logs to `console` is blocked by a selector, with paired fixtures in `fixtures/lint/`; the five states, fake saves, and copy still need browser walkthrough and review.
-- It is recommended to accept jointly through manual walkthrough in a real browser and Playwright E2E assertions (covering the normal flow, empty results, failure injection, click/keyboard recovery, and save-result verification).
+- **What the browser checks and what review checks**. `tests/e2e/handbook-examples.spec.ts` directly runs the query positive example, simulating late arrival, rejection, and recovery. Other operations still require review: whether interaction is genuinely complete end to end, whether save results are faithful to the real asynchronous state, whether the five states are complete, and whether copy is restrained cannot be judged by a single static syntax checker. The static slice covers only the dead-button corner: a JSX event handler that is empty or only logs to `console` is blocked by a selector, with paired fixtures in `fixtures/lint/`; the five states, fake saves, and copy still need browser walkthrough and review.
+- Acceptance should combine a manual walkthrough in a real browser and Playwright E2E assertions (covering the normal flow, empty results, failure injection, click/keyboard recovery, and save-result verification).
 
 ## FE-AGT-004 · Trace controls to actual effects {#fe-agt-004}
 
@@ -12045,11 +12552,11 @@ Trace each promised action through the real client, response contract and indepe
 
 ### Requirements
 
-How this splits from adjacent rules: `FE-AGT-003` governs the five interface states and dead buttons, `FE-TEST-004` governs test acceptance of write terminal states, and this rule governs checking item by item at delivery whether operation promises genuinely have results. First list the operations promised this time, their data sources, and completion conditions. Trace from visible controls to form default behavior, delegated handlers, or framework actions, then to the project client, API contract, result branches, and visible feedback. Label sample, cached, and real-time data and their switching conditions. When an API is missing, do not use samples to paper over the failure.
+How this splits from adjacent rules: `FE-AGT-003` covers the five interface states and dead buttons, `FE-TEST-004` covers test acceptance of write outcomes, and this rule covers checking, item by item at delivery, whether each promised action actually produces a result. First list the operations promised this time, their data sources, and completion conditions. Trace from visible controls to form default behavior, delegated handlers, or framework actions, then to the project client, API contract, result branches, and visible feedback. Label sample, cached, and real-time data and their switching conditions. When an API is missing, do not use samples to paper over the failure.
 
 - Statically provable. If the complete path contains only a local success notice, a constant list, or a hard-coded file name, and the task requires persistence or a real export, the missing link can be located directly. A button merely lacking a click attribute is not enough to judge it a dead button.
 - Runtime verification. After saving, re-read the target version; after deleting, check the correct object and its neighbors; for uploads, check attachment ownership and usable state; for exports, read the actual file and check the filter scope, headers, and row values. Additionally test business rejection and unknown outcome.
-- Manual adjudication. Check whether the interface promises initiation, acceptance, or completion, and confirm whether sample labeling is sufficient to avoid user misuse. When evidence is lacking, retain the item as pending verification.
+- Manual judgment. Check whether the interface promises initiation, acceptance, or completion, and confirm whether sample labeling is sufficient to avoid user misuse. When evidence is lacking, retain the item as pending verification.
 
 ### Rationale and typical failure consequences
 
@@ -12090,9 +12597,9 @@ Locate existing clients, components and design tokens, then compare affected ent
 
 ### Requirements
 
-Primary/secondary relationship: pre-change reuse inventory is governed primarily by `FE-AGT-002` (Step-0), and consumer impact analysis primarily by `FE-ARCH-004`; this rule governs only the review actions when accepting generated changes and does not repeat the inventory process. First record the nearest similar entry points. Check component APIs, request interception, state ownership, theme variables, and syntax supported by the locked versions. On discovering a parallel client, a second state store, a deprecated API, a new dependency, or large-scale unrelated changes, compare each item against requirements, existing implementation, and authorization. When necessity cannot be proven, do not expand the scope.
+Which rule owns what: pre-change reuse inventory belongs to `FE-AGT-002` (Step-0) and consumer impact analysis to `FE-ARCH-004`; this rule covers only the review steps when accepting generated changes and does not repeat the inventory process. First record the nearest similar entry points. Check component APIs, request interception, state ownership, theme variables, and syntax supported by the locked versions. On discovering a parallel client, a second state store, a deprecated API, a new dependency, or large-scale unrelated changes, compare each item against requirements, existing implementation, and authorization. When necessity cannot be proven, do not expand the scope.
 
-Static checks locate duplicate colors, inline styles, whole-page clipping, and bypassed components: what tools can check (duplicate color values, inline styles, bypassed component imports) is located with the project's existing lint/search and the command recorded; whole-page clipping and information hierarchy are judged manually under narrow screens and long translations, and the report must state for each item whether it is tool evidence or manual judgment. At runtime, verify concrete consequences with long translations, narrow screens, keyboard, light/dark themes, and adjacent entry points. Manually judge whether information hierarchy, redundant cards, badges, and copy interfere with the task. Record reproducible obscuring, errors, or specification deviations, and list aesthetic suggestions separately.
+Static checks locate duplicate colors, inline styles, whole-page clipping, and bypassed components: what tools can check (duplicate color values, inline styles, bypassed component imports) is located with the project's existing lint/search and the command recorded; whole-page clipping and information hierarchy are judged manually under narrow screens and long translations, and the report must state for each item whether it came from a tool or from manual judgment. At runtime, verify concrete consequences with long translations, narrow screens, keyboard, light/dark themes, and adjacent entry points. Manually judge whether information hierarchy, redundant cards, badges, and copy interfere with the task. Record reproducible obscuring, errors, or specification deviations, and list aesthetic suggestions separately.
 
 ### Rationale and typical failure consequences
 
@@ -12139,11 +12646,11 @@ Review the specified candidate in read-only mode, reproduce the cause and retest
 
 This rule is the sole source for the review process (`FE-AGT-001` is responsible only for tiering and disclosure and references this rule). Review is read-only by default; first confirm the baseline, candidate diff, support scope, must-pass conditions, and authorized environment. Independently write expectations from requirements and confirmed contracts, and design from the real entry point one normal control and one counterexample capable of overturning the implementation. Do not use the current function to compute expected values.
 
-Number by root cause, attaching trigger, location, actual, expected, impact, and closing conditions. Distinguish measured defects, statically provable deviations, evidence gaps, and suggestions. In particular, check declarations about skipped cases, lowered diagnostics, removed assertions, and browsers not run. Fix only after explicit approval, retain the original example, and re-run regression checks on the original diff and affected entry points. A passed item is reopened only when evidence expires, a related change occurs, or a new counterexample appears.
+Number by root cause, attaching trigger, location, actual, expected, impact, and closing conditions. Distinguish reproduced defects, deviations provable by static inspection, evidence gaps, and suggestions. In particular, check claims about skipped cases, weakened diagnostics, removed assertions, and browsers not run. Fix only after explicit approval, retain the original example, and re-run regression checks on the original diff and affected entry points. A passed item is reopened only when its evidence is invalidated, a related change occurs, or a new counterexample appears.
 
 ### Rationale and typical failure consequences
 
-Modifying the candidate directly during review makes it impossible to explain the original behavior afterwards. Seeing a missing screen-reader record and judging screen reading as failed also misreports an acceptance gap as a product defect.
+Modifying the candidate directly during review makes it impossible to explain the original behavior afterwards. Seeing a missing screen-reader record and calling screen-reader support failed also misreports an acceptance gap as a product defect.
 
 ### Positive example
 
@@ -12171,6 +12678,58 @@ Sample one conclusion and replay it from the original candidate according to the
 
 Review independence and authorization scope require checking the actual process; tool exit codes alone cannot settle them.
 
+## FE-AGT-007 · For projects not yet in production, maintain only the current baseline after item-by-item confirmation {#fe-agt-007}
+
+**Level**: Mandatory · **Domain**: AGT
+
+Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.
+
+### Requirements
+
+**Projects not yet in production maintain only the current baseline (a triggered convention separate from Step-0; for Step-0 see `FE-AGT-002`).** Before enabling, the confirmation process must be followed: confirm with the project owner item by item that the project is not yet formally in production, existing data is disposable, and old versions need not be supported, and record the confirmation conclusion; if any item is unconfirmed or the answer is ambiguous, do not enable it, and observe existing support commitments and gradual evolution (see `FE-ARCH-002`). Mistaken triggering would delete compatibility and migration paths that still need retaining, at high cost; do not enable it on your own based on "it looks like it hasn't launched yet". When the project formally enters production, data must be retained, or new external commitments are added, re-confirm the support and protection scope. Before confirmation, protect the data and do not add compatibility on your own.
+
+- Directly revise current requirements, contracts, models, configuration, initialization definitions, and seeds, allowing breaking adjustments. Update all controlled callers at once. Delete entry points, interfaces, fields, aliases, configuration, protocols and parsing, probing, compatibility branches, dual-read/dual-write, bridges, fallbacks, and runtime structure-filling logic kept only for old versions.
+- Delete cross-version upgrade, migration, backfill, supplementary-entry, takeover, conversion, old-data correction, and old-structure restoration scripts, parameters, commands, dependencies, and entry points. Synchronously clean up all ends, the database, SDKs, generated code, examples, tests, fixtures, mock data, templates, deployment, CI, quality checks, packaging, and deliverables. Delete old samples and cross-version special acceptance; do not retain old implementations through renaming, comments, empty shells, deprecation markers, switches, or archiving.
+- Formal documentation writes only the current design, contracts, operations, and acceptance. Clean up old architecture, migration routes, version comparisons, old-version compatibility matrices, old commands and format descriptions, and their directories and references. No incompatibility statement or deletion list is needed, and subsequent tasks must not require restoration. Retain auditing, operation records, idempotency, permissions, transactions, key rotation, retries, compensation, and same-version recovery needed by current business; strictly do not weaken functionality, security, or assertions.
+- Check source code, call chains, and actual artifacts, and verify by impact: clean first install, current seeds, same-version interruption recovery, duplicate protection, illegal-input rejection, and business terminal state; there is no need to verify old-version upgrades or imports. Clearing databases, deleting volumes, deleting external materials, rewriting Git history, and actual rebuilding require separate authorization. First check the target, ownership, users, and impact; on encountering real data, shared resources, or unclear ownership, stop the corresponding operation. Installers must not clear data by default.
+
+Judge the frontend by business version. For example, when retiring a form field not yet in production, check the form, requests, generated client, mock data, and final build bundle. Browser support scope, accessibility requirements, and offline data still in use must be checked separately.
+
+### Rationale and typical failure consequences
+
+Keeping compatibility branches, dual-read/dual-write, and migration scripts for old versions that do not exist during the pre-production stage makes every later change carry double paths, multiplying the review and test surface; conversely, treating data as disposable without confirmation, when the project actually has real data or external commitments, deletes migration and recovery paths that cannot be recovered. Both errors come from treating a trigger condition as a default premise.
+
+### Positive example
+
+```markdown
+### Pre-production baseline confirmation record
+
+- **Not yet formally in production**: the owner confirms no production users or external commitments.
+- **Existing data is disposable**: the owner confirms current data is seed and demo data that can be rebuilt.
+- **Old versions need not be supported**: the owner confirms no old-version clients are in use.
+- **Conclusion**: enable current-baseline-only maintenance; when retiring a field, update the form, requests, generated client, mock data, and build bundle together, and delete the old field parsing and compatibility branches.
+```
+
+### Negative example
+
+```markdown
+### Violation: enabling without confirmation
+
+- Seeing no release tag in the repository, judging "it probably hasn't launched yet" and directly deleting old-interface compatibility branches and migration scripts.
+- Not recording the three confirmation conclusions, and clearing and rebuilding the database without separate authorization or checking data ownership.
+```
+
+The negative example treats a guess as confirmation: once real data or external commitments exist, the deleted compatibility and recovery paths become an incident.
+
+### Exceptions and non-applicability
+
+- Maintaining only the current baseline for a project not yet in production is a triggered convention, not a default exception: before enabling, confirm item by item that the project is not yet formally in production, existing data is disposable, and old versions need not be supported, and record the conclusion; if any item is unconfirmed or the answer is ambiguous, do not enable it, and handle it under existing support commitments and gradual evolution.
+- Retain historical data, auditing, operation records, idempotency, permissions, transactions, key rotation, retries, compensation, and fault recovery needed by current business; enabling this rule does not weaken them.
+
+### Verification and coverage boundaries
+
+- **Manual review only (`manual-only`)**: check the confirmation record for the three enabling grounds, old-code residue in the deliverables, and data-operation authorization; verify by impact a clean first install, current seeds, same-version interruption recovery, duplicate-execution protection, illegal-input rejection, and the real business terminal state; there is no need to verify old-version upgrades or old-data imports.
+
 # Chapter 20 · Executable Rule Dictionary and Automated Quality Gates
 
 ## FE-GATE-001 · Drive automated checker mappings from the single source of truth with honest coverage labels {#fe-gate-001}
@@ -12192,13 +12751,13 @@ Derive automated linter and quality-gate checker mappings directly from the auth
    - In `coverageSummary` and in the body's "Verification and coverage boundaries", state plainly what the tool **can catch** and what it **cannot catch**.
 3. **Rules without full coverage must be paired with executable manual review points**:
    - Any rule where `coverage !== 'full-for-scoped-condition'` or `methods` includes `manual` must declare specific, checkable `manualReviewPoints`, clearly telling code reviewers which links the automated tools have missed.
-4. **Strictly prohibit confusing formal mapping rules with tool baseline-hygiene rules**:
-   - Generic baseline checks incidentally enabled in a tool preset (such as syntax-hygiene rules) must not be counted into the automated-mapping count of formal rules, preventing inflated gate coverage rates.
+4. **Never mix published rules with a tool's baseline hygiene rules**:
+   - Generic baseline checks incidentally enabled in a tool preset (such as syntax-hygiene rules) must not be counted toward the published rules' automated coverage, inflating the numbers.
 
 ### Rationale and typical failure consequences
 
 - **Dual mapping tables drifting**: if the README, CI documentation, rule dictionary, and verification scripts each hand-write a rule mapping table, a collapse of trust soon appears: "the documentation says ESLint already forcibly intercepts this, but in fact the configuration file was renamed or deleted and nobody noticed";
-- **Exaggerating automated coverage**: for example, `no-unsafe-finally` cannot statically identify exceptions thrown at runtime by a cleanup function, `@typescript-eslint/no-floating-promises` cannot judge whether an empty `.catch(() => {})` truly recovers a business exception, and DOM attribute checks cannot substitute for real screen-reader testing. If "a rule is enabled in the configuration" is publicized as "100% automatic backstop, no manual review needed", high-risk logic defects will be let straight through to the production environment.
+- **Exaggerating automated coverage**: for example, `no-unsafe-finally` cannot statically identify exceptions thrown at runtime by a cleanup function, `@typescript-eslint/no-floating-promises` cannot judge whether an empty `.catch(() => {})` truly recovers a business exception, and DOM attribute checks cannot substitute for real screen-reader testing. If "a rule is enabled in the configuration" is marketed as "100% automatic coverage, no manual review needed", high-risk logic defects will be let straight through to the production environment.
 
 ### Positive example
 
@@ -12339,9 +12898,9 @@ Verify static and CI quality gates using paired compliant/violation fixtures, ef
 ### Requirements
 
 1. **Verify with paired positive/negative fixtures that rules take effect precisely**:
-   - Every formal rule brought into the automated static gate must keep paired **compliant positive-example** and **violating negative-example** fixtures in sync with the rule:
+   - Every published rule brought into the automated static gate must keep paired **compliant positive-example** and **violating negative-example** fixtures in sync with the rule:
      - The compliant positive example must pass verification with **zero diagnostics** (it must not merely "appear to have zero diagnostics" because its path is ignored);
-     - The violating negative example must **precisely hit** the target rule key, the expected severity level, and the expected hit count/line numbers, and must not be accompanied by parse errors or other unexpected diagnostics.
+     - The violating negative example must **match exactly** the target rule key, the expected severity level, and the expected hit count/line numbers, and must not be accompanied by parse errors or other unexpected diagnostics.
 2. **Verify the final effective configuration and probe behavior on production paths**:
    - Merely proving that the fixture directory can report errors is far from enough; verification that the gate is not faked must check the default production configuration's final effective configuration on real application source, script, test, and style paths (for example through ESLint `calculateConfigForFile` / the Stylelint effective configuration and in-memory probes), confirming that the target rule has not been downgraded by a later configuration block to `warn`/`off`, that required options (such as `ignoreVoid: false`) have not been overridden, that the type service is actually enabled, and that production paths have not been mistakenly excluded by `ignores`.
 3. **Strictly propagate real non-zero exit codes**:
@@ -12357,7 +12916,7 @@ Verify static and CI quality gates using paired compliant/violation fixtures, ef
 A false quality gate that "has failed but shows a green light" is more destructive than having no gate, because it gives the team and reviewers a false sense of security:
 
 - A wrongly written `files` pattern in Flat Config or an overly broad `ignores` (such as mistakenly ignoring `examples/**` or `src/**`) makes `npm run lint` exit with zero errors in 0.2 seconds, when in fact not a single line of production code was checked;
-- A later-mounted third-party recommended configuration silently changes a rule originally strictly set to `error` back to `warn`, or restores a key option to a lax default, causing violating code to merge into the trunk with no obstruction at all;
+- A later-mounted third-party recommended configuration silently changes a rule originally strictly set to `error` back to `warn`, or restores a key option to a lax default, causing violating code to merge into the main branch unimpeded;
 - Casually writing `|| true` at the end of a CI command, or a script internally `catch`ing an exception but forgetting to set `process.exitCode = 1`, makes all checks nominal only.
 
 ### Positive example
@@ -12516,7 +13075,7 @@ Record the actual candidate, discovered tests, filters, retries and exclusions b
 
 ### Requirements
 
-Record the actual candidate (including uncommitted differences), the working directory, the environment, the command, the exit code, and the artifacts. Check the discovered projects and cases, filters, exclusive markers, skips, retries, and shard summaries. When a must-run task is missing or the expected sample is not hit, the whole item must not be marked as passing.
+Record the actual candidate (including uncommitted differences), the working directory, the environment, the command, the exit code, and the artifacts. Check the discovered projects and cases, filters, exclusive markers, skips, retries, and shard summaries. If a must-run task is missing or the expected cases never ran, do not mark the whole item as passing.
 
 Review configuration and test differences, tracing back to the consequence the deleted assertion originally protected. Eliminating a failure by loosening assertions, expanding the ignore scope, rewriting the exit code, or swapping the candidate is prohibited. After a fix, re-run the original negative example and the normal control. Re-verify the corresponding scope only when a change or the environment affects the evidence.
 
