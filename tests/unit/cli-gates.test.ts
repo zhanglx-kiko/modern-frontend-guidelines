@@ -141,3 +141,23 @@ it('boots ci:all without any package resolution and propagates the first failed 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+describe('exactOptionalPropertyTypes 基线（FE-TS-004）', () => {
+  it('根配置、夹具配置、各框架样板与下游基座均启用 exactOptionalPropertyTypes', () => {
+    const configs = [
+      'tsconfig.json',
+      'tsconfig.fixtures.json',
+      'examples/react-next/tsconfig.json',
+      'examples/angular/tsconfig.json',
+      'examples/vue-nuxt/tsconfig.json',
+      'examples/svelte-kit/tsconfig.json',
+      'downstream/tsconfig.base.json'
+    ];
+    for (const rel of configs) {
+      const parsed = JSON.parse(fs.readFileSync(path.join(repoRoot, rel), 'utf8')) as {
+        compilerOptions?: { exactOptionalPropertyTypes?: boolean };
+      };
+      expect(parsed.compilerOptions?.exactOptionalPropertyTypes, rel).toBe(true);
+    }
+  });
+});

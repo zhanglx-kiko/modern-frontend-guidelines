@@ -1080,7 +1080,7 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
 });
 
 describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production config & fixture verification regressions', () => {
-  // 子进程真跑 verify:fixtures：149 份夹具 + 155 个生产目标，慢机器上要 25s 以上，超时给 60s。
+  // 子进程真跑 verify:fixtures：150 份夹具 + 155 个生产目标，慢机器上要 25s 以上，超时给 60s。
   it('passes verify:fixtures in fresh subprocess under normal env (without TSESTREE_SINGLE_RUN) (A)', () => {
     const handbook = validateHandbook(repoRoot);
     expect(handbook.valid).toBe(true);

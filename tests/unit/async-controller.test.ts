@@ -37,7 +37,7 @@ interface RecordedRequest {
   readonly callIndex: number;
   readonly ruleId: string;
   readonly deferred: Deferred<RuleDetailDocument>;
-  readonly signal?: AbortSignal;
+  readonly signal?: AbortSignal | undefined;
 }
 
 /**

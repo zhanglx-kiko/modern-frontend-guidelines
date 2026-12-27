@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { codeSignals } from '../../scripts/lib/generator-core.mjs';
 import { loadHandbook } from '../../scripts/lib/handbook-loader.mjs';
 import { FORMAL_AI_RULE_TEMPLATES, validateAiTemplates } from '../../scripts/lib/repo-checker.mjs';
 import {
@@ -320,7 +321,51 @@ describe('standalone instructions and task prompts', () => {
     // Without an explicit framework, generic rules outrank framework-scoped ones.
     const genericFirst = lookup('清理').split('\n')[0] ?? '';
     expect(genericFirst).not.toMatch(/FE-(REACT|VUE|ANG|SVELTE)-/u);
+    // Generic nouns are capped: the specific context term decides the top card,
+    // while the generic noun alone still finds its own rule first.
+    expect(lookupTerms('图片', 'alt').split('\n')[0]).toContain('rules/FE-HTML-004.md');
+    expect(lookup('图片').split('\n')[0]).toContain('rules/FE-PERF-004.md');
+    expect(lookupTerms('overflow', '浮层').split('\n')[0]).toContain('rules/FE-CSS-005.md');
+    expect(lookup('overflow').split('\n')[0]).toContain('rules/FE-CSS-004.md');
+    // 翻页 only ranks API-003 high with a cursor/filter companion; with a
+    // scroll-restoration symptom the UX rule wins instead.
+    expect(lookupTerms('翻页', '游标').split('\n')[0]).toContain('rules/FE-API-003.md');
+    expect(lookupTerms('翻页', '筛选').split('\n')[0]).toContain('rules/FE-API-003.md');
+    expect(lookupTerms('翻页', '位置丢了').split('\n')[0]).toContain('rules/FE-UX-009.md');
+    // 覆盖 alone is demoted to a weak partial hint; a specific companion decides.
+    expect(lookupTerms('旧结果', '覆盖').split('\n')[0]).toContain('rules/FE-ASYNC-001.md');
   }, 60_000);
+
+  it('maps split-rule code signals to the new rules without orphaning the parents', () => {
+    const signals = codeSignals as Record<string, string[]>;
+    expect(signals['FE-ANG-006']).toEqual(
+      expect.arrayContaining(['strictTemplates', 'strictInjectionParameters'])
+    );
+    expect(signals['FE-REACT-007']).toEqual(
+      expect.arrayContaining(['useEffect', 'exhaustive-deps', 'cleanup'])
+    );
+    expect(signals['FE-SSR-008']).toEqual(
+      expect.arrayContaining(['hydrateRoot', 'Math.random', 'Date.now'])
+    );
+    expect(signals['FE-JS-008']).toEqual(expect.arrayContaining(['==', 'eqeqeq']));
+    expect(signals['FE-JS-009']).toEqual(
+      expect.arrayContaining(['Promise.all', 'Promise.allSettled'])
+    );
+    expect(signals['FE-SEC-008']).toEqual(expect.arrayContaining(['target="_blank"', 'noopener']));
+    expect(signals['FE-SEC-009']).toEqual(expect.arrayContaining(['Authorization', '[REDACTED]']));
+    expect(signals['FE-A11Y-009']).toEqual(expect.arrayContaining(['prefers-reduced-motion']));
+    expect(signals['FE-CSS-008']).toEqual(expect.arrayContaining(['!important', '@layer']));
+    expect(signals['FE-UX-009']).toEqual(expect.arrayContaining(['scrollRestoration']));
+    // Parents keep the signals that are still theirs, so they stay findable:
+    // useEffect belongs to all three React rules, while strictTemplates and
+    // hydrateRoot moved to the split rules that now own those obligations.
+    expect(signals['FE-REACT-002']).toContain('useEffect');
+    expect(signals['FE-REACT-003']).toContain('useEffect');
+    expect(signals['FE-ANG-002']).toContain('DestroyRef');
+    expect(signals['FE-ANG-002']).not.toContain('strictTemplates');
+    expect(signals['FE-SSR-001']).toContain('SSR');
+    expect(signals['FE-SSR-001']).not.toContain('hydrateRoot');
+  });
 
   it('rejects downstream templates that route by slices first or require every check', () => {
     const current = read('ai/AGENTS.md');

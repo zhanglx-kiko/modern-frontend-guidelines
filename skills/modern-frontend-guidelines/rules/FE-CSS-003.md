@@ -26,7 +26,7 @@
 - 核查组件样式是否消费语义化自定义属性（如 --color-surface、--color-focus-ring）而非在各处硬编码散落色值或仅用物理色名（--blue-500）耦合暗色主题
 - 核查组件样式是否具备清晰的作用域隔离（CSS Modules、SFC scoped、组件前缀类），未向全局元素选择器（如 div、span、button）随意注入破坏性样式
 
-**例外** 基础排版区域与第三方隔离适配存在作用域界定说明；!important 豁免见 FE-CSS-008。
+**例外** 第三方隔离适配存在作用域界定说明；.prose 排版区与 !important 豁免见 FE-CSS-008。
 
 **关联规则** [FE-CSS-001](./FE-CSS-001.md)、[FE-CSS-002](./FE-CSS-002.md)、[FE-CMP-002](./FE-CMP-002.md)、[FE-CSS-005](./FE-CSS-005.md)、[FE-CSS-006](./FE-CSS-006.md)、[FE-CSS-008](./FE-CSS-008.md)
 

@@ -25,6 +25,6 @@
 
 **例外** 在已有成熟数据请求框架或明确需要与外部命令式库桥接时，可将 Effect 封装在专用自定义 Hook 或数据层，但仍须遵守完整依赖与对称清理原则。
 
-**关联规则** [FE-REACT-003](./FE-REACT-003.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-PERF-003](./FE-PERF-003.md)、[FE-REACT-001](./FE-REACT-001.md)、[FE-REACT-002](./FE-REACT-002.md)
+**关联规则** [FE-REACT-003](./FE-REACT-003.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-PERF-003](./FE-PERF-003.md)、[FE-REACT-001](./FE-REACT-001.md)、[FE-REACT-002](./FE-REACT-002.md)、[FE-SSR-008](./FE-SSR-008.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-REACT-007 原条款](../references/03-components-react.md#fe-react-007)，读到下一条规则前停止。

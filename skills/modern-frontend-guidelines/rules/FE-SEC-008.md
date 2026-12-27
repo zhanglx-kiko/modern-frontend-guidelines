@@ -12,7 +12,7 @@
 
 ## 验证方法
 
-静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-template-target-blank`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 人工评审（ESLint `lingxiao/no-blank-without-rel`、eslint-plugin-vue `vue/no-template-target-blank`） · 部分自动覆盖（需辅以测试/人工评审）
 
 - 核查所有使用 target="_blank" 打开外部站点的链接及 window.open 外链调用是否显式配置 rel="noopener noreferrer"（或 noopener,noreferrer 特性参数）
 

@@ -97,6 +97,12 @@ if (process.argv[2] === '--spec') {
   const allowedFrameworks = new Set(
     [...explicitFrameworks].flatMap((framework) => frameworkFamily.get(framework) ?? [framework])
   );
+  // Generic nouns match many rules, so a lone generic hit is weak evidence:
+  // cap its score instead of letting an exact generic keyword (图片/overflow/翻页)
+  // outrank a rule that matches the specific context term (alt/浮层/游标).
+  // 覆盖 only ever partial-matches compounds (旧结果覆盖, 样式覆盖), so it is
+  // demoted the same way and needs a specific companion term to rank.
+  const genericTerms = new Set(['覆盖', '图片', 'overflow', '翻页']);
   const hits = [];
   for (const rule of rules) {
     const { id, titleZh, titleEn, level, codeSignals, keywordsZh, keywordsEn, scope } = rule;
@@ -123,18 +129,30 @@ if (process.argv[2] === '--spec') {
       const partial = boundary
         ? partialWords.some((w) => boundary.test(w))
         : partialWords.some((w) => w.includes(t));
+      const generic = genericTerms.has(t);
       return id.toLowerCase() === t
         ? 100
         : literals.includes(t)
-          ? 10
+          ? generic
+            ? 0.5
+            : 10
           : words.includes(t)
-            ? 6
+            ? generic
+              ? 0.5
+              : 6
             : partial
-              ? 1
+              ? generic
+                ? 0.25
+                : 1
               : 0;
     });
     // Single-character terms are too generic to rank on: keep them as weak hints.
     let score = scores.reduce((sum, n, i) => sum + n * ([...terms[i]].length === 1 ? 0.25 : 1), 0);
+    // Co-occurrence is stronger evidence than one exact generic word: a rule
+    // matching several query terms (翻页+游标, 图片+alt) outranks a rule that
+    // only matches the generic noun.
+    const matchedTerms = scores.filter((n) => n > 0).length;
+    if (matchedTerms > 1) score += 1.5 * (matchedTerms - 1);
     // Without an explicit framework in the query, framework-scoped rules rank
     // below generic ones instead of crowding them out; they still show.
     if (!explicitFrameworks.size && scopedFrameworks.length) score *= 0.5;
@@ -144,6 +162,7 @@ if (process.argv[2] === '--spec') {
       .join(', ');
     hits.push({
       score,
+      matchedNonGeneric: terms.some((t, i) => scores[i] > 0 && !genericTerms.has(t)),
       levelRank: level === '强制' ? 0 : level === '推荐' ? 1 : 2,
       line: [
         `rules/${id}.md`,
@@ -163,7 +182,13 @@ if (process.argv[2] === '--spec') {
   let sentenceFallbackUsed = false;
   const sentenceLike =
     /\s/u.test(rawQuery) || (rawQuery.match(/[\u4e00-\u9fff]/gu) ?? []).length >= 6;
-  if (sentenceLike && (!hits.length || hits[0].score < 6)) {
+  // Direct hits on a specific (non-generic) term already rank well even when
+  // generic capping keeps the total under 6 (图片 alt, overflow 浮层), so the
+  // contained-signal fallback only runs when nothing specific matched.
+  if (
+    sentenceLike &&
+    (!hits.length || (hits[0].score < 6 && !hits.some((hit) => hit.matchedNonGeneric)))
+  ) {
     const contained = [];
     for (const rule of rules) {
       const { id, titleZh, titleEn, level, codeSignals, keywordsZh, keywordsEn, scope } = rule;
@@ -177,11 +202,20 @@ if (process.argv[2] === '--spec') {
       ) {
         continue;
       }
+      // Code signals contained in the sentence are literal evidence and keep
+      // full weight; a generic keyword (图片/翻页/overflow) contained on its
+      // own is weak, so it counts a quarter unless it is also a code signal.
+      const codeSignalSet = new Set(codeSignals.map((s) => s.toLowerCase()));
       const signals = [...codeSignals, ...keywordsZh, ...keywordsEn]
         .map((s) => s.toLowerCase())
         .filter((s) => [...s].length >= 2 && rawQuery.includes(s));
       if (!signals.length) continue;
-      let score = signals.reduce((sum, s) => sum + Math.min([...s].length, 8), 0);
+      let score = [...new Set(signals)].reduce(
+        (sum, s) =>
+          sum +
+          Math.min([...s].length, 8) * (genericTerms.has(s) && !codeSignalSet.has(s) ? 0.25 : 1),
+        0
+      );
       if (!explicitFrameworks.size && scopedFrameworks.length) score *= 0.5;
       const target = [...scope.frameworks, ...scope.metaFrameworks]
         .map((f) => [f.name, f.version].join(' '))

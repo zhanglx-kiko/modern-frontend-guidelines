@@ -829,13 +829,15 @@ export function resolveConflict(
   nextOp: string
 ): ResolveOutcome {
   if (choice === 'take-theirs') {
+    // 选对方的：草稿还停在我提交的值上就跟着重置为对方的值；
+    // 已经又敲了新内容（偏离 mine）的草稿保留，别把新输入一起抹掉
     return {
       kind: 'applied',
       state: {
         kind: 'confirmed',
         value: state.theirs,
         version: state.serverVersion,
-        draft: state.draft
+        draft: state.draft === state.mine ? state.theirs : state.draft
       }
     };
   }
@@ -1705,7 +1707,7 @@ const OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected)
 - **Summary**: Declare all reactive dependencies an effect reads and clean up listeners, timers, subscriptions and pending requests symmetrically, so stale closures and leaks cannot survive unmount or parameter changes.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime；语言：typescript / javascript（TypeScript 6.0 / ES2022+）；组件框架：React 19.x；场景：订阅浏览器 DOM 事件、定时器、WebSocket 与第三方非 React 组件实例；根据 Props/State 变化同步拉取外部数据并在卸载或切换时清理
 - **验证与门禁**：静态检查 + 浏览器测试 + 人工评审（eslint-plugin-react-hooks `react-hooks/exhaustive-deps`）（部分自动覆盖（需辅以测试/人工评审））
-- **关联规则**：`FE-REACT-003`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-REACT-002`
+- **关联规则**：`FE-REACT-003`、`FE-ASYNC-001`、`FE-PERF-003`、`FE-REACT-001`、`FE-REACT-002`、`FE-SSR-008`
 
 #### 正文规定
 
@@ -1780,6 +1782,7 @@ function Detail({ ruleId }: { ruleId: string }) {
 非响应式逻辑抽为 Effect Event 的写法（React 19.2+；`createConnection` / `showToast` 为节选的外部系统与提示函数）：`theme` 只在连接成功时读最新值，不进依赖，切换主题不会重连；`roomId` 是响应式依赖，变化时清理并重连。
 
 ```tsx
+// createConnection / showToast 是外部依赖示意，节选自真实工程时替换为实际实现
 import { useEffect, useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
@@ -1826,16 +1829,17 @@ export function BadEffectPanel({ ruleId }: { ruleId: string }) {
 #### 例外与检查边界
 
 - **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`，但仍须遵守完整依赖与清理要求，并注意 SSR 环境不执行 `useLayoutEffect`、服务端渲染时 React 会给出警告，且水合首帧布局可能跳动，须给服务端首帧一个可接受的占位（水合确定性见 `FE-SSR-008`）。
+- **专用自定义 Hook 封装**：跟外部命令式库或数据层打交道的 Effect，可以收进一个专用自定义 Hook，组件只拿返回值。封装只是把代码挪个地方，完整依赖和对称清理在 Hook 里面照样要做到，不能借封装把义务藏起来。
 - **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`；手写的 Effect 仍受本条约束。
 
-- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'warn'`，并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。warn 意味着 CI 不拦：本仓靠评审清零告警，下游若要把依赖完整性当硬门禁，应升为 `error`，不要以为 warn 等于可忽略。
+- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'error'`，并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。`error` 意味着缺依赖直接拦 CI，与本条【强制】等级对齐；确属误报时改写法重构，不要用 `eslint-disable` 屏蔽。
 - **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查（StrictMode 挂载-清理-重挂载无重复监听、参数快速切换无过期覆盖）。
 
 #### 依据与边界
 
 - FRAMEWORK · React Reference — useEffectEvent（2026-12-27）。React 19.2+ 官方参考：useEffectEvent 把非响应式逻辑抽为 Effect Event，读取最新 props/state 而不进依赖数组，只能在 Effect（或其他 Effect Event）内调用，身份不稳定，eslint-plugin-react-hooks 强制此限制。 不得用它逃避本应声明的依赖；19.2 以下版本没有这个 API，仍逐项列依赖。
 - TOOL · React Official Docs — eslint-plugin-react-hooks (rules-of-hooks & exhaustive-deps)（2026-12-27）。官方 eslint-plugin-react-hooks 的 react-hooks/exhaustive-deps 规则可静态核查 Effect 依赖数组是否遗漏闭包读取的响应式值。 exhaustive-deps 只能检查依赖是否齐全，无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“依赖数组完整诚实 + 对称清理”定为强制级：缺失即陈旧闭包或泄漏，不是风格取舍；Effect 动机限定（只同步外部系统）为推荐级，见 FE-REACT-003。 本仓 exhaustive-deps 以 warn 运行不拦 CI，靠评审清零告警；下游要当硬门禁应升为 error。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“依赖数组完整诚实 + 对称清理”定为强制级：缺失即陈旧闭包或泄漏，不是风格取舍；Effect 动机限定（只同步外部系统）为推荐级，见 FE-REACT-003。 本仓 exhaustive-deps 以 error 运行拦 CI，与本条【强制】等级对齐；它仍只能查依赖齐全与否，清理对称性靠评审与测试。
 
 #### 人工评审要点
 

@@ -19,7 +19,7 @@
 | `FE-SEC-005` | 【强制】 | 15 | 对文件接收、读取和预览分别设防 | 人工评审 |
 | `FE-SEC-006` | 【推荐】 | 15 | 为第三方脚本限定权限、数据和退出路径 | 人工评审 |
 | `FE-SEC-007` | 【推荐】 | 15 | 先以报告模式演练 CSP，再分阶段切换到强制模式 | 人工评审 |
-| `FE-SEC-008` | 【推荐】 | 15 | 外部链接新窗口打开应显式声明 rel="noopener noreferrer" | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-template-target-blank`） |
+| `FE-SEC-008` | 【推荐】 | 15 | 外部链接新窗口打开应显式声明 rel="noopener noreferrer" | 静态检查 + 人工评审（ESLint `lingxiao/no-blank-without-rel`、eslint-plugin-vue `vue/no-template-target-blank`） |
 | `FE-SEC-009` | 【强制】 | 15 | 前端日志、错误上报与诊断输出严禁输出凭据原文 | 人工评审 |
 
 ## 第 14 章 浏览器兼容性、性能优化、资源与内存管理
@@ -1512,7 +1512,7 @@ Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval'
 - **English**: Explicitly declare rel="noopener noreferrer" when opening external links in a new window
 - **Summary**: Protect external target="_blank" links and window.open calls with an explicit rel="noopener noreferrer" (or the noopener,noreferrer feature string) instead of relying on implicit browser defaults.
 - **适用作用域**：宿主：browser；阶段：authoring / client-runtime；语言：html / typescript / javascript；浏览器说明：所有现代桌面与移动浏览器；场景：外部链接新窗口打开（target="_blank"）与 window.open 外链调用
-- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-template-target-blank`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 人工评审（ESLint `lingxiao/no-blank-without-rel`、eslint-plugin-vue `vue/no-template-target-blank`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-SEC-002`、`FE-SEC-009`、`FE-HTML-005`
 
 #### 正文规定
@@ -1554,8 +1554,8 @@ export function openExternalReference(url: string): void {
 - 仅在明确需要 `window.opener` 双向通信且严格校验同源 `origin` 的站内弹窗场景下，可经安全评审豁免 `noopener`；所有跨站外部链接均不应省略 `rel="noopener noreferrer"`。
 - 同源站内链接新窗口打开不强制 `noreferrer`，但显式声明无副作用，统一写法更易评审。
 
-- **静态检查切片（`static`，`partial`）**：`target="_blank"` 缺 `noopener`/`noreferrer`（缺哪个报哪个）由选择器拦截，正反例夹具在 `fixtures/lint/`；带 `{...spread}` 的元素放行。
-- **人工评审边界（`manual`）**：`window.open` 特性参数、动态拼接的 `rel` 与同源协作豁免的 `origin` 校验查不到，须评审兜底。本仓检查器以 `error` 拦截，严于本条【推荐】等级。
+- **静态检查切片（`static`，`partial`，`warn`）**：`target="_blank"` 字面量缺 `noopener`/`noreferrer`（缺哪个报哪个）由本地规则 `lingxiao/no-blank-without-rel` 以 `warn` 提醒，Vue 模板由 `vue/no-template-target-blank`（同为 `warn`）查，正反例夹具在 `fixtures/lint/`；带 `{...spread}` 的元素与动态 `rel` 放行。`warn` 不拦 CI，与本条【推荐】等级对齐，命中靠评审确认。
+- **人工评审边界（`manual`）**：`window.open` 特性参数、动态拼接的 `rel` 与同源协作豁免的 `origin` 校验查不到，须评审兜底。
 
 #### 依据与边界
 
@@ -1584,7 +1584,7 @@ export function openExternalReference(url: string): void {
 
 1. **前端日志、错误上报与诊断输出强制脱敏**：
    - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；
-   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。
+   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。真要保留请求头形状排障，走白名单：只有明确允许的头名保留原值，其余一律 `[REDACTED]`——黑名单迟早漏掉 `x-api-key`、`x-auth-token` 这类没列进去的凭据头。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。
 
 **故障证据也有数据边界。** 表单失败只记录允许的错误码、字段名和可公开的追踪标识。直接复制请求体、带签名的下载地址、整条异常或预览截图，可能把输入内容带入工单和持久日志。
 
@@ -1600,12 +1600,13 @@ export function checkoutDiagnostic(response: Response) {
   return { action: 'createCheckout', status: response.status };
 }
 
-// 需要保留请求头形状排障时，先逐项脱敏再输出。
-const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'set-cookie', 'proxy-authorization']);
+// 需要保留请求头形状排障时走白名单：只有明确允许的头保留原值，其余一律 [REDACTED]。
+// 黑名单迟早漏掉 x-api-key、x-auth-token 这类没列进去的凭据头，白名单不会。
+const ALLOWED_HEADERS = new Set(['content-type', 'accept', 'cache-control']);
 export function redactedHeaders(headers: Headers): Record<string, string> {
   const out: Record<string, string> = {};
   headers.forEach((value, name) => {
-    out[name] = SENSITIVE_HEADERS.has(name.toLowerCase()) ? '[REDACTED]' : value;
+    out[name] = ALLOWED_HEADERS.has(name.toLowerCase()) ? value : '[REDACTED]';
   });
   return out;
 }
@@ -1636,6 +1637,6 @@ export function reportOutboundFailure(requestHeaders: Headers): void {
 
 #### 人工评审要点
 
-- 核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数，且缺少配置时明确报错而非回退硬编码默认值
+- 核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数
 
 ---

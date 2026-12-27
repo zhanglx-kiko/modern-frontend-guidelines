@@ -30,7 +30,7 @@
 #### 正文规定
 
 1. **锁定受支持的 Node.js LTS 与包管理器兼容范围**：
-   - 必须在 `package.json` 的 `engines.node` 与 `engines.npm`（或所选包管理器的等效约束，并配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 与包管理器范围；`packageManager` 只是声明，CI 须校验实际运行的包管理器版本与声明一致：pnpm/yarn 可启用 Corepack 按声明取用对应版本；npm 的 Corepack shim 默认不启用、`corepack enable` 对 npm 不起作用，npm 项目须靠 setup-node 等方式锁定 Node 版本（npm 随 Node 分发）并校验 `npm --version` 与声明一致，不得把 Corepack 当作 npm 的版本锁定手段。该范围还须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
+   - 必须在 `package.json` 的 `engines.node` 与 `engines.npm`（或所选包管理器的等效约束，并配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 与包管理器范围；`packageManager` 只是声明，CI 须校验实际运行的包管理器版本与声明一致：pnpm/yarn 可启用 Corepack 按声明取用对应版本，但注意 Corepack 只随 Node 分发到 25 之前（`<25.0.0`），Node 25 起不再自带——用 25+ 的 pnpm/yarn 项目须先手动安装 Corepack（如 CI 里 `npm install -g corepack`）再 `corepack enable`，或改用其他方式锁定并校验包管理器版本，别假设它开箱就有；npm 的 Corepack shim 默认不启用、`corepack enable` 对 npm 不起作用，npm 项目须靠 setup-node 等方式锁定 Node 版本（npm 随 Node 分发）并校验 `npm --version` 与声明一致，不得把 Corepack 当作 npm 的版本锁定手段。该范围还须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
    - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的运行时或未来破坏性主版本被默认放行；此禁令同样适用于 `engines.npm`（及等效包管理器约束），如 `"npm": ">=11.0.0"` 无上限不合格，应写成 `"npm": "^11.0.0"` 一类带主版本上限的范围。
 2. **提交并维护单一权威锁文件**：
    - 每个独立安装的工程根目录必须且只能提交一份与所选包管理器匹配的权威锁文件（`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 或 `bun.lock` 之一）；

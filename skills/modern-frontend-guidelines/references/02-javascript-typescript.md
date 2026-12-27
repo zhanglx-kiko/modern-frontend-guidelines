@@ -662,7 +662,7 @@ export function classifyPanelIdsUnsafe(panelIds, statusCode) {
 ### FE-JS-009【强制】按业务语义选择 Promise 并发组合并显式处理每项拒绝
 
 - **English**: Choose Promise concurrency combinators by business semantics and handle every rejection explicitly
-- **Summary**: Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.
+- **Summary**: Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable. Never pass an async executor to new Promise.
 - **适用作用域**：宿主：browser / node / worker / universal；阶段：authoring / build / ssr / client-runtime / test；语言：javascript / typescript（ES2022+）；场景：多异步请求并发聚合、部分容错与异常传播
 - **验证与门禁**：静态检查 + 单元测试 + 人工评审（ESLint `no-async-promise-executor`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-JS-002`、`FE-JS-008`、`FE-ASYNC-001`、`FE-JS-004`、`FE-TS-001`
@@ -673,6 +673,7 @@ export function classifyPanelIdsUnsafe(panelIds, statusCode) {
    - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；
    - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；
    - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。
+   - **禁止 `new Promise(async (resolve, reject) => { ... })`**：`async` executor 里抛的错没人接，外层这个 Promise 还可能永远不 settle。需要异步逻辑就直接写 `async` 函数返回它；真要用 executor，就写普通函数，并把内部 Promise 的拒绝接到 `reject` 上。
 
 **按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。
 
@@ -1101,7 +1102,7 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 
 先约定请求体中缺键、`null`、`""` 分别意味着什么。用明确意图构造更新对象，避免把整个表单默认值散入请求。用 `Partial` 描述所有可选字段，不能自动限制哪些字段允许修改。
 
-需要拒绝给可选属性显式赋 `undefined` 时，评估单独启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根应用配置未启用此项，但下游基座 `downstream/tsconfig.base.json` 已启用、供下游 `extends`——手册推荐姿态是随基座开启；下面的构造函数不依赖该开关，开启时同样成立。
+需要拒绝给可选属性显式赋 `undefined` 时，启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根配置、夹具配置、各框架样板与下游基座 `downstream/tsconfig.base.json` 均已启用此项——手册推荐姿态是随基座开启；下面的构造函数不依赖该开关，开启时同样成立。
 
 #### 原因与典型错误后果
 
