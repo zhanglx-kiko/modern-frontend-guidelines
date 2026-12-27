@@ -41,7 +41,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '本地自定义规则 lingxiao/no-anonymous-longlived-listener 查 window/document/globalThis 上匿名监听且没给 signal、不是 once:true 的写法，只开应用源码与脚本，测试块 off（e2e 会注入观测监听）；命名函数、signal、once、局部元素放行。定时器、Observer、对象 URL、在途请求的释放查不到，仍靠评审与卸载测试。'
+  coverageSummary: '本地自定义规则 lingxiao/no-anonymous-longlived-listener 查 window/document/globalThis 上匿名监听且没给 signal、不是 once:true 的写法，开应用源码、脚本、React 与 Vue script 段，测试块 off（e2e 会注入观测监听）；命名函数、signal、once、局部元素放行。定时器、Observer、对象 URL、在途请求的释放查不到，仍靠评审与卸载测试。'
   checkers:
     - tool: ESLint
       ruleKey: lingxiao/no-anonymous-longlived-listener
@@ -53,10 +53,12 @@ verification:
         - app-ts
         - node-js-scripts
         - react-tsx
+        - vue-sfc
       targetPaths:
         - examples/rule-explorer/src/controller.ts
         - scripts/generate.mjs
         - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
       excludedScopes:
         - unit-test-ts
   fixtures:
@@ -81,6 +83,7 @@ relatedRules:
   - FE-API-008
   - FE-ASYNC-001
   - FE-REACT-003
+  - FE-REACT-007
   - FE-VUE-002
   - FE-ANG-002
   - FE-SVELTE-002
@@ -110,7 +113,7 @@ keywords:
 凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：
 
 1. **事件监听器对称解绑**：
-   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；
+   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项，卸载时一次集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；
    - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。
 2. **定时器与动画帧显式取消**：
    - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄（短命局部定时器——作用域结束前必然触发且不持有跨视图引用——不在本条范围）并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；
@@ -239,7 +242,7 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 - 应用初始化阶段仅绑定一次且明确随整个文档生命周期共存的顶层全局错误收集器，可不单独卸载，但必须通过单例标记保证不会因热更新或多次入口调用重复绑定。
 - 挂载在局部短期 DOM 节点上且设置 `{ once: true }` 的一次性事件监听在触发后会自动移除；但若事件可能长期不触发且闭包持有大对象，仍应配合 `AbortSignal` 显式清理。
-- 各主流组件框架的专用清理约定与静态检查边界另见 `FE-REACT-003`、`FE-VUE-002`、`FE-ANG-002` 与 `FE-SVELTE-002`。
+- 各主流组件框架的专用清理约定与静态检查边界另见 `FE-REACT-007`、`FE-VUE-002`、`FE-ANG-002` 与 `FE-SVELTE-002`。
 
 ## 检查方式与覆盖边界
 

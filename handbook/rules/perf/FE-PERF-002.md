@@ -76,6 +76,10 @@ keywords:
     - RUM
     - 实验室测量
     - 性能优化
+    - 页面跳动
+    - 布局偏移
+    - 内容跳来跳去
+    - 打字卡
   en:
     - core web vitals
     - lcp

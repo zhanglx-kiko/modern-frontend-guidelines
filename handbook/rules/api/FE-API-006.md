@@ -108,7 +108,7 @@ function reconcile(operationIds, receipts) {
 ## 反例
 
 ```js
-// 回执顺序与列表不同，而且缺少的回执被当作失败，可能导致重复审批。
+// 回执顺序与列表不同，缺少的回执又被当作失败，可能导致重复审批。
 const retry = visibleRows.filter((row, i) => !results[i]?.success);
 await approveAgain(retry);
 ```

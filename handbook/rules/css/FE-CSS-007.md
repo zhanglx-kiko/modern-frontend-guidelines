@@ -58,6 +58,9 @@ keywords:
     - 软键盘遮挡
     - 底部按钮
     - 移动端布局
+    - 背景滚动
+    - 底部按钮被挡
+    - 键盘顶起页面
   en:
     - dynamic viewport
     - safe area

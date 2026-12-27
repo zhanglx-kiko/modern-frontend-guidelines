@@ -35,7 +35,7 @@ sources:
     basis: 'Playwright Assertions 文档倡导基于用户可见状态、角色与焦点的 web-first 自动重试断言，替代固定时间等待。'
     boundary: '自动重试断言可降低 UI 渲染抖动，但仍须在控制层先证明预期的请求与响应先后顺序真实发生。'
   - key: lx-engineering-policy
-    basis: '本条定级为【参考】，旨在提供可复用的确定性时序测试范式以支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。'
+    basis: '本条定级为【参考】，是想给出一套可复用的确定性时序测试写法，支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。'
     boundary: '允许项目根据测试层级选择可控 Promise、假时钟或 Playwright 路由拦截，但禁止仅靠不可控的固定 setTimeout 猜测竞态顺序。'
 verification:
   methods:

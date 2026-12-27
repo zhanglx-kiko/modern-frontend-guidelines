@@ -51,6 +51,7 @@ exceptions:
   approvalAndVerification: 检查挂载位置、滚动及焦点三者的一致性。
 relatedRules:
   - FE-CSS-003
+  - FE-CSS-008
   - FE-A11Y-001
   - FE-HTML-005
 keywords:

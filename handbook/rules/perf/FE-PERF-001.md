@@ -26,7 +26,7 @@ scope:
   metaFrameworks: []
   scenarios:
     - 引入现代 CSS 属性、DOM/Web API 或运行时能力前的兼容性判定
-    - 基于特性探测的渐进增强、轻量化回退与构建目标口径管理
+    - 靠特性探测做渐进增强、轻量化回退与构建目标口径管理
 sources:
   - key: webdev-baseline
     basis: 'Web Platform Baseline 定义了主流核心浏览器引擎（Chrome、Edge、Firefox、Safari）跨引擎支持状态：Newly Available 表示全部核心引擎最新稳定版已支持，Widely Available 表示进入全引擎支持后已稳定普及超过 30 个月，可用于客观评估 Web 平台特性的通用可用性。'
@@ -50,7 +50,7 @@ verification:
   tests: []
   manualReviewPoints:
     - '核查项目文档或配置中是否明确登记目标浏览器基线（或 Baseline 口径），使用 Newly Available 或有限支持特性时是否提供了 CSS 层叠/@supports 或 JS 运行时能力探测回退'
-    - '核查源码是否避免基于 User-Agent 字符串脆弱判断浏览器能力，且核心主流程在不支持增强特性的基线环境中仍可完整使用'
+    - '核查源码有没有靠 User-Agent 字符串猜浏览器能力，且核心主流程在不支持增强特性的基线环境中仍可完整使用'
     - '核查构建说明与交付报告是否严格区分构建语法目标（如 tsconfig target / Vite build.target）与实际测试过的浏览器引擎范围，未把构建成功夸大为多浏览器实机兼容'
 exceptions:
   allowed: true

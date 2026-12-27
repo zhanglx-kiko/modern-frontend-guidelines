@@ -1,6 +1,6 @@
 ## Requirements
 
-When data required to decide whether deletion, publishing, or deduction is allowed is missing, the corresponding write must be stopped. Distinguish not-yet-loaded, load failure, explicit denial, and an allow decision, and provide a re-fetch entry point for recoverable states. A conclusion that belongs to another object counts as stale on its own; do not fold it into loading or retry. Using `?.`, a loose negation condition, or a non-null assertion to treat the unknown as success is prohibited.
+When data required to decide whether deletion, publishing, or deduction is allowed is missing, the corresponding write must be stopped. Distinguish not-yet-loaded, load failure, explicit denial, and an allow decision, and provide a re-fetch entry point for recoverable states. A decision that belongs to another object is stale, full stop; do not fold it into loading or retry. Using `?.`, a loose negation condition, or a non-null assertion to treat the unknown as success is prohibited.
 
 The operation entry point re-checks the current object and state. Permission comes from a validated response matching the current session, and the server must still check the request itself.
 
@@ -12,7 +12,9 @@ The page switches from item A to item B, and B's permission has not yet returned
 
 ```ts
 type Access =
-  { state: 'loading' | 'error'; id: string } | { state: 'ready'; id: string; canDelete: boolean };
+  | { state: 'loading'; id: string }
+  | { state: 'error'; id: string }
+  | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
   if (access.id !== id) return 'stale'; // Another object's conclusion: re-fetch, do not report loading
@@ -36,6 +38,6 @@ Non-critical display information may be omitted or fall back to a default. For e
 
 ## Verification and coverage boundaries
 
-Test in sequence: not yet returned, denial, failure, an allow decision for another object, and an allow decision for the current object. Only the last kind may enter confirmation, and write requests before confirmation are all zero. Another object's conclusion should prompt a re-fetch, not show as loading or retry.
+Test in sequence: not yet returned, denial, failure, an allow decision for another object, and an allow decision for the current object. Only the last kind may enter confirmation, and write requests before confirmation are all zero. A decision for another object should prompt a re-fetch, not show as loading or retry.
 
 This repository is not connected to a business permission service; states and request records need manual verification.

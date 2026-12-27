@@ -1,8 +1,8 @@
 ## Requirements
 
-Before publishing a download entry point, check per API the status code, response type, complete body read, and necessary content constraints. For error pages, error JSON, unauthorized access, or an unexpectedly empty file, provide a recovery entry point. While a generation task is unfinished, show progress or the task ID. Once the file is obtained, "downloadable" may be indicated; do not show "saved to disk" merely because a click was triggered.
+Before exposing a download link, check against the API contract the status code, response type, complete body read, and necessary content constraints. For error pages, error JSON, unauthorized access, or an unexpectedly empty file, provide a recovery entry point. While a generation task is unfinished, show progress or the task ID. Once the file is in hand, you may say it is ready to download; do not show "saved to disk" merely because a click was triggered.
 
-When exposing temporary data with `URL.createObjectURL`, designate a single owner. Keep the URL valid while the link is still usable or a preview still depends on it; on replacement, close, or unmount, withdraw the entry point and revoke the old URL. Do not reclaim by a guessed delay. If multiple requests are allowed, block late results per `FE-ASYNC-001`. Unreviewed content must not be previewed directly as a same-origin active document.
+When exposing temporary data with `URL.createObjectURL`, designate a single owner. Keep the URL valid while the link is still usable or a preview still depends on it; on replacement, close, or unmount, remove the link and revoke the old URL. Do not reclaim by a guessed delay. If multiple requests are allowed, block late results per `FE-ASYNC-001`. Unreviewed content must not be previewed directly as a same-origin active document.
 
 ## Rationale and typical failure consequences
 
@@ -10,7 +10,7 @@ A gateway redirects an expired session to the sign-in page, finally returning `2
 
 ## Positive example
 
-The example shows an authorized small plain-text report. The server limits size, and the contract is `200 text/plain` with non-empty bytes. The caller calls `clear()` first when starting a new query and uses the request layer to control timeout, redirects, and cancellation. Only the response from the current request generation is passed to `show`; on failure an error is shown, and on unmount `clear()` is called. Replacement strategy: in this example `show` calls `clear()` first, then validates, so on validation failure the old entry point has already been withdrawn; if the product requires keeping the old entry point, validate the new response before replacing, and state this in the contract. When the contract requires checking the `Content-Disposition` file name and checksum, validate those too before publishing the entry point. This example provides no general preview capability.
+The example shows an authorized small plain-text report. The server limits size, and the contract is `200 text/plain` with non-empty bytes. The caller calls `clear()` first when starting a new query and uses the request layer to control timeout, redirects, and cancellation. Only the latest request's response is passed to `show`; on failure an error is shown, and on unmount `clear()` is called. Replacement strategy: in this example `show` calls `clear()` first, then validates, so on validation failure the old entry point has already been withdrawn; if the product requires keeping the old entry point, validate the new response before replacing, and state this in the contract. When the contract requires checking the `Content-Disposition` file name and checksum, validate those too before publishing the entry point. This example provides no general preview capability.
 
 ```html
 <a id="report" download="report.txt" hidden>下载报表</a>

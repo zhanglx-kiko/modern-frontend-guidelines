@@ -2,7 +2,7 @@
 
 A callback must make clear whether it reads the value at the time of the operation or the latest value at execution time. When a confirmation dialog, a batch request, or the like is bound to a particular operation, extract the needed fields in advance. Create an independent binding for each callback inside a loop, avoiding a shared, ever-changing index.
 
-Without mutation rights, do not sort an input array in place or rewrite the objects in it. Copying the outer array only isolates the order; modifying nested fields also requires creating new objects along the changed path.
+If you do not own the array, do not sort it in place or rewrite the objects in it. Copying the outer array only isolates the order; modifying nested fields also requires creating new objects along the changed path.
 
 ## Rationale and typical failure consequences
 

@@ -23,6 +23,20 @@ If a frontend page handles all exceptions as "clear all state and show no data y
 The example below is the target shape, simplifying the recovery logic of `examples/rule-explorer/src/view.ts` and `examples/rule-explorer/src/controller.ts` and omitting error-container reuse and styling. Note the field name differs from the current sample: its `ExplorerErrorState` has only `message`, sourced in part from raw `error.message`, so its publicness is not guaranteed by the type. Before adopting this example, produce a `publicMessage` containing only public copy in the adapter layer and update the type accordingly; do not copy the field name and expect it to compile as-is. Retry truly calls `controller.retrySelectedRule()` and attaches actual fallback handling for unexpected rejections; see `tests/unit/async-controller.test.ts` and `tests/e2e/rule-explorer.async.spec.ts` for full runtime verification:
 
 ```ts
+// Minimal local types so this example stands alone; convert at the adapter layer
+// when aligning with the current sample's field names (see the note above)
+interface ExplorerState {
+  query: string;
+  levelFilter: string;
+  selectedRuleId: string | null;
+  detailError: { publicMessage?: string } | null;
+}
+interface RuleExplorerController {
+  retrySelectedRule(): Promise<void>;
+  getState(): ExplorerState;
+  clearFilters(): void;
+}
+
 // 1. Detail-load failure branch: keep state.query, state.levelFilter, and state.selectedRuleId, and provide a keyboard-triggerable retry button
 function renderDetailErrorPanel(
   container: HTMLElement,
@@ -67,7 +81,8 @@ function renderDetailErrorPanel(
           // Retry failed again: the error area re-rendered and the old button
           // was removed, so hand focus to the new retry button instead of
           // letting it fall back to body with the removed button.
-          container.querySelector<HTMLButtonElement>('button')?.focus();
+          const nextRetry = container.querySelector('button');
+          if (nextRetry instanceof HTMLButtonElement) nextRetry.focus();
         }
       })
       .catch((error: unknown) => {
@@ -110,7 +125,7 @@ function renderEmptyFilterResult(
 // Violation: clearing the search box and selection state when the detail load fails, disguising the fault as "no results"
 catch {
   state.query = '';
-  state.level = 'ALL';
+  state.levelFilter = 'ALL';
   state.selectedRuleId = null;
   state.rules = [];
   renderMessage('No matching rules');

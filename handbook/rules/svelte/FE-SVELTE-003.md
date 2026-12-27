@@ -34,12 +34,26 @@ sources:
     boundary: 需要重建的范围由组件的资源和状态决定。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 样板只覆盖带键清单，未验证预览器重建及行内草稿保留。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: 'svelte/require-each-key（examples/svelte-kit 子项目配置，recommended 内显式登记）查 each 缺键；键用得对不对、预览器重建与行内草稿保留仍靠评审与测试，样板只覆盖带键清单。'
+  checkers:
+    - tool: eslint-plugin-svelte
+      ruleKey: svelte/require-each-key
+      configRef: examples/svelte-kit/eslint.config.mjs
+      optionsSummary: "'error'（examples/svelte-kit 子项目配置，recommended 内显式登记）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - svelte-sfc
+      targetPaths:
+        - examples/svelte-kit/src/routes/+page.svelte
+  fixtures:
+    - fixtures/lint/compliant/fe-svelte-003-each-key.svelte
+    - fixtures/lint/violations/fe-svelte-003-each-key.svelte
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 预览目标改变时，哪些组件应释放资源？哪些输入必须保留？
 exceptions:
@@ -105,4 +119,4 @@ keywords:
 
 ## 检查方式与覆盖边界
 
-编辑 A 的备注，重排后替换为相同 ID 的新对象，再从 A 切换预览到 B。核对备注仍属 A，行未重新挂载，旧预览器释放一次。若只改附件名称，预览器不应重新创建。需在实际组件中记录实例与资源。
+编辑 A 的备注，重排后替换为相同 ID 的新对象，再从 A 切换预览到 B。核对备注仍属 A，行未重新挂载，旧预览器释放一次。若只改附件名称，预览器不应重新创建。需在实际组件中记录实例与资源。`svelte/require-each-key`（子项目配置）静态查 `each` 缺键，正反例夹具在 `fixtures/lint/`。

@@ -2,11 +2,11 @@
 
 Write out the gap to be solved, and first try existing platform capabilities, shared utilities, and already-installed packages. Compare candidates' official sources, maintenance and security advisories, runtime and peer dependencies, install scripts, transitive dependencies, incremental bundle size, and license obligations. Distinguish tools used only for building from code, icons, and fonts delivered with the artifact.
 
-When upgrading, locate lockfile ownership and check direct and transitive changes. Put necessary companion upgrades together and separate unrelated formatting. Save a recoverable known-good combination and verify the actual entry points and artifacts against the changelog. When licensing or the support range is unclear, list the items to be verified before deciding whether distribution is possible.
+When upgrading, locate lockfile ownership and check direct and transitive changes. Framework upgrades must also verify toolchain configuration such as import aliases: SvelteKit 3.x no longer provides `$lib` by default, and continuing to import it without another alias triggers `module_removed_lib`; use relative paths, or confirm `package.json` already contains `"imports": { "#lib/*": "./src/lib/*" }` before using `#lib/*`, and imports must carry a file extension — write `.js` even when the source file is `.ts` (such as `#lib/server/rules-service.js`): without the extension `vite build` passes but `svelte-check` reports the module cannot be found. Scaffolding may configure it for you; do not assume every project has the mapping. Put necessary companion upgrades together and separate unrelated formatting. Save a recoverable known-good combination and verify the actual entry points and artifacts against the changelog. When licensing or the support range is unclear, list the items to be verified before deciding whether distribution is possible.
 
 ## Rationale and typical failure consequences
 
-A development machine continuing to use old dependencies may mask clean-install conflicts. A package used only to format dates may also bring in multiple sets of language resources, change time-zone handling, and increase distribution obligations.
+A development machine continuing to use old dependencies may mask clean-install conflicts; assuming scaffolding already configured import aliases makes imports fail wholesale in another project. A package used only to format dates may also bring in multiple sets of language resources, change time-zone handling, and increase distribution obligations.
 
 ## Positive example
 
@@ -32,7 +32,7 @@ Basis: the home page opens on this machine
 
 ## Exceptions and non-applicability
 
-An independent tool experiment may first compare candidates in an isolated environment. Before entering the formal dependency tree, source, support, and licensing still need to be checked.
+An independent tool experiment may first compare candidates in an isolated environment. Before it enters the real dependency tree, source, support, and licensing still need to be checked.
 
 ## Verification and coverage boundaries
 

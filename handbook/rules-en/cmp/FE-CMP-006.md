@@ -1,6 +1,6 @@
 ## Requirements
 
-When immediate feedback is needed and errors are recoverable, a pending intent may be overlaid on the authoritative snapshot. Display the waiting state clearly. On confirmation, adopt the server receipt; on explicit rejection, withdraw only the corresponding operation. When a decisive result is missing, mark the operation as being verified; before verification, do not declare failure on your own or repeat the write. How rollback and conflicts are presented in the UI and put to the user is covered by `FE-CMP-007`.
+When immediate feedback is needed and errors are recoverable, a pending intent may be overlaid on the authoritative snapshot. Display the waiting state clearly. On confirmation, adopt the server receipt; on explicit rejection, withdraw only the corresponding operation. When a decisive result is missing, mark it as awaiting verification; before verification, do not declare failure on your own or repeat the write. How rollback and conflicts are presented in the UI and put to the user is covered by `FE-CMP-007`.
 
 Operations on the same object may be processed serially. If concurrency is really needed, agree on ordering and conflict handling, and reapply still-valid intents on top of the new confirmed snapshot: the minimal decision rule is that an intent may be reapplied when its target field has not been changed by the new confirmed value and the intent is still based on the current confirmed version; if the target field has already been changed by someone else or the version has advanced, stop and let the user confirm, and do not replay automatically. The full-list backup from an earlier request must not be used to overwrite the current state.
 
@@ -70,6 +70,6 @@ Irreversible actions may show only a processing state. In high-consequence scena
 
 ## Verification and coverage boundaries
 
-Let B succeed first and A be rejected afterwards; B's new name must be retained. Change A to a timeout: it should display as being verified and retain the operation identifier, and the mark should be removed only after verification confirms the outcome.
+Let B succeed first and A be rejected afterwards; B's new name must be retained. Change A to a timeout: it should show as awaiting verification and retain the operation identifier, and the mark should be removed only after verification confirms the outcome.
 
 The example only settles a single-row receipt and does not execute a verification request; reapplication under concurrency is given only as a decision function, without cross-object concurrency verification. This repository has not automatically verified business rollback and cross-object concurrency.

@@ -1,6 +1,6 @@
 ## Requirements
 
-If button availability, preview, and final submission depend on the same condition, extract a read-only judgment. Inputs that change the result, such as time and a permission snapshot, are explicitly provided by the caller. A judgment function should not clear a draft, send a request, consume a quota, or pop up a notification.
+If button availability, preview, and final submission depend on the same condition, extract a read-only predicate. Inputs that change the result, such as time and a permission snapshot, are explicitly provided by the caller. A predicate must not clear a draft, send a request, consume a quota, or pop up a notification.
 
 Put writes at an entry point with clear intent. If a write already has a success receipt, a subsequent list-refresh failure retries only the read, and the refresh failure's reason is carried out for reporting or display rather than reduced to a stale flag. For a timeout of the write itself, verify the result per `FE-API-002`.
 

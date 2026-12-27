@@ -64,6 +64,7 @@ exceptions:
 relatedRules:
   - FE-CMP-001
   - FE-ANG-002
+  - FE-ANG-006
 keywords:
   zh:
     - Angular Signals

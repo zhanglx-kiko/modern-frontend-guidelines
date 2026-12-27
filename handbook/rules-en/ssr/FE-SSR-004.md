@@ -2,10 +2,11 @@
 
 **Shared server modules must not store user or request state.** Module-level `let`, `writable`, or `$state` may be shared between requests reusing the same process or runtime instance. Whether written from hooks, load functions, or SSR components, the next request must not read the current person's session, filter conditions, or private query results.
 
-1. **Read per request.** When the page needs a database, private services, or identity information in `locals`, keep reads on the server. For example, call authorized services in `load` in `+page.server.ts` or `+layout.server.ts`, returning only the serializable fields the page needs. Avoid writing global state in `load`. Server endpoints and other server data entries must likewise isolate requests.
+1. **Read per request.** Keep database, private-service, and `locals` identity reads on the server: call authorized services in `load` in `+page.server.ts`/`+layout.server.ts`, return only the serializable fields the page needs, and never write global state. Server endpoints isolate requests the same way.
 2. **Share per component tree.** With shallow hierarchies, pass page data directly. When writable state needs sharing across multiple layers, create an instance for the current render tree during synchronous component initialization, inject it with `setContext`, and have descendants read it with `getContext`. Components may be reused in same-route navigation; pass getters such as `() => data.viewer` to containers so reads follow current page data.
-3. **Decide which state is worth keeping.** Shareable filters, sorting, and pagination go in the URL. If a short-term draft needs restoring after back navigation, first check sensitivity and user boundaries before deciding where it lives (URL, component state, or the framework's page snapshot mechanism); never default it into module-level variables. This example keeps only temporary filters within the current data batch, reusing page initial values after receiving a new data object.
-4. **Check import paths.** SvelteKit 3.x no longer provides `$lib` by default. Continuing to import it without another alias triggers `module_removed_lib`. Use relative paths, or confirm `package.json` already contains `"imports": { "#lib/*": "./src/lib/*" }` before using `#lib/*`, and imports must carry a file extension — write `.js` even when the source file is `.ts` (such as `#lib/server/rules-service.js`): without the extension `vite build` passes but `svelte-check` reports the module cannot be found. Scaffolding may configure it for you; do not assume every project has the mapping.
+3. **Decide which state is worth keeping.** Shareable filters, sorting, and pagination go in the URL. If a short-term draft needs restoring after back navigation, first check sensitivity and user boundaries before deciding where it lives; never default it into module-level variables. This example keeps only temporary filters within the current data batch, reusing page initial values after receiving a new data object.
+
+Import-path aliases (SvelteKit 3 removing the default `$lib`, `#lib/*` mapping, and file extensions) are toolchain configuration, covered by `FE-ENG-003`.
 
 ## Rationale and typical failure consequences
 
@@ -13,11 +14,11 @@ In single-person self-testing on a development machine, a developer writes `expo
 
 - **Severe unauthorized access and privacy leakage**: user A's page, during server streaming rendering or an `await` gap, has `sessionState.user` rewritten by user B, so user A receives HTML containing user B's account information and private data;
 - **Stale state on same-route reuse**: reading `data.viewer` and `data.initialKeyword` once at the top level of `+page.svelte` into ordinary class fields means that when the user navigates from `/rules?q=a` to `/rules?q=b` or switches viewer identity, the reused component stays on the old snapshot and triggers the `state_referenced_locally` compile hint;
-- **Component unit-test and hydration disorder**: global module state lingers between requests and tests, causing test-order sensitivity, first-screen flicker, and hydration anomalies.
+- **Component unit-test and hydration disorder**: global module state lingers between requests and tests, causing test-order sensitivity, flash on first paint, and hydration anomalies.
 
 ## Positive example
 
-The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). If the project wants to switch to `#lib/*`, first add `"imports": { "#lib/*": "./src/lib/*" }` to `package.json` and import with the `.js` extension (such as `#lib/server/rules-service.js`, even when the source is `.ts`).
+The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). Import-alias configuration is covered by `FE-ENG-003`.
 
 ```ts
 // src/routes/rules/+page.server.ts — server-only load, isolated per request via event.locals with DTO trimming

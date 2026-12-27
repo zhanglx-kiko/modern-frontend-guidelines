@@ -2,7 +2,7 @@
 id: FE-ENG-001
 titleZh: 锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装
 titleEn: Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs
-summaryEn: 'Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, and forbid --force or --legacy-peer-deps to mask incompatibilities.'
+summaryEn: 'Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, forbid --force or --legacy-peer-deps to mask incompatibilities, and keep framework toolchain versions inside their official compatibility matrix (for example Angular 22).'
 level: 强制
 chapter: '16'
 domain: ENG
@@ -23,6 +23,7 @@ scope:
   scenarios:
     - 前端工程初始化、依赖升级与跨成员开发环境对齐
     - CI/CD 流水线干净安装与可复现构建交付
+    - 框架工具链兼容矩阵核对（如 Angular 22 的 Node/TypeScript/RxJS 区间）
 sources:
   - key: node-releases
     basis: 核对发布表中实际维护阶段和支持期限。
@@ -30,6 +31,12 @@ sources:
   - key: npm-cli-ci
     basis: 'npm CLI 11 官方文档明确定义 npm ci 严格依据 package-lock.json 执行干净安装，不改写锁文件并在 package.json 与锁文件不一致时直接失败退出，是 CI 与团队环境可复现安装的官方机制。'
     boundary: 'npm ci 文档仅界定 npm 包管理器的干净安装命令行为（pnpm 对应 --frozen-lockfile、Yarn 对应 --immutable）；锁定受支持 Node LTS 交集范围以及禁止使用 --force 与 --legacy-peer-deps 掩盖依赖冲突属于凌霄版工程治理要求。'
+  - key: node-corepack
+    basis: 'Node.js Corepack 文档说明 corepack enable 为 pnpm/yarn 设置代理并按 packageManager 声明取用版本；npm 的 shim 默认不启用，packageManager 写 npm 时实际仍用全局 npm。'
+    boundary: '只支撑 Corepack 代理与 npm shim 的行为口径；npm 项目靠锁定 Node 版本并校验 npm --version 的做法属于凌霄版工程治理要求。'
+  - key: angular-version-compatibility
+    basis: 'Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript >=6.0.0 <6.1.0 与 RxJS ^6.5.3 || ^7.4.0。'
+    boundary: '本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。其他框架同理查各自官方兼容矩阵。'
   - key: lx-engineering-policy
     basis: '凌霄版工程环境强制治理条款：显式收敛 Node.js LTS 与包管理器兼容范围、保持单一权威锁文件并从根源解决 peerDependencies 冲突，可避免本地与 CI 解析出不同依赖树或运行时隐性崩溃。'
     boundary: '本条约束依赖安装可复现性与版本矩阵一致性，不强迫下游业务项目统一使用某一款包管理器或单一固定 Node 主版本，但要求所选版本处于受支持 LTS 且与核心工具链存在真实交集。'
@@ -62,6 +69,7 @@ verification:
     - '核对 .npmrc 未写 legacy-peer-deps=true 一类静默开启强装的配置，engines.npm（及等效约束）带主版本上限，engines.node 范围不是 *、含 >= 的并集或已 EOL 主版本（检查器查不到这些形态）'
     - '核对包管理器版本锁定方式与所选工具匹配：pnpm/yarn 经 Corepack 按 packageManager 取用，npm 靠锁定 Node 版本并校验 npm --version，未误用 corepack enable 锁 npm'
     - '核对新增或升级依赖后同步提交锁文件变更，且在干净环境执行锁文件安装时零 peerDependencies 冲突告警或报错'
+    - '核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0，RxJS ^6.5.3 || ^7.4.0）；其他框架查各自官方矩阵'
 exceptions:
   allowed: true
   summary: '仅允许公开发布的通用库包放宽对外兼容的 LTS 主版本并集，或经隔离评审的遗留子工程在独立目录维护独立锁文件；任何场景下均禁止使用 --force 或 --legacy-peer-deps 掩盖依赖不兼容。'
@@ -73,6 +81,8 @@ relatedRules:
   - FE-ENG-003
   - FE-ENG-002
   - FE-GATE-002
+  - FE-ANG-002
+  - FE-ANG-006
 keywords:
   zh:
     - Node LTS
@@ -81,6 +91,8 @@ keywords:
     - 可复现构建
     - 包管理器
     - 禁止强装
+    - Angular 22版本矩阵
+    - 工具链兼容矩阵
   en:
     - node lts
     - lockfile
@@ -88,6 +100,8 @@ keywords:
     - reproducible build
     - package manager
     - no legacy peer deps
+    - angular 22 compatibility
+    - toolchain compatibility matrix
 ---
 
 ## 正文规定
@@ -104,6 +118,8 @@ keywords:
 4. **严禁使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖冲突**：
    - 遇到 `ERESOLVE`、peerDependencies 版本不兼容或 Node 版本不匹配时，必须核对冲突包的真实版本矩阵，通过升级、降级、替换依赖或按独立子工程隔离来彻底解决；
    - **禁止在本地安装脚本、CI 配置、README、代理自动化命令中使用 `--force` 或 `--legacy-peer-deps` 强行绕过冲突，也禁止在 `.npmrc` 中写 `legacy-peer-deps=true`（或等效配置）静默开启**。
+
+5. **遵守框架官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`、TypeScript `>=6.0.0 <6.1.0` 与 RxJS `^6.5.3 || ^7.4.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。矩阵数值以来源登记的官方 Version compatibility 页为准，升级主版本时重新核对，不得照搬到其他主版本；其他框架同理查各自官方兼容矩阵，并与第 1 点的 `engines` 交集一并核对。
 
 **先找安装边界。** 从实际 CI 工作目录向上查包管理器声明与工作区根。一个共享工作区通常由根锁文件管理。独立安装的样板可以各有自己的锁文件。看到多份锁文件先核对安装命令与归属，避免误删。
 
@@ -191,6 +207,7 @@ npm install --legacy-peer-deps
 - 公开发布的通用工具库或框架插件可在 `engines.node` 声明多个受支持 LTS 主版本的显式并集（如 `^22.22.0 || ^24.15.0`），但禁止开放无上限范围，且自身 CI 仍须以锁文件干净安装验证。
 - 仓库内因历史原因独立隔离的遗留子工程可在其子目录保留独立的 `package.json` 与单一锁文件，但不得与根目录或其他包管理器锁文件混放。
 - 使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖不兼容**不设例外**。
+- **非 Angular 22 主版本**：其他 Angular 主版本的 Node/TypeScript 版本要求应查阅对应版本的官方文档，不直接套用 Angular 22 区间。
 
 ## 检查方式与覆盖边界
 

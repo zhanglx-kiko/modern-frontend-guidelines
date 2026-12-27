@@ -12,7 +12,7 @@ When delivering front-end changes, an AI Coding Agent **must truthfully distingu
 
 **The sole source for the review and acceptance process is `FE-AGT-006`** (independent review, root-cause numbering, closing conditions, and re-review rules); this rule is responsible only for verification tiering and delivery disclosure and does not repeat the review process. See `FE-GATE-003` for evidence-binding details and `FE-TEST-004` for checking the terminal state of writes. Tier-crossing cases take the highest tier by actual impact: for example, changing only styling but simultaneously changing request parameters or visible-state semantics is T2, not T1; changing only internal computation without changing any visible output or request is T1.
 
-For example, the user first filters by A, then by B. Let B's response arrive first and save the actual return order. The page must retain B's results. Check request parameters, visible rows, the selected item, and subsequent export. If interception is used only to simulate out-of-order arrival, the conclusion is limited to the frontend's response handling.
+For example, the user first filters by A, then by B. Let B's response arrive first and save the actual return order. The page must retain B's results. Check request parameters, visible rows, the selected item, and subsequent export. If interception is used only to simulate out-of-order arrival, the conclusion is limited to the front end's response handling.
 
 ## Rationale and typical failure consequences
 
@@ -38,7 +38,7 @@ A filled-in qualified report example (numbers are illustrative; an actual report
 ### Delivery verification summary
 
 - **Verification tier and selection basis**: T2 — changed the filter bar's visible state and request parameters, without involving writes or permissions.
-- **Verification items applicable this time**: `npm run verify:rules` exit code 0 (127 rules); 14 related unit tests passed; in a real browser, filtering A→B with out-of-order release retained B's results on the page and cleared the old error notice.
+- **Verification items applicable this time**: `npm run verify:rules` exit code 0 (128 rules); 14 related unit tests passed; in a real browser, filtering A→B with out-of-order release retained B's results on the page and cleared the old error notice.
 - **Failed items**: none.
 - **Unverified items**: real screen reader not executed (no device); only roles and focus order were checked, and the screen-reading experience is not claimed as verified.
 - **Non-applicable items**: server-side terminal-state read-back not applicable — no writes this round.
@@ -57,7 +57,7 @@ The following is a typical violating delivery report example (must not appear):
 - A complete API and CI quality gates are integrated, fully passing WCAG 2.2 certification.
 ```
 
-The above negative example commits multiple serious errors at once: using the build and a single static screenshot to impersonate interaction acceptance, omitting independent formatting and static-check results, exaggerating compile targets into multi-browser tested compatibility, exaggerating DOM attribute checks into full WCAG certification, and exaggerating local offline configuration files into remote CI having actually run and passed.
+The above negative example commits multiple serious errors at once: using the build and a single static screenshot as interaction acceptance, omitting independent formatting and static-check results, exaggerating compile targets into multi-browser tested compatibility, exaggerating DOM attribute checks into full WCAG certification, and exaggerating local offline configuration files into remote CI having actually run and passed.
 
 ## Exceptions and non-applicability
 

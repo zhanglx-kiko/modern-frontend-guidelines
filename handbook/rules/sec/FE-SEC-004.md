@@ -42,12 +42,34 @@ sources:
     boundary: 无登录态的公开只读页无需生成会话令牌。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '选择器拦截令牌类键名（token/jwt/session 字样）写入 localStorage，覆盖 JS/TS/TSX/Vue script 与夹具；键名不带敏感词的令牌存储、Cookie 属性、CSRF 与 CORS 策略必须核验服务端配置和实际数据，本仓页面测试不能证明会话安全。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（localStorage.setItem 令牌类键名；诊断消息带规则 ID）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+        - node-js-scripts
+        - react-tsx
+        - vue-sfc
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-sec-004-token-storage.ts
+    - fixtures/lint/violations/fe-sec-004-token-storage.ts
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 逐项核对 Cookie 属性：Secure、HttpOnly、SameSite 取值判据、__Host- 前缀条件、Path/Domain 最小作用范围、过期与登录/提权轮换、注销服务端失效
     - 核对 CSRF 最低组合：令牌绑定会话并在每个状态改变请求校验，Origin/Referer/Fetch Metadata 缺失或不符时对 Cookie 鉴权写请求 fail closed，GET 不改状态
@@ -121,4 +143,4 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 
 在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。
 
-必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。
+选择器静态拦截令牌类键名写入 `localStorage`，正反例夹具在 `fixtures/lint/`；键名不带敏感词的令牌存储查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。

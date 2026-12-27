@@ -1,10 +1,10 @@
 ## Requirements
 
-1. **Maintain a single authoritative source of state (Single Source of Truth)**: a component or state module should store only **minimal, mutually orthogonal canonical source state** (for example the original list `items`, the search term `query`, the filter level `level`, and the currently selected identifier `selectedId`).
+1. **Maintain a single authoritative source of state (Single Source of Truth)**: a component or state module must store only **minimal, mutually orthogonal canonical source state** (for example the original list `items`, the search term `query`, the filter level `level`, and the currently selected identifier `selectedId`).
 2. **Any data that can be computed from existing state or external input must be derived at read time; do not maintain a redundant copy as state** (Vue/Angular `computed` is lazy: it recalculates when read, not immediately):
    - The filtered list (`filteredItems`), the number of matches (`matchedCount`), the total amount (`totalPrice`), whether all items are selected (`isAllSelected`), whether the form can be submitted (`canSubmit`), and the current item object corresponding to `selectedId` (`selectedItem`) must all be derived from the source state;
-   - It is **prohibited** to store the same business object simultaneously in two independent mutable states, the list array and `selectedItem`, and it is also **prohibited** to use `useEffect`, `watch`, `effect()`, or `$effect` to listen for source-state changes and then manually call `setState` to synchronize a derived copy.
-3. **Uniform cross-framework mapping**:
+   - **Never** store the same business object in two independent mutable states at once — the list array and `selectedItem` — and **never** use `useEffect`, `watch`, `effect()`, or `$effect` to listen for source-state changes and then manually call `setState` to synchronize a derived copy.
+3. **How this maps across frameworks**:
    - **React 19**: compute directly in the component render body (use `useMemo` for pure memoization only when measurement shows a high computational cost; note that `useMemo` is only a performance hint — React may discard its cache and recompute, so the derivation itself must be cheap enough to redo and its result must not depend on a cache hit; build a real cache layer when a guaranteed cache is needed); see the framework-specific rule `FE-REACT-003`;
    - **Vue 3.5+**: use a pure, side-effect-free `computed()`; see the framework-specific rule `FE-VUE-001`;
    - **Angular 22**: use a lazily memoized `computed()` Signal; see the framework-specific rule `FE-ANG-001`;

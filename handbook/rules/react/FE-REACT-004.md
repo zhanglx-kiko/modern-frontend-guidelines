@@ -54,6 +54,7 @@ relatedRules:
   - FE-CMP-004
   - FE-CMP-001
   - FE-REACT-003
+  - FE-REACT-007
   - FE-UX-002
 keywords:
   zh:

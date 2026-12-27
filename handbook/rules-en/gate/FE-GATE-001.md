@@ -11,13 +11,13 @@
    - In `coverageSummary` and in the body's "Verification and coverage boundaries", state plainly what the tool **can catch** and what it **cannot catch**.
 3. **Rules without full coverage must be paired with executable manual review points**:
    - Any rule where `coverage !== 'full-for-scoped-condition'` or `methods` includes `manual` must declare specific, checkable `manualReviewPoints`, clearly telling code reviewers which links the automated tools have missed.
-4. **Strictly prohibit confusing formal mapping rules with tool baseline-hygiene rules**:
-   - Generic baseline checks incidentally enabled in a tool preset (such as syntax-hygiene rules) must not be counted into the automated-mapping count of formal rules, preventing inflated gate coverage rates.
+4. **Never mix published rules with a tool's baseline hygiene rules**:
+   - Generic baseline checks incidentally enabled in a tool preset (such as syntax-hygiene rules) must not be counted toward the published rules' automated coverage, inflating the numbers.
 
 ## Rationale and typical failure consequences
 
 - **Dual mapping tables drifting**: if the README, CI documentation, rule dictionary, and verification scripts each hand-write a rule mapping table, a collapse of trust soon appears: "the documentation says ESLint already forcibly intercepts this, but in fact the configuration file was renamed or deleted and nobody noticed";
-- **Exaggerating automated coverage**: for example, `no-unsafe-finally` cannot statically identify exceptions thrown at runtime by a cleanup function, `@typescript-eslint/no-floating-promises` cannot judge whether an empty `.catch(() => {})` truly recovers a business exception, and DOM attribute checks cannot substitute for real screen-reader testing. If "a rule is enabled in the configuration" is publicized as "100% automatic backstop, no manual review needed", high-risk logic defects will be let straight through to the production environment.
+- **Exaggerating automated coverage**: for example, `no-unsafe-finally` cannot statically identify exceptions thrown at runtime by a cleanup function, `@typescript-eslint/no-floating-promises` cannot judge whether an empty `.catch(() => {})` truly recovers a business exception, and DOM attribute checks cannot substitute for real screen-reader testing. If "a rule is enabled in the configuration" is marketed as "100% automatic coverage, no manual review needed", high-risk logic defects will be let straight through to the production environment.
 
 ## Positive example
 

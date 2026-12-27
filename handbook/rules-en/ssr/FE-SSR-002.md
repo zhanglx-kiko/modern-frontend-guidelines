@@ -1,7 +1,7 @@
 ## Requirements
 
 1. **Strictly distinguish App Router and Pages Router applicability**: this rule **applies only to Next.js App Router (`app/` directory)**; Next.js Pages Router (`pages/` directory) has no React Server Components or `'use client'` directive boundary, and this rule must not be mechanically applied to Pages Router.
-2. **Keep Server Components by default and sink `'use client'` to the minimal interactive leaf nodes**:
+2. **Keep Server Components by default and push `'use client'` down to the smallest interactive leaves**:
    - `layout.tsx`, `page.tsx`, and presentational components in App Router that do not depend on browser state/event listeners **must** default to Server Components, without delivering the component's own logic and pure server dependencies to the browser;
    - Only when a component truly needs client capabilities, declare `'use client'` on the first line of the minimal-granularity interactive leaf component file; triggers include but are not limited to `useState`/`useEffect`/`useRef`, Context consumption, event handlers, browser-only APIs, client-only third-party libraries, and client hooks such as `useSearchParams`; this list is not exhaustive;
    - **Do not** casually mark `'use client'` at the top of the root `layout.tsx` or a whole-page `page.tsx`, pulling the whole static render tree together with data-formatting libraries into the client bundle.
@@ -10,7 +10,7 @@
    - When an interactive shell (such as a sidebar collapser, dialog, or Context Provider) needs to wrap server content, it must be assembled and passed in by the outer Server Component through `children` or named ReactNode props.
 4. **Strictly guard Server -> Client cross-network-boundary Props and server-only modules**:
    - Props passed to a Client Component **must be serializable** (following the React Flight serialization boundary; do not pass class instances with methods, database connections, or closure callbacks); allowed exceptions: `children`/ReactNode slots (assembled and passed in by the server, not ordinary prop serialization) and Server Actions; whether types such as `Date`/`Map`/`Set` may be passed is checked against the official React Flight serializable list, not judged by JSON intuition;
-   - Before passing a business entity across the boundary, **minimum field projection (DTO trimming) must be performed**; never pass a complete database record (including `passwordHash`, internal `apiSecret`, risk-control flags, or non-public audit fields) wholesale to a Client Component;
+   - Before passing a business entity across the boundary, **project to the minimal fields (DTO trimming) first**; never pass a complete database record (including `passwordHash`, internal `apiSecret`, risk-control flags, or non-public audit fields) wholesale to a Client Component;
    - Data modules accessing environment-variable secrets, databases, or internal authentication (such as `rules-repo`) should explicitly import `import 'server-only'` at the top, blocking accidental client-module imports at build time; do not put `server-only` in a page component as a token gesture.
 
 ## Rationale and typical failure consequences
@@ -137,5 +137,5 @@ export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
 
 ## Verification and coverage boundaries
 
-- **Current verification status (`manual-only`)**: this repository verifies Server/Client Component boundaries and first-screen SSR HTML in the isolated sample `examples/react-next/` (Next.js `16.5.2` + React `19.3.1` App Router) through `typecheck`, unit tests, production build, and `scripts/verify-examples.mjs`; at the whole-repository rule level, manual code review and build/payload verification remain the basis.
+- **Current verification status (`manual-only`)**: this repository verifies Server/Client Component boundaries and initial SSR HTML in the isolated sample `examples/react-next/` (Next.js `16.5.2` + React `19.3.1` App Router) through `typecheck`, unit tests, production build, and `scripts/verify-examples.mjs`; at the whole-repository rule level, manual code review and build/payload verification remain the basis.
 - **Downstream engineering supplements and coverage boundaries**: downstream Next.js 16 App Router projects should enable the `server-only` package to intercept accidental imports at build time, monitor First Load JS size regressions per route in CI, and directly inspect HTML and RSC Payload in the browser Network panel during integration and security review, confirming zero sensitive-field leakage; static type checking itself will not stop passing "legally existing but sensitive internal fields" to a Client Component, so explicit DTO types and manual review are the gate.

@@ -34,12 +34,77 @@ sources:
     basis: 'React 19 官方 Rules of React 明确要求组件与自定义 Hook 在渲染期间必须保持幂等与纯净，不可直接修改 props、state、已有外部对象或执行外部副作用。'
     boundary: '本条属于 React 渲染模型与并发调度契约，不冒充 ECMAScript 语言标准；仅约束 React 组件与自定义 Hook，不影响普通非 React 业务函数。'
 verification:
-  methods: [browser, manual]
+  methods:
+    - static
+    - browser
+    - manual
   coverage: partial
-  coverageSummary: Chromium 用冻结的输入执行正例，核对排序、切换和焦点移开后的可见标记。其他渲染副作用需结合 StrictMode 和代码评审识别。
-  checkers: []
-  fixtures: []
-  tests: [tests/e2e/business-examples.spec.ts]
+  coverageSummary: 'eslint-plugin-react-hooks 7.1.1 渲染纯度五键（purity/immutability/globals/set-state-in-render/static-components，均为 error）覆盖 react-tsx 与夹具；Chromium 用冻结输入执行正例核对排序、切换与焦点标记。条件式渲染期调整 state（React 官方允许形态）规则放行；ref 读写、StrictMode 双渲染一致性等其余副作用仍靠浏览器测试与评审。'
+  checkers:
+    - tool: eslint-plugin-react-hooks
+      ruleKey: react-hooks/purity
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - react-tsx
+      targetPaths:
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: eslint-plugin-react-hooks
+      ruleKey: react-hooks/immutability
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - react-tsx
+      targetPaths:
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: eslint-plugin-react-hooks
+      ruleKey: react-hooks/globals
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - react-tsx
+      targetPaths:
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: eslint-plugin-react-hooks
+      ruleKey: react-hooks/set-state-in-render
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - react-tsx
+      targetPaths:
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: eslint-plugin-react-hooks
+      ruleKey: react-hooks/static-components
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - react-tsx
+      targetPaths:
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+  fixtures:
+    - fixtures/lint/compliant/fe-react-001-purity.tsx
+    - fixtures/lint/violations/fe-react-001-purity.tsx
+    - fixtures/lint/compliant/fe-react-001-immutability.tsx
+    - fixtures/lint/violations/fe-react-001-immutability.tsx
+    - fixtures/lint/compliant/fe-react-001-globals.tsx
+    - fixtures/lint/violations/fe-react-001-globals.tsx
+    - fixtures/lint/compliant/fe-react-001-set-state-in-render.tsx
+    - fixtures/lint/violations/fe-react-001-set-state-in-render.tsx
+    - fixtures/lint/compliant/fe-react-001-static-components.tsx
+    - fixtures/lint/violations/fe-react-001-static-components.tsx
+  tests:
+    - tests/e2e/business-examples.spec.ts
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - '核对组件函数体与自定义 Hook 顶层是否对 props、state 数组或对象调用 sort/reverse/splice/push 或直接属性赋值'
     - '核对渲染期间是否存在网络请求、DOM 读写、document.title 变更、定时器注册或模块级可变变量自增等外部副作用'
@@ -59,6 +124,7 @@ relatedRules:
   - FE-A11Y-006
   - FE-REACT-002
   - FE-REACT-003
+  - FE-REACT-007
   - FE-SSR-002
 keywords:
   zh:
@@ -215,4 +281,4 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 ## 检查方式与覆盖边界
 
 - `tests/e2e/business-examples.spec.ts` 用 `examples/react-next/` 锁定的 React 执行正例。冻结输入后核对排序，按空格选中、移开焦点、按回车取消，确认名称稳定、按下状态和可见标记同步。这项测试只能发现本例路径上的问题。
-- **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助。本仓 verification 无 checker：`eslint-plugin-react-hooks` 7.x 虽已有 refs/纯度类规则，本仓尚未为本条登记这类 checker 与成对夹具，故不宣称静态覆盖，登记后改标 partial。静态分析也难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。
+- **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助。本仓已登记 `eslint-plugin-react-hooks` 7.1.1 纯度五键（`purity`/`immutability`/`globals`/`set-state-in-render`/`static-components`，均为 `error`）与成对夹具，覆盖标 `partial`；条件式渲染期调整 state（React 官方允许形态）规则放行。静态分析也难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。

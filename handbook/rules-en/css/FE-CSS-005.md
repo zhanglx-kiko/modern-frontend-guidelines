@@ -1,6 +1,6 @@
 ## Requirements
 
-When an overlay is obscured, walk up the DOM to find the ancestors that create stacking contexts and compare precedence at the nearest common level. Then check scrolling and clipping ancestors, the actual containing block, and the overlay coordinates. Merely increasing a descendant's `z-index` cannot solve an ancestor level that lags behind or clipping.
+When an overlay is obscured, walk up the DOM to find the ancestors that create stacking contexts and compare precedence at the nearest common level. Then check scrolling and clipping ancestors, the actual containing block, and the overlay coordinates. Merely increasing a descendant's `z-index` does nothing when an ancestor stacking context loses, or when an ancestor clips.
 
 An ordinary overlay may be mounted on a host within the same view but outside the clipping area. A selector inside a modal must still remain within the interactable and focusable range: mount it under `body` and the modal's inertness blocks it. There are two ways into the browser top layer and they mean different things: `popover` (`showPopover()`) is non-modal, with Esc and light-dismiss on outside click; `dialog.showModal()` is modal, making everything outside inert and trapping focus inside. Decide first whether you want modality, then check opening order, closing behavior, and focus restoration.
 
@@ -58,6 +58,6 @@ A marker stacked only locally may remain in its original container. An annotatio
 
 ## Verification and coverage boundaries
 
-Open the overlay on the first row and the last row, then scroll and zoom. The overlay should realign with the target or close as designed. Check whether visible items can be clicked and whether focus returns to the invocation point after closing.
+Open the overlay on the first row and the last row, then scroll and zoom. The overlay should realign with the target or close as designed. Check whether visible items can be clicked and whether focus returns to the trigger after closing.
 
 The example shows only the painting relationship. Anchor positioning, collision avoidance, and keyboard behavior require verification on an actual page.

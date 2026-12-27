@@ -10,7 +10,7 @@ Generated code often carries the old synchronous reading style into new projects
 
 ## Positive example
 
-This UI agrees the page number may appear only once, in the range 1 to 9999, defaulting to 1. `Orders` queries on the server by the current session. The response-status policy for invalid parameters is agreed by the product and kept consistent: this example returns an ordinary paragraph (HTTP 200) with a notice and a return entry; if the product agrees invalid targets should be 404, use `notFound()` instead, and do not mix two criteria on the same site.
+In this UI the page number may appear only once, in the range 1 to 9999, defaulting to 1. `Orders` queries on the server by the current session. Decide the response-status policy for invalid parameters as a product and keep it consistent: this example returns an ordinary paragraph (HTTP 200) with a notice and a return entry; if the product decision is that invalid targets are 404, use `notFound()` instead — do not mix the two conventions on one site.
 
 ```tsx
 import Orders from './orders';
@@ -58,4 +58,4 @@ Client pages may read a passed-in Promise through `use` per React 19 rules. When
 
 ## Verification and coverage boundaries
 
-Directly arrive at the default, `?page=2`, `?page=2&page=3`, and `?page=2x` separately. The first two show pages 1 and 2; the latter two report invalid and do not query orders. Then delay one real route-segment request, navigate to another segment, and release the old request; the final title, address, and selected item must correspond to the last navigation. When prefetch has completed, there is no need to force a loading indicator to appear.
+Visit the default, `?page=2`, `?page=2&page=3`, and `?page=2x` directly, one at a time. The first two show pages 1 and 2; the latter two report invalid and do not query orders. Then delay one real route-segment request, navigate to another segment, and release the old request; the final title, address, and selected item must correspond to the last navigation. When prefetch has completed, there is no need to force a loading indicator to appear.

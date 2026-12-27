@@ -9,7 +9,12 @@
    - When the same component is rendered multiple times on a page (for example a multi-row list form or multiple micro-frontend/SSR instances), generate a unique `id` (such as a framework `useId` or a scope prefix) to prevent a `for`/`id` conflict from making a click on the second row's label focus the first row's input;
    - **Never use `placeholder` alone as a substitute for a label or programmatic name**; an icon-only button must provide a programmatic accessible name (such as `aria-label` or visually hidden `.sr-only` text).
 
-**Check the rendered result first.** `for` resolves to the first element with a matching `id` in the same tree. If the first match is an ordinary `div`, a later input with the same name will not be associated either. Writing "Edit" on every row of a list makes it hard for readers to tell which object it acts on. Keep the visible action word and complete the name with the row title, for example "Edit April report". Inputs in multiple instances each need a unique `id`; do not let the second row's `label` point at the first row.
+3. **Controls must have a programmatically determinable name, role, and actual state**:
+   - Prefer naming with a visible label. When there is a visible text label, make the accessible name contain that text and preferably start with the visible text (WCAG 2.5.3 Label in Name), so voice control can match what the user sees; do not let a button read "Download" while its `aria-label` says "Get attachment";
+   - Repeated rows may add the object to the name (such as "Download invoice for order A17"), icon-only buttons must have a name explaining their purpose, and decorative icons use `aria-hidden="true"` so they are not read out redundantly;
+   - Expose selected, expanded, and invalid states truthfully through native attributes (`checked`, `disabled`, `aria-expanded`, `aria-invalid`, `aria-selected`, and the like) as the actual control requires; composite-widget pattern details are covered by `FE-A11Y-004`, `FE-A11Y-005`, and `FE-A11Y-008`; not distinguishing state by color alone and contrast are covered by `FE-A11Y-006`.
+
+**Check the rendered result first.** `for` resolves to the first element with a matching `id` in the same tree. If the first match is an ordinary `div`, a later input with the same name will not be associated either. Writing "Edit" on every row of a list makes it hard for readers to tell which object it acts on. Keep the visible action word and complete the name with the row title, for example "Edit the April report". Inputs in multiple instances each need a unique `id`; do not let the second row's `label` point at the first row.
 
 ## Rationale and typical failure consequences
 
@@ -59,6 +64,11 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
       </svg>
     </button>
 
+    <!-- Visible text starts the name, the repeated row adds the object, and the decorative icon is not read out -->
+    <button type="button" aria-label="Download invoice for order A17">
+      <span aria-hidden="true">↓</span> Download
+    </button>
+
     <!-- Page navigation uses a native link with a real URL -->
     <a href="/docs/member-roles">View permission notes</a>
   </div>
@@ -76,7 +86,10 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
   <div class="btn-primary" onclick="submitFilter()">Apply filters</div>
   <span class="btn-link" onclick="location.href='/docs/member-roles'">View permission notes</span>
 
-  <!-- Violation 3: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
+  <!-- Violation 3: visible text and accessible name diverge, so voice control cannot match what is seen -->
+  <button type="button" aria-label="Get attachment">Download</button>
+
+  <!-- Violation 4: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
   <a href="#" onclick="resetFilter(); return false;">
     <svg width="16" height="16" viewBox="0 0 16 16"></svg>
   </a>
@@ -92,6 +105,6 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 
 Copy two rows and swap their order. Clicking the second row's label should focus only that row's input, and keyboard-activating that row's action should change only the corresponding record. Check whether the accessible name conveys both the action and the object.
 
-- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` (the search box's retained Chinese label, "search rules (Chinese, English, or rule ID)") in real Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
+- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` in real Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
 - **Static-check slice (`static`, `partial`)**: placeholder `href="#"` / `href=""` and an `a` without `href` carrying `onClick` as a button are blocked by selectors, with paired fixtures in `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: a `div` acting as a button and label association cannot be checked, and the sample E2E covers only the `Rule Explorer` page; multi-instance `id` uniqueness, icon-only button naming, composite ARIA controls, and the real screen-reader experience (NVDA / VoiceOver / JAWS, not actually tested in this repository) in a business project must be covered by code review and dedicated accessibility testing.

@@ -6,14 +6,14 @@
    - at a synchronous callback boundary (such as a DOM event listener), explicitly attach `.catch(onRejected)` to handle rejection. The second argument of `.then(onFulfilled, onRejected)` handles only upstream rejection and cannot catch an error thrown by `onFulfilled` in the same call. The new Promise returned must also be handled;
    - the chained form `.then(onFulfilled).catch(onRejected)`, where the trailing `.catch` catches both upstream rejection and errors from `onFulfilled` (a downstream rejection from `onRejected` itself throwing still needs handling);
    - combine first with `Promise.all([...])` / `Promise.allSettled([...])`, then handle the combined result by one of the means above.
-2. **Barely calling a function returning a `Promise` without handling its result is forbidden**, as is **merely using `void someAsyncTask()` to discard the Promise**.
+2. **Calling a function that returns a `Promise` and ignoring the result is forbidden**, as is **merely using `void someAsyncTask()` to discard the Promise**.
 3. The ESLint configuration of this repository's checked TypeScript projects must integrate real TypeScript type information and explicitly set both the `ignoreVoid` and `ignoreIIFE` options of `@typescript-eslint/no-floating-promises` to `false` (asynchronous IIFEs must likewise handle rejection and must not bypass via IIFE form).
 
 ## Rationale and typical failure consequences
 
 When a `Promise` is neither `await`ed nor `return`ed and has no rejection handler attached, if its asynchronous operation fails it may become an unhandled rejection reported by the host.
 
-Many teams habitually keep typescript-eslint's default `ignoreVoid: true`, using `void loadRuleDetail(id)` to eliminate the warning. However, the `void` operator only evaluates and discards the expression result at the syntax level and **attaches no rejection-handling logic at all**. Once the request fails or parsing errors, that rejection still escapes as an unhandled exception, and the UI may be stuck forever in a loading state or keep a stale error state.
+Many teams habitually keep `typescript-eslint`'s default `ignoreVoid: true`, using `void loadRuleDetail(id)` to eliminate the warning. However, the `void` operator only evaluates and discards the expression result at the syntax level and **attaches no rejection-handling logic at all**. Once the request fails or parsing errors, that rejection still escapes as an unhandled exception, and the UI may be stuck forever in a loading state or keep a stale error state.
 
 ## Positive example
 
@@ -74,7 +74,7 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 
 ## Exceptions and non-applicability
 
-- This rule does not forbid "starting asynchronously without blocking the current synchronous callback", but requires rejections to be explicitly digested at the start point or inside the wrapping function (for example `task().catch(handleError)`), rather than a bare call or bare `void`.
+- This rule does not forbid "starting asynchronously without blocking the current synchronous callback", but requires rejections to be explicitly handled at the start point or inside the wrapping function (for example `task().catch(handleError)`), rather than a bare call or bare `void`.
 - JavaScript files not integrated with the type service cannot run `@typescript-eslint/no-floating-promises` and need runtime `unhandledrejection` monitoring together with code review as the safeguard.
 
 ## Verification and coverage boundaries

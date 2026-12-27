@@ -41,7 +41,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '选择器查 JSX img 缺 alt（alt="" 装饰图放行，只查属性存在）；alt 写得对不对、视频字幕、Vue 模板 img 查不到，媒体等价信息仍靠评审。'
+  coverageSummary: 'JSX 选择器、Vue 模板选择器（vue/no-restricted-syntax）与 Angular 模板 alt-text 查 img 缺 alt（alt="" 装饰图、:alt 与 v-bind 展开放行，只查属性存在）；alt 写得对不对、视频字幕与 Svelte 模板 img 查不到，媒体等价信息仍靠评审。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
@@ -59,9 +59,33 @@ verification:
         - examples/react-next/src/components/RuleChecklistClient.tsx
         - tests/unit/contracts.test.ts
         - scripts/generate.mjs
+    - tool: eslint-plugin-vue
+      ruleKey: vue/no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（Vue 模板 img 缺 alt；:alt 与 v-bind 展开放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - vue-sfc
+      targetPaths:
+        - examples/vue-nuxt/app/app.vue
+    - tool: angular-eslint
+      ruleKey: '@angular-eslint/template/alt-text'
+      configRef: examples/angular/eslint.config.mjs
+      optionsSummary: "'error'（examples/angular 子项目配置，templateAccessibility 内显式登记）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - angular-ts
+      targetPaths:
+        - examples/angular/src/index.html
   fixtures:
     - fixtures/lint/compliant/fe-html-004-img-alt.tsx
     - fixtures/lint/violations/fe-html-004-img-alt.tsx
+    - fixtures/lint/compliant/fe-html-004-img-alt.vue
+    - fixtures/lint/violations/fe-html-004-img-alt.vue
+    - fixtures/lint/compliant/fe-html-004-alt-text.html
+    - fixtures/lint/violations/fe-html-004-alt-text.html
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
@@ -135,4 +159,4 @@ keywords:
 
 本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。
 
-- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截（`alt=""` 装饰图放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Vue 模板 `img` 查不到，仍靠评审。
+- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截，Vue 模板由 `vue/no-restricted-syntax` 选择器、Angular 模板由 `@angular-eslint/template/alt-text` 查（`alt=""` 装饰图、`:alt` 与 `v-bind` 展开放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Svelte 模板 `img` 查不到，仍靠评审。

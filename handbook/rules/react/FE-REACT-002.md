@@ -78,6 +78,7 @@ exceptions:
 relatedRules:
   - FE-REACT-001
   - FE-REACT-003
+  - FE-REACT-007
   - FE-TS-001
 keywords:
   zh:

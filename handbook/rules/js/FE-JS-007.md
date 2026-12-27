@@ -52,6 +52,7 @@ exceptions:
 relatedRules:
   - FE-PERF-003
   - FE-SSR-001
+  - FE-SSR-008
   - FE-GEN-003
 keywords:
   zh:

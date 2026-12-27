@@ -2,9 +2,9 @@
 
 Build each query from the filters, sort field and direction, visible data scope, and pagination position together. When conditions change or filters are cleared, first reset the page number to the agreed start or drop the cursor, then send the new request. Recheck old data, totals, and the selection scope against the new conditions, and handle late responses per `FE-ASYNC-001`.
 
-- Page-number APIs must agree on whether numbering starts at 0 or 1. If a deletion pushes the last page out of range, request a valid page based on the new total; do not fall back endlessly. When the total is missing or only an estimate, do not show a fabricated exact page count.
-- Cursor APIs pass the server-issued token back as-is; never take it apart and reassemble it. Judge the last page by the contract. If a token expires, keep the conditions and prompt for a refresh from the start — do not append a new first page after old results. A cursor repeated within the same query should stop automatic loading and report an anomaly; the seen-cursor set belongs to that one query — new conditions mean a new set. Never judge repeats with a module-level global set shared across queries: a new query may legitimately return the same token string and would be falsely flagged, and retrying a failed continuation with the same token would block itself.
-- When data can change, agree a stable order with the server, such as `createdAt DESC, id DESC`. Exports that must be complete with no duplicates or gaps need a separate snapshot boundary; a unique sort alone cannot freeze inserts and deletes during the period.
+- For page-number APIs, the contract must say whether numbering starts at 0 or 1. If a deletion pushes the last page out of range, request a valid page based on the new total; do not fall back endlessly. When the total is missing or only an estimate, do not show a fabricated exact page count.
+- Cursor APIs pass the server-issued token back as-is; never take it apart and reassemble it. Judge the last page by the contract. If a token expires, keep the conditions and prompt for a refresh from the start — do not append a new first page after old results. A cursor repeated within the same query should stop automatic loading and report it as an error; the seen-cursor set belongs to that one query — new conditions mean a new set. Never judge repeats with a module-level global set shared across queries: a new query may legitimately return the same token string and would be falsely flagged, and retrying a failed continuation with the same token would block itself.
+- When data can change, agree on a stable order with the server, such as `createdAt DESC, id DESC`. Exports that must be complete with no duplicates or gaps need a separate snapshot boundary; a unique sort alone cannot freeze inserts and deletes during the period.
 
 ## Rationale and typical failure consequences
 
@@ -12,7 +12,7 @@ Sorted by time, several orders can land in the same second. Carrying the previou
 
 ## Positive example
 
-This API agrees that a missing `next`, or `next` being `null`, means the end; otherwise it is a non-empty token. Inputs have already been parsed per `FE-API-001`. Passing the allowed query fields explicitly keeps an old position from slipping back in. The seen-cursor set is created with the query: when conditions change, create a new pager and drop the old set; a token is registered only after its continuation request succeeds, so a failed request can retry with the same token.
+In this API, a missing `next`, or `next` being `null`, means the end; otherwise it is a non-empty token. Inputs have already been parsed per `FE-API-001`. Passing the allowed query fields explicitly keeps an old position from slipping back in. The seen-cursor set is created with the query: when conditions change, create a new pager and drop the old set; a token is registered only after its continuation request succeeds, so a failed request can retry with the same token; if the caller skips confirmation and continues from the next page directly, the pager registers the previous token itself so it cannot escape duplicate detection.
 
 ```ts
 // Filters, sorting, page size, and visible scope together form one query; if this example has no visible-scope dimension, say so,
@@ -30,12 +30,22 @@ function firstPage({ state, order, pageSize }: Filter) {
 // registered only after its continuation request succeeds (confirmPage), so retrying a failed
 // request with the same token does not block itself.
 function createPager(query: Filter) {
+  if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
+    throw new RangeError('pageSize must be a positive integer');
+  }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
   return {
     first: () => firstPage(query),
     continuePage(page: { next?: string | null }) {
-      if (page.next == null) return null;
+      if (page.next == null) {
+        // End of the list: the pending token's continuation clearly succeeded; register it
+        if (pendingCursor !== null) {
+          seenCursors.add(pendingCursor);
+          pendingCursor = null;
+        }
+        return null;
+      }
       // An empty/whitespace token is not a valid cursor; treat it as a contract anomaly, do not pass it back as-is
       if (page.next.trim().length === 0) {
         throw new Error('Empty pagination token; response violates the contract');
@@ -44,6 +54,13 @@ function createPager(query: Filter) {
       if (seenCursors.has(page.next)) {
         throw new Error('Repeated pagination token; automatic loading stopped');
       }
+      if (pendingCursor !== null && pendingCursor !== page.next) {
+        // The caller moved on to the next page without confirmPage, so the previous
+        // token's request succeeded and produced this page; register it as used so a
+        // later repeat is still caught
+        seenCursors.add(pendingCursor);
+      }
+      // Same as the pending token: a retry after a failed continuation; reissue as-is
       pendingCursor = page.next;
       return { ...firstPage(query), cursor: page.next };
     },

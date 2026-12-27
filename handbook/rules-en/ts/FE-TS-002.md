@@ -14,7 +14,7 @@
 ## Rationale and typical failure consequences
 
 - **The contagious blindness of `any`**: unlike the safe top type `unknown`, `any` simultaneously turns off bidirectional type checking of both inputs and outputs, and silently spreads to downstream modules along function return values and destructuring assignments, turning field renames, null references, and parameter misordering that could have been exposed at compile time into online `TypeError: Cannot read properties of undefined`.
-- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: 'timed out'` ("timeout"), and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
+- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: '超时'`, and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
 - **Pseudo-safe type assertions**: merely changing `const data: any = JSON.parse(raw)` to `const data = JSON.parse(raw) as UserProfile` may escape `no-explicit-any`, but missing external fields will still crash at runtime.
 
 ## Positive example
@@ -101,7 +101,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 ## Exceptions and non-applicability
 
 - If a very few low-level type utilities or declaration adapter layers for untyped third-party libraries truly cannot be expressed with `unknown` due to function-parameter contravariance or conditional-type inference limits, local exemption is allowed in a separately isolated adapter module with explanatory comments, but externally exported types must never expose `any`. The checker is `no-explicit-any: 'error'` covering all TS source, so an exemption must be registered with a reasoned `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <reason and exit condition>`; do not disable it for a whole file.
-- Pure JavaScript files have no TypeScript static type checking and need a safety net of runtime defensive validation (`FE-API-001`, `FE-JS-002`) and unit tests.
+- Pure JavaScript files have no TypeScript static type checking and need a safety net of runtime defensive validation (`FE-API-001`, `FE-JS-008`) and unit tests.
 
 ## Verification and coverage boundaries
 

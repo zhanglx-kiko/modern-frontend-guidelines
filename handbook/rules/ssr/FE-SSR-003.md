@@ -98,6 +98,7 @@ exceptions:
   approvalAndVerification: 首屏水合不重复请求。独立目标切换后核对各自数据，固定键单列表分别从预渲染与动态入口进入，逐项改变筛选和页码，核对实际请求、恢复与最终显示。
 relatedRules:
   - FE-SSR-001
+  - FE-SSR-008
   - FE-VUE-002
   - FE-API-001
   - FE-API-002

@@ -38,21 +38,43 @@ sources:
     basis: 'RFC 9110 §9.2.2 限制非幂等请求的自动重试，§15.3.2 的 201 表示已创建资源，§15.5.21 的 422 表示无法处理内容中的指令。'
     boundary: '状态码本身不能证明订单库是否写入。以下库存拒绝回执及无副作用保证是示例接口约定，冲突或无法确认时先核实是凌霄版要求。'
   - key: lx-engineering-policy
-    basis: '凌霄版基于线上资损与重复下单事故经验，确立四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。'
+    basis: '凌霄版按线上资损与重复下单事故的教训，定下四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。'
     boundary: '前端防重入锁与幂等键传参是前端侧必要防线，不能替代后端服务端真正的幂等存储校验、数据库唯一约束或分布式锁。'
 verification:
   methods:
+    - static
     - unit
     - browser
     - manual
   coverage: partial
-  coverageSummary: '本仓通过 tests/unit/doc-examples.test.ts 直接提取并运行本条正例，覆盖 201、204、422、业务明确拒绝、503、不确定 5xx、连接断开、响应头超时、响应体慢读超时、调用方自定义 AbortSignal 取消、重复提交拦截、解锁、同键重试意图与恢复；同时在 Rule Explorer 与框架样板中对常规请求施加显式超时或防重入保护。服务端真实幂等实现与生产接口语义仍须跨端契约评审兜底。'
-  checkers: []
-  fixtures: []
+  coverageSummary: '选择器拦截字面量写请求（POST/PUT/PATCH/DELETE）选项缺 signal（spread 选项放行、GET 不查），覆盖 JS/TS/TSX/Vue script 与夹具；单测提取正例覆盖 201/204/422/503/超时/取消/防重入等契约，服务端真实幂等实现与生产接口语义仍须跨端契约评审兜底。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（fetch 写请求缺 signal；诊断消息带规则 ID，spread 放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+        - node-js-scripts
+        - react-tsx
+        - vue-sfc
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-api-002-fetch-signal.ts
+    - fixtures/lint/violations/fe-api-002-fetch-signal.ts
   tests:
     - tests/unit/doc-examples.test.ts
     - tests/unit/contracts.test.ts
     - scripts/verify-examples.mjs
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 核查所有非幂等写操作是否在首个 await 之前设置同步逻辑层在途锁（inFlight），且在 finally 中可靠释放，不只依赖延迟生效的按钮 disabled 样式
     - 核查网络请求封装是否明确界定了响应头超时与整次请求/响应体读取超时范围，并在响应体读取结束的 finally 中释放定时器与外部 AbortSignal 监听器
@@ -80,6 +102,10 @@ keywords:
     - 幂等键
     - 结果未确认
     - AbortSignal
+    - 双击重复提交
+    - 连点两下
+    - 重复下单
+    - 提交没反应
   en:
     - duplicate submission guard
     - non-idempotent mutation
@@ -117,7 +143,7 @@ keywords:
 
 ## 正例
 
-本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
+本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。`timeoutMs`/`intentTtlMs` 传 `NaN`、`Infinity` 或非正数时构造即抛 `RangeError`，不让非法数值把过期判断和超时一起废掉。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -160,6 +186,9 @@ export async function fetchAndReadTextWithTimeout(
   readonly rawText: string;
   readonly headersRejected: boolean;
 }> {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
+  }
   const controller = new AbortController();
   const externalSignal = init.signal;
   let stage: TimeoutStage = 'headers';
@@ -250,9 +279,17 @@ export function createOrderSubmitter(
   ) => Promise<OrderSubmissionResult>;
 } {
   const timeoutMs = options.timeoutMs ?? 10_000;
+  // NaN/Infinity/非正数必须当场报错：NaN 的 TTL 会让 expiresAt 变成 NaN，
+  // 过期判断永远为假，墓碑既不过期也不阻断；NaN 超时会被 setTimeout 当 0 立即触发
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
+  }
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
+  if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {
+    throw new RangeError('intentTtlMs 须为正的有限毫秒数');
+  }
   const intents = new Map<
     string,
     { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }
@@ -345,8 +382,9 @@ export function createOrderSubmitter(
           timeoutMs,
           fetchImpl,
           (res) => {
-            // 只对约定回执状态核媒体类型，且在读体前核（协同 FE-API-001）
-            if (res.status !== 201 && res.status !== 422) return true;
+            // 非约定回执状态（5xx、其他 4xx/2xx）不读响应体：先读体再分类会让
+            // 500 的慢读/挂起响应体把结果误报成超时或断连。约定状态在读体前核媒体类型（协同 FE-API-001）
+            if (res.status !== 201 && res.status !== 422) return false;
             const mediaType = (res.headers.get('content-type') ?? '')
               .split(';', 1)[0]
               ?.trim()
@@ -368,6 +406,17 @@ export function createOrderSubmitter(
           };
         }
 
+        // 合规三：状态码和回执必须成对核验；204 或其他非预期状态不能盲目视作确认创建
+        if (response.status !== 201 && response.status !== 422) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+          };
+        }
+
         if (headersRejected) {
           return {
             status: 'outcome-uncertain',
@@ -378,8 +427,7 @@ export function createOrderSubmitter(
           };
         }
 
-        // 合规三：状态码和回执必须成对核验；204 或其他非预期 2xx 不能盲目视作确认创建
-        if ((response.status !== 201 && response.status !== 422) || rawText.trim().length === 0) {
+        if (rawText.trim().length === 0) {
           return {
             status: 'outcome-uncertain',
             reason: 'unexpected-response',

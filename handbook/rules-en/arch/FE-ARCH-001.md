@@ -9,7 +9,7 @@
 3. **No deep internal-path coupling across modules**:
    - When an external module consumes a target capability, it must import only from the target module's public export entry point. **Never penetrate into the other side's internal directories through deep relative paths** (for example `../../../orders/internal/price-cache.js`).
 4. **No circular dependencies, and control barrel-file side effects**:
-   - Strictly no runtime `A -> B -> A` circular imports between modules; pure type cycles (both directions `import type`, with no runtime edge after compilation) may be exempted, but must be marked in review and must not mix in value imports — a value import in either direction is treated as a runtime cycle. When multiple domain modules need to share interface types or validation logic, sink the shared contract into a common foundation contract module both depend on;
+   - Strictly no runtime `A -> B -> A` circular imports between modules; pure type cycles (both directions `import type`, with no runtime edge after compilation) may be exempted, but must be marked in review and must not mix in value imports — a value import in either direction is treated as a runtime cycle. When multiple domain modules need to share interface types or validation logic, move the shared contract down into a foundation contract module both depend on;
    - Public export entry points prefer explicit named exports (`export { ... }` / `export type { ... }`); avoid stuffing modules with top-level side effects or whole heavy dependency sets indiscriminately via `export *` into a giant single barrel file. Whether `export *` breaks tree-shaking depends on module side-effect declarations and bundler handling and must not be asserted across the board — judge by artifact analysis — while the risks of slowing hot updates and exposing internal APIs always exist.
 
 ## Rationale and typical failure consequences
@@ -60,12 +60,12 @@ export function inspectOrderTotal(orderId: string): string {
 }
 ```
 
-The negative example above binds external callers to the internal implementation detail `__rawOrderCache` and simultaneously creates an `orders <-> checkout` bidirectional circular reference; refactoring either side causes chain breakage or initialization-order anomalies.
+The negative example above binds external callers to the internal implementation detail `__rawOrderCache` and simultaneously creates an `orders <-> checkout` bidirectional circular reference; refactoring either side breaks the other side or scrambles initialization order.
 
 ## Exceptions and non-applicability
 
 - Very small single-page tools or teaching demo projects (very few files, no multi-domain division) need not force-split multiple directory layers for formal layering's sake, but should still avoid circular dependencies and implicit global coupling.
-- During governance of a legacy large front-end system, temporary compatibility forwarding exits with `@deprecated` comments may be used to eliminate deep imports in stages, with a clear cleanup deadline.
+- During governance of a legacy large front-end system, temporary compatibility re-export shims marked `@deprecated` may be used to eliminate deep imports in stages, with a clear cleanup deadline.
 - Same-module unit tests may import the module's internal pure functions as needed for white-box boundary testing, but business code should not reuse that internal path.
 
 ## Verification and coverage boundaries

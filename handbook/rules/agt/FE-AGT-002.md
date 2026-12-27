@@ -2,7 +2,7 @@
 id: FE-AGT-002
 titleZh: AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系
 titleEn: AI agents must verify target repository stack, versions, and design system before coding
-summaryEn: 'Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems. Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.'
+summaryEn: 'Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems.'
 level: 强制
 chapter: '19'
 domain: AGT
@@ -37,7 +37,6 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 核对适用的产品兼容承诺、三项启用依据与交付包中的旧代码残留，另查数据操作授权
     - '核对变更未擅自更换目标仓库既有包管理器或生成第二份冲突锁文件，也未未经批准新增冗余第三方 UI 库或样式依赖'
     - '核对新增与修改代码匹配目标仓库实际锁定的框架主版本、TypeScript 严格配置与渲染模式（CSR / SSR / SSG），未混入其他框架惯用法或未支持的语法'
     - '核对界面改动优先复用了既有基础组件、请求封装与 CSS 设计变量（design tokens），未在局部硬编码平行色板、间距或另起第二套样式体系'
@@ -48,7 +47,6 @@ exceptions:
   conditions:
     - '空白新仓库尚无既有 package.json、组件库或设计变量时，应先向项目所有者确认选型后再初始化工程配置'
     - '项目所有者明确授权迁移旧样式体系或替换组件库时，须按约定的模块边界分阶段落地并记录过渡范围，不得擅自扩大迁移面'
-    - '未投用项目只维护当前基线的触发式约定（见正文）：须先逐项确认尚未正式投用、原有数据可舍弃、无需支持旧版本并记录结论，任一项未确认或含糊时不启用'
   approvalAndVerification: '需在任务说明或架构决策记录中保留新依赖或体系迁移授权依据，并通过代码评审确认变更未引入未授权的平行体系。'
 relatedRules:
   - FE-AGT-005
@@ -57,6 +55,7 @@ relatedRules:
   - FE-AGT-003
   - FE-CMP-002
   - FE-ENG-001
+  - FE-AGT-007
 keywords:
   zh:
     - AI协同
@@ -86,19 +85,13 @@ AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**�
    - 信息缺失时按保守兼容方式处理，禁止擅自假设目标环境为最高版本，亦不得在旧版或异构项目中套用不兼容的 API。
 3. **盘点并复用既有组件库、请求封装与设计变量**：
    - 改动 UI 或新增功能前，先检索仓库既有基础组件、表单控件、状态/API 封装与 CSS 自定义属性（design tokens）；
-   - **必须优先复用既有组件与设计变量，严禁私自引入第二套组件库、额外 CSS 原子化框架或在业务样式中硬编码一套脱离主题变量的平行色板与间距体系**。
+   - **必须优先复用既有组件与设计变量，严禁私自引入第二套组件库、额外 CSS 原子化框架或在业务样式中硬编码一套脱离主题变量的平行色板与间距体系**；
+   - 不应在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）；平行封装会让已修复好的焦点管理、键盘支持与 `320px` 重排在新建组件中全部退化。确需新建时在评审中说明差异（既有组件缺失所需无障碍语义或定制交互、且强行加分支会破坏原组件清晰度时，允许新建专用组件并说明未复用原因）。
 4. **对照后端契约**。从页面调用追到适配器、生成类型和当前接口定义，核对权限、单位、空值、枚举与写入回执。遇到冲突列出双方路径和待裁决字段，不能偷偷补默认值让页面看起来正常。
 5. **守住工作区与指令文件边界**：
    - 优先阅读目标仓库的 `AGENTS.md` 与已配置的 Agent Skill 约束；改动前检查现有工作区差异，不覆盖或清理他人未提交代码。
 
-**未投用项目只维护当前基线（与 Step-0 分开的触发式约定）。** 启用前必须走确认流程：向项目所有者逐项确认尚未正式投用、原有数据可舍弃、无需支持旧版本，并记录确认结论；任一项未确认或答复含糊时不启用，遵守已有支持承诺与渐进演进（见 `FE-ARCH-002`）。误触发会删掉仍需保留的兼容与迁移路径，代价高，禁止凭“看起来还没上线”自行启用。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。
-
-- 直接修订当前需求、契约、模型、配置、初始化定义和种子，允许破坏性调整。一次更新所有受控调用方。删除只为旧版保留的入口、接口、字段、别名、配置、协议与解析、探测、兼容分支、双读双写、桥接、回退及运行时补结构逻辑。
-- 删除跨版本升级、迁移、回填、补录、接管、转换、旧数据校正及恢复旧结构的脚本、参数、命令、依赖和入口。同步清理各端、数据库、SDK、生成代码、示例、测试、夹具、模拟数据、模板、部署、CI、质量检查、打包和交付物。删除旧样本与跨版专项验收，禁止用改名、注释、空壳、废弃标记、开关或归档保留旧实现。
-- 正式文档只写现行设计、契约、操作和验收。清理旧架构、迁移路线、版本对照、旧版兼容矩阵、旧命令和格式说明及其目录和引用。无需不兼容声明或删除清单，后续任务不得要求恢复。保留当前业务所需的审计、操作记录、幂等、权限、事务、密钥轮换、重试、补偿与同版本恢复，严禁削弱功能、安全和断言。
-- 核对源码、调用链和实际产物，按影响验证干净首装、当前种子、同版本中断恢复、重复保护、非法输入拒绝与业务终态，无需验证旧版升级或导入。清库、删卷、删除外部资料、改写 Git 历史与实际重建须另获授权。先查目标、归属、使用方及影响，遇真实数据、共享资源或归属不清时停止对应操作。安装器不得默认清空数据。
-
-前端按业务版本判断。例如，淘汰一个未投用的表单字段时，核对表单、请求、生成客户端、模拟数据与最终构建包。浏览器支持范围、无障碍要求和仍在使用的离线数据须单独核对。
+**用一个真实任务决定复用范围。** 接到“给详情页加删除确认”时，先找列表页已有弹窗，核对标题关联、危险动作、等待中防重、失败保留和关闭还焦。只差按钮文字时传入文案。需要不同权限或批量部分成功时，把业务分支放在调用方。未投用项目只维护当前基线的触发式约定见 `FE-AGT-007`，与 Step-0 分开，不得凭猜测启用。
 
 ## 原因与典型错误后果
 
@@ -158,7 +151,7 @@ export function renderCard(title: string): string {
 
 - 全新空白仓库（尚无 `package.json`、组件或设计变量）允许在向项目所有者确认选型后创建初始技术栈与设计变量基线。
 - 经过项目所有者正式授权的技术栈升级或设计系统迁移任务，可在授权边界内引入目标新体系并按计划清退旧体系，但仍须在动手前核验现状并写清迁移范围。
-- 未投用项目只维护当前基线是触发式约定，不是默认例外：启用前须逐项确认尚未正式投用、原有数据可舍弃、无需支持旧版本并记录结论；任一项未确认或答复含糊时不启用，按已有支持承诺与渐进演进处理。
+- 未投用项目只维护当前基线是触发式约定，不是默认例外，见 `FE-AGT-007`；未逐项确认前不启用。
 
 ## 检查方式与覆盖边界
 

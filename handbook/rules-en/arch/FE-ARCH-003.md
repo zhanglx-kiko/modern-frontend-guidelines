@@ -2,7 +2,7 @@
 
 Answer three questions first. Which information must survive a refresh, which parameters does the server accept, and can the current result still be shown? The route entry point parses shareable conditions, the domain query converts them to API parameters and validates the response, and page state decides result ownership and recovery. The view displays state and emits intent.
 
-When the user actively changes conditions, the page number may be reset. When handling history back navigation, restore according to the target URL; do not trigger another reset write-back. Sensitive drafts do not go into the URL. A small page can complete these responsibilities with functions in the same file.
+When the user actively changes conditions, the page number may be reset. When handling history back navigation, restore according to the target URL; do not trigger another reset write-back. Sensitive drafts do not go into the URL. A small page can cover these responsibilities with functions in the same file.
 
 ## Rationale and typical failure consequences
 

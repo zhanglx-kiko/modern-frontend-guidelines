@@ -40,7 +40,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: 'vue/require-v-for-key 只覆盖 Vue 模板 v-for 缺 key 这一切片；React 的 key（没装 react 插件，选择器分不清 Fragment）、key 用得对不对（key={index} 照样过）、选中项跟不跟业务对象都查不到，仍靠评审与测试。'
+  coverageSummary: 'vue/require-v-for-key 查 Vue 模板 v-for 缺 key；选择器查 JSX map 直接返回无 key 元素与裸 Fragment（条件/逻辑表达式返回、先存变量再渲染查不到）；本地规则 lingxiao/no-index-key 以 warn 提醒 key 直接用 map 下标（复合键放行，固定静态列表靠评审确认）。key 用得对不对、选中项跟不跟业务对象仍靠评审与测试。'
   checkers:
     - tool: eslint-plugin-vue
       ruleKey: vue/require-v-for-key
@@ -52,9 +52,45 @@ verification:
         - vue-sfc
       targetPaths:
         - examples/vue-nuxt/app/app.vue
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（JSX map 缺 key / 裸 Fragment；诊断消息带规则 ID，spread 放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+        - node-js-scripts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: ESLint
+      ruleKey: lingxiao/no-index-key
+      configRef: eslint.config.mjs
+      optionsSummary: "'warn'（scripts/eslint-rules/ 本地规则；warn 不拦 CI，靠评审确认）"
+      severity: warn
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+        - node-js-scripts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
   fixtures:
     - fixtures/lint/compliant/fe-cmp-003-v-for-key.vue
     - fixtures/lint/violations/fe-cmp-003-v-for-key.vue
+    - fixtures/lint/compliant/fe-cmp-003-map-key.tsx
+    - fixtures/lint/violations/fe-cmp-003-map-key.tsx
+    - fixtures/lint/compliant/fe-cmp-003-index-key.tsx
+    - fixtures/lint/violations/fe-cmp-003-index-key.tsx
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
@@ -136,4 +172,4 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 
 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后批量操作目标为空（只算可见行），但选中集合默认保留、恢复筛选后自动复选；详情展示可保留与否是另一回事，见 `FE-CMP-001`。产品若要求筛掉即清选择，须在筛选变化时显式清集合，不要靠目标计算顺带丢弃。
 
-本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态检查只覆盖 Vue 一片：`vue/require-v-for-key` 查模板 `v-for` 缺 `key`，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。React 的 `key`（没装 react 插件，选择器分不清 Fragment）、`key` 用得对不对（`key={index}` 照样过）查不到，仍靠评审与测试。
+本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态检查覆盖三片：`vue/require-v-for-key` 查 Vue 模板 `v-for` 缺 `key`，选择器查 JSX `map` 直接返回无 `key` 元素与裸 Fragment，本地规则 `lingxiao/no-index-key` 以 `warn` 提醒 `key` 直接用 `map` 下标，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。条件/逻辑表达式返回、先存变量再渲染的缺 `key` 与复合键是否稳定查不到，仍靠评审与测试。

@@ -82,7 +82,9 @@ keywords:
 
 ```ts
 type Access =
-  { state: 'loading' | 'error'; id: string } | { state: 'ready'; id: string; canDelete: boolean };
+  | { state: 'loading'; id: string }
+  | { state: 'error'; id: string }
+  | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
   if (access.id !== id) return 'stale'; // 他对象的结论过期了，重新获取，别报加载中

@@ -1,6 +1,6 @@
 ## Requirements
 
-First list the callers' inputs, failure handling, and the owner of the rule. If two places both determine the same refund deadline, have both places reference the same domain judgment. If an avatar and a report attachment happen both to have size limits, they may share the byte validation while each retaining its own limit.
+First list the callers' inputs, failure handling, and the owner of the rule. If two places both determine the same refund deadline, have both call the same domain predicate. If an avatar and a report attachment happen both to have size limits, they may share the byte validation while each retaining its own limit.
 
 A new wrapper should explain the conversion, constraint, or isolation responsibility it undertakes. Prefer to remove or shrink a helper layer that only forwards, renames, or needs a page name passed in before it can decide each step.
 

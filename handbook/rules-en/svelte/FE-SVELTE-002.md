@@ -5,7 +5,7 @@
    - Do not declare a redundant `$state` and update it by assignment in `$effect` from other `$state`/`$props`;
    - Business operations triggered by explicit interaction such as user clicks and input submission (such as submitting a form or saving settings) belong directly in event handlers; do not rewrite a flag state and let `$effect` indirectly listen and trigger.
    - Boundary: async request loading/result/error states are results of external-system synchronization and may be written inside `$effect` (such as `detail`/`loading`/`errorMessage` in the positive example); values synchronously derivable from existing state must still use `$derived`, and derived mirroring must not be smuggled into `$effect` on that basis.
-3. **Always return a symmetric cleanup (teardown) function**: whenever event listeners, timers, observers, or third-party external instances are registered, or async requests started, inside `$effect`, **must `return () => { ... }` at the end of the `$effect` callback** to release the corresponding resources and abort unfinished requests. Svelte automatically calls that cleanup function before re-running `$effect` on dependency change and when the component is destroyed.
+3. **Always return a symmetric cleanup (teardown) function**: whenever an `$effect` registers event listeners, timers, observers, or third-party instances, or starts async requests, it **must `return () => { ... }`** to release the corresponding resources and abort unfinished requests. Svelte automatically calls that cleanup function before re-running `$effect` on dependency change and when the component is destroyed.
 4. **Explicitly read all dependencies during synchronous execution**: `$effect` automatically tracks only Rune state read **during synchronous execution**; `$state` first read after `await` or inside `setTimeout`/event callbacks is not registered as a dependency. Async `$effect`s must synchronously capture needed dependencies at the top of the function body, and combine `AbortController` with a local `cancelled` flag in the cleanup function and commit points to prevent out-of-order write-backs (see `FE-ASYNC-001`).
 
 ## Rationale and typical failure consequences
@@ -16,7 +16,7 @@
 
 ## Positive example
 
-Below is a client on-demand-loaded detail area. Show "loading" before the first request completes; do not show "no data yet" first. This interface agrees a successful response must contain one matching record, and an empty object takes the contract-error branch. If the business allows no record found, set up a separate validated empty state. Return the cleanup function directly from the synchronous callback and start async work inside the callback.
+Below is a client on-demand-loaded detail area. Show "loading" before the first request completes; do not show "no data yet" first. In this API, a successful response always contains one matching record, and an empty object takes the contract-error branch. If the business allows no record found, set up a separate validated empty state. Return the cleanup function directly from the synchronous callback and start async work inside the callback.
 
 ```svelte
 <script lang="ts">
@@ -168,7 +168,7 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
 ## Exceptions and non-applicability
 
 - **Pre-DOM-commit measurement scenarios (`$effect.pre`)**: when scroll offset or element height must be read before DOM updates (for example, a message stream auto-keeping bottom anchoring), `$effect.pre` may be used, but the constraints against derived state and for symmetric cleanup still apply.
-- **Server rendering phase**: `$effect` runs only in the browser and is skipped entirely during SSR; data needed for first-screen HTML must be prepared through the server loading layer (such as SvelteKit `load`) and cannot rely on `$effect` as a remedy.
+- **Server rendering phase**: `$effect` runs only in the browser and is skipped entirely during SSR; data needed for initial HTML must be prepared through the server loading layer (such as SvelteKit `load`) and cannot rely on `$effect` as a remedy.
 
 ## Verification and coverage boundaries
 

@@ -2,7 +2,7 @@
 
 Put submission logic at the form's `submit` entry point. When direct association is possible, prefer a native submit button; if it sits outside the form, specify `form`. When a script really needs to submit on the user's behalf, prefer `requestSubmit(submitButton)` to preserve validation, the submit event, and button semantics. If you pass an argument, it must be a submit button owned by this form: anything else throws a `TypeError`, and a button owned by another form throws a `NotFoundError`.
 
-When the same form has multiple actions, check `event.submitter` and the case where it may be empty. If assembling the request manually, check whether the button's name and value are sent per the contract. Decide whether to take over navigation first, then start asynchronous work.
+When the same form has multiple actions, check `event.submitter`, including when it is `null`. If assembling the request manually, check whether the button's name and value are sent per the contract. Decide whether to take over navigation first, then start asynchronous work.
 
 ## Rationale and typical failure consequences
 

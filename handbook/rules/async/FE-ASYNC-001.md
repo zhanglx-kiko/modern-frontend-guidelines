@@ -68,6 +68,10 @@ keywords:
     - AbortController
     - 请求代次
     - 加载态保护
+    - 旧结果覆盖
+    - 旧数据覆盖新数据
+    - 搜索结果串了
+    - 迟到响应
   en:
     - race condition
     - stale response

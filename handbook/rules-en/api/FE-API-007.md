@@ -1,10 +1,10 @@
 ## Requirements
 
-Assign each file to be uploaded a local item identifier and a current attempt identifier. Show queued, transferring, server-processing, and available states. State how transfer progress is implemented: `fetch` upload progress support is limited, so when real progress is needed use `XMLHttpRequest` upload progress or a streaming request body (and probe support); when unsupported, degrade to an indeterminate progress indicator — do not fabricate a percentage. Distinguish failures that are correctable, resumable, and needing verification. Never use the file name as the sole key, and do not treat finishing reading the local file or send progress reaching 100% as the file being available.
+Assign each file to be uploaded a local item identifier and a current attempt identifier. Show queued, transferring, server-processing, and available states. State how transfer progress is implemented: `fetch` upload progress support is limited, so when real progress is needed use `XMLHttpRequest` upload progress or a streaming request body (and probe support); when unsupported, degrade to an indeterminate progress indicator — do not fabricate a percentage. Distinguish failures the user can fix, failures that can resume, and failures that need verification first. Never use the file name as the sole key, and do not treat finishing reading the local file or send progress reaching 100% as the file being available.
 
 - For requests handing native browser `FormData` straight to `fetch`, let the browser generate the `Content-Type` including the boundary. When reusing a JSON request wrapper, check it does not forcibly write a default JSON request header.
 - A `202` or having received all chunks alone cannot confirm storage. Save the task ID and query by deadline, backoff, and cancellation conventions until a matching file identifier and available state are obtained. When submitting the business form, re-check attachment ownership.
-- Removing or re-uploading invalidates only the corresponding attempt. After aborting the local wait, verify whether the remote side is still processing, and cancel the task or reclaim the unassociated file per protocol. See `FE-SEC-005` for file content and authorization checks.
+- Removing or re-uploading invalidates only the corresponding attempt. After aborting the local wait, verify whether the remote side is still processing, and cancel the task or clean up the unassociated file per the protocol. See `FE-SEC-005` for file content and authorization checks.
 
 ## Rationale and typical failure consequences
 

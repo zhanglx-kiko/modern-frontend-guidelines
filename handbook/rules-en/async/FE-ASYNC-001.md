@@ -15,7 +15,7 @@ The `active` created separately in each watcher callback in `FE-VUE-002` can als
 
 ## Rationale and typical failure consequences
 
-Network latency is inherently uncertain; a request sent earlier can perfectly well return later than one sent afterwards. Code that only does "`setState` on receiving a response" or unconditionally writes `loading = false` in `finally` shows, under real weak networks, proxy retries, or rapid user clicks:
+Network latency is inherently uncertain; a request sent earlier can perfectly well return later than one sent afterwards. Code that only does "`setState` on receiving a response" or unconditionally writes `loading = false` in `finally` shows, on poor networks, with proxy retries, or when users click rapidly:
 
 - The interface title or selected item is already rule B, but the detail body is overwritten half a second later by old request A, causing serious data mismatch;
 - B has rendered successfully, and late A's error replaces the whole detail area with an error page;
@@ -24,7 +24,7 @@ Network latency is inherently uncertain; a request sent earlier can perfectly we
 
 ## Positive example
 
-The guard below manages only request generations and interface state. If the passed `fetcher` reads ordinary JSON, it must set a deadline covering header-wait and body-read at the request layer per `FE-API-001` (see FE-API-002 for the total-deadline approach) and forward the cancellation signal passed by the guard. Even if the target does not change, it should be able to time out and exit, and calling `load` again can retry. Old `data` retained during loading must be presented masked/labeled together with `loading`, or marked with its generation via `dataToken`; the interface must not display old results as current results.
+The guard below manages only request generations and interface state. If the passed `fetcher` reads ordinary JSON, it must set a deadline covering header-wait and body-read at the request layer per `FE-API-001` (see FE-API-002 for the total-deadline approach) and forward the cancellation signal passed by the guard. Even if the target does not change, it should be able to time out and exit, and calling `load` again can retry. Old `data` retained during loading must be dimmed or labelled alongside `loading`, or marked with its generation via `dataToken`; the interface must not display old results as current results.
 
 ```ts
 export class LatestDetailGuard<T> {

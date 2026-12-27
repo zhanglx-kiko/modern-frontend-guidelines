@@ -62,6 +62,10 @@ keywords:
     - 首屏
     - 懒加载
     - 预加载
+    - 页面跳动
+    - 图片撑开页面
+    - 首屏慢
+    - 白屏久
   en:
     - LCP image
     - font swap

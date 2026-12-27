@@ -60,6 +60,7 @@ relatedRules:
   - FE-API-008
   - FE-SEC-001
   - FE-SEC-002
+  - FE-SEC-009
   - FE-PERF-003
 keywords:
   zh:
@@ -86,7 +87,7 @@ keywords:
 
 - **响应头**：`Content-Type` 由服务端按校验结果确定并带 `X-Content-Type-Options: nosniff`；原件与活动内容下载带 `Content-Disposition: attachment`（文件名经编码清洗）；预览文档响应带 CSP 沙箱，两种形态不等效、按预览内容选：只加沙箱限制用 `Content-Security-Policy: sandbox`（不限制子资源加载）；转换后预览不需要任何子资源时用 `default-src 'none'; sandbox`（额外禁一切子资源，含图片/样式的预览会被打空，不要无脑套用）。禁止以应用源的 `text/html` 内联呈现不可信内容。
 - **沙箱形态**：HTML、SVG 等活动内容优先可信转换后的静态结果；确需内嵌预览时用隔离源（独立域名/子域，不携带应用 Cookie、不与应用同源）加 `<iframe sandbox>`：脚本确需运行时按需单给 `allow-scripts`，但不得与 `allow-same-origin` 同给（同源内容两者齐备时可自行移除沙箱），逐项评审并记录。禁止把原始文件写入同源页面（`innerHTML`/`document.write` 等，见 FE-SEC-001）。
-- **短期访问地址**：绑定主体、租户、文件版本与单一用途，设短有效期、可撤销、授权撤销即失效；禁止长期可分享地址，完整地址不得记入日志/遥测（见 FE-SEC-002）。本地预览的对象 URL 在最后消费者释放时回收（见 FE-PERF-003）。
+- **短期访问地址**：绑定主体、租户、文件版本与单一用途，设短有效期、可撤销、授权撤销即失效；禁止长期可分享地址，完整地址不得记入日志/遥测（见 FE-SEC-009）。本地预览的对象 URL 在最后消费者释放时回收（见 FE-PERF-003）。
 
 ## 原因与典型错误后果
 

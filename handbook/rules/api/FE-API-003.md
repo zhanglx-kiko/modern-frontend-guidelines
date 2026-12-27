@@ -59,6 +59,10 @@ keywords:
     - 清空筛选
     - 末页
     - 分页查询
+    - 筛选条件
+    - 翻页
+    - 下一页没了
+    - 列表跳页
   en:
     - cursor pagination
     - query filters
@@ -81,7 +85,7 @@ keywords:
 
 ## 正例
 
-此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。已见令牌集合随查询条件创建：条件一变就新建分页器、丢弃旧集合；令牌在续查请求成功后才登记，请求失败时可用同一令牌重试。
+此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。已见令牌集合随查询条件创建：条件一变就新建分页器、丢弃旧集合；令牌在续查请求成功后才登记，请求失败时可用同一令牌重试；调用方漏调确认、直接拿下一页续查时，分页器把上一枚令牌补登记，不让它逃出判重。
 
 ```ts
 // 筛选、排序、页大小与可见范围共同组成一次查询；本例无可见范围维度时须注明，
@@ -98,12 +102,22 @@ function firstPage({ state, order, pageSize }: Filter) {
 // 绝不能放模块级全局跨查询共享。令牌在续查请求成功后才登记（confirmPage），
 // 请求失败时用同一令牌重试不会被自己拦下。
 function createPager(query: Filter) {
+  if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
+    throw new RangeError('pageSize 须为正整数');
+  }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
   return {
     first: () => firstPage(query),
     continuePage(page: { next?: string | null }) {
-      if (page.next == null) return null;
+      if (page.next == null) {
+        // 已到末页：上一枚待确认令牌的续查显然已成功，登记后收尾
+        if (pendingCursor !== null) {
+          seenCursors.add(pendingCursor);
+          pendingCursor = null;
+        }
+        return null;
+      }
       // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
       if (page.next.trim().length === 0) {
         throw new Error('分页令牌为空，响应不符合契约');
@@ -112,6 +126,12 @@ function createPager(query: Filter) {
       if (seenCursors.has(page.next)) {
         throw new Error('分页令牌重复，已停止自动加载');
       }
+      if (pendingCursor !== null && pendingCursor !== page.next) {
+        // 调用方没调 confirmPage 就拿下一页来续查，说明上一枚令牌的请求已成功
+        // 并产出了这一页，先把它登记为已用，别让它日后重复出现时查不出来
+        seenCursors.add(pendingCursor);
+      }
+      // 与待确认令牌相同：续查失败后的重试，原样重发同一请求，不算重复
       pendingCursor = page.next;
       return { ...firstPage(query), cursor: page.next };
     },

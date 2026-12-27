@@ -26,7 +26,9 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
   return first.totalCents;
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
-  return labels[key] ?? key; // An undeclared key reads as undefined; provide an explicit fallback
+  // Check own properties first: for 'toString'/'constructor', labels[key] reads a prototype
+  // function that ?? cannot catch
+  return Object.hasOwn(labels, key) ? labels[key]! : key;
 }
 ```
 

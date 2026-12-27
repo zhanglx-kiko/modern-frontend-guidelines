@@ -1,8 +1,8 @@
 ## Requirements
 
-On a `401`, first decide from the authentication challenge and the business contract whether renewal is allowed. When it is, concurrent failures in the same session share one in-flight refresh, the refresh gets a deadline, and the refresh endpoint itself must not enter the same retry flow. On failure, end all waiting and guide the user to sign in in one place. After a successful renewal, recover, within bounds, only requests that still belong to the original session, are allowed by the contract, and have not yet been replayed.
+On a `401`, first decide from the authentication challenge and the business contract whether renewal is allowed. When it is, concurrent failures in the same session share one in-flight refresh, the refresh gets a deadline, and the refresh endpoint itself must not enter the same retry flow. On failure, end all waiting and send the user to sign in from one place. After a successful renewal, replay, with a bounded retry, only requests that still belong to the original session, are allowed by the contract, and have not yet been replayed.
 
-A `403` means the server understood but refuses to comply. Give a workable way back or a confirmed request-access entry point; do not keep retrying with the same credentials. Exception: when the contract explicitly marks cases such as an expired CSRF token or step-up re-authentication, follow the contract's re-authentication/token-refresh flow instead of treating it as a final refusal; without an explicit marker, do not guess. When switching account, role scope, or tenant, immediately revoke the old session's display and replay eligibility, and re-check the refresh result itself against the session. Sensitive pages withdraw content no longer authorized for display, per the security policy.
+A `403` means the server understood but refuses to comply. Give a workable way back or a confirmed request-access entry point; do not keep retrying with the same credentials. Exception: when the contract explicitly marks cases such as an expired CSRF token or step-up re-authentication, follow the contract's re-authentication/token-refresh flow instead of treating it as a final refusal; without an explicit marker, do not guess. When switching account, role scope, or tenant, immediately revoke the old session's display and replay eligibility, and re-check the refresh result itself against the session. On sensitive pages, remove content the user is no longer authorized to see, per the security policy.
 
 Do not treat network disconnection, cross-origin blocking, or a `404` that hides a resource's existence all as session expiry. Write operations go to `FE-API-002` to reconcile the outcome; they must not be resent on behalf of the previous user after an account switch.
 
@@ -12,7 +12,7 @@ Multiple concurrent refreshes make single-use renewal credentials conflict with 
 
 ## Positive example
 
-The example below only routes recovery. Every sign-in or authorization-scope switch creates a new session object. The caller checks object identity again before the shared refresh completes and before the final submission result.
+The example below only handles the recovery branching. Every sign-in or authorization-scope switch creates a new session object. The caller checks object identity again before the shared refresh completes and before the final submission result.
 
 ```ts
 // canRenew must be judged jointly from the WWW-Authenticate challenge and the business contract; do not guess from the status code alone

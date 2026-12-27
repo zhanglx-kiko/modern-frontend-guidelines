@@ -1,6 +1,6 @@
 ## Requirements
 
-For each response, first answer "can the next visitor read this copy directly?" First authorize and trim fields on the server by the current identity. Personalized HTML, serialized data, and in-site navigation responses must not be sent to other visitors through shared caches. Merging duplicate reads within the same request does not mean the result may be reused across requests.
+For each response, first answer "can the next visitor read this copy directly?" First authorize and trim fields on the server by the current identity. Personalized HTML, serialized data, and same-site navigation responses must not be sent to other visitors through shared caches. Merging duplicate reads within the same request does not mean the result may be reused across requests.
 
 Check layer by layer, with a concrete measure for each layer; do not just write "check layer by layer":
 

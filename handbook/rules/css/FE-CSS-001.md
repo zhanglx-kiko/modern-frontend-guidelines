@@ -33,6 +33,9 @@ sources:
   - key: stylelint-no-duplicate-properties
     basis: "Stylelint 18 的 declaration-block-no-duplicate-properties 规则配合 ignore: ['consecutive-duplicates-with-different-values'] 选项，可阻断同值重复与非连续重复，同时放行相邻不同值的回退声明。"
     boundary: '静态工具无法判断连续不同值声明是否真为有效浏览器回退，也无法完整评估预处理器变量或嵌套展开后的最终重复情况。'
+  - key: lx-engineering-policy
+    basis: 禁止同值重复与非连续重复、回退声明紧邻且异值，为凌霄版工程约定。
+    boundary: CSS 标准允许重复声明，本条是可维护性约束，不是语法要求。
 verification:
   methods:
     - static

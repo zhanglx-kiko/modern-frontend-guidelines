@@ -2,7 +2,7 @@
 id: FE-SSR-004
 titleZh: SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态
 titleEn: Forbid shared server module user state in SvelteKit and isolate page state via load functions and Svelte Context
-summaryEn: 'Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.'
+summaryEn: 'Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions and share reactive tree state via Svelte Context without stale initial-prop capture.'
 level: 强制
 chapter: '11'
 domain: SSR
@@ -39,9 +39,6 @@ sources:
   - key: sveltekit-load-and-lib
     basis: 服务端 load 依据当次请求读取数据，返回页面需要的结果。
     boundary: 每次返回新页面数据时，本例重新使用该批次的筛选初值。
-  - key: sveltekit-package-imports
-    basis: 'SvelteKit 3 已移除旧版默认 $lib 别名，未另配别名时导入将报 module_removed_lib。可用显式相对路径或在 package.json 配置子路径映射（"#lib/*": "./src/lib/*"）。'
-    boundary: '适用于 SvelteKit 3.x；若未在 package.json 显式配置 imports，严禁假定 #lib 可直接使用；存量 SvelteKit 2 工程升级前须参考官方迁移指南。'
   - key: svelte-state-raw
     basis: '在组件树局部状态内使用 $state.raw 保存整次赋值的草稿及其所属页面数据引用。'
     boundary: '示例用每批全新页面数据作为短期筛选草稿的寿命边界，不能代替需保存的业务草稿。'
@@ -63,7 +60,6 @@ verification:
   manualReviewPoints:
     - '核对 src/lib/*.svelte.ts、*.ts 及路由文件中是否存在模块顶层可变用户态（let、writable store 或模块顶层 $state）并在 SSR/load 期间写入当前请求数据'
     - '核对 +page.server.ts 与 +layout.server.ts 的 load 函数是否保持无全局副作用，仅依赖 event.locals/params/url/fetch 返回经过字段裁剪的可序列化对象'
-    - '核对 SvelteKit 3 路由与工具模块是否采用有效相对路径或已在 package.json 配置的 #lib 映射，未残留已移除的 $lib 默认导入'
     - '核对通过 setContext 注入的页面状态在同路由复用（如 URL 查询参数或 viewer 变化）时是否通过响应式 getter 或显式重置策略跟随新 data 更新，避免 state_referenced_locally 导致旧数据残留'
 exceptions:
   allowed: false
@@ -77,6 +73,7 @@ relatedRules:
   - FE-SVELTE-001
   - FE-SEC-002
   - FE-API-001
+  - FE-ENG-003
 keywords:
   zh:
     - SvelteKit状态管理
@@ -101,7 +98,8 @@ keywords:
 1. **按请求读取。** 数据库、私有服务或 `locals` 身份的读取留在服务端：在 `+page.server.ts`/`+layout.server.ts` 的 `load` 里调已授权服务，只返回页面需要的可序列化字段，不写全局状态。服务端端点同样隔离请求。
 2. **按组件树共享。** 层级较浅可直接传入页面数据。需要多层共享可写状态时，在组件同步初始化期间为当前渲染树创建实例，使用 `setContext` 注入，后代用 `getContext` 读取。组件可能在同路由导航时复用，向容器传递 `() => data.viewer` 等 getter，让读取跟随当前页面数据。
 3. **决定哪些状态值得保留。** 可分享的筛选、排序、分页放 URL。短期草稿要随后退恢复的，先核对敏感性和用户边界再定存放位置，不得默认落模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
-4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`，且导入必须带文件扩展名、源文件是 `.ts` 也写 `.js`（如 `#lib/server/rules-service.js`）：省掉扩展名时 `vite build` 能过、`svelte-check` 会报找不到模块。脚手架可代为配置，不能假定所有项目都有映射。
+
+导入路径别名（SvelteKit 3 移除默认 `$lib`、`#lib/*` 映射与扩展名）属工具链配置，见 `FE-ENG-003`。
 
 ## 原因与典型错误后果
 
@@ -113,7 +111,7 @@ keywords:
 
 ## 正例
 
-以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。若项目希望改用 `#lib/*`，须先在 `package.json` 添加 `"imports": { "#lib/*": "./src/lib/*" }`，导入时带 `.js` 扩展名（如 `#lib/server/rules-service.js`，源文件为 `.ts` 也如此）。
+以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。导入别名配置见 `FE-ENG-003`。
 
 ```ts
 // src/routes/rules/+page.server.ts — 纯服务端 load，基于 event.locals 按请求隔离并做 DTO 裁剪

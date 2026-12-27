@@ -56,9 +56,11 @@ verification:
       targetScopes:
         - unit-test-ts
         - node-js-scripts
+        - vue-sfc
       targetPaths:
         - tests/unit/contracts.test.ts
         - scripts/generate.mjs
+        - examples/vue-nuxt/app/app.vue
   fixtures:
     - fixtures/lint/compliant/fe-test-002-no-only.test.ts
     - fixtures/lint/violations/fe-test-002-only.test.ts

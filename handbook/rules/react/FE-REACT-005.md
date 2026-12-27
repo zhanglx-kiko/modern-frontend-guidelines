@@ -34,12 +34,30 @@ sources:
     boundary: 只有实测存在阻塞时才考虑延迟结果。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 现有筛选样板未覆盖父组件异步回填与输入模式切换。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '选择器拦截受控 value 无 onChange 又无 readOnly 的 input/textarea/select（输入被锁死，spread 放行），覆盖 JSX 与夹具；父组件异步回填、输入模式切换与草稿寿命仍靠评审与测试，现有筛选样板未覆盖。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（受控 value 缺 onChange/readOnly；诊断消息带规则 ID，spread 放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - node-js-scripts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+  fixtures:
+    - fixtures/lint/compliant/fe-react-005-controlled-input.tsx
+    - fixtures/lint/violations/fe-react-005-controlled-input.tsx
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 状态拥有者是否在输入事件内更新？是否从接口默认值覆盖了用户已改动的字段？
 exceptions:
@@ -138,4 +156,4 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
 
 ## 检查方式与覆盖边界
 
-延迟回填后连续输入、在中间插入字符、清空、用空格切换复选框。核对光标位置、父级值与提交内容，放行旧回填后编辑仍在。仅筛选结果变了无法证明受控输入契约正确。
+延迟回填后连续输入、在中间插入字符、清空、用空格切换复选框。核对光标位置、父级值与提交内容，放行旧回填后编辑仍在。仅筛选结果变了无法证明受控输入契约正确。选择器静态拦截受控 `value` 无 `onChange` 又无 `readOnly` 的 `input`/`textarea`/`select`，正反例夹具在 `fixtures/lint/`。

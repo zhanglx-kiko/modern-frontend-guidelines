@@ -31,6 +31,9 @@ sources:
   - key: webdev-long-tasks
     basis: 主线程上超过 50 ms 的任务属于长任务，会推迟输入处理；把长任务拆开、在片间让出主线程，输入才有机会插进来。
     boundary: 50 ms 是诊断线不是切片预算；切片多细要按目标设备实测，片太细时调度开销本身会拖慢总时长。
+  - key: whatwg-event-loop
+    basis: 微任务检查点处理队列直到清空，渲染另有调度条件；await 已完成 Promise 只排微任务，不保证绘制或输入处理机会。
+    boundary: 不能由一次 await 推断页面已绘制。MessageChannel/setTimeout/rAF 之间的选择口径为本条 LX 约定。
   - key: lx-engineering-policy
     basis: 切片须带时间预算与过期检查，让出后恢复时先确认任务仍是当前意图再继续或提交；先给用户可见反馈再做重活，反馈与重活不要挤在同一个同步块里。
     boundary: 纯计算且数据可转移时 Worker 往往更合适（见 FE-PERF-005）；本条管的是留在主线程上的工作怎么切、怎么让。
@@ -66,6 +69,8 @@ keywords:
     - 让出主线程
     - 输入延迟
     - 时间切片
+    - 微任务
+    - MessageChannel
   en:
     - INP
     - long task
@@ -73,6 +78,8 @@ keywords:
     - yield to main thread
     - input delay
     - time slicing
+    - microtask
+    - MessageChannel
 ---
 
 ## 正文规定
@@ -80,7 +87,7 @@ keywords:
 场景很具体：用户点了「筛选」，要处理三万行数据，按钮按下去像没按一样，过半秒界面才动。INP 量的是从交互到下一次绘制的整段时间，中间分三段——等主线程空出来的输入延迟、事件处理本身的耗时、处理完到画上屏幕的呈现延迟。FE-PERF-005 讲怎么把延迟追到具体工作，本条讲追到之后、留在主线程上的活怎么切。切分和让出主要救前两段；呈现延迟若来自 DOM 太大、布局太重，让出再多次也没用，那是另一笔账。
 
 1. **按时间切，不按条数切。** 每片给一个时间预算，片内逐项处理、超时就让出。预算取多少没有标准答案：50ms 是长任务的诊断线，单片贴着 50ms 切，输入照样要等近 50ms；实践中常从 8–16ms 起步再按低端机实测调整，这只是试验起点不是规范值。反过来也别逐项 yield——每让出一次都要排一个新任务，活没干多少，调度开销先把总时长撑长了。
-2. **yield 方式先探测、必回退。** `scheduler.yield()` 是目前最顺手的让出方式：等它返回时后续代码已经排进后续任务，浏览器在这中间能先处理排队中的输入；它的续延任务还会排在同优先级普通任务前面，恢复得比 `setTimeout` 回退快。但它还不是 Baseline——核验时 Chrome/Edge 129+、Firefox 142+ 有，Safari 没有。直接裸调用 `scheduler.yield()` 在 Safari 上会当场抛错，所以必须先探测 `globalThis.scheduler?.yield`，没有就回退到 `setTimeout(resolve, 0)`。回退路径排在任务队列尾部、嵌套定时器还可能被钳制到约 4ms，恢复慢一点是正常的，功能不能因此打折。两个常见误会要避开：`await Promise.resolve()` 只是排微任务，微任务会在浏览器处理输入和绘制之前被一口气跑完，等于没让；`requestAnimationFrame` 是等下一帧绘制前回调，页面隐藏时可能长期不触发，它不是通用的让出手段。
+2. **yield 方式先探测、必回退。** `scheduler.yield()` 是目前最顺手的让出方式：等它返回时后续代码已经排进后续任务，浏览器在这中间能先处理排队中的输入；它的续延任务还会排在同优先级普通任务前面，恢复得比 `setTimeout` 回退快。但它还不是 Baseline——核验时 Chrome/Edge 129+、Firefox 142+ 有，Safari 没有。直接裸调用 `scheduler.yield()` 在 Safari 上会当场抛错，所以必须先探测 `globalThis.scheduler?.yield`，没有就回退到 `setTimeout(resolve, 0)`，或用 `MessageChannel` 排宏任务（无定时器钳制，但端口用完要关，别靠 GC，Node 里不关会挂住进程）。回退路径排在任务队列尾部、嵌套定时器还可能被钳制到约 4ms，恢复慢一点是正常的，功能不能因此打折。两个常见误会要避开：`await Promise.resolve()` 只是排微任务，微任务会在浏览器处理输入和绘制之前被一口气跑完，等于没让；`requestAnimationFrame` 是等下一帧绘制前回调，页面隐藏时可能长期不触发，回调内同步重活仍会推迟该帧绘制，它不是通用的让出手段。分批请求（并发上限，见 `FE-JS-004`）与让出主线程（单任务切片）解决不同问题，不能根据其中一个推断另一个已解决。
 3. **优先级别想当然。** 普通事件处理里调用 `scheduler.yield()`，续延任务是默认的 `user-visible` 优先级；只有当代码本身跑在 `scheduler.postTask()` 的任务里时，yield 才继承那个任务的优先级和中止信号。想让后台批处理给交互让路，要么把批处理放进低优先级的 `postTask`，要么老老实实靠切片预算控制占用，别指望 yield 自动变聪明。可延后、可丢弃的活（预热缓存、埋点补发）可以用 `requestIdleCallback`，但要先探测 `typeof globalThis.requestIdleCallback === 'function'`——Safari 不支持它，裸调用当场抛错，和 `scheduler.yield` 一样先探测、必回退（无此 API 时用 `setTimeout` 兜底）；还要带 `timeout`，忙碌页面上空闲期可能迟迟不来。
 4. **先反馈，再干活；恢复时先验明正身。** 点击后先把按下态、加载指示这类可见反馈画出来，再 yield 一次去做重活——顺序反了，用户看到的就是「点了没反应」。每片恢复执行前先检查：这个任务还是当前意图吗？查询已经切换、组件已经卸载、用户已经取消，就直接停，不要把过期结果提交上去。让出期间抛出的错误要有出口，不能变成未处理拒绝。
 

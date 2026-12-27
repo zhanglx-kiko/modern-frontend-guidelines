@@ -1,8 +1,8 @@
 ## Requirements
 
-Any resource registered on a long-lived host object (such as `window`, `document`, a global event bus, a timer scheduler, or the network layer) **must be symmetrically disposed when the component unmounts, the panel closes, the route is left, or the controller scope ends**:
+Any resource registered on a long-lived host object (such as `window`, `document`, a global event bus, a timer scheduler, or the network layer) **must be released when the component unmounts, the panel closes, the route is left, or the controller scope ends**:
 
-1. **Symmetric unbinding of event listeners**:
+1. **Unbind event listeners symmetrically**:
    - When calling `addEventListener` on `window`, `document`, or a shared `EventTarget`, prefer passing the `{ signal }` option of a shared `AbortController` for one-shot centralized unbinding, or keep a stable function reference and call `removeEventListener` with matching arguments during cleanup; note that older engines may ignore the `signal` option and silently fail, so when the baseline does not cover it, detect first (see `FE-PERF-001`) or fall back to `removeEventListener`;
    - Never register an inline anonymous listener that cannot be unbound on a long-lived target.
 2. **Explicit cancellation of timers and animation frames**:
@@ -133,12 +133,12 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 - A top-level global error collector bound only once during application initialization and explicitly coexisting with the whole document lifecycle need not be unmounted separately, but a singleton flag must guarantee it is not bound repeatedly due to hot updates or multiple entry calls.
 - A one-time event listener mounted on a local short-lived DOM node with `{ once: true }` is removed automatically after firing; but if the event may not fire for a long time and the closure holds large objects, it should still be explicitly cleaned up with an `AbortSignal`.
-- See `FE-REACT-003`, `FE-VUE-002`, `FE-ANG-002`, and `FE-SVELTE-002` for the dedicated cleanup conventions and static-check boundaries of the mainstream component frameworks.
+- See `FE-REACT-007`, `FE-VUE-002`, `FE-ANG-002`, and `FE-SVELTE-002` for the dedicated cleanup conventions and static-check boundaries of the mainstream component frameworks.
 
 ## Verification and coverage boundaries
 
 Open, close, and reopen in succession. Trigger the same operation each time: while open it responds only once, and after closing, zero times. Let an old async callback arrive late and confirm it does not clear the new panel's state.
 
-- **Static checks (partial) (`static`, `partial`)**: the local custom rule `lingxiao/no-anonymous-longlived-listener` (`scripts/eslint-rules/`) checks anonymous listeners on `window`/`document`/`globalThis` with no `signal` and not `once: true`, enabled only for application source and scripts and off for tests; named functions, `signal`, `once`, and local elements are allowed, with paired fixtures in `fixtures/lint/`.
+- **Static checks (`static`, `partial`)**: the local custom rule `lingxiao/no-anonymous-longlived-listener` (`scripts/eslint-rules/`) checks anonymous listeners on `window`/`document`/`globalThis` with no `signal` and not `once: true`, enabled only for application source and scripts and off for tests; named functions, `signal`, `once`, and local elements are allowed, with paired fixtures in `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: disposal of timers, Observers, object URLs, and in-flight requests spans functions and lifecycles and cannot be checked statically; it still needs review and runtime verification.
 - **Acceptance checks (recommended)**: in component and controller unit tests, explicitly assert that after unmount or `dispose()`, listeners are removed, timers no longer fire, `observer.disconnect()` was called, and `signal.aborted === true`; during complex SPA acceptance, combine the browser DevTools Memory panel with repeated route switching to compare heap snapshots and hunt for detached DOM and residual timers.

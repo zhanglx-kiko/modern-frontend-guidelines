@@ -1,32 +1,21 @@
 ## Requirements
 
+The Node side of this rule covers only BFF/server-route code shipped with the front end; secret custody inside a pure back-end service is out of scope here and governed by back-end standards — do not read this rule as "server code may not hold secrets". The new-window external-link boundary is covered by `FE-SEC-008` and log redaction by `FE-SEC-009`.
+
 1. **Treat front-end build artifacts and public environment variables as public read-only**:
    - All HTML, JavaScript, CSS, Source Maps, and client-readable configuration delivered to the browser are transparent to any end user; **never hardcode or inline any private secret, API Secret, signing private key, database connection string, or internal management credential in front-end source or static resources**;
-   - Public-prefix environment variables exposed to the browser by build tools and meta-frameworks (such as Vite `VITE_*`, Next.js `NEXT_PUBLIC_*`, Nuxt `NUXT_PUBLIC_*`, SvelteKit `PUBLIC_*`) may be substituted at build time or delivered with the page as runtime public configuration, and **may hold only public non-sensitive information** (such as site title, public interface prefix, and non-sensitive feature display toggles).
+   - Public-prefix environment variables exposed to the browser by build tools and meta-frameworks (such as Vite `VITE_*`, Next.js `NEXT_PUBLIC_*`, Nuxt `NUXT_PUBLIC_*`, SvelteKit `PUBLIC_*`) **may hold only public non-sensitive information** (such as site title, public API prefix, and non-sensitive feature toggles). The delivery timing of public variables must be checked per framework; do not describe them all as build-time inlining: Vite `VITE_*` and Next.js `NEXT_PUBLIC_*` are substituted into client assets at production build time; Nuxt 4 `runtimeConfig.public` can be overridden at server runtime by `NUXT_PUBLIC_*` and is made public with the page payload, while pre-rendered static files are fixed at generation time; SvelteKit 3 declares variables with `public: true` through `defineEnvVars` and then reads them from `$app/env/public`, where `static: true` is inlined at build time and default dynamic variables are read at application runtime; **whenever they are delivered, only non-sensitive public configuration may be stored**.
 2. **Keep private credentials strictly on the server**:
    - Any capability requiring a third-party private secret, OAuth Client Secret, payment signing secret, or internal service token must be called through a controlled back-end service or a meta-framework pure server route (such as BFF / Server Route), with user authentication and least-privilege checks completed on the server;
-   - When the server lacks necessary configuration it should error and fail explicitly; never write hardcoded default credentials as a fallback in code.
-3. **Hold the new-window external-link boundary**:
-   - Modern HTML links' `_blank` usually already has implicit `noopener` behavior. To make the policy explicit for older hosts and control referrer passing, this handbook adopts a stricter explicit convention.
-   - All `<a>` links using `target="_blank"` to open external sites must explicitly declare `rel="noopener noreferrer"`;
-   - When opening an external address with `window.open(url, '_blank', 'noopener,noreferrer')`, must likewise explicitly pass `noopener,noreferrer`, both preventing the external site from manipulating the source page through `window.opener` in older host environments and avoiding leaking potentially sensitive information in the current page path or query parameters through `Referer`. Note that with `noopener`, `window.open` returns `null` and the caller cannot get the new window handle; do not judge opening failure from this or write further `opener` collaboration logic.
-4. **Mandatory redaction in front-end logs, error reporting, and diagnostic output**:
-   - Browser console logs, global exception-monitoring telemetry, network-interceptor diagnostic logs, and test export artifacts **must never output or report `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization`, private API Keys, passwords, one-time token plaintext, or full URL query strings containing credentials**;
-   - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). Execute by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
-
-**Failure evidence also has data boundaries.** For form failures, record only allowed error codes, field names, and publicly shareable trace identifiers. Directly copying request bodies, signed download addresses, whole exceptions, or preview screenshots may carry input content into tickets and persistent logs.
+   - When the server lacks necessary configuration it should error and fail explicitly; never write hardcoded default credentials as a fallback in code; client reads of missing public configuration likewise fail explicitly instead of defaulting to a development environment or placeholder value.
 
 ## Rationale and typical failure consequences
 
-Front-end code runs in end-user browsers outside the developer's physical control; any static secret written into bundle artifacts or sent directly by the browser can be fully extracted just by opening the Network / Sources panels in browser developer tools. Common security incidents include:
-
-- A developer, for convenience, writes a third-party service secret that needs confidentiality into a `VITE_*` or `NEXT_PUBLIC_*` variable in `.env` and sends `fetch` requests directly from the browser; within minutes of launch, automated crawlers sweep it away, causing fraudulent use and data leakage;
-- An external-site link omits `rel="noopener noreferrer"`, so business context possibly attached to the source page URL leaks through `Referer`, or reverse tabnabbing occurs in old embedded WebViews;
-- When wrapping request error reporting, the whole `Request` / `headers` object is serialized directly to a third-party monitoring platform, so large numbers of online users' `Authorization` Bearer tokens and `Cookie`s land in plaintext in the log system.
+Front-end code runs in end-user browsers outside the developer's physical control; any static secret written into bundle artifacts or sent directly by the browser can be fully extracted just by opening the Network / Sources panels in browser developer tools. A common security incident: a developer, for convenience, writes a third-party service secret that needs confidentiality into a `VITE_*` or `NEXT_PUBLIC_*` variable in `.env` and sends `fetch` requests directly from the browser; within minutes of launch, automated crawlers sweep it away, causing fraudulent use and data leakage;
 
 ## Positive example
 
-This demonstrates only same-origin transport and log projection. The interface prefix comes from controlled deployment, and the server validates origin, session, and object permissions per `FE-SEC-004`. Callers handle duplicate prevention, deadlines, and unknown results per `FE-API-002`.
+This demonstrates only same-origin transport and public-configuration reading. The API prefix comes from controlled deployment, and the server validates origin, session, and object permissions per `FE-SEC-004`. Callers handle duplicate prevention, deadlines, and unknown results per `FE-API-002`.
 
 ```ts
 // 1. The client reads only explicitly public, non-sensitive configuration and calls backend capabilities that need private secrets through same-origin BFF routes
@@ -67,59 +56,71 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
     body: JSON.stringify({ orderId })
   });
 }
-
-// 2. Log only permitted actions and status codes; do not copy request headers, raw errors, or response bodies.
-export function checkoutDiagnostic(response: Response) {
-  return { action: 'createCheckout', status: response.status };
-}
 ```
 
-```html
-<!-- 3. Links opening external sites in a new window explicitly declare rel="noopener noreferrer" -->
-<a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
-  View external security documentation
-</a>
+```ts
+// 2. Clearly isolate client-public configuration: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
+export interface PublicRuntimeConfig {
+  readonly apiBaseUrl: string;
+  readonly appEnv: 'development' | 'staging' | 'production';
+}
+
+export function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {
+  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(apiBaseUrl ?? '');
+  } catch {
+    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
+  }
+  if (
+    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||
+    !parsedUrl.hostname ||
+    parsedUrl.username ||
+    parsedUrl.password
+  ) {
+    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
+  }
+  // appEnv is likewise required: fail explicitly when missing instead of defaulting to development —
+  // silently labeling a production build that forgot the variable as development is worse than an error
+  const rawEnv = env.VITE_APP_ENV?.trim();
+  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
+    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);
+  }
+  // Return the normalized value without a trailing slash (URL.href adds '/' to a pathless base),
+  // so callers building `${apiBaseUrl}/orders` never produce a double slash
+  return { apiBaseUrl: parsedUrl.href.replace(/\/$/, ''), appEnv: rawEnv };
+}
 ```
 
 ## Negative example
 
 ```ts
-// Violation 1: putting private credentials that must stay server-side under a public frontend environment-variable prefix and sending them from the browser straight to a third-party service
+// Violation: putting private credentials that must stay server-side under a public
+// frontend environment-variable prefix and sending them from the browser straight
+// to a third-party service
 const exposedProviderSecret =
   import.meta.env.VITE_PAYMENT_PROVIDER_SECRET ?? '<PLACEHOLDER_DO_NOT_PUT_SECRETS_IN_CLIENT>';
 
-export async function callThirdPartyDirectlyFromBrowser(
-  requestHeaders: Headers,
-  payload: Record<string, unknown>
-): Promise<Response> {
-  requestHeaders.set('Authorization', `Bearer ${exposedProviderSecret}`);
-
-  // Violation 2: printing raw request headers containing Authorization / Cookie directly to the console or a remote error log
-  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));
-
+export async function callThirdPartyDirectlyFromBrowser(payload: Record<string, unknown>) {
   return fetch('https://api.third-party.example/v1/charges', {
     method: 'POST',
-    headers: requestHeaders,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${exposedProviderSecret}`
+    },
     body: JSON.stringify(payload)
   });
 }
 ```
 
-```html
-<!-- Violation 3: an external new-window link without an explicit rel="noopener noreferrer" -->
-<a href="https://partner.example/report" target="_blank">Open the partner page</a>
-```
-
 ## Exceptions and non-applicability
 
-- No business exemptions are allowed for prohibiting private secrets in client bundles, or for prohibiting authentication credential plaintext in front-end logs and telemetry; if any real credential ever mistakenly entered a front-end repository, build artifact, log, or public document, remove it immediately and rotate the secret.
+- No business exemptions are allowed for prohibiting private secrets in client bundles; if any real credential ever mistakenly entered a front-end repository, build artifact, or public document, remove it immediately and rotate the secret.
 - Front-end release identifiers a third-party service explicitly designs for public embedding in the browser (such as a public site identifier protected by a source-domain allowlist and independent server signature verification) are not private secrets, but their public nature and permission boundary must still be explicitly labeled in configuration comments.
-- Only in in-site popup scenarios that explicitly need `window.opener` bidirectional communication with strict same-origin `origin` validation may `noopener` be exempted after security review; no cross-site external link may omit `rel="noopener noreferrer"`.
 
 ## Verification and coverage boundaries
 
-Fill query parameters and forms with recognizable fictitious markers and make the request fail. Check the console, telemetry payloads, and exported error reports; the markers should not appear in unauthorized places. Test samples must not come from real users.
-
-- **Static checks (partial) (`static`, `partial`)**: public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`, and `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately), are blocked by selectors, with paired fixtures in `fixtures/lint/`.
-- **Manual-review boundary (`manual`)**: hard-coded secret values themselves (missed when the name carries no sensitive word) and log redaction cannot be checked, and this repository has no built-in secret scanner for arbitrary business repositories. In-site API prefix validation must be retested against bypass samples: `/\host`, `//host`, prefixes containing tab/newline, `/api/../admin`, and prefixes with a query string or fragment must all be rejected.
-- **Acceptance checks (recommended)**: business repositories should include local and CI secret scanning (such as Gitleaks), build-artifact keyword inspection (verifying no private configuration key names or sensitive values in `dist/`), and client log-redaction unit tests in pre-delivery checks, and check the server-to-client serialization parameter boundary together with `FE-SSR-001` and `FE-SSR-002`.
+- **Static check slice (`static`, `partial`)**: public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN` are blocked by selectors, with paired fixtures in `fixtures/lint/`.
+- **Manual-review boundary (`manual`)**: hard-coded secret values themselves (missed when the name carries no sensitive word) cannot be checked, and this repository has no built-in secret scanner for arbitrary business repositories. In-site API prefix validation must be retested against bypass samples: `/\host`, `//host`, prefixes containing tab/newline, `/api/../admin`, and prefixes with a query string or fragment must all be rejected.
+- **Acceptance checks (recommended)**: business repositories should include local and CI secret scanning (such as Gitleaks), and build-artifact keyword inspection (verifying no private configuration key names or sensitive values in `dist/`) in pre-delivery checks, and check the server-to-client serialization parameter boundary together with `FE-SSR-001` and `FE-SSR-002`.

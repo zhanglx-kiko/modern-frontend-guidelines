@@ -1,8 +1,8 @@
 ## Requirements
 
-Choose only one current-value owner for the same field. In controlled mode, read the upstream `value` and report change intent. In uncontrolled mode, adopt `defaultValue` only at initialization or on an explicit reset; do not reset user input every time a new property is received. Different fields may use different modes.
+Choose only one current-value owner for the same field. In controlled mode, read the upstream `value` and report change intent. In uncontrolled mode, take `defaultValue` only at initialization or on an explicit reset; do not reset user input every time a new property is received. Different fields may use different modes.
 
-When entering editing, record the object, the base version, and a baseline content snapshot; when adding, create a separate empty draft. Whether there is real divergence is judged by comparing the draft with the baseline snapshot: editing a value and then editing it back to the original counts as no change, so a background refresh should be adopted directly instead of reporting a false conflict from the conservative dirty flag. A background refresh may update a form that has not been modified. If it has been modified, retain the draft and prompt about the conflict; do not secretly replace the base version with the new version. Before switching records, decide whether to save, stash, or discard.
+When entering editing, record the object, the base version, and a baseline content snapshot; when adding, create a separate empty draft. Whether there is real divergence is judged by comparing the draft with the baseline snapshot: editing a value and then editing it back to the original counts as no change, so a background refresh should be adopted directly instead of reporting a false conflict from the conservative dirty flag. A background refresh may update a form that has not been modified. If it has been modified, retain the draft and surface the conflict; do not secretly replace the base version with the new version. Before switching records, decide whether to save, stash, or discard.
 
 ## Rationale and typical failure consequences
 

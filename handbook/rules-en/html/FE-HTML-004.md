@@ -38,7 +38,7 @@ A decorative illustration does not need narration. If the media itself is an alt
 
 ## Verification and coverage boundaries
 
-With images turned off, locate the report link and read each month's data. Play muted with captions on, then listen to the audio track only, and confirm that key operations and anomaly prompts remain understandable.
+With images turned off, locate the report link and read each month's data. Play muted with captions on, then listen to the audio track only, and confirm that key operations and warnings remain understandable.
 
 This repository contains no playable media or caption tracks; the example paths must be replaced with real assets, and checking attributes cannot prove that semantics or timing are correct.
 

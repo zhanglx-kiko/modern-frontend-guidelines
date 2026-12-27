@@ -42,7 +42,7 @@ verification:
     - browser
     - manual
   coverage: partial
-  coverageSummary: 'ESLint no-restricted-syntax 切片查 JSX 原生 button 缺 type 与 type 字面量非法（command/commandfor、spread 放行），Vue 模板由 vue/html-button-has-type 查；自定义 Button 组件、纯 HTML 模板、type={变量} 的实际值查不到，表单归属与隐式提交仍靠浏览器测试和评审。'
+  coverageSummary: 'ESLint 选择器查 JSX 原生 button 缺 type 与 type 字面量非法（command/commandfor、spread 放行），Vue 模板由 vue/html-button-has-type、Angular 模板由 @angular-eslint/template/button-has-type、Svelte 模板由 svelte/button-has-type 查；自定义 Button 组件、纯 HTML 模板、type={变量} 的实际值查不到，表单归属与隐式提交仍靠浏览器测试和评审。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
@@ -66,11 +66,35 @@ verification:
         - vue-sfc
       targetPaths:
         - examples/vue-nuxt/app/app.vue
+    - tool: angular-eslint
+      ruleKey: '@angular-eslint/template/button-has-type'
+      configRef: examples/angular/eslint.config.mjs
+      optionsSummary: "'error'（examples/angular 子项目配置显式启用）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - angular-ts
+      targetPaths:
+        - examples/angular/src/index.html
+    - tool: eslint-plugin-svelte
+      ruleKey: svelte/button-has-type
+      configRef: examples/svelte-kit/eslint.config.mjs
+      optionsSummary: "'error'（examples/svelte-kit 子项目配置显式启用）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - svelte-sfc
+      targetPaths:
+        - examples/svelte-kit/src/routes/+page.svelte
   fixtures:
     - fixtures/lint/compliant/fe-html-001-button-type.tsx
     - fixtures/lint/violations/fe-html-001-button-type.tsx
     - fixtures/lint/compliant/fe-html-001-button-type.vue
     - fixtures/lint/violations/fe-html-001-button-type.vue
+    - fixtures/lint/compliant/fe-html-001-button-type.html
+    - fixtures/lint/violations/fe-html-001-button-type.html
+    - fixtures/lint/compliant/fe-html-001-button-type.svelte
+    - fixtures/lint/violations/fe-html-001-button-type.svelte
   tests:
     - tests/e2e/rule-explorer.real.spec.ts
     - scripts/verify-fixtures.mjs
@@ -172,5 +196,5 @@ keywords:
 - **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。
   将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。
 
-- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type` 查，正反例夹具在 `fixtures/lint/`。
+- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type`、Angular 模板由 `@angular-eslint/template/button-has-type`、Svelte 模板由 `svelte/button-has-type` 查，正反例夹具在 `fixtures/lint/`。
 - **人工评审边界（`manual`）**：自定义 Button 组件、纯 HTML 模板、`type={变量}` 的实际值查不到，表单归属关系仍需代码审查核对。

@@ -41,7 +41,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '@typescript-eslint/no-non-null-assertion 只开应用源码（rule-explorer、react-next 与夹具），测试块明确 off——tests/ 里非空断言多是夹具前提，开了只会刷屏；vue-sfc 块未开，.vue 里的非空断言不在 checker 射程内。确有可核对前提时带理由 eslint-disable 登记。as 断言（as const 等合规用法太多，禁了误报）、tsconfig 覆盖范围查不到，断言前提仍靠评审。'
+  coverageSummary: '@typescript-eslint/no-non-null-assertion 开应用源码（rule-explorer、react-next、Vue script 段与夹具），测试块明确 off——tests/ 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 eslint-disable 登记。as 断言（as const 等合规用法太多，禁了误报）、tsconfig 覆盖范围查不到，断言前提仍靠评审。'
   checkers:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-non-null-assertion'
@@ -52,14 +52,18 @@ verification:
       targetScopes:
         - app-ts
         - react-tsx
+        - vue-sfc
       targetPaths:
         - examples/rule-explorer/src/controller.ts
         - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
       excludedScopes:
         - unit-test-ts
   fixtures:
     - fixtures/lint/compliant/fe-ts-003-narrowed.ts
     - fixtures/lint/violations/fe-ts-003-non-null.ts
+    - fixtures/lint/compliant/fe-ts-003-non-null.vue
+    - fixtures/lint/violations/fe-ts-003-non-null.vue
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
@@ -92,7 +96,7 @@ keywords:
 
 声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），但其 `include` 不含 react-next / vue-nuxt 样板，不能拿它当样板的配置证据；各样板以自身 `tsconfig` 为准（如 react-next 已自带 `strict` 与 `noUncheckedIndexedAccess`）。仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。
 
-对可能缺失的值先分支，必要时校验实际节点类型。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。
+对可能缺失的值先分支，必要时校验实际节点类型。用外部字符串查普通对象前先判自有属性，`toString`、`constructor` 这类键会读到原型成员，空值回退拦不住。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。
 
 ## 原因与典型错误后果
 
@@ -116,7 +120,8 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
   return first.totalCents;
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
-  return labels[key] ?? key; // 未声明键读取为 undefined，给显式回退
+  // 先判自有属性：key 为 'toString'/'constructor' 时 labels[key] 会读到原型上的函数，?? 拦不住
+  return Object.hasOwn(labels, key) ? labels[key]! : key;
 }
 ```
 
@@ -141,4 +146,4 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 
 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。
 
-- **静态检查（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏；vue-sfc 块未开，`.vue` 里的 `!` 不会被拦，靠评审。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。
+- **静态检查（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 开应用源码（rule-explorer、react-next、Vue script 段与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。

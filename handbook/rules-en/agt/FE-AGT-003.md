@@ -2,33 +2,33 @@
 
 When generating, completing, or redesigning a front-end user interface, an AI Coding Agent must deliver a complete implementation that is **genuinely runnable, complete in its state handling, keyboard-reachable, and restrained in copy**:
 
-1. **No actionless buttons or fake saves**:
-   - Every button, form submission, filter, reset, and close control presented in the interface must lead to a verifiable result. First check native default behavior, delegated handlers, and framework actions; do not conclude solely from an element having no explicit event attribute. **Do not deliver actionless buttons with no bound event, an empty function `() => {}`, only a `console.log`, or forever stuck at `TODO`**;
-   - Write operations such as save, submit, and delete may be marked finally successful only after a real asynchronous request or persistence returns a successful result. An optimistic interface must distinguish pending confirmation, rejected, and unknown outcome; **strictly do not pop up a "Saved successfully" notice without initiating a real request or while ignoring a failure response**. If a feature currently has no backend or data-source support, do not render a button that pretends to work.
+1. **No dead buttons or fake saves**:
+   - Every button, form submission, filter, reset, and close control presented in the interface must lead to a verifiable result. First check native default behavior, delegated handlers, and framework actions; do not conclude solely from an element having no explicit event attribute. **Do not deliver dead buttons with no handler bound, an empty function `() => {}`, only a `console.log`, or forever stuck at `TODO`**;
+   - Write operations such as save, submit, and delete may be reported as successful only after a real asynchronous request or persistence returns a successful result. An optimistic interface must distinguish pending confirmation, rejected, and unknown outcome; **strictly do not pop up a "Saved successfully" notice without initiating a real request or while ignoring a failure response**. If a feature currently has no backend or data-source support, do not render a button that pretends to work.
 2. **Fully cover the five interface states**:
-   - For flows involving data fetching, filtering, or asynchronous submission, check the five states item by item, fully implement the business-reachable states and transitions, and explain non-applicable items:
+   - For flows involving data fetching, filtering, or asynchronous submission, check the five states item by item, fully implement every state and transition the flow can actually reach, and explain non-applicable items:
      - **Loading**: clearly indicate loading is in progress, preventing duplicate mistaken submission or feedback-free freezing;
      - **Ready**: accurately present the target data and primary operations;
-     - **Empty**: distinguish "no matching results under the current conditions" from "the business has no data yet", and provide clear guidance such as clearing filters or creating new;
+     - **Empty**: distinguish "no matching results under the current conditions" from "there is no data yet", and provide clear guidance such as clearing filters or creating new;
      - **Error**: clearly state a summary of the failure reason, do not disguise it as an empty list, and preserve necessary input/filter context as far as possible;
      - **Recovery**: provide a retry or condition-reset button that does not require refreshing the whole page, and thoroughly clear the old error notice after successful recovery.
 3. **Built-in basic keyboard accessibility and reasonable focus**:
    - Core interactions prefer native `<button type="submit|button|reset">`, `<a href>`, and form controls with explicitly associated `<label>`s, ensuring natural `Tab` navigation, `Enter`/`Space` activation, no keyboard traps, and a visible `:focus-visible` focus outline;
    - Choose `role="status"`, `role="alert"`, or equivalent semantics by urgency to expose asynchronous loading, save results, and error notices, and state updates must not gratuitously preempt the focus the user is typing or browsing with.
-4. **Maintain de-decorated functional copy**:
+4. **Keep copy functional, not decorative**:
    - UI copy serves only clear tasks, field meanings, operation consequences, state changes, and error recovery;
    - Delete piled-up marketing slogans, repetitive subtitles, meaningless badges, and "congratulations/ultimate experience" filler; do not mask poor layout or vague button naming by continually appending lengthy explanatory text.
 
-5. **Distinguish real results from demo data**. When an API is not connected, clearly label the sample source, covered branches, and missing capabilities. After a request failure, do not backfill fixed rankings, inventory, or transaction records to impersonate real-time results. A demo switch must not quietly change the production environment's failure path. Show states only when the task has the corresponding state; for example, a single save need not fabricate an "empty list", and recovery can be the action of returning from error to loading and then entering the ready or empty state.
-6. **Review comments must give the operation and consequence**. For example, "at 320 pixels the confirm key is obscured and unreachable by keyboard" is reproducible. A mere preference for another card style should be listed as a suggestion. Check existing components, themes, and mobile constraints, and retain necessary units, fees, risks, and undo conditions.
+5. **Distinguish real results from demo data**. When an API is not connected, clearly label the sample source, covered branches, and missing capabilities. After a request failure, do not backfill fixed rankings, inventory, or transaction records to pass off as real-time results. A demo switch must not quietly change the production environment's failure path. Show states only when the task has the corresponding state; for example, a single save need not fabricate an "empty list", and recovery can be the action of returning from error to loading and then entering the ready or empty state.
+6. **Review comments must give the operation and consequence**. For example, "at 320 pixels the confirm button is covered and unreachable by keyboard" is reproducible. A mere preference for another card style should be listed as a suggestion. Check existing components, themes, and mobile constraints, and retain necessary units, fees, risks, and undo conditions.
 
 ## Rationale and typical failure consequences
 
 The most common quality trap in AI interface generation is "looks good at first glance, collapses on use":
 
 - The interface is full of buttons such as "Export CSV", "Save preferences", and "Advanced filters" that do nothing when clicked, or clicking "Save" uses `setTimeout` to fake success and all data is lost after refreshing the page;
-- Only the "happy path" when data returns normally is implemented; once the API returns an empty array or `500`, the page either white-screens with an error or is permanently stuck on a skeleton screen with no retry entry point;
-- Using `<div onClick>` to impersonate buttons and disabling the focus border makes operation completely impossible for keyboard and assistive-technology users; at the same time, large amounts of hollow decorative copy stuffed around the form dilute key error information and operation-consequence notices.
+- Only the "happy path" when data returns normally is implemented; once the API returns an empty array or `500`, the page either goes blank with an error or is permanently stuck on a skeleton screen with no retry entry point;
+- Using `<div onClick>` to stand in for buttons and disabling the focus border makes operation completely impossible for keyboard and assistive-technology users; at the same time, large amounts of hollow decorative copy stuffed around the form dilute key error information and operation-consequence notices.
 
 ## Positive example
 
@@ -158,5 +158,5 @@ The above negative example is full of decorative promotional filler, lacks loadi
 
 ## Verification and coverage boundaries
 
-- **Browser and manual division of labor**. `tests/e2e/handbook-examples.spec.ts` directly runs the query positive example, simulating late arrival, rejection, and recovery. Other operations still require review: whether interaction is genuinely complete end to end, whether save results are faithful to the real asynchronous state, whether the five states are complete, and whether copy is restrained cannot be judged by a single static syntax checker. The static slice covers only the dead-button corner: a JSX event handler that is empty or only logs to `console` is blocked by a selector, with paired fixtures in `fixtures/lint/`; the five states, fake saves, and copy still need browser walkthrough and review.
-- It is recommended to accept jointly through manual walkthrough in a real browser and Playwright E2E assertions (covering the normal flow, empty results, failure injection, click/keyboard recovery, and save-result verification).
+- **What the browser checks and what review checks**. `tests/e2e/handbook-examples.spec.ts` directly runs the query positive example, simulating late arrival, rejection, and recovery. Other operations still require review: whether interaction is genuinely complete end to end, whether save results are faithful to the real asynchronous state, whether the five states are complete, and whether copy is restrained cannot be judged by a single static syntax checker. The static slice covers only the dead-button corner: a JSX event handler that is empty or only logs to `console` is blocked by a selector, with paired fixtures in `fixtures/lint/`; the five states, fake saves, and copy still need browser walkthrough and review.
+- Acceptance should combine a manual walkthrough in a real browser and Playwright E2E assertions (covering the normal flow, empty results, failure injection, click/keyboard recovery, and save-result verification).

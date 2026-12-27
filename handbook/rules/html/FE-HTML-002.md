@@ -1,8 +1,8 @@
 ---
 id: FE-HTML-002
-titleZh: 交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label
-titleEn: Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label
-summaryEn: Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated <label>, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.
+titleZh: 交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态
+titleEn: Prefer native semantic interactive elements with programmatic names, roles and true states
+summaryEn: Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons. Give input controls a programmatic name, preferably an associated <label>; keep visible text at the start of the accessible name (Label in Name), name icon-only buttons, add the object in repeated rows, and expose true selected/expanded/invalid states.
 level: 强制
 chapter: '02'
 domain: HTML
@@ -31,7 +31,7 @@ sources:
     basis: 'WHATWG HTML Living Standard 4.10.4（The label element）定义 <label> 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。'
     boundary: 'HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 <div>/<span> 拼装伪控件替代。'
   - key: w3c-wcag22
-    basis: '本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。'
+    basis: '本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value、2.5.3 Label in Name，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。'
     boundary: '采用原生语义标签与关联 <label> 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。'
 verification:
   methods:
@@ -39,7 +39,7 @@ verification:
     - browser
     - manual
   coverage: partial
-  coverageSummary: '选择器查 href="#" / href="" 占位、以及无 href 的 a 挂 onClick 充当按钮；div 充当按钮（合规场景太多，查了误报）、label 关联、图标按钮无障碍名查不到，仍靠浏览器测试与评审。'
+  coverageSummary: '选择器查 href="#" / href="" 占位、无 href 的 a 挂 onClick、div/span 挂 onClick 无 role 充当按钮（带 role 的写法放行给评审判键盘路径），Angular 模板由 click-events-have-key-events 查 click 无键盘事件；label 关联、图标按钮无障碍名查不到，仍靠浏览器测试与评审。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
@@ -53,9 +53,23 @@ verification:
       targetPaths:
         - examples/rule-explorer/src/controller.ts
         - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: angular-eslint
+      ruleKey: '@angular-eslint/template/click-events-have-key-events'
+      configRef: examples/angular/eslint.config.mjs
+      optionsSummary: "'error'（examples/angular 子项目配置，templateAccessibility 内显式登记）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - angular-ts
+      targetPaths:
+        - examples/angular/src/index.html
   fixtures:
     - fixtures/lint/compliant/fe-html-002-anchor.tsx
     - fixtures/lint/violations/fe-html-002-anchor.tsx
+    - fixtures/lint/compliant/fe-html-002-div-onclick.tsx
+    - fixtures/lint/violations/fe-html-002-div-onclick.tsx
+    - fixtures/lint/compliant/fe-html-002-click-key-events.html
+    - fixtures/lint/violations/fe-html-002-click-key-events.html
   tests:
     - tests/e2e/rule-explorer.real.spec.ts
     - scripts/verify-fixtures.mjs
@@ -64,6 +78,8 @@ verification:
     - 核查每个需用户输入的 <input>、<select>、<textarea> 是否有可编程名称、优先关联 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签；type=hidden 不标注，submit/button/reset/image 不加 label、名称来自 value/alt
     - 核查纯图标按钮（如关闭、清除、复制图标）是否提供了可编程无障碍名称（aria-label 或视觉隐藏文本）
     - 核查页面跳转与页内动作语义是否清晰分离（带目标 URL 的导航用 <a href>，页内操作用 <button>）
+    - 核查有可见文字的控件可访问名称是否包含可见文字且以其开头（Label in Name），重复行名称是否补充对象，装饰图标是否 aria-hidden 不重复朗读
+    - 核查选中、展开、无效等状态是否以原生属性或 ARIA 状态真实暴露，而非只改样式类名
 exceptions:
   allowed: true
   summary: '原生 HTML 尚未提供等价语义的复杂复合控件允许采用自定义容器配合完整 WAI-ARIA APG 键盘与角色实现；紧邻明确上下文的极简输入允许使用视觉隐藏标签，但禁止缺失可编程无障碍名称。'
@@ -77,6 +93,7 @@ relatedRules:
   - FE-UX-002
   - FE-HTML-005
   - FE-CMP-003
+  - FE-A11Y-006
 keywords:
   zh:
     - 语义化HTML
@@ -87,6 +104,9 @@ keywords:
     - 伪按钮
     - 可访问名称
     - placeholder陷阱
+    - Label in Name
+    - 图标按钮名称
+    - 状态暴露
   en:
     - semantic html
     - native button
@@ -95,6 +115,9 @@ keywords:
     - div button antipattern
     - accessible name
     - placeholder
+    - label in name
+    - icon button name
+    - aria-expanded
 ---
 
 ## 正文规定
@@ -107,6 +130,11 @@ keywords:
    - 优先使用显式关联（`<label for="field-id">` 搭配同一树中唯一 `id="field-id"`）或隐式包裹（`<label>字段名 <input ... /></label>`）；紧凑场景可用 `aria-labelledby` 指向既有可见文本作为等价名称，但别拿它绕开本可写的 label；
    - 同一组件在页面中多次渲染（例如多行列表表单或微前端/SSR 复数实例）时，必须生成唯一 `id`（如框架 `useId` 或作用域前缀），防止 `for`/`id` 冲突导致点击第二行标签却聚焦第一行输入框；
    - **禁止仅使用 `placeholder` 替代 label 或可编程名称**；纯图标按钮必须提供可编程无障碍名称（如 `aria-label` 或视觉隐藏 `.sr-only` 文本）。
+
+3. **控件要有可编程识别的名称、角色和真实状态**：
+   - 优先用可见标签命名。有可见文字标签时，让可访问名称包含这段文字且最好以可见文字开头（WCAG 2.5.3 Label in Name），便于语音操作按所见名称匹配；不要出现按钮写着“下载”、`aria-label` 却是“获取附件”的错位；
+   - 重复行可在名称中补充对象（如“下载订单 A17 的发票”），纯图标按钮要有说明用途的名称，装饰图标用 `aria-hidden="true"` 不应重复朗读；
+   - 选中、展开、无效等状态按实际控件以原生属性（`checked`、`disabled`、`aria-expanded`、`aria-invalid`、`aria-selected` 等）真实暴露，复合控件的模式细节见 `FE-A11Y-004`、`FE-A11Y-005`、`FE-A11Y-008`；状态不只靠颜色区分与对比度见 `FE-A11Y-006`。
 
 **先检查渲染结果。** `for` 按同一树中首个匹配 `id` 的元素解析。若首个匹配是普通 `div`，后面同名的输入框也不会被关联。列表中每行都写“编辑”会让读者难以判断对象。保留可见动作词，用行标题补足名称，例如“编辑 4 月报表”。多实例输入框要各有唯一的 `id`，不要让第二行的 `label` 指向首行。
 
@@ -158,6 +186,11 @@ keywords:
       </svg>
     </button>
 
+    <!-- 可见文字在名称开头，重复行补充对象，装饰图标不重复朗读 -->
+    <button type="button" aria-label="下载订单 A17 的发票">
+      <span aria-hidden="true">↓</span> 下载
+    </button>
+
     <!-- 页面跳转使用带真实 URL 的原生链接 -->
     <a href="/docs/member-roles">查看权限说明</a>
   </div>
@@ -175,7 +208,10 @@ keywords:
   <div class="btn-primary" onclick="submitFilter()">应用筛选</div>
   <span class="btn-link" onclick="location.href='/docs/member-roles'">查看权限说明</span>
 
-  <!-- 违规三：纯图标按钮未提供无障碍名称，且误用 <a href="#"> 充当重置动作 -->
+  <!-- 违规三：可见文字与可访问名称错位，语音操作按所见名称匹配不到 -->
+  <button type="button" aria-label="获取附件">下载</button>
+
+  <!-- 违规四：纯图标按钮未提供无障碍名称，且误用 <a href="#"> 充当重置动作 -->
   <a href="#" onclick="resetFilter(); return false;">
     <svg width="16" height="16" viewBox="0 0 16 16"></svg>
   </a>
@@ -193,4 +229,4 @@ keywords:
 
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中使用 `page.getByLabel('检索规则（中文、英文或规则编号）')` 校验搜索框 `<label>` 关联，并通过自然 `Tab` 键序及 `Space`/`Enter` 激活校验 `Rule Explorer` 样板中原生 `<button>` 的可聚焦与可操作性。
 - **静态检查切片（`static`，`partial`）**：`href="#"` / `href=""` 占位、无 `href` 的 `a` 挂 `onClick` 充当按钮，由选择器拦截，正反例夹具在 `fixtures/lint/`。
-- **人工评审边界（`manual`）**：`div` 充当按钮、label 关联查不到，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。
+- **人工评审边界（`manual`）**：带 `role` 的 `div` 伪按钮键盘路径、label 关联查不到（无 `role` 的 `div`/`span` 挂 `onClick` 已由选择器拦截，Angular 模板 click 无键盘事件由 `click-events-have-key-events` 查），且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。

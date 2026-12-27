@@ -44,4 +44,4 @@ A purely layout container does not need a heading artificially added. When endin
 
 Read only the headings and levels and confirm that "first payment" belongs to "payment records". Collapse the payment section and expand it again, and check that "delivery address" is still at the same level as the payment section.
 
-This repository has no checker that automatically judges content subordination; compare against the copy and the accessibility tree.
+This repository has no checker that automatically judges how content nests; check it against the copy and the accessibility tree.

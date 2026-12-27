@@ -6,11 +6,11 @@ When a child component can directly adjust the current value, declare that value
 
 ## Rationale and typical failure consequences
 
-Placing a function call that reads a signal in the two-way assignment target may cause template compilation errors. Connecting the same write command to both model changes and the confirm button means the user merely trial-adjusting the quantity once has already produced a side effect.
+Placing a function call that reads a signal in the two-way assignment target may cause template compilation errors. Connecting the same write command to both model changes and the confirm button means the user has already triggered a side effect just by trying a different quantity.
 
 ## Positive example
 
-The following control only changes the draft quantity. The parent component integrates it via `<app-count [(quantity)]="draft" (confirmed)="reserve($event)" />`, where `draft` is a writable signal with an initial value of 1.
+The following control only changes the draft quantity. The parent wires it up with `<app-count [(quantity)]="draft" (confirmed)="reserve($event)" />`, where `draft` is a writable signal with an initial value of 1.
 
 ```ts
 import { Component, model, output } from '@angular/core';

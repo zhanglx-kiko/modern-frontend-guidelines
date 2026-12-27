@@ -31,7 +31,7 @@ Every close path focuses the first button on the page
 
 ## Exceptions and non-applicability
 
-A single business entry point prefers a local implementation. Move something up only when multiple consumers share a describable behavior contract or unified maintenance is clearly needed.
+For a single business entry point, prefer a local implementation. Move something up only when multiple consumers share a well-defined behavior contract or unified maintenance is clearly needed.
 
 ## Verification and coverage boundaries
 

@@ -1,6 +1,6 @@
 ## Requirements
 
-Do not put an independent button inside a link, or embed other interactive controls inside a button. Place the heading link and the action button side by side. With delegated listening, match the business action upward from the actual click target, then check the owning row and list. `aria-pressed` expresses state; it cannot be used to identify the favorite action.
+Do not put an independent button inside a link, or embed other interactive controls inside a button. Place the heading link and the action button side by side. With delegated listening, walk up from the actual click target to find the action, then check which row and list it belongs to. `aria-pressed` expresses state; it cannot be used to identify the favorite action.
 
 Call `preventDefault()` only when taking over the browser's default action, and confirm that the event is cancelable and the listener is not passive. `stopPropagation()` does not cancel navigation, nor does it stop the remaining listeners on the same node during the same dispatch.
 

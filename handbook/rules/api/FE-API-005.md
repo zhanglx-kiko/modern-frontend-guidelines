@@ -60,6 +60,10 @@ keywords:
     - 权限不足
     - '401'
     - '403'
+    - 登录过期
+    - 掉线
+    - 被踢下线
+    - 重新登录
   en:
     - session expiry
     - unauthorized

@@ -1,6 +1,6 @@
 ## Requirements
 
-When only the latest read is needed, hand every input to `switchMap`, including clearing. If the product requires revoking the old query as soon as the input changes, the request can be initiated with a delay inside the new inner stream. Handle this attempt's failure within that stream, passing waiting, empty, failure, and loaded states as data. Place the destroy binding after the switching operation, so in-flight inner subscriptions are released together with it.
+When only the latest read is needed, hand every input to `switchMap`, including clearing. If the product requires cancelling the old query as soon as the input changes, delay starting the request inside the new inner stream. Handle this attempt's failure within that stream, passing waiting, empty, failure, and loaded states as data. Place the destroy binding after the switching operation, so in-flight inner subscriptions are released together with it.
 
 When the same cold request stream has multiple subscribers, requests may be sent multiple times. The component can subscribe only once and save the result in a signal for template reuse.
 
@@ -63,7 +63,7 @@ this.terms
 
 ## Exceptions and non-applicability
 
-If the product wants the most recently confirmed result to remain displayed while the user types, label clearly which conditions it corresponds to. Parallel uploads, payments, and saves must not rely solely on subscription switching to determine whether the operation completed. Both durations in the example must be determined according to the actual service budget.
+If the product wants the most recently confirmed result to remain displayed while the user types, label clearly which conditions it corresponds to. For parallel uploads, payments, and saves, switching subscriptions alone cannot tell you whether the operation completed. Set both durations in the example from the actual service budget.
 
 ## Verification and coverage boundaries
 

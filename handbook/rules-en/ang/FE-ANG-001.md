@@ -1,16 +1,16 @@
 ## Requirements
 
 1. **Model state with minimal authoritative `signal()` plus pure `computed()`**:
-   - Components and services should store only non-derivable source data as `signal()` (or component `input()`); synchronous filter results, aggregate counts, and view mappings that need sharing or caching within the Signals model are declared with pure `computed()`. Simple template expressions can be read directly, and existing form validation state need not be mirrored again;
+   - Components and services must store only non-derivable source data as `signal()` (or component `input()`); synchronous filter results, aggregate counts, and view mappings that need sharing or caching within the Signals model must be declared with pure `computed()`. Simple template expressions can be read directly, and existing form validation state need not be mirrored again;
    - The computation function of `computed()` must stay pure and side-effect-free; do not initiate asynchronous requests, modify the DOM, call `.set()`/`.update()` to write other signals, or mutate the source array in place (such as `.sort()`) inside it.
 2. **Do not write state unguarded in `effect()`, causing cascading updates**:
    - Do not write `effect(() => this.b.set(derive(this.a())))` in order to "synchronize signal A's changes to signal B";
    - If a state needs to reset automatically as the source signal changes while also allowing local user modification (for example, defaulting to selecting the first item after switching category, while the user may switch the selected item), use `linkedSignal()` to express it rather than manually calling `.set()` in `effect()`;
-   - Strictly do not let multiple `effect()`s read and write the signals the others listen to, forming cyclic scheduling.
+   - Strictly do not let multiple `effect()`s read and write the signals the others listen to, forming an update cycle.
 3. **Strictly confine `effect()` to synchronization with the non-reactive external world and register cleanup**:
-   - `effect()` is used only to synchronize Signals state to external APIs that cannot perceive Signals (such as `localStorage`, native DOM/Canvas drawing, third-party chart/editor instances, controlled audit logs);
+   - `effect()` is used only to synchronize Signals state to external APIs that are not signal-aware (such as `localStorage`, native DOM/Canvas drawing, third-party chart/editor instances, controlled audit logs);
    - If an `effect()` creates timers, listeners, or external resources, register a symmetric cleanup function via `effect((onCleanup) => { ... onCleanup(() => { ... }); })`.
-4. **Encapsulate write permission and update immutably**: a `WritableSignal` maintained inside a service should be declared `private readonly`, exposing a read-only view to components via `.asReadonly()`; when updating object/array signals, return a new reference via `.set()` or `.update()`, ensuring change detection and equality judgment are predictable. `.asReadonly()` hides the write methods but does not deep-freeze the object. For services containing arrays, also restrict the entry points for modifying elements.
+4. **Encapsulate write permission and update immutably**: a `WritableSignal` held inside a service must be declared `private readonly`, exposing a read-only view to components via `.asReadonly()`; when updating object/array signals, return a new reference via `.set()` or `.update()`, so change detection and equality checks stay predictable. `.asReadonly()` hides the write methods but does not deep-freeze the object. For services containing arrays, also restrict how elements can be mutated.
 
 ## Rationale and typical failure consequences
 
@@ -19,7 +19,7 @@ Angular `computed()` is a synchronous derived-graph node that is **lazily evalua
 Conversely, writing other writable signals in `effect()` breaks the unidirectional derivation topology and brings a series of hidden problems:
 
 - **Extra change-detection cycles and intermediate torn states**: writing state again with `effect()` may let two reads span different update phases, trigger extra computation, and make tests depend on scheduling timing;
-- **Cascading updates and infinite loops**: signal A drives an `effect` that rewrites signal B, and signal B triggers another `effect` that writes back to signal A — at best a performance avalanche, at worst a direct infinite loop blocking the main thread;
+- **Cascading updates and infinite loops**: signal A drives an `effect` that rewrites signal B, and signal B triggers another `effect` that writes back to signal A — at best a performance blow-up, at worst an outright infinite loop blocking the main thread;
 - **Hidden write paths that are hard to trace**: a service exposing a writable signal directly to multiple components for arbitrary `.set()` thoroughly destroys state ownership and debuggability.
 
 ## Positive example

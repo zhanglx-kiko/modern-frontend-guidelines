@@ -2,9 +2,9 @@
 
 In the request adapter layer, list each field's wire name, type, unit, precision, nullability, and read/write direction. Walk through "read → change one item → submit → read back" against a real service sample; do not check only against the TypeScript interface.
 
-- Keep identifiers at their contract value, including leading zeros and case. For IDs beyond the safe-integer range, agree a lossless representation such as text with the server; never convert an already-rounded number to a string as a remedy.
+- Keep identifiers at their contract value, including leading zeros and case. For IDs beyond the safe-integer range, agree with the server on a lossless representation such as text; never convert an already-rounded number to a string as a remedy.
 - Money needs a clear currency and decimal places, with display format kept separate from the submitted value. When using integer minor units, first confirm the range is safe. Dates must distinguish calendar days, instants with offsets, and business time zones.
-- Partial updates must agree on how missing fields, `null`, empty string, `0`, and `false` differ (the semantics of missing vs. `null` are governed by the API contract itself; for PATCH background, RFC 5789 and JSON Merge Patch RFC 7396 may be consulted, but they do not replace the contract). A new enum value may be shown as "status not yet recognized", but approval actions depending on that status stay closed until the semantics are confirmed.
+- For partial updates, the contract must say how missing fields, `null`, empty string, `0`, and `false` differ (the semantics of missing vs. `null` are governed by the API contract itself; for PATCH background, RFC 5789 and JSON Merge Patch RFC 7396 may be consulted, but they do not replace the contract). A new enum value may be shown as "status not yet recognized", but approval actions depending on that status stay closed until the semantics are confirmed.
 
 ## Rationale and typical failure consequences
 
@@ -12,7 +12,7 @@ Two adjacent order numbers collapsing into the same number can submit A's refund
 
 ## Positive example
 
-This API interprets an omitted note as keep the original value, `null` as clear, and an empty string as saveable. The record identifier is given directly as text by the API.
+This API interprets an omitted note as keep the original value, `null` as clear, and an empty string as a value to save. The record identifier is given directly as text by the API.
 
 ```ts
 type NoteEdit = { kind: 'keep' } | { kind: 'clear' } | { kind: 'replace'; text: string };
@@ -49,4 +49,4 @@ Integers with a complete range guarantee need not all be changed to strings. Wit
 
 ## Verification and coverage boundaries
 
-Use the two identifiers `"0007"` and `"9007199254740993"`. Change the amount to zero, keep and clear the note separately, then inject an unknown status. Compare the raw request text with the read-back values and confirm the unknown status did not open approval. A generic schema cannot infer these business intentions.
+Use the two identifiers `"0007"` and `"9007199254740993"`. Change the amount to zero, keep and clear the note separately, then inject an unknown status. Compare the raw request text with the read-back values and confirm approval stayed unavailable for the unknown status. A generic schema cannot infer these business intentions.

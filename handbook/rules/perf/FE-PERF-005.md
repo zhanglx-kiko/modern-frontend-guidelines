@@ -58,6 +58,11 @@ keywords:
     - 虚拟滚动
     - 代码拆分
     - 包体积
+    - 打字卡
+    - 输入卡顿
+    - 列表卡顿
+    - 滚动卡顿
+    - 点击没反应
   en:
     - long task
     - virtual list

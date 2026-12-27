@@ -44,7 +44,7 @@ verification:
     - type
     - manual
   coverage: partial
-  coverageSummary: '通过 TypeScript strict 与 typescript-eslint 8.76.0 类型感知规则 @typescript-eslint/no-floating-promises（ignoreVoid: false）拦截未处理和仅 void 丢弃的 Promise；但 .then(a, b) / .catch(h) 处理器抛错的下游拒绝、async DOM 监听器（no-misused-promises 未启用）、react-tsx 与 vue-sfc 块（无类型信息、未启用该规则）不在 checker 射程内，须靠人工核查；业务异常是否合理恢复、上报或呈现给用户仍需测试与人工评审。'
+  coverageSummary: 'typescript-eslint 8.76.0 类型感知三键：no-floating-promises（ignoreVoid/ignoreIIFE 均为 false）查悬空 Promise，no-misused-promises（默认配置）查把 Promise 交给 void 上下文（async 监听器、async forEach 等），await-thenable 查 await 非 thenable；三键覆盖 app 与 tests 的 TS 块及夹具，react-tsx 与 vue-sfc 块无类型信息不在射程。then/catch 处理器自身抛错的下游拒绝、业务异常是否合理恢复仍靠测试与评审。'
   checkers:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
@@ -62,9 +62,37 @@ verification:
         - examples/rule-explorer/src/main.ts
         - examples/rule-explorer/src/controller.ts
         - tests/unit/async-controller.test.ts
+    - tool: typescript-eslint
+      ruleKey: '@typescript-eslint/no-misused-promises'
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 默认配置（checksVoidReturn/checksConditionals 等全开；绑定 tsconfig.app/node/fixtures）"
+      severity: error
+      requireTypeInfo: true
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+    - tool: typescript-eslint
+      ruleKey: '@typescript-eslint/await-thenable'
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（绑定 tsconfig.app/node/fixtures）"
+      severity: error
+      requireTypeInfo: true
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
   fixtures:
     - fixtures/lint/compliant/fe-ts-001-handled-promises.ts
     - fixtures/lint/violations/fe-ts-001-floating-promises.ts
+    - fixtures/lint/compliant/fe-ts-001-misused-promises.ts
+    - fixtures/lint/violations/fe-ts-001-misused-promises.ts
+    - fixtures/lint/compliant/fe-ts-001-await-thenable.ts
+    - fixtures/lint/violations/fe-ts-001-await-thenable.ts
   tests:
     - scripts/verify-fixtures.mjs
     - tests/unit/handbook-validation.test.ts
@@ -85,6 +113,7 @@ relatedRules:
   - FE-API-001
   - FE-ASYNC-001
   - FE-JS-002
+  - FE-JS-009
 keywords:
   zh:
     - 悬空Promise
@@ -183,5 +212,5 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 
 分别让请求拒绝、成功回调抛错、错误上报失败。检查哪些错误进入恢复界面，哪一段还会产生新的拒绝。仅通过 `ignoreVoid: false` 不能证明整条链安全。
 
-- **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。
-- **覆盖边界（`manual`）**：checker 覆盖小于本条条款，以下三类 lint 放行、须人工核查：① `.then(a, b)` / `.catch(h)` 即被视为已处理，处理器自身抛错产生的下游拒绝 lint 不拦；② `el.addEventListener('click', async () => {...})` 这类把 Promise 交给 void 上下文的写法属 `no-misused-promises` 射程，本仓 `eslint.config.mjs` 未启用该规则；③ react-tsx 与 vue-sfc 两个 ESLint 块无类型信息 project、未启用 `no-floating-promises`，React/Vue 样板里的悬空 Promise 不被本条 checker 覆盖。此外静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。
+- **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`，并同开 `no-misused-promises`（默认配置，查把 Promise 交给 void 上下文）与 `await-thenable`（查 await 非 thenable）。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。
+- **覆盖边界（`manual`）**：checker 覆盖小于本条条款，以下两类 lint 放行、须人工核查：① `.then(a, b)` / `.catch(h)` 即被视为已处理，处理器自身抛错产生的下游拒绝 lint 不拦；② react-tsx 与 vue-sfc 两个 ESLint 块无类型信息 project、三键均未启用，React/Vue 样板里的悬空 Promise 不被本条 checker 覆盖。此外静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。

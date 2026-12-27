@@ -45,7 +45,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML，Vue 模板由 vue/no-v-html 查；净化后真要用须带理由 eslint-disable 登记豁免。净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍靠安全评审与测试。'
+  coverageSummary: '绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、javascript: 字面量 href，Vue 模板由 vue/no-v-html、Svelte 模板由 svelte/no-at-html-tags 查，Vue script 段同开选择器切片；no-eval/no-implied-eval/no-new-func 查 eval 族（测试块 off，正文示例运行器属受控设施；no-script-url 与 href 选择器双报故不启用）。净化后真要用须带理由 eslint-disable 登记；净化器配置、动态拼接协议与赋值形态 location.href= 查不到，仍靠安全评审与测试。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
@@ -57,10 +57,12 @@ verification:
         - app-ts
         - node-js-scripts
         - react-tsx
+        - vue-sfc
       targetPaths:
         - examples/rule-explorer/src/controller.ts
         - scripts/generate.mjs
         - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
     - tool: eslint-plugin-vue
       ruleKey: vue/no-v-html
       configRef: eslint.config.mjs
@@ -71,11 +73,81 @@ verification:
         - vue-sfc
       targetPaths:
         - examples/vue-nuxt/app/app.vue
+    - tool: ESLint
+      ruleKey: no-eval
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 JS/TS/TSX/Vue script 与夹具，测试块 off）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - node-js-scripts
+        - react-tsx
+        - vue-sfc
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
+    - tool: ESLint
+      ruleKey: no-implied-eval
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 JS/TS/TSX/Vue script 与夹具，测试块 off）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - node-js-scripts
+        - react-tsx
+        - vue-sfc
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
+    - tool: ESLint
+      ruleKey: no-new-func
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 JS/TS/TSX/Vue script 与夹具，测试块 off）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - node-js-scripts
+        - react-tsx
+        - vue-sfc
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
+    - tool: eslint-plugin-svelte
+      ruleKey: svelte/no-at-html-tags
+      configRef: examples/svelte-kit/eslint.config.mjs
+      optionsSummary: "'error'（examples/svelte-kit 子项目配置，recommended 内显式登记）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - svelte-sfc
+      targetPaths:
+        - examples/svelte-kit/src/routes/+page.svelte
   fixtures:
     - fixtures/lint/compliant/fe-sec-001-text-content.ts
     - fixtures/lint/violations/fe-sec-001-sinks.tsx
     - fixtures/lint/compliant/fe-sec-001-no-v-html.vue
     - fixtures/lint/violations/fe-sec-001-v-html.vue
+    - fixtures/lint/compliant/fe-sec-001-javascript-href.tsx
+    - fixtures/lint/violations/fe-sec-001-javascript-href.tsx
+    - fixtures/lint/compliant/fe-sec-001-vue-script-sink.vue
+    - fixtures/lint/violations/fe-sec-001-vue-script-sink.vue
+    - fixtures/lint/compliant/fe-sec-001-no-eval.ts
+    - fixtures/lint/violations/fe-sec-001-no-eval.ts
+    - fixtures/lint/compliant/fe-sec-001-no-implied-eval.ts
+    - fixtures/lint/violations/fe-sec-001-no-implied-eval.ts
+    - fixtures/lint/compliant/fe-sec-001-no-new-func.ts
+    - fixtures/lint/violations/fe-sec-001-no-new-func.ts
+    - fixtures/lint/compliant/fe-sec-001-no-at-html.svelte
+    - fixtures/lint/violations/fe-sec-001-no-at-html.svelte
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
@@ -137,7 +209,7 @@ keywords:
 
 ## 原因与典型错误后果
 
-当应用程序把不可信文本直接交由浏览器 HTML 解析器解析时，数据与可执行标记之间的边界会被彻底打破，从而引发跨站脚本（XSS）漏洞。OWASP 业界安全参考指出，一旦攻击者能够通过未转义输出点在受害者浏览器上下文中注入可执行代码，就可能窃取前端可读会话状态、伪造用户发起敏感写请求或篡改页面关键业务展示。
+当应用程序把不可信文本直接交由浏览器 HTML 解析器解析时，数据与可执行标记之间的边界就被打破了，跨站脚本（XSS）漏洞随之而来。OWASP 业界安全参考指出，一旦攻击者能够通过未转义输出点在受害者浏览器上下文中注入可执行代码，就可能窃取前端可读会话状态、伪造用户发起敏感写请求或篡改页面关键业务展示。
 
 常见错误实现包括：
 
@@ -163,12 +235,13 @@ function isNonPublicHost(hostname: string): boolean {
   const host = hostname
     .toLowerCase()
     .replace(/^\[|\]$/g, '')
-    .replace(/\.$/, '');
+    .replace(/\.+$/, '');
   if (
     host === 'localhost' ||
     host.endsWith('.localhost') ||
     host.endsWith('.local') ||
-    host.endsWith('.internal')
+    host.endsWith('.internal') ||
+    host.endsWith('.home.arpa')
   ) {
     return true;
   }
@@ -181,9 +254,10 @@ function isNonPublicHost(hostname: string): boolean {
       a === 0 ||
       a === 10 ||
       a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) || // 100.64.0.0/10 运营商级 NAT 共享地址
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 168 || b === 0)) ||
+      (a === 192 && (b === 168 || b === 0 || (b === 88 && c === 99))) ||
       (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
       (a === 203 && b === 0 && c === 113) ||
       a >= 224
@@ -194,10 +268,22 @@ function isNonPublicHost(hostname: string): boolean {
     if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {
       return true;
     }
-    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
-    if (mapped) {
-      const hi = parseInt(mapped[1] ?? '0', 16);
-      const lo = parseInt(mapped[2] ?? '0', 16);
+    // 内嵌 IPv4 的形态一律拆出内嵌地址再判：v4 映射 ::ffff:a.b.c.d、v4 兼容
+    // ::a.b.c.d（规范化后如 ::7f00:1）、NAT64 64:ff9b::/96 与 64:ff9b:1::/48、
+    // 6to4 2002::/16（内嵌地址在第 2、3 组）
+    const embedded =
+      host.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/) ??
+      host.match(/^64:ff9b:.*:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (embedded) {
+      const hi = parseInt(embedded[1] ?? '0', 16);
+      const lo = parseInt(embedded[2] ?? '0', 16);
+      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    if (host.startsWith('64:ff9b:')) return true; // 内嵌地址只剩一组时必为 0.x.x.x 段
+    const sixToFour = host.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/);
+    if (sixToFour) {
+      const hi = parseInt(sixToFour[1] ?? '0', 16);
+      const lo = parseInt(sixToFour[2] ?? '0', 16);
       return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
     }
     const first = parseInt(host.split(':')[0] || '0', 16);
@@ -205,7 +291,8 @@ function isNonPublicHost(hostname: string): boolean {
       (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00
     );
   }
-  return false;
+  // 无点单标签名（如 http://intranet/）只能靠内网 DNS 解析，公开主页场景按非公开处理
+  return !host.includes('.');
 }
 
 /**
@@ -273,6 +360,7 @@ export interface AllowlistSanitizerConfig {
 export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
   allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
   allowedAttributes: { a: ['href', 'title'] },
+  // 富文本内链接可含 mailto:；评论主页链接走 normalizeSafeExternalUrl，不放行 mailto:
   allowedProtocols: ['https:', 'http:', 'mailto:']
 };
 
@@ -338,5 +426,5 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 ## 检查方式与覆盖边界
 
 - **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
-- **人工评审边界（`manual`）**：净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。
+- **人工评审边界（`manual`）**：净化器配置对不对、动态拼接的链接协议、赋值形态 `location.href = 'javascript:...'` 查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。`javascript:` 字面量 `href`、Vue script 段注入点与 Svelte `{@html}` 已由选择器/`svelte/no-at-html-tags` 切片拦截，eval 族由 `no-eval`/`no-implied-eval`/`no-new-func` 拦截（测试块关掉）。
 - **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。

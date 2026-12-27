@@ -9,12 +9,12 @@
    - **Do not release the timeout timer early as soon as `fetch()` returns response headers, leaving `response.text()` / `response.json()` hanging indefinitely**: for ordinary short JSON APIs, use a **total deadline covering the whole request and body read** (or set header timeout and body-read timeout separately), and clean up the timer and external `AbortSignal` listener in `finally` in all cases, after the body read completes;
    - **Preserve the caller's `AbortSignal` semantics**: when the external `signal` aborts, preserve `signal.reason` as-is and classify it explicitly as caller cancellation, not confused with timeout, transport interruption, or business rejection.
 3. **Strictly distinguish "contract-confirmed success", "deterministic business rejection", and "submission outcome unconfirmed"**:
-   - **Success judgment must bind to the specific API contract**: do not mechanically treat every `2xx` (for example, the contract requires `201 Created` + an order receipt but `204 No Content` or malformed JSON is returned) directly as business-confirmed success;
+   - **Deciding success must follow the specific API contract**: do not mechanically treat every `2xx` (for example, the contract requires `201 Created` + an order receipt but `204 No Content` or malformed JSON is returned) directly as business-confirmed success;
    - A **deterministic rejection** must have a contract guarantee that no side effect occurred, with status code and receipt consistent. A set of `4xx` alone cannot prove non-execution. The example accepts only `422` with a complete out-of-stock receipt as an explicit rejection.
    - **Unconfirmed outcome** includes contradictory receipts (such as `201` with `accepted: false`), unagreed status or structure, `5xx`, disconnection, and timeout. Guide the user to verify the order record first; blind retry is strictly prohibited.
    - **Cancelling the wait does not undo the business write**. If the signal was already aborted before the call, no request is sent. If waiting stops after the transport layer was called, the server may already have written; preserve the original `reason` and indicate the outcome is unconfirmed.
 
-**Distinguish button unlocking from business re-sendability.** After an order timeout, returning to an operable interface is allowed, but when the outcome is unclear, first provide an entry point to query by business reference. If the query is still processing, keep the original intent and the reconciliation entry point. Only when the server explicitly supports idempotent replay of the same intent may the original key and payload be reused per contract. If the user changed the product or quantity, re-confirm.
+**Unlocking the button is not the same as being able to resend.** After an order timeout, returning to an operable interface is allowed, but when the outcome is unclear, first provide a way to look it up by transaction reference. If the query is still processing, keep the original intent and the reconciliation entry point. Only when the server explicitly supports idempotent replay of the same intent may the original key and payload be reused per contract. If the user changed the product or quantity, re-confirm.
 
 ## Rationale and typical failure consequences
 
@@ -24,7 +24,7 @@
 
 ## Positive example
 
-This example agrees that `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example agrees an idempotency key must be at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest and first-registration time for used keys, with a retention period (default 10 minutes, which must not exceed the server idempotency promise's validity period). Expiry is fixed at first registration and retries never extend it; after expiry, resubmitting the same key is blocked and must reconcile first and then use a new key — once the server commitment lapses, a same-key resend may be treated as a new intent and stored twice, so the local record must not renew itself through retries. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server idempotency promise's validity period, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
+In this example, `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example also requires an idempotency key of at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest and first-registration time for used keys, with a retention period (default 10 minutes, which must not exceed the server's idempotency commitment window). Expiry is fixed at first registration and retries never extend it; after expiry, resubmitting the same key is blocked and must reconcile first and then use a new key — once the server commitment lapses, a same-key resend may be treated as a new intent and stored twice, so the local record must not renew itself through retries. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server's idempotency commitment window, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -67,6 +67,9 @@ export async function fetchAndReadTextWithTimeout(
   readonly rawText: string;
   readonly headersRejected: boolean;
 }> {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs must be a positive finite number of milliseconds');
+  }
   const controller = new AbortController();
   const externalSignal = init.signal;
   let stage: TimeoutStage = 'headers';
@@ -157,9 +160,18 @@ export function createOrderSubmitter(
   ) => Promise<OrderSubmissionResult>;
 } {
   const timeoutMs = options.timeoutMs ?? 10_000;
+  // NaN/Infinity/non-positive values must fail loudly here: a NaN TTL makes expiresAt
+  // NaN so the expiry check is never true (the tombstone neither expires nor blocks),
+  // and a NaN timeout is treated by setTimeout as 0 and fires immediately
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new RangeError('timeoutMs must be a positive finite number of milliseconds');
+  }
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
+  if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {
+    throw new RangeError('intentTtlMs must be a positive finite number of milliseconds');
+  }
   const intents = new Map<
     string,
     { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }
@@ -252,8 +264,10 @@ export function createOrderSubmitter(
           timeoutMs,
           fetchImpl,
           (res) => {
-            // Media type is checked only for the agreed receipt statuses, before reading the body (with FE-API-001)
-            if (res.status !== 201 && res.status !== 422) return true;
+            // Unagreed statuses (5xx, other 4xx/2xx) never have their body read: reading
+            // first would let a slow/hanging 500 body misreport as timeout or disconnect.
+            // Agreed statuses get the media-type check before the body read (with FE-API-001)
+            if (res.status !== 201 && res.status !== 422) return false;
             const mediaType = (res.headers.get('content-type') ?? '')
               .split(';', 1)[0]
               ?.trim()
@@ -275,6 +289,17 @@ export function createOrderSubmitter(
           };
         }
 
+        // Compliant point 3: verify status code and receipt as a pair; 204 or another unexpected status must not be blindly treated as confirmed creation
+        if (response.status !== 201 && response.status !== 422) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+          };
+        }
+
         if (headersRejected) {
           return {
             status: 'outcome-uncertain',
@@ -285,8 +310,7 @@ export function createOrderSubmitter(
           };
         }
 
-        // Compliant point 3: verify status code and receipt as a pair; 204 or another unexpected 2xx must not be blindly treated as confirmed creation
-        if ((response.status !== 201 && response.status !== 422) || rawText.trim().length === 0) {
+        if (rawText.trim().length === 0) {
           return {
             status: 'outcome-uncertain',
             reason: 'unexpected-response',
@@ -429,4 +453,4 @@ Have the server complete the write, then interrupt the receipt. Check the page d
 - **Automated positive-example testing and sample verification (`partial`)**:
   - `tests/unit/doc-examples.test.ts` directly extracts and runs this rule's positive example, verifying item by item `201` confirmed success, `204` unexpected empty response, `422` with the agreed stock-rejection receipt, conflicting receipts and unagreed `4xx`, `503` and uncertain `5xx`, connection disconnection, response-header timeout, response-body slow-read timeout, a local HTTP service first recording the write then cancelling at the header-wait and body-read stages, zero requests on pre-initiation cancellation, original reason and listener cleanup, concurrent duplicate-submission interception, unlocking after failure, the `safeToRetryWithSameKey` distinction with/without a server idempotency contract, and subsequent new-intent recovery;
   - This repository's `Rule Explorer` (`examples/rule-explorer/src/loader.ts`) and the four framework samples have aligned implementations and real Chromium verification for read-only fetch timeout, submission re-entry locking, and form/API contracts respectively.
-- **Manual review boundary**: static code analysis cannot automatically prove whether a remote server API truly implements idempotency storage and concurrent uniqueness constraints; this must be verified in cross-end API contract review and integration testing.
+- **Manual review boundary**: static code analysis cannot automatically prove whether a remote server API truly implements idempotency storage and concurrent uniqueness constraints; this must be verified during front-end/back-end contract review and integration testing.

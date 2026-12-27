@@ -10,7 +10,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
 
 - A developer edits a property at the top of the block only to have it silently overridden by a leftover declaration at the bottom of the block, multiplying troubleshooting cost;
 - Repeatedly writing the same property increases style size and reading noise;
-- Scattering fallback declarations at different positions in the declaration block, so that a later maintainer deletes one of them by mistake or reverses their order, causing the degradation fallback to fail.
+- Scattering fallback declarations at different positions in the declaration block, so that a later maintainer deletes one of them by mistake or reverses their order, so the fallback stops working.
 
 ## Positive example
 
@@ -52,7 +52,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
 ## Exceptions and non-applicability
 
 - Adjacently written browser-degradation fallbacks with different values (such as old unit/new unit, static color value/modern color function) are an explicitly permitted exception. A vendor-prefixed property and its standard counterpart are two different properties, so they never counted as duplicates and need no exception here; likewise a `var()` fallback does not come from writing two declarations, so put the fallback inside `var(--x, red)`.
-- CSS custom properties (`--token-name`) belong to the same declaration-block syntax as ordinary properties; if consecutive different values are used locally for degradation or theme overriding, the intent must be confirmed in review; when using preprocessors such as Sass/Less, conditional compilation or mixin expansion may produce duplicate properties invisible in the static source, so the compiled output must be checked together with manual review.
+- CSS custom properties (`--token-name`) belong to the same declaration-block syntax as ordinary properties; if consecutive different values are used locally as a fallback or theme override, the intent must be confirmed in review; when using preprocessors such as Sass/Less, conditional compilation or mixin expansion may produce duplicate properties invisible in the static source, so the compiled output must be checked together with manual review.
 - Properties with the same name inside `@supports` or media-query blocks sit in different declaration blocks and are not subject to this rule's single-block duplicate check.
 
 ## Verification and coverage boundaries

@@ -2,7 +2,7 @@
 
 For the default, hover, keyboard-focus, pressed, and disabled states, check text, borders, and feedback separately. Drive a toggle button's selected state with a semantic attribute and provide a shape or text change at the same time. Constrain the disabled state through the control's own behavior; do not merely reduce opacity.
 
-When the theme supports "follow the system", read the system preference only in that mode. Motion may be enhanced under `no-preference`; with animation turned off, state changes and focus movement should still work end to end. Check borders and the focus outline once more under forced-colors mode, and do not rely on background color alone to tell states apart, since that mode hands background colors over to the system palette.
+When the theme supports "follow the system", read the system preference only in that mode. Motion may be enhanced under `no-preference`; with animation turned off, state changes and focus movement should still work end to end. Check borders and the focus outline once more under `forced-colors` mode, and do not rely on background color alone to tell states apart, since that mode hands background colors over to the system palette.
 
 ## Rationale and typical failure consequences
 

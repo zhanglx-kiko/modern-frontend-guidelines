@@ -3,19 +3,19 @@
 1. **Semantic naming**:
    - Identifiers should directly reflect the business concept, behavioral intent, and necessary units of measure: boolean variables and predicates prefer affirmative expressions such as `is*`, `has*`, `can*`, and `should*` (avoid double negation such as `!isNotDisabled`); function names use verb phrases to express the main action; variables and constants carrying time, size, or quantity units carry a unit suffix (such as `timeoutMs`, `maxPayloadBytes`).
    - Avoid obscure abbreviations or information-free placeholder names (such as `info2`, `flag`, `tempObj`, `handleClick2`) outside local micro-scopes.
-2. **Consolidate magic constants**:
+2. **Name magic values**:
    - Extract raw numeric and string literals that carry business rules, protocol constraints, debounce/timeout thresholds, or cross-location reuse into named constants (defined centrally at the top of the module or in a domain constants module), so that the modification point is unique and the intent self-evident.
 3. **Control branch nesting and function responsibility**:
-   - In pre-validation, permission interception, and boundary-degradation scenarios, prefer **guard clauses (early return / `continue`)**, keeping the core main flow at a low indentation level; when a single branch mixes multiple unrelated responsibilities, extract a named pure helper function.
+   - For up-front validation, permission checks, and fallback cases, prefer **guard clauses (early return / `continue`)**, keeping the core main flow at a low indentation level; when a single branch mixes multiple unrelated responsibilities, extract a named pure helper function.
 4. **Comments explain intent, invariants, and boundaries rather than restating code**:
-   - Prefer achieving self-explanation through clear naming and structure; when code contains non-obvious platform differences, concurrency-timing invariants, security boundaries, performance trade-offs, or deliberately retained compatibility behavior, use a short comment to explain **why** and the **premises/boundaries**.
+   - Prefer achieving self-explanation through clear naming and structure; when code contains non-obvious platform differences, concurrency-timing invariants, security boundaries, performance trade-offs, or deliberately retained compatibility behavior, use a short comment to explain **why**, plus the **assumptions and limits**.
    - When refactoring logic, stale comments must be updated or deleted along with it; retaining comments that contradict the implementation is strictly prohibited.
 
 **Distinguish display values from protocol units.** The same written "5 MB" may mean 5,000,000 bytes in the product or 5 × 1024² bytes. First check the server limit, then unify the constant, the prompt, and the boundary samples.
 
 ## Rationale and typical failure consequences
 
-Front-end code often faces multi-person iteration, cross-platform debugging, and AI Coding Agent search-and-modify at the same time. Obscure naming, magic numbers scattered everywhere, and multi-layer pyramid nesting significantly raise comprehension and change risk:
+Front-end code often faces many contributors, cross-device debugging, and AI agents searching and editing at the same time. Obscure naming, magic numbers scattered everywhere, and multi-layer pyramid nesting significantly raise comprehension and change risk:
 
 - **Magic-value drift**: the same `15000` timeout threshold or `'pending_review'` status literal is copy-pasted into 5 files, and missing one place when requirements change causes silent behavioral inconsistency;
 - **Conditional branches out of control**: 4–5 layers of nested `if / else` accompanied by intermediate variables being repeatedly rewritten make it hard for both reviewers and AI to confirm whether all paths cover the cleanup and return-value boundaries;

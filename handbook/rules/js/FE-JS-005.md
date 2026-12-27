@@ -36,12 +36,34 @@ sources:
     boundary: 币种精度与舍入阶段由具体业务确定。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 本仓未验证任何支付实现，示例仅覆盖同币种整数乘法。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: 'no-loss-of-precision 拦截超出安全整数范围的数字字面量（解析期已丢精度），覆盖 JS/TS/TSX/Vue script 与夹具；金额精度策略、大编号字符串往返与后端精度协商仍靠评审与测试，本仓未验证支付实现。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-loss-of-precision
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖全部源码块与夹具）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+        - node-js-scripts
+        - react-tsx
+        - vue-sfc
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-js-005-no-loss-of-precision.ts
+    - fixtures/lint/violations/fe-js-005-no-loss-of-precision.ts
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。
 exceptions:
@@ -116,4 +138,4 @@ export function toLine(orderId, yuan) {
 
 检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。
 
-本仓未验证任何支付实现，示例仅覆盖同币种整数乘法。
+`no-loss-of-precision` 静态拦截超出安全整数范围的数字字面量，正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。

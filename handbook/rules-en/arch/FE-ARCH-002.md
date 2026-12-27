@@ -3,14 +3,14 @@
 1. **Choose the lightest repository topology by real reuse and release boundaries**:
    - **Single standalone project**: for a single business application with no external package publishing or multi-end reuse needs, prefer a single root `package.json` with clear internal module layering (see `FE-ARCH-001`), avoiding premature multi-layer package orchestration;
    - **Workspace (monorepo)**: when multiple front-end applications share the same design system, API contracts, or base utility libraries and need atomic cross-package changes, unified toolchain versions, and integration acceptance, prefer the package manager's native Workspace capability for unified management;
-   - **Independent sub-project isolation**: when one repository contains conflicting framework major versions, mutually exclusive TypeScript or compiler-plugin peer ranges, or subsystems with entirely different lifecycles (such as a new application and a legacy admin slated for decommissioning), isolate installation and builds through independent directories, independent `package.json`, and independent authoritative lockfiles, avoiding forcing conflicting dependencies into the same root dependency tree (this rule is reference-level; see FE-ENG-001 for the forced-install parameter prohibition).
+   - **Independent sub-project isolation**: when one repository contains conflicting framework major versions, mutually exclusive TypeScript or compiler-plugin peer ranges, or subsystems with entirely different lifecycles (such as a new application and a legacy admin slated for decommissioning), prefer isolating installation and builds in independent directories, independent `package.json`, and independent authoritative lockfiles, avoiding forcing conflicting dependencies into the same root dependency tree (this rule is reference-level; see FE-ENG-001 for the forced-install parameter prohibition).
 2. **Legacy architecture rework prefers gradual evolution over blind rewriting**:
    - For legacy front-end projects with high business complexity or continuous iteration, prefer gradual replacement along route entry points, business vertical slices, or independent component boundaries (the strangler pattern), ensuring every stage has a genuinely runnable artifact, an automated regression baseline, and a clear rollback path;
    - Before inventorying hidden business rules and equivalence acceptance cases, avoid big-bang whole rewrites that freeze business requirements for months.
-3. **Settle clear architecture decision boundaries**:
+3. **Record the architecture decision boundaries**:
    - When adjusting repository topology or introducing independent isolation directories, note in the architecture documentation each sub-project's responsibility ownership, its respective verification commands, the shared-contract approach, and the final exit conditions for temporary isolation directories.
 
-Review directory reorganization and behavior changes separately; for a trial split of state ownership for filter conditions from route to request to list, see FE-ARCH-003 — not repeated here.
+Review directory reorganization and behavior changes separately; for a worked example of splitting filter-condition state ownership from route to request to list, see FE-ARCH-003 — not repeated here.
 
 ## Rationale and typical failure consequences
 
@@ -20,7 +20,7 @@ Review directory reorganization and behavior changes separately; for a trial spl
 
 ## Positive example
 
-Each workspace should carry its own `verify` script, and a missing one should fail the root verification (do not silently skip with `--if-present`, consistent with FE-GATE-002's stance against false greens; this rule is reference-level, the mandatory anti-false-green requirement is FE-GATE-002); the legacy sub-project's `npm ci` reinstall and verification run separately, with reinstall cost and destructiveness (rebuilding the dependency directory) arranged on their own, not reinstalling on every verification.
+Each workspace should carry its own `verify` script, and a missing one should fail the root verification (do not silently skip with `--if-present`, consistent with FE-GATE-002's guard against false greens; this rule is reference-level, and the mandatory requirement lives in FE-GATE-002); the legacy sub-project's `npm ci` reinstall and verification run separately, with reinstall cost and destructiveness (rebuilding the dependency directory) arranged on their own, not reinstalling on every verification.
 
 ```json
 {

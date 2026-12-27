@@ -1,11 +1,11 @@
 ## Requirements
 
-1. **Build a structured experience view around Core Web Vitals**:
+1. **Structure the experience view around Core Web Vitals**:
    - **Loading experience (LCP, Largest Contentful Paint)**: focus on the render completion time of the largest visible content element in the viewport (official good threshold `<= 2.5s`);
    - **Interaction response (INP, Interaction to Next Paint)**: focus on the latency from click, tap, and key-press interactions across the user's whole page stay to completion of the next visual paint, taking a near-worst value (with many interactions, roughly one worst value is ignored per 50 interactions rather than simply taking the maximum; official good threshold `<= 200ms`; **`INP` has formally replaced the historical `FID` metric**, and `FID`, which measures only the first input, is no longer the primary interaction-response metric);
    - **Visual stability (CLS, Cumulative Layout Shift)**: take the session window with the highest unexpected layout shift score. Adjacent shifts are less than 1 second apart, and the window is at most 5 seconds long (official good threshold `<= 0.1`).
 2. **Strictly distinguish field data (RUM) from lab measurements (Lab)**:
-   - **Real-user field data (Field Data / RUM)** is collected from real users' devices, networks, and complete interaction paths, assessed separately for mobile and desktop at the 75th percentile (`p75`); it is the final basis for measuring real online experience;
+   - **Real-user field data (Field Data / RUM)** is collected from real users' devices, networks, and complete interaction paths, assessed separately for mobile and desktop at the 75th percentile (`p75`); it is the ground truth for real-world experience;
    - **Lab measurements (Lab Data, such as Lighthouse and Chrome DevTools Performance throttling simulation)** run in a fixed controlled environment and suit reproducing and profiling bottlenecks during development and regression, but limited simulated-script coverage means they cannot fully reflect `INP` under real multi-step interaction or real users' long-tail network performance;
    - Never equate one Lighthouse high score on a development machine with online user experience meeting the bar.
 3. **Optimize rendering and resource loading by quantified bottleneck first**:

@@ -2,11 +2,11 @@
 
 Record the execution command, the mode, whether variables come from the build or the runtime environment, and their consumers. Parse booleans, numbers, and enums; when a required value is missing or invalid, fail explicitly. Switching the server environment does not rewrite client constants that have already been inlined. When the same bundle is deployed across environments, check the runtime public configuration's loading order, caching, and version.
 
-List pages, chunks, static assets, and Source Maps separately according to the distribution strategy. A private map corresponds to the actual build identifier and stays in a controlled symbolication channel; check the public manifest, old caches, and direct-access results. Using deletion of the reference comment as a basis for confidentiality is prohibited; also check whether the map's `sourcesContent` carries original source text not approved for distribution.
+List pages, chunks, static assets, and Source Maps separately according to the distribution strategy. A private map corresponds to the actual build identifier and stays in a controlled symbolication channel; check the public manifest, old caches, and direct-access results. Do not rely on removing the reference comment to keep a map secret; also check whether the map's `sourcesContent` carries original source text not approved for distribution.
 
 ## Rationale and typical failure consequences
 
-The string `false` is truthy in a conditional judgment. A payment entry point that appears closed in the test environment may be unexpectedly enabled in the production bundle. A map file with its reference hidden may also become public when the whole directory is copied.
+The string `false` is truthy in a condition. A payment entry point that appears closed in the test environment may be unexpectedly enabled in the production bundle. A map file with its reference hidden may also become public when the whole directory is copied.
 
 ## Positive example
 
@@ -33,6 +33,6 @@ An open-source project may explicitly permit publishing maps. Even if the source
 
 ## Verification and coverage boundaries
 
-Build three variants — missing value, misspelled value, and explicit false — and check the actual entry point in each. Serve files according to the manifest from an isolated static site, verify that the private map is not delivered, and at the same time restore one test stack trace with the matching build.
+Build three variants — missing value, misspelled value, and explicit false — and check the actual entry point in each. Serve files according to the manifest from an isolated static site, verify that the private map is not delivered, and at the same time symbolicate one test stack trace with the matching build.
 
 You need the actual target pipeline and static hosting in hand for this; type checking cannot verify CDN or map access permissions.

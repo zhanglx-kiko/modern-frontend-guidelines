@@ -74,6 +74,9 @@ keywords:
     - 重试入口
     - 空状态区分
     - 交互体验
+    - 筛选条件丢了
+    - 报错清空
+    - 重试没反应
   en:
     - error recovery
     - preserve context
@@ -107,6 +110,19 @@ keywords:
 下例是目标形态，简化了 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 的恢复逻辑，省略错误容器复用及样式处理。注意字段名与现样板不同：现样板 `ExplorerErrorState` 只有 `message`，且其来源包含原始 `error.message`，公开性未由类型保证；接入本例前须先在适配层产出只含公开文案的 `publicMessage` 并同步类型，不能照抄字段名指望直接编译通过。重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`：
 
 ```ts
+// 本例自带最小类型，字段与现样板对齐时在适配层转换（见上文说明）
+interface ExplorerState {
+  query: string;
+  levelFilter: string;
+  selectedRuleId: string | null;
+  detailError: { publicMessage?: string } | null;
+}
+interface RuleExplorerController {
+  retrySelectedRule(): Promise<void>;
+  getState(): ExplorerState;
+  clearFilters(): void;
+}
+
 // 1. 详情加载失败分支：保留 state.query、state.levelFilter 与 state.selectedRuleId，提供可键盘触发的重试按钮
 function renderDetailErrorPanel(
   container: HTMLElement,
@@ -148,7 +164,8 @@ function renderDetailErrorPanel(
         } else {
           // 重试再失败：错误区已重渲染、旧按钮被移除，把焦点接续到新重试按钮，
           // 不要让焦点随被移除的按钮落回 body。
-          container.querySelector<HTMLButtonElement>('button')?.focus();
+          const nextRetry = container.querySelector('button');
+          if (nextRetry instanceof HTMLButtonElement) nextRetry.focus();
         }
       })
       .catch((error: unknown) => {
@@ -192,7 +209,7 @@ function renderEmptyFilterResult(
 // 违规：详情加载失败时清空搜索框与已选状态，并把故障伪装成“无结果”
 catch {
   state.query = '';
-  state.level = 'ALL';
+  state.levelFilter = 'ALL';
   state.selectedRuleId = null;
   state.rules = [];
   renderMessage('暂无符合条件的规则');

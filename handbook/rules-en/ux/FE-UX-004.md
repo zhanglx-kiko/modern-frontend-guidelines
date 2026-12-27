@@ -2,7 +2,7 @@
 
 For create pages use the initial default values, and for edit pages use the loaded authoritative record, to establish the comparison baseline for editable fields respectively. Compare only by the equivalence semantics the interface allows. After successful saving, update the baseline with the server-confirmed data. Fields changed again after submission must still be preserved.
 
-Use one shared leave judgment for cancellation, drawer closing, browser back, in-app navigation, and switching objects. When there are changes that may be lost, state which object's content will be lost and provide paths to continue editing and to explicitly abandon. Choosing to continue editing should stay in place and restore focus. When the save outcome is unconfirmed, separately preserve a check entry.
+Use one shared leave check for cancellation, drawer closing, browser back, in-app navigation, and switching objects. When there are changes that may be lost, state which object's content will be lost and provide paths to continue editing and to explicitly abandon. Choosing to continue editing should stay in place and restore focus. When the save outcome is unconfirmed, separately preserve a check entry.
 
 Register `beforeunload` only when there is genuine risk. It may not fire (mobile is especially unreliable, and without prior user interaction with the page — sticky activation — there may be no prompt at all), and the prompt text is controlled by the browser. Long forms needing recovery should save drafts in advance where allowed, isolated by user and record, with expiry and cleanup policies set. Sensitive values such as passwords must not be saved for recovery convenience.
 
@@ -12,7 +12,7 @@ Initial loading also triggers field-change events. Judging dirtiness by touch co
 
 ## Positive example
 
-The following is the in-app leave judgment for a single note field. The example compares by interface equivalence semantics: after server normalization (such as trim), if the input box still holds the submitted value, the normalized result is written back, avoiding exact comparison immediately judging it dirty. Only one save is allowed.
+The following is the in-app leave check for a single note field. The example compares by interface equivalence semantics: after server normalization (such as trim), if the input box still holds the submitted value, the normalized result is written back, avoiding exact comparison immediately judging it dirty. Only one save is allowed.
 
 ```js
 // This fragment assumes the page provides note (the input), original (the loaded

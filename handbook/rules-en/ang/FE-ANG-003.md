@@ -48,8 +48,8 @@ readonly error = linkedSignal({
 
 ## Exceptions and non-applicability
 
-A set displaying only fixed column names may use `$index`. If closing the editor should discard input, first complete the leave confirmation, then actively clear the draft and validation results.
+A set displaying only fixed column names may use `$index`. If closing the editor should discard input, first complete the leave confirmation, then explicitly clear the draft and validation results.
 
 ## Verification and coverage boundaries
 
-Add two rows for the same product from two warehouses, entering different quantities for each. Save after swapping the order, and record the row components and focus when the server returns new IDs. Confirm the second warehouse still receives its own quantity, then copy a row; editing the copy does not change the original row. This needs to run in the business template.
+Add two rows for the same product from two warehouses, entering different quantities for each. Save after swapping the order, and record the row components and focus when the server returns new IDs. Confirm the second warehouse still receives its own quantity, then copy a row; editing the copy does not change the original row. Run this in the product's own template.

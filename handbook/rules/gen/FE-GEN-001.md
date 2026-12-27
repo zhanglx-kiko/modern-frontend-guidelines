@@ -37,12 +37,30 @@ sources:
     boundary: '本条聚焦默认值回退语义的正确性；对于 NaN 等非空非法数值，?? 不会触发回退，仍需配合 Number.isFinite() 等显式范围校验。'
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: '当前规则尚未绑定专用静态检查器或自动化夹具；判断是否应仅针对 null/undefined 回退还是针对空字符串/布尔假值回退依赖业务语义，须通过代码评审与边界值单元测试核对。'
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: 'prefer-nullish-coalescing 以 warn 提醒数值/布尔的 || 回退（ignorePrimitives string 放行有意空串回退、ignoreTernaryTests 放行三元测试），覆盖 app 与 tests 的 TS 块及夹具；是否应针对空串/布尔假值回退仍依赖业务语义，warn 命中靠评审逐条确认，不拦 CI。'
+  checkers:
+    - tool: typescript-eslint
+      ruleKey: '@typescript-eslint/prefer-nullish-coalescing'
+      configRef: eslint.config.mjs
+      optionsSummary: "['warn', { ignorePrimitives: { string: true }, ignoreTernaryTests: true }]（warn 不拦 CI，靠评审确认）"
+      severity: warn
+      requireTypeInfo: true
+      requiredOptions:
+        ignoreTernaryTests: true
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+  fixtures:
+    - fixtures/lint/compliant/fe-gen-001-prefer-nullish.ts
+    - fixtures/lint/violations/fe-gen-001-prefer-nullish.ts
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 核对数值（如 0 页码、0 延迟、0 折扣）、布尔开关（false）与允许清空的文本字段是否误用 || 导致被默认值覆盖
     - 核对使用 ?? 兜底经 parseInt/Number 解析后的数值时，是否先用 Number.isFinite() 处理了 NaN（?? 不会对 NaN 回退）
@@ -58,6 +76,7 @@ exceptions:
   approvalAndVerification: '在代码评审中核对字段合法值域，并在单元测试中覆盖 0、false、""、null、undefined 与 NaN 等边界输入。'
 relatedRules:
   - FE-JS-002
+  - FE-JS-008
   - FE-TS-002
   - FE-GEN-005
   - FE-TS-004
@@ -179,5 +198,5 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
 
 用缺字段、`null`、`0`、`false`、空串和纯空格逐项核对最终请求。缺省、显式清空和非法输入应按各自字段契约处理。
 
-- **仅人工评审（`manual-only`）**：本条当前未在仓库中配置自动化静态检查器或夹具；即使未来引入类似 `@typescript-eslint/prefer-nullish-coalescing` 的规则，也无法在没有业务语义的情况下准确区分“有意过滤空串”与“误覆盖合法空串”。
+- **静态检查切片（`static`，`partial`，`warn`）**：`@typescript-eslint/prefer-nullish-coalescing` 以 `warn` 提醒数值/布尔的 `||` 回退（`ignorePrimitives: { string: true }` 放行有意空串回退、`ignoreTernaryTests` 放行三元测试），正反例夹具在 `fixtures/lint/`；warn 不拦 CI，命中须结合业务语义逐条确认是误覆盖合法假值还是有意回退，边界值仍靠评审与单测。
 - **测试建议**：对接收配置对象、分页参数、开关布尔值与可清空文本的公共工具函数，应在单元测试中显式断言 `0`、`false`、`""`、`null`、`undefined` 与 `NaN` 的行为。

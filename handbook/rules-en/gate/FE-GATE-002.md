@@ -1,9 +1,9 @@
 ## Requirements
 
 1. **Verify with paired positive/negative fixtures that rules take effect precisely**:
-   - Every formal rule brought into the automated static gate must keep paired **compliant positive-example** and **violating negative-example** fixtures in sync with the rule:
+   - Every published rule brought into the automated static gate must keep paired **compliant positive-example** and **violating negative-example** fixtures in sync with the rule:
      - The compliant positive example must pass verification with **zero diagnostics** (it must not merely "appear to have zero diagnostics" because its path is ignored);
-     - The violating negative example must **precisely hit** the target rule key, the expected severity level, and the expected hit count/line numbers, and must not be accompanied by parse errors or other unexpected diagnostics.
+     - The violating negative example must **match exactly** the target rule key, the expected severity level, and the expected hit count/line numbers, and must not be accompanied by parse errors or other unexpected diagnostics.
 2. **Verify the final effective configuration and probe behavior on production paths**:
    - Merely proving that the fixture directory can report errors is far from enough; verification that the gate is not faked must check the default production configuration's final effective configuration on real application source, script, test, and style paths (for example through ESLint `calculateConfigForFile` / the Stylelint effective configuration and in-memory probes), confirming that the target rule has not been downgraded by a later configuration block to `warn`/`off`, that required options (such as `ignoreVoid: false`) have not been overridden, that the type service is actually enabled, and that production paths have not been mistakenly excluded by `ignores`.
 3. **Strictly propagate real non-zero exit codes**:
@@ -19,7 +19,7 @@
 A false quality gate that "has failed but shows a green light" is more destructive than having no gate, because it gives the team and reviewers a false sense of security:
 
 - A wrongly written `files` pattern in Flat Config or an overly broad `ignores` (such as mistakenly ignoring `examples/**` or `src/**`) makes `npm run lint` exit with zero errors in 0.2 seconds, when in fact not a single line of production code was checked;
-- A later-mounted third-party recommended configuration silently changes a rule originally strictly set to `error` back to `warn`, or restores a key option to a lax default, causing violating code to merge into the trunk with no obstruction at all;
+- A later-mounted third-party recommended configuration silently changes a rule originally strictly set to `error` back to `warn`, or restores a key option to a lax default, causing violating code to merge into the main branch unimpeded;
 - Casually writing `|| true` at the end of a CI command, or a script internally `catch`ing an exception but forgetting to set `process.exitCode = 1`, makes all checks nominal only.
 
 ## Positive example

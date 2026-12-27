@@ -34,14 +34,39 @@ sources:
   - key: ecma-intl-time-zone
     basis: Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。
     boundary: 格式化无法决定业务日归属。登记为 ECMA-402 13th edition（ECMAScript 2026）正式版，本条只用既有的 timeZone 选项语义。
+  - key: lx-engineering-policy
+    basis: 日历日期、时间点、带时区预约三分与半开区间查询口径为凌霄版工程约定。
+    boundary: 业务日归属与夏令时跳过/重复时刻的处置由业务规则决定，标准不替业务拍板。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 本仓未跨时区运行实际预约流程，需要控制运行环境与业务时区分别核对。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '选择器拦截 new Date(日期-only 字符串)（按 UTC 午夜解析、本地差一天），覆盖 JS/TS/TSX/Vue script 与夹具；日历日期与时刻的建模、业务时区换算仍靠评审，本仓未跨时区运行实际预约流程。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（new Date 日期-only 字面量；诊断消息带规则 ID）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - unit-test-ts
+        - node-js-scripts
+        - react-tsx
+        - vue-sfc
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-js-006-new-date.ts
+    - fixtures/lint/violations/fe-js-006-new-date.ts
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 让客户端时区分别为 UTC 和洛杉矶，生日始终为 1 月 1 日，示例的上海业务日也应是 2026 年 1 月 1 日。
 exceptions:
@@ -53,6 +78,7 @@ exceptions:
 relatedRules:
   - FE-API-001
   - FE-SSR-001
+  - FE-SSR-008
   - FE-GEN-002
 keywords:
   zh:
@@ -62,6 +88,9 @@ keywords:
     - 夏令时
     - 时间戳
     - 日期筛选
+    - 日期差一天
+    - 生日差一天
+    - 时区差
   en:
     - date-only
     - time zone
@@ -135,4 +164,4 @@ export const bookedAt = Date.parse('2026-01-01T00:30:00'); // 依赖运行机器
 
 让客户端时区分别为 UTC 和洛杉矶，生日始终为 1 月 1 日，示例的上海业务日也应是 2026 年 1 月 1 日。
 
-本仓未跨时区运行实际预约流程，需要控制运行环境与业务时区分别核对。
+选择器静态拦截 `new Date(日期-only 字符串)`，正反例夹具在 `fixtures/lint/`。本仓未跨时区运行实际预约流程，需要控制运行环境与业务时区分别核对。

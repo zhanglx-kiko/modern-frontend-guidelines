@@ -12,11 +12,11 @@
 
 React 19 concurrent rendering, Transitions interruption and restart, Suspense suspension and resumption, development-mode `<StrictMode>` double invocation, and React Compiler automatic memoization all rest on the premise that "the render function is a pure function".
 
-Once external objects are directly modified or side effects triggered during rendering, the following highly insidious defects arise:
+Once external objects are directly modified or side effects triggered during rendering, the following hard-to-spot defects arise:
 
-- **State disorder under StrictMode or concurrent re-rendering**: when the render function runs twice, an in-place `push` doubles list items, and incrementing a module-level counter makes sequence numbers jump;
+- **Corrupted state under StrictMode or concurrent re-rendering**: when the render function runs twice, an in-place `push` doubles list items, and incrementing a module-level counter makes sequence numbers jump;
 - **UI not updating or locally distorted**: modifying a `state` array in place and then calling `setItems(items)` leaves the object reference unchanged, so React may render the component once and then bail out on `Object.is` equality — the UI may not update, or may update only in part;
-- **SSR and hydration mismatch**: directly reading mutable global variables or performing side effects in the render body easily makes server HTML inconsistent with client first-screen hydration output, and can even cause state cross-talk between concurrent server requests.
+- **SSR and hydration mismatch**: directly reading mutable global variables or performing side effects in the render body easily makes server HTML inconsistent with client initial hydration output, and can even cause state cross-talk between concurrent server requests.
 
 ## Positive example
 
@@ -136,4 +136,4 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
 ## Verification and coverage boundaries
 
 - `tests/e2e/business-examples.spec.ts` runs the positive example with the React version pinned in `examples/react-next/`. After freezing the input it checks sorting, selects with Space, moves focus away, cancels with Enter, and confirms the name is stable and the pressed state and visible marker stay in sync. This test can only find problems on this example's path.
-- **Downstream engineering supplements and coverage boundaries**: downstream React 19 projects should enable `<StrictMode>` in development to actively expose non-idempotent defects under double rendering, and may adopt React Compiler / `eslint-plugin-react-hooks` purity-related rules as static assistance as needed. This rule has no checker in this repository: although `eslint-plugin-react-hooks` 7.x already ships refs/purity rules, this repository has not registered such a checker with paired fixtures for this rule, so no static coverage is claimed; registering one would change the marking to partial. Static analysis also has difficulty identifying indirect modification of arguments or deep object references across multiple layers of helper functions, so immutable type constraints (`readonly`), unit tests, and manual review are still needed as a backstop.
+- **Downstream engineering supplements and coverage boundaries**: downstream React 19 projects should enable `<StrictMode>` in development to actively expose non-idempotent defects under double rendering, and may adopt React Compiler / `eslint-plugin-react-hooks` purity-related rules as static assistance as needed. This repository registers the five `eslint-plugin-react-hooks` 7.1.1 purity rules (`purity`/`immutability`/`globals`/`set-state-in-render`/`static-components`, all `error`) with paired fixtures, marked `partial`; the conditional render-time state adjustment pattern officially permitted by React is allowed by the rules. Static analysis also has difficulty identifying indirect modification of arguments or deep object references across multiple layers of helper functions, so immutable type constraints (`readonly`), unit tests, and manual review are still needed as a backstop.

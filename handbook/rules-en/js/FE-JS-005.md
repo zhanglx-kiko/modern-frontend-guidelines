@@ -42,6 +42,6 @@ Approximate values may be used for display-only trend charts. Estimates should b
 
 ## Verification and coverage boundaries
 
-Check that 29 cents (fen) times 3 gives 87 cents, and that the maximum safe integer times 2 is rejected. Round-trip adjacent large identifiers once and confirm the strings match digit by digit.
+Check that 29 cents times 3 gives 87 cents, and that the maximum safe integer times 2 is rejected. Round-trip adjacent large identifiers once and confirm the strings match digit by digit.
 
 This repository has not verified any payment implementation; the example covers only integer multiplication within a single currency.

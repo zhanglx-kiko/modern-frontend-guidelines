@@ -1,6 +1,6 @@
 ## Requirements
 
-Record the actual candidate (including uncommitted differences), the working directory, the environment, the command, the exit code, and the artifacts. Check the discovered projects and cases, filters, exclusive markers, skips, retries, and shard summaries. When a must-run task is missing or the expected sample is not hit, the whole item must not be marked as passing.
+Record the actual candidate (including uncommitted differences), the working directory, the environment, the command, the exit code, and the artifacts. Check the discovered projects and cases, filters, exclusive markers, skips, retries, and shard summaries. If a must-run task is missing or the expected cases never ran, do not mark the whole item as passing.
 
 Review configuration and test differences, tracing back to the consequence the deleted assertion originally protected. Eliminating a failure by loosening assertions, expanding the ignore scope, rewriting the exit code, or swapping the candidate is prohibited. After a fix, re-run the original negative example and the normal control. Re-verify the corresponding scope only when a change or the environment affects the evidence.
 

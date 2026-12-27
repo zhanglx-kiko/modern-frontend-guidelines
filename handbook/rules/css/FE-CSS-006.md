@@ -48,8 +48,10 @@ exceptions:
   approvalAndVerification: 区分必要信息与装饰反馈，核对可操作替代路径。
 relatedRules:
   - FE-CSS-003
+  - FE-CSS-008
   - FE-A11Y-001
   - FE-A11Y-003
+  - FE-A11Y-009
 keywords:
   zh:
     - 主题切换

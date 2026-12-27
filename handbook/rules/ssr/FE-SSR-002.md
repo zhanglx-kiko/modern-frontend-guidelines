@@ -61,6 +61,7 @@ exceptions:
   approvalAndVerification: '大面积客户端边界（如富文本编辑器或画布工作台）需在 PR 评审中说明理由，并通过构建产物体积检查与 RSC 响应载荷检查确认无敏感字段与多余服务端依赖打包进浏览器。'
 relatedRules:
   - FE-SSR-001
+  - FE-SSR-008
   - FE-REACT-001
   - FE-SEC-002
 keywords:
