@@ -2,7 +2,7 @@
 
 **执行摘要** AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系。
 
-> v0.1.0 · 【强制】 · Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems. Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.
+> v1.0.0 · 【强制】 · Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems. Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.
 
 **适用** 宿主 universal；阶段 authoring/delivery；语言 any
 
@@ -12,7 +12,7 @@
 
 ## 执行要求摘录
 
-**未投用项目只维护当前基线。** 仅当用户明确确认尚未正式投用、原有数据可舍弃且无需支持旧版本时启用。未确认时遵守已有支持承诺。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。
+**未投用项目只维护当前基线（与 Step-0 分开的触发式约定）。** 启用前必须走确认流程：向项目所有者逐项确认尚未正式投用、原有数据可舍弃、无需支持旧版本，并记录确认结论；任一项未确认或答复含糊时不启用，遵守已有支持承诺与渐进演进（见 `FE-ARCH-002`）。误触发会删掉仍需保留的兼容与迁移路径，代价高，禁止凭“看起来还没上线”自行启用。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。
 
 前端按业务版本判断。例如，淘汰一个未投用的表单字段时，核对表单、请求、生成客户端、模拟数据与最终构建包。浏览器支持范围、无障碍要求和仍在使用的离线数据须单独核对。
 

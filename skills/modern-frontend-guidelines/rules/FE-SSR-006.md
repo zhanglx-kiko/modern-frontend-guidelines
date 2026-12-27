@@ -2,7 +2,7 @@
 
 **执行摘要** Next.js 页面按异步参数解析导航目标，加载期间保留退路。
 
-> v0.1.0 · 【推荐】 · Await App Router page parameters, validate repeated or invalid query values and keep shared navigation usable during segment loading.
+> v1.0.0 · 【推荐】 · Await App Router page parameters, validate repeated or invalid query values and keep shared navigation usable during segment loading.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x；元框架 Next.js 16.x (App Router)
 
@@ -12,7 +12,7 @@
 
 在 Next.js 16 App Router 服务端页面中，等待 `params` 和 `searchParams` 后再取值。明确单值、重复值、空串和越界时的处理。将解析后的目标同时用于查询、页码和选中状态，不能用路由参数代替资源授权。
 
-慢路由可在相应段提供 `loading.tsx`。把返回入口留在共享布局。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。
+慢路由可在相应段提供 `loading.tsx`：同段 `layout.tsx` 在 loading 边界之外、等待期间保持可见，嵌套段的 layout 在边界之内、会随等待被替换；把返回入口留在共享布局（边界外）才能在等待期间可用。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。
 
 ## 验证方法
 

@@ -2,7 +2,7 @@
 
 **执行摘要** 分开控制页面时钟和请求完成顺序。
 
-> v0.1.0 · 【参考】 · Install a page clock before timers are created and drive response order separately from debounce deadlines.
+> v1.0.0 · 【参考】 · Install a page clock before timers are created and drive response order separately from debounce deadlines.
 
 **适用** 宿主 node/browser；阶段 test；语言 any
 
@@ -10,7 +10,7 @@
 
 ## 正文规定
 
-时间本身是需求时，在应用创建计时器前安装可控时钟。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
+与 `FE-TEST-001` 的分工：001 用可控 Promise 编排请求完成顺序，本条用可控时钟验证防抖/截止等时间契约本身。时间本身是需求时，在应用创建计时器前安装可控时钟。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
 
 要验证乱序，先确认两个请求都已实际发出再释放响应。覆盖取消被忽略的迟到成功与失败。恢复时钟、路由和共享状态，避免影响后续用例。
 

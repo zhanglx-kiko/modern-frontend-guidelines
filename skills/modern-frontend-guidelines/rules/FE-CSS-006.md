@@ -2,7 +2,7 @@
 
 **执行摘要** 让交互状态在换肤、触控和减少动效时仍可辨认。
 
-> v0.1.0 · 【推荐】 · Make focus, pressed and disabled states distinct. Add motion only as an enhancement and verify state changes without animation events.
+> v1.0.0 · 【推荐】 · Make focus, pressed and disabled states distinct. Add motion only as an enhancement and verify state changes without animation events.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime/test；语言 css (Media Queries 5 / CSS custom properties)
 

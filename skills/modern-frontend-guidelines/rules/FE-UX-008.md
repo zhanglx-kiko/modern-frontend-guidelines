@@ -2,7 +2,7 @@
 
 **执行摘要** 按当前任务区分等待、空结果、失败和完成。
 
-> v0.1.0 · 【推荐】 · Tie feedback to a task and a verified outcome. Distinguish first use from empty filters and temporary failures, then provide an action that can actually help.
+> v1.0.0 · 【推荐】 · Tie feedback to a task and a verified outcome. Distinguish first use from empty filters and temporary failures, then provide an action that can actually help.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript/html
 

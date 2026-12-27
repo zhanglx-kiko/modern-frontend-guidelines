@@ -2,7 +2,7 @@
 
 **执行摘要** 让列表状态跟随业务对象，拒绝按行号提交。
 
-> v0.1.0 · 【强制】 · Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
+> v1.0.0 · 【强制】 · Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 
@@ -22,6 +22,6 @@
 
 **例外** 完全固定的无状态展示项可以按位置渲染。
 
-**关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-HTML-002](./FE-HTML-002.md)、[FE-API-002](./FE-API-002.md)
+**关联规则** [FE-REACT-004](./FE-REACT-004.md)、[FE-CMP-001](./FE-CMP-001.md)、[FE-HTML-002](./FE-HTML-002.md)、[FE-API-002](./FE-API-002.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-CMP-003 原条款](../references/03-components-react.md#fe-cmp-003)，读到下一条规则前停止。

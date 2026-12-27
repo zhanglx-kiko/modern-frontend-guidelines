@@ -2,7 +2,7 @@
 
 **执行摘要** 严格隔离服务端请求上下文与模块可变状态并保证水合输出一致。
 
-> v0.1.0 · 【强制】 · Never store per-request or per-user mutable state in shared server module globals, and keep initial SSR HTML deterministic so client hydration matches without mismatch warnings or cross-user data leaks.
+> v1.0.0 · 【强制】 · Never store per-request or per-user mutable state in shared server module globals, and keep initial SSR HTML deterministic so client hydration matches without mismatch warnings or cross-user data leaks.
 
 **适用** 宿主 browser/node/worker/universal；阶段 ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)
 
@@ -14,7 +14,7 @@
 
 人工评审 · 仅人工评审
 
-- 核对所有在服务端执行的模块（含工具模块、状态 Store、API 客户端封装）顶层是否定义可变 let 变量、单例 Store 或按用户键入的无隔离缓存
+- 核对所有在服务端执行的模块（含工具模块、状态 Store、API 客户端封装）顶层是否定义可变 let 变量、单例 Store 或无隔离缓存；公共缓存须逐项核对上限、TTL 与键不含用户维度
 - 核对组件首屏同步渲染路径中是否直接调用 Date.now()、Math.random() 或未显式固定 locale 与 timeZone 的日期/数字格式化方法
 - 核对首屏渲染分支是否以 typeof window !== undefined、window.innerWidth 或 localStorage 读取直接改变初始 DOM 结构或文本，导致水合错配
 

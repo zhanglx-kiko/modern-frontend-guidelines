@@ -2,7 +2,7 @@
 
 **执行摘要** 让筛选、排序与翻页共用同一查询条件。
 
-> v0.1.0 · 【强制】 · Carry a cursor only within its query. Reset pagination when the query changes and use the API’s end signal even for short or empty pages.
+> v1.0.0 · 【强制】 · Carry a cursor only within its query. Reset pagination when the query changes and use the API’s end signal even for short or empty pages.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 typescript/javascript
 

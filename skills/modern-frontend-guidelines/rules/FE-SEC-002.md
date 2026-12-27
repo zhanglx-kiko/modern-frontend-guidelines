@@ -2,7 +2,7 @@
 
 **执行摘要** 严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界。
 
-> v0.1.0 · 【强制】 · Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
+> v1.0.0 · 【强制】 · Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build/ssr/client-runtime/delivery；语言 typescript/javascript/html；浏览器 所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）
 
@@ -24,6 +24,6 @@
 
 **例外** 私有密钥禁止进入前端产物及前端日志脱敏红线不允许豁免；仅明确设计为公开分发的前端站点标识或受控同源协作弹窗存在适用界定说明。
 
-**关联规则** [FE-SEC-003](./FE-SEC-003.md)、[FE-SEC-004](./FE-SEC-004.md)、[FE-SEC-001](./FE-SEC-001.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-002](./FE-SSR-002.md)、[FE-ENG-002](./FE-ENG-002.md)
+**关联规则** [FE-SEC-003](./FE-SEC-003.md)、[FE-SEC-004](./FE-SEC-004.md)、[FE-SEC-001](./FE-SEC-001.md)、[FE-SEC-005](./FE-SEC-005.md)、[FE-SSR-001](./FE-SSR-001.md)、[FE-SSR-002](./FE-SSR-002.md)、[FE-ENG-002](./FE-ENG-002.md)
 
 按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

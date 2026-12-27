@@ -2,7 +2,7 @@
 
 **执行摘要** 在 KeepAlive 停用时暂停仅属于可见页的工作。
 
-> v0.1.0 · 【推荐】 · Pair activation and deactivation for cached views. Start once, release on removal and guard late asynchronous results across reactivation.
+> v1.0.0 · 【推荐】 · Pair activation and deactivation for cached views. Start once, release on removal and guard late asynchronous results across reactivation.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Vue 3.5.x
 
@@ -10,7 +10,7 @@
 
 ## 正文规定
 
-被 `<KeepAlive>` 缓存的页面，区分组件仍在内存与页面仍可见。只服务当前可见页的监听、轮询和订阅应随 `onActivated` 启动，随 `onDeactivated` 停止。启动和释放都要能重复调用，不要同时在挂载和激活时各建一份。
+被 `<KeepAlive>` 缓存的页面，区分组件仍在内存与页面仍可见。只服务当前可见页的监听、轮询和订阅应随 `onActivated` 启动，随 `onDeactivated` 停止。`onDeactivated` 在缓存淘汰/组件卸载时亦会调用，故同一释放逻辑同时覆盖停用与移除，无需再在卸载钩子重复释放同一资源（释放须幂等）。启动和释放都要能重复调用，不要同时在挂载和激活时各建一份。
 
 若订阅会发起请求，停用时还要让旧批次失效。再次激活后即使筛选条件相同，也不能仅凭 `active === true` 接收上次的迟到结果。
 

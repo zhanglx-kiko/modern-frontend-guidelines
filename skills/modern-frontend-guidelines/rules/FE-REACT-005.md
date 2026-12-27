@@ -2,7 +2,7 @@
 
 **执行摘要** React 受控输入同步回写，耗时结果单独更新。
 
-> v0.1.0 · 【强制】 · Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
+> v1.0.0 · 【强制】 · Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 
@@ -10,7 +10,7 @@
 
 ## 正文规定
 
-决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖。
+决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖（草稿冲突处理见 `FE-CMP-004`）。其他控件同理：`select`/`textarea` 用字符串 `value`，单选组用 `checked` 表达选中项；`file` 输入不可受控（浏览器不允许程序设置其值），只能读 `files` 并用 `key` 重置。逐键同步回写时父级不得在输入法组字期间变换值（如强制大写、去空格），否则会打断中文组字；变换应放到失焦或提交时。
 
 把标准化、远端查重和慢列表更新从逐键回写中拆开。需要降低渲染优先级时，可让慢子树消费 `useDeferredValue` 的结果，配合能跳过重复渲染的组件边界。涉及请求次数和时序时另做去抖与过期保护。
 
@@ -22,6 +22,6 @@
 
 **例外** 非受控输入交给 DOM 保存当前值，只提供初始值。
 
-**关联规则** [FE-REACT-004](./FE-REACT-004.md)、[FE-CMP-002](./FE-CMP-002.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)
+**关联规则** [FE-CMP-004](./FE-CMP-004.md)、[FE-REACT-004](./FE-REACT-004.md)、[FE-CMP-002](./FE-CMP-002.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-REACT-005 原条款](../references/03-components-react.md#fe-react-005)，读到下一条规则前停止。

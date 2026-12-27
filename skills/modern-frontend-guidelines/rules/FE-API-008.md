@@ -2,7 +2,7 @@
 
 **执行摘要** 交付下载前核对响应，移除入口时回收对象 URL。
 
-> v0.1.0 · 【强制】 · Reject error documents before creating a download link. Keep the URL alive while the user can use it and revoke it on replacement or disposal.
+> v1.0.0 · 【强制】 · Reject error documents before creating a download link. Keep the URL alive while the user can use it and revoke it on replacement or disposal.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/html
 

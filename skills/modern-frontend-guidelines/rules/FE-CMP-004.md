@@ -2,7 +2,7 @@
 
 **执行摘要** 区分受控值、初始值和带版本的编辑草稿。
 
-> v0.1.0 · 【推荐】 · Choose an owner for each field. Initialize a draft once per editing session and reconcile background changes without overwriting dirty input.
+> v1.0.0 · 【推荐】 · Choose an owner for each field. Initialize a draft once per editing session and reconcile background changes without overwriting dirty input.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

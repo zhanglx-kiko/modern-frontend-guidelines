@@ -2,7 +2,7 @@
 
 **执行摘要** 往返保留标识、金额、枚举和空值的业务含义。
 
-> v0.1.0 · 【强制】 · Agree on units, precision and omitted versus null fields. Keep identifiers lossless and handle unknown enum values before offering actions.
+> v1.0.0 · 【强制】 · Agree on units, precision and omitted versus null fields. Keep identifiers lossless and handle unknown enum values before offering actions.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 typescript/javascript
 
@@ -14,7 +14,7 @@
 
 - 标识按契约保持原值，包括前导零和大小写。超出安全整数范围的 ID 与服务端约定用文本等无损表示，禁止把已经舍入的数字转成字符串补救。
 - 金额明确币种和小数位，分开显示格式与提交值。使用最小单位整数时，先确认范围安全。日期要区分日历日、带偏移的时刻与业务时区。
-- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。
+- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别（缺字段与 `null` 的语义以接口契约本身为准；PATCH 背景可参考 RFC 5789 与 JSON Merge Patch RFC 7396，但不替代契约约定）。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。
 
 ## 验证方法
 

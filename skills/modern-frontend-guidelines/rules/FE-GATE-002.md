@@ -2,7 +2,7 @@
 
 **执行摘要** 质量门禁必须通过正反例夹具、有效配置探针与真实非零退出码防伪。
 
-> v0.1.0 · 【强制】 · Verify static and CI quality gates using paired compliant/violation fixtures, effective-configuration probes against real production paths, and true non-zero exit codes on failures, forbidding rule downgrades, silent ignores, or exit-code swallowing.
+> v1.0.0 · 【强制】 · Verify static and CI quality gates using paired compliant/violation fixtures, effective-configuration probes against real production paths, and true non-zero exit codes on failures, forbidding rule downgrades, silent ignores, or exit-code swallowing.
 
 **适用** 宿主 node/universal；阶段 build/test/delivery；语言 javascript/typescript/css/any
 
@@ -32,7 +32,7 @@
 - 核对默认生产配置在真实应用源码、脚本、测试与样式路径上的有效配置（Effective Config）已真实启用目标规则、严重级别与必需选项，未被后续预设覆盖或被 ignores 静默跳过
 - 核对 package.json 脚本、验证入口与 CI 流水线中不存在 || true、滥用 continue-on-error: true 或静默吞异常后以退出码 0 结束的假通过写法
 
-**例外** 质量门禁防伪与真实非零退出码红线不允许例外；禁止通过关闭规则、降级为警告、扩大忽略范围或吞退出码制造假通过。
+**例外** 质量门禁防伪与真实非零退出码红线不设例外（allowed=false）；以下 conditions 不是豁免，而是夹具目录的合规安置方式。禁止通过关闭规则、降级为警告、扩大忽略范围或吞退出码制造假通过。
 
 **关联规则** [FE-GATE-003](./FE-GATE-003.md)、[FE-GATE-001](./FE-GATE-001.md)、[FE-TEST-002](./FE-TEST-002.md)、[FE-AGT-001](./FE-AGT-001.md)
 

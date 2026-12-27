@@ -2,7 +2,7 @@
 
 **执行摘要** 明确处理 Promise 的执行结果和拒绝。
 
-> v0.1.0 · 【强制】 · Handle every Promise via await, return, or explicit error handling rather than leaving floating Promises or discarding them with void, enforced with @typescript-eslint/no-floating-promises (ignoreVoid: false).
+> v1.0.0 · 【强制】 · Handle every Promise via await, return, or explicit error handling rather than leaving floating Promises or discarding them with void, enforced with @typescript-eslint/no-floating-promises (ignoreVoid: false).
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/ssr/client-runtime/test；语言 typescript (TypeScript 6.0 (strict))
 

@@ -2,7 +2,7 @@
 
 **执行摘要** 区分日历日期、时间点和带时区的业务时间。
 
-> v0.1.0 · 【强制】 · Preserve date-only values without a zone shift. Exchange instants with an offset or explicit epoch unit and use the business time zone for display.
+> v1.0.0 · 【强制】 · Preserve date-only values without a zone shift. Exchange instants with an offset or explicit epoch unit and use the business time zone for display.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 

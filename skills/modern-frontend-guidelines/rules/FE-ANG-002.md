@@ -2,7 +2,7 @@
 
 **执行摘要** 通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查。
 
-> v0.1.0 · 【强制】 · Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately, enable strictTemplates and check the Angular 22 Node and TypeScript baseline.
+> v1.0.0 · 【强制】 · Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately, enable strictTemplates and check the Angular 22 Node and TypeScript baseline.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build/ssr/client-runtime；语言 typescript (TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0))；框架 Angular 22.x
 

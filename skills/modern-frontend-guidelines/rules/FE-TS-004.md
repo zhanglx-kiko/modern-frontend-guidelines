@@ -2,7 +2,7 @@
 
 **执行摘要** 用可选属性表达更新意图，区分省略、清空和赋值。
 
-> v0.1.0 · 【推荐】 · Build a patch by intent. Do not collapse an omitted field, a deliberate null and an empty string into one fallback.
+> v1.0.0 · 【推荐】 · Build a patch by intent. Do not collapse an omitted field, a deliberate null and an empty string into one fallback.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 typescript (TypeScript 6.0.3)
 
@@ -22,6 +22,6 @@
 
 **例外** 整单替换契约可能要求每个字段都出现。
 
-**关联规则** [FE-GEN-001](./FE-GEN-001.md)、[FE-API-001](./FE-API-001.md)、[FE-CMP-004](./FE-CMP-004.md)
+**关联规则** [FE-TS-002](./FE-TS-002.md)、[FE-GEN-001](./FE-GEN-001.md)、[FE-API-001](./FE-API-001.md)、[FE-CMP-004](./FE-CMP-004.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-TS-004 原条款](../references/02-javascript-typescript.md#fe-ts-004)，读到下一条规则前停止。

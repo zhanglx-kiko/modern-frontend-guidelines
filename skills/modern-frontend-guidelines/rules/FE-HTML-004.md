@@ -2,7 +2,7 @@
 
 **执行摘要** 按图片用途和媒体内容提供等价信息。
 
-> v0.1.0 · 【强制】 · Describe the action of an image-only link, omit redundant narration for decoration, and expose data and speech in usable alternatives.
+> v1.0.0 · 【强制】 · Describe the action of an image-only link, omit redundant narration for decoration, and expose data and speech in usable alternatives.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 html/javascript/typescript (HTML Living Standard)
 

@@ -1,8 +1,8 @@
 # FE-PERF-003 · Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit
 
-**执行摘要** 事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放。
+**执行摘要** 长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放。
 
-> v0.1.0 · 【强制】 · Require every global or cross-node event listener, timer, Web Observer, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks.
+> v1.0.0 · 【强制】 · Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime/test；语言 typescript/javascript (ES2022+)；浏览器 支持 AbortController、AbortSignal 及 addEventListener signal 选项的现代浏览器与 Node.js 运行时
 

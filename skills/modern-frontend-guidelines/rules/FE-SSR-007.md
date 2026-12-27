@@ -2,7 +2,7 @@
 
 **执行摘要** 写入确认后按数据依赖刷新列表、详情与汇总。
 
-> v0.1.0 · 【推荐】 · Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.
+> v1.0.0 · 【推荐】 · Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；元框架 Next.js 16.x (App Router)/Nuxt 4.x/SvelteKit 3.x
 
@@ -12,9 +12,9 @@
 
 先核对写入的业务回执，列出会变化的详情、筛选结果、总数与汇总。按各自的数据读取方式刷新，验证更新后的版本。已确认保存但读回失败时提示“已保存，列表刷新失败”，提供只读重试。写入结果未知时先查证，不能以刷新动作本身判定写入成功。
 
-- Next.js App Router 的 `revalidatePath` 由服务端调用。其他路径复用同一数据时，另行核对共享标签。Route Handler 标记路径并不代表浏览器已经取到新值。
+- Next.js App Router 的 `revalidatePath` 只能在 Server Action 或 Route Handler 中调用，禁止写进 Server Component 渲染期间（会报错）；动态路由段须传第二个参数 `type`（`'page'` 或 `'layout'`）才能命中。其他路径复用同一数据时，另行核对共享标签（`revalidateTag`）。Route Handler 标记路径并不代表浏览器已经取到新值：服务端失效解决“下次读取取新值”，当前浏览器已打开页面的即时更新靠 `router.refresh()` 或客户端数据失效，两者分工不要混淆。
 - Nuxt 优先刷新已取得的异步数据实例，需要跨组件刷新时用与读取端一致的键。不要对每个局部变更都全站重取。
-- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效。确认默认表单增强是否已经刷新，避免重复执行。
+- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效；`invalidate` 来自 `$app/navigation`，只能在客户端调用，服务端模块误引会报错，须把调用点放在浏览器事件/回调中并标注边界。确认默认表单增强是否已经刷新，避免重复执行。
 
 ## 验证方法
 

@@ -2,7 +2,7 @@
 
 **执行摘要** 按后果设计确认、撤销和最终反馈。
 
-> v0.1.0 · 【强制】 · Show the affected records and irreversible effects before committing. Offer undo only when the original outcome can really be reversed and confirm the final state.
+> v1.0.0 · 【强制】 · Show the affected records and irreversible effects before committing. Offer undo only when the original outcome can really be reversed and confirm the final state.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/javascript
 
@@ -12,7 +12,7 @@
 
 不可逆或影响他人的操作在执行前必须让用户核对对象、数量和影响。显示可区分的名称及必要标识，明确是否可恢复。确认后提交核对过的对象与版本，发生范围或版本变化时停止并重新确认。禁止把点击、受理或结果未知显示为已完成。
 
-如果承诺“撤销”，必须能在声明期限内恢复业务结果。让用户通过键盘找到入口，给出足够的操作机会，必要时在历史记录中保留入口。撤销也可能失败，失败后保留权威状态、解释原因和后续办法。无法挽回的外部通知、付款或权限后果要提前说明。
+如果承诺“撤销”，必须能在声明期限内恢复业务结果，期限设置按 WCAG 2.2.1（时限可调整/可延长）核对，不得给过短且不可延长的撤销窗口。让用户通过键盘找到入口，给出足够的操作机会，必要时在历史记录中保留入口。撤销也可能失败，失败后保留权威状态、解释原因和后续办法。无法挽回的外部通知、付款或权限后果要提前说明。
 
 按 WCAG 2.2 AA 验收时，对 3.3.4 涵盖的提交至少提供可逆、检查并可纠正输入错误，或最终提交前复核、确认并可修改中的一种保障。
 

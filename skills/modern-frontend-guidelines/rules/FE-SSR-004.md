@@ -2,7 +2,7 @@
 
 **执行摘要** SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态。
 
-> v0.1.0 · 【强制】 · Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.
+> v1.0.0 · 【强制】 · Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Svelte 5.x；元框架 SvelteKit 3.x
 
@@ -14,7 +14,7 @@
 
 1. **按请求读取。** 页面需要数据库、私有服务或 `locals` 中的身份信息时，将读取保留在服务端。例如在 `+page.server.ts` 或 `+layout.server.ts` 的 `load` 中调用已授权的服务，只返回页面需要的可序列化字段。避免在 `load` 中写全局状态。服务端端点或其他服务端数据入口同样要隔离请求。
 2. **按组件树共享。** 层级较浅可直接传入页面数据。需要多层共享可写状态时，在组件同步初始化期间为当前渲染树创建实例，使用 `setContext` 注入，后代用 `getContext` 读取。组件可能在同路由导航时复用，向容器传递 `() => data.viewer` 等 getter，让读取跟随当前页面数据。
-3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，可使用页面 `snapshot`，先核对敏感性和用户边界。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
+3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，先核对敏感性和用户边界再决定存放位置（URL、组件状态或框架的页面快照机制），不得默认落入模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
 4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`。脚手架可代为配置，不能假定所有项目都有映射。
 
 ## 验证方法
@@ -25,7 +25,7 @@
 - 核对 +page.server.ts 与 +layout.server.ts 的 load 函数是否保持无全局副作用，仅依赖 event.locals/params/url/fetch 返回经过字段裁剪的可序列化对象
 - 核对 SvelteKit 3 路由与工具模块是否采用有效相对路径或已在 package.json 配置的 #lib 映射，未残留已移除的 $lib 默认导入
 
-**例外** 服务端模块顶层严禁保存任何用户态或请求态，不设豁免；仅与用户身份完全无关的只读常量或明确只在纯浏览器端执行（browser 守卫或客户端事件后）的本地交互状态不构成服务端串号。
+**例外** 服务端模块顶层严禁保存任何用户态或请求态，不设豁免（allowed=false）；以下 conditions 不是豁免，而是本就不属于服务端用户态的情形。
 
 **关联规则** [FE-SSR-001](./FE-SSR-001.md)、[FE-SVELTE-001](./FE-SVELTE-001.md)、[FE-SEC-002](./FE-SEC-002.md)
 

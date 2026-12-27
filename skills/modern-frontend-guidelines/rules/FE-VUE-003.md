@@ -2,7 +2,7 @@
 
 **执行摘要** 为 Vue 的整组行节点设置键，按行传递变化的属性。
 
-> v0.1.0 · 【推荐】 · Key the template when a record renders multiple siblings. Derive row-specific flags in the parent before optimizing large lists.
+> v1.0.0 · 【推荐】 · Key the template when a record renders multiple siblings. Derive row-specific flags in the parent before optimizing large lists.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Vue 3.5.x
 

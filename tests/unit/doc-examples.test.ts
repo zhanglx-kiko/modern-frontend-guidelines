@@ -99,7 +99,7 @@ describe('FE-ENG-002 public configuration and clipboard example', () => {
         VITE_API_BASE_URL: 'http://localhost:3000',
         VITE_APP_ENV: 'staging'
       })
-    ).toEqual({ apiBaseUrl: 'http://localhost:3000', appEnv: 'staging' });
+    ).toEqual({ apiBaseUrl: 'http://localhost:3000/', appEnv: 'staging' });
 
     for (const value of [
       undefined,
@@ -177,8 +177,8 @@ describe('FE-UX-008 list feedback from the handbook', () => {
     'distinguishes an empty page from an empty query (filtered=%s)',
     (filtered) => {
       const blocks = extractPositiveCodeBlocks('FE-UX-008');
-      expect(blocks.map((block) => block.lang)).toEqual(['js']);
-      const describeList = new Function(`${blocks[0]!.text}\nreturn describeList;`)() as (
+      expect(blocks.map((block) => block.lang)).toEqual(['html', 'js']);
+      const describeList = new Function(`${blocks[1]!.text}\nreturn describeList;`)() as (
         state: Record<string, unknown>
       ) => string;
       const first = { kind: 'loaded', rows: [], filtered, firstPage: true };

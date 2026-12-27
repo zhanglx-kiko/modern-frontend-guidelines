@@ -2,7 +2,7 @@
 
 **执行摘要** 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点。
 
-> v0.1.0 · 【强制】 · Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML.
+> v1.0.0 · 【强制】 · Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/hydration/client-runtime；语言 html/javascript/typescript；浏览器 所有现代桌面与移动浏览器及主流前端模板渲染引擎（原生 DOM、React、Vue、Angular、Svelte）
 

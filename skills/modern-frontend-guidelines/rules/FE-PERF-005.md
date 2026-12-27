@@ -2,7 +2,7 @@
 
 **执行摘要** 把输入延迟追到长任务、列表渲染或模块加载。
 
-> v0.1.0 · 【参考】 · Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows.
+> v1.0.0 · 【参考】 · Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime；语言 html/css/javascript/typescript
 
@@ -10,9 +10,9 @@
 
 ## 正文规定
 
-用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。
+用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本：Worker 适合可结构化克隆或可转移对象（ArrayBuffer 等）的大块计算，频繁小消息与大对象克隆的序列化开销可能超过收益，须实测。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。切片预算（如 8ms）是帧预算内给输入与绘制留余量的工程取值，与 50ms 长任务诊断线不是同一概念：单片远小于 50ms 仍可能因连续占用而拖慢交互。
 
-如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
+如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验；虚拟列表须用 `aria-setsize`/`aria-posinset` 告知读屏总行数与位置，并接受页内查找（Ctrl+F）找不到未渲染行的取舍，必要时提供站内搜索替代。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
 
 ## 验证方法
 

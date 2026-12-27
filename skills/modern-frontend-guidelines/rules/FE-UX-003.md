@@ -2,7 +2,7 @@
 
 **执行摘要** 让页面层级和操作名称服务当前任务。
 
-> v0.1.0 · 【推荐】 · Name the object and effect of each action. Keep required conditions and consequences visible and remove decoration that obscures the decision.
+> v1.0.0 · 【推荐】 · Name the object and effect of each action. Keep required conditions and consequences visible and remove decoration that obscures the decision.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/css
 

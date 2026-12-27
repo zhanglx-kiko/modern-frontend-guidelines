@@ -2,7 +2,7 @@
 
 **执行摘要** 使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器。
 
-> v0.1.0 · 【推荐】 · Express theme and design tokens via semantic CSS custom properties (--\*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.
+> v1.0.0 · 【推荐】 · Express theme and design tokens via semantic CSS custom properties (--\*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.
 
 **适用** 宿主 browser；阶段 authoring/build/client-runtime；语言 css (CSS Custom Properties Level 1 / CSS Cascade Level 5)；浏览器 所有现代浏览器（支持 CSS Custom Properties，采用 @layer 时核对目标浏览器基线）
 

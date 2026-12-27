@@ -2,7 +2,7 @@
 
 **执行摘要** 按实际安装边界评估依赖和升级。
 
-> v0.1.0 · 【推荐】 · Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.
+> v1.0.0 · 【推荐】 · Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.
 
 **适用** 宿主 node；阶段 authoring/build/test/delivery；语言 any
 
@@ -18,10 +18,12 @@
 
 人工评审 · 仅人工评审
 
-- 逐项解释锁文件变更与许可处置，核实有可恢复的构建组合。
+- 核对必要性：现有平台能力/已装包为何不够，候选的官方来源与可替代性
+- 核对许可与分发：许可证类型、传递依赖许可、随产物交付的代码/图标/字体义务
+- 核对维护与安全：维护活跃度、安全公告响应、安装脚本、运行时与同伴依赖
 
 **例外** 独立工具实验可先在隔离环境比较候选。
 
-**关联规则** [FE-ENG-001](./FE-ENG-001.md)、[FE-SEC-006](./FE-SEC-006.md)、[FE-ARCH-001](./FE-ARCH-001.md)
+**关联规则** [FE-ENG-001](./FE-ENG-001.md)、[FE-ENG-002](./FE-ENG-002.md)、[FE-SEC-006](./FE-SEC-006.md)、[FE-ARCH-001](./FE-ARCH-001.md)
 
 按手册自动生成。涉及例外、未列条件或证据时，只查[FE-ENG-003 原条款](../references/09-engineering-architecture.md#fe-eng-003)，读到下一条规则前停止。

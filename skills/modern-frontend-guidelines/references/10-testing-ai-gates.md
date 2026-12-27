@@ -2,7 +2,7 @@
 
 # 18-20 自动化测试、AI 智能体协同与质量门禁
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **14** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **14** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -40,7 +40,7 @@
    - **真正连通可控加载器与生产控制器**：将每次调用创建的 `deferred.promise` 作为加载器返回值注入真实的生产状态控制器（如 `RuleExplorerController`），调用真实生产方法（如 `controller.selectRule(...)`），不得在测试中重写一份演示版控制器；
    - **显式观察顺序与中间态**：断言 A、B 的请求发出顺序；释放 B 并等待 B 结算后断言中间态；再释放迟到的 A 并等待 A 完全结算后，断言完成顺序与最终状态仍归属 B；
    - **按层级权衡实现方式**：纯状态/数据层优先用可控 Promise 验证无法取消或取消过晚的迟到响应；定时器/防抖逻辑优先用假时钟；真实浏览器交互与真实 HTTP 链路结合 Playwright `page.route()` 与 `waitForResponse` / `requestfailed` 验证。
-3. 本条为**【参考】**级实践指南：可控 Promise 是一种经本仓验证清晰、零抖动的具体实现，**不得将其强制规定为所有项目的唯一异步测试手段**；但对 `FE-ASYNC-001` 的验收必须提供确定性的时序发生证明。
+3. 本条为**【参考】**级实践指南：可控 Promise 是一种经本仓验证清晰、零抖动的具体实现，**不得将其强制规定为所有项目的唯一异步测试手段**；确定性时序证明的强制力来自 `FE-ASYNC-001` 的验收要求，本条只提供实现方法，不单独施加强制。
 
 #### 原因与典型错误后果
 
@@ -52,7 +52,7 @@
 
 #### 正例
 
-以下直接对应本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法，省略了从 `generated/explorer/` 读取真实 JSON 夹具的辅助函数 `loadRealIndex` / `loadRealDetail`）：
+以下节选自本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法）：6 项时序验证中此处只展示乱序 1 项，其余见仓内测试文件；夹具由 `loadRealIndex` / `loadRealDetail` 从 `generated/explorer/` 读取真实 JSON，此处以调用形式标明来源，片段不可脱离仓内夹具独立运行。
 
 ```ts
 import { RuleExplorerController } from '../../examples/rule-explorer/src/controller.js';
@@ -86,6 +86,9 @@ function createControllableLoader(indexDoc: RuleIndexDocument) {
 }
 
 // 2. 在测试中确定性编排：A 先发 -> B 后发 -> B 先成功 -> A 迟到成功 -> 断言发出顺序、完成顺序与最终状态
+const indexDoc = loadRealIndex();
+const detailA = loadRealDetail('FE-HTML-001');
+const detailB = loadRealDetail('FE-CSS-001');
 const { loader, requests } = createControllableLoader(indexDoc);
 const controller = new RuleExplorerController(loader);
 await controller.initialize();
@@ -136,7 +139,7 @@ test('fragile race test', async () => {
 
 #### 依据与边界
 
-- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-18）。Vitest 5.1.2 异步测试指南（Testing Asynchronous Code）支持直接断言异步 Promise 流程与可控数据加载器替身，可在毫秒级纯内存单测中精确验证异步状态转换。 Vitest 不强制单一异步控制手法；本条提供的 createDeferred 辅助函数是具体可选实现参考，并非唯一正确方式。
+- TOOL · Vitest Guide — Testing Asynchronous Code（2026-12-18）。Vitest 异步测试指南（Testing Asynchronous Code）只支撑直接 await Promise 并断言异步结果这一基础做法；可控 Promise（Deferred）编排顺序是凌霄版工程实践，不由该指南背书。 Vitest 不强制单一异步控制手法；本条提供的 createDeferred 辅助函数是具体可选实现参考，并非唯一正确方式。
 - TOOL · Playwright Documentation — Network（2026-12-18）。Playwright Network 文档支持通过 page.route() 拦截并手动控制真实浏览器网络响应放行时机，并配合 requestfailed 与 waitForResponse 观察客户端真实请求结果。 网络拦截适合真实浏览器端到端链路，而在纯逻辑/状态层验证无法取消或取消过晚的迟到响应时，可控数据加载器更直接且无抖动。
 - TOOL · Playwright Documentation — Assertions（2026-12-18）。Playwright Assertions 文档倡导基于用户可见状态、角色与焦点的 web-first 自动重试断言，替代固定时间等待。 自动重试断言可降低 UI 渲染抖动，但仍须在控制层先证明预期的请求与响应先后顺序真实发生。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。本条定级为【参考】，旨在提供可复用的确定性时序测试范式以支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。 允许项目根据测试层级选择可控 Promise、假时钟或 Playwright 路由拦截，但禁止仅靠不可控的固定 setTimeout 猜测竞态顺序。
@@ -200,11 +203,12 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   const detailResp = page.waitForResponse(
     (res) => res.url().endsWith('/rules/FE-HTML-001.json') && res.status() === 200
   );
-  await page.locator('button.rule-card-btn[data-rule-id="FE-HTML-001"]').click();
+  // 合规：按角色与可见文本定位，不用 CSS 类名/id（data-* 仅在无语义锚点时作最后手段并注明）
+  await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
-  await expect(page.locator('#detail-status')).toContainText('已加载 FE-HTML-001');
-  await expect(page.locator('#detail-rule-title')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001');
+  await expect(page.getByRole('heading', { name: /FE-HTML-001/ })).toBeVisible();
 });
 ```
 
@@ -218,7 +222,8 @@ interface StrictRoute {
 export async function fulfillStrictRoute(
   route: StrictRoute,
   buildPayload: () => { status: number; body: string },
-  hasObservedClientAbort: () => boolean
+  // 必须与本次请求绑定：调用方按 request 对象登记 requestfailed 观测，禁止全局布尔标记串到其他请求
+  observedAbortForThisRequest: () => boolean
 ): Promise<'fulfilled' | 'aborted-by-client'> {
   // 载荷构造或夹具读取失败直接向外传播，绝不吞掉
   const payload = buildPayload();
@@ -227,7 +232,8 @@ export async function fulfillStrictRoute(
     return 'fulfilled';
   } catch (error) {
     const errText = route.request().failure()?.errorText ?? '';
-    if (hasObservedClientAbort() || errText.includes('ERR_ABORTED')) {
+    // 合规：同一请求的双证据同时成立才归类为客户端中止；任一单独成立都向上抛
+    if (observedAbortForThisRequest() && errText.includes('ERR_ABORTED')) {
       return 'aborted-by-client';
     }
     throw error;
@@ -260,6 +266,7 @@ test('fake integration check', async ({ page }) => {
 #### 例外与检查边界
 
 - 当自动化测试环境出于安全或计费限制无法直连真实第三方外部服务（如银行支付网关、短信供应商）时，可在边界层接入符合真实接口 Schema 的契约替身，但必须明确声明该范围不属于真实外部联调验证。
+- 真实后端要求分级：核心读取/写入主流程至少一条走真实同源 HTTP 或真实测试后端；其余流程可用受控契约替身，但须在用例与报告中明示替身边界，不得把替身结果表述为真实联调结论。
 - 路由回调禁止吞掉测试自身异常以及禁止用纯截图替代行为断言**不设例外**。
 
 让响应返回成功但回读仍是旧值作为反例。用同一对象和版本断言，故障用例应失败，正常对照通过。报告分别记录真实浏览器、替身数据、实际服务及未验证边界。
@@ -355,7 +362,7 @@ test('fake integration check', async ({ page }) => {
 
 先在授权隔离环境建立可区分的前置状态和无关对象。按需求独立写出预期，记录主体、资源、操作标识和旧版本。通过真实入口提交，再从可信读接口、新会话或获准的业务记录核对状态及关联影响。不得把提交参数原样当作期望回执，也不要只查同一份前端缓存。
 
-分别覆盖明确拒绝、重复触发和已生效但回执丢失。异步任务要区分受理、执行和终态，在约定窗口内等待可观察条件。未取得终态时只报告已观察阶段。测试结束仅按授权处理自己的数据。
+分别覆盖明确拒绝、重复触发和已生效但回执丢失。操作标识（幂等键）由谁生成、重试时是否复用同一标识，须按接口契约在用例中写明并断言：同一提交意图重试复用原标识、新意图换新标识（协同 `FE-API-002`）。异步任务要区分受理、执行和终态，在约定窗口内等待可观察条件。未取得终态时只报告已观察阶段。测试结束仅按授权处理自己的数据。
 
 #### 原因与典型错误后果
 
@@ -408,7 +415,7 @@ test('fake integration check', async ({ page }) => {
 
 #### 正文规定
 
-时间本身是需求时，在应用创建计时器前安装可控时钟。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
+与 `FE-TEST-001` 的分工：001 用可控 Promise 编排请求完成顺序，本条用可控时钟验证防抖/截止等时间契约本身。时间本身是需求时，在应用创建计时器前安装可控时钟。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
 
 要验证乱序，先确认两个请求都已实际发出再释放响应。覆盖取消被忽略的迟到成功与失败。恢复时钟、路由和共享状态，避免影响后续用例。
 
@@ -419,8 +426,13 @@ test('fake integration check', async ({ page }) => {
 #### 正例
 
 ```ts
-// 独立页面已安装并暂停时钟，搜索约定静默 300 ms 后发出。
-// sent 由真实请求层的同步调度探针记录，网络回执另行控制。
+// 测试设计片段（不可直接运行）：search 为搜索框定位器，sent 为请求层同步调度探针的记录数组，
+// 网络回执另行控制。时钟必须在打开页面、应用创建计时器之前安装并暂停：
+//   await page.clock.install(); await page.goto('/search');
+// fill 触发 input 事件后防抖计时才开始；299ms 断言的前提是 fill 本身不推进暂停的时钟，
+// 且每次 fill 后从该次输入重新计时（第二次 fill 会重置静默期）。
+const search = page.getByLabel('搜索');
+const sent: string[] = []; // 由探针在请求实际发出时同步 push 查询词
 await search.fill('甲');
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
@@ -446,7 +458,7 @@ expect(await results.count()).toBeGreaterThan(0);
 
 将防抖改为立即执行或不清理旧定时器，检查第一个或第二个空集断言失败。对竞态另记录先发后至的完成顺序。
 
-此处是测试设计片段，未在仓内接入带防抖契约的业务页面。
+此处是测试设计片段，未在仓内接入带防抖契约的业务页面，片段不可直接运行，接入时须补齐时钟安装、探针注入与页面前置状态。
 
 #### 依据与边界
 
@@ -484,15 +496,7 @@ AI Coding Agent 在交付前端改动时，**必须如实区分已验证结果�
 4. **明确披露失败项、未执行项与不适用项**：对本轮出现的失败和影响验收结论的缺证项（如约定的真机、读屏器或远端 CI 未执行），必须明确归类为“未通过”“未验证”或“不适用”，并注明具体原因。与本次结论无关的检查无需逐项列空表。
 5. **交互验收给出可复验操作与可观察结果**：宣称某交互已验证时，必须写明执行的命令、触发的操作步骤以及断言的可观察页面结果或状态，使独立审核负责人可直接复跑核对。
 
-**开发、审核与验收。** 开工确定目标、支持范围、排除项、基线与候选修订、授权和各阶段通过条件。验收期间固定口径，变更须写清依据、影响和重验范围。审核默认只读。
-
-- 提炼业务不变量、权威数据、决策归属、状态转换、事务边界和恢复责任。从真实入口按风险覆盖正常、非法输入、权限不足、重复、并发、乱序、超时、中断、部分成功和恢复。真实组件行为须用隔离的真实依赖验证，证明故障或竞争确实发生。
-- 依据契约独立确定预期，核对终态及副作用，必要时直查持久数据、文件、回执和审计。禁止用被测代码算预期，或只凭返回成功、日志、空队列、构建或测试数量判定结果。
-- 首轮集中反馈，按根因给稳定编号，区分实测缺陷、静态可证明缺陷、强制规范偏差、模型或测试偏差、存量债务、未验证项、环境缺项和建议。逐项列依据、触发、实际与预期、影响、证据位置、修复目标和关闭条件。推测不作缺陷，无发现直说。
-- 先留失败用例，再验原反例、正常对照及受影响链路。同根因连续两次修复回交仍失败时复核判据和差异，给出最小复现，查状态归属、重复裁决和边界设计。连续漏检分支时集中查状态组合。禁止堆补丁、按行数机械拆分或降低门禁。
-- 通过即关闭。默认一次完整初审、一次定向复审。只复核未结项、实际差异、受影响依赖和必要回归。仅相关实现或条件变化、证据失效或具体新反例可重开，说明原结论、证据、影响与关闭判据。重大新风险单列，建议和无关债务不阻塞。轮数不能代替验收。
-- 分开判定开发验证、测试部署、环境验收和正式发布。部署后证据不前置。授权内补齐工具、环境、数据或脚本并复测，禁止降载、放宽断言、跳检或替换候选制造通过。只阻断受已证实缺陷或当期必要条件缺失影响的步骤，写清恢复条件和下一步，继续独立工作。不额外授权部署、付费、对外发送或删除数据。
-- 结论绑定候选、产物、环境，区分独立实测、他人记录和静态判断，分列通过、失败、未执行、不适用和剩余风险。缺证只要求补证，必要证据不全不得宣称完成。条件满足即结案。
+**审核与验收流程的唯一出处是 `FE-AGT-006`**（独立审核、根因编号、关闭条件与复审规则），本条只负责验证分级与交付披露，不再重复审核流程；证据绑定细节见 `FE-GATE-003`，写入终态核对见 `FE-TEST-004`。分级交叉情形按实际影响取最高：例如只改样式但同时改变请求参数或可见状态语义，按 T2 而非 T1；只改内部计算且不改变任何可见输出与请求，按 T1。
 
 例如，用户先筛选甲，再筛选乙。让乙的响应先到，保存实际返回顺序。页面必须保留乙的结果。检查请求参数、可见行、选中项和后续导出。若只用拦截模拟乱序，结论限于前端的响应处理。
 
@@ -512,6 +516,18 @@ AI 编码工具在缺乏严格证据约束时，常见“乐观总结”幻觉�
 - **失败项（如有）**：`<无；或如实列出未解决失败及复现命令>`
 - **未验证项（如实披露）**：`<列出可能影响结论的未执行项及原因>`
 - **不适用项（如实标注）**：`<说明不适用的检查及理由>`
+```
+
+已填实的合格报告示例（数字为示意，实际报告须换成本轮实测值）：
+
+```markdown
+### 交付验证摘要
+
+- **验证等级与选择依据**：T2——改动筛选栏可见状态与请求参数，未涉及写入与权限。
+- **本次适用的验证项**：`npm run verify:rules` 退出码 0（122 条）；相关单测 14 项通过；真实浏览器中筛选甲→乙乱序放行，页面保留乙的结果，旧错误提示已清除。
+- **失败项**：无。
+- **未验证项**：真实读屏器未执行（无设备），仅核对了 role 与焦点顺序，不宣称读屏体验已验证。
+- **不适用项**：服务端终态回读不适用——本轮无写入。
 ```
 
 #### 反例
@@ -568,7 +584,7 @@ AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**�
    - 先读取目标根目录及子工程的 `package.json`、实际锁文件（`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` / `bun.lock`）以及 `engines` / `.nvmrc` / `packageManager`；
    - 严格沿用项目既定包管理器与脚本命令，**未经项目所有者明确批准不得新增第三方依赖、升级主版本或替换锁文件**。
 2. **核对框架主版本、编译配置与渲染边界**：
-   - 读取 `tsconfig*.json`、构建配置、Lint 配置与真实入口源码，明确项目所处框架及版本（如原生 TypeScript、React 19、Vue 3.5、Angular 22、Svelte 5、Next.js App Router、Nuxt 4、SvelteKit）、渲染模式（CSR / SSR / SSG）及浏览器基线；
+   - 读取 `tsconfig*.json`、构建配置、Lint 配置与真实入口源码，明确项目所处框架及版本（例如原生 TypeScript、React、Vue、Angular、Svelte、Next.js App Router、Nuxt、SvelteKit；具体版本一律以目标仓库锁定文件为准，此处不列版本号以免过期误导）、渲染模式（CSR / SSR / SSG）及浏览器基线；
    - 信息缺失时按保守兼容方式处理，禁止擅自假设目标环境为最高版本，亦不得在旧版或异构项目中套用不兼容的 API。
 3. **盘点并复用既有组件库、请求封装与设计变量**：
    - 改动 UI 或新增功能前，先检索仓库既有基础组件、表单控件、状态/API 封装与 CSS 自定义属性（design tokens）；
@@ -577,7 +593,7 @@ AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**�
 5. **守住工作区与指令文件边界**：
    - 优先阅读目标仓库的 `AGENTS.md` 与已配置的 Agent Skill 约束；改动前检查现有工作区差异，不覆盖或清理他人未提交代码。
 
-**未投用项目只维护当前基线。** 仅当用户明确确认尚未正式投用、原有数据可舍弃且无需支持旧版本时启用。未确认时遵守已有支持承诺。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。
+**未投用项目只维护当前基线（与 Step-0 分开的触发式约定）。** 启用前必须走确认流程：向项目所有者逐项确认尚未正式投用、原有数据可舍弃、无需支持旧版本，并记录确认结论；任一项未确认或答复含糊时不启用，遵守已有支持承诺与渐进演进（见 `FE-ARCH-002`）。误触发会删掉仍需保留的兼容与迁移路径，代价高，禁止凭“看起来还没上线”自行启用。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。
 
 - 直接修订当前需求、契约、模型、配置、初始化定义和种子，允许破坏性调整。一次更新所有受控调用方。删除只为旧版保留的入口、接口、字段、别名、配置、协议与解析、探测、兼容分支、双读双写、桥接、回退及运行时补结构逻辑。
 - 删除跨版本升级、迁移、回填、补录、接管、转换、旧数据校正及恢复旧结构的脚本、参数、命令、依赖和入口。同步清理各端、数据库、SDK、生成代码、示例、测试、夹具、模拟数据、模板、部署、CI、质量检查、打包和交付物。删除旧样本与跨版专项验收，禁止用改名、注释、空壳、废弃标记、开关或归档保留旧实现。
@@ -611,7 +627,8 @@ AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，�
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm, 0.75rem);
-  padding: var(--space-md, 1rem);
+  padding: var(--space-md);
+  /* 不带硬编码回退值：token 缺失应暴露为问题，而不是被回退色掩盖 */
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -648,7 +665,7 @@ export function renderCard(title: string): string {
 
 #### 依据与边界
 
-- OFFICIAL · Agent Skills Open Specification（2026-12-18）。Agent Skills 开放规范通过结构化 SKILL.md 元数据与 references/ 渐进披露机制引导智能体按需读取真实工作区上下文，强调先读取目标环境事实而非凭预训练印象盲目套模板。 Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。
+- OFFICIAL · Agent Skills Open Specification（2026-12-18）。Agent Skills 开放规范只支撑 SKILL.md 元数据与 references/ 渐进披露的文件组织方式；Step-0 环境核对的强制要求是凌霄版工程治理决策（见下一来源），不由该规范背书。 Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版 AI 协同强制条款（Step-0 环境核对）：在动笔编写或修改前端代码前核实目标工程真实配置与设计系统，是防止错套技术栈、破坏锁文件与拼凑平行样式体系的首要防线。 本条规范 AI 协同开发的准备与复用纪律，不限制项目所有者经正式技术评审后主动发起的框架升级或设计体系迁移。
 
 #### 人工评审要点
@@ -711,7 +728,7 @@ AI 界面生成最常见的质量陷阱是“第一眼好看，上手即崩”�
 <form id="tasks">
   <label for="term">任务名称</label>
   <input id="term" type="search" />
-  <button type="submit">查询</button>
+  <button type="submit" id="submit">查询</button>
   <button type="button" id="reset" hidden>清空筛选</button>
   <button type="button" id="retry" hidden>重试查询</button>
 </form>
@@ -726,19 +743,27 @@ function mountSearch(search) {
   const reset = document.querySelector('#reset');
   const retry = document.querySelector('#retry');
   const notice = document.querySelector('#notice');
+  const submit = document.querySelector('#submit');
   const list = document.querySelector('#matches');
   const lifetime = new AbortController();
   const options = { signal: lifetime.signal };
   let generation = 0;
   let active;
 
+  let inFlightQuery = null;
   async function run() {
+    const query = input.value.trim();
+    // 在途锁（同意图防重）：同一查询在途时重复提交/双击直接忽略，只发一次；
+    // 查询词已变化则新意图取代旧请求（abort + 代次守卫），不被锁挡住。
+    // 代次守卫只防迟到写回，不防重复发送，故两者都要。
+    if (inFlightQuery === query) return;
+    inFlightQuery = query;
+    submit.setAttribute('aria-busy', 'true');
     const mine = ++generation;
     active?.abort();
     active = new AbortController();
-    const query = input.value.trim();
     if (reset === document.activeElement || retry === document.activeElement) input.focus();
-    reset.hidden = retry.hidden = true;
+    retry.hidden = true;
     list.replaceChildren();
     notice.textContent = '正在查询…';
     try {
@@ -757,8 +782,16 @@ function mountSearch(search) {
           : '暂无任务';
     } catch {
       if (mine !== generation) return;
+      // 可恢复的查询失败用 role="status" 礼貌播报并保留重试入口；
+      // 阻断性失败（如提交被拒且无恢复路径）才用 role="alert"，按紧急程度区分
       notice.textContent = '查询失败，已保留输入，请重试';
       retry.hidden = false;
+      reset.hidden = !query; // 失败态保留清空筛选的恢复路径，不藏 reset
+    } finally {
+      if (mine === generation) {
+        inFlightQuery = null;
+        submit.removeAttribute('aria-busy');
+      }
     }
   }
 
@@ -844,7 +877,7 @@ function mountSearch(search) {
 
 #### 正文规定
 
-先列这次承诺的操作、数据来源及完成条件。沿可见控件追到表单默认行为、委托处理器或框架动作，再到项目客户端、接口契约、结果分支与可见反馈。标记样本、缓存、实时数据及其切换条件。缺接口时不要用样本填平故障。
+与相邻条的分工：`FE-AGT-003` 管界面五态与死按钮，`FE-TEST-004` 管写入终态的测试验收，本条管交付时逐项核对操作承诺是否真有结果。先列这次承诺的操作、数据来源及完成条件。沿可见控件追到表单默认行为、委托处理器或框架动作，再到项目客户端、接口契约、结果分支与可见反馈。标记样本、缓存、实时数据及其切换条件。缺接口时不要用样本填平故障。
 
 - 静态可证。完整路径只有本地成功提示、常量列表或硬编码文件名，且任务要求持久化或真实导出，可直接定位缺失环节。仅看按钮没有点击属性不能判死按钮。
 - 运行核验。保存后重新读目标版本，删除后核对正确对象与邻项，上传查附件归属和可用状态，导出读实际文件核对筛选范围、表头和行值。补测业务拒绝与结果未知。
@@ -902,9 +935,9 @@ function mountSearch(search) {
 
 #### 正文规定
 
-先记录最近的相似入口。核对组件 API、请求拦截、状态归属、主题变量及锁定版本支持的写法。发现平行客户端、第二个状态仓库、已废弃 API、新依赖或大面积无关改动时，逐项对照需求、既有实现和授权。无法证明必要性时不扩大范围。
+主从关系：改动前复用盘点以 `FE-AGT-002`（Step-0）为主条，消费者影响分析以 `FE-ARCH-004` 为主条；本条只管接受生成改动时的审查动作，不重复盘点流程。先记录最近的相似入口。核对组件 API、请求拦截、状态归属、主题变量及锁定版本支持的写法。发现平行客户端、第二个状态仓库、已废弃 API、新依赖或大面积无关改动时，逐项对照需求、既有实现和授权。无法证明必要性时不扩大范围。
 
-静态检查定位重复颜色、内联样式、整页裁剪和被绕开的组件。运行时用长译文、窄屏、键盘、深浅主题及相邻入口验证具体后果。人工判断信息层级、冗余卡片、徽章和文案是否干扰任务。记录能复现的遮挡、错误或规范偏差，单列审美建议。
+静态检查定位重复颜色、内联样式、整页裁剪和被绕开的组件：能用工具查的（重复色值、内联样式、被绕开的组件导入）用项目既有 lint/搜索定位并记录命令，整页裁剪与信息层级靠人工在窄屏与长译文下判定，报告中须注明每项是工具证据还是人工判断。运行时用长译文、窄屏、键盘、深浅主题及相邻入口验证具体后果。人工判断信息层级、冗余卡片、徽章和文案是否干扰任务。记录能复现的遮挡、错误或规范偏差，单列审美建议。
 
 #### 原因与典型错误后果
 
@@ -913,6 +946,10 @@ function mountSearch(search) {
 #### 正例
 
 ```text
+影响入口清单（示例）：
+- 库存列表筛选（本次改造）：复用既有查询客户端与抽屉
+- 调拨页筛选（相邻入口，未改）：回归取消/重开/回车次数
+- 公共按钮组件（被引用，未改）：核对默认行为未被本次改动改变
 改造范围：库存列表的移动筛选
 查到既有查询客户端和抽屉 → 复用权限处理与还焦逻辑
 对照：列表与调拨页分别检查长仓库名、取消、重开和回车次数
@@ -957,7 +994,7 @@ function mountSearch(search) {
 
 #### 正文规定
 
-审核默认只读，先确认基线、候选差异、支持范围、必过条件及授权环境。依据需求和已确认契约独立写预期，从真实入口设计一个正常对照和一个可推翻实现的反例。不要用当前函数算期望值。
+本条是审核流程的唯一出处（`FE-AGT-001` 只负责分级与披露并引用本条）。审核默认只读，先确认基线、候选差异、支持范围、必过条件及授权环境。依据需求和已确认契约独立写预期，从真实入口设计一个正常对照和一个可推翻实现的反例。不要用当前函数算期望值。
 
 按根因编号，附触发、位置、实际、预期、影响和关闭条件。区分实测缺陷、静态可证偏差、缺证与建议。尤其核对跳过用例、降低诊断、移除断言和未运行浏览器的声明。明确获准后再修，保留原例，回归原差异与影响入口。通过项只有在证据失效、相关变更或新反例出现时才重开。
 
@@ -971,7 +1008,7 @@ function mountSearch(search) {
 R1 · 候选 B · 列表恢复处理器
 对照：当前查询失败时可重试。反例：先查甲再查乙，乙成功后甲失败
 实测：乙被错误覆盖。预期：保留乙且没有过期提示
-关闭：重放两种顺序及甲乙甲，连同详情入口复验。未测读屏单列
+关闭：绑定候选 B 与复验环境（浏览器/数据版本写明），重放两种顺序及甲乙甲，连同详情入口复验；候选或环境变更后原关闭结论失效。未测读屏单列
 ```
 
 #### 反例
@@ -991,7 +1028,6 @@ R1 · 候选 B · 列表恢复处理器
 
 #### 依据与边界
 
-- OFFICIAL · W3C WAI — Evaluating Web Accessibility Overview（2026-12-18）。自动化工具不能独立证明完整的可访问性。 审核权限、编号和关闭条件由项目约定。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。先固定候选与独立预期，按根因集中反馈，避免改动候选后反推初审结果。 已授权的开发自查可以边查边修。
 
 #### 人工评审要点
@@ -1043,7 +1079,7 @@ verification:
     - unit
     - manual
   coverage: partial
-  coverageSummary: 'typescript-eslint 静态拦截未处理的浮动 Promise（含 void 场景），但无法判断业务回调中的空 catch 是否合理或异步错误是否已向用户提供可恢复反馈，因此如实标为 partial 并配套人工评审点。'
+  coverageSummary: 'typescript-eslint 静态拦截未处理的浮动 Promise（含 void 场景），但无法判断业务回调中的空 catch 是否合理或异步错误是否已向用户提供可恢复反馈，因此如实标为 partial 并配套人工评审点。targetPaths 仅列两个文件是路径受限的示例登记，实际作用域以 targetScopes 为准，路径受限本身须在 coverageSummary 中交代，不得让读者误以为已覆盖全部 app-ts。'
   checkers:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
@@ -1071,15 +1107,29 @@ export interface DerivedCheckerMapping {
   readonly ruleId: string;
   readonly tool: string;
   readonly ruleKey: string;
+  readonly configRef: string;
+  readonly severity: string;
+  readonly requireTypeInfo?: boolean;
+  readonly targetScopes: readonly string[];
+  readonly targetPaths?: readonly string[];
   readonly coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
 }
 
+// 派生时保留全部关键字段，禁止丢弃 configRef/severity/targetScopes 后再靠下游猜测
 export function extractCheckerMappings(
   rules: readonly {
     id: string;
     verification: {
       coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
-      checkers: readonly { tool: string; ruleKey: string }[];
+      checkers: readonly {
+        tool: string;
+        ruleKey: string;
+        configRef: string;
+        severity: string;
+        requireTypeInfo?: boolean;
+        targetScopes: readonly string[];
+        targetPaths?: readonly string[];
+      }[];
     };
   }[]
 ): DerivedCheckerMapping[] {
@@ -1088,6 +1138,11 @@ export function extractCheckerMappings(
       ruleId: rule.id,
       tool: chk.tool,
       ruleKey: chk.ruleKey,
+      configRef: chk.configRef,
+      severity: chk.severity,
+      requireTypeInfo: chk.requireTypeInfo,
+      targetScopes: chk.targetScopes,
+      targetPaths: chk.targetPaths,
       coverage: rule.verification.coverage
     }))
   );
@@ -1132,6 +1187,7 @@ const HARDCODED_GATE_RULES = [
 
 - **单元测试与源校验（`unit`）**：`tests/unit/handbook-validation.test.ts` 与 `scripts/lib/rule-validator.mjs` 强制检查 `static` 方法必须绑定非空 `checkers` 与 `fixtures`、`manual-only` 禁止声明 `checkers`、非全覆盖规则必须提供 `manualReviewPoints`，并校验派生矩阵与字典零漂移。
 - **人工评审边界（`manual`）**：自动化结构校验无法判断某条规则是否把应为 `partial` 的静态工具误标为 `full-for-scoped-condition`，该语义准确性必须通过代码评审把关。
+- **本条自身覆盖说明**：本条与 `FE-GATE-002` 标 `partial` 且 `checkers` 为空是合规的——其自动化证据来自单元测试（结构校验与负向篡改回归）而非静态检查器，`methods` 因此不含 `static`；`partial` 指仍有人工评审面，不是映射缺失。
 
 #### 依据与边界
 
@@ -1187,7 +1243,13 @@ const HARDCODED_GATE_RULES = [
 // 正例：生产路径有效配置核验 + 正反例精确诊断断言 + 遇错必返真实非零退出码
 import { ESLint } from 'eslint';
 
-export async function runAntiFalsificationGate(targetProdFile, violationFixtureFile) {
+export async function runAntiFalsificationGate(
+  targetProdFile,
+  compliantFixtureFile,
+  violationFixtureFile,
+  expected
+) {
+  // expected 由夹具登记表给出：{ ruleId, severity, count, lines, requiredOptions }，禁止只断言命中数大于零
   const eslint = new ESLint({ overrideConfigFile: 'eslint.config.mjs' });
   const failures = [];
 
@@ -1196,22 +1258,53 @@ export async function runAntiFalsificationGate(targetProdFile, violationFixtureF
     failures.push(`Production path unexpectedly ignored: ${targetProdFile}`);
   } else {
     const config = await eslint.calculateConfigForFile(targetProdFile);
-    const ruleEntry = config?.rules?.['no-unsafe-finally'];
+    const ruleEntry = config?.rules?.[expected.ruleId];
     const severity = Array.isArray(ruleEntry) ? ruleEntry[0] : ruleEntry;
     if (severity !== 2 && severity !== 'error') {
       failures.push(
-        `Expected no-unsafe-finally to be error on ${targetProdFile}, got ${String(severity)}`
+        `Expected ${expected.ruleId} to be error on ${targetProdFile}, got ${String(severity)}`
+      );
+    }
+    // 必需选项探针：有效配置中的选项必须与登记值精确相等，未被后续配置块覆盖
+    const effectiveOptions = Array.isArray(ruleEntry) ? ruleEntry.slice(1) : [];
+    if (JSON.stringify(effectiveOptions) !== JSON.stringify(expected.requiredOptions)) {
+      failures.push(
+        `Expected ${expected.ruleId} options ${JSON.stringify(expected.requiredOptions)} on ${targetProdFile}, got ${JSON.stringify(effectiveOptions)}`
       );
     }
   }
 
-  // 2. 验证反例夹具精确命中目标规则键且无意外诊断
-  const results = await eslint.lintFiles([violationFixtureFile]);
-  const messages = results.flatMap((r) => r.messages);
-  const matched = messages.filter((m) => m.ruleId === 'no-unsafe-finally' && m.severity === 2);
-  const unexpected = messages.filter((m) => m.ruleId !== 'no-unsafe-finally');
-  if (matched.length === 0 || unexpected.length > 0) {
-    failures.push(`Violation fixture diagnostic mismatch on ${violationFixtureFile}`);
+  // 2. 合规正例夹具必须零诊断，且不得因被忽略而看似零诊断
+  if (await eslint.isPathIgnored(compliantFixtureFile)) {
+    failures.push(`Compliant fixture unexpectedly ignored: ${compliantFixtureFile}`);
+  } else {
+    const okResults = await eslint.lintFiles([compliantFixtureFile]);
+    const okMessages = okResults.flatMap((r) => r.messages);
+    if (okMessages.length !== 0) {
+      failures.push(
+        `Compliant fixture must have zero diagnostics, got ${JSON.stringify(okMessages)}`
+      );
+    }
+  }
+
+  // 3. 反例夹具精确断言：规则键、级别、命中次数与行号全部相等，且无解析错误/意外诊断。
+  //    夹具被 ignores 排除时 lintFiles 返回空结果或带 ignored 标记，必须判失败而非放行。
+  if (await eslint.isPathIgnored(violationFixtureFile)) {
+    failures.push(`Violation fixture unexpectedly ignored: ${violationFixtureFile}`);
+  } else {
+    const results = await eslint.lintFiles([violationFixtureFile]);
+    const messages = results.flatMap((r) => r.messages);
+    const actual = messages.map((m) => ({ ruleId: m.ruleId, severity: m.severity, line: m.line }));
+    const wanted = expected.lines.map((line) => ({
+      ruleId: expected.ruleId,
+      severity: expected.severity,
+      line
+    }));
+    if (actual.length !== expected.count || JSON.stringify(actual) !== JSON.stringify(wanted)) {
+      failures.push(
+        `Violation fixture diagnostic mismatch on ${violationFixtureFile}: expected ${JSON.stringify(wanted)}, got ${JSON.stringify(actual)}`
+      );
+    }
   }
 
   if (failures.length > 0) {

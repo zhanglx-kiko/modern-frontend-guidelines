@@ -2,7 +2,7 @@
 
 **执行摘要** 保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约。
 
-> v0.1.0 · 【强制】 · Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.
+> v1.0.0 · 【强制】 · Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Vue 3.5+
 
@@ -18,7 +18,7 @@
 - 核对子组件是否修改了 props 的顶层字段或嵌套对象/数组字段（含 v-model 直接绑定到 props.xxx 属性的隐蔽违规）
 - 核对所有子向父通信是否通过显式类型化 defineEmits&lt;{ ... }&gt;()（或受控表单场景下的 defineModel()）声明，无未声明事件名
 
-**例外** 允许使用带显式 set 的可写 computed 代理归属明确的本地/模型状态，以及使用 Vue 3.5+ defineModel() 简化标准受控双向绑定，但不得借此绕过单向所有权。
+**例外** 按原条款逐项核对适用条件和审批要求。
 
 **关联规则** [FE-CMP-001](./FE-CMP-001.md)、[FE-CMP-002](./FE-CMP-002.md)、[FE-VUE-002](./FE-VUE-002.md)、[FE-VUE-004](./FE-VUE-004.md)
 

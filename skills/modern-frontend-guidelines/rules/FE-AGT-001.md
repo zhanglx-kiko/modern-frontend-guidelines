@@ -2,7 +2,7 @@
 
 **执行摘要** AI 交付必须区分已验证结果和未验证行为。
 
-> v0.1.0 · 【强制】 · Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
+> v1.0.0 · 【强制】 · Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
 
 **适用** 宿主 universal；阶段 delivery/test；语言 any
 
@@ -24,7 +24,7 @@ AI Coding Agent 在交付前端改动时，**必须如实区分已验证结果�
 - 核对适用验证范围是否按变更影响确定，列出对应实际命令与结果，且未把所有检查写成每轮必跑
 - 核对是否明确区分“已通过”“未通过”“未验证”“不适用”，没有把未运行项、跳过的用例、模板占位数字或计划中能力写成通过
 
-**例外** AI 交付真实性披露不允许例外；即使受限于环境无法运行某项检查，也必须如实标注为“未验证”并说明限制原因。
+**例外** AI 交付真实性披露不设例外（allowed=false）；以下 conditions 不是豁免，而是唯一合规的如实标注方式。即使受限于环境无法运行某项检查，也必须如实标注为“未验证”并说明限制原因。
 
 **关联规则** [FE-TEST-001](./FE-TEST-001.md)、[FE-A11Y-002](./FE-A11Y-002.md)
 

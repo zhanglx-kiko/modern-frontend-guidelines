@@ -2,7 +2,7 @@
 
 **执行摘要** 由使用方启动和释放模块资源。
 
-> v0.1.0 · 【推荐】 · Keep reusable module imports safe in every supported host. Allocate per-instance subscriptions on demand and provide a matching disposer.
+> v1.0.0 · 【推荐】 · Keep reusable module imports safe in every supported host. Allocate per-instance subscriptions on demand and provide a matching disposer.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 

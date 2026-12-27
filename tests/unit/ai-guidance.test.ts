@@ -180,9 +180,9 @@ describe('impact and mandatory rule coverage', () => {
     expect(batch).not.toContain('必读正文');
   });
   it('marks incomplete recommendation and reference excerpts without flagging complete short bodies', () => {
-    const incompleteRecommendation = card('FE-ENG-002');
+    const incompleteRecommendation = card('FE-ARCH-001');
     expect(incompleteRecommendation).toContain('**摘录未收全**');
-    expect(incompleteRecommendation).toContain('打开[FE-ENG-002 原条款]');
+    expect(incompleteRecommendation).toContain('打开[FE-ARCH-001 原条款]');
 
     const completeRecommendation = card('FE-CMP-004');
     expect(completeRecommendation).toContain('## 正文规定');
@@ -232,7 +232,7 @@ describe('standalone instructions and task prompts', () => {
     );
     const card = read('skills/modern-frontend-guidelines/rules/FE-API-001.md');
     const check = (text: string) =>
-      validateRuleCard(text, { id: 'FE-API-001', level: '强制' }, '0.1.0', '06-api-async.md');
+      validateRuleCard(text, { id: 'FE-API-001', level: '强制' }, '1.0.0', '06-api-async.md');
     expect(check(card)).toEqual([]);
     expect(check(card.replace('#fe-api-001', '#fe-api-002'))).toContainEqual(
       expect.stringContaining('anchor')
@@ -287,6 +287,12 @@ describe('standalone instructions and task prompts', () => {
     expect(lookupTerms('SvelteKit', '$state')).toContain('rules/FE-SVELTE-001.md');
     expect(lookupTerms('next', 'request')).not.toContain('rules/FE-SSR-002.md');
     expect(lookup('行索引错位').split('\n')[0]).toContain('rules/FE-CMP-003.md');
+    // Short generic terms must not hit keyboard/noUncheckedIndexedAccess noise.
+    expect(lookup('key').split('\n').slice(0, 2).join('\n')).toContain('rules/FE-CMP-003.md');
+    expect(lookup('key')).not.toContain('rules/FE-CSS-007.md');
+    expect(lookupTerms('key', 'index').split('\n').slice(0, 2).join('\n')).toContain(
+      'rules/FE-CMP-003.md'
+    );
     expect(
       lookupTerms('props', '草稿', 'defineModel').split('\n').slice(0, 3).join('\n')
     ).toContain('rules/FE-CMP-004.md');
@@ -365,7 +371,7 @@ describe('standalone instructions and task prompts', () => {
         detailPathBase: string;
       }>;
     };
-    expect(router.handbookVersion).toBe('0.1.0');
+    expect(router.handbookVersion).toBe('1.0.0');
     expect(router.totalRules).toBe(ids.size);
     expect(router.rules).toHaveLength(ids.size);
     expect(new Set(router.rules.map((rule) => rule.id))).toEqual(ids);

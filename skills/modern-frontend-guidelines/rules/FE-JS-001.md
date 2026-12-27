@@ -2,7 +2,7 @@
 
 **执行摘要** 防止 finally 中的控制流覆盖既有执行结果。
 
-> v0.1.0 · 【强制】 · Avoid control flow statements whose abrupt completion escapes a finally block and overwrites try/catch return values or exceptions, understanding the exact boundary between ECMA-262 completion semantics, engineering prohibition, and ESLint 10.17.0 no-unsafe-finally.
+> v1.0.0 · 【强制】 · Avoid control flow statements whose abrupt completion escapes a finally block and overwrites try/catch return values or exceptions, understanding the exact boundary between ECMA-262 completion semantics, engineering prohibition, and ESLint 10.17.0 no-unsafe-finally.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 
@@ -17,6 +17,7 @@
    - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；
    - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；
    - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。
+4. 清理逻辑一律抽离为独立的无外泄异常函数再由 `finally` 调用，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
 
 ## 验证方法
 
@@ -26,7 +27,7 @@
 - 确认 finally 调用的清理辅助函数在运行期不会意外抛出未捕获异常覆盖 try/catch 的原始业务异常
 - 理解 ESLint 10.17.0 对内嵌 try/catch 中 throw 的保守拦截行为，避免在 finally 内编写复杂嵌套异常流
 
-**例外** 会导致非正常完成记录逃出 finally 块的 return、throw 及外层 break/continue 不允许例外；仅作用于 finally 内部局部作用域的嵌套函数 return 或内部循环正常结束的 break/continue 不会改变外层 finally 完成类型，不违反本条核心要求。
+**例外** 会导致非正常完成记录逃出 finally 块的 return、throw 及外层 break/continue 不设例外（allowed=false）；以下 conditions 不是豁免，而是本就不改变外层 finally 完成类型的合法局部控制流。
 
 **关联规则** [FE-TS-001](./FE-TS-001.md)、[FE-ASYNC-001](./FE-ASYNC-001.md)、[FE-JS-007](./FE-JS-007.md)
 

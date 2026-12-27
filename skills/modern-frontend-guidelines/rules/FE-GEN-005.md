@@ -2,7 +2,7 @@
 
 **执行摘要** 关键前置条件缺失时停止操作并区分原因。
 
-> v0.1.0 · 【强制】 · Keep unresolved, denied and allowed states distinct before consequential actions. Never let a missing field authorize a write.
+> v1.0.0 · 【强制】 · Keep unresolved, denied and allowed states distinct before consequential actions. Never let a missing field authorize a write.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

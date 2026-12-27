@@ -2,7 +2,7 @@
 
 **执行摘要** 把行导航与独立操作分开，区分事件传播和默认行为。
 
-> v0.1.0 · 【强制】 · Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.
+> v1.0.0 · 【强制】 · Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 html/javascript/typescript (HTML Living Standard)
 

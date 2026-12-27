@@ -2,7 +2,7 @@
 
 **执行摘要** 把地址、请求和页面状态的裁决分开。
 
-> v0.1.0 · 【推荐】 · Give route parsing, response validation and visible state transitions explicit owners across navigation and refresh.
+> v1.0.0 · 【推荐】 · Give route parsing, response validation and visible state transitions explicit owners across navigation and refresh.
 
 **适用** 宿主 browser/node/universal；阶段 authoring；语言 any
 
@@ -18,7 +18,7 @@
 
 人工评审 · 仅人工评审
 
-- 画出谁可改写地址、谁能提交结果，排查重复请求与回写循环。
+- 画出地址/请求/页面状态各自的裁决方，复测直接打开、刷新、后退恢复与旧请求失效
 
 **例外** 短暂的未提交搜索词可以只留在组件。
 

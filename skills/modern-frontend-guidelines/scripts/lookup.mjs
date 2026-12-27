@@ -115,13 +115,19 @@ if (process.argv[2] === '--spec') {
     );
     const scores = terms.map((t) => {
       const partialWords = t === 'next' ? words.filter((word) => !word.includes('next')) : words;
+      // ASCII terms must match on a word boundary so short generic terms
+      // (key/index/props) do not hit keyboard/noUncheckedIndexedAccess.
+      const boundary = /^[a-z0-9]+$/.test(t) ? new RegExp(`(?<![a-z0-9])${t}(?![a-z0-9])`) : null;
+      const partial = boundary
+        ? partialWords.some((w) => boundary.test(w))
+        : partialWords.some((w) => w.includes(t));
       return id.toLowerCase() === t
         ? 100
         : literals.includes(t)
           ? 10
           : words.includes(t)
             ? 6
-            : partialWords.some((w) => w.includes(t))
+            : partial
               ? 1
               : 0;
     });
@@ -132,6 +138,7 @@ if (process.argv[2] === '--spec') {
       .join(', ');
     hits.push({
       score,
+      levelRank: level === '强制' ? 0 : level === '推荐' ? 1 : 2,
       line: [
         `rules/${id}.md`,
         level,
@@ -143,7 +150,7 @@ if (process.argv[2] === '--spec') {
       ].join(' | ')
     });
   }
-  hits.sort((a, b) => b.score - a.score);
+  hits.sort((a, b) => b.score - a.score || a.levelRank - b.levelRank);
   for (const hit of hits.slice(0, 6)) console.log(hit.line);
   if (!hits.length) console.log('No matches. Try another specific signal or ID.');
   else if (hits.length > 6) console.log(`Showing 6 of ${hits.length}. Refine the query.`);

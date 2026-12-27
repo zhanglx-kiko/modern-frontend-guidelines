@@ -2,7 +2,7 @@
 
 **执行摘要** 让独立审核、授权修复与复验各有依据。
 
-> v0.1.0 · 【强制】 · Review the specified candidate in read-only mode, reproduce the cause and retest authorized fixes against the original expectations.
+> v1.0.0 · 【强制】 · Review the specified candidate in read-only mode, reproduce the cause and retest authorized fixes against the original expectations.
 
 **适用** 宿主 universal/browser/node；阶段 authoring/test/delivery；语言 any
 
@@ -10,7 +10,7 @@
 
 ## 正文规定
 
-审核默认只读，先确认基线、候选差异、支持范围、必过条件及授权环境。依据需求和已确认契约独立写预期，从真实入口设计一个正常对照和一个可推翻实现的反例。不要用当前函数算期望值。
+本条是审核流程的唯一出处（`FE-AGT-001` 只负责分级与披露并引用本条）。审核默认只读，先确认基线、候选差异、支持范围、必过条件及授权环境。依据需求和已确认契约独立写预期，从真实入口设计一个正常对照和一个可推翻实现的反例。不要用当前函数算期望值。
 
 按根因编号，附触发、位置、实际、预期、影响和关闭条件。区分实测缺陷、静态可证偏差、缺证与建议。尤其核对跳过用例、降低诊断、移除断言和未运行浏览器的声明。明确获准后再修，保留原例，回归原差异与影响入口。通过项只有在证据失效、相关变更或新反例出现时才重开。
 

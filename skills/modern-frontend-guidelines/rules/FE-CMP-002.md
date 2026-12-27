@@ -2,7 +2,7 @@
 
 **执行摘要** 保持组件单一职责与单向数据流契约，优先复用既有基础组件。
 
-> v0.1.0 · 【推荐】 · Design components around a single clear responsibility with explicit unidirectional input/output contracts, never mutate parent-owned props in place, and reuse existing base UI components before introducing parallel wrappers.
+> v1.0.0 · 【推荐】 · Design components around a single clear responsibility with explicit unidirectional input/output contracts, never mutate parent-owned props in place, and reuse existing base UI components before introducing parallel wrappers.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 typescript/javascript/html
 

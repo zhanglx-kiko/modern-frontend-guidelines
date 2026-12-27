@@ -2,7 +2,7 @@
 
 **执行摘要** 乐观更新要能撤回自己的改动，保留未知结果。
 
-> v0.1.0 · 【推荐】 · Keep confirmed data separate from pending intent. Revert only the rejected operation and reconcile unknown outcomes before retrying.
+> v1.0.0 · 【推荐】 · Keep confirmed data separate from pending intent. Revert only the rejected operation and reconcile unknown outcomes before retrying.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 
@@ -12,7 +12,7 @@
 
 需要即时反馈且错误可恢复时，可以将待确认意图叠加到权威快照上。明确显示等待状态。确认时采用服务端回执，明确拒绝时只撤回对应操作。缺少决定性结果时标记待核对，查证前不要自行宣告失败或重复写入。
 
-同一对象的操作可串行处理。确需并发时，要约定顺序和冲突处理，基于新的确认快照重新应用仍有效的意图。不能用较早请求的整份列表备份覆盖当前状态。
+同一对象的操作可串行处理。确需并发时，要约定顺序和冲突处理，基于新的确认快照重新应用仍有效的意图：最小判定规则是——意图的目标字段未被新确认值改动、且意图仍基于当前确认版本时可重应用；目标字段已被他人改动或版本已推进则停下让用户确认，不得自动重放。不能用较早请求的整份列表备份覆盖当前状态。
 
 ## 验证方法
 

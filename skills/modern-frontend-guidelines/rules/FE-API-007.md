@@ -2,7 +2,7 @@
 
 **执行摘要** 上传按文件跟踪，区分传输、处理与可用。
 
-> v0.1.0 · 【强制】 · Give each upload an identity independent of its filename. Wait for server acceptance, handle cancellation and verify that the final object can actually be used.
+> v1.0.0 · 【强制】 · Give each upload an identity independent of its filename. Wait for server acceptance, handle cancellation and verify that the final object can actually be used.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/javascript/typescript
 
@@ -10,7 +10,7 @@
 
 ## 正文规定
 
-为每个待传文件分配本地项标识和当前尝试标识。展示排队、传输、服务端处理和可用状态。失败分清可修正、可续传与需核实。禁止用文件名作为唯一键，也不能把读完本地文件或发送进度到达 100% 当成已可用。
+为每个待传文件分配本地项标识和当前尝试标识。展示排队、传输、服务端处理和可用状态。传输进度实现手段须写明：`fetch` 上传进度支持有限，需要真实进度时用 `XMLHttpRequest` 的 upload progress 或流式请求体（并探测支持）；不支持时降级为不确定进度指示，不得伪造百分比。失败分清可修正、可续传与需核实。禁止用文件名作为唯一键，也不能把读完本地文件或发送进度到达 100% 当成已可用。
 
 - 对浏览器原生 `FormData` 直交 `fetch` 的请求，让浏览器生成包含边界的 `Content-Type`。复用 JSON 请求封装时检查它没有强制写入默认 JSON 请求头。
 - 仅凭 `202` 或已收齐分片不能确认入库。保存任务号，按截止时间、退避和取消约定查询，直到取得匹配的文件标识与可用状态。提交业务表单时重新核对附件归属。

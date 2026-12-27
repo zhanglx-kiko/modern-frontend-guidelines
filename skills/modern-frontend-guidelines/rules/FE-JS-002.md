@@ -2,7 +2,7 @@
 
 **执行摘要** 默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错。
 
-> v0.1.0 · 【强制】 · Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons. Handle concurrent Promise failures explicitly.
+> v1.0.0 · 【强制】 · Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons. Handle concurrent Promise failures explicitly.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 
@@ -11,6 +11,8 @@
 **必读正文** 原条款另有列表要求。执行或审核前必须提取[FE-JS-002 原条款](../references/02-javascript-typescript.md#fe-js-002)的「正文规定」，逐项核对。请在 Skill 根目录运行 `node scripts/lookup.mjs --spec FE-JS-002`。
 
 ## 执行要求摘录
+
+本条含三部分：严格相等、Promise 并发组合、禁止静默吞错，评审须逐项核对。
 
 **按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。
 

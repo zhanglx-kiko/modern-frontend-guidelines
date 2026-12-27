@@ -2,7 +2,7 @@
 
 **执行摘要** 按内容选择 Flex 或 Grid，先验证最长的那一行。
 
-> v0.1.0 · 【推荐】 · Wrap independent controls with Flexbox and align shared tracks with Grid. Preserve distinguishing text when translations or identifiers grow.
+> v1.0.0 · 【推荐】 · Wrap independent controls with Flexbox and align shared tracks with Grid. Preserve distinguishing text when translations or identifiers grow.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime/test；语言 css (Flexbox 1 / Grid 2)；浏览器 示例使用 CSS min() 与逻辑尺寸属性，须核对目标浏览器
 

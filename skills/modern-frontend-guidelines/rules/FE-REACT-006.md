@@ -2,7 +2,7 @@
 
 **执行摘要** 为慢组件使用 memo 前核对重新渲染的原因。
 
-> v0.1.0 · 【参考】 · Measure a representative interaction and compare render costs. Include function props in custom comparisons to avoid stale event closures.
+> v1.0.0 · 【参考】 · Measure a representative interaction and compare render costs. Include function props in custom comparisons to avoid stale event closures.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 

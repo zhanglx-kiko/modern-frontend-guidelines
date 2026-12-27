@@ -2,7 +2,7 @@
 
 **执行摘要** 使用可控 Promise 构造稳定的异步时序测试。
 
-> v0.1.0 · 【参考】 · Reference pattern using a minimal deferred Promise helper wired into a controllable loader to drive production controllers deterministically in unit tests, while recognizing trade-offs with fake timers and Playwright network interception.
+> v1.0.0 · 【参考】 · Reference pattern using a minimal deferred Promise helper wired into a controllable loader to drive production controllers deterministically in unit tests, while recognizing trade-offs with fake timers and Playwright network interception.
 
 **适用** 宿主 node/browser/universal；阶段 test；语言 typescript/javascript (ES2022+ / TypeScript 6.0 (strict))
 

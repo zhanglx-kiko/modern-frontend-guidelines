@@ -2,7 +2,7 @@
 
 **执行摘要** 让首屏关键资源尽早被发现，延后屏外开销。
 
-> v0.1.0 · 【推荐】 · Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load.
+> v1.0.0 · 【推荐】 · Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime；语言 html/css/javascript/typescript
 
@@ -10,15 +10,17 @@
 
 ## 正文规定
 
-先从目标设备的性能记录确定最大内容元素。首屏主图让浏览器从初始 HTML 发现，提供尺寸和匹配布局的候选图。不要给它加 `loading="lazy"`。只有请求确实被延迟时再提高优先级。屏外图可以按接近视口的时间加载。
+先从目标设备的性能记录确定最大内容元素。首屏主图让浏览器从初始 HTML 发现，提供尺寸和匹配布局的候选图。不要给它加 `loading="lazy"`。当实测发现 LCP 图发现过晚或优先级被低估时，用 `fetchpriority="high"` 提高优先级（与 `FE-PERF-002` 同一判据）；不要给多张图同时高优先级争用带宽。CSS 背景图作 LCP 时浏览器发现更晚，应改为初始 HTML 中的图片元素，或用带 `imagesrcset`/`imagesizes` 的 preload 提前发现。屏外图可以按接近视口的时间加载。
 
-检查关键字重的发现时间、回退字体宽度和替换时的换行。预加载只给本页会用、请求参数匹配的关键资源。推迟无关统计与非首屏脚本，同时检查同意策略和初始化顺序。
+检查关键字重的发现时间、回退字体宽度和替换时的换行。字体预加载须同时写对 `crossorigin`（字体请求默认跨源模式，缺失会重复下载）、`type`，并用 `font-display` 与 `size-adjust` 等指标匹配控制替换跳动。预加载只给本页会用、请求参数匹配的关键资源。脚本按语义区分：`defer` 保序延后、`async` 不保序、模块脚本默认延后，阻塞脚本只留给真正首屏必需者；推迟无关统计与非首屏脚本，同时检查同意策略和初始化顺序。
 
 ## 验证方法
 
 人工评审 · 仅人工评审
 
-- 记录首屏元素、设备和请求瀑布，对照资源失败时的可读性。
+- 记录首屏元素、设备和请求瀑布，核对 LCP 资源发现时间与优先级，对照资源失败时的可读性。
+- 核对字体预加载的 crossorigin/type 是否匹配实际请求，替换前后布局是否跳动。
+- 核对脚本 defer/async/module 选择与同意策略、初始化顺序是否一致，非首屏脚本是否已推迟。
 
 **例外** 纯文本首屏不需要虚构关键图片。
 

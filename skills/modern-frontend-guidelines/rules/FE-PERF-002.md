@@ -2,7 +2,7 @@
 
 **执行摘要** 使用 Core Web Vitals 区分现场数据与实验室测量并按量化瓶颈优化。
 
-> v0.1.0 · 【参考】 · Use Core Web Vitals (LCP, INP—which replaced FID—and CLS) as structured UX performance metrics, strictly distinguish real-user field data (RUM) from Lighthouse/lab runs, and optimize measured rendering and resource bottlenecks instead of guessing.
+> v1.0.0 · 【参考】 · Use Core Web Vitals (LCP, INP—which replaced FID—and CLS) as structured UX performance metrics, strictly distinguish real-user field data (RUM) from Lighthouse/lab runs, and optimize measured rendering and resource bottlenecks instead of guessing.
 
 **适用** 宿主 browser；阶段 authoring/build/ssr/client-runtime/delivery；语言 html/css/javascript/typescript；浏览器 支持 PerformanceObserver 与现代加载/渲染指标采集的浏览器；具体指标在各引擎中的支持深度须以实测为准
 

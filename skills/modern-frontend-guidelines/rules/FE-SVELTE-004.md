@@ -2,7 +2,7 @@
 
 **执行摘要** 只给允许父子同步编辑的 Svelte 属性声明 $bindable。
 
-> v0.1.0 · 【推荐】 · Expose a narrow bindable value for an input. Keep cancellation separate from submitted state and send explicit commands through callbacks.
+> v1.0.0 · 【推荐】 · Expose a narrow bindable value for an input. Keep cancellation separate from submitted state and send explicit commands through callbacks.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Svelte 5.x
 

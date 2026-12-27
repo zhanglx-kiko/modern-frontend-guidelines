@@ -2,7 +2,7 @@
 
 **执行摘要** 普通业务表单中的按钮必须明确声明操作类型。
 
-> v0.1.0 · 【强制】 · Always declare an explicit type ("submit", "button", or "reset") on every &lt;button&gt; associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules.
+> v1.0.0 · 【强制】 · Always declare an explicit type ("submit", "button", or "reset") on every &lt;button&gt; associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules.
 
 **适用** 宿主 browser；阶段 authoring/ssr/client-runtime；语言 html/typescript/javascript (HTML Living Standard)；浏览器 所有现代浏览器（基于 WHATWG HTML 4.10.6 标准行为）
 

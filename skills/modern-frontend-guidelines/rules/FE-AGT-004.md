@@ -2,7 +2,7 @@
 
 **执行摘要** 逐个追踪真实动作、数据来源和完成凭据。
 
-> v0.1.0 · 【强制】 · Trace each promised action through the real client, response contract and independent result. Identify simulated data and uncertain writes.
+> v1.0.0 · 【强制】 · Trace each promised action through the real client, response contract and independent result. Identify simulated data and uncertain writes.
 
 **适用** 宿主 universal/browser/node；阶段 authoring/test/delivery；语言 any
 
@@ -10,7 +10,7 @@
 
 ## 正文规定
 
-先列这次承诺的操作、数据来源及完成条件。沿可见控件追到表单默认行为、委托处理器或框架动作，再到项目客户端、接口契约、结果分支与可见反馈。标记样本、缓存、实时数据及其切换条件。缺接口时不要用样本填平故障。
+与相邻条的分工：`FE-AGT-003` 管界面五态与死按钮，`FE-TEST-004` 管写入终态的测试验收，本条管交付时逐项核对操作承诺是否真有结果。先列这次承诺的操作、数据来源及完成条件。沿可见控件追到表单默认行为、委托处理器或框架动作，再到项目客户端、接口契约、结果分支与可见反馈。标记样本、缓存、实时数据及其切换条件。缺接口时不要用样本填平故障。
 
 - 静态可证。完整路径只有本地成功提示、常量列表或硬编码文件名，且任务要求持久化或真实导出，可直接定位缺失环节。仅看按钮没有点击属性不能判死按钮。
 - 运行核验。保存后重新读目标版本，删除后核对正确对象与邻项，上传查附件归属和可用状态，导出读实际文件核对筛选范围、表头和行值。补测业务拒绝与结果未知。

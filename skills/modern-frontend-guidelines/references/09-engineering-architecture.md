@@ -2,12 +2,12 @@
 
 # 16-17 前端工程环境、依赖治理与大型项目架构
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **8** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **8** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-ENG-001` | 【强制】 | 16 | 锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装 | 人工评审 |
-| `FE-ENG-002` | 【推荐】 | 16 | 明确构建编译目标、运行时能力与环境变量边界并审慎引入第三方依赖 | 人工评审 |
+| `FE-ENG-002` | 【推荐】 | 16 | 明确构建编译目标、运行时能力与环境变量边界 | 人工评审 |
 | `FE-ENG-003` | 【推荐】 | 16 | 按实际安装边界评估依赖和升级 | 人工评审 |
 | `FE-ENG-004` | 【强制】 | 16 | 从最终部署清单核对环境值和源码映射 | 人工评审 |
 | `FE-ARCH-001` | 【推荐】 | 17 | 明确领域模块边界、单向依赖与稳定公共导出入口 | 人工评审 |
@@ -30,11 +30,11 @@
 #### 正文规定
 
 1. **锁定受支持的 Node.js LTS 与包管理器兼容范围**：
-   - 必须在 `package.json` 的 `engines.node`（并可配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 范围，且该范围须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
+   - 必须在 `package.json` 的 `engines.node` 与 `engines.npm`（或所选包管理器的等效约束，并配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 与包管理器范围；`packageManager` 只是声明，CI 须启用 Corepack 并校验实际运行的包管理器版本与声明一致，且该范围须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
    - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的运行时或未来破坏性主版本被默认放行。
 2. **提交并维护单一权威锁文件**：
    - 每个独立安装的工程根目录必须且只能提交一份与所选包管理器匹配的权威锁文件（`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 或 `bun.lock` 之一）；
-   - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`（面向外部发布且不承载应用构建的纯库包仅在遵循特定策略时另行评估）。
+   - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`。面向外部发布的纯库包同样提交锁文件供自身 CI 可复现验证，对外兼容范围由 `engines` 并集表达，不得以纯库为由不提交锁文件。
 3. **通过干净安装命令保障可复现构建**：
    - CI/CD 流水线、发布构建以及跨机器复现环境必须使用严格遵循锁文件且不改写锁文件的干净安装命令（如 `npm ci`、`pnpm install --frozen-lockfile`、`yarn install --immutable`）；
    - 当 `package.json` 与锁文件不同步时，必须让安装步骤直接报错并修复，而不是在 CI 中静默重新解析依赖树。
@@ -54,7 +54,7 @@
 
 #### 正例
 
-下列片段分别展示清单和安装作业。完整项目还需定义 `verify` 脚本。`packageManager` 是声明，流水线应另核实际运行的 npm 版本和 Node 路径。
+下列片段分别展示清单和安装作业。完整项目还需定义 `verify` 脚本。`packageManager` 是声明，流水线已启用 Corepack 并校验实际 npm 版本与声明一致。
 
 ```json
 {
@@ -63,7 +63,8 @@
   "type": "module",
   "packageManager": "npm@11.21.3",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^24.15.0",
+    "npm": "^11.21.3"
   },
   "devDependencies": {
     "eslint": "10.17.0",
@@ -86,6 +87,10 @@ jobs:
         with:
           node-version: '24.24.0'
           cache: npm
+      - name: Enable Corepack and verify actual package manager version
+        run: |
+          corepack enable
+          test "$(npm --version)" = "11.21.3"
       - name: Clean install strictly from package-lock.json
         run: npm ci
       - name: Run full verification gate
@@ -147,13 +152,13 @@ npm install --legacy-peer-deps
 
 <a id="fe-eng-002"></a>
 
-### FE-ENG-002【推荐】明确构建编译目标、运行时能力与环境变量边界并审慎引入第三方依赖
+### FE-ENG-002【推荐】明确构建编译目标、运行时能力与环境变量边界
 
-- **English**: Separate build targets, runtime capabilities, and env boundaries while governing third-party dependencies
-- **Summary**: Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, keep server secrets out of public client build env vars, and evaluate necessity, license, and maintenance health before adding dependencies.
+- **English**: Separate build targets, runtime capabilities, and env boundaries
+- **Summary**: Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, and keep server secrets out of public client build env vars. Dependency evaluation is governed by FE-ENG-003.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / delivery；语言：typescript / javascript / css / any；浏览器说明：Baseline Widely Available（能力评估参考；语法编译目标不等于实机多浏览器验证）；场景：浏览器兼容基线声明、构建目标配置与运行时 Web API 降级策略；客户端公开构建变量与服务端敏感配置隔离；新增第三方前端依赖的必要性、许可证与供应链维护评审
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-ENG-001`、`FE-PERF-001`、`FE-SEC-002`
+- **关联规则**：`FE-ENG-001`、`FE-ENG-003`、`FE-PERF-001`、`FE-SEC-002`
 
 #### 正文规定
 
@@ -164,9 +169,7 @@ npm install --legacy-peer-deps
 2. **严守客户端公开环境变量与服务端凭据边界**：
    - 公开前缀环境变量的下发时机必须按框架核对，不能把所有机制一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 通过 `defineEnvVars` 声明 `public: true` 的变量，再从 `$app/env/public` 读取，`static: true` 在构建时内联，默认动态变量在应用运行时读取；**无论何时下发，只允许存放非敏感的公开配置**（如公开 API 根路径、公开站点标识、功能开关）；
    - 严禁将第三方私有 API Key、签名密钥、管理员 Token 或内部数据库连接信息通过客户端公开变量下发，亦不得在源码中硬编码默认密钥兜底；敏感调用必须由受控服务端或 BFF 代理完成。
-3. **审慎引入并持续治理第三方依赖**：
-   - 新增第三方 npm 包前，优先核实原生 Web/ES 标准能力或项目既有模块是否已能简洁满足需求；
-   - 确需引入时，必须核查四项要素并在变更说明中留痕：**必要性与可替代性**、**开源许可证与本项目兼容性**（警惕强传染性或未声明许可的包）、**维护活跃度与安全响应记录**、**传递依赖深度及客户端包体积影响**。
+3. **第三方依赖评估见主条 FE-ENG-003**：新增/升级依赖的必要性、许可、维护、安装脚本、传递依赖与包体评估统一按 FE-ENG-003 执行并留痕，本条不重复规定，避免两处维护漂移。
 
 #### 原因与典型错误后果
 
@@ -191,14 +194,19 @@ export function readPublicConfig(env: Record<string, string | undefined>): Publi
   } catch {
     throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
   }
-  if ((parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') || !parsedUrl.hostname) {
+  if (
+    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||
+    !parsedUrl.hostname ||
+    parsedUrl.username ||
+    parsedUrl.password
+  ) {
     throw new Error('Missing or invalid public config: VITE_API_BASE_URL');
   }
   const rawEnv = env.VITE_APP_ENV ?? 'development';
   if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {
     throw new Error(`Unsupported VITE_APP_ENV value: ${rawEnv}`);
   }
-  return { apiBaseUrl, appEnv: rawEnv };
+  return { apiBaseUrl: parsedUrl.href, appEnv: rawEnv }; // 返回规范化值，不透传原始字符串
 }
 
 // 2. 运行时特性检测：不依赖 build.target 猜测浏览器必然具备某项运行时 API
@@ -260,15 +268,15 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 - TOOL · Vite · Env Variables and Modes（2026-12-25）。Vite 官方文档说明，VITE_\* 环境变量会在构建时替换进客户端源码，只有公开值可以使用该前缀。 仅适用于 Vite 的 import.meta.env 注入机制；不能据此推断其他框架的配置下发时机。
 - FRAMEWORK · Next.js · Environment Variables（2026-12-25）。Next.js 官方文档说明，NEXT_PUBLIC_\* 变量在 next build 时被内联到浏览器 JavaScript，未带该前缀的变量只在服务端可用。 仅适用于 Next.js App Router 的环境变量机制；运行时服务端配置仍须通过服务端代码按需下发。
 - FRAMEWORK · Nuxt · Runtime Config（2026-12-25）。Nuxt 4 Runtime Config 将 runtimeConfig.public 作为客户端可见配置，并允许符合命名规则的 NUXT_PUBLIC_\* 环境变量在服务端运行时覆盖已声明值。 服务端运行时下发与预渲染静态文件不同；预渲染后客户端收到的公开值不能随静态文件部署环境自动改变。
-- FRAMEWORK · SvelteKit · Environment Variables（2026-12-25）。SvelteKit 3 官方环境变量指南使用 @sveltejs/kit/env 的 defineEnvVars 显式声明变量，只有 public: true 的变量可通过 $app/env/public 读取；static: true 在构建时内联，默认动态变量在应用运行时读取。 适用于锁定的 SvelteKit 3.x；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版构建与依赖治理建议：严格区分语法编译目标、运行时 API 能力与实测范围，严禁向客户端公开环境变量注入服务端密钥，并在引入新依赖前审查用途必要性、开源许可与维护状态。 本条属于【推荐】级工程实践；具体支持的浏览器清单、组织许可白名单与敏感配置扫描策略应结合项目安全合规基线执行。
+- FRAMEWORK · SvelteKit · Environment Variables（2026-12-25）。SvelteKit 3 官方环境变量指南使用 @sveltejs/kit/env 的 defineEnvVars 显式声明变量，只有 public: true 的变量可通过 $app/env/public 读取；static: true 在构建时内联，默认动态变量在应用运行时读取。 适用于锁定的 SvelteKit 3.x（defineEnvVars 等版本细节未在线核验，框架升级时须按新版本官方文档复核失效）；$env/static/public 与 $env/dynamic/public 在 SvelteKit 3 已弃用、在 SvelteKit 4 移除，不得作为 SvelteKit 3 的推荐路径。公开变量仍不得包含秘密。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版构建治理建议：严格区分语法编译目标、运行时 API 能力与实测范围，严禁向客户端公开环境变量注入服务端密钥。依赖引入评估的主条为 FE-ENG-003，本条只保留交叉引用。 本条属于【推荐】级工程实践；具体支持的浏览器清单、组织许可白名单与敏感配置扫描策略应结合项目安全合规基线执行。
 
 #### 人工评审要点
 
 - 核对构建配置（如 vite.config.ts 的 build.target、tsconfig.json 的 target/lib、browserslist）与对外文档口径，确认未将语法转译目标误述为多浏览器实机已验证或已自动补齐全部运行时 polyfill
 - 核对使用尚未达到 Baseline Widely Available 的 Web API 时，是否实施特性检测、降级回退或显式 polyfill 决策
-- 核对带客户端暴露前缀的环境变量（如 VITE_*、NEXT_PUBLIC_*、NUXT_PUBLIC_*、PUBLIC_*）仅包含可公开配置，不含密钥、私密令牌、数据库地址或内部签名凭据
-- 核对新增第三方依赖均给出不可替代用途、开源许可证类型（与本项目许可兼容）、传递依赖与包体影响及近期维护状态评估
+- 核对带客户端暴露前缀的环境变量（Vite 的 VITE_*、Next.js 的 NEXT_PUBLIC_*、Nuxt 的 NUXT_PUBLIC_*、SvelteKit 的 PUBLIC_*）仅包含可公开配置，不含密钥、私密令牌、数据库地址或内部签名凭据
+- 核对新增第三方依赖已按主条 FE-ENG-003 完成评估留痕（本条不重复核查其细项）
 
 ---
 
@@ -280,7 +288,7 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 - **Summary**: Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.
 - **适用作用域**：宿主：node；阶段：authoring / build / test / delivery；语言：any；场景：新引入日期库、UI 套件、构建插件或升级框架
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-ENG-001`、`FE-SEC-006`、`FE-ARCH-001`
+- **关联规则**：`FE-ENG-001`、`FE-ENG-002`、`FE-SEC-006`、`FE-ARCH-001`
 
 #### 正文规定
 
@@ -295,9 +303,15 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 #### 正例
 
 ```text
-需求：在已有金额栏按语言显示币种
-试验：复用项目格式化器，核对零值、负数、不同小数位
+依赖评估记录（可填写模板，新增/升级时逐项留痕）
+需求与缺口：已有金额栏按语言显示币种；现有格式化器缺离线汇率
+候选与来源：<包名@版本 / 官方仓库>；替代方案：复用现有格式化器
+许可：<许可证>，传递依赖许可 <清单>，随产物分发义务 <结论>
+维护与安全：最近发布 <日期>，安全公告响应 <记录>，安装脚本 <有/无及内容>
+影响：传递依赖新增 <n> 个，增量包体 <KB>，同伴依赖 <范围>，锁文件 diff <链接>
+试验：零值、负数、不同小数位对照通过；干净安装零冲突
 决定：保留现有依赖。若新增离线汇率需求，单独评估数据来源和许可
+退出：撤回方式与可恢复的已知可用组合 <说明>
 ```
 
 #### 反例
@@ -320,11 +334,14 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 
 - OFFICIAL · Node.js · Releases（2026-12-18）。Node 的生产支持周期应按发布表核对。 不按版本奇偶推断所有未来发布的维护期限。
 - OFFICIAL · npm CLI Documentation — npm ci（2026-12-18）。npm ci 根据现有清单与锁安装。 安装成功不能证明运行兼容或分发许可。
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。新增依赖前核对维护和退出成本，在实际消费者验证升级。 独立工具实验可先在隔离环境比较候选。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。本条为依赖治理主条（FE-ENG-002 只保留引用）：新增依赖前核对维护和退出成本，在实际消费者验证升级。许可、安装脚本、维护状态等要求为 LX 工程决策，来源登记尚无许可/供应链类条目，补登记前不得冒充外部规范。 独立工具实验可先在隔离环境比较候选。
 
 #### 人工评审要点
 
-- 逐项解释锁文件变更与许可处置，核实有可恢复的构建组合。
+- 核对必要性：现有平台能力/已装包为何不够，候选的官方来源与可替代性
+- 核对许可与分发：许可证类型、传递依赖许可、随产物交付的代码/图标/字体义务
+- 核对维护与安全：维护活跃度、安全公告响应、安装脚本、运行时与同伴依赖
+- 核对影响与退出：传递依赖深度、增量包体、锁文件 diff 逐项解释、可恢复的已知可用组合
 
 ---
 
@@ -342,7 +359,7 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 
 记录执行命令、模式、变量来自构建还是运行环境及其消费者。解析布尔、数字与枚举，必需值缺失或非法时明确失败。切换服务器环境不会改写已经内联的客户端常量。同包跨环境部署时检查运行时公开配置的加载顺序、缓存和版本。
 
-按分发策略分别列出页面、分块、静态资源和 Source Map。私有映射与实际构建标识对应，留在受控符号化通道，核对公开清单、旧缓存及直接访问结果。禁止以删掉引用注释作为保密依据。
+按分发策略分别列出页面、分块、静态资源和 Source Map。私有映射与实际构建标识对应，留在受控符号化通道，核对公开清单、旧缓存及直接访问结果。禁止以删掉引用注释作为保密依据；另核对映射的 `sourcesContent` 是否夹带未获准分发的源码原文。
 
 #### 原因与典型错误后果
 
@@ -351,6 +368,7 @@ export async function sendSignedAudit(payload: unknown): Promise<void> {
 #### 正例
 
 ```ts
+// 本例开关为必需项：缺失或非法即失败。可选开关应另给显式默认值分支，不得共用此函数静默兜底。
 function parseFeature(value: string | undefined): boolean {
   if (value === 'true') return true;
   if (value === 'false') return false;
@@ -382,7 +400,7 @@ const enabled = Boolean('false');
 
 #### 人工评审要点
 
-- 审查构建标识、公开文件、缓存更新和符号化权限。
+- 逐项核对公开清单与私有映射清单、构建标识对应关系、旧缓存与直接访问结果、sourcesContent 是否夹带源码
 
 ---
 
@@ -409,8 +427,8 @@ const enabled = Boolean('false');
 3. **禁止跨模块深层内部路径耦合**：
    - 外部模块消费目标能力时，必须且只能从目标模块的公共导出入口导入，**禁止通过深层相对路径穿透访问对方内部目录**（例如 `../../../orders/internal/price-cache.js`）。
 4. **禁止循环依赖并控制桶文件副作用**：
-   - 严禁模块间形成 `A -> B -> A` 的循环导入；当多个领域模块需要共享接口类型或校验逻辑时，应将共享契约下沉至共同依赖的基础契约模块；
-   - 公共导出入口优先使用显式具名导出（`export { ... }` / `export type { ... }`），避免将含顶层副作用的模块或整套重型依赖无差别 `export *` 塞入巨型单一桶文件，以免拖慢热更新并破坏 Tree-Shaking。
+   - 严禁模块间形成运行期 `A -> B -> A` 循环导入；纯类型循环（双向均为 `import type`、编译后无运行期边）可豁免，但须在评审中标明且不得混入值导入，任一方向出现值导入即按运行期循环处理。当多个领域模块需要共享接口类型或校验逻辑时，应将共享契约下沉至共同依赖的基础契约模块；
+   - 公共导出入口优先使用显式具名导出（`export { ... }` / `export type { ... }`），避免将含顶层副作用的模块或整套重型依赖无差别 `export *` 塞入巨型单一桶文件；`export *` 是否破坏 Tree-Shaking 取决于模块副作用声明与打包器处理，不得一概断言，须以产物分析为准，拖慢热更新与暴露内部 API 的风险则始终存在。
 
 #### 原因与典型错误后果
 
@@ -468,14 +486,14 @@ export function inspectOrderTotal(orderId: string): string {
 
 #### 依据与边界
 
-- INDUSTRY · Google TypeScript Style Guide（2026-12-18）。Google TypeScript Style Guide（业界风格参考）倡导收窄模块导出面、明确公共 API 边界并保持清晰的导入依赖结构，以降低跨模块耦合与重构成本。 Google TypeScript Style Guide 属于企业工程风格指南（INDUSTRY），绝不冒充 ECMAScript 或 TypeScript 语言标准；领域分层约束与禁止跨模块深层内部耦合的具体治理口径由凌霄版工程实践确立。
+- INDUSTRY · Google TypeScript Style Guide（2026-12-18）。Google TypeScript Style Guide 仅作风格参考（收窄导出面、明确公共 API 边界）；领域分层与禁止深层导入的治理口径为 LX 决策，该来源不直接支撑分层禁令。 Google TypeScript Style Guide 属于企业工程风格指南（INDUSTRY），绝不冒充 ECMAScript 或 TypeScript 语言标准；领域分层约束与禁止跨模块深层内部耦合的具体治理口径由凌霄版工程实践确立。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版前端架构治理建议：以清晰的领域归属、单向分层依赖与受控公共导出入口隔离内部实现细节，防止跨模块深层相对路径穿透与运行期循环依赖蔓延。 本条为【推荐】级架构原则，不强制规定单一固定目录命名模板（如强制叫 features 或 domains），团队可按框架生态选择贴合的分层命名，只要边界清晰且依赖方向可核查。
 
 #### 人工评审要点
 
 - 核对跨领域模块的 import 路径仅指向目标模块的稳定公共入口（如模块 index 导出或 package.json 的 exports 子路径），未穿透访问对方 internal/、private/ 或深层内部文件
 - 核对依赖方向保持单向（应用装配层 -> 业务领域层 -> 共享基础/契约层），共享基础层不存在反向导入特定业务领域代码的情况
-- 核对模块之间不存在运行期循环引用（A -> B -> A），跨模块共享的数据模型与常量已下沉至独立的公共契约模块
+- 核对模块之间不存在运行期循环引用（A -> B -> A）；纯 import type 双向循环须标明且无值导入混入，共享数据模型与常量已下沉至独立的公共契约模块
 - 核对公共入口优先采用显式具名导出且无意外顶层副作用，避免无节制 export * 暴露内部辅助实现或破坏 Tree-Shaking
 
 ---
@@ -495,14 +513,14 @@ export function inspectOrderTotal(orderId: string): string {
 1. **按真实复用与发布边界选择最轻量的仓型拓扑**：
    - **单一独立工程**：单个业务应用且无对外发包或多端复用需求时，优先使用单根 `package.json` 配合清晰的内部模块分层（见 `FE-ARCH-001`），避免过早引入多层包编排；
    - **Workspace（Monorepo）**：当多个前端应用共享同一套设计系统、接口契约或基础工具库，且需要原子化跨包修改、统一工具链版本与联调验收时，优先使用包管理器原生 Workspace 能力统一管理；
-   - **独立子工程隔离**：当同一仓库内并存框架主版本冲突、TypeScript 或编译器插件 peer 范围互斥、或生命周期截然不同的子系统（如新版应用与待下线遗留后台）时，应通过独立目录、独立 `package.json` 与独立权威锁文件隔离安装与构建，**严禁把冲突依赖硬塞进同一根依赖树**。
+   - **独立子工程隔离**：当同一仓库内并存框架主版本冲突、TypeScript 或编译器插件 peer 范围互斥、或生命周期截然不同的子系统（如新版应用与待下线遗留后台）时，建议通过独立目录、独立 `package.json` 与独立权威锁文件隔离安装与构建，避免把冲突依赖硬塞进同一根依赖树（本条为参考级，强装参数禁令见 FE-ENG-001）。
 2. **存量架构改造优先渐进演进而非盲目重写**：
    - 面对高业务复杂度或持续迭代的存量前端项目，优先按路由入口、业务垂直切片或独立组件边界实施渐进替换（绞杀者模式），保证每个阶段都有真实可运行产物、自动化回归基线与明确回滚路径；
-   - 在未盘清隐性业务规则与等价验收用例前，慎做冻结业务需求数月的大爆炸式整体重写。
+   - 在未盘清隐性业务规则与等价验收用例前，建议避免冻结业务需求数月的大爆炸式整体重写。
 3. **沉淀清晰的架构决策边界**：
    - 仓型调整或引入独立隔离目录时，应在架构文档中注明各子工程的职责归属、各自验证命令、共享契约方式以及临时隔离目录的最终退出条件。
 
-**接手时用一条可回退路径试拆。** 先画出筛选条件从路由到请求再到列表的传递过程，固定旧入口的地址、请求和错误恢复行为。先替换内部解析函数，保留公开调用约定。目录重组与行为改变分开评审。
+目录重组与行为改变建议分开评审；筛选条件从路由到请求再到列表的状态归属试拆见 FE-ARCH-003，不在本条重复。
 
 #### 原因与典型错误后果
 
@@ -511,6 +529,8 @@ export function inspectOrderTotal(orderId: string): string {
 - **无基线推倒重写**：旧系统里沉淀了大量边缘业务判断和历史兼容逻辑，脱离渐进交付的大规模重写常在漫长开发周期中与持续变化的新需求脱节，最终难以切换或上线后爆发大面积回归。
 
 #### 正例
+
+各 workspace 必须自带 `verify` 脚本，缺失即失败（不用 `--if-present` 静默跳过，与 FE-GATE-002 防假绿一致）；遗留子工程的 `npm ci` 重装与验证拆开执行，重装成本与破坏性（重建依赖目录）单独安排，不在每次验证时重装。
 
 ```json
 {
@@ -526,8 +546,8 @@ export function inspectOrderTotal(orderId: string): string {
     "apps/merchant-portal"
   ],
   "scripts": {
-    "verify:workspace": "npm run verify --workspaces --if-present",
-    "verify:legacy": "npm --prefix legacy-admin ci && npm --prefix legacy-admin run verify"
+    "verify:workspace": "npm run verify --workspaces",
+    "verify:legacy": "npm --prefix legacy-admin run verify"
   }
 }
 ```
@@ -616,6 +636,8 @@ commerce-platform/
 
 #### 正例
 
+流程文本为设计示意、非可运行代码；地址解析函数由项目实现，旧请求失效机制按 FE-ASYNC-001 的代次守卫。
+
 ```text
 从第 4 页主动改筛选 → 一次写入新条件与第 1 页 → 按新地址查询
 浏览器后退 → 解析原条件与第 4 页 → 只读恢复，旧请求失效
@@ -639,11 +661,11 @@ commerce-platform/
 
 #### 依据与边界
 
-- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按动作明确状态归属，使直接打开、导航和浏览器历史遵循同一解释。 短暂的未提交搜索词可以只留在组件。
+- LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。按动作明确状态归属，使直接打开、导航和浏览器历史遵循同一解释。本条为纯 LX 决策，来源登记尚无 History/URL 规范条目，补登记前不得冒充平台规范。 短暂的未提交搜索词可以只留在组件。
 
 #### 人工评审要点
 
-- 画出谁可改写地址、谁能提交结果，排查重复请求与回写循环。
+- 画出地址/请求/页面状态各自的裁决方，复测直接打开、刷新、后退恢复与旧请求失效
 
 ---
 
@@ -661,7 +683,7 @@ commerce-platform/
 
 从真实调用方列出输入、事件时机、插槽约束、受控状态、可访问名称、焦点恢复和主题变量。只抽取稳定的共同语义，把订单审批、会员冻结等领域决定留给调用者。避免按页面名堆布尔开关。
 
-修改默认行为前找出显式传参与依赖默认值的调用方。选一个常规和一个异常入口做对照，再按影响覆盖余下调用方。发生破坏性变化时明确切换范围、撤回办法与旧入口退出条件。
+修改默认行为前全量盘点调用方（显式传参与依赖默认值的都要列出，抽样不能替代盘点）；行为验证时选一个常规和一个异常入口做对照，再按影响覆盖余下调用方。发生破坏性变化时明确切换范围、撤回办法与旧入口退出条件。
 
 #### 原因与典型错误后果
 
@@ -670,9 +692,14 @@ commerce-platform/
 #### 正例
 
 ```text
-确认框负责打开、关闭、键盘与还焦
-订单页提供提交动作和失败信息
-列表页在删除成功且原按钮消失时提供下一行或列表标题作为落点
+消费者契约清单（变更前逐项填写）
+组件：确认框；负责打开、关闭、键盘与还焦（APG Dialog 模式）
+输入/事件：open、onConfirm、onCancel 的时机与载荷；插槽约束
+状态语义：受控/非受控、可访问名称、主题变量作用域
+消费者：订单页（提交动作与失败信息）、列表页（删除后原按钮消失时
+  提供下一行或列表标题作为还焦落点）、抽屉内嵌套入口
+默认行为变更：全量调用方名单（含依赖默认值的）+ 常规/异常对照验证
+撤回：切换范围、旧入口退出条件
 ```
 
 #### 反例
@@ -693,10 +720,12 @@ commerce-platform/
 
 #### 依据与边界
 
+- OFFICIAL · W3C WAI-ARIA APG — Dialog (Modal) Pattern（2026-12-18）。APG Dialog 模式规定模态弹窗的键盘交互、焦点进入与还焦等消费者可见行为，支撑焦点恢复类契约。 只支撑弹窗类契约，嵌套弹窗与触发器被移除时的落点仍由消费者约定。
+- STANDARD · WHATWG HTML Living Standard — The dialog element（2026-12-18）。原生 dialog/showModal 的聚焦与关闭行为是弹窗契约的平台基础。 平台行为不决定业务关闭路径与还焦落点。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。公共契约包含键盘、焦点、状态语义与样式作用域，按消费入口分步验证。 单一业务入口优先局部实现。
 
 #### 人工评审要点
 
-- 核对所有消费者和默认行为的差异，说明回退为何能保留业务状态。
+- 全量盘点消费者（含依赖默认值的），对照常规与异常入口验证焦点、名称与状态语义
 
 ---

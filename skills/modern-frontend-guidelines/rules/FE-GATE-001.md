@@ -2,7 +2,7 @@
 
 **执行摘要** 自动化检查器映射必须由唯一事实源驱动并如实标注覆盖程度。
 
-> v0.1.0 · 【强制】 · Derive automated linter and quality-gate checker mappings directly from the authoritative handbook metadata, forbid maintaining parallel unverified mapping tables, and honestly label coverage boundaries without equating tool configuration presence to full rule enforcement.
+> v1.0.0 · 【强制】 · Derive automated linter and quality-gate checker mappings directly from the authoritative handbook metadata, forbid maintaining parallel unverified mapping tables, and honestly label coverage boundaries without equating tool configuration presence to full rule enforcement.
 
 **适用** 宿主 node/universal；阶段 build/test/delivery；语言 any
 
@@ -18,7 +18,7 @@
 - 核对所有 coverage 为 partial 或 manual-only 的规则均给出具体可执行的 manualReviewPoints，写清自动化漏检面及人工核查要点
 - 核对工具基础预设附带启用的常规卫生规则未与正式手册映射条款混算入自动覆盖统计
 
-**例外** 自动化检查器映射的唯一事实源原则与覆盖程度如实标注不允许例外；允许条款因客观技术限制声明为 manual-only 或 partial，但严禁虚标覆盖度或维护脱节的平行映射表。
+**例外** 自动化检查器映射的唯一事实源原则与覆盖程度如实标注不设例外（allowed=false）；以下 conditions 不是豁免，而是唯一合规的如实标注方式。严禁虚标覆盖度或维护脱节的平行映射表。
 
 **关联规则** [FE-GATE-002](./FE-GATE-002.md)、[FE-AGT-001](./FE-AGT-001.md)
 

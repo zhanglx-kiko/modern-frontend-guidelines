@@ -2,7 +2,7 @@
 
 **执行摘要** 让表格选中项跟随业务记录，明确批量操作范围。
 
-> v0.1.0 · 【强制】 · Keep selected IDs stable through sorting. Tell users whether they selected the current page or all matches and verify the final target set before acting.
+> v1.0.0 · 【强制】 · Keep selected IDs stable through sorting. Tell users whether they selected the current page or all matches and verify the final target set before acting.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/javascript
 

@@ -2,13 +2,13 @@
 
 # 14-15 浏览器性能、资源生命周期与前端安全编码
 
-> 本切片由《现代前端开发手册（凌霄版）v0.1.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **11** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **11** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |
 | `FE-PERF-001` | 【推荐】 | 14 | 依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强 | 人工评审 |
 | `FE-PERF-002` | 【参考】 | 14 | 使用 Core Web Vitals 区分现场数据与实验室测量并按量化瓶颈优化 | 人工评审 |
-| `FE-PERF-003` | 【强制】 | 14 | 事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放 | 人工评审 |
+| `FE-PERF-003` | 【强制】 | 14 | 长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放 | 人工评审 |
 | `FE-PERF-004` | 【推荐】 | 14 | 让首屏关键资源尽早被发现，延后屏外开销 | 人工评审 |
 | `FE-PERF-005` | 【参考】 | 14 | 把输入延迟追到长任务、列表渲染或模块加载 | 人工评审 |
 | `FE-SEC-001` | 【强制】 | 15 | 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点 | 人工评审 |
@@ -28,7 +28,7 @@
 - **Summary**: Evaluate Web platform APIs and CSS features against Web Platform Baseline and project browser baselines, apply capability detection and progressive enhancement for newer features, and never equate build syntax targets with real-browser runtime compatibility.
 - **适用作用域**：宿主：browser；阶段：authoring / build / client-runtime / delivery；语言：html / css / javascript / typescript；浏览器说明：以项目明确登记的目标浏览器基线与 Web Platform Baseline（Widely Available / Newly Available）口径为准；场景：引入现代 CSS 属性、DOM/Web API 或运行时能力前的兼容性判定；基于特性探测的渐进增强、轻量化回退与构建目标口径管理
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-CSS-001`、`FE-ENG-002`
+- **关联规则**：`FE-AGT-001`、`FE-CSS-001`、`FE-ENG-002`
 
 #### 正文规定
 
@@ -37,9 +37,9 @@
    - 默认优先采用处于 **Baseline Widely Available** 阶段的 Web 平台特性；若业务需要引入 **Newly Available** 或部分引擎尚未普及的特性，必须先核对目标受众占比并提供可控回退方案。
 2. **使用特性探测与渐进增强，避免 User-Agent 嗅探**：
    - CSS 层优先利用“先写基础回退声明、再写增强声明”的连续不同值回退（参见 `FE-CSS-001`）或 `@supports (...)` 条件规则实现渐进增强；
-   - JavaScript/TypeScript 层应通过运行时特性探测（如 `typeof AbortSignal?.timeout === 'function'`、`'IntersectionObserver' in window`）决定是否启用新 API，严禁靠正则解析 `navigator.userAgent` 猜测引擎能力。
+   - JavaScript/TypeScript 层应通过运行时特性探测（如 `typeof AbortSignal?.timeout === 'function'`、`'IntersectionObserver' in window`）决定是否启用新 API，严禁靠正则解析 `navigator.userAgent` 猜测引擎能力。例外仅限无探测手段的引擎 bug 规避与纯统计场景：须登记 bug 的引擎/版本范围、为何无法探测、以及何时移除该分支；统计用途不得反过来决定功能可用性。
 3. **严禁将构建语法目标等同于运行期兼容与实机结论**：
-   - `tsconfig.json` 的 `target` 与 Vite/esbuild/Babel 的 `build.target` 主要控制语法降级，**不会自动为旧浏览器补齐缺失的运行时 Web API 或 CSS 特性**；
+   - `tsconfig.json` 的 `target` 与 Vite/esbuild/Babel 的 `build.target` 默认只控制语法降级，**不会自动补齐缺失的运行时 Web API 或 CSS 特性**；Babel preset-env `useBuiltIns`/core-js、Vite legacy 插件等确实能注入 polyfill，但须显式配置并逐项核对覆盖了哪些 API，未配置就不得假设已补齐；
    - 打包构建成功仅说明语法符合构建工具目标，严禁据此宣称已兼容目标列表中所有浏览器版本，必须与实际在对应引擎完成的测试范围严格区分。
 4. **避免为极少数旧环境向全量用户下发重型垫片**：
    - 当某增强特性可通过轻量降级满足核心功能时，优先采用渐进增强而非无条件打包庞大的全局 polyfill，防止拖慢现代浏览器首屏解析与执行性能。
@@ -69,9 +69,15 @@
   gap: 1rem;
 }
 
+/* @supports 只证明该声明可解析；要启用容器查询，须把查询条件一并写进探测 */
 @supports (container-type: inline-size) {
   .card-shell {
     container-type: inline-size;
+  }
+  @container (min-width: 30rem) {
+    .card-shell .card-title {
+      font-size: 1.25rem;
+    }
   }
 }
 ```
@@ -135,6 +141,8 @@ export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
 #### 依据与边界
 
 - OFFICIAL · web.dev — Web Platform Baseline（2026-12-18）。Web Platform Baseline 定义了主流核心浏览器引擎（Chrome、Edge、Firefox、Safari）跨引擎支持状态：Newly Available 表示全部核心引擎最新稳定版已支持，Widely Available 表示进入全引擎支持后已稳定普及超过 30 个月，可用于客观评估 Web 平台特性的通用可用性。 Baseline 反映跨主流核心引擎的通用普及阶段，不能代替项目真实用户设备分布核查（如受控内网旧内核或嵌入式 WebView），且构建配置中的语法 target 并不等同于运行时 polyfill 覆盖或真机实测结果。
+- STANDARD · WHATWG DOM Living Standard — AbortSignal（2026-12-18）。AbortSignal.timeout 的可用性须运行时探测，不支持时以 AbortController 加定时器回退。 探测写法与回退策略为凌霄版工程要求。
+- STANDARD · W3C CSS Values and Units Level 4（2026-12-18）。dvh 等动态视口单位须以 vh 回退声明打底，旧引擎忽略不认识的声明而保留回退值。 回退顺序与 @supports 探测范围为凌霄版工程要求。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版要求工程团队区分“编译/打包语法目标”“运行时 Web API 与 CSS 支持”及“实机浏览器验证结论”，禁止仅凭 build 通过就对外宣称多浏览器兼容。 本条为【推荐】级兼容治理实践；具体采用的 Baseline 年份或浏览器版本下限由各项目依据受众数据明确登记。
 
 #### 人工评审要点
@@ -159,14 +167,14 @@ export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
 
 1. **围绕 Core Web Vitals 建立结构化体验视角**：
    - **加载体验（LCP，Largest Contentful Paint）**：关注视口内最大可见内容元素渲染完成时间（官方良好阈值 `<= 2.5s`）；
-   - **交互响应（INP，Interaction to Next Paint）**：关注用户整个页面停留周期内点击、轻触与按键交互到下一帧视觉绘制完成的延迟（官方良好阈值 `<= 200ms`；**`INP` 已正式取代历史指标 `FID`**，不再以仅测首次输入的 `FID` 作为交互响应主指标）；
+   - **交互响应（INP，Interaction to Next Paint）**：关注用户整个页面停留周期内点击、轻触与按键交互到下一帧视觉绘制完成的延迟，取近最差值（交互较多时剔除少量离群最差值，而非简单取最大值；官方良好阈值 `<= 200ms`；**`INP` 已正式取代历史指标 `FID`**，不再以仅测首次输入的 `FID` 作为交互响应主指标）；
    - **视觉稳定性（CLS，Cumulative Layout Shift）**：取意外布局偏移得分最高的会话窗口。相邻偏移间隔小于 1 秒，窗口最长 5 秒（官方良好阈值 `<= 0.1`）。
 2. **严格区分现场数据（RUM）与实验室测量（Lab）**：
    - **真实用户现场数据（Field Data / RUM）**采集自真实用户的设备、网络与完整交互路径，按移动端、桌面端分别以第 75 百分位（`p75`）评估，是衡量线上真实体验的最终依据；
    - **实验室测量（Lab Data，如 Lighthouse、Chrome DevTools Performance 限速模拟）**运行在固定受控环境，适合在开发和回归阶段复现并剖析瓶颈，但受模拟脚本覆盖有限影响，无法完整反映真实多步交互下的 `INP` 与真实用户长尾网络表现；
    - 严禁把开发机上的一次 Lighthouse 高分等同于线上用户体验达标。
 3. **按量化瓶颈优先优化渲染与资源加载**：
-   - **优化 LCP**：确保首屏核心图片与关键样式可尽早发现，**不要给首屏 LCP 主图添加 `loading="lazy"`**，按需使用 `fetchpriority="high"` 与精简阻塞渲染脚本；
+   - **优化 LCP**：确保首屏核心图片与关键样式可尽早发现，**不要给首屏 LCP 主图添加 `loading="lazy"`**，当实测发现 LCP 图发现过晚或优先级被低估时使用 `fetchpriority="high"`（与 `FE-PERF-004` 同一判据），并精简阻塞渲染脚本；
    - **优化 CLS**：为图片、视频、图表占位容器及异步加载卡片显式声明 `width` / `height` 或 CSS `aspect-ratio`，避免异步内容在已有文本上方无预留空间地突然插入；
    - **优化 INP**：拆解交互回调中的同步长任务、减少单次输入引发的同步强制回流（layout thrashing）和大面积无效重渲染，让关键视觉反馈尽早进入下一帧绘制。
 
@@ -187,7 +195,6 @@ export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
   alt="现代前端工程架构总览图"
   width="1200"
   height="630"
-  decoding="async"
   fetchpriority="high"
 />
 
@@ -208,30 +215,36 @@ export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
  */
 export function scheduleDeferredWork<T>(
   items: readonly T[],
-  batchSize: number,
   processItem: (item: T) => void,
-  signal: AbortSignal
+  signal: AbortSignal,
+  budgetMs = 8
 ): void {
   let index = 0;
 
   const runChunk = (): void => {
     if (signal.aborted) return;
-    const end = Math.min(index + batchSize, items.length);
-    for (; index < end; index += 1) {
+    // 按时间预算切分而非条数：单条再慢也只超出一项，不会因 batchSize 过大形成长任务
+    const deadline = performance.now() + budgetMs;
+    while (index < items.length && performance.now() < deadline) {
       const current = items[index];
+      index += 1;
       if (current !== undefined) {
         processItem(current);
       }
     }
-    if (index < items.length) {
+    if (index < items.length && !signal.aborted) {
       globalThis.setTimeout(runChunk, 0);
     }
   };
 
+  // 双 rAF：单个 rAF 回调在绘制前执行，同步跑首批恰恰推迟这一帧；
+  // 等第二帧回调时上一帧状态已绘制，再开始分片（或用 scheduler.yield/setTimeout 让出，见 FE-PERF-005）
   globalThis.requestAnimationFrame(() => {
-    if (!signal.aborted) {
-      runChunk();
-    }
+    globalThis.requestAnimationFrame(() => {
+      if (!signal.aborted) {
+        runChunk();
+      }
+    });
   });
 }
 ```
@@ -272,6 +285,7 @@ export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: s
 
 - OFFICIAL · web.dev · Cumulative Layout Shift（2026-12-18）。CLS 取会话窗口中最大的意外布局偏移分数。 单次实验室记录不能推断现场分位数。
 - OFFICIAL · web.dev — Web Vitals (LCP, INP, CLS)（2026-12-18）。web.dev Core Web Vitals 官方文档定义了三项核心用户体验指标：LCP（最大内容绘制，良好 &lt;= 2.5s）、INP（下次绘制交互延迟，良好 &lt;= 200ms，已正式取代旧指标 FID）与 CLS（累积布局偏移，良好 &lt;= 0.1），并明确了真实用户现场数据（RUM / p75）与实验室测量（Lighthouse 等）的职责差异。 Core Web Vitals 是业界广泛采用的官方用户体验度量基准，而非 W3C 强制标准；实验室单次跑分不能反映真实用户的网络波动、低端设备性能以及完整页面生命周期交互（尤其是 INP）。
+- OFFICIAL · web.dev · Optimize LCP（2026-12-18）。LCP 优化专项：资源发现与优先级决定 LCP 元素渲染时机，fetchpriority 用于纠正发现过晚或优先级被低估。 INP 近最差值口径以 Core Web Vitals 文档为准，本仓无 INP 专项来源登记。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将本条定为【参考】级实践，强调先量化再优化、优先解决真实瓶颈，杜绝脱离测量数据的盲目微优化或将本地高分当作线上性能承诺。 作为【参考】级条款，不得默认设为阻塞所有前端仓库合并的僵化跑分门禁；团队应结合业务形态设定切合实际的监控与预算。
 
 #### 人工评审要点
@@ -284,10 +298,10 @@ export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: s
 
 <a id="fe-perf-003"></a>
 
-### FE-PERF-003【强制】事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放
+### FE-PERF-003【强制】长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放
 
 - **English**: Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit
-- **Summary**: Require every global or cross-node event listener, timer, Web Observer, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks.
+- **Summary**: Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / client-runtime / test；语言：typescript / javascript（ES2022+）；浏览器说明：支持 AbortController、AbortSignal 及 addEventListener signal 选项的现代浏览器与 Node.js 运行时；场景：window/document 全局事件监听、定时器、ResizeObserver/IntersectionObserver/MutationObserver 生命周期管理；组件卸载、路由切换与控制器销毁时的在途异步请求中止与僵尸回调防护
 - **验证与门禁**：人工评审（仅人工评审）
 - **关联规则**：`FE-API-008`、`FE-ASYNC-001`、`FE-REACT-003`、`FE-VUE-002`、`FE-ANG-002`、`FE-SVELTE-002`
@@ -297,10 +311,10 @@ export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: s
 凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：
 
 1. **事件监听器对称解绑**：
-   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；
+   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；
    - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。
 2. **定时器与动画帧显式取消**：
-   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；
+   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄（短命局部定时器——作用域结束前必然触发且不持有跨视图引用——不在本条范围）并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；
    - 递归式 `setTimeout` 或帧循环在回调入口必须检查销毁/中止标记，防止清理调用后再次续排下一次任务。
 3. **Observer 与长连接彻底断开**：
    - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；
@@ -332,6 +346,7 @@ export interface LiveMonitorOptions {
   pollIntervalMs: number;
   onResize: (width: number) => void;
   onData: (payload: unknown) => void;
+  onError: (error: unknown) => void;
 }
 
 /**
@@ -342,17 +357,23 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
   const { signal } = lifecycle;
   let disposed = false;
 
+  // 请求代次守卫（FE-ASYNC-001）：轮询重叠时只允许最新一轮写回，旧响应不得覆盖新数据
+  let generation = 0;
   const refresh = async (): Promise<void> => {
     if (signal.aborted) return;
+    const mine = ++generation;
     try {
       const response = await fetch(options.endpoint, { signal });
-      if (!response.ok || signal.aborted) return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload: unknown = await response.json();
-      if (!signal.aborted) {
+      if (!signal.aborted && mine === generation) {
         options.onData(payload);
       }
-    } catch {
-      if (signal.aborted) return;
+    } catch (error) {
+      // 非中止错误必须有出口，禁止吞掉后让界面停在旧数据且无提示
+      if (!signal.aborted && mine === generation) {
+        options.onError(error);
+      }
     }
   };
 
@@ -433,6 +454,7 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 - 核查所有 setInterval、长延时 setTimeout、requestAnimationFrame、ResizeObserver、IntersectionObserver、MutationObserver 及 WebSocket/EventSource 是否存在明确且幂等的清理逻辑
 - 核查组件卸载或控制器 dispose() 时是否中止在途 fetch 请求，并阻断迟到回调继续修改已销毁状态或已脱离文档树的 DOM
 - 核查重复挂载或往返切换路由（含开发期严格模式二次执行）不会叠加产生多份重复监听器与重复轮询定时器
+- 核查对象 URL 是否指定了最后一个消费者，预览替换/清空/销毁时在解除引用后才 revokeObjectURL
 
 ---
 
@@ -448,9 +470,9 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 #### 正文规定
 
-先从目标设备的性能记录确定最大内容元素。首屏主图让浏览器从初始 HTML 发现，提供尺寸和匹配布局的候选图。不要给它加 `loading="lazy"`。只有请求确实被延迟时再提高优先级。屏外图可以按接近视口的时间加载。
+先从目标设备的性能记录确定最大内容元素。首屏主图让浏览器从初始 HTML 发现，提供尺寸和匹配布局的候选图。不要给它加 `loading="lazy"`。当实测发现 LCP 图发现过晚或优先级被低估时，用 `fetchpriority="high"` 提高优先级（与 `FE-PERF-002` 同一判据）；不要给多张图同时高优先级争用带宽。CSS 背景图作 LCP 时浏览器发现更晚，应改为初始 HTML 中的图片元素，或用带 `imagesrcset`/`imagesizes` 的 preload 提前发现。屏外图可以按接近视口的时间加载。
 
-检查关键字重的发现时间、回退字体宽度和替换时的换行。预加载只给本页会用、请求参数匹配的关键资源。推迟无关统计与非首屏脚本，同时检查同意策略和初始化顺序。
+检查关键字重的发现时间、回退字体宽度和替换时的换行。字体预加载须同时写对 `crossorigin`（字体请求默认跨源模式，缺失会重复下载）、`type`，并用 `font-display` 与 `size-adjust` 等指标匹配控制替换跳动。预加载只给本页会用、请求参数匹配的关键资源。脚本按语义区分：`defer` 保序延后、`async` 不保序、模块脚本默认延后，阻塞脚本只留给真正首屏必需者；推迟无关统计与非首屏脚本，同时检查同意策略和初始化顺序。
 
 #### 原因与典型错误后果
 
@@ -489,13 +511,15 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 #### 依据与边界
 
-- OFFICIAL · web.dev · Optimize LCP（2026-12-18）。LCP 图片等待脚本或懒加载会推迟资源请求。 只有实际首屏候选才有优先加载的理由。
+- OFFICIAL · web.dev · Optimize LCP（2026-12-18）。LCP 图片等待脚本或懒加载会推迟资源请求；fetchpriority 可纠正已发现但优先级被低估的 LCP 图。 只有实际首屏候选才有优先加载的理由。
 - OFFICIAL · web.dev · Best practices for fonts（2026-12-18）。字体发现和渲染策略会改变文本出现时间及布局。 字体回退与字宽匹配需要检查具体语言。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。用冷缓存请求瀑布决定优先级，单独验字体替换前后的阅读与布局。 纯文本首屏不需要虚构关键图片。
 
 #### 人工评审要点
 
-- 记录首屏元素、设备和请求瀑布，对照资源失败时的可读性。
+- 记录首屏元素、设备和请求瀑布，核对 LCP 资源发现时间与优先级，对照资源失败时的可读性。
+- 核对字体预加载的 crossorigin/type 是否匹配实际请求，替换前后布局是否跳动。
+- 核对脚本 defer/async/module 选择与同意策略、初始化顺序是否一致，非首屏脚本是否已推迟。
 
 ---
 
@@ -511,9 +535,9 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 #### 正文规定
 
-用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。
+用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本：Worker 适合可结构化克隆或可转移对象（ArrayBuffer 等）的大块计算，频繁小消息与大对象克隆的序列化开销可能超过收益，须实测。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。切片预算（如 8ms）是帧预算内给输入与绘制留余量的工程取值，与 50ms 长任务诊断线不是同一概念：单片远小于 50ms 仍可能因连续占用而拖慢交互。
 
-如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
+如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验；虚拟列表须用 `aria-setsize`/`aria-posinset` 告知读屏总行数与位置，并接受页内查找（Ctrl+F）找不到未渲染行的取舍，必要时提供站内搜索替代。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
 
 #### 原因与典型错误后果
 
@@ -522,8 +546,15 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 #### 正例
 
 ```js
-// yieldToHost 由宿主适配层提供，需真正进入下一任务。
-async function buildPreview(rows, isCurrent, yieldToHost, formatRow, show) {
+// yieldToHost 参考实现：优先 scheduler.yield（须先探测，见 FE-PERF-001），回退 setTimeout 进入下一任务
+function yieldToHost() {
+  if (typeof globalThis.scheduler?.yield === 'function') {
+    return globalThis.scheduler.yield();
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+async function buildPreview(rows, isCurrent, formatRow, show, onError) {
   const result = [];
   let start = performance.now();
   for (const row of rows) {
@@ -534,7 +565,13 @@ async function buildPreview(rows, isCurrent, yieldToHost, formatRow, show) {
       start = performance.now();
     }
   }
-  if (isCurrent()) show(result);
+  if (isCurrent()) {
+    try {
+      show(result);
+    } catch (error) {
+      onError(error); // 展示失败须有出口，不得变成未处理拒绝
+    }
+  }
 }
 ```
 
@@ -590,14 +627,14 @@ async function buildPreview(rows, formatRow, show) {
    - 凡来自用户输入、URL 查询参数、路由片段、服务端接口、第三方集成或本地存储的文本，默认必须视作**不可信数据**；
    - 原生 DOM 渲染必须使用 `textContent`、`document.createTextNode()` 与显式 `document.createElement()` 结构化组装节点；在 React、Vue、Angular、Svelte 等框架中使用默认文本插值，由框架自动转义。
 2. **禁止未经白名单净化直接写入危险 HTML 注入点**：
-   - 严禁将未经严格白名单净化的字符串写入 `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`、React `dangerouslySetInnerHTML`、Vue `v-html`、Svelte `{@html}` 或 Angular `bypassSecurityTrustHtml`；
+   - 严禁将未经严格白名单净化的字符串写入 `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`、React `dangerouslySetInnerHTML`、Vue `v-html`、Svelte `{@html}` 或 Angular `bypassSecurityTrustHtml` 及其同族 `bypassSecurityTrustUrl`、`bypassSecurityTrustResourceUrl`、`bypassSecurityTrustScript`、`bypassSecurityTrustStyle`（同族任一调用都须同等评审，不得只查 Html 一项）；
    - 即使接口数据“来自自家后端”，只要其中可能包含用户提交内容、历史导入数据或第三方同步文本，同样不得跳过净化直接注入 HTML。
 3. **受控富文本必须采用集中式 DOM 级白名单净化**：
-   - 业务确需渲染富文本时，必须通过经安全评审、持续维护的 DOM 解析级白名单净化器统一清洗，明确收敛允许的标签集、属性集与 URL 协议；
+   - 业务确需渲染富文本时，必须通过经安全评审、持续维护的 DOM 解析级白名单净化器统一清洗；净化封装须登记并可审查其允许的标签集、属性集与 URL 协议配置（只暴露 `sanitize(string): string` 而配置不可见不算合规），并评估 Trusted Types（`require-trusted-types-for 'script'`）作为纵深；净化后经 `template.innerHTML` 再解析存在上下文错配/mXSS 面，须以最终挂载上下文复测，不得把为一种上下文净化的结果拼入另一种上下文；
    - Markdown 转换、自动补链接或高亮等会改写 HTML 的步骤完成后，再按最终输出位置净化。禁止净化后重新拼入原始标签或不受控属性。库或策略升级后复测允许排版和拒绝项；
    - **严禁手写正则表达式黑名单**（例如试图用正则删除特定标签或属性）替代正规 HTML 净化器。
 4. **动态链接与资源地址必须执行协议白名单校验**：
-   - 将不可信字符串赋值给 `<a>` 的 `href`、表单 `action` 或 `window.open` 目标地址前，必须通过 `new URL(...)` 解析并校验 `protocol` 处于受控白名单内（例如仅允许 `https:` 与 `http:`，或严格限定的站内相对路径），拒绝未登记协议。
+   - 动态地址清单统一为 `<a href>`、表单 `action`、`window.open` 目标、`<img src>` 及其他可导航/可加载属性，评审点与正文同此范围。赋值前必须通过 `new URL(...)` 解析并按上下文分级校验：可导航上下文（href/action/window.open）仅允许登记的 `https:`（`http:` 仅限明确登记的公开站外主页场景并记录取舍）或严格限定的站内相对路径，拒绝 `javascript:`/`data:` 等未登记协议与含 userinfo 的地址；资源加载上下文（img src 等）另核对来源域与混合内容。登录回跳等受限目标另按 FE-SEC-003 的允许集，不得借本条的公开主页口径放行内网/回跳地址。
 5. **与服务端治理及安全响应头形成纵深防御**：
    - 前端输出编码与净化属于客户端关键防线，仍应与服务端校验、最小化敏感凭据暴露（如 `HttpOnly` 会话 Cookie）及内容安全策略（CSP）协同部署。
 
@@ -624,7 +661,7 @@ export interface CommentItem {
 const ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);
 
 /**
- * 显式协议白名单校验：评论区允许公开站外主页，登录回跳另按 FE-SEC-003 限定目标，拒绝未知或不可信协议。
+ * 显式协议白名单校验：评论区公开站外主页允许 https:/http:（含内网地址的取舍须由部署登记，默认应拒绝内网/回环目标），登录回跳另按 FE-SEC-003 限定目标，拒绝未知或不可信协议。
  */
 export function normalizeSafeExternalUrl(rawUrl: string): string | null {
   try {
@@ -745,7 +782,7 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 - **Summary**: Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / build / ssr / client-runtime / delivery；语言：typescript / javascript / html；浏览器说明：所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）；场景：前端公开环境变量前缀划分、第三方私有密钥隔离与服务端 BFF 转发；外部链接新窗口打开（target="_blank"）与前端日志/错误遥测敏感头脱敏
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-SEC-003`、`FE-SEC-004`、`FE-SEC-001`、`FE-SSR-001`、`FE-SSR-002`、`FE-ENG-002`
+- **关联规则**：`FE-SEC-003`、`FE-SEC-004`、`FE-SEC-001`、`FE-SEC-005`、`FE-SSR-001`、`FE-SSR-002`、`FE-ENG-002`
 
 #### 正文规定
 
@@ -758,10 +795,10 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 3. **守住外部链接新窗口边界**：
    - 现代 HTML 链接的 `_blank` 在通常情况下已有隐式 `noopener` 行为。为明确旧宿主策略并控制来源传递，本手册采用更严格的显式约定。
    - 所有使用 `target="_blank"` 打开外部站点的 `<a>` 链接，必须显式声明 `rel="noopener noreferrer"`；
-   - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样必须显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。
+   - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样必须显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。注意带 `noopener` 时 `window.open` 返回 `null`、调用方拿不到新窗口句柄，不得据此判断打开失败或再写 `opener` 协作逻辑。
 4. **前端日志、错误上报与诊断输出强制脱敏**：
    - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；
-   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。
+   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。
 
 **故障证据也有数据边界。** 表单失败只记录允许的错误码、字段名和可公开的追踪标识。直接复制请求体、带签名的下载地址、整条异常或预览截图，可能把输入内容带入工单和持久日志。
 
@@ -779,7 +816,12 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ```ts
 // 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力
-const PUBLIC_API_PREFIX = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+// 前缀只允许站内路径：拒绝绝对/协议相对地址，避免 credentials:'same-origin' 预期被静默改变
+if (!rawPrefix.startsWith('/') || rawPrefix.startsWith('//')) {
+  throw new Error('VITE_PUBLIC_API_PREFIX 必须为站内路径');
+}
+const PUBLIC_API_PREFIX = rawPrefix;
 
 export async function createCheckoutSession(orderId: string): Promise<Response> {
   return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {
@@ -848,7 +890,10 @@ export async function callThirdPartyDirectlyFromBrowser(
 - STANDARD · WHATWG HTML · Link types（2026-12-18）。HTML 区分新窗口 opener 和来源信息的传递。 显式同时设置两项属于本手册的外链策略。
 - FRAMEWORK · Nuxt · Runtime Config（2026-12-25）。Nuxt 4 的 public 运行时配置对客户端可见。 是否公开取决于最终下发范围。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、新窗口外链显式标注 rel="noopener noreferrer"、前端日志与遥测强制脱敏 Authorization/Cookie 等凭据”确立为强制安全红线。 属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。
-- STANDARD · WHATWG Fetch Standard（2026-12-20）。WHATWG Fetch 标准明确浏览器发起网络请求时的请求头、请求体与凭据模式均在客户端用户代理侧构造和传输，因此任何发送自浏览器的静态密钥头均对客户端完全可见。 Fetch 标准定义的是客户端网络传输协议语义，不提供在浏览器构建产物中隐藏私有密钥或阻止终端用户查看出站请求头的能力。
+- TOOL · Vite · Env Variables and Modes（2026-12-25）。Vite 以 VITE_ 前缀向客户端暴露环境变量，暴露即公开。 只支撑 Vite 前缀口径，其他框架前缀见各自来源。
+- FRAMEWORK · Next.js · Environment Variables（2026-12-25）。Next.js 以 NEXT_PUBLIC_ 前缀把变量打包进浏览器产物。 只支撑 Next.js 前缀口径，运行时服务端变量不得以此方式下发。
+- FRAMEWORK · SvelteKit · Environment Variables（2026-12-25）。SvelteKit 的 PUBLIC_ 变量为公开变量，可进入客户端。 只支撑 SvelteKit 前缀口径，私有变量须走服务端模块。
+- STANDARD · WHATWG Fetch Standard（2026-12-20）。本条仅借 Fetch 说明浏览器侧构造并发送的请求头对客户端可见：任何发送自浏览器的静态密钥头均对客户端完全可见。 Fetch 标准不提供隐藏私有密钥的能力；登记表 section 其余锚点不构成本条依据。
 
 #### 人工评审要点
 
@@ -871,9 +916,14 @@ export async function callThirdPartyDirectlyFromBrowser(
 
 #### 正文规定
 
-优先传目的地标识，由接收方映射固定路由。必须接收 URL 时，基于可信基址解析，核对允许的协议、完整源、路径与参数，按通过的字段重新构造目的地。禁止只比较域名片段、路径前缀或协议。未知目标回到站内安全入口。
+优先传目的地标识，由接收方映射固定路由。必须接收 URL 时，按以下清单逐项判定，任一项不合规即回到站内安全入口（不透传、不进历史、不继续转发），禁止只比较域名片段、路径前缀或协议：
 
-登录完成后按新身份重新鉴权。只带必要的业务标识，禁止把凭据、上一次查询的完整地址或任意嵌套跳转继续转发。
+1. **允许集先登记**：协议（站内相对路径，或登记的 `https:`）、完整源（scheme+host+端口，含 IDN 的 punycode 形式）、路径模板、允许的参数名与值域、fragment 策略（默认拒绝携带跳转语义的 fragment）逐项登记；未登记的源、路径或参数即拒绝。
+2. **解析与重构**：以可信基址 `new URL(input, trustedBase)` 解析后，只取通过校验的 `pathname` 与允许参数重新构造目的地，禁止把原始字符串直接赋给 `location`/`href`；参数重复出现、缺失或多值与契约不符时拒绝。
+3. **绕过形态一律拒绝**：协议相对地址（`//host/...`）、反斜杠（`\\host`、路径内单个反斜杠）、前导/内嵌控制字符与空白、`userinfo`（`https://expected@evil/`）、非默认或未登记端口、与登记源不一致的 IDN/同形异义主机、双重编码（如 `%252f`）与编码穿越（`%2e%2e%2f`）、`javascript:`/`data:` 等未登记协议、把回跳地址再嵌进参数的嵌套跳转（`returnTo` 内再带 `returnTo`/`next`/`url`）、以及不在允许集内的中间转发页（同源但会继续转发的路径同样拒绝）。
+4. **授权与转发**：登录完成后按新身份重新鉴权目标资源；只带必要的业务标识，禁止把凭据、上一次查询的完整地址或任意嵌套跳转继续转发。拒绝时只记录拒绝类别，不把完整目标地址写入日志（见 FE-SEC-002）。
+
+开放互联网书签与登录回跳分开处理：书签是用户自主选择并显式确认的站外地址，不得借书签逻辑放行登录回跳参数。
 
 #### 原因与典型错误后果
 
@@ -886,9 +936,11 @@ const destinations = new Map([
   ['orders', '/orders'],
   ['profile', '/account']
 ]);
+/** @param {URLSearchParams} query @returns {string} 仅返回登记的站内路径 */
 function returnPath(query) {
   const keys = query.getAll('returnTo');
-  return keys.length === 1 ? (destinations.get(keys[0]) ?? '/') : '/';
+  const key = keys.length === 1 ? keys[0] : undefined;
+  return (key !== undefined && destinations.get(key)) || '/';
 }
 ```
 
@@ -903,20 +955,22 @@ function returnPath(query) {
 
 #### 例外与检查边界
 
-开放互联网书签允许用户自主选择站外地址，需明确显示目的地。身份协议的回调 URI 按已注册契约匹配，不能借用通用书签逻辑。
+开放互联网书签允许用户自主选择站外地址，须与登录回跳分开表述、明确显示目的地并经用户显式确认，不得借书签逻辑放行回跳参数。身份协议的回调 URI 按已注册契约精确匹配，不能借用通用书签逻辑。
 
-对照合法键、重复键、未登记键和身份已变的合法键。记录最终路径，拒绝目标不得进入历史或继续转发，受限详情仍由服务端拒绝。
+对照合法键、重复键、未登记键、身份已变的合法键，并逐项复测正文清单的绕过样本（协议相对、反斜杠、控制字符、userinfo、非默认端口、双重编码、编码穿越、未登记协议、嵌套跳转参数、中间转发页）。记录最终路径与拒绝类别，拒绝目标不得进入历史或继续转发，受限详情仍由服务端拒绝。
 
 本仓不具备业务路由白名单，需在项目回调链上核验。
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Unvalidated Redirects and Forwards（2026-12-18）。使用短标识映射受信目标能避免直接信任输入 URL。 客户端映射只约束界面入口，服务端重定向也要执行自己的校验。
+- INDUSTRY · OWASP · Unvalidated Redirects and Forwards（2026-12-18）。使用短标识映射受信目标能避免直接信任输入 URL。 客户端映射只约束界面入口，服务端重定向也要执行自己的校验。URL 解析口径（基址、编码规范化、userinfo/端口/IDN 等）为本条 LX 清单，来源登记尚无 WHATWG URL 条目，补登记前不得把清单细节冒充该标准原文。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。跳转目标与访问权限分别校验，限制转发参数。 开放互联网书签允许用户自主选择站外地址，需明确显示目的地。
 
 #### 人工评审要点
 
-- 审查每次跳转的解析基址、允许参数和目标授权结果。
+- 核对允许集登记：协议、完整源（含端口）、路径模板、参数名与值域、fragment 策略逐项有登记，未登记即拒绝
+- 用绕过样本复测：协议相对地址、反斜杠、控制字符/空白、userinfo、非默认端口、双重编码、编码穿越、javascript:/data:、嵌套跳转参数与中间转发页均被拒绝且不进入历史
+- 确认解析后按通过字段重构目的地（不透传原始字符串），登录后按新身份重新鉴权，书签例外与登录回跳分开表述并显式显示站外目的地
 
 ---
 
@@ -932,9 +986,16 @@ function returnPath(query) {
 
 #### 正文规定
 
-会话标识不要写入 `localStorage`。使用服务端会话 Cookie 时按部署设置 Secure、HttpOnly、合适的 SameSite 和最小作用范围。HttpOnly 限制脚本读取，浏览器仍可能携带 Cookie 请求。切换身份要清除旧权限、草稿与在途结果。
+会话标识不要写入 `localStorage`。使用服务端会话 Cookie 时逐项满足以下判据，任一不满足即不合规：
 
-对自动附带凭据的写操作落实服务端跨站防护。按契约校验令牌或来源等信号，禁止用 GET 改状态。跨源携带凭据时精确允许受信源并显式允许凭据。CORS 控制响应共享，菜单显隐服务交互，服务端仍要逐次校验当前主体、动作与目标对象。
+- **属性**：`Secure` + `HttpOnly` 必设；`SameSite=Lax` 为默认，仅同站使用的高敏感会话用 `Strict`，确需跨站携带才用 `None` 且必须同时 `Secure` 并落实下方令牌校验；优先 `__Host-` 前缀（须 `Secure`、`Path=/`、不设 `Domain`）；不设 `Domain` 或只设最小必要域，禁止放宽到父域共享给子域；`Path` 取最小作用范围（用 `__Host-` 时为 `/`，靠路径隔离的取舍须记录）。
+- **生命周期**：设空闲与绝对过期上限；登录、提权、切换身份时轮换会话标识并清除旧权限、草稿与在途结果；注销须服务端失效会话，不能只删客户端 Cookie。HttpOnly 只限制脚本读取，浏览器仍可能携带 Cookie 发起请求。
+
+对自动附带凭据的写操作，CSRF 防护最低组合为：同步令牌（或等效的会话绑定令牌）由服务端签发、绑定当前会话、每个状态改变请求都校验，令牌不得经 GET 传递；`Origin`/`Referer` 与 Fetch Metadata（`Sec-Fetch-Site`）作为纵深信号校验，信号缺失或不符时对 Cookie 鉴权的写请求 fail closed（拒绝），除非令牌校验已通过且契约明示该信号可缺失的客户端范围。禁止用 GET 改状态。仅靠 SameSite、仅靠 CORS 或仅靠自定义请求头存在，都不算完成 CSRF 防护。
+
+CORS 只控制响应共享：跨源携带凭据时精确列出受信源并显式 `Access-Control-Allow-Credentials: true`，禁止 `Access-Control-Allow-Origin: *` 与凭据并用，响应须带 `Vary: Origin`（及预检相关的 `Vary: Access-Control-Request-Headers/Method`），预检通过不等于已授权。菜单显隐只服务交互，服务端仍要逐次校验当前主体、动作与目标对象。
+
+显式授权头方案为例外而非默认：须写明令牌存放位置（优先内存、短期有效，禁止长期存 `localStorage`）、XSS 一旦发生即可窃取/冒用的暴露面、轮换与撤销方式，并独立检查资源访问权限。
 
 #### 原因与典型错误后果
 
@@ -943,10 +1004,12 @@ function returnPath(query) {
 #### 正例
 
 ```text
+Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<空闲上限>
 取消预约 R7
-浏览器 → 同源 POST，携带会话和该会话的防伪令牌
-服务端 → 校验会话、防伪令牌、R7 归属和当前可取消状态
-缺少令牌或对象不在授权范围 → 拒绝，预约与通知均保持不变
+浏览器 → 同源 POST，携带会话 Cookie 与绑定该会话的防伪令牌（请求头）
+服务端 → 校验会话、令牌绑定、Origin/Sec-Fetch-Site、R7 归属和当前可取消状态
+缺少/不匹配令牌、来源信号不符或对象不在授权范围 → 拒绝，预约与通知均保持不变
+跨源读取 → 仅精确受信源 + Allow-Credentials + Vary: Origin，预检通过仍须逐次授权
 ```
 
 #### 反例
@@ -959,7 +1022,7 @@ function returnPath(query) {
 
 #### 例外与检查边界
 
-无登录态的公开只读页无需生成会话令牌。显式授权头方案应按凭据来源评估跨站风险，仍须独立检查资源访问权限。
+无登录态的公开只读页无需生成会话令牌。显式授权头方案须写明令牌存放（优先内存、短期有效，不长期存 `localStorage`）、XSS 暴露面与轮换/撤销，仍须独立检查资源访问权限。
 
 在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。
 
@@ -967,14 +1030,16 @@ function returnPath(query) {
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Cross-Site Request Forgery Prevention（2026-12-18）。会话写入可采用服务端校验的同步令牌，SameSite 能提供额外防护。 令牌模式依赖会话契约，不要求所有认证方案使用同一机制。
+- INDUSTRY · OWASP · Cross-Site Request Forgery Prevention（2026-12-18）。本条仅引用 SameSite Cookie 属性与同步令牌（Synchronizer Token）两部分：会话写入可采用服务端校验的同步令牌，SameSite 能提供额外防护。 令牌模式依赖会话契约，不要求所有认证方案使用同一机制。Cookie 属性判据、Origin/Fetch Metadata 与 CORS 细节为本条 LX 清单，来源登记尚无 OWASP Session Management / CORS 条目，补登记前不得冒充其原文。
 - INDUSTRY · OWASP · HTML5 Security（2026-12-18）。同源脚本能读本地存储中的会话标识。 可读性与服务端授予权限是两件事。
 - STANDARD · WHATWG Fetch Standard（2026-12-20）。请求凭据模式和跨源响应共享是不同判断。 浏览器限制脚本读取响应，不能据此认定服务端没有收到写入。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。隔离用户态，禁止把按钮显隐或本地声明当成授权。 无登录态的公开只读页无需生成会话令牌。
 
 #### 人工评审要点
 
-- 核验登录切换、拒绝分支零业务副作用和 Cookie 属性，证据中去掉真实凭据。
+- 逐项核对 Cookie 属性：Secure、HttpOnly、SameSite 取值判据、__Host- 前缀条件、Path/Domain 最小作用范围、过期与登录/提权轮换、注销服务端失效
+- 核对 CSRF 最低组合：令牌绑定会话并在每个状态改变请求校验，Origin/Referer/Fetch Metadata 缺失或不符时对 Cookie 鉴权写请求 fail closed，GET 不改状态
+- 核对 CORS：精确受信源、无通配符携凭据、Vary: Origin、预检不等于授权；拒绝分支零业务副作用，证据中去掉真实凭据
 
 ---
 
@@ -986,13 +1051,21 @@ function returnPath(query) {
 - **Summary**: Treat type hints as untrusted, check access on each read and isolate active content from the application origin.
 - **适用作用域**：宿主：browser / node / universal；阶段：authoring / client-runtime / ssr / delivery；语言：any；场景：工单附件、文档预览和受限下载
 - **验证与门禁**：人工评审（仅人工评审）
-- **关联规则**：`FE-API-007`、`FE-API-008`、`FE-SEC-001`
+- **关联规则**：`FE-API-007`、`FE-API-008`、`FE-SEC-001`、`FE-SEC-002`、`FE-PERF-003`
 
 #### 正文规定
 
-文件选择器中的 `accept`、扩展名、声明类型和大小提示用于尽早反馈。服务端还要校验上传权限、大小和实际格式，按风险隔离待检文件。不得把“已传输”显示为“可安全查看”。
+文件选择器中的 `accept`、扩展名、声明类型和大小提示只用于尽早反馈，服务端按以下清单逐项校验，任一不满足即隔离/拒绝，不得把“已传输”显示为“可安全查看”：
 
-读取原件、缩略图和预览都要核对主体、租户、版本与授权。对来源不明的 HTML、SVG 等活动内容优先使用可信转换后的静态结果；需要原件时采用受控下载或经过评审的隔离源和沙箱。禁止把原始文件写入同源页面或将长期可分享的访问地址记入日志。
+- **实际格式**：以魔数与解析/解码结果判定真实类型（如图片须能解码、文档须能被受控解析器打开），与扩展名/声明类型不符即拒绝；校验上传权限、单文件与总量大小、文件个数。
+- **解压与恶意内容**：压缩包限制条目数、解压后总大小与压缩比（防解压炸弹），条目路径拒绝 `../` 与绝对路径；按风险做恶意文件扫描，未通过/待检文件隔离存放、不可预览下载。
+- **存储**：文件名只作展示元数据（清洗路径分隔符与控制字符，防路径穿越），落盘用随机存储键、置于 Web 根之外，不以用户文件名拼路径或 URL。
+
+读取原件、缩略图和预览都要分别核对主体、租户、版本与授权，检查结果绑定具体版本字节。响应与呈现须满足：
+
+- **响应头**：`Content-Type` 由服务端按校验结果确定并带 `X-Content-Type-Options: nosniff`；原件与活动内容下载带 `Content-Disposition: attachment`（文件名经编码清洗）；预览文档响应带 `Content-Security-Policy: sandbox`（或等效的 `default-src 'none'; sandbox`），禁止以应用源的 `text/html` 内联呈现不可信内容。
+- **沙箱形态**：HTML、SVG 等活动内容优先可信转换后的静态结果；确需内嵌预览时用隔离源（独立域名/子域，不携带应用 Cookie、不与应用同源）加 `<iframe sandbox>` 且不给 `allow-scripts` 与 `allow-same-origin` 的组合，确需脚本时逐项评审并记录。禁止把原始文件写入同源页面（`innerHTML`/`document.write` 等，见 FE-SEC-001）。
+- **短期访问地址**：绑定主体、租户、文件版本与单一用途，设短有效期、可撤销、授权撤销即失效；禁止长期可分享地址，完整地址不得记入日志/遥测（见 FE-SEC-002）。本地预览的对象 URL 在最后消费者释放时回收（见 FE-PERF-003）。
 
 #### 原因与典型错误后果
 
@@ -1001,9 +1074,10 @@ function returnPath(query) {
 #### 正例
 
 ```text
-附件 D 第 3 版 → 待检，仅显示进度
-第 3 版通过 → 有权限者取得该版本的静态预览
-替换为第 4 版 → 退回待检，迟到的第 3 版回执不解锁预览
+附件 D 第 3 版 → 待检（隔离存放），仅显示进度
+第 3 版通过 → 有权限者取得该版本静态预览：服务端定 Content-Type + nosniff + CSP sandbox
+原件下载 → 重新授权 + Content-Disposition: attachment；短期地址绑定主体/版本/用途、可撤销
+替换为第 4 版 → 退回待检，迟到的第 3 版回执不解锁预览，旧短期地址失效
 ```
 
 #### 反例
@@ -1017,18 +1091,20 @@ function returnPath(query) {
 
 明确公开的静态资源可以按公开缓存策略读取。公开分发仍要约束发布主体和活动内容的执行环境。
 
-用无害样本覆盖类型不符、超限、检查中替换和授权撤销。分别核对原件、缩略图和预览响应，关闭面板后确认不再接收迟到结果。
+用无害样本覆盖类型不符（魔数与声明不一致）、超限、解压条目穿越、检查中替换和授权撤销。分别核对原件、缩略图和预览的响应头（Content-Type/nosniff/Content-Disposition/CSP sandbox）与沙箱形态，关闭面板后确认不再接收迟到结果、对象 URL 已回收。
 
 需要存储与鉴权服务配合，前端资源回收测试仅能证明本地行为。
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · File Upload（2026-12-18）。文件声明类型可被伪造，存放位置与用户权限需要单独控制。 具体白名单、检查服务和隔离域由部署设计决定。
+- INDUSTRY · OWASP · File Upload（2026-12-18）。文件声明类型可被伪造，存放位置与用户权限需要单独控制。 具体白名单、检查服务和隔离域由部署设计决定。响应头与沙箱形态（Content-Disposition、nosniff、CSP sandbox、iframe sandbox、隔离源）为本条 LX 清单，来源登记尚无对应 MDN/OWASP 条目，补登记前不得冒充其原文。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。预览必须消费获准版本，不得直接以应用权限呈现不可信活动内容。 明确公开的静态资源可以按公开缓存策略读取。
 
 #### 人工评审要点
 
-- 检查下载是否重新授权，短期访问地址的有效期与撤销能力是否符合业务约定。
+- 核对服务端校验清单：实际格式（魔数/解析解码）、大小与解压上限、恶意文件扫描与隔离、文件名路径穿越、随机存储键与 Web 根外存放
+- 核对响应头与沙箱形态：服务端定 Content-Type、nosniff、原件 Content-Disposition、预览 CSP sandbox 与 iframe sandbox 属性、隔离源无应用 Cookie
+- 检查原件/缩略图/预览分别重新授权，短期地址绑定主体/租户/版本/用途且可撤销，日志不记完整地址，对象 URL 按 FE-PERF-003 回收
 
 ---
 
@@ -1044,7 +1120,9 @@ function returnPath(query) {
 
 #### 正文规定
 
-先列脚本能读取的页面、存储和网络，核实是否可改为最小字段事件或受限框架。按授权策略延迟加载，拒绝或撤回时停止采集与转发。明确实际执行的下游脚本来源。
+先列脚本能读取的页面、存储和网络，核实是否可改为最小字段事件或受限框架。同页加载的第三方脚本与自有脚本同权限：可读 DOM、存储并以页面源发请求，「限定权限」不能靠约定实现，须靠隔离手段——优先最小字段事件转发，其次跨源 `iframe sandbox`（不给 `allow-scripts`+`allow-same-origin` 组合）或权限策略（Permissions Policy）收窄能力，确需同页脚本时按同源代码同等评审。按授权策略延迟加载，拒绝或撤回时停止采集与转发。明确实际执行的下游脚本来源。
+
+撤回授权后已加载脚本无法真正卸载：须停采、清队列与监听器、按厂商 API 删除/停用，无法确认停净时要求刷新页面后才算撤回生效，并记录残留处置。CSP `script-src`（含 nonce/严格动态）与 Trusted Types 作为纵深，限制可执行来源与危险接收点。
 
 对可固定内容的外部资源评估版本锁定和 SRI，跨源资源同时核对 CORS。频繁变化的服务不能靠一个失效摘要维持安全，需检查变更通知、来源策略、隔离和停用方式。可选脚本拒载不得阻塞主流程。
 
@@ -1055,8 +1133,10 @@ function returnPath(query) {
 #### 正例
 
 ```js
-function recordCheckout(allowed, track, itemCount) {
-  if (!allowed || !Number.isSafeInteger(itemCount) || itemCount < 1) return;
+function recordCheckout(consent, track, itemCount) {
+  // consent 须带时效：过期或已撤回的授权不得上报
+  if (!consent?.granted || consent.expiresAt <= Date.now()) return;
+  if (!Number.isSafeInteger(itemCount) || itemCount < 1) return;
   track('checkout', { size: itemCount > 5 ? 'large' : 'small' });
 }
 ```
@@ -1079,11 +1159,12 @@ function recordCheckout(track, order) {
 
 #### 依据与边界
 
-- INDUSTRY · OWASP · Third Party JavaScript Management（2026-12-18）。页面内第三方脚本可接触页面数据，完整性校验和隔离有不同作用。 子资源完整性只核验指定资源的内容，不能审查运行时数据用途。
+- INDUSTRY · OWASP · Third Party JavaScript Management（2026-12-18）。页面内第三方脚本可接触页面数据，完整性校验和隔离有不同作用。 子资源完整性只核验指定资源的内容，不能审查运行时数据用途。SRI/CSP/Trusted Types 的具体语法为本条 LX 纵深要求，来源登记尚无对应 MDN 条目，补登记前不得冒充其原文。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-18）。对可选脚本记录负责人、触发条件和停用后的核心链路。 支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。
 
 #### 人工评审要点
 
-- 查明谁能改脚本、如何停用及停用后哪些步骤仍能完成。
+- 查明谁能改脚本、隔离形态（同页/跨源沙箱/最小字段转发）与 CSP script-src 配置
+- 复测拒绝与撤回：停采、清队列与监听器、必要时刷新后才算撤回生效，授权带时效
 
 ---

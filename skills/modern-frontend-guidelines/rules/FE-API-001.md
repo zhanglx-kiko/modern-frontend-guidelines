@@ -2,7 +2,7 @@
 
 **执行摘要** 使用外部响应数据前验证 HTTP 结果及数据契约。
 
-> v0.1.0 · 【强制】 · Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status and media type checks, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
+> v1.0.0 · 【强制】 · Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status and media type checks, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
 
 **适用** 宿主 browser/node/worker/universal；阶段 ssr/client-runtime/test；语言 typescript/javascript (ES2022+ / TypeScript 6.0 (strict))
 

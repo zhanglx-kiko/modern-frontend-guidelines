@@ -2,7 +2,7 @@
 
 **执行摘要** 批量写入逐项核对，单独恢复失败项。
 
-> v0.1.0 · 【强制】 · Match each item to the original submission. Separate confirmed success, explicit rejection, pending work and unknown outcomes before offering recovery.
+> v1.0.0 · 【强制】 · Match each item to the original submission. Separate confirmed success, explicit rejection, pending work and unknown outcomes before offering recovery.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript
 

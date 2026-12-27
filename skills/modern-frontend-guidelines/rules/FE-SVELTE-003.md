@@ -2,7 +2,7 @@
 
 **执行摘要** Svelte 用带键 each 保留行实例，用 key 块限定重建区域。
 
-> v0.1.0 · 【推荐】 · Use a stable per-row key for moves and a key block only where a changed identity should destroy and recreate local state.
+> v1.0.0 · 【推荐】 · Use a stable per-row key for moves and a key block only where a changed identity should destroy and recreate local state.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Svelte 5.x
 
