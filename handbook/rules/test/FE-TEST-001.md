@@ -42,7 +42,7 @@ verification:
     - unit
     - manual
   coverage: partial
-  coverageSummary: 'tests/unit/deferred.ts 与 tests/unit/async-controller.test.ts 实际运行并验证全部 6 项确定性乱序与恢复场景；团队在具体测试中选用何种异步控制机制属于评审权衡项。'
+  coverageSummary: 'tests/unit/deferred.ts 与 tests/unit/async-controller.test.ts 实际运行并验证全部 7 项确定性乱序与恢复场景；团队在具体测试中选用何种异步控制机制属于评审权衡项。'
   checkers: []
   fixtures: []
   tests:
@@ -99,7 +99,7 @@ keywords:
 
 ## 正例
 
-以下节选自本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法）：6 项时序验证中此处只展示乱序 1 项，其余见仓内测试文件；夹具由 `loadRealIndex` / `loadRealDetail` 从 `generated/explorer/` 读取真实 JSON，此处以调用形式标明来源，片段不可脱离仓内夹具独立运行。
+以下节选自本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法）：7 项时序验证中此处只展示乱序 1 项，其余见仓内测试文件；夹具由 `loadRealIndex` / `loadRealDetail` 从 `generated/explorer/` 读取真实 JSON，此处以调用形式标明来源，片段不可脱离仓内夹具独立运行。
 
 ```ts
 import { RuleExplorerController } from '../../examples/rule-explorer/src/controller.js';
@@ -183,5 +183,5 @@ test('fragile race test', async () => {
 
 ## 检查方式与覆盖边界
 
-- **单元测试（`unit`）**：`tests/unit/deferred.ts` 提供零依赖 TypeScript 严格实现，`tests/unit/async-controller.test.ts` 使用该辅助函数对生产 `RuleExplorerController` 完成全部 6 项确定性时序验证。
+- **单元测试（`unit`）**：`tests/unit/deferred.ts` 提供零依赖 TypeScript 严格实现，`tests/unit/async-controller.test.ts` 使用该辅助函数对生产 `RuleExplorerController` 完成全部 7 项确定性时序验证。
 - **人工评审边界（`manual`）**：评审者需核对测试是否真正等待旧请求完全结算、是否直接驱动生产实现，以及是否如实区分单元测试数据层证明与浏览器端到端证明。

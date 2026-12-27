@@ -27,7 +27,13 @@ scope:
 sources:
   - key: owasp-file-upload
     basis: 文件声明类型可被伪造，存放位置与用户权限需要单独控制。
-    boundary: 具体白名单、检查服务和隔离域由部署设计决定。响应头与沙箱形态（Content-Disposition、nosniff、CSP sandbox、iframe sandbox、隔离源）为本条 LX 清单，来源登记尚无对应 MDN/OWASP 条目，补登记前不得冒充其原文。
+    boundary: 具体白名单、检查服务和隔离域由部署设计决定。CSP sandbox、iframe sandbox 与隔离源的组合形态为本条 LX 工程清单，不冒充 MDN/OWASP 指南原文。
+  - key: mdn-x-content-type-options
+    basis: MDN 说明 nosniff 两重效果：script/style 目标 MIME 不符时阻断请求；其他响应按声明的 Content-Type 原样使用、不嗅探推断。
+    boundary: 前提是服务端 Content-Type 本身声明正确，nosniff 不替错误声明纠错。
+  - key: mdn-content-disposition
+    basis: MDN 说明 attachment 使浏览器下载而非内联呈现，filename/filename* 给保存名且两者同在时 filename* 优先，路径分隔符会被浏览器变换。
+    boundary: 原件下载带 attachment 是本条对不可信内容的工程要求；文件名仍须服务端编码清洗，不得原样回显用户输入。
   - key: lx-engineering-policy
     basis: 预览必须消费获准版本，不得直接以应用权限呈现不可信活动内容。
     boundary: 明确公开的静态资源可以按公开缓存策略读取。
@@ -78,8 +84,8 @@ keywords:
 
 读取原件、缩略图和预览都要分别核对主体、租户、版本与授权，检查结果绑定具体版本字节。响应与呈现须满足：
 
-- **响应头**：`Content-Type` 由服务端按校验结果确定并带 `X-Content-Type-Options: nosniff`；原件与活动内容下载带 `Content-Disposition: attachment`（文件名经编码清洗）；预览文档响应带 `Content-Security-Policy: sandbox`（或等效的 `default-src 'none'; sandbox`），禁止以应用源的 `text/html` 内联呈现不可信内容。
-- **沙箱形态**：HTML、SVG 等活动内容优先可信转换后的静态结果；确需内嵌预览时用隔离源（独立域名/子域，不携带应用 Cookie、不与应用同源）加 `<iframe sandbox>` 且不给 `allow-scripts` 与 `allow-same-origin` 的组合，确需脚本时逐项评审并记录。禁止把原始文件写入同源页面（`innerHTML`/`document.write` 等，见 FE-SEC-001）。
+- **响应头**：`Content-Type` 由服务端按校验结果确定并带 `X-Content-Type-Options: nosniff`；原件与活动内容下载带 `Content-Disposition: attachment`（文件名经编码清洗）；预览文档响应带 CSP 沙箱，两种形态不等效、按预览内容选：只加沙箱限制用 `Content-Security-Policy: sandbox`（不限制子资源加载）；转换后预览不需要任何子资源时用 `default-src 'none'; sandbox`（额外禁一切子资源，含图片/样式的预览会被打空，不要无脑套用）。禁止以应用源的 `text/html` 内联呈现不可信内容。
+- **沙箱形态**：HTML、SVG 等活动内容优先可信转换后的静态结果；确需内嵌预览时用隔离源（独立域名/子域，不携带应用 Cookie、不与应用同源）加 `<iframe sandbox>`：脚本确需运行时按需单给 `allow-scripts`，但不得与 `allow-same-origin` 同给（同源内容两者齐备时可自行移除沙箱），逐项评审并记录。禁止把原始文件写入同源页面（`innerHTML`/`document.write` 等，见 FE-SEC-001）。
 - **短期访问地址**：绑定主体、租户、文件版本与单一用途，设短有效期、可撤销、授权撤销即失效；禁止长期可分享地址，完整地址不得记入日志/遥测（见 FE-SEC-002）。本地预览的对象 URL 在最后消费者释放时回收（见 FE-PERF-003）。
 
 ## 原因与典型错误后果

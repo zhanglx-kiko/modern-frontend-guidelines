@@ -102,8 +102,26 @@ const messages = {
     }
   }
 };
-// 由消息目录按语言选择语序、复数形式和占位符。
-summary.textContent = t('orders.selected', { count: selected.size, store: store.name });
+// 最小 t()：按语言选复数形式，再填具名占位符；真实项目用成熟 i18n 库的同等机制。
+function t(key, values, locale) {
+  const entry = messages[locale][key];
+  const template =
+    typeof entry === 'string'
+      ? entry
+      : (entry[new Intl.PluralRules(locale).select(values.count)] ?? entry.other);
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+}
+summary.textContent = t(
+  'orders.selected',
+  { count: selected.size, store: store.name },
+  document.documentElement.lang
+);
+
+// 主题切换只改根节点标记，不重建表单：焦点、选择与未提交值原样保留。
+// 语言切换同理只重渲染文案节点，不动输入控件本身。
+function switchTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+}
 ```
 
 ## 反例

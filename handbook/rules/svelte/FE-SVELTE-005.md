@@ -84,7 +84,7 @@ keywords:
 <p>共 {count} 行</p>
 ```
 
-`export function replaceBatch` 是组件实例方法、不是模块导出：父级以 `bind:this` 取得实例后调用，如 `let board; <BatchBoard bind:this={board} />` 后 `board.replaceBatch(next)`。不需要父级命令式调用时，优先用回调/属性传新批次，避免引入未讲解的导出机制。
+`export function replaceBatch` 是组件实例方法、不是模块导出：父级以 `bind:this` 取得实例后调用，如 `let board: BatchBoard; <BatchBoard bind:this={board} />` 后 `board.replaceBatch(next)`（实例变量要标注组件类型，严格 TS 下不要留无类型声明）。不需要父级命令式调用时，优先用回调/属性传新批次，避免引入未讲解的导出机制。
 
 ## 反例
 

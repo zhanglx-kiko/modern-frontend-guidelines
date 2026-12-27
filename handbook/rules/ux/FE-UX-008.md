@@ -58,6 +58,7 @@ relatedRules:
   - FE-API-003
   - FE-API-002
   - FE-AGT-003
+  - FE-A11Y-005
 keywords:
   zh:
     - 加载状态
@@ -97,11 +98,16 @@ keywords:
 ```
 
 ```js
-function describeList(state) {
+function describeList(state, reportUnknown = () => {}) {
   if (state.kind === 'idle') return '请选择账期';
   if (state.kind === 'loading') return '正在查询账单…';
-  if (state.kind === 'error') return state.publicMessage;
-  if (state.kind !== 'loaded') return '状态暂时无法确认，请重试'; // 未知状态降级提示并上报，不抛错崩溃渲染
+  // publicMessage 缺失或为空时给兜底文案，不要把 undefined 显示给用户
+  if (state.kind === 'error')
+    return state.publicMessage?.trim() ? state.publicMessage : '加载失败，请重试查询';
+  if (state.kind !== 'loaded') {
+    reportUnknown(state.kind); // 未知状态降级提示并上报（调用方注入并去重），不抛错崩溃渲染
+    return '状态暂时无法确认，请重试';
+  }
   if (state.rows.length) return '本页显示 ' + state.rows.length + ' 笔';
   if (state.next != null) return '本页暂无账单，可继续加载';
   if (!state.firstPage) return '本页没有更多账单';
@@ -109,8 +115,8 @@ function describeList(state) {
 }
 
 // 最小挂载：文案进 role="status" 状态区，失败时同时给出恢复动作
-function renderListStatus(output, retryButton, state) {
-  output.textContent = describeList(state);
+function renderListStatus(output, retryButton, state, reportUnknown) {
+  output.textContent = describeList(state, reportUnknown);
   retryButton.hidden = state.kind !== 'error';
 }
 ```

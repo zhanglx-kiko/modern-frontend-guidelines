@@ -54,7 +54,7 @@ export async function checkSourceUrl(source, options = {}) {
         signal: AbortSignal.timeout(timeoutMs),
         headers: {
           accept: 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
-          'user-agent': 'modern-frontend-guidelines-source-check/0.1.0'
+          'user-agent': 'modern-frontend-guidelines-source-check/1.0.0'
         }
       });
       lastResult = {

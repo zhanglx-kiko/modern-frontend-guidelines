@@ -67,6 +67,8 @@ relatedRules:
   - FE-API-002
   - FE-UX-001
   - FE-A11Y-002
+  - FE-A11Y-007
+  - FE-UX-004
 keywords:
   zh:
     - 表单校验
@@ -162,7 +164,12 @@ function bindInviteForm(form, sendInvite) {
     event.preventDefault();
     if (busy || !canSend) return;
     if (!email.validity.valid) {
-      describe('请输入工作邮箱，例如 name@example.com');
+      // 空与格式错误分开说，用户才知道是没填还是填错了
+      describe(
+        email.value.trim() === ''
+          ? '工作邮箱不能为空，请输入工作邮箱'
+          : '请输入工作邮箱，例如 name@example.com'
+      );
       email.focus();
       return;
     }
@@ -210,7 +217,7 @@ function bindInviteForm(form, sendInvite) {
 }
 ```
 
-这里只演示一次邀请。收到明确拒绝才允许修改重提。结果不明时，调查原记录和发起下一次独立邀请属于后续流程，不能通过清空表单推断邀请未创建。
+这里只演示一次邀请。收到明确拒绝才允许修改重提。成功或结果未知后提交按钮保持 `aria-disabled` 是单实例终态，状态区已说明原因（已创建/结果未确认）；可再次发送的表单须在终态确认后恢复按钮可用并说明，不要把永久禁用当模板抄走。结果不明时，调查原记录和发起下一次独立邀请属于后续流程，不能通过清空表单推断邀请未创建。
 
 ## 反例
 

@@ -37,7 +37,7 @@ verification:
   methods:
     - manual
   coverage: manual-only
-  coverageSummary: 通用复杂度指标不能裁决 API 可读性，本仓未设置泛型层数门禁。
+  coverageSummary: 通用复杂度指标判断不了 API 好不好读，本仓未设置泛型层数门禁。
   checkers: []
   fixtures: []
   tests: []
@@ -84,6 +84,23 @@ export function findById<T extends { id: string }>(rows: readonly T[], id: strin
 }
 const row = findById([{ id: 'a', totalCents: 45 }], 'a');
 export const amount = row?.totalCents; // number | undefined
+
+// 合法泛型：返回类型由调用方提供的解析函数推导，解析函数做运行期校验，
+// 与反例 decode<T>(payload): T 的区别在于 T 有真实来源、失败有分支
+export function decodeWith<T>(payload: unknown, parse: (value: unknown) => T): T {
+  return parse(payload);
+}
+export const decoded = decodeWith({ totalCents: 45 }, (value) => {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('totalCents' in value) ||
+    typeof value.totalCents !== 'number'
+  ) {
+    throw new Error('载荷缺少数值 totalCents');
+  }
+  return { totalCents: value.totalCents };
+});
 ```
 
 ## 反例
@@ -104,4 +121,4 @@ row.totalCents.toFixed(2);
 
 用订单行与成员行分别调用正例，检查各自字段可推导。传入无 id 的行应报类型错误，查询不存在的编号应返回 undefined。
 
-通用复杂度指标不能裁决 API 可读性，本仓未设置泛型层数门禁。
+通用复杂度指标判断不了 API 好不好读，本仓未设置泛型层数门禁。

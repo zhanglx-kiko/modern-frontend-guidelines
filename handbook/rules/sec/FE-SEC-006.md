@@ -27,7 +27,7 @@ scope:
 sources:
   - key: owasp-third-party
     basis: 页面内第三方脚本可接触页面数据，完整性校验和隔离有不同作用。
-    boundary: 子资源完整性只核验指定资源的内容，不能审查运行时数据用途。SRI/CSP/Trusted Types 的具体语法为本条 LX 纵深要求，来源登记尚无对应 MDN 条目，补登记前不得冒充其原文。
+    boundary: 子资源完整性只核验指定资源的内容，不能审查运行时数据用途。SRI/CSP/Trusted Types 的具体语法为本条 LX 纵深要求，不冒充 MDN 文档原文。
   - key: lx-engineering-policy
     basis: 对可选脚本记录负责人、触发条件和停用后的核心链路。
     boundary: 支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。
@@ -52,6 +52,7 @@ relatedRules:
   - FE-ENG-003
   - FE-SEC-002
   - FE-PERF-004
+  - FE-SEC-007
 keywords:
   zh:
     - 第三方脚本
@@ -67,7 +68,7 @@ keywords:
 
 ## 正文规定
 
-先列脚本能读取的页面、存储和网络，核实是否可改为最小字段事件或受限框架。同页加载的第三方脚本与自有脚本同权限：可读 DOM、存储并以页面源发请求，「限定权限」不能靠约定实现，须靠隔离手段——优先最小字段事件转发，其次跨源 `iframe sandbox`（不给 `allow-scripts`+`allow-same-origin` 组合）或权限策略（Permissions Policy）收窄能力，确需同页脚本时按同源代码同等评审。按授权策略延迟加载，拒绝或撤回时停止采集与转发。明确实际执行的下游脚本来源。
+先列脚本能读取的页面、存储和网络，核实是否可改为最小字段事件或受限框架。同页加载的第三方脚本与自有脚本同权限：可读 DOM、存储并以页面源发请求，「限定权限」不能靠约定实现，须靠隔离手段——优先最小字段事件转发，其次跨源 `iframe sandbox`（脚本确需运行时按需单给 `allow-scripts`，但不得与 `allow-same-origin` 同给：同源内容两者齐备时可自行移除沙箱）；权限策略（Permissions Policy）只能在 iframe 嵌入场景补充收窄强大功能（如摄像头、定位），收窄不了同页第三方脚本读 DOM、存储和发请求的能力，不得把它当作同页脚本的隔离手段。确需同页脚本时按同源代码同等评审。按授权策略延迟加载，拒绝或撤回时停止采集与转发。明确实际执行的下游脚本来源。
 
 撤回授权后已加载脚本无法真正卸载：须停采、清队列与监听器、按厂商 API 删除/停用，无法确认停净时要求刷新页面后才算撤回生效，并记录残留处置。CSP `script-src`（含 nonce/严格动态）与 Trusted Types 作为纵深，限制可执行来源与危险接收点。
 
@@ -81,8 +82,14 @@ keywords:
 
 ```js
 function recordCheckout(consent, track, itemCount) {
-  // consent 须带时效：过期或已撤回的授权不得上报
-  if (!consent?.granted || consent.expiresAt <= Date.now()) return;
+  // consent 须带时效：未授权、已撤回、缺 expiresAt 或已过期的授权一律不得上报。
+  // 注意 expiresAt 缺失时 undefined <= Date.now() 为 false，只写过期比较会放行无时效授权。
+  if (
+    consent?.granted !== true ||
+    !Number.isFinite(consent.expiresAt) ||
+    consent.expiresAt <= Date.now()
+  )
+    return;
   if (!Number.isSafeInteger(itemCount) || itemCount < 1) return;
   track('checkout', { size: itemCount > 5 ? 'large' : 'small' });
 }

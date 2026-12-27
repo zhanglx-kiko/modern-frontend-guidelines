@@ -84,6 +84,7 @@ keywords:
 <form action="/orders/A17" method="post" aria-labelledby="review">
   <h2 id="review">订单 A17 · 待提交</h2>
   <p>提交后进入财务复核，复核期间不能修改明细。</p>
+  <label>复核备注 <input type="text" name="note" /></label>
   <!-- 主提交在前：字段内按 Enter 的隐式提交触发第一个 submit 按钮，
        故默认动作是提交复核而非保存草稿；若产品要默认存草稿，须交换顺序并明示 -->
   <button type="submit" name="intent" value="review">提交复核</button>

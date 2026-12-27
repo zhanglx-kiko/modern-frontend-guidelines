@@ -76,6 +76,7 @@ relatedRules:
   - FE-SSR-001
   - FE-SVELTE-001
   - FE-SEC-002
+  - FE-API-001
 keywords:
   zh:
     - SvelteKit状态管理
@@ -97,10 +98,10 @@ keywords:
 
 **服务端共享模块不得保存用户或请求状态。** 模块级 `let`、`writable` 或 `$state` 在复用同一进程或运行时实例的请求之间可能共享。无论从钩子、加载函数还是 SSR 组件写入，都不能让下一个请求读到当前人的会话、筛选条件或私有查询结果。
 
-1. **按请求读取。** 页面需要数据库、私有服务或 `locals` 中的身份信息时，将读取保留在服务端。例如在 `+page.server.ts` 或 `+layout.server.ts` 的 `load` 中调用已授权的服务，只返回页面需要的可序列化字段。避免在 `load` 中写全局状态。服务端端点或其他服务端数据入口同样要隔离请求。
+1. **按请求读取。** 数据库、私有服务或 `locals` 身份的读取留在服务端：在 `+page.server.ts`/`+layout.server.ts` 的 `load` 里调已授权服务，只返回页面需要的可序列化字段，不写全局状态。服务端端点同样隔离请求。
 2. **按组件树共享。** 层级较浅可直接传入页面数据。需要多层共享可写状态时，在组件同步初始化期间为当前渲染树创建实例，使用 `setContext` 注入，后代用 `getContext` 读取。组件可能在同路由导航时复用，向容器传递 `() => data.viewer` 等 getter，让读取跟随当前页面数据。
-3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，先核对敏感性和用户边界再决定存放位置（URL、组件状态或框架的页面快照机制），不得默认落入模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
-4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`。脚手架可代为配置，不能假定所有项目都有映射。
+3. **决定哪些状态值得保留。** 可分享的筛选、排序、分页放 URL。短期草稿要随后退恢复的，先核对敏感性和用户边界再定存放位置，不得默认落模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
+4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`，且导入必须带文件扩展名、源文件是 `.ts` 也写 `.js`（如 `#lib/server/rules-service.js`）：省掉扩展名时 `vite build` 能过、`svelte-check` 会报找不到模块。脚手架可代为配置，不能假定所有项目都有映射。
 
 ## 原因与典型错误后果
 
@@ -112,7 +113,7 @@ keywords:
 
 ## 正例
 
-以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。若项目希望改用 `#lib/*`，须先在 `package.json` 添加 `"imports": { "#lib/*": "./src/lib/*" }`。
+以下三段代码使用显式相对路径，在锁定 `@sveltejs/kit@3.5.2` + `svelte@5.61.1` 的最小工程（配合 `src/app.d.ts` 中 `App.Locals` 声明及示意服务端查询模块 `src/lib/server/rules-service.ts`）中可直接通过 `svelte-check`（零告警）与 `vite build`。若项目希望改用 `#lib/*`，须先在 `package.json` 添加 `"imports": { "#lib/*": "./src/lib/*" }`，导入时带 `.js` 扩展名（如 `#lib/server/rules-service.js`，源文件为 `.ts` 也如此）。
 
 ```ts
 // src/routes/rules/+page.server.ts — 纯服务端 load，基于 event.locals 按请求隔离并做 DTO 裁剪
@@ -155,7 +156,7 @@ export interface ViewerSummary {
 
 export class RuleWorkspaceState {
   private readonly getInitialKeyword: () => string;
-  private readonly getViewer: () => ViewerSummary | null;
+  private readonly getViewer: () => ViewerSummary;
   private readonly getPage: () => object;
   // 按本次页面数据的身份隔离，仅整体替换，不将页面对象转成深层代理。
   private draftOverride = $state.raw<{ readonly page: object; readonly value: string } | null>(
@@ -164,7 +165,7 @@ export class RuleWorkspaceState {
 
   public constructor(
     getInitialKeyword: () => string,
-    getViewer: () => ViewerSummary | null,
+    getViewer: () => ViewerSummary,
     getPage: () => object
   ) {
     this.getPage = getPage;
@@ -172,7 +173,7 @@ export class RuleWorkspaceState {
     this.getViewer = getViewer;
   }
 
-  public get viewer(): ViewerSummary | null {
+  public get viewer(): ViewerSummary {
     return this.getViewer();
   }
 
@@ -196,7 +197,7 @@ const WORKSPACE_CTX_KEY = Symbol('rule-workspace-state');
 
 export function createRuleWorkspaceContext(
   getInitialKeyword: () => string,
-  getViewer: () => ViewerSummary | null,
+  getViewer: () => ViewerSummary,
   getPage: () => object
 ): RuleWorkspaceState {
   const instance = new RuleWorkspaceState(getInitialKeyword, getViewer, getPage);
@@ -236,7 +237,7 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 </script>
 
 <section>
-  <p>当前用户：{workspace.viewer?.displayName ?? '访客'}</p>
+  <p>当前用户：{workspace.viewer.displayName}</p>
   <label>在已载入结果中筛选<input type="search" bind:value={workspace.keyword} /></label>
   <button type="button" onclick={() => workspace.resetDraft()}>恢复路由默认筛选</button>
   <p>匹配结果：{visibleRules.length} 条</p>

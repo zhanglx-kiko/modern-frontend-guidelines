@@ -157,7 +157,7 @@ function mountSelection(table, output) {
       document.activeElement instanceof HTMLInputElement ? document.activeElement.value : null;
     body.append(...(asc ? rows : rows.reverse()));
     if (focusedValue !== null) {
-      body.querySelector(`input[value="${focusedValue}"]`)?.focus();
+      body.querySelector(`input[value="${CSS.escape(focusedValue)}"]`)?.focus();
     }
     header.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
     sync();

@@ -7,7 +7,7 @@ level: 强制
 chapter: '18'
 domain: TEST
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - node
@@ -36,7 +36,9 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 核对数据基线、授权环境、独立读回和副作用计数是否相互对应。
+    - 核对数据基线与授权环境对应
+    - 核对独立读回结果与写入终态对应
+    - 核对副作用计数（如重复提交次数）与预期对应
 exceptions:
   allowed: true
   summary: 纯前端样板可以验证按钮、请求次数与恢复状态。

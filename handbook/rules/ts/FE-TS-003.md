@@ -41,7 +41,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '@typescript-eslint/no-non-null-assertion 只开应用源码（rule-explorer、react-next 与夹具），测试块明确 off——tests/ 里非空断言多是夹具前提，开了只会刷屏；确有可核对前提时带理由 eslint-disable 登记。as 断言（as const 等合规用法太多，禁了误报）、tsconfig 覆盖范围查不到，断言前提仍靠评审。'
+  coverageSummary: '@typescript-eslint/no-non-null-assertion 只开应用源码（rule-explorer、react-next 与夹具），测试块明确 off——tests/ 里非空断言多是夹具前提，开了只会刷屏；vue-sfc 块未开，.vue 里的非空断言不在 checker 射程内。确有可核对前提时带理由 eslint-disable 登记。as 断言（as const 等合规用法太多，禁了误报）、tsconfig 覆盖范围查不到，断言前提仍靠评审。'
   checkers:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-non-null-assertion'
@@ -90,7 +90,7 @@ keywords:
 
 ## 正文规定
 
-声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），以该文件为配置证据；仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。
+声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），但其 `include` 不含 react-next / vue-nuxt 样板，不能拿它当样板的配置证据；各样板以自身 `tsconfig` 为准（如 react-next 已自带 `strict` 与 `noUncheckedIndexedAccess`）。仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。
 
 对可能缺失的值先分支，必要时校验实际节点类型。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。
 
@@ -103,7 +103,9 @@ keywords:
 ```ts
 export function disableRetry(root: ParentNode) {
   const node = root.querySelector('[data-retry]');
-  if (!(node instanceof HTMLButtonElement)) throw new Error('缺少重试按钮');
+  // 跨窗口（iframe）节点须用其所属窗口的构造器，当前窗口的 HTMLButtonElement 判断会为假
+  const view = node?.ownerDocument.defaultView;
+  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('缺少重试按钮');
   node.disabled = true;
 }
 
@@ -139,4 +141,4 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 
 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。
 
-- **静态检查切片（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。
+- **静态检查（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏；vue-sfc 块未开，`.vue` 里的 `!` 不会被拦，靠评审。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。

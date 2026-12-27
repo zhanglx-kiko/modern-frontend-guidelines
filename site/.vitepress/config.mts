@@ -20,7 +20,7 @@ function loadSiteMetadataFromHandbook(): {
       chapters?: unknown[];
     };
     return {
-      handbookVersion: raw.handbookVersion ?? '0.1.0',
+      handbookVersion: raw.handbookVersion ?? '1.0.0',
       totalRules: typeof raw.totalRules === 'number' ? raw.totalRules : 0,
       totalChapters: Array.isArray(raw.chapters) ? raw.chapters.length : 0
     };
@@ -29,7 +29,7 @@ function loadSiteMetadataFromHandbook(): {
     fs.readFileSync(path.join(repoRoot, 'handbook/chapters.json'), 'utf8')
   ) as { handbookVersion?: string; chapters?: unknown[] };
   return {
-    handbookVersion: chaptersJson.handbookVersion ?? '0.1.0',
+    handbookVersion: chaptersJson.handbookVersion ?? '1.0.0',
     totalRules: 0,
     totalChapters: Array.isArray(chaptersJson.chapters) ? chaptersJson.chapters.length : 0
   };
@@ -142,7 +142,7 @@ export default defineConfig({
           next: '下一页'
         },
         footer: {
-          message: '以 Apache License 2.0 协议开源（开发版本 v0.1.0，尚未正式发布）',
+          message: `以 Apache License 2.0 协议开源（v${siteMeta.handbookVersion}，尚未正式发布）`,
           copyright: 'Modern Frontend Guidelines (Lingxiao Edition)'
         }
       }
@@ -186,7 +186,7 @@ export default defineConfig({
           }
         ],
         footer: {
-          message: 'Licensed under Apache License 2.0 (v0.1.0 unreleased development baseline)',
+          message: `Licensed under Apache License 2.0 (v${siteMeta.handbookVersion}, not yet formally released)`,
           copyright: 'Modern Frontend Guidelines (Lingxiao Edition)'
         }
       }

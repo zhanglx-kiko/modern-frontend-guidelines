@@ -36,7 +36,7 @@ sources:
     basis: 'TypeScript 官方手册 Narrowing 系统说明了基于控制流分析的类型收窄机制：包括 typeof、Array.isArray、instanceof、in 运算符、用户自定义类型谓词（value is T）、可辨识联合（discriminated unions）以及基于 never 的穷尽性检查。'
     boundary: '类型谓词（value is T）的正确性由开发者编写的运行期判断逻辑保证，TypeScript 编译器不会自动证明谓词函数体与返回类型完全等价，仍须由单元测试验证边界输入。'
   - key: ts-handbook-everyday-types
-    basis: 'TypeScript 官方手册 Everyday Types 明确指出：类型断言（as Type）与显式 any 均属于编译期行为，不会在运行期生成任何类型校验代码。'
+    basis: 'TypeScript 官方手册 Everyday Types 的类型断言一节明确指出：类型断言（as Type）属于编译期行为，不会在运行期生成任何类型校验代码；显式 any 关闭检查的危害由上面的 no-explicit-any 来源支撑。'
     boundary: '开启 TypeScript strict（含 noImplicitAny 与 useUnknownInCatchVariables）只能保护编译期类型传播，不能替代外部不可信数据的运行期守卫。'
 verification:
   methods:
@@ -76,6 +76,7 @@ exceptions:
   conditions:
     - '底层泛型高阶函数或第三方无类型 JS 库补丁确因逆变/条件类型擦除限制而无法用 unknown 或 never[] 表达时，允许在独立隔离的适配文件中局部使用，并紧邻说明原因及退出条件'
     - '隔离适配层对外暴露的函数签名、返回值与领域模型仍须收敛为精确类型或 unknown，严禁向业务模块透传 any'
+    - 'checker 为 no-explicit-any: error 且覆盖全部 TS 源码，豁免处须带理由写 eslint-disable-next-line 登记，不得整文件关闭'
   approvalAndVerification: '局部底层豁免须经人工代码评审批准，并通过 tsc --noEmit 与边界输入单元测试验证外部异常数据不会击穿适配层。'
 relatedRules:
   - FE-TS-001
@@ -137,8 +138,10 @@ export function parseSyncMessage(payload: unknown): SyncMessage | null {
   if (
     payload.kind === 'rule-updated' &&
     typeof payload.ruleId === 'string' &&
+    payload.ruleId.trim().length > 0 &&
     typeof payload.version === 'number' &&
-    Number.isInteger(payload.version)
+    Number.isInteger(payload.version) &&
+    payload.version >= 1
   ) {
     return {
       kind: 'rule-updated',
@@ -199,7 +202,7 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
 
 ## 例外与不适用条件
 
-- 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。
+- 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。checker 是覆盖全部 TS 源码的 `no-explicit-any: 'error'`，豁免处须带理由写 `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <原因与退出条件>` 登记，不得整文件关闭。
 - 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-002`）与单元测试兜底。
 
 ## 检查方式与覆盖边界

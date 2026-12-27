@@ -33,7 +33,7 @@ sources:
     basis: 'typescript-eslint 8.76.0 的类型感知规则 @typescript-eslint/no-floating-promises 可识别未 await、未 return 且未附带拒绝处理的 Promise 表达式；本手册显式配置 ignoreVoid: false。'
     boundary: '工具默认配置将 ignoreVoid 设为 true，本手册基于工程可靠性主动收紧为 false；该规则仅保证语法与类型层面对 Promise 进行了挂载处理，不能证明业务异常恢复逻辑正确或完整。'
   - key: ecma-promise-combinators
-    basis: then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝。
+    basis: 'Promise.prototype.then 注册的两个处理器分别接收上游的兑现与拒绝，处理器抛错使下游 Promise 拒绝；Promise.all / Promise.allSettled 把多个 Promise 组合为一个待处理结果。'
     boundary: 这是链式处理的运行语义，类型感知规则只能覆盖部分调用形态。
   - key: lx-engineering-policy
     basis: '单纯使用 void promise() 可能让部分 lint 配置放行，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。'
@@ -44,7 +44,7 @@ verification:
     - type
     - manual
   coverage: partial
-  coverageSummary: '通过 TypeScript strict 与 typescript-eslint 8.76.0 类型感知规则 @typescript-eslint/no-floating-promises（ignoreVoid: false）拦截未处理和仅 void 丢弃的 Promise；业务异常是否合理恢复、上报或呈现给用户仍需测试与人工评审。'
+  coverageSummary: '通过 TypeScript strict 与 typescript-eslint 8.76.0 类型感知规则 @typescript-eslint/no-floating-promises（ignoreVoid: false）拦截未处理和仅 void 丢弃的 Promise；但 .then(a, b) / .catch(h) 处理器抛错的下游拒绝、async DOM 监听器（no-misused-promises 未启用）、react-tsx 与 vue-sfc 块（无类型信息、未启用该规则）不在 checker 射程内，须靠人工核查；业务异常是否合理恢复、上报或呈现给用户仍需测试与人工评审。'
   checkers:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
@@ -72,6 +72,7 @@ verification:
     - 核对 .catch(() => {}) 是否为空吞错，确认拒绝分支具备明确状态回滚、用户反馈或受控日志记录
     - 核对 DOM 事件监听器（非 async 签名）调用异步流程时，是否在边界统一 catch 并更新界面错误状态
     - 确认所有需受检的 TypeScript 文件确实纳入对应 tsconfig 项目，而非落入无类型信息的回退解析
+    - 核查 lint 放行形态：.then(a, b) / .catch(h) 的处理器自身抛错、async DOM 事件监听器、React/Vue 样板中的悬空 Promise，确认下游拒绝有人接
 exceptions:
   allowed: true
   summary: '仅当明确需要“即发即忘（fire-and-forget）”且已在 Promise 自身链尾挂载显式拒绝处理器时，才允许不 await；禁止通过裸 void 绕过拒绝处理。'
@@ -104,7 +105,9 @@ keywords:
 1. 在 TypeScript 代码中调用返回 `Promise` 的函数或表达式时，**必须明确处理其执行结果与拒绝路径**，包括以下合法方式之一：
    - 在 `async` 函数中使用 `await` 等待并在适当边界捕获异常；
    - 将该 `Promise` `return` 给上层调用者，由上层负责统一处理；
-   - 在同步回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 处理拒绝。`.then(onFulfilled, onRejected)` 的第二个参数只处理上游拒绝，不能接住同一次调用中 `onFulfilled` 抛出的错误。还需处理返回的新 Promise。
+   - 在同步回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 处理拒绝。`.then(onFulfilled, onRejected)` 的第二个参数只处理上游拒绝，不能接住同一次调用中 `onFulfilled` 抛出的错误。还需处理返回的新 Promise；
+   - 链式形态 `.then(onFulfilled).catch(onRejected)`，由链尾的 `.catch` 接住上游与 `onFulfilled` 两处拒绝（`onRejected` 自身抛错产生的下游拒绝仍须再处理）；
+   - 先用 `Promise.all([...])` / `Promise.allSettled([...])` 组合，再对组合结果按上面任一方式处理。
 2. **禁止裸调用返回 `Promise` 的函数而不处理其结果**，也**禁止仅使用 `void someAsyncTask()` 丢弃 Promise**。
 3. 本仓受检 TypeScript 项目的 ESLint 配置必须接入真实的 TypeScript 类型信息，并将 `@typescript-eslint/no-floating-promises` 的 `ignoreVoid` 与 `ignoreIIFE` 选项均显式设为 `false`（异步 IIFE 同样须处理拒绝，不得靠 IIFE 形态绕过）。
 
@@ -145,7 +148,8 @@ export function triggerRuleLoadInEvent(
     }
   };
   run().catch(() => {
-    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝
+    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝；
+    // 不得把这个空 catch 形态复制到未全消化的链尾，那样只是吞错
   });
 }
 
@@ -180,4 +184,4 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 分别让请求拒绝、成功回调抛错、错误上报失败。检查哪些错误进入恢复界面，哪一段还会产生新的拒绝。仅通过 `ignoreVoid: false` 不能证明整条链安全。
 
 - **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。
-- **覆盖边界（`manual`）**：静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。
+- **覆盖边界（`manual`）**：checker 覆盖小于本条条款，以下三类 lint 放行、须人工核查：① `.then(a, b)` / `.catch(h)` 即被视为已处理，处理器自身抛错产生的下游拒绝 lint 不拦；② `el.addEventListener('click', async () => {...})` 这类把 Promise 交给 void 上下文的写法属 `no-misused-promises` 射程，本仓 `eslint.config.mjs` 未启用该规则；③ react-tsx 与 vue-sfc 两个 ESLint 块无类型信息 project、未启用 `no-floating-promises`，React/Vue 样板里的悬空 Promise 不被本条 checker 覆盖。此外静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。

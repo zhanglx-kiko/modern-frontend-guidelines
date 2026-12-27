@@ -34,8 +34,8 @@ sources:
     basis: 'Vue 3.5+ 官方 Computed Properties 指南明确规定 computed getter 必须纯净无副作用，不得在其中发起异步请求、操作 DOM 或修改其他响应式状态，也不应原地修改依赖数组。'
     boundary: '本条属于 Vue 响应式系统与单文件组件设计契约，不冒充 ECMAScript 语言标准。'
   - key: vue-style-guide
-    basis: Vue 风格指南以四级优先级组织建议，其中单向数据流属最高优先级（Essential）类别；本条只借其优先级分级说明取舍顺序。
-    boundary: 不把风格等级映射为运行时约束。当前契约以下列 Props 与组件模型文档为准。
+    basis: Vue 风格指南以四级优先级组织建议，但单向数据流不在其 Priority A（Essential）清单内（该清单为多词组件名、详细 prop 定义、keyed v-for、避免 v-if 与 v-for 同用、组件样式作用域、私有属性名）；本条不借风格指南优先级支撑强制等级，单向数据流契约以下面的 Props 指南 One-Way Data Flow 为准。
+    boundary: 不把风格等级映射为运行时约束，也不把未列入 Priority A 的约定说成最高优先级。当前契约以下列 Props 与组件模型文档为准。
   - key: vue-props-guide
     basis: Props 单向下行，子级仍可能通过共享引用修改对象内部字段。
     boundary: 对业务组件禁止隐式改写嵌套字段是本手册的约束，框架并不深度冻结对象。
@@ -94,7 +94,7 @@ exceptions:
   allowed: true
   summary: '允许使用带显式 set 的可写 computed 代理归属明确的本地/模型状态，以及使用 defineModel()（Vue 3.4+ 可用，本章样板以 3.5.x 为准）简化标准受控双向绑定，但不得借此绕过单向所有权。'
   conditions:
-    - '表单输入类封装组件可使用 defineModel<T>()，其编译产物仍为只读 prop 搭配 update:modelValue 事件，属于合规单向契约语法糖'
+    - '表单输入类封装组件可使用 defineModel<T>()：它返回可写的 ModelRef，赋值经 update:modelValue 事件同步父级，底层仍是 prop 下行、事件上行，属于合规单向契约语法糖'
     - '子组件需要编辑父级传入的草稿对象时，须先在本地建立显式副本（或按字段拆分局部 ref），提交时通过 emit 回传新对象，而非直接修改 props 嵌套引用'
   approvalAndVerification: '涉及草稿副本或可写 computed 的组件须通过组件单元测试验证修改本地草稿不会在提交前意外污染父级源对象。'
 relatedRules:
@@ -102,6 +102,7 @@ relatedRules:
   - FE-CMP-002
   - FE-VUE-002
   - FE-VUE-004
+  - FE-REACT-005
 keywords:
   zh:
     - Vue计算属性纯净
@@ -127,7 +128,7 @@ keywords:
 2. **禁止在子组件中直接修改 `props`**：
    - 子组件不得对 `props.foo` 重新赋值，也**不得直接修改对象/数组类型 prop 的内部嵌套属性**（包括将 `v-model` 直接绑定到 `props.filter.keyword`）；
    - 当子组件需要编辑来自父级的对象数据时，必须将编辑态收归为受控回调上报，或在本地显式拷贝为草稿态，待确认后以新对象形式派发给父级。
-3. **使用类型化 `defineEmits`（或 `defineModel`）显式声明上行契约**：所有子组件向父组件发出的状态变更意图都必须通过 `defineEmits<{ ... }>()` 声明事件名与载荷类型；受控输入组件若具备天然双向绑定语义，可使用 Vue 3.4+ 的 `defineModel()` 宏替代手写 `modelValue` + `update:modelValue` 样板代码。
+3. **使用类型化 `defineEmits`（或 `defineModel`）显式声明上行契约**：所有子组件向父组件发出的状态变更意图都必须通过 `defineEmits<{ ... }>()` 声明事件名与载荷类型；受控输入组件若具备天然双向绑定语义，可使用 Vue 3.4+ 的 `defineModel()` 宏替代手写 `modelValue` + `update:modelValue` 样板代码。IME 组字口径（与 `FE-CMP-002`、`FE-REACT-005` 一致）：父级不得逐键变换输入（如 trim/大写）再回写，变换放到失焦或提交时；确需外部同步时，组件跟踪组字状态，组字期间不回写输入框，组字结束后再同步最新外部值。
 
 ## 原因与典型错误后果
 
@@ -167,6 +168,7 @@ const sortedFilteredRules = computed<readonly RuleItem[]>(() => {
     .sort((a, b) => a.priority - b.priority);
 });
 
+// 父级收到 update:keyword 后不得逐键变换再回写（组字期回写打断 IME）；变换放失焦/提交
 function handleKeywordInput(event: Event): void {
   if (event.target instanceof HTMLInputElement) {
     emit('update:keyword', event.target.value);
@@ -240,7 +242,7 @@ function clearFilterBroken(): void {
 ## 例外与不适用条件
 
 - **可写计算属性（Writable Computed）**：在需要将一个受控模型值拆分为格式化视图与反序列化写入时（例如逗号分隔标签输入），允许使用 `computed({ get, set })`，但 `get` 仍须保持纯函数，`set` 仅允许通过 `emit` 或明确归属的状态源更新。
-- **`defineModel()` 宏**：`defineModel()` 自 Vue 3.4+ 可用（本章样板以 3.5.x 为准），使用它 声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、`update:*` 事件上行的协议。
+- **`defineModel()` 宏**：`defineModel()` 自 Vue 3.4+ 可用（本章样板以 3.5.x 为准），它返回可写的 ModelRef、赋值经 `update:*` 事件同步父级；使用它声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、事件上行的协议（不是只读 prop）。
 - **性能敏感的本地临时集合**：在 `computed` 内部新创建的局部 `Map`/`Set`/数组上做组装操作属于局部纯计算，不受禁止原地变更的限制。
 
 ## 检查方式与覆盖边界

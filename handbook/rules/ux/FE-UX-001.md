@@ -64,6 +64,9 @@ relatedRules:
   - FE-A11Y-002
   - FE-API-005
   - FE-UX-008
+  - FE-A11Y-001
+  - FE-A11Y-003
+  - FE-UX-002
 keywords:
   zh:
     - 错误恢复
@@ -101,7 +104,7 @@ keywords:
 
 ## 正例
 
-下例简化了 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 的恢复逻辑，省略焦点意图记录、错误容器复用及样式处理（重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`）：
+下例是目标形态，简化了 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 的恢复逻辑，省略错误容器复用及样式处理。注意字段名与现样板不同：现样板 `ExplorerErrorState` 只有 `message`，且其来源包含原始 `error.message`，公开性未由类型保证；接入本例前须先在适配层产出只含公开文案的 `publicMessage` 并同步类型，不能照抄字段名指望直接编译通过。重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`：
 
 ```ts
 // 1. 详情加载失败分支：保留 state.query、state.levelFilter 与 state.selectedRuleId，提供可键盘触发的重试按钮
@@ -127,16 +130,33 @@ function renderDetailErrorPanel(
   retryBtn.type = 'button';
   retryBtn.textContent = '重试加载当前规则';
   retryBtn.addEventListener('click', () => {
-    // 重试期间焦点留在重试按钮：请求未完成、错误区未消失前不移焦，
-    // 再次失败时恢复入口仍可达；仅在错误区实际消失（重试成功）且焦点
-    // 仍在即将移除的重试按钮上时，才接续到 tabindex="-1" 的详情标题。
+    // 焦点意图：重试期间用户没把焦点移走才接续。等待中用户主动移焦或点到别处，
+    // 意图取消，异步完成时不得抢回（见 FE-A11Y-001）。
+    let focusIntent = true;
+    const cancelIntent = (event: Event): void => {
+      if (event.target !== retryBtn) focusIntent = false;
+    };
+    document.addEventListener('focusin', cancelIntent);
+    document.addEventListener('pointerdown', cancelIntent);
     controller
       .retrySelectedRule()
       .then(() => {
-        if (document.activeElement === retryBtn) detailHeading.focus();
+        if (!focusIntent) return;
+        if (controller.getState().detailError === null) {
+          // 重试成功、错误区消失：接续到 tabindex="-1" 的详情标题
+          detailHeading.focus();
+        } else {
+          // 重试再失败：错误区已重渲染、旧按钮被移除，把焦点接续到新重试按钮，
+          // 不要让焦点随被移除的按钮落回 body。
+          container.querySelector<HTMLButtonElement>('button')?.focus();
+        }
       })
       .catch((error: unknown) => {
         onUnexpectedError(error, 'retry-detail');
+      })
+      .finally(() => {
+        document.removeEventListener('focusin', cancelIntent);
+        document.removeEventListener('pointerdown', cancelIntent);
       });
   });
 

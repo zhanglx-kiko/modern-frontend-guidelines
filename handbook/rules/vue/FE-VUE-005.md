@@ -69,7 +69,7 @@ keywords:
 
 被 `<KeepAlive>` 缓存的页面，区分组件仍在内存与页面仍可见。只服务当前可见页的监听、轮询和订阅应随 `onActivated` 启动，随 `onDeactivated` 停止。`onDeactivated` 在缓存淘汰/组件卸载时亦会调用，故同一释放逻辑同时覆盖停用与移除，无需再在卸载钩子重复释放同一资源（释放须幂等）。启动和释放都要能重复调用，不要同时在挂载和激活时各建一份。
 
-若订阅会发起请求，停用时还要让旧批次失效。再次激活后即使筛选条件相同，也不能仅凭 `active === true` 接收上次的迟到结果。
+若订阅会发起请求，停用时还要让旧批次失效：每次激活递增代次计数，响应提交前核对代次未变。再次激活后即使筛选条件相同，也不能仅凭 `active === true` 接收上次的迟到结果。
 
 ## 原因与典型错误后果
 
@@ -77,26 +77,39 @@ keywords:
 
 ## 正例
 
-此组件在缓存树中运行。重新激活时先读取当前宽度，再监听变化。
+此组件在 `<KeepAlive>` 缓存中运行，`loadWidth` 由调用方注入。重新激活时先读取当前宽度并监听变化，同时发起一次异步刷新；停用递增代次，迟到结果在提交点被代次守卫挡下。
 
 ```vue
 <script setup lang="ts">
 import { onActivated, onDeactivated, ref } from 'vue';
 
+const props = defineProps<{ loadWidth: () => Promise<number> }>();
 const width = ref<number>();
 let events: AbortController | undefined;
+let generation = 0;
 
 onActivated(() => {
   if (events) return;
   events = new AbortController();
+  const current = ++generation;
   const measure = () => {
     width.value = window.innerWidth;
   };
   measure();
   window.addEventListener('resize', measure, { signal: events.signal });
+  // 异步批次带代次：停用后迟到的结果在提交点核对代次，旧批次不写回
+  props
+    .loadWidth()
+    .then((loaded) => {
+      if (current === generation) width.value = loaded;
+    })
+    .catch(() => {
+      // 刷新失败保留当前宽度；错误呈现由调用方约定，不在此静默改状态
+    });
 });
 
 onDeactivated(() => {
+  generation += 1; // 让在途批次失效，再激活也不能凭 active 接收迟到结果
   events?.abort();
   events = undefined;
 });
@@ -135,4 +148,4 @@ onUnmounted(() => last?.abort());
 
 ## 检查方式与覆盖边界
 
-在测试中计数 `measure` 调用。初次进入、切出、重新进入后分别派发一次 `resize`，每次只统计事件引起的增量，应依次为 1、0、1。超过缓存容量后淘汰该页再派发，应为 0。反例在停用期仍响应，且只能取消最后一份监听。
+在测试中观测宽度值与请求次数（`measure` 是激活回调内的局部闭包，外部数不了它的调用次数）。初次进入、切出、重新进入后分别改变窗口宽度并派发 `resize`：宽度应依次更新、不更新、更新；停用期放行迟到的异步刷新，宽度不得被旧批次改写。超过缓存容量后淘汰该页再派发，宽度不应再变。反例在停用期仍响应，且只能取消最后一份监听。

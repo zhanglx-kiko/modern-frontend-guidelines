@@ -30,7 +30,7 @@ export function checkReleaseReadiness(rootDir = repoRoot) {
 
   // 核对规则与派生零漂移
   const handbook = validateHandbook(rootDir);
-  let expectedVersion = '0.1.0';
+  let expectedVersion = '1.0.0';
   if (!handbook.valid) {
     fail(`[Handbook] validateHandbook failed with ${handbook.errors.length} error(s)`);
   } else {

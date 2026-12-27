@@ -178,12 +178,7 @@ keywords:
           loading = false;
         }
       }
-    })().catch(() => {
-      if (!cancelled) {
-        loading = false;
-        errorMessage = '详情加载失败';
-      }
-    });
+    })();
 
     return () => {
       cancelled = true;
@@ -196,6 +191,7 @@ keywords:
 <section bind:this={containerEl} data-width={containerWidth}>
   <p>列表总数：{totalCount}</p>
   <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
+  <!-- 用 aria-disabled 而非 disabled：加载中保留按钮焦点，onclick 内再拦重复触发 -->
   <button type="button" aria-disabled={loading} onclick={() => {
     if (!loading) attempt += 1;
   }}>重新加载</button>

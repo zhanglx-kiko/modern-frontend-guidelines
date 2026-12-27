@@ -5,9 +5,10 @@
   "license": "Apache-2.0",
   "type": "module",
   "description": "Modern Frontend Guidelines (Lingxiao Edition) — executable frontend standards, deterministic derived artifacts, verification toolchain, and Rule Explorer sample.",
+  "packageManager": "npm@11.21.3",
   "engines": {
     "node": "^24.15.0",
-    "npm": ">=11.0.0"
+    "npm": "^11.0.0"
   },
   "scripts": {
     "generate": "node ./scripts/generate.mjs",

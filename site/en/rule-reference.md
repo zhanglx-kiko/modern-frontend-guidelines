@@ -12,20 +12,20 @@ Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). S
 > **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in `handbook/rules/` (**v1.0.0**, unreleased baseline). The full English text of every rule is generated into `generated/handbook.en.md` in the repository. The Chinese text remains authoritative if the two ever disagree.
 
 - **Active Rules**: **127** total (**67 Mandatory**, **52 Recommended**, **8 Reference**)
-- **Chapters**: **20** chapters implemented (Ch01–Ch20) · **Sources**: **174** registered (**173** external + **1** internal `LX` policy)
+- **Chapters**: **20** chapters implemented (Ch01–Ch20) · **Sources**: **183** registered (**182** external + **1** internal `LX` policy)
 
 | Rule ID | Level | Chapter | Domain | English Summary | Scope | Verification & Coverage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`FE-GEN-001`](../guide/ch01#fe-gen-001) | Mandatory | Ch01 | `GEN` | Use nullish coalescing (??) when falling back only on null or undefined so valid 0, false, or empty strings are preserved, while retaining \|\| for intentional boolean or falsy fallbacks rather than banning \|\| mechanically. | Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2020+ / TypeScript 6.0 | manual (Manual review only) |
+| [`FE-GEN-001`](../guide/ch01#fe-gen-001) | Mandatory | Ch01 | `GEN` | Use nullish coalescing (??) when falling back only on null or undefined so valid 0, false, or empty strings are preserved, while retaining \|\| for intentional boolean or falsy fallbacks rather than banning \|\| mechanically. | Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2020+（??= 需 ES2021+ 或转译）/ TypeScript 6.0 | manual (Manual review only) |
 | [`FE-GEN-002`](../guide/ch01#fe-gen-002) | Recommended | Ch01 | `GEN` | Use domain-clear names, extract unexplained magic constants, flatten deep conditional nesting with guard clauses, and write comments explaining intent, invariants, and boundaries rather than restating code syntax. | Hosts: browser/node/worker/universal · Phases: authoring/test · Lang: javascript/typescript/html/css | manual (Manual review only) |
 | [`FE-GEN-003`](../guide/ch01#fe-gen-003) | Recommended | Ch01 | `GEN` | Keep eligibility checks repeatable. Trigger writes once at the action boundary and distinguish failed follow-up work from the original outcome. | Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0 | manual (Manual review only) |
 | [`FE-GEN-004`](../guide/ch01#fe-gen-004) | Recommended | Ch01 | `GEN` | Extract shared decisions when callers have the same contract. Keep similar-looking policies separate if they can change independently. | Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0 | manual (Manual review only) |
 | [`FE-GEN-005`](../guide/ch01#fe-gen-005) | Mandatory | Ch01 | `GEN` | Keep unresolved, denied and allowed states distinct before consequential actions. Never let a missing field authorize a write. | Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0 | manual (Manual review only) |
 | [`FE-HTML-001`](../guide/ch02#fe-html-001) | Mandatory | Ch02 | `HTML` | Always declare an explicit type ("submit", "button", or "reset") on every &lt;button&gt; associated with an ordinary business form so non-submit actions never trigger unintended submission under HTML Auto state rules. | Hosts: browser · Phases: authoring/ssr/client-runtime · Lang: html/typescript/javascript · Ver: HTML Living Standard | ESLint `no-restricted-syntax`, eslint-plugin-vue `vue/html-button-has-type` (Partial (with tests / review)) |
-| [`FE-HTML-002`](../guide/ch02#fe-html-002) | Mandatory | Ch02 | `HTML` | Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and programmatically associate every form input with a clear &lt;label&gt; rather than relying on placeholder alone. | Hosts: browser · Phases: authoring/ssr/client-runtime · Lang: html/typescript/javascript · Ver: HTML Living Standard | ESLint `no-restricted-syntax` (Partial (with tests / review)) |
+| [`FE-HTML-002`](../guide/ch02#fe-html-002) | Mandatory | Ch02 | `HTML` | Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated &lt;label&gt;, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt. | Hosts: browser · Phases: authoring/ssr/client-runtime · Lang: html/typescript/javascript · Ver: HTML Living Standard | ESLint `no-restricted-syntax` (Partial (with tests / review)) |
 | [`FE-HTML-003`](../guide/ch02#fe-html-003) | Recommended | Ch02 | `HTML` | Choose heading levels in the context of the host page. Keep the reading order meaningful when panels collapse or sidebars move. | Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: html/javascript/typescript · Ver: HTML Living Standard | manual (Manual review only) |
 | [`FE-HTML-004`](../guide/ch02#fe-html-004) | Mandatory | Ch02 | `HTML` | Describe the action of an image-only link, omit redundant narration for decoration, and expose data and speech in usable alternatives. | Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: html/javascript/typescript · Ver: HTML Living Standard | ESLint `no-restricted-syntax` (Partial (with tests / review)) |
-| [`FE-HTML-005`](../guide/ch02#fe-html-005) | Mandatory | Ch02 | `HTML` | Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace. | Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: html/javascript/typescript · Ver: HTML Living Standard | ESLint `no-restricted-syntax` (Partial (with tests / review)) |
+| [`FE-HTML-005`](../guide/ch02#fe-html-005) | Mandatory | Ch02 | `HTML` | Render adjacent links and buttons. Scope delegated clicks to the intended action and its row in the target list, and cancel only the default behavior you actually replace. | Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: html/javascript/typescript · Ver: HTML Living Standard | ESLint `no-restricted-syntax` (Partial (with tests / review)) |
 | [`FE-HTML-006`](../guide/ch02#fe-html-006) | Recommended | Ch02 | `HTML` | Use a shared submit handler and preserve the submitter and native validation when submitting from another control. | Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: html/javascript/typescript · Ver: HTML Living Standard | manual (Manual review only) |
 | [`FE-CSS-001`](../guide/ch03#fe-css-001) | Mandatory | Ch03 | `CSS` | Avoid redundant duplicate CSS properties within the same declaration block while explicitly permitting consecutive different-value browser fallbacks enforced via Stylelint 18. | Hosts: browser · Phases: authoring/build · Lang: css · Ver: CSS Cascading and Inheritance Level 5 | Stylelint `declaration-block-no-duplicate-properties` (Partial (with tests / review)) |
 | [`FE-CSS-002`](../guide/ch03#fe-css-002) | Mandatory | Ch03 | `CSS` | Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block, and design fluid Flex/Grid layouts with overflow guards that reflow cleanly at 320 CSS pixels without horizontal page scrolling. | Hosts: browser · Phases: authoring/build/client-runtime · Lang: css · Ver: CSS Cascading and Inheritance Level 5 | Stylelint `declaration-block-no-shorthand-property-overrides` (Partial (with tests / review)) |
@@ -61,7 +61,7 @@ Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). S
 | [`FE-REACT-006`](../guide/ch07#fe-react-006) | Reference | Ch07 | `REACT` | Measure a representative interaction and compare render costs. Include function props in custom comparisons to avoid stale event closures. | Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+ | manual (Manual review only) |
 | [`FE-VUE-001`](../guide/ch08#fe-vue-001) | Mandatory | Ch08 | `VUE` | Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel. | Hosts: browser/node/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+ | eslint-plugin-vue `vue/no-side-effects-in-computed-properties`, eslint-plugin-vue `vue/no-mutating-props` (Partial (with tests / review)) |
 | [`FE-VUE-002`](../guide/ch08#fe-vue-002) | Mandatory | Ch08 | `VUE` | Register cleanup callbacks before the first await in Vue watch/watchEffect—using Vue 3.5+ onWatcherCleanup in 3.5+ modules or the onCleanup callback parameter in Vue 3.0-3.4 compatible modules—and validate unknown payloads plus active flags at every async commit point. | Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+ | unit + browser + manual (Partial (with tests / review)) |
-| [`FE-VUE-003`](../guide/ch08#fe-vue-003) | Recommended | Ch08 | `VUE` | Key the template when a record renders multiple siblings. Derive row-specific flags in the parent before optimizing large lists. | Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+ | manual (Manual review only) |
+| [`FE-VUE-003`](../guide/ch08#fe-vue-003) | Recommended | Ch08 | `VUE` | Key the template when a record renders multiple siblings. Derive row-specific flags in the parent before optimizing large lists. | Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+ | eslint-plugin-vue `vue/require-v-for-key` (Partial (with tests / review)) |
 | [`FE-VUE-004`](../guide/ch08#fe-vue-004) | Recommended | Ch08 | `VUE` | Match the v-model argument to the prop and update event. Avoid child-only defaults when the parent can still hold an undefined value. | Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+ | manual (Manual review only) |
 | [`FE-VUE-005`](../guide/ch08#fe-vue-005) | Recommended | Ch08 | `VUE` | Pair activation and deactivation for cached views. Start once, release on removal and guard late asynchronous results across reactivation. | Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+ | manual (Manual review only) |
 | [`FE-ANG-001`](../guide/ch09#fe-ang-001) | Mandatory | Ch09 | `ANG` | Model reactive state in Angular 22 with signal(), input(), and pure memoized computed() (or linkedSignal() when overridable), reserving effect() strictly for synchronizing with non-reactive external APIs rather than cascading signal writes. | Hosts: browser/node/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: typescript · Ver: TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0) | manual (Manual review only) |
@@ -112,7 +112,7 @@ Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). S
 | [`FE-PERF-003`](../guide/ch14#fe-perf-003) | Mandatory | Ch14 | `PERF` | Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope. | Hosts: browser/universal · Phases: authoring/client-runtime/test · Lang: typescript/javascript · Ver: ES2022+ | ESLint `lingxiao/no-anonymous-longlived-listener` (Partial (with tests / review)) |
 | [`FE-PERF-004`](../guide/ch14#fe-perf-004) | Recommended | Ch14 | `PERF` | Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load. | Hosts: browser · Phases: authoring/client-runtime · Lang: html/css/javascript/typescript | manual (Manual review only) |
 | [`FE-PERF-005`](../guide/ch14#fe-perf-005) | Reference | Ch14 | `PERF` | Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows. | Hosts: browser · Phases: authoring/client-runtime · Lang: html/css/javascript/typescript | manual (Manual review only) |
-| [`FE-PERF-006`](../guide/ch14#fe-perf-006) | Recommended | Ch14 | `PERF` | Break interaction-blocking work into time-boxed slices, feature-detect scheduler.yield with a setTimeout fallback, and keep stale work from committing after a yield. | Hosts: browser · Phases: authoring/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0 | manual (Manual review only) |
+| [`FE-PERF-006`](../guide/ch14#fe-perf-006) | Recommended | Ch14 | `PERF` | Break interaction-blocking work into time-boxed slices, feature-detect scheduler.yield with a setTimeout fallback, and keep stale work from committing after a yield. | Hosts: browser · Phases: authoring/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ | manual (Manual review only) |
 | [`FE-SEC-001`](../guide/ch15#fe-sec-001) | Mandatory | Ch15 | `SEC` | Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML. | Hosts: browser/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: html/javascript/typescript | ESLint `no-restricted-syntax`, eslint-plugin-vue `vue/no-v-html` (Partial (with tests / review)) |
 | [`FE-SEC-002`](../guide/ch15#fe-sec-002) | Mandatory | Ch15 | `SEC` | Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs. | Hosts: browser/node/universal · Phases: authoring/build/ssr/client-runtime/delivery · Lang: typescript/javascript/html | ESLint `no-restricted-syntax` (Partial (with tests / review)) |
 | [`FE-SEC-003`](../guide/ch15#fe-sec-003) | Mandatory | Ch15 | `SEC` | Map untrusted return keys to approved destinations and reauthorize the resolved resource. | Hosts: browser/node/universal · Phases: authoring/client-runtime/ssr/delivery · Lang: any | manual (Manual review only) |
@@ -152,7 +152,7 @@ Use nullish coalescing (??) when falling back only on null or undefined so valid
 
 - **ID**: `FE-GEN-001` (`fegen001`) · **Level**: Mandatory · **Chapter**: Ch01 (General Programming Conventions) · **Domain**: `GEN`
 - **Related rules**: [FE-JS-002](#fe-js-002), [FE-TS-002](#fe-ts-002), [FE-GEN-005](#fe-gen-005), [FE-TS-004](#fe-ts-004)
-- **Scope**: Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2020+ / TypeScript 6.0
+- **Scope**: Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2020+（??= 需 ES2021+ 或转译）/ TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: nullish coalescing · logical or · falsy fallback · default value · zero value bug
 - **Authoritative Clause**: [Read full Chinese specification, examples & exceptions for FE-GEN-001 →](../guide/ch01#fe-gen-001)
@@ -212,9 +212,9 @@ Always declare an explicit type ("submit", "button", or "reset") on every &lt;bu
 - **Keywords**: button type · form submit · accidental submission · auto state · html button
 - **Authoritative Clause**: [Read full Chinese specification, examples & exceptions for FE-HTML-001 →](../guide/ch02#fe-html-001)
 
-### FE-HTML-002 — Prefer native semantic interactive elements and associate every form control with an explicit label {#fe-html-002}
+### FE-HTML-002 — Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label {#fe-html-002}
 
-Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and programmatically associate every form input with a clear &lt;label&gt; rather than relying on placeholder alone.
+Use native &lt;button&gt;, &lt;a href&gt;, and form controls instead of clickable &lt;div&gt;/&lt;span&gt; pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated &lt;label&gt;, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.
 
 - **ID**: `FE-HTML-002` (`fehtml002`) · **Level**: Mandatory · **Chapter**: Ch02 (HTML, Semantics, and DOM) · **Domain**: `HTML`
 - **Related rules**: [FE-HTML-001](#fe-html-001), [FE-A11Y-001](#fe-a11y-001), [FE-UX-002](#fe-ux-002), [FE-HTML-005](#fe-html-005), [FE-CMP-003](#fe-cmp-003)
@@ -247,7 +247,7 @@ Describe the action of an image-only link, omit redundant narration for decorati
 
 ### FE-HTML-005 — Keep row links separate from actions {#fe-html-005}
 
-Render adjacent links and buttons. Scope delegated clicks to the intended action and its direct list row and cancel only the default behavior you actually replace.
+Render adjacent links and buttons. Scope delegated clicks to the intended action and its row in the target list, and cancel only the default behavior you actually replace.
 
 - **ID**: `FE-HTML-005` (`fehtml005`) · **Level**: Mandatory · **Chapter**: Ch02 (HTML, Semantics, and DOM) · **Domain**: `HTML`
 - **Related rules**: [FE-HTML-001](#fe-html-001), [FE-HTML-002](#fe-html-002), [FE-PERF-003](#fe-perf-003), [FE-CSS-006](#fe-css-006), [FE-A11Y-006](#fe-a11y-006)
@@ -492,7 +492,7 @@ Store only minimal canonical state as the single source of truth and derive filt
 Design components around a single clear responsibility with explicit unidirectional input/output contracts, never mutate parent-owned props in place, and reuse existing base UI components before introducing parallel wrappers.
 
 - **ID**: `FE-CMP-002` (`fecmp002`) · **Level**: Recommended · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-ARCH-001](#fe-arch-001), [FE-AGT-002](#fe-agt-002), [FE-CMP-004](#fe-cmp-004), [FE-TS-002](#fe-ts-002)
+- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-ARCH-001](#fe-arch-001), [FE-AGT-002](#fe-agt-002), [FE-CMP-004](#fe-cmp-004), [FE-TS-002](#fe-ts-002), [FE-REACT-005](#fe-react-005), [FE-VUE-001](#fe-vue-001), [FE-A11Y-001](#fe-a11y-001)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: typescript/javascript/html
 - **Verification**: manual (Manual review only)
 - **Keywords**: single responsibility · unidirectional data flow · component contract · immutable props · component reuse · avoid parallel wrappers
@@ -503,7 +503,7 @@ Design components around a single clear responsibility with explicit unidirectio
 Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
 
 - **ID**: `FE-CMP-003` (`fecmp003`) · **Level**: Mandatory · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-REACT-004](#fe-react-004), [FE-CMP-001](#fe-cmp-001), [FE-HTML-002](#fe-html-002), [FE-API-002](#fe-api-002)
+- **Related rules**: [FE-REACT-004](#fe-react-004), [FE-CMP-001](#fe-cmp-001), [FE-HTML-002](#fe-html-002), [FE-API-002](#fe-api-002), [FE-VUE-003](#fe-vue-003)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: eslint-plugin-vue `vue/require-v-for-key` (Partial (with tests / review))
 - **Keywords**: stable key · row identity · bulk selection · selection drift · virtual list
@@ -514,7 +514,7 @@ Use stable keys and selected IDs. After reordering or filtering, derive the visi
 Choose an owner for each field. Initialize a draft once per editing session and reconcile background changes without overwriting dirty input.
 
 - **ID**: `FE-CMP-004` (`fecmp004`) · **Level**: Recommended · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-CMP-002](#fe-cmp-002), [FE-UX-002](#fe-ux-002), [FE-API-002](#fe-api-002)
+- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-CMP-002](#fe-cmp-002), [FE-UX-002](#fe-ux-002), [FE-API-002](#fe-api-002), [FE-CMP-007](#fe-cmp-007), [FE-VUE-004](#fe-vue-004)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: controlled input · uncontrolled · default value · dirty draft · prop refresh overwrites draft · background refresh
@@ -525,7 +525,7 @@ Choose an owner for each field. Initialize a draft once per editing session and 
 Include identity, filters, sorting and pagination in cache identity. Invalidate affected lists and summaries after writes and guard in-flight refreshes.
 
 - **ID**: `FE-CMP-005` (`fecmp005`) · **Level**: Recommended · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-CMP-006](#fe-cmp-006), [FE-CMP-001](#fe-cmp-001), [FE-ASYNC-001](#fe-async-001), [FE-SSR-001](#fe-ssr-001)
+- **Related rules**: [FE-CMP-006](#fe-cmp-006), [FE-CMP-001](#fe-cmp-001), [FE-ASYNC-001](#fe-async-001), [FE-SSR-001](#fe-ssr-001), [FE-CMP-007](#fe-cmp-007)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: cache invalidation · query key · refetch · stale count · account switch
@@ -536,7 +536,7 @@ Include identity, filters, sorting and pagination in cache identity. Invalidate 
 Keep confirmed data separate from pending intent. Revert only the rejected operation and reconcile unknown outcomes before retrying.
 
 - **ID**: `FE-CMP-006` (`fecmp006`) · **Level**: Recommended · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-CMP-005](#fe-cmp-005), [FE-API-002](#fe-api-002), [FE-ASYNC-001](#fe-async-001), [FE-UX-001](#fe-ux-001)
+- **Related rules**: [FE-CMP-005](#fe-cmp-005), [FE-API-002](#fe-api-002), [FE-ASYNC-001](#fe-async-001), [FE-UX-001](#fe-ux-001), [FE-CMP-007](#fe-cmp-007)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: optimistic update · rollback · unknown outcome · reconciliation
@@ -547,7 +547,7 @@ Keep confirmed data separate from pending intent. Revert only the rejected opera
 Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.
 
 - **ID**: `FE-CMP-007` (`fecmp007`) · **Level**: Recommended · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-CMP-004](#fe-cmp-004), [FE-CMP-005](#fe-cmp-005), [FE-CMP-006](#fe-cmp-006), [FE-UX-001](#fe-ux-001)
+- **Related rules**: [FE-CMP-004](#fe-cmp-004), [FE-CMP-005](#fe-cmp-005), [FE-CMP-006](#fe-cmp-006), [FE-UX-001](#fe-ux-001), [FE-API-002](#fe-api-002), [FE-ASYNC-001](#fe-async-001), [FE-A11Y-002](#fe-a11y-002), [FE-A11Y-008](#fe-a11y-008)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: optimistic rollback · version conflict · conflict resolution UI · keep my changes · concurrent editing
@@ -569,7 +569,7 @@ Keep React function components and custom Hooks idempotent and side-effect free 
 Call traditional React Hooks only at the top level of React function components or custom Hooks, while accurately distinguishing React 19 use(Promise | Context) which may be called inside conditionals and loops.
 
 - **ID**: `FE-REACT-002` (`fereact002`) · **Level**: Mandatory · **Chapter**: Ch07 (React Specific Guidelines) · **Domain**: `REACT`
-- **Related rules**: [FE-REACT-001](#fe-react-001), [FE-REACT-003](#fe-react-003)
+- **Related rules**: [FE-REACT-001](#fe-react-001), [FE-REACT-003](#fe-react-003), [FE-TS-001](#fe-ts-001)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: eslint-plugin-react-hooks `react-hooks/rules-of-hooks` (Partial (with tests / review))
 - **Keywords**: rules of hooks · top-level hooks · react 19 use api · conditional use exception · custom hooks · suspense boundary
@@ -602,7 +602,7 @@ Keep component types stable and key editable rows by persistent IDs. Decide what
 Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
 
 - **ID**: `FE-REACT-005` (`fereact005`) · **Level**: Mandatory · **Chapter**: Ch07 (React Specific Guidelines) · **Domain**: `REACT`
-- **Related rules**: [FE-CMP-004](#fe-cmp-004), [FE-REACT-004](#fe-react-004), [FE-CMP-002](#fe-cmp-002), [FE-ASYNC-001](#fe-async-001)
+- **Related rules**: [FE-CMP-004](#fe-cmp-004), [FE-REACT-004](#fe-react-004), [FE-CMP-002](#fe-cmp-002), [FE-ASYNC-001](#fe-async-001), [FE-VUE-001](#fe-vue-001)
 - **Scope**: Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: manual (Manual review only)
 - **Keywords**: controlled input · uncontrolled input · caret jump · checked · useDeferredValue
@@ -624,7 +624,7 @@ Measure a representative interaction and compare render costs. Include function 
 Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.
 
 - **ID**: `FE-VUE-001` (`fevue001`) · **Level**: Mandatory · **Chapter**: Ch08 (Vue Specific Guidelines) · **Domain**: `VUE`
-- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-CMP-002](#fe-cmp-002), [FE-VUE-002](#fe-vue-002), [FE-VUE-004](#fe-vue-004)
+- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-CMP-002](#fe-cmp-002), [FE-VUE-002](#fe-vue-002), [FE-VUE-004](#fe-vue-004), [FE-REACT-005](#fe-react-005)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: eslint-plugin-vue `vue/no-side-effects-in-computed-properties`, eslint-plugin-vue `vue/no-mutating-props` (Partial (with tests / review))
 - **Keywords**: vue computed purity · no mutating props · unidirectional data flow · defineEmits · defineModel · side-effect free getter
@@ -646,9 +646,9 @@ Register cleanup callbacks before the first await in Vue watch/watchEffect—usi
 Key the template when a record renders multiple siblings. Derive row-specific flags in the parent before optimizing large lists.
 
 - **ID**: `FE-VUE-003` (`fevue003`) · **Level**: Recommended · **Chapter**: Ch08 (Vue Specific Guidelines) · **Domain**: `VUE`
-- **Related rules**: [FE-VUE-001](#fe-vue-001), [FE-CMP-001](#fe-cmp-001), [FE-PERF-002](#fe-perf-002)
+- **Related rules**: [FE-VUE-001](#fe-vue-001), [FE-CMP-001](#fe-cmp-001), [FE-PERF-002](#fe-perf-002), [FE-CMP-003](#fe-cmp-003)
 - **Scope**: Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
-- **Verification**: manual (Manual review only)
+- **Verification**: eslint-plugin-vue `vue/require-v-for-key` (Partial (with tests / review))
 - **Keywords**: template v-for · keyed fragments · Vue props stability
 - **Authoritative Clause**: [Read full Chinese specification, examples & exceptions for FE-VUE-003 →](../guide/ch08#fe-vue-003)
 
@@ -657,7 +657,7 @@ Key the template when a record renders multiple siblings. Derive row-specific fl
 Match the v-model argument to the prop and update event. Avoid child-only defaults when the parent can still hold an undefined value.
 
 - **ID**: `FE-VUE-004` (`fevue004`) · **Level**: Recommended · **Chapter**: Ch08 (Vue Specific Guidelines) · **Domain**: `VUE`
-- **Related rules**: [FE-VUE-001](#fe-vue-001), [FE-UX-002](#fe-ux-002), [FE-CMP-002](#fe-cmp-002)
+- **Related rules**: [FE-VUE-001](#fe-vue-001), [FE-UX-002](#fe-ux-002), [FE-CMP-002](#fe-cmp-002), [FE-CMP-004](#fe-cmp-004)
 - **Scope**: Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: manual (Manual review only)
 - **Keywords**: defineModel · named v-model · model default desync · update event
@@ -822,7 +822,7 @@ Reuse SSR data across hydration in Nuxt 4. Give independent results distinct key
 Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.
 
 - **ID**: `FE-SSR-004` (`fessr004`) · **Level**: Mandatory · **Chapter**: Ch11 (Next.js, Nuxt, SvelteKit, and Server-Side Rendering) · **Domain**: `SSR`
-- **Related rules**: [FE-SSR-001](#fe-ssr-001), [FE-SVELTE-001](#fe-svelte-001), [FE-SEC-002](#fe-sec-002)
+- **Related rules**: [FE-SSR-001](#fe-ssr-001), [FE-SVELTE-001](#fe-svelte-001), [FE-SEC-002](#fe-sec-002), [FE-API-001](#fe-api-001)
 - **Scope**: Hosts: browser/node/worker/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: type + browser + manual (Partial (with tests / review))
 - **Keywords**: sveltekit state management · no shared server state · load function isolation · svelte context · setContext getContext · svelte 5 runes ssr
@@ -855,7 +855,7 @@ Await App Router page parameters, validate repeated or invalid query values and 
 Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.
 
 - **ID**: `FE-SSR-007` (`fessr007`) · **Level**: Recommended · **Chapter**: Ch11 (Next.js, Nuxt, SvelteKit, and Server-Side Rendering) · **Domain**: `SSR`
-- **Related rules**: [FE-SSR-003](#fe-ssr-003), [FE-SSR-004](#fe-ssr-004), [FE-API-002](#fe-api-002), [FE-UX-001](#fe-ux-001)
+- **Related rules**: [FE-SSR-003](#fe-ssr-003), [FE-SSR-004](#fe-ssr-004), [FE-API-002](#fe-api-002), [FE-UX-001](#fe-ux-001), [FE-SSR-001](#fe-ssr-001)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: manual (Manual review only)
 - **Keywords**: stale list after save · invalidate · refreshNuxtData · revalidatePath · read after write
@@ -866,7 +866,7 @@ Map a confirmed mutation to the affected paths, keys or load dependencies. Keep 
 Separate Request construction errors, AbortSignal custom reasons, opaque fetch transport failures, HTTP status and media type checks, body-read errors, invalid JSON, and Schema-aligned runtime validation without relying on TypeScript type assertions or error-message regexes.
 
 - **ID**: `FE-API-001` (`feapi001`) · **Level**: Mandatory · **Chapter**: Ch12 (Networking, API Contracts, Error Handling, and Backend Integration) · **Domain**: `API`
-- **Related rules**: [FE-TS-001](#fe-ts-001), [FE-ASYNC-001](#fe-async-001), [FE-UX-001](#fe-ux-001), [FE-API-004](#fe-api-004), [FE-API-005](#fe-api-005), [FE-API-008](#fe-api-008)
+- **Related rules**: [FE-TS-001](#fe-ts-001), [FE-ASYNC-001](#fe-async-001), [FE-UX-001](#fe-ux-001), [FE-API-004](#fe-api-004), [FE-API-005](#fe-api-005), [FE-API-008](#fe-api-008), [FE-API-002](#fe-api-002), [FE-JS-001](#fe-js-001)
 - **Scope**: Hosts: browser/node/worker/universal · Phases: ssr/client-runtime/test · Lang: typescript/javascript · Ver: ES2022+ / TypeScript 6.0 (strict)
 - **Verification**: type + unit + browser + manual (Partial (with tests / review))
 - **Keywords**: data contract · runtime validation · fetch response · Content-Type · media type · request construction · abort reason · body read error · type narrowing · invalid json · type assertion
@@ -954,7 +954,7 @@ Reject error documents before creating a download link. Keep the URL alive while
 Persist queueable writes in an outbox with idempotency keys, flush on multiple triggers, and reconcile unknown outcomes instead of blindly resending.
 
 - **ID**: `FE-API-009` (`feapi009`) · **Level**: Recommended · **Chapter**: Ch12 (Networking, API Contracts, Error Handling, and Backend Integration) · **Domain**: `API`
-- **Related rules**: [FE-API-002](#fe-api-002), [FE-API-005](#fe-api-005), [FE-API-006](#fe-api-006), [FE-CMP-006](#fe-cmp-006)
+- **Related rules**: [FE-API-002](#fe-api-002), [FE-API-005](#fe-api-005), [FE-API-006](#fe-api-006), [FE-CMP-006](#fe-cmp-006), [FE-CMP-007](#fe-cmp-007)
 - **Scope**: Hosts: browser/worker · Phases: authoring/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: offline queue · outbox · reconnect reconciliation · pending sync · background sync
@@ -965,7 +965,7 @@ Persist queueable writes in an outbox with idempotency keys, flush on multiple t
 In views that display the latest selection or query, guard state transitions with monotonic request tokens (in addition to optional AbortController cancellation) so stale resolutions, failures, or completion events never corrupt active state.
 
 - **ID**: `FE-ASYNC-001` (`feasync001`) · **Level**: Mandatory · **Chapter**: Ch12 (Networking, API Contracts, Error Handling, and Backend Integration) · **Domain**: `ASYNC`
-- **Related rules**: [FE-API-001](#fe-api-001), [FE-UX-001](#fe-ux-001), [FE-TEST-001](#fe-test-001)
+- **Related rules**: [FE-API-001](#fe-api-001), [FE-UX-001](#fe-ux-001), [FE-TEST-001](#fe-test-001), [FE-API-002](#fe-api-002), [FE-VUE-002](#fe-vue-002)
 - **Scope**: Hosts: browser/universal · Phases: client-runtime/test · Lang: typescript/javascript · Ver: ES2022+
 - **Verification**: unit + browser + manual (Partial (with tests / review))
 - **Keywords**: race condition · stale response · out-of-order async · abort controller · request sequence · loading state
@@ -976,7 +976,7 @@ In views that display the latest selection or query, guard state transitions wit
 Prefer native controls, preserve keyboard activation and logical Tab order, and keep focus visible and free of keyboard traps under WCAG 2.2. Follow the APG modal dialog pattern by wrapping Tab and Shift+Tab within the dialog and allowing Escape to close it. Restore focus to the trigger or a logical next target if it disappears.
 
 - **ID**: `FE-A11Y-001` (`fea11y001`) · **Level**: Mandatory · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `A11Y`
-- **Related rules**: [FE-HTML-001](#fe-html-001), [FE-A11Y-002](#fe-a11y-002), [FE-UX-001](#fe-ux-001)
+- **Related rules**: [FE-HTML-001](#fe-html-001), [FE-A11Y-002](#fe-a11y-002), [FE-UX-001](#fe-ux-001), [FE-A11Y-003](#fe-a11y-003), [FE-A11Y-004](#fe-a11y-004), [FE-A11Y-005](#fe-a11y-005), [FE-A11Y-006](#fe-a11y-006), [FE-A11Y-007](#fe-a11y-007), [FE-A11Y-008](#fe-a11y-008), [FE-UX-006](#fe-ux-006)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: html/css/typescript/javascript
 - **Verification**: ESLint `no-restricted-syntax` (Partial (with tests / review))
 - **Keywords**: modal dialog · keyboard navigation · focus visible · focus management · accessibility · wcag 2.2 · keyboard trap · native controls
@@ -987,7 +987,7 @@ Prefer native controls, preserve keyboard activation and logical Tab order, and 
 Expose result counts, loading states, empty-result feedback, and request failures via appropriate ARIA status/alert semantics without stealing focus or causing noisy duplicate announcements.
 
 - **ID**: `FE-A11Y-002` (`fea11y002`) · **Level**: Mandatory · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `A11Y`
-- **Related rules**: [FE-UX-001](#fe-ux-001), [FE-A11Y-001](#fe-a11y-001), [FE-AGT-001](#fe-agt-001)
+- **Related rules**: [FE-UX-001](#fe-ux-001), [FE-A11Y-001](#fe-a11y-001), [FE-AGT-001](#fe-agt-001), [FE-A11Y-006](#fe-a11y-006), [FE-UX-002](#fe-ux-002), [FE-UX-008](#fe-ux-008)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: html/typescript/javascript
 - **Verification**: browser + manual (Partial (with tests / review))
 - **Keywords**: status messages · assistive technology · aria-live · role status · role alert · wcag 4.1.3
@@ -998,7 +998,7 @@ Expose result counts, loading states, empty-result feedback, and request failure
 Design vertical-scrolling core pages to reflow cleanly down to 320 CSS pixels without horizontal overflow or lost functionality per WCAG 2.2 SC 1.4.10, and gracefully tone down non-essential animations when prefers-reduced-motion is active.
 
 - **ID**: `FE-A11Y-003` (`fea11y003`) · **Level**: Recommended · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `A11Y`
-- **Related rules**: [FE-CSS-002](#fe-css-002), [FE-A11Y-001](#fe-a11y-001), [FE-UX-001](#fe-ux-001)
+- **Related rules**: [FE-CSS-002](#fe-css-002), [FE-A11Y-001](#fe-a11y-001), [FE-UX-001](#fe-ux-001), [FE-A11Y-007](#fe-a11y-007), [FE-A11Y-008](#fe-a11y-008), [FE-UX-007](#fe-ux-007)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: css/html/typescript/javascript
 - **Verification**: browser + manual (Partial (with tests / review))
 - **Keywords**: reflow · 320px viewport · two-dimensional scrolling · prefers-reduced-motion · reduced motion · wcag 1.4.10 · responsive accessibility
@@ -1031,7 +1031,7 @@ Use one tab stop to enter a tab list and arrow keys to explore it. Activate slow
 Match visible labels to accessible names, expose state without color alone and check text and non-text contrast under each supported theme.
 
 - **ID**: `FE-A11Y-006` (`fea11y006`) · **Level**: Mandatory · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `A11Y`
-- **Related rules**: [FE-A11Y-001](#fe-a11y-001), [FE-A11Y-002](#fe-a11y-002), [FE-CSS-003](#fe-css-003), [FE-UX-007](#fe-ux-007)
+- **Related rules**: [FE-A11Y-001](#fe-a11y-001), [FE-A11Y-002](#fe-a11y-002), [FE-CSS-003](#fe-css-003), [FE-UX-007](#fe-ux-007), [FE-A11Y-005](#fe-a11y-005), [FE-UX-003](#fe-ux-003)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: html/css
 - **Verification**: manual (Manual review only)
 - **Keywords**: accessible name · contrast ratio · dark mode · label in name · icon button
@@ -1056,7 +1056,7 @@ Use modal behavior only when background interaction is blocked. Keep non-modal p
 - **Related rules**: [FE-A11Y-001](#fe-a11y-001), [FE-UX-004](#fe-ux-004), [FE-A11Y-003](#fe-a11y-003)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: html/javascript
 - **Verification**: manual (Manual review only)
-- **Keywords**: drawer · focus restoration · non-modal panel · modal dialog · breakpoint
+- **Keywords**: drawer · focus restoration · non-modal panel · modal drawer · breakpoint
 - **Authoritative Clause**: [Read full Chinese specification, examples & exceptions for FE-A11Y-008 →](../guide/ch13#fe-a11y-008)
 
 ### FE-UX-001 — Preserve essential context and provide a recovery entry on recoverable errors {#fe-ux-001}
@@ -1064,7 +1064,7 @@ Use modal behavior only when background interaction is blocked. Keep non-modal p
 Keep active user query/selection context after transient or recoverable failures, distinguish empty results from request failures, offer an explicit retry action, and clear errors upon recovery.
 
 - **ID**: `FE-UX-001` (`feux001`) · **Level**: Recommended · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `UX`
-- **Related rules**: [FE-HTML-001](#fe-html-001), [FE-API-001](#fe-api-001), [FE-ASYNC-001](#fe-async-001), [FE-A11Y-002](#fe-a11y-002), [FE-API-005](#fe-api-005), [FE-UX-008](#fe-ux-008)
+- **Related rules**: [FE-HTML-001](#fe-html-001), [FE-API-001](#fe-api-001), [FE-ASYNC-001](#fe-async-001), [FE-A11Y-002](#fe-a11y-002), [FE-API-005](#fe-api-005), [FE-UX-008](#fe-ux-008), [FE-A11Y-001](#fe-a11y-001), [FE-A11Y-003](#fe-a11y-003), [FE-UX-002](#fe-ux-002)
 - **Scope**: Hosts: browser · Phases: client-runtime/test · Lang: typescript/javascript/html/css
 - **Verification**: unit + browser + manual (Partial (with tests / review))
 - **Keywords**: error recovery · preserve context · retry action · empty state · user experience
@@ -1075,7 +1075,7 @@ Keep active user query/selection context after transient or recoverable failures
 Ensure business forms pair labeled controls with actionable validation errors bound via aria-invalid and aria-describedby, surface in-flight submission status without clearing recoverable user input, guard against duplicate submissions, and never treat client-side validation as server security.
 
 - **ID**: `FE-UX-002` (`feux002`) · **Level**: Mandatory · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `UX`
-- **Related rules**: [FE-HTML-001](#fe-html-001), [FE-HTML-002](#fe-html-002), [FE-API-002](#fe-api-002), [FE-UX-001](#fe-ux-001), [FE-A11Y-002](#fe-a11y-002)
+- **Related rules**: [FE-HTML-001](#fe-html-001), [FE-HTML-002](#fe-html-002), [FE-API-002](#fe-api-002), [FE-UX-001](#fe-ux-001), [FE-A11Y-002](#fe-a11y-002), [FE-A11Y-007](#fe-a11y-007), [FE-UX-004](#fe-ux-004)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: html/typescript/javascript/css
 - **Verification**: browser + manual (Partial (with tests / review))
 - **Keywords**: form validation · error association · submitting state · duplicate submission guard · aria-describedby · aria-invalid · business form
@@ -1119,7 +1119,7 @@ Keep selected IDs stable through sorting. Tell users whether they selected the c
 Show the affected records and irreversible effects before committing. Offer undo only when the original outcome can really be reversed and confirm the final state.
 
 - **ID**: `FE-UX-006` (`feux006`) · **Level**: Mandatory · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `UX`
-- **Related rules**: [FE-UX-005](#fe-ux-005), [FE-API-002](#fe-api-002), [FE-A11Y-001](#fe-a11y-001)
+- **Related rules**: [FE-UX-005](#fe-ux-005), [FE-API-002](#fe-api-002), [FE-A11Y-001](#fe-a11y-001), [FE-UX-003](#fe-ux-003)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: html/javascript
 - **Verification**: manual (Manual review only)
 - **Keywords**: destructive action · undo · confirmation · delete record · irreversible
@@ -1141,7 +1141,7 @@ Use complete translated messages, isolate mixed-direction identifiers and keep v
 Tie feedback to a task and a verified outcome. Distinguish first use from empty filters and temporary failures, then provide an action that can actually help.
 
 - **ID**: `FE-UX-008` (`feux008`) · **Level**: Recommended · **Chapter**: Ch13 (UI Design, Interaction UX, Forms, Accessibility, and Motion) · **Domain**: `UX`
-- **Related rules**: [FE-UX-001](#fe-ux-001), [FE-A11Y-002](#fe-a11y-002), [FE-API-003](#fe-api-003), [FE-API-002](#fe-api-002), [FE-AGT-003](#fe-agt-003)
+- **Related rules**: [FE-UX-001](#fe-ux-001), [FE-A11Y-002](#fe-a11y-002), [FE-API-003](#fe-api-003), [FE-API-002](#fe-api-002), [FE-AGT-003](#fe-agt-003), [FE-A11Y-005](#fe-a11y-005)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: javascript/typescript/html
 - **Verification**: unit + manual (Partial (with tests / review))
 - **Keywords**: empty state · loading state · success feedback · progress · error recovery
@@ -1152,7 +1152,7 @@ Tie feedback to a task and a verified outcome. Distinguish first use from empty 
 Evaluate Web platform APIs and CSS features against Web Platform Baseline and project browser baselines, apply capability detection and progressive enhancement for newer features, and never equate build syntax targets with real-browser runtime compatibility.
 
 - **ID**: `FE-PERF-001` (`feperf001`) · **Level**: Recommended · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
-- **Related rules**: [FE-AGT-001](#fe-agt-001), [FE-CSS-001](#fe-css-001), [FE-ENG-002](#fe-eng-002)
+- **Related rules**: [FE-AGT-001](#fe-agt-001), [FE-CSS-001](#fe-css-001), [FE-ENG-002](#fe-eng-002), [FE-PERF-002](#fe-perf-002), [FE-PERF-006](#fe-perf-006)
 - **Scope**: Hosts: browser · Phases: authoring/build/client-runtime/delivery · Lang: html/css/javascript/typescript
 - **Verification**: manual (Manual review only)
 - **Keywords**: web baseline · browser compatibility · progressive enhancement · feature detection · build target · widely available
@@ -1163,18 +1163,18 @@ Evaluate Web platform APIs and CSS features against Web Platform Baseline and pr
 Use Core Web Vitals (LCP, INP—which replaced FID—and CLS) as structured UX performance metrics, strictly distinguish real-user field data (RUM) from Lighthouse/lab runs, and optimize measured rendering and resource bottlenecks instead of guessing.
 
 - **ID**: `FE-PERF-002` (`feperf002`) · **Level**: Reference · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
-- **Related rules**: [FE-PERF-004](#fe-perf-004), [FE-PERF-005](#fe-perf-005), [FE-PERF-001](#fe-perf-001), [FE-PERF-003](#fe-perf-003)
+- **Related rules**: [FE-PERF-004](#fe-perf-004), [FE-PERF-005](#fe-perf-005), [FE-PERF-001](#fe-perf-001), [FE-PERF-003](#fe-perf-003), [FE-PERF-006](#fe-perf-006)
 - **Scope**: Hosts: browser · Phases: authoring/build/ssr/client-runtime/delivery · Lang: html/css/javascript/typescript
 - **Verification**: manual (Manual review only)
 - **Keywords**: core web vitals · lcp · inp · cls · rum field data · lab measurement · lighthouse · performance
 - **Authoritative Clause**: [Read full Chinese specification, examples & exceptions for FE-PERF-002 →](../guide/ch14#fe-perf-002)
 
-### FE-PERF-003 — Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit {#fe-perf-003}
+### FE-PERF-003 — Symmetrically dispose event listeners, timers, observers, object URLs, and in-flight requests on unmount or scope exit {#fe-perf-003}
 
 Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 
 - **ID**: `FE-PERF-003` (`feperf003`) · **Level**: Mandatory · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
-- **Related rules**: [FE-API-008](#fe-api-008), [FE-ASYNC-001](#fe-async-001), [FE-REACT-003](#fe-react-003), [FE-VUE-002](#fe-vue-002), [FE-ANG-002](#fe-ang-002), [FE-SVELTE-002](#fe-svelte-002)
+- **Related rules**: [FE-API-008](#fe-api-008), [FE-ASYNC-001](#fe-async-001), [FE-REACT-003](#fe-react-003), [FE-VUE-002](#fe-vue-002), [FE-ANG-002](#fe-ang-002), [FE-SVELTE-002](#fe-svelte-002), [FE-PERF-002](#fe-perf-002), [FE-SEC-005](#fe-sec-005)
 - **Scope**: Hosts: browser/universal · Phases: authoring/client-runtime/test · Lang: typescript/javascript · Ver: ES2022+
 - **Verification**: ESLint `lingxiao/no-anonymous-longlived-listener` (Partial (with tests / review))
 - **Keywords**: memory leak · resource disposal · abortcontroller · event listener cleanup · timer cleanup · observer disconnect · zombie callback
@@ -1185,7 +1185,7 @@ Require every long-lived event listener, timer, Web Observer, object URL, long-l
 Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load.
 
 - **ID**: `FE-PERF-004` (`feperf004`) · **Level**: Recommended · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
-- **Related rules**: [FE-PERF-002](#fe-perf-002), [FE-HTML-002](#fe-html-002)
+- **Related rules**: [FE-PERF-002](#fe-perf-002), [FE-HTML-002](#fe-html-002), [FE-SEC-006](#fe-sec-006)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime · Lang: html/css/javascript/typescript
 - **Verification**: manual (Manual review only)
 - **Keywords**: LCP image · font swap · lazy loading · resource priority
@@ -1196,7 +1196,7 @@ Expose the likely LCP image in initial markup and measure font, image and script
 Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows.
 
 - **ID**: `FE-PERF-005` (`feperf005`) · **Level**: Reference · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
-- **Related rules**: [FE-PERF-002](#fe-perf-002), [FE-ASYNC-001](#fe-async-001), [FE-CMP-003](#fe-cmp-003)
+- **Related rules**: [FE-PERF-002](#fe-perf-002), [FE-ASYNC-001](#fe-async-001), [FE-CMP-003](#fe-cmp-003), [FE-PERF-006](#fe-perf-006)
 - **Scope**: Hosts: browser · Phases: authoring/client-runtime · Lang: html/css/javascript/typescript
 - **Verification**: manual (Manual review only)
 - **Keywords**: long task · virtual list · code splitting · bundle size
@@ -1208,7 +1208,7 @@ Break interaction-blocking work into time-boxed slices, feature-detect scheduler
 
 - **ID**: `FE-PERF-006` (`feperf006`) · **Level**: Recommended · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
 - **Related rules**: [FE-PERF-001](#fe-perf-001), [FE-PERF-002](#fe-perf-002), [FE-PERF-005](#fe-perf-005), [FE-JS-004](#fe-js-004)
-- **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
+- **Scope**: Hosts: browser · Phases: authoring/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+
 - **Verification**: manual (Manual review only)
 - **Keywords**: INP · long task · scheduler.yield · yield to main thread · input delay · time slicing
 - **Authoritative Clause**: [Read full Chinese specification, examples & exceptions for FE-PERF-006 →](../guide/ch14#fe-perf-006)
@@ -1218,7 +1218,7 @@ Break interaction-blocking work into time-boxed slices, feature-detect scheduler
 Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML.
 
 - **ID**: `FE-SEC-001` (`fesec001`) · **Level**: Mandatory · **Chapter**: Ch15 (Frontend Secure Coding) · **Domain**: `SEC`
-- **Related rules**: [FE-SEC-003](#fe-sec-003), [FE-SEC-005](#fe-sec-005), [FE-HTML-002](#fe-html-002), [FE-API-001](#fe-api-001), [FE-SEC-002](#fe-sec-002)
+- **Related rules**: [FE-SEC-003](#fe-sec-003), [FE-SEC-005](#fe-sec-005), [FE-HTML-002](#fe-html-002), [FE-API-001](#fe-api-001), [FE-SEC-002](#fe-sec-002), [FE-SEC-007](#fe-sec-007)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: html/javascript/typescript
 - **Verification**: ESLint `no-restricted-syntax`, eslint-plugin-vue `vue/no-v-html` (Partial (with tests / review))
 - **Keywords**: xss prevention · plain text rendering · textcontent · innerhtml · dangerouslysetinnerhtml · html sanitization · allowlist
@@ -1229,7 +1229,7 @@ Default to textContent or auto-escaped template bindings for untrusted data, for
 Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
 
 - **ID**: `FE-SEC-002` (`fesec002`) · **Level**: Mandatory · **Chapter**: Ch15 (Frontend Secure Coding) · **Domain**: `SEC`
-- **Related rules**: [FE-SEC-003](#fe-sec-003), [FE-SEC-004](#fe-sec-004), [FE-SEC-001](#fe-sec-001), [FE-SEC-005](#fe-sec-005), [FE-SSR-001](#fe-ssr-001), [FE-SSR-002](#fe-ssr-002), [FE-ENG-002](#fe-eng-002)
+- **Related rules**: [FE-SEC-003](#fe-sec-003), [FE-SEC-004](#fe-sec-004), [FE-SEC-001](#fe-sec-001), [FE-SEC-005](#fe-sec-005), [FE-SSR-001](#fe-ssr-001), [FE-SSR-002](#fe-ssr-002), [FE-ENG-002](#fe-eng-002), [FE-SEC-006](#fe-sec-006)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/build/ssr/client-runtime/delivery · Lang: typescript/javascript/html
 - **Verification**: ESLint `no-restricted-syntax` (Partial (with tests / review))
 - **Keywords**: frontend secrets · public env vars · bundle exposure · noopener noreferrer · log redaction · credential boundary · frontend security
@@ -1273,7 +1273,7 @@ Treat type hints as untrusted, check access on each read and isolate active cont
 Review vendor code, data flows and failure behavior before loading it in a privileged page.
 
 - **ID**: `FE-SEC-006` (`fesec006`) · **Level**: Recommended · **Chapter**: Ch15 (Frontend Secure Coding) · **Domain**: `SEC`
-- **Related rules**: [FE-ENG-003](#fe-eng-003), [FE-SEC-002](#fe-sec-002), [FE-PERF-004](#fe-perf-004)
+- **Related rules**: [FE-ENG-003](#fe-eng-003), [FE-SEC-002](#fe-sec-002), [FE-PERF-004](#fe-perf-004), [FE-SEC-007](#fe-sec-007)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/client-runtime/ssr/delivery · Lang: any
 - **Verification**: manual (Manual review only)
 - **Keywords**: third party script · analytics · SRI · CSP
@@ -1449,7 +1449,7 @@ Generate screenshot baselines in the same environment that compares them, review
 Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
 
 - **ID**: `FE-AGT-001` (`feagt001`) · **Level**: Mandatory · **Chapter**: Ch19 (AI Coding Agent Collaboration) · **Domain**: `AGT`
-- **Related rules**: [FE-TEST-001](#fe-test-001), [FE-A11Y-002](#fe-a11y-002)
+- **Related rules**: [FE-TEST-001](#fe-test-001), [FE-A11Y-002](#fe-a11y-002), [FE-AGT-006](#fe-agt-006), [FE-GATE-003](#fe-gate-003), [FE-TEST-004](#fe-test-004)
 - **Scope**: Hosts: universal · Phases: delivery/test · Lang: any
 - **Verification**: manual (Manual review only)
 - **Keywords**: ai delivery · verification evidence · unverified disclosure · honesty guardrail · auditability

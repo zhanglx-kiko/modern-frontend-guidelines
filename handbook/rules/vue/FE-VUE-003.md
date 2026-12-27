@@ -34,12 +34,26 @@ sources:
     boundary: 按行派生布尔值适用于只关心自身选中态的子组件。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 样板使用单节点列表，尚未自动验证多节点重排和焦点保留。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: 'vue/require-v-for-key 已在 eslint 配置启用（与 FE-CMP-003 同一切片），只查模板 v-for 缺 key；键用得对不对、多节点重排与焦点保留仍靠评审与测试，样板使用单节点列表、尚未自动验证。'
+  checkers:
+    - tool: eslint-plugin-vue
+      ruleKey: vue/require-v-for-key
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue；只查 key 存在）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - vue-sfc
+      targetPaths:
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-vue-003-template-v-for-key.vue
+    - fixtures/lint/violations/fe-vue-003-template-v-for-key.vue
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 一个记录对应几个兄弟节点？用户编辑的值和展开按钮能否跟着记录一起移动？
 exceptions:
@@ -52,6 +66,7 @@ relatedRules:
   - FE-VUE-001
   - FE-CMP-001
   - FE-PERF-002
+  - FE-CMP-003
 keywords:
   zh:
     - Vue列表错位
@@ -66,7 +81,7 @@ keywords:
 
 ## 正文规定
 
-一条记录渲染多个兄弟节点时，给 `<template v-for>` 自身设置稳定、唯一的原始值 `:key`。单节点循环则给该节点设键。不要把响应式行对象或会随排序改变的下标当成记录身份。
+一条记录渲染多个兄弟节点时，给 `<template v-for>` 自身设置稳定、唯一的 `:key`，键取 string 或 number（不要用 boolean/symbol 充当身份）。列表稳定身份的跨框架口径见 `FE-CMP-003`，本条是其 Vue 落地。单节点循环则给该节点设键。不要把响应式行对象或会随排序改变的下标当成记录身份。
 
 先用纯 `computed` 准备可见记录，再交给模板。频繁切换选中项时，若子组件只需知道自己是否被选中，可在父级逐行派生布尔值，减少不相关行接收的属性变化。
 
@@ -76,7 +91,7 @@ keywords:
 
 ## 正例
 
-每个包裹有固定 `parcelId`，`PackingNote` 内部维护本次装箱备注。
+每个包裹有固定 `parcelId`，`PackingNote` 内部维护本次装箱备注。以下为节选：`visibleParcels`、`currentId` 与 `PackingNote` 由调用方提供。
 
 ```vue
 <template>
@@ -108,4 +123,4 @@ keywords:
 
 ## 检查方式与覆盖边界
 
-为第二件包裹输入备注，再以全新对象逆序替换列表。核对这件包裹的编号、标题、备注与提交目标仍一致。在同一批数据下切换当前项，通过组件更新记录判断是否值得优化，不能仅凭总行数认定卡顿。
+为第二件包裹输入备注，再以全新对象逆序替换列表。核对这件包裹的编号、标题、备注与提交目标仍一致。在同一批数据下切换当前项，通过组件更新记录判断是否值得优化，不能仅凭总行数认定卡顿。静态检查只覆盖缺键一片：`vue/require-v-for-key` 已启用（覆盖标 `partial`），键是否稳定唯一仍靠评审。

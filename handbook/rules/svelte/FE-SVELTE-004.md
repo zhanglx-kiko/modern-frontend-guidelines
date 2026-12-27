@@ -75,7 +75,7 @@ keywords:
 
 ## 正例
 
-父级传入 `<NameField bind:value={draftName} oncancel={restoreSavedName} />`，`restoreSavedName` 只把已保存姓名重新赋给草稿。
+父级传入 `<NameField bind:value={draftName} oncancel={restoreSavedName} />`（父级 `draftName` 须声明为 `$state`，绑定才能回写），`restoreSavedName` 只把已保存姓名重新赋给草稿。
 
 ```svelte
 <script lang="ts">

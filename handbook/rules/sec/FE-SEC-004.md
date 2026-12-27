@@ -27,7 +27,10 @@ scope:
 sources:
   - key: owasp-csrf
     basis: 本条仅引用 SameSite Cookie 属性与同步令牌（Synchronizer Token）两部分：会话写入可采用服务端校验的同步令牌，SameSite 能提供额外防护。
-    boundary: 令牌模式依赖会话契约，不要求所有认证方案使用同一机制。Cookie 属性判据、Origin/Fetch Metadata 与 CORS 细节为本条 LX 清单，来源登记尚无 OWASP Session Management / CORS 条目，补登记前不得冒充其原文。
+    boundary: 令牌模式依赖会话契约，不要求所有认证方案使用同一机制。Origin/Fetch Metadata 与 CORS 细节为本条 LX 工程清单，不冒充 OWASP CORS 指南原文。
+  - key: owasp-session-management
+    basis: OWASP Session Management：会话 ID 须足够熵、无语义；Cookie 设 Secure、HttpOnly、显式 SameSite 与名称前缀绑定，登录等信任变化时轮换 ID，注销须服务端失效。
+    boundary: SameSite 取值判据、Path/Domain 最小作用范围与过期上限是本条在该口径上的工程收紧；令牌模式与具体会话契约仍由项目定义。
   - key: owasp-storage
     basis: 同源脚本能读本地存储中的会话标识。
     boundary: 可读性与服务端授予权限是两件事。
@@ -94,7 +97,7 @@ CORS 只控制响应共享：跨源携带凭据时精确列出受信源并显式
 ## 正例
 
 ```text
-Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<空闲上限>
+Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<空闲上限秒数>（虚构样例；绝对过期另在服务端判定）
 取消预约 R7
 浏览器 → 同源 POST，携带会话 Cookie 与绑定该会话的防伪令牌（请求头）
 服务端 → 校验会话、令牌绑定、Origin/Sec-Fetch-Site、R7 归属和当前可取消状态

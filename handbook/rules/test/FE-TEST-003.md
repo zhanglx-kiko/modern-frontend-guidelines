@@ -7,7 +7,7 @@ level: 推荐
 chapter: '18'
 domain: TEST
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - node
@@ -39,7 +39,9 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 逐个核实断言能观察到哪种错误，补查真实设备和辅助技术空白。
+    - 逐个核实每条断言能观察到哪种错误
+    - 补查真实设备上未覆盖的行为
+    - 补查辅助技术（读屏等）的验证空白并明示未验证部分
 exceptions:
   allowed: true
   summary: 纯计算改动可以只用单测证明。

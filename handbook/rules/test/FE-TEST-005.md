@@ -7,7 +7,7 @@ level: 参考
 chapter: '18'
 domain: TEST
 status: active
-introducedIn: 0.1.0
+introducedIn: '0.1.0'
 scope:
   hosts:
     - node
@@ -64,7 +64,7 @@ keywords:
 
 ## 正文规定
 
-与 `FE-TEST-001` 的分工：001 用可控 Promise 编排请求完成顺序，本条用可控时钟验证防抖/截止等时间契约本身。时间本身是需求时，在应用创建计时器前安装可控时钟。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
+与 `FE-TEST-001` 的分工：001 用可控 Promise 编排请求完成顺序，本条用可控时钟验证防抖/截止等时间契约本身。时间本身是需求时，在应用创建计时器前安装可控时钟。注意 `page.clock.install()` 只是接管时钟、时间仍自然流动，并不暂停；要冻结时间须在打开页面后另调 `page.clock.pauseAt(...)`，否则真实耗时会混进防抖窗口，边界断言偶发失败。检查截止前、恰到截止和重新计时。测试框架的轮询断言适合等待可观察结果，不适合证明某个时刻之前从未发生过动作。
 
 要验证乱序，先确认两个请求都已实际发出再释放响应。覆盖取消被忽略的迟到成功与失败。恢复时钟、路由和共享状态，避免影响后续用例。
 
@@ -76,9 +76,13 @@ keywords:
 
 ```ts
 // 测试设计片段（不可直接运行）：search 为搜索框定位器，sent 为请求层同步调度探针的记录数组，
-// 网络回执另行控制。时钟必须在打开页面、应用创建计时器之前安装并暂停：
-//   await page.clock.install(); await page.goto('/search');
-// fill 触发 input 事件后防抖计时才开始；299ms 断言的前提是 fill 本身不推进暂停的时钟，
+// 网络回执另行控制。时钟必须在打开页面、应用创建计时器之前安装；
+// install 后时间仍自然流动、不暂停，须 goto 后 pauseAt 到固定时刻再 fill，
+// 否则 fill 与 runFor 之间的真实耗时会越过 300ms 防抖截止，空集断言偶发失败：
+//   await page.clock.install({ time: new Date('2026-12-27T10:00:00+08:00') });
+//   await page.goto('/search');
+//   await page.clock.pauseAt(new Date('2026-12-27T10:02:00+08:00'));
+// fill 触发 input 事件后防抖计时才开始；暂停后 fill 本身不推进时钟，299ms 断言才成立，
 // 且每次 fill 后从该次输入重新计时（第二次 fill 会重置静默期）。
 const search = page.getByLabel('搜索');
 const sent: string[] = []; // 由探针在请求实际发出时同步 push 查询词

@@ -112,7 +112,7 @@ keywords:
    - **可控网络拦截仅用于故障与时序注入**：使用 Playwright `page.route()` 注入 `500` 错误、断网、慢响应或乱序响应时，必须清晰隔离为专门的故障/时序用例，并明确标注替身边界；**严禁宣称纯 Mock 测试或纯截图测试已证明真实前后端集成联通**。
 4. **严禁在网络路由拦截处理器中吞掉测试自身异常**：
    - 在 `page.route()` 等异步路由回调中处理客户端中止时，**严禁使用空 `catch {}` 将一切错误统一当作“客户端已取消”**；
-   - 仅当结合浏览器 `requestfailed` 事件与 `request.failure()` 观测到真实的客户端中止证据（如 `net::ERR_ABORTED`）时，才允许将其归类为客户端主动取消；任何文件读取失败（如 `ENOENT`）、测试载荷构造异常或无取消证据的 `route.fulfill()` 报错都必须如实向上传播并导致测试失败。
+   - 仅当结合浏览器 `requestfailed` 事件与 `request.failure()` 观测到真实的客户端中止证据（如 `net::ERR_ABORTED`）时，才允许将其归类为客户端主动取消；证据事件的到达时机不保证早于 `route.fulfill()` 抛错，判定前须异步等待同一请求的证据到达（带超时），不得在 catch 里同步查一次就下结论；任何文件读取失败（如 `ENOENT`）、测试载荷构造异常或无取消证据的 `route.fulfill()` 报错都必须如实向上传播并导致测试失败。
 
 **按证据强度拆开一次验收。** 拦截请求返回错误可证明表单保留输入和重试可用。去掉拦截，发出真实请求，重新打开对象并核对返回版本，才能证明本次变更被服务端接受且可重新读取。验证持久化还要查约定的权威记录。
 
@@ -140,7 +140,8 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   const detailResp = page.waitForResponse(
     (res) => res.url().endsWith('/rules/FE-HTML-001.json') && res.status() === 200
   );
-  // 合规：按角色与可见文本定位，不用 CSS 类名/id（data-* 仅在无语义锚点时作最后手段并注明）
+  // 合规：按角色与可见文本定位，不用 CSS 类名/id（data-* 仅在无语义锚点时作最后手段并注明）；
+  // 定位须在页面上唯一，status/heading 多匹配时按可见文本或容器收窄，避免 strict mode 冲突
   await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
@@ -159,8 +160,9 @@ interface StrictRoute {
 export async function fulfillStrictRoute(
   route: StrictRoute,
   buildPayload: () => { status: number; body: string },
-  // 必须与本次请求绑定：调用方按 request 对象登记 requestfailed 观测，禁止全局布尔标记串到其他请求
-  observedAbortForThisRequest: () => boolean
+  // 必须与本次请求绑定：调用方按 request 对象登记 requestfailed 观测并提供等待证据的函数
+  // （如仓内 tracker 的 waitForAbortEvidence(request, 1500)），禁止全局布尔标记串到其他请求
+  waitForAbortEvidence: () => Promise<boolean>
 ): Promise<'fulfilled' | 'aborted-by-client'> {
   // 载荷构造或夹具读取失败直接向外传播，绝不吞掉
   const payload = buildPayload();
@@ -168,9 +170,12 @@ export async function fulfillStrictRoute(
     await route.fulfill(payload);
     return 'fulfilled';
   } catch (error) {
+    // 合规：先异步等待同一请求的 requestfailed 证据到达（带超时，如 1500ms）再判定；
+    // 同步查一次有竞态——证据未到时会把真实客户端中止误判为测试错误向上抛
+    const observedAbort = await waitForAbortEvidence();
     const errText = route.request().failure()?.errorText ?? '';
-    // 合规：同一请求的双证据同时成立才归类为客户端中止；任一单独成立都向上抛
-    if (observedAbortForThisRequest() && errText.includes('ERR_ABORTED')) {
+    // 同一请求的双证据同时成立才归类为客户端中止；任一单独成立都向上抛
+    if (observedAbort && errText.includes('ERR_ABORTED')) {
       return 'aborted-by-client';
     }
     throw error;
