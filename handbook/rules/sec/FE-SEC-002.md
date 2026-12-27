@@ -53,12 +53,30 @@ sources:
     boundary: 'Fetch 标准不提供隐藏私有密钥的能力；登记表 section 其余锚点不构成本条依据。'
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: '环境变量是否属于敏感凭据、构建产物及日志/遥测是否夹带密钥与认证头需结合业务语义与运行时边界判断，本仓未内置通用秘密扫描门禁，须通过人工安全评审、构建产物排查与项目 CI 秘密扫描工具协同验证。'
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '选择器查公开前缀 env 名带 SECRET/PRIVATE/PASSWORD/TOKEN、以及 target="_blank" 缺 noopener/noreferrer（缺哪个报哪个）；硬编码密钥本体（名字不带敏感词就漏）、日志脱敏、构建产物排查查不到，仍靠安全评审与 CI 秘密扫描。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - node-js-scripts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+  fixtures:
+    - fixtures/lint/compliant/fe-sec-002-public-env-and-blank.tsx
+    - fixtures/lint/violations/fe-sec-002-env-and-blank.tsx
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - '核查 .env 模板、构建配置与客户端源码中带公开前缀（如 VITE_、NEXT_PUBLIC_、NUXT_PUBLIC_、PUBLIC_）的变量是否仅含非敏感公开配置，确认私有密钥严格留存服务端且未内联进浏览器包体'
     - '核查依赖私有密钥或高权限令牌的第三方 API 调用是否已收敛至受控后端或服务端路由（BFF），浏览器仅调用经认证鉴权的自有接口'
@@ -198,5 +216,6 @@ export async function callThirdPartyDirectlyFromBrowser(
 
 用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。
 
-- **仅人工评审与项目安全门禁（`manual-only`）**：本仓未内置针对任意业务仓库的秘密扫描器，也无法通过单一语法 lint 判断某环境变量是否属于敏感凭据。
+- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN`、以及 `target="_blank"` 缺 `noopener`/`noreferrer`（缺哪个报哪个），由选择器拦截，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）、日志脱敏查不到，本仓也未内置针对任意业务仓库的秘密扫描器。
 - **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）、构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）与客户端日志脱敏单元测试纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。

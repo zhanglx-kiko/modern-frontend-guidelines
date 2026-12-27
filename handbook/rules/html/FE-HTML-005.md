@@ -40,12 +40,35 @@ sources:
     basis: 切换按钮保持标签稳定，用 aria-pressed 表达状态，支持回车和空格激活。
     boundary: 本例让原生按钮产生 click。收藏动作和列表层级由业务结构确定。
 verification:
-  methods: [browser, manual]
+  methods:
+    - static
+    - browser
+    - manual
   coverage: partial
-  coverageSummary: Chromium 验证文字、图标、键盘激活次数和链接导航，排除同级无关按钮与嵌套 ul、ol。未覆盖服务端收藏和 Shadow DOM。
-  checkers: []
-  fixtures: []
-  tests: [tests/e2e/business-examples.spec.ts]
+  coverageSummary: '选择器查 JSX 里 a/button 内嵌 button/a/input/select/textarea；事件传播与默认行为那半、跨组件嵌套查不到，仍靠浏览器测试与评审。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - react-tsx
+        - unit-test-ts
+        - node-js-scripts
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+  fixtures:
+    - fixtures/lint/compliant/fe-html-005-nested.tsx
+    - fixtures/lint/violations/fe-html-005-nested.tsx
+  tests:
+    - tests/e2e/business-examples.spec.ts
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 检查动作标识和所属行。点击文字、图标或用键盘激活时，只有目标按钮切换一次，焦点离开后仍能辨认状态。
 exceptions:
@@ -131,3 +154,5 @@ keywords:
 ## 检查方式与覆盖边界
 
 `tests/e2e/business-examples.spec.ts` 在 Chromium 中点击文字、图标并分别按回车和空格，核对每次只切换一次、名称不变、状态可见且 URL 不变。内层 `ul`、`ol` 和同一行的其他动作可以正常冒泡，外层不处理。回车打开标题链接只导航一次。收藏仅在本地切换，服务端写入与跨组件事件需另验。
+
+- **静态检查切片（`static`，`partial`）**：JSX 里 `a`/`button` 内嵌 `button`/`a`/`input`/`select`/`textarea` 由选择器拦截，正反例夹具在 `fixtures/lint/`；事件传播与默认行为那半、跨组件嵌套查不到，仍靠浏览器测试与评审。

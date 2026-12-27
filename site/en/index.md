@@ -7,7 +7,7 @@ hero:
   tagline: Find a rule, review a change, or give an AI agent a task. Start with the user action and check the outcome.
   actions:
     - theme: brand
-      text: Rule Quick Reference (122 Rules)
+      text: Rule Quick Reference (127 Rules)
       link: /en/rule-reference
     - theme: alt
       text: Getting Started
@@ -24,7 +24,7 @@ hero:
 
 features:
   - title: Single Source of Truth (handbook/)
-    details: All 122 formal rules, 20 chapters, and 170 registered sources (169 external, 169 verified, 1 internal LX) live in handbook/ and deterministically generate the manual, JSON dictionaries, gate matrices, Skill slices, and docs pages.
+    details: All 127 formal rules, 20 chapters, and 174 registered sources (173 external, 173 verified, 1 internal LX) live in handbook/ and deterministically generate the manual, JSON dictionaries, gate matrices, Skill slices, and docs pages.
   - title: Real Static Probes & Fixtures
     details: Paired compliant/violation fixtures plus zero-side-effect in-memory production config probes verify ESLint 10, typescript-eslint 8.76, Stylelint 18, React Hooks, and Vue SFC rules in normal and CI environments.
   - title: Vanilla TS & 4 Framework Examples
@@ -36,5 +36,5 @@ features:
 ## Language & Scope Notice
 
 - The **authoritative normative specification** (full clauses, rationales, positive/negative code examples, and exception conditions) is maintained in **Simplified Chinese** under [the 20-chapter Chinese manual](../guide/overview).
-- The **English documentation** provides project orientation, adoption guidance, and a complete generated [Rule Quick Reference](./rule-reference) covering all **122 active rules** with direct anchor links to each normative Chinese section.
+- The **English documentation** provides project orientation, adoption guidance, and a complete generated [Rule Quick Reference](./rule-reference) covering all **127 active rules** with direct anchor links to each normative Chinese section.
 - Licensed under **Apache License 2.0** (current development version: `1.0.0`, unreleased).

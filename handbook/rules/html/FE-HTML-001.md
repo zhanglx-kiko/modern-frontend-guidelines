@@ -38,14 +38,42 @@ sources:
     boundary: '适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。'
 verification:
   methods:
+    - static
     - browser
     - manual
   coverage: partial
-  coverageSummary: '本仓未启用独立 HTML 静态检查器；Playwright 浏览器测试实际验证样板表单中的非提交按钮不会触发表单提交，其余业务模板与组件需结合人工评审把关。'
-  checkers: []
-  fixtures: []
+  coverageSummary: 'ESLint no-restricted-syntax 切片查 JSX 原生 button 缺 type 与 type 字面量非法（command/commandfor、spread 放行），Vue 模板由 vue/html-button-has-type 查；自定义 Button 组件、纯 HTML 模板、type={变量} 的实际值查不到，表单归属与隐式提交仍靠浏览器测试和评审。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（JSX 段在 .tsx 生效；command/commandfor 与 spread 放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: eslint-plugin-vue
+      ruleKey: vue/html-button-has-type
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - vue-sfc
+      targetPaths:
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-html-001-button-type.tsx
+    - fixtures/lint/violations/fe-html-001-button-type.tsx
+    - fixtures/lint/compliant/fe-html-001-button-type.vue
+    - fixtures/lint/violations/fe-html-001-button-type.vue
   tests:
     - tests/e2e/rule-explorer.real.spec.ts
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 核查 <form> 内部以及通过 form 属性关联到表单的全部 <button> 是否显式声明了 type="submit"、type="button" 或 type="reset"
     - 确认“清空”“取消”“关闭”“切换筛选”等非提交动作使用 type="button"，避免按 Enter 或点击时意外提交表单
@@ -144,4 +172,5 @@ keywords:
 - **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。
   将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。
 
-- **人工评审（`manual`）**：本仓未引入独立 HTML/模板静态检查器，业务工程中除样板外的其他表单、JSX/模板组件需通过代码审查核对 `type` 属性及 `form` 归属关系。
+- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type` 查，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：自定义 Button 组件、纯 HTML 模板、`type={变量}` 的实际值查不到，表单归属关系仍需代码审查核对。

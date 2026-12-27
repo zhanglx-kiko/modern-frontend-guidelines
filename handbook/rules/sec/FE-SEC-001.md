@@ -42,12 +42,42 @@ sources:
     boundary: '仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。'
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: '危险 HTML 注入点的数据来源可信度、动态链接协议白名单及富文本净化器策略难以由本仓当前通用静态规则完整判定，须结合全仓关键词检索、人工安全评审及针对性单元测试共同验证。'
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML，Vue 模板由 vue/no-v-html 查；净化后真要用须带理由 eslint-disable 登记豁免。净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍靠安全评审与测试。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（危险注入点绊线；豁免须带理由 eslint-disable 登记）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - node-js-scripts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+    - tool: eslint-plugin-vue
+      ruleKey: vue/no-v-html
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - vue-sfc
+      targetPaths:
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-sec-001-text-content.ts
+    - fixtures/lint/violations/fe-sec-001-sinks.tsx
+    - fixtures/lint/compliant/fe-sec-001-no-v-html.vue
+    - fixtures/lint/violations/fe-sec-001-v-html.vue
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - '检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点'
     - '核查用户输入、URL 参数、接口返回文本、错误消息与本地缓存是否默认经由 textContent 或框架默认转义插值输出，未通过拼接 HTML 字符串渲染普通文本'
@@ -223,5 +253,6 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ## 检查方式与覆盖边界
 
-- **仅人工评审与项目安全测试（`manual-only`）**：本仓未启用覆盖多框架模板的通用安全静态分析规则；工程中应结合源码扫描（检索 `innerHTML`、`insertAdjacentHTML`、`dangerouslySetInnerHTML`、`v-html`、`{@html}`）、安全评审以及针对净化封装和协议白名单的单元测试落实防线。
+- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
+- **人工评审边界（`manual`）**：净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。
 - **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。

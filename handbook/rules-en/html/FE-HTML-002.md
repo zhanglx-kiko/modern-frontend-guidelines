@@ -1,0 +1,89 @@
+## Requirements
+
+1. **Prefer native semantic elements for interactive controls; never use a non-semantic `<div>`/`<span>` as a pseudo-button or pseudo-link**:
+   - An **action** that changes in-page state, submits, opens or closes a dialog, switches a filter, or copies must use a native `<button>` (and, in a form context, declare `type` explicitly per `FE-HTML-001`);
+   - **Navigation** that jumps to a target URL, locates an anchor, or supports right-click "open in new tab" must use an `<a href="...">` with a valid `href`; do not use `<a href="#">` or an `<a>` without `href` as a button;
+   - For form interactions such as selection, input, and switches, prefer native `<input>`, `<select>`, `<textarea>`, and `<fieldset>`/`<legend>` combinations.
+2. **A form input control must have a programmatic association with a `<label>`**:
+   - Prefer explicit association (`<label for="field-id">` paired with a unique `id="field-id"` in the same tree) or implicit wrapping (`<label>Field name <input ... /></label>`);
+   - When the same component is rendered multiple times on a page (for example a multi-row list form or multiple micro-frontend/SSR instances), generate a unique `id` (such as a framework `useId` or a scope prefix) to prevent a `for`/`id` conflict from making a click on the second row's label focus the first row's input;
+   - **Never use `placeholder` alone as a substitute for `<label>`**; an icon-only button must provide a programmatic accessible name (such as `aria-label` or visually hidden `.sr-only` text).
+
+**Check the rendered result first.** `for` resolves to the first element with a matching `id` in the same tree. If the first match is an ordinary `div`, a later input with the same name will not be associated either. Writing "Edit" on every row of a list makes it hard for readers to tell which object it acts on. Keep the visible action word and complete the name with the row title, for example "Edit April report". Inputs in multiple instances each need a unique `id`; do not let the second row's `label` point at the first row.
+
+## Rationale and typical failure consequences
+
+Native `<button>`, `<a href>`, and `<label>` come with a complete interaction protocol in browser engines and assistive technologies out of the box, while hand-simulating with a `<div>` easily omits key behaviors:
+
+- **Keyboard users cannot operate it at all**: a `<div onclick="...">` is by default neither in the `Tab` focus sequence nor responsive to `Enter`/`Space` activation, and does not support the `disabled` attribute to prevent activation, directly violating WCAG 2.2 SC 2.1.1;
+- **Assistive-technology role and name are missing**: screen readers and voice-control software cannot recognize a bare `<div>` as a clickable button, nor announce to visually impaired users the purpose of an input with no associated `<label>`;
+- **Click target degrades**: under WHATWG HTML 4.10.4, after a `<label>` is associated, the browser can focus the input or toggle the checkbox/radio following platform conventions; without the association, mobile users and users with fine-motor impairments are forced to aim precisely at a tiny checkbox;
+- **`placeholder` cannot replace a label**: the `placeholder` disappears as soon as the user types the first character, so they forget the field's meaning when proofreading, and its default contrast is often insufficient.
+
+## Positive example
+
+```html
+<form id="member-filter-form" novalidate>
+  <div class="field-group">
+    <label for="member-keyword">成员姓名或邮箱</label>
+    <input
+      id="member-keyword"
+      name="keyword"
+      type="search"
+      placeholder="例如：zhang@example.com"
+      autocomplete="off"
+    />
+  </div>
+
+  <fieldset>
+    <legend>成员状态</legend>
+    <label>
+      <input type="checkbox" name="onlyActive" value="1" />
+      仅显示在职成员
+    </label>
+  </fieldset>
+
+  <div class="action-bar">
+    <!-- In-page actions use a native button with an explicit type -->
+    <button type="submit">应用筛选</button>
+    <button type="button" data-action="reset">重置条件</button>
+    <button type="button" aria-label="导出当前筛选结果">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"></svg>
+    </button>
+
+    <!-- Page navigation uses a native link with a real URL -->
+    <a href="/docs/member-roles">查看权限说明</a>
+  </div>
+</form>
+```
+
+## Negative example
+
+```html
+<div class="bad-filter-form">
+  <!-- Violation 1: placeholder alone as the label, with no associated <label>; the meaning disappears once text is entered -->
+  <input type="text" placeholder="请输入成员姓名或邮箱" />
+
+  <!-- Violation 2: bare div/span with click handlers impersonating buttons and navigation; not Tab-focusable and without button/link semantics -->
+  <div class="btn-primary" onclick="submitFilter()">应用筛选</div>
+  <span class="btn-link" onclick="location.href='/docs/member-roles'">查看权限说明</span>
+
+  <!-- Violation 3: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
+  <a href="#" onclick="resetFilter(); return false;">
+    <svg width="16" height="16" viewBox="0 0 16 16"></svg>
+  </a>
+</div>
+```
+
+## Exceptions and non-applicability
+
+- When a requirement really needs a composite interactive control that native HTML does not yet cover (such as a multi-column TreeGrid or a custom Combobox supporting asynchronous search), a non-native container may be used, provided the WAI-ARIA APG keyboard and role specifications are strictly followed and real browser keyboard tests are added.
+- Inside an extremely compact toolbar or table cell, if the interface context already clearly indicates the input's purpose through a table header or an adjacent heading, a `.sr-only` visually hidden `<label>` or `aria-labelledby` associating existing visible text is allowed, but a missing programmatic accessible name is still prohibited.
+
+## Verification and coverage boundaries
+
+Copy two rows and swap their order. Clicking the second row's label should focus only that row's input, and keyboard-activating that row's action should change only the corresponding record. Check whether the accessible name conveys both the action and the object.
+
+- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` (the search box's retained Chinese label, "search rules (Chinese, English, or rule ID)") in real Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
+- **Static-check slice (`static`, `partial`)**: placeholder `href="#"` / `href=""` and an `a` without `href` carrying `onClick` as a button are blocked by selectors, with paired fixtures in `fixtures/lint/`.
+- **Manual-review boundary (`manual`)**: a `div` acting as a button and label association cannot be checked, and the sample E2E covers only the `Rule Explorer` page; multi-instance `id` uniqueness, icon-only button naming, composite ARIA controls, and the real screen-reader experience (NVDA / VoiceOver / JAWS, not actually tested in this repository) in a business project must be covered by code review and dedicated accessibility testing.

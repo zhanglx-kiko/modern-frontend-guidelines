@@ -1,4 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ESLint } from 'eslint';
@@ -11,12 +13,43 @@ const TOOL_NORMALIZE_MAP = new Map([
   ['typescript-eslint', 'eslint'],
   ['eslint-plugin-react-hooks', 'eslint'],
   ['eslint-plugin-vue', 'eslint'],
-  ['stylelint', 'stylelint']
+  ['stylelint', 'stylelint'],
+  // 本地 Node 脚本检查器（如 FE-ENG-001 的 engines/锁文件检查）：真跑脚本、看退出码与诊断行数
+  ['node-script', 'node-script']
 ]);
 
 function normalizeToolName(tool) {
   if (typeof tool !== 'string') return null;
   return TOOL_NORMALIZE_MAP.get(tool.trim().toLowerCase()) ?? null;
+}
+
+/**
+ * 真跑一个 node-script 检查器：node <configRef> <目标目录>。
+ * 诊断计数 = 输出里以「<规则ID>:」开头的行数（脚本约定每项问题一行、带规则 ID 前缀），
+ * 合规时退出码须为 0 且零诊断行，违规时退出码非零且诊断行数与登记一致。
+ */
+function runNodeScriptChecker(repoRoot, checker, targetDir) {
+  const scriptAbs = path.resolve(repoRoot, checker?.configRef ?? '');
+  if (!checker?.configRef || !fs.existsSync(scriptAbs)) {
+    return { ok: false, error: `node-script checker script not found: ${checker?.configRef}` };
+  }
+  let stdout;
+  let stderr = '';
+  let exitCode = 0;
+  try {
+    stdout = execFileSync(process.execPath, [scriptAbs, targetDir], {
+      cwd: repoRoot,
+      encoding: 'utf8'
+    });
+  } catch (error) {
+    exitCode = typeof error.status === 'number' ? error.status : 1;
+    stdout = error.stdout?.toString() ?? '';
+    stderr = error.stderr?.toString() ?? '';
+  }
+  const diagnosticLines = `${stdout}\n${stderr}`
+    .split('\n')
+    .filter((line) => /^FE-[A-Z][A-Z0-9]*-[0-9]{3}:/.test(line.trim()));
+  return { ok: true, exitCode, diagnosticCount: diagnosticLines.length, stdout, stderr };
 }
 
 function isPlainObject(value) {
@@ -207,6 +240,15 @@ const SOURCE_SCOPE_DEFINITIONS = new Map([
         findMatchingFiles(path.join(repoRoot, 'examples/vue-nuxt'), repoRoot, (rel) =>
           /^examples\/vue-nuxt\/(?!node_modules\/|\.nuxt\/|\.output\/).+\.vue$/.test(rel)
         ).length > 0
+    }
+  ],
+  [
+    'repo-root',
+    {
+      id: 'repo-root',
+      description: 'package.json (repository root manifest)',
+      matchesPath: (relPosix) => relPosix === 'package.json',
+      hasFilesInRepo: (repoRoot) => fs.existsSync(path.join(repoRoot, 'package.json'))
     }
   ]
 ]);
@@ -922,6 +964,46 @@ export async function verifyLintFixtures({
         })
       : null;
 
+  // 同一生产目标路径会被多条规则重复登记（如 controller.ts），配置计算结果按路径缓存，
+  // 免得检查器一多就把 verify:fixtures 拖过单测子进程的超时线。缓存只在本轮运行内有效。
+  const prodConfigCache = new Map();
+  const prodIgnoredCache = new Map();
+  const fixtureConfigCache = new Map();
+  const fixtureIgnoredCache = new Map();
+  const cachedCalculateConfig = async (eslint, cache, absPath) => {
+    if (!cache.has(absPath)) cache.set(absPath, await eslint.calculateConfigForFile(absPath));
+    return cache.get(absPath);
+  };
+  const cachedIsPathIgnored = async (eslint, cache, absPath) => {
+    if (!cache.has(absPath)) cache.set(absPath, await eslint.isPathIgnored(absPath));
+    return cache.get(absPath);
+  };
+
+  // 夹具逐个 lintFiles 会反复建类型程序；先一次性批量 lint 全部 ESLint 夹具，
+  // 逐条核对时取缓存结果。批量失败就退回逐个跑，错误报告口径不变。
+  const fixtureLintCache = new Map();
+  if (fixtureEslint) {
+    const eslintFixturePaths = entries
+      .filter(
+        (entry) =>
+          isPlainObject(entry) &&
+          typeof entry.file === 'string' &&
+          normalizeToolName(entry.tool) === 'eslint'
+      )
+      .map((entry) => path.resolve(repoRoot, entry.file))
+      .filter((absPath) => fs.existsSync(absPath));
+    if (eslintFixturePaths.length > 0) {
+      try {
+        const batchResults = await fixtureEslint.lintFiles(eslintFixturePaths);
+        for (const result of batchResults) {
+          if (result?.filePath) fixtureLintCache.set(path.resolve(result.filePath), result);
+        }
+      } catch {
+        fixtureLintCache.clear();
+      }
+    }
+  }
+
   // 4. 验证正式生产源码路径上的目标范围完整性、默认配置生效状态、选项、类型信息及无副作用内存违规检测（R1 / A / C）
   const inMemoryTsProgramCache = new Map();
   const inMemoryLastTargetCache = new Map();
@@ -932,7 +1014,26 @@ export async function verifyLintFixtures({
         if (!normTool) continue;
         const targetPaths = Array.isArray(checker.targetPaths) ? checker.targetPaths : [];
         const declaredScopes = Array.isArray(checker.targetScopes) ? checker.targetScopes : [];
-        const inferredScopes = inferRequiredTargetScopes(info.scope, checker, repoRoot);
+        // 切片检查器可以显式排除某个源码类别（如 FE-TS-003 / FE-PERF-003 只开应用源码、
+        // 测试块 off），但排除必须在 handbook 里明说，且只能排除 scope 蕴含的类别，
+        // 不能既声明又排除、也不能拿排除当借口把没蕴含的类别写进来充数。
+        const excludedScopes = Array.isArray(checker.excludedScopes) ? checker.excludedScopes : [];
+        const inferredAllScopes = inferRequiredTargetScopes(info.scope, checker, repoRoot);
+        for (const excludedScope of excludedScopes) {
+          if (declaredScopes.includes(excludedScope)) {
+            failures.push(
+              `[ProdScope] ${ruleId} checker (${checker.tool}:${checker.ruleKey}) both declares and excludes scope "${excludedScope}"`
+            );
+          }
+          if (!inferredAllScopes.includes(excludedScope)) {
+            failures.push(
+              `[ProdScope] ${ruleId} checker (${checker.tool}:${checker.ruleKey}) excludes scope "${excludedScope}" that the rule scope does not imply (stale exclusion)`
+            );
+          }
+        }
+        const inferredScopes = inferredAllScopes.filter(
+          (scopeId) => !excludedScopes.includes(scopeId)
+        );
 
         // C：核对 checker.targetScopes 与规则自身 scope 蕴含的仓库源码范围一致
         for (const inferredScope of inferredScopes) {
@@ -987,14 +1088,36 @@ export async function verifyLintFixtures({
             continue;
           }
 
-          if (normTool === 'eslint') {
+          if (normTool === 'node-script') {
+            // 生产目标是仓库根 package.json：对所在目录真跑脚本，须零诊断通过
+            const run = runNodeScriptChecker(repoRoot, checker, path.dirname(absTarget));
+            if (!run.ok) {
+              failures.push(`[ProdConfig] ${ruleId} [scope=${scopeLabel}] ${run.error}`);
+              continue;
+            }
+            if (run.exitCode !== 0 || run.diagnosticCount !== 0) {
+              failures.push(
+                `[ProdConfig] ${ruleId} [scope=${scopeLabel}] node-script checker "${checker.ruleKey}" failed on production path "${targetPosix}": exit=${run.exitCode}, diagnostics=${run.diagnosticCount}`
+              );
+            }
+            prodReports.push({
+              ruleId,
+              tool: 'node-script',
+              ruleKey: checker.ruleKey,
+              scope: scopeLabel,
+              targetPath: targetPosix,
+              severity: expectedSeverity,
+              typeInfoVerified: false,
+              probeMatchedCount: run.diagnosticCount
+            });
+          } else if (normTool === 'eslint') {
             if (!prodEslint) {
               failures.push(
                 `[ProdConfig] Missing production ESLint instance for ${targetPosix} [scope=${scopeLabel}]`
               );
               continue;
             }
-            const ignored = await prodEslint.isPathIgnored(absTarget);
+            const ignored = await cachedIsPathIgnored(prodEslint, prodIgnoredCache, absTarget);
             if (ignored) {
               failures.push(
                 `[ProdConfig] ${ruleId} [scope=${scopeLabel}] production path is ignored by default eslint.config.mjs: ${targetPosix}`
@@ -1002,7 +1125,7 @@ export async function verifyLintFixtures({
               continue;
             }
 
-            const calculated = await prodEslint.calculateConfigForFile(absTarget);
+            const calculated = await cachedCalculateConfig(prodEslint, prodConfigCache, absTarget);
             if (!calculated || !calculated.rules) {
               failures.push(
                 `[ProdConfig] ESLint returned no active default config for ${targetPosix} [scope=${scopeLabel}]`
@@ -1336,7 +1459,59 @@ export async function verifyLintFixtures({
         : null;
     const normTool = normalizeToolName(entry.tool);
 
-    if (normTool === 'eslint') {
+    if (normTool === 'node-script') {
+      // 夹具是目录：里面的 *.fixture 物化成真实文件名到临时目录再真跑脚本，
+      // 免得嵌套 package.json 干扰仓内工具。诊断行数与退出码都要和登记对上。
+      if (!matchedChecker) {
+        failures.push(`[${entry.id}] node-script fixture has no matching checker declaration`);
+        continue;
+      }
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lingxiao-fixture-'));
+      try {
+        for (const name of fs.readdirSync(absPath)) {
+          fs.copyFileSync(
+            path.join(absPath, name),
+            path.join(tmpDir, name.replace(/\.fixture$/, ''))
+          );
+        }
+        const run = runNodeScriptChecker(repoRoot, matchedChecker, tmpDir);
+        if (!run.ok) {
+          failures.push(`[${entry.id}] ${run.error}`);
+          continue;
+        }
+        const expectOk = entry.expectation === 'compliant';
+        if (expectOk && run.exitCode !== 0) {
+          failures.push(
+            `[${entry.id}] Compliant node-script fixture must exit 0, got exit=${run.exitCode}: ${run.stderr.trim()}`
+          );
+        }
+        if (!expectOk && run.exitCode === 0) {
+          failures.push(
+            `[${entry.id}] Violation node-script fixture must exit non-zero, got exit=0`
+          );
+        }
+        if (run.diagnosticCount !== entry.expectedCount) {
+          failures.push(
+            `[${entry.id}] Expected ${entry.expectedCount} diagnostic(s) of "${entry.expectedRule}" in ${entry.file}, got ${run.diagnosticCount}`
+          );
+        }
+        reports.push({
+          id: entry.id,
+          ruleId: entry.ruleId,
+          tool: 'node-script',
+          file: entry.file,
+          expectation: entry.expectation,
+          expectedRule: entry.expectedRule,
+          expectedCount: entry.expectedCount,
+          actualCount: run.diagnosticCount,
+          extraCount: 0,
+          configVerified: true,
+          typeInfoVerified: false
+        });
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
+    } else if (normTool === 'eslint') {
       if (!fixtureEslint) {
         failures.push(`[${entry.id}] ESLint instance unavailable`);
         continue;
@@ -1344,7 +1519,7 @@ export async function verifyLintFixtures({
 
       // 核对默认生产配置中的合规/违规夹具忽略边界
       if (!skipProductionChecks && prodEslint) {
-        const ignoredInDefault = await prodEslint.isPathIgnored(absPath);
+        const ignoredInDefault = await cachedIsPathIgnored(prodEslint, prodIgnoredCache, absPath);
         if (entry.expectation === 'compliant' && ignoredInDefault) {
           failures.push(
             `[${entry.id}] Compliant fixture is unexpectedly ignored by default eslint.config.mjs: ${entry.file}`
@@ -1357,13 +1532,13 @@ export async function verifyLintFixtures({
         }
       }
 
-      const ignored = await fixtureEslint.isPathIgnored(absPath);
+      const ignored = await cachedIsPathIgnored(fixtureEslint, fixtureIgnoredCache, absPath);
       if (ignored) {
         failures.push(`[${entry.id}] File is ignored by ESLint config: ${entry.file}`);
         continue;
       }
 
-      const calculated = await fixtureEslint.calculateConfigForFile(absPath);
+      const calculated = await cachedCalculateConfig(fixtureEslint, fixtureConfigCache, absPath);
       if (!calculated || !calculated.rules) {
         failures.push(
           `[${entry.id}] ESLint calculateConfigForFile returned no active config for ${entry.file}`
@@ -1411,7 +1586,8 @@ export async function verifyLintFixtures({
 
       let lintResults;
       try {
-        lintResults = await fixtureEslint.lintFiles([absPath]);
+        const cachedResult = fixtureLintCache.get(absPath);
+        lintResults = cachedResult ? [cachedResult] : await fixtureEslint.lintFiles([absPath]);
       } catch (error) {
         failures.push(
           `[${entry.id}] ESLint execution failed for ${entry.file}: ${error instanceof Error ? error.message : String(error)}`

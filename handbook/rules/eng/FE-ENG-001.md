@@ -35,12 +35,26 @@ sources:
     boundary: '本条约束依赖安装可复现性与版本矩阵一致性，不强迫下游业务项目统一使用某一款包管理器或单一固定 Node 主版本，但要求所选版本处于受支持 LTS 且与核心工具链存在真实交集。'
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 'Node 版本范围是否与全部核心工具链支持矩阵取交集需人工审查；锁文件唯一性与强装参数本可自动 grep，应在下游 CI 以脚本断言，但本仓未登记对应 checker，故本条不标 partial、仍为 manual-only。'
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: 'scripts/check-engines-lockfile.mjs 查三件能机械判定的事：engines.node 已声明且不是无上限 >=、同目录恰好一份锁文件、scripts 里没有 --force/--legacy-peer-deps，并对仓根真跑；版本范围与工具链的真实交集、CI 是否干净安装查不到，仍靠评审。'
+  checkers:
+    - tool: node-script
+      ruleKey: check-engines-lockfile
+      configRef: scripts/check-engines-lockfile.mjs
+      optionsSummary: 'node scripts/check-engines-lockfile.mjs <工程根>（违规退出码 1，每项问题一行带 FE-ENG-001 前缀）'
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - repo-root
+      targetPaths:
+        - package.json
+  fixtures:
+    - fixtures/lint/compliant/fe-eng-001-engines-ok
+    - fixtures/lint/violations/fe-eng-001-engines-bad
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - '核对 package.json 的 engines.node（及 .nvmrc / packageManager）限定在受支持的 Node.js LTS 主版本范围，未使用无上限的 >= 误放行不受支持的奇数或非 LTS 主版本'
     - '核对同一安装根目录仅提交一份权威锁文件（package-lock.json、pnpm-lock.yaml、yarn.lock 或 bun.lock 之一），不存在多套包管理器锁文件混存'
@@ -181,5 +195,6 @@ npm install --legacy-peer-deps
 
 在独立检出中将直接依赖改为锁中不满足的范围。npm 项目执行 `npm ci` 应非零退出且锁文件不变。用匹配清单作对照。该命令会重建依赖目录，避免对正在使用的工作区做破坏性试验。
 
-- **仅人工审核（`manual-only`）**：本条涉及依赖矩阵交集核算、仓库根目录锁文件唯一性以及 CI 流水线脚本语义审查，当前不通过前端静态 linter 自动判定。
+- **静态检查切片（`static`，`partial`）**：`scripts/check-engines-lockfile.mjs` 查三件能机械判定的事——`engines.node` 已声明且不是无上限 `>=`、同目录恰好一份锁文件、`scripts` 里没有 `--force`/`--legacy-peer-deps`，并对仓根真跑；目录夹具在 `fixtures/lint/`（`.fixture` 后缀物化后运行）。
+- **人工审核边界（`manual`）**：依赖矩阵交集核算、CI 流水线脚本语义审查仍靠人工。
 - 评审与交接时需核对 `package.json` 的 `engines.node` / `packageManager`、仓库版本控制中的锁文件清单、CI 工作流安装命令以及干净环境复跑 `npm ci`（或对应包管理器冻结锁文件安装命令）的实际日志。

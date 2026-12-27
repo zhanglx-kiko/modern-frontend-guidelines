@@ -506,7 +506,7 @@ function renderFullChineseHandbook(details, indexRecord, data) {
   lines.push('## 附录：可执行规则字典与自动化质量门禁映射');
   lines.push('');
   lines.push(
-    '完整门禁映射与工具基础规则分离说明同步生成于 [`generated/gate-matrix.md`](./generated/gate-matrix.md)，英文摘要速查同步生成于 [`generated/rule-reference.en.md`](./generated/rule-reference.en.md)。'
+    '完整门禁映射与工具基础规则分离说明同步生成于 [`generated/gate-matrix.md`](./generated/gate-matrix.md)，英文摘要速查同步生成于 [`generated/rule-reference.en.md`](./generated/rule-reference.en.md)，英文全文同步生成于 [`generated/handbook.en.md`](./generated/handbook.en.md)（中英文有出入时以中文为准）。'
   );
   lines.push('');
   lines.push('| 规则 ID | 约束等级 | 章节 | 规则标题 | 检查方式与工具键 | 覆盖程度 |');
@@ -547,7 +547,7 @@ function renderEnglishRuleReference(details, indexRecord, data) {
   );
   lines.push('');
   lines.push(
-    `> **Notice**: This document is an **English quick-reference summary index** generated from the authoritative Chinese rule sources in \`handbook/rules/\` (**Modern Frontend Guidelines, Lingxiao Edition v${data.handbookVersion}**, unreleased baseline). It is **not** a complete English translation of the full manual. For normative clauses, rationales, positive/negative code examples, and exception details, refer to [\`现代前端开发手册（凌霄版）.md\`](../%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md).`
+    `> **Notice**: This document is an **English quick-reference summary index** generated from the authoritative Chinese rule sources in \`handbook/rules/\` (**Modern Frontend Guidelines, Lingxiao Edition v${data.handbookVersion}**, unreleased baseline). For the full English text of every rule, see [\`generated/handbook.en.md\`](./handbook.en.md). The Chinese text remains authoritative if the two ever disagree; the Chinese manual is [\`现代前端开发手册（凌霄版）.md\`](../%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md).`
   );
   lines.push('');
   lines.push(
@@ -587,6 +587,43 @@ function renderEnglishRuleReference(details, indexRecord, data) {
   }
   lines.push('');
 
+  return `${lines.join('\n')}`;
+}
+
+function renderFullEnglishHandbook(details, indexRecord, data) {
+  const lines = [];
+  lines.push(GENERATED_MD_BANNER);
+  lines.push('');
+  lines.push('# Modern Frontend Guidelines (Lingxiao Edition) — Full English Text');
+  lines.push('');
+  lines.push(
+    `> Version v${data.handbookVersion}. All ${indexRecord.totalRules} rules in full: requirements, rationale, positive and negative examples, exceptions, and verification boundaries. The Chinese text in \`handbook/rules/\` is authoritative; if the two ever disagree, the Chinese version wins. English sources live in \`handbook/rules-en/\`, one file per rule, checked for completeness on every build.`
+  );
+  lines.push('');
+  let currentChapter = null;
+  for (const detail of details) {
+    if (detail.chapter !== currentChapter) {
+      currentChapter = detail.chapter;
+      const ch = data.chaptersRegistry.chapters.find((c) => c.code === currentChapter);
+      lines.push(`# Chapter ${currentChapter} · ${ch ? ch.titleEn : ''}`);
+      lines.push('');
+    }
+    const levelEn = LEVEL_EN_MAP.get(detail.level) ?? detail.level;
+    lines.push(`## ${detail.id} · ${detail.titleEn} {#${detail.id.toLowerCase()}}`);
+    lines.push('');
+    lines.push(`**Level**: ${levelEn} · **Domain**: ${detail.domain}`);
+    lines.push('');
+    lines.push(detail.summaryEn);
+    lines.push('');
+    const body = data.englishBodies?.get(detail.id) ?? '';
+    // Demote body H2 headings to H3 so they nest under the rule heading; leave code fences alone.
+    let inFence = false;
+    for (const line of body.split('\n')) {
+      if (/^ {0,3}(```|~~~)/.test(line)) inFence = !inFence;
+      lines.push(!inFence && line.startsWith('## ') ? `#${line}` : line);
+    }
+    lines.push('');
+  }
   return `${lines.join('\n')}`;
 }
 
@@ -1395,7 +1432,7 @@ function renderSiteEnglishRuleReference(details, indexRecord, keywordsByRuleId, 
   );
   lines.push('');
   lines.push(
-    `> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in \`handbook/rules/\` (**v${data.handbookVersion}**, unreleased baseline). It is **not** a word-for-word translation of the full manual. Click any rule ID in the summary table or jump to its exact English rule anchor below to open the full normative Chinese clause.`
+    `> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in \`handbook/rules/\` (**v${data.handbookVersion}**, unreleased baseline). The full English text of every rule is generated into \`generated/handbook.en.md\` in the repository. The Chinese text remains authoritative if the two ever disagree.`
   );
   lines.push('');
   lines.push(
@@ -1594,6 +1631,10 @@ export function buildExpectedArtifacts(validatedData) {
     renderEnglishRuleReference(details, indexRecord, validatedData)
   );
   outputs.set('generated/gate-matrix.md', renderGateMatrix(details, validatedData));
+  outputs.set(
+    'generated/handbook.en.md',
+    renderFullEnglishHandbook(details, indexRecord, validatedData)
+  );
   outputs.set('generated/explorer/index.json', `${JSON.stringify(indexRecord, null, 2)}\n`);
 
   for (const detail of details) {

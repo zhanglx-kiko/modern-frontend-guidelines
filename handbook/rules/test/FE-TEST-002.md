@@ -40,16 +40,32 @@ sources:
     boundary: '本条约束测试断言有效性与测试替身边界的真实性，不限定团队必须使用某单一品牌测试框架。'
 verification:
   methods:
+    - static
     - unit
     - browser
     - manual
   coverage: partial
-  coverageSummary: 'tests/unit/route-control.test.ts 验证受控 Playwright 路由拦截绝不吞掉文件读取失败、载荷构造报错或无客户端取消证据的异常；tests/e2e/rule-explorer.real.spec.ts 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选与键盘焦点行为；具体业务测试的隔离性与替身边界声明仍需人工评审。'
-  checkers: []
-  fixtures: []
+  coverageSummary: '选择器查 it/test/describe .only（含 test.describe.only），提交进仓会被拦；Mock 边界、断言质量、测试隔离性查不到，仍靠评审与既有 unit/e2e 证据。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（.only 在测试文件命中）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - unit-test-ts
+        - node-js-scripts
+      targetPaths:
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+  fixtures:
+    - fixtures/lint/compliant/fe-test-002-no-only.test.ts
+    - fixtures/lint/violations/fe-test-002-only.test.ts
   tests:
     - tests/unit/route-control.test.ts
     - tests/e2e/rule-explorer.real.spec.ts
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - '核对测试断言聚焦用户可见文本、ARIA 角色、焦点落点、真实状态流转或真实数据契约，未紧耦合于私有内部字段或仅靠静态截图判定通过'
     - '核对每个测试用例独立初始化并回收全部副作用（临时目录、全局状态、监听器与拦截器），单跑、乱序或重复执行均稳定通过'
@@ -196,4 +212,5 @@ test('fake integration check', async ({ page }) => {
 
 - **单元测试（`unit`）**：`tests/unit/route-control.test.ts` 对 `tests/e2e/route-control.ts` 执行负向与正向验证，证明文件缺失（`ENOENT`）、载荷构造抛错及无客户端取消证据的 `route.fulfill` 错误均会被严格传播，仅在观测到真实 `requestfailed` + `net::ERR_ABORTED` 时才归类为客户端取消。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中不依赖网络 Mock 验证全量同源 HTTP 加载、检索筛选、键盘导航、焦点恢复与 `320px` 窄屏无溢出。
-- **人工评审边界（`manual`）**：新业务用例是否存在隐性状态污染、过度 Mock 或交付报告夸大集成范围，仍需在代码评审中结合测试源码与交付证据核对。
+- **静态检查切片（`static`，`partial`）**：`it`/`test`/`describe` 的 `.only`（含 `test.describe.only`）由选择器拦截，提交进仓会被拦，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：Mock 边界、断言质量查不到；新业务用例是否存在隐性状态污染、过度 Mock 或交付报告夸大集成范围，仍需在代码评审中结合测试源码与交付证据核对。

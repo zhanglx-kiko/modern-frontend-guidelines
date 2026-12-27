@@ -1,0 +1,110 @@
+## Requirements
+
+1. **Pin the supported Node.js LTS and package-manager compatibility range**:
+   - The supported **Node.js LTS** and package-manager range must be explicitly declared in `engines.node` and `engines.npm` in `package.json` (or the chosen package manager's equivalent constraint, together with `.nvmrc` and the `packageManager` field); `packageManager` is only a declaration, so CI must enable Corepack and verify that the package-manager version actually running matches the declaration, and that range must fall within the real intersection of the `engines` declared by the project's core toolchain (builder, test runner, lint, and type checker);
+   - Broad ranges without an upper major-version bound (such as `>=20.0.0` or `>=24.15.0`) are prohibited, so an unsupported runtime or a future breaking major version does not slip through by default.
+2. **Commit and maintain a single authoritative lockfile**:
+   - Each independently installed project root must commit exactly one authoritative lockfile matching the chosen package manager (one of `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`);
+   - Do not mix multiple lockfiles in the same directory, and do not add the lockfile to `.gitignore`. A pure library package published externally likewise commits a lockfile for its own CI reproducible verification; its external compatibility range is expressed by the union of `engines`, and the lockfile must not be omitted on the grounds that it is a pure library.
+3. **Ensure reproducible builds through a clean-install command**:
+   - CI/CD pipelines, release builds, and cross-machine reproduction environments must use a clean-install command that strictly follows the lockfile and does not rewrite it (such as `npm ci`, `pnpm install --frozen-lockfile`, or `yarn install --immutable`);
+   - When `package.json` and the lockfile are out of sync, the install step must be made to error out directly and be fixed, rather than silently re-resolving the dependency tree in CI.
+4. **Strictly prohibit using `--force` or `--legacy-peer-deps` to mask dependency conflicts**:
+   - On encountering `ERESOLVE`, incompatible peerDependencies versions, or a Node version mismatch, the real version matrix of the conflicting packages must be checked and the problem thoroughly resolved by upgrading, downgrading, replacing the dependency, or isolating it as an independent sub-project;
+   - **Using `--force` or `--legacy-peer-deps` to forcibly bypass a conflict in local install scripts, CI configuration, the README, or agent automation commands is prohibited**.
+
+**First find the installation boundary.** From the actual CI working directory, search upward for the package-manager declaration and the workspace root. A shared workspace is usually managed by the root lockfile. Independently installed sample projects may each have their own lockfile. On seeing multiple lockfiles, first check the install commands and ownership to avoid deleting the wrong one.
+
+## Rationale and typical failure consequences
+
+The front-end engineering toolchain (TypeScript, ESLint, Stylelint, Vite, Vitest, framework compiler plugins, and so on) has strict contract constraints on the Node runtime and peerDependencies:
+
+- An unbounded `engines.node` lets a developer or CI image fall into an unsupported non-LTS version, causing native-module compilation failure or abnormal runtime behavior;
+- Mixing multiple lockfiles or running `npm install` in CI causes different transitive-dependency minor versions to be pulled at different times and on different machines, so that a previously passing build and tests suddenly crash with no source change;
+- Using `--force` or `--legacy-peer-deps` to suppress dependency-resolution errors does not eliminate the real incompatibility; instead it postpones the problem to runtime or build time, causing two copies of a framework instance to be bundled, the TypeScript language service to crash, or static-rule plugins to silently fail.
+
+## Positive example
+
+The following fragments show the manifest and the install job respectively. A complete project must also define a `verify` script. `packageManager` is a declaration; the pipeline has enabled Corepack and verifies that the actual npm version matches the declaration.
+
+```json
+{
+  "name": "order-console-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "^24.15.0",
+    "npm": "^11.21.3"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "stylelint": "18.2.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}
+```
+
+```yaml
+# .github/workflows/ci.yml (key install step: clean install strictly from the single lockfile)
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - name: Enable Corepack and verify actual package manager version
+        run: |
+          corepack enable
+          test "$(npm --version)" = "11.21.3"
+      - name: Clean install strictly from package-lock.json
+        run: npm ci
+      - name: Run full verification gate
+        run: npm run verify
+```
+
+## Negative example
+
+```json
+{
+  "name": "order-console-web",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "npm install --legacy-peer-deps",
+    "ci:install": "npm install --force"
+  }
+}
+```
+
+```bash
+# Violation: committing both package-lock.json and pnpm-lock.yaml in the same root, and bypassing the conflict in CI with npm install and --legacy-peer-deps
+git ls-files "*lock*"
+# package-lock.json
+# pnpm-lock.yaml
+
+npm install --legacy-peer-deps
+```
+
+The negative example above simultaneously violates four baselines: an `engines.node` without an upper major-version bound lets through unsupported non-LTS versions; mixing dual lockfiles destroys the single source of truth for dependencies; `npm install` in CI permits transitive dependencies to drift; and `--legacy-peer-deps` / `--force` mask the real version incompatibility.
+
+## Exceptions and non-applicability
+
+- A publicly released general-purpose tool library or framework plugin may declare in `engines.node` an explicit union of multiple supported LTS major versions (such as `^22.22.0 || ^24.15.0`), but open-ended ranges without an upper bound are prohibited, and its own CI must still verify with a lockfile clean install.
+- A legacy sub-project independently isolated in the repository for historical reasons may retain an independent `package.json` and a single lockfile in its subdirectory, but it must not be mixed with the root directory's or another package manager's lockfile.
+- Using `--force` or `--legacy-peer-deps` to mask dependency incompatibility has **no exception**.
+
+## Verification and coverage boundaries
+
+In an independent checkout, change a direct dependency to a range not satisfied in the lock. An npm project running `npm ci` should exit non-zero with the lockfile unchanged. Use a matching manifest as the control. This command rebuilds the dependency directory, so avoid destructive experiments on a workspace in use.
+
+- **Static-check slice (`static`, `partial`)**: `scripts/check-engines-lockfile.mjs` checks three mechanically decidable things — `engines.node` is declared and is not an unbounded `>=` range, exactly one lockfile sits in the directory, and `scripts` contain no `--force`/`--legacy-peer-deps` — and is run for real against the repository root; directory fixtures are in `fixtures/lint/` (materialized from `.fixture` suffixes before running).
+- **Manual-review boundary (`manual`)**: dependency-matrix intersection calculation and semantic review of CI pipeline scripts still need a human.
+- During review and handoff, check `engines.node` / `packageManager` in `package.json`, the lockfile list in repository version control, the CI workflow install command, and the actual log of re-running `npm ci` (or the corresponding package manager's frozen-lockfile install command) in a clean environment.

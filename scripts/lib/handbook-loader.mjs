@@ -284,12 +284,20 @@ export function loadHandbook(rootDir) {
     }
   }
 
+  // 英文全文事实源：handbook/rules-en/<domain>/FE-*.md，正文与中文规则同 ID 一一对应
+  const englishBodies = new Map();
+  for (const file of walkMarkdownFiles(path.join(handbookDir, 'rules-en'), rootDir)) {
+    const id = path.basename(file.absPath, '.md');
+    englishBodies.set(id, normalizeNewlines(fs.readFileSync(file.absPath, 'utf8')).trim());
+  }
+
   return {
     rootDir,
     chaptersRegistry,
     sourcesRegistry,
     parsedRules,
-    parseErrors
+    parseErrors,
+    englishBodies
   };
 }
 

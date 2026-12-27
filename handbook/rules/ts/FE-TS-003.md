@@ -38,12 +38,30 @@ sources:
     boundary: 该选项须单独核对。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。标 manual-only 的原因：本条允许有可核对前提的断言，未启用 no-non-null-assertion 全面禁用；若项目改为全面禁用非空断言，须同步把 coverage 改为 partial 并登记检查器。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '@typescript-eslint/no-non-null-assertion 只开应用源码（rule-explorer、react-next 与夹具），测试块明确 off——tests/ 里非空断言多是夹具前提，开了只会刷屏；确有可核对前提时带理由 eslint-disable 登记。as 断言（as const 等合规用法太多，禁了误报）、tsconfig 覆盖范围查不到，断言前提仍靠评审。'
+  checkers:
+    - tool: typescript-eslint
+      ruleKey: '@typescript-eslint/no-non-null-assertion'
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（只开应用源码，测试块 off）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+      excludedScopes:
+        - unit-test-ts
+  fixtures:
+    - fixtures/lint/compliant/fe-ts-003-narrowed.ts
+    - fixtures/lint/violations/fe-ts-003-non-null.ts
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 用 `tsc -p tsconfig.app.json --showConfig` 核对目标文件和选项。分别放入按钮、链接、空容器，只有按钮可被禁用，另外两种须报告结构错误。
 exceptions:
@@ -120,3 +138,5 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 用 `tsc -p tsconfig.app.json --showConfig` 核对目标文件和选项。分别放入按钮、链接、空容器，只有按钮可被禁用，另外两种须报告结构错误。
 
 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。
+
+- **静态检查切片（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 只开应用源码（rule-explorer、react-next 与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。

@@ -38,12 +38,32 @@ sources:
     boundary: 需核对预录、直播、纯音频等适用条件和例外。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '选择器查 JSX img 缺 alt（alt="" 装饰图放行，只查属性存在）；alt 写得对不对、视频字幕、Vue 模板 img 查不到，媒体等价信息仍靠评审。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - react-tsx
+        - unit-test-ts
+        - node-js-scripts
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+        - tests/unit/contracts.test.ts
+        - scripts/generate.mjs
+  fixtures:
+    - fixtures/lint/compliant/fe-html-004-img-alt.tsx
+    - fixtures/lint/violations/fe-html-004-img-alt.tsx
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。
 exceptions:
@@ -112,3 +132,5 @@ keywords:
 关闭图片后定位报表链接，读取各月数据。静音播放并开启字幕，再仅听音轨，确认关键操作与异常提示仍可理解。
 
 本仓不含可播放素材和字幕轨道，示例路径须换成真实资产，检查属性无法证明语义或时序正确。
+
+- **静态检查切片（`static`，`partial`）**：JSX `img` 缺 `alt` 由选择器拦截（`alt=""` 装饰图放行），正反例夹具在 `fixtures/lint/`；`alt` 写得对不对、视频字幕、Vue 模板 `img` 查不到，仍靠评审。

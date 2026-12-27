@@ -38,12 +38,32 @@ sources:
     boundary: '本条为跨框架通用资源治理原则，具体清理入口应结合 React Effect cleanup、Vue onUnmounted/onWatcherCleanup、Angular DestroyRef 或 Svelte $effect teardown 等框架机制协同落地。'
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: '跨函数与跨生命周期的监听器、定时器、Observer 及异步控制器是否对称释放，无法由单一通用静态规则完整判定；需结合人工代码评审、组件卸载单元测试以及浏览器堆快照与反复路由切换验证。'
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: '本地自定义规则 lingxiao/no-anonymous-longlived-listener 查 window/document/globalThis 上匿名监听且没给 signal、不是 once:true 的写法，只开应用源码与脚本，测试块 off（e2e 会注入观测监听）；命名函数、signal、once、局部元素放行。定时器、Observer、对象 URL、在途请求的释放查不到，仍靠评审与卸载测试。'
+  checkers:
+    - tool: ESLint
+      ruleKey: lingxiao/no-anonymous-longlived-listener
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（scripts/eslint-rules/ 本地规则；只开应用源码与脚本，测试块 off）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - node-js-scripts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - scripts/generate.mjs
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+      excludedScopes:
+        - unit-test-ts
+  fixtures:
+    - fixtures/lint/compliant/fe-perf-003-named-listener.ts
+    - fixtures/lint/violations/fe-perf-003-anonymous-listener.ts
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - '核查所有挂载在 window、document 或长生命周期对象上的 addEventListener 是否通过 AbortController signal 或稳定引用配合 removeEventListener 释放，未留下无法解绑的匿名监听'
     - '核查所有 setInterval、长延时 setTimeout、requestAnimationFrame、ResizeObserver、IntersectionObserver、MutationObserver 及 WebSocket/EventSource 是否存在明确且幂等的清理逻辑'
@@ -218,5 +238,6 @@ export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
 
 连续打开、关闭再打开。每次触发同一操作，打开时只响应一次，关闭后零次。让旧异步回调迟到，确认它不会把新面板状态清空。
 
-- **仅人工评审与项目运行期验证（`manual-only`）**：通用脚本中的资源申请与释放往往跨越函数和类方法边界，通用静态检查器无法可靠保证配对释放。
+- **静态检查切片（`static`，`partial`）**：本地自定义规则 `lingxiao/no-anonymous-longlived-listener`（`scripts/eslint-rules/`）查 `window`/`document`/`globalThis` 上匿名监听且没给 `signal`、不是 `once: true` 的写法，只开应用源码与脚本，测试块关掉；命名函数、`signal`、`once`、局部元素放行，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：定时器、Observer、对象 URL、在途请求的释放跨函数跨生命周期，静态查不到，仍靠评审与运行期验证。
 - **落地验收建议**：在组件和控制器单元测试中显式断言卸载或 `dispose()` 后监听器移除、定时器不再触发、`observer.disconnect()` 与 `signal.aborted === true`；在复杂 SPA 验收阶段结合浏览器 DevTools Memory 面板反复切换路由比对堆快照，排查分离 DOM（Detached DOM）与残留定时器。

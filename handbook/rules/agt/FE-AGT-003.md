@@ -37,14 +37,30 @@ sources:
     boundary: '本条适用于可交付生产或功能验收的交互界面；经用户明确要求仅输出不可交互的低保真视觉草图时，必须显式标注为静态原型且不得冒充完整功能。'
 verification:
   methods:
+    - static
     - browser
     - manual
   coverage: partial
-  coverageSummary: Chromium 提取本条查询正例验证五态、焦点、过期回调和卸载。注入查询不证明后端联通、真实写入或文案质量。
-  checkers: []
-  fixtures: []
+  coverageSummary: '选择器查 JSX 事件处理函数为空、或只打 console 的死按钮切片；五态齐不齐、假保存、文案质量查不到，仍靠浏览器测试与评审。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+  fixtures:
+    - fixtures/lint/compliant/fe-agt-003-real-handler.tsx
+    - fixtures/lint/violations/fe-agt-003-dead-button.tsx
   tests:
     - tests/e2e/handbook-examples.spec.ts
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - '切断数据源后不得自动切换成未标注的样本，记录数据来源、验证范围和未接入部分'
     - '逐一验证界面上每一个可见按钮、筛选、提交、清空与关闭控件均绑定真实处理逻辑，不存在空回调、仅 console.log 或点击无反应的“死按钮”'
@@ -243,5 +259,5 @@ function mountSearch(search) {
 
 ## 检查方式与覆盖边界
 
-- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。
+- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真实闭环、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。静态切片只查死按钮一小块：JSX 事件处理函数为空、或只打 `console`，由选择器拦截，正反例夹具在 `fixtures/lint/`；五态、假保存、文案仍靠浏览器走查与评审。
 - 建议结合真实浏览器手工走查与 Playwright E2E 断言（覆盖正常流、空结果、失败注入、点击/键盘恢复与保存结果验证）共同验收。

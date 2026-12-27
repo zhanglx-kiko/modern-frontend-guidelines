@@ -35,14 +35,30 @@ sources:
     boundary: '采用原生语义标签与关联 <label> 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。'
 verification:
   methods:
+    - static
     - browser
     - manual
   coverage: partial
-  coverageSummary: 'Playwright 真实 Chromium 测试（tests/e2e/rule-explorer.real.spec.ts）通过 getByLabel 断言 Rule Explorer 检索框与 <label> 正确关联，并从页面入口通过 Tab/Space/Enter 验证全部筛选与规则卡片原生 <button> 键盘可达与激活；本仓未引入独立 HTML/模板静态检查器，其他业务页面的标签语义与 id 唯一性须由人工评审把关。'
-  checkers: []
-  fixtures: []
+  coverageSummary: '选择器查 href="#" / href="" 占位、以及无 href 的 a 挂 onClick 充当按钮；div 充当按钮（合规场景太多，查了误报）、label 关联、图标按钮无障碍名查不到，仍靠浏览器测试与评审。'
+  checkers:
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - app-ts
+        - react-tsx
+      targetPaths:
+        - examples/rule-explorer/src/controller.ts
+        - examples/react-next/src/components/RuleChecklistClient.tsx
+  fixtures:
+    - fixtures/lint/compliant/fe-html-002-anchor.tsx
+    - fixtures/lint/violations/fe-html-002-anchor.tsx
   tests:
     - tests/e2e/rule-explorer.real.spec.ts
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 核查模板与 JSX 中是否存在绑定 click 事件的 <div>、<span> 或 <p> 伪按钮，改为原生 <button type="button|submit"> 或 <a href>
     - 核查每个 <input>、<select>、<textarea> 是否具有明确关联的 <label>（for/id 一一对应且同一树中 id 唯一，或显式包裹），未仅用 placeholder 充当标签
@@ -168,4 +184,5 @@ keywords:
 复制两行并交换顺序。点第二行标签只应聚焦该行输入，键盘激活该行动作只改变对应记录。检查可访问名称是否同时交代动作和对象。
 
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中使用 `page.getByLabel('检索规则（中文、英文或规则编号）')` 校验搜索框 `<label>` 关联，并通过自然 `Tab` 键序及 `Space`/`Enter` 激活校验 `Rule Explorer` 样板中原生 `<button>` 的可聚焦与可操作性。
-- **人工评审边界（`manual`）**：本仓未启用独立 HTML/模板静态插件，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。
+- **静态检查切片（`static`，`partial`）**：`href="#"` / `href=""` 占位、无 `href` 的 `a` 挂 `onClick` 充当按钮，由选择器拦截，正反例夹具在 `fixtures/lint/`。
+- **人工评审边界（`manual`）**：`div` 充当按钮、label 关联查不到，且样板 E2E 仅覆盖 `Rule Explorer` 页面；业务项目中的多实例 `id` 唯一性、纯图标按钮命名、复合 ARIA 控件与真实读屏器体验（NVDA / VoiceOver / JAWS，本仓未实测）须由代码评审与专项无障碍测试覆盖。

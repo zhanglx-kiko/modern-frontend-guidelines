@@ -1,0 +1,43 @@
+## Requirements
+
+When an image carries information or an independent action, its alternative content must convey equivalent information or the action's purpose. Inside a link that already has a complete visible name, a purely decorative image uses `alt=""`. When the image is the only entry point, give the link's purpose. A chart provides the conclusion and obtainable underlying data; do not pile up every coordinate.
+
+Provide alternatives according to media type and target level. A pre-recorded synchronized video containing essential speech needs synchronized captions, including non-speech information that affects understanding. Steps conveyed only visually get a supplementary description, and pure audio gets equivalent text.
+
+## Rationale and typical failure consequences
+
+Calling a download icon a "blue arrow" does not explain what happens on activation. Writing only "image" for a trend chart means that even if readers know there is a chart here, they cannot tell which month was anomalous.
+
+## Positive example
+
+```html
+<a href="/report/7"> <img src="/icons/report.svg" alt="" />查看七月报表 </a>
+<figure>
+  <img src="/charts/q3.svg" alt="七月退款最多，八月起逐月回落" />
+  <figcaption>第三季度退款笔数，七月 12 笔，八月 8 笔，九月 3 笔。</figcaption>
+</figure>
+<video controls src="/training.mp4">
+  <track kind="captions" src="/training.zh.vtt" srclang="zh" label="简体中文" default />
+</video>
+```
+
+## Negative example
+
+```html
+<a href="/report/7"><img src="/icons/report.svg" alt="" /></a>
+<img src="/charts/q3.svg" alt="q3.svg" />
+<!-- This clip contains spoken instructions with no synchronized captions -->
+<video controls src="/training.mp4"></video>
+```
+
+## Exceptions and non-applicability
+
+A decorative illustration does not need narration. If the media itself is an alternative to existing text and is clearly marked as such, check the specific exemption under the applicable success criterion; do not omit it merely because there is copy nearby.
+
+## Verification and coverage boundaries
+
+With images turned off, locate the report link and read each month's data. Play muted with captions on, then listen to the audio track only, and confirm that key operations and anomaly prompts remain understandable.
+
+This repository contains no playable media or caption tracks; the example paths must be replaced with real assets, and checking attributes cannot prove that semantics or timing are correct.
+
+- **Static-check slice (`static`, `partial`)**: a JSX `img` missing `alt` is blocked by a selector (`alt=""` for decorative images is allowed), with paired fixtures in `fixtures/lint/`; whether the `alt` text is right, video captions, and Vue template `img` cannot be checked and still need review.

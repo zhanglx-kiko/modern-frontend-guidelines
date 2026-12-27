@@ -187,7 +187,7 @@ export function validateHandbook(
     });
   }
 
-  const { chaptersRegistry, sourcesRegistry, parsedRules } = loaded;
+  const { chaptersRegistry, sourcesRegistry, parsedRules, englishBodies } = loaded;
 
   // 1. Schema 校验 chapters.json
   if (!validators.chapters(chaptersRegistry)) {
@@ -1125,6 +1125,53 @@ export function validateHandbook(
     }
   });
 
+  // 英文全文完整性：每条规则必须有同 ID 英文正文且六个二级标题齐全，不许有多余译文
+  const EN_HEADINGS = [
+    '## Requirements',
+    '## Rationale and typical failure consequences',
+    '## Positive example',
+    '## Negative example',
+    '## Exceptions and non-applicability',
+    '## Verification and coverage boundaries'
+  ];
+  if (englishBodies) {
+    for (const parsed of parsedRules) {
+      const meta = isPlainObject(parsed.metadata) ? parsed.metadata : {};
+      const ruleId = typeof meta.id === 'string' ? meta.id : null;
+      if (!ruleId) continue;
+      const body = englishBodies.get(ruleId);
+      if (!body) {
+        pushError(
+          'handbook/rules-en',
+          ruleId,
+          `Missing English full text for rule "${ruleId}"`,
+          '/english'
+        );
+        continue;
+      }
+      for (const h of EN_HEADINGS) {
+        if (!body.includes(`\n${h}\n`) && !body.startsWith(`${h}\n`)) {
+          pushError(
+            'handbook/rules-en',
+            ruleId,
+            `English text for "${ruleId}" is missing heading "${h}"`,
+            '/english'
+          );
+        }
+      }
+    }
+    for (const id of englishBodies.keys()) {
+      if (!ruleById.has(id)) {
+        pushError(
+          'handbook/rules-en',
+          id,
+          `English text "${id}" has no matching Chinese rule`,
+          '/english'
+        );
+      }
+    }
+  }
+
   // 按章节编号升序、规则 ID 字母序稳定排序
   const sortedRules = [...parsedRules].sort((a, b) => {
     const chA = isPlainObject(a.metadata) ? String(a.metadata.chapter ?? '') : '';
@@ -1147,6 +1194,7 @@ export function validateHandbook(
       domainMap,
       sourceMap,
       rules: sortedRules,
+      englishBodies: englishBodies ?? new Map(),
       validators,
       controlledEnums: validators.controlledEnums
     }

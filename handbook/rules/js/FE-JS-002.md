@@ -55,7 +55,7 @@ verification:
     - unit
     - manual
   coverage: partial
-  coverageSummary: '生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换。Chromium 回归覆盖 document.all 和装箱字符串。Promise 选型及拒绝处理仍须评审。'
+  coverageSummary: '生产 ESLint 10.17.0 的 eqeqeq smart 拦截普通变量宽松比较，但不能保证豁免表达式没有转换；增补 no-empty（allowEmptyCatch: false 显式写死）查空 catch、选择器查 .catch(() => {}) 与 .catch(() => null) 静默吞错。只写注释的空 catch 会被 no-empty 放行、.catch(具名空函数) 查不到，Promise 选型及拒绝处理仍须评审；Chromium 回归覆盖 document.all 和装箱字符串。'
   checkers:
     - tool: ESLint
       ruleKey: eqeqeq
@@ -71,9 +71,43 @@ verification:
         - scripts/generate.mjs
         - examples/rule-explorer/src/controller.ts
         - tests/unit/contracts.test.ts
+    - tool: ESLint
+      ruleKey: no-empty
+      configRef: eslint.config.mjs
+      optionsSummary: "['error', { allowEmptyCatch: false }]（空 catch 块拦截；只写注释的空 catch 仍放行）"
+      severity: error
+      requireTypeInfo: false
+      requiredOptions:
+        allowEmptyCatch: false
+      targetScopes:
+        - node-js-scripts
+        - app-ts
+        - unit-test-ts
+      targetPaths:
+        - scripts/generate.mjs
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
+    - tool: ESLint
+      ruleKey: no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error' 选择器切片（.catch(() => {}) / .catch(() => null) 静默吞错）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - node-js-scripts
+        - app-ts
+        - unit-test-ts
+      targetPaths:
+        - scripts/generate.mjs
+        - examples/rule-explorer/src/controller.ts
+        - tests/unit/contracts.test.ts
   fixtures:
     - fixtures/lint/compliant/fe-js-002-strict-equality.js
     - fixtures/lint/violations/fe-js-002-loose-equality.js
+    - fixtures/lint/compliant/fe-js-002-handled-catch.ts
+    - fixtures/lint/violations/fe-js-002-swallow-catch.ts
+    - fixtures/lint/compliant/fe-js-002-nonempty-catch.ts
+    - fixtures/lint/violations/fe-js-002-empty-catch.ts
   tests:
     - tests/e2e/rule-explorer.real.spec.ts
     - scripts/verify-fixtures.mjs
@@ -223,4 +257,4 @@ export async function loadDashboardPanelsUnsafe(fetchPanel, panelIds, statusCode
 让一项在创建任务时同步抛错，另一项延迟成功。再用异步拒绝重做一次。检查错误提示、可用分区和迟到的副作用。重新提交前先查已完成项，防止部分成功变成重复写入。
 
 - **静态检查（`static`，`partial`）**：本仓已在 `eslint.config.mjs` 启用 `eqeqeq: ['error', 'smart']`，并在 `fixtures/lint/` 登记正反例夹具、`scripts/verify-fixtures.mjs` 生产配置探针及 `tests/unit/doc-examples.test.ts` 生产配置实测（精确验证 `x == null`、`typeof` 比较、同类型字面量比较均被 `smart` 放行，而普通变量宽松比较由目标键 `eqeqeq` 精确拦截）。
-- **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义或 `.catch(...)` 是否属于静默吞错，必须通过异步失败分支单元测试与代码评审持续校验。
+- **行为与人工评审边界（`manual`）**：静态规则仅覆盖相等性操作符且不会拦截 `typeof x == 'string'` 或同类型字面量 `==`，也无法判断 `Promise.all` 与 `Promise.allSettled` 是否匹配业务语义；`.catch(...)` 静默吞错只查到 `() => {}` 与 `() => null` 两种写法，空 `catch` 块由显式写死的 `no-empty`（`allowEmptyCatch: false`）拦截，只写注释的空 `catch` 会被放行、`.catch(具名空函数)` 查不到，必须通过异步失败分支单元测试与代码评审持续校验。

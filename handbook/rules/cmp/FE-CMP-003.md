@@ -34,12 +34,26 @@ sources:
     boundary: 选择仅限本页还是跨页保留由产品定义。
 verification:
   methods:
+    - static
     - manual
-  coverage: manual-only
-  coverageSummary: 本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。jsx-key/no-array-index-key 类 lint 可静态拦截一部分无键/下标键写法，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。
-  checkers: []
-  fixtures: []
-  tests: []
+  coverage: partial
+  coverageSummary: 'vue/require-v-for-key 只覆盖 Vue 模板 v-for 缺 key 这一切片；React 的 key（没装 react 插件，选择器分不清 Fragment）、key 用得对不对（key={index} 照样过）、选中项跟不跟业务对象都查不到，仍靠评审与测试。'
+  checkers:
+    - tool: eslint-plugin-vue
+      ruleKey: vue/require-v-for-key
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue；只查 key 存在）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - vue-sfc
+      targetPaths:
+        - examples/vue-nuxt/app/app.vue
+  fixtures:
+    - fixtures/lint/compliant/fe-cmp-003-v-for-key.vue
+    - fixtures/lint/violations/fe-cmp-003-v-for-key.vue
+  tests:
+    - scripts/verify-fixtures.mjs
   manualReviewPoints:
     - 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
 exceptions:
@@ -116,4 +130,4 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 
 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
 
-本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。jsx-key/no-array-index-key 类 lint 可静态拦截一部分无键/下标键写法，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。
+本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。静态切片只覆盖 Vue：`vue/require-v-for-key` 查模板 `v-for` 缺 `key`，正反例夹具在 `fixtures/lint/`，覆盖标 `partial`。React 的 `key`（没装 react 插件，选择器分不清 Fragment）、`key` 用得对不对（`key={index}` 照样过）查不到，仍靠评审与测试。
