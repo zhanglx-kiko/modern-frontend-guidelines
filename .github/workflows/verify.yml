@@ -31,13 +31,15 @@ jobs:
             package-lock.json
             examples/react-next/package-lock.json
             examples/vue-nuxt/package-lock.json
+            examples/angular/package-lock.json
             examples/svelte-kit/package-lock.json
 
-      - name: Install root and doc-example runtime dependencies cleanly
+      - name: Install root, doc example and lint fixture dependencies
         run: |
           npm ci
           npm --prefix examples/react-next ci
           npm --prefix examples/vue-nuxt ci
+          npm --prefix examples/angular ci
           npm --prefix examples/svelte-kit ci
 
       - name: Install Playwright Chromium browser

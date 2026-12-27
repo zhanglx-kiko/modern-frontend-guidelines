@@ -5,6 +5,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import {
   assertPortAvailable,
   parseVerifyExamplesArgs,
@@ -94,6 +95,30 @@ describe('CLI verification scripts fail-closed behavior (R8)', () => {
       expect(`${res.stdout}\n${res.stderr}`).toMatch(/Unknown CLI argument/);
     }
   }, 60_000);
+});
+
+it('installs and caches the isolated framework dependencies before CI runs the core checks', () => {
+  const workflow = parse(
+    fs.readFileSync(path.join(repoRoot, '.github/workflows/verify.yml'), 'utf8')
+  ) as {
+    jobs: Record<
+      string,
+      { steps: { run?: string; with?: { 'cache-dependency-path'?: string } }[] }
+    >;
+  };
+  const steps = workflow.jobs['verify-core']!.steps;
+  const verify = steps.findIndex((step) => step.run?.trim() === 'npm run verify');
+  expect(verify).toBeGreaterThan(0);
+  const setup = steps.slice(0, verify);
+  const commands = setup.flatMap((step) => step.run?.trim().split('\n') ?? []);
+  const locks = setup.flatMap(
+    (step) => step.with?.['cache-dependency-path']?.trim().split('\n') ?? []
+  );
+  // Doc examples use React and Vue. The fixture verifier imports Angular and Svelte lint configs.
+  for (const target of VALID_EXAMPLE_TARGETS) {
+    expect(commands).toContain(`npm --prefix examples/${target} ci`);
+    expect(locks).toContain(`examples/${target}/package-lock.json`);
+  }
 });
 
 it('boots ci:all without any package resolution and propagates the first failed npm ci', () => {
