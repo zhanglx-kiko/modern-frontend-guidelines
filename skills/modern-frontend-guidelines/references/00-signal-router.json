@@ -262,7 +262,9 @@
         "表单提交",
         "意外提交",
         "Auto状态",
-        "非提交按钮"
+        "非提交按钮",
+        "按钮提交了表单",
+        "点按钮却提交"
       ],
       "keywordsEn": [
         "button type",
@@ -409,7 +411,9 @@
         "图片链接",
         "图表",
         "视频字幕",
-        "音频文字稿"
+        "音频文字稿",
+        "替代文字",
+        "读屏读不出"
       ],
       "keywordsEn": [
         "alt text",
@@ -720,13 +724,18 @@
       "titleZh": "先找浮层的层叠上下文和裁剪祖先",
       "titleEn": "Diagnose stacking contexts before raising z-index",
       "level": "推荐",
-      "codeSignals": [],
+      "codeSignals": [
+        "overflow"
+      ],
       "keywordsZh": [
         "浮层遮挡",
         "层叠上下文",
         "弹层被裁剪",
         "定位",
-        "层级"
+        "层级",
+        "被裁掉",
+        "下拉被挡住",
+        "菜单看不见"
       ],
       "keywordsEn": [
         "stacking context",
@@ -854,7 +863,11 @@
       "titleZh": "用级联层管理层叠顺序，避免滥用 !important 与深层选择器",
       "titleEn": "Order the cascade with cascade layers; avoid !important abuse and deeply nested selectors",
       "level": "推荐",
-      "codeSignals": [],
+      "codeSignals": [
+        "!important",
+        "important",
+        "@layer"
+      ],
       "keywordsZh": [
         "禁止滥用important",
         "选择器特异度",
@@ -1090,7 +1103,9 @@
         "大整数",
         "舍入",
         "分转元",
-        "订单号"
+        "订单号",
+        "金额计算",
+        "浮点数金额"
       ],
       "keywordsEn": [
         "currency precision",
@@ -1228,13 +1243,17 @@
       "titleZh": "默认使用严格相等，判空只对普通业务值用 == null",
       "titleEn": "Use strict equality by default; reserve == null for ordinary business values",
       "level": "强制",
-      "codeSignals": [],
+      "codeSignals": [
+        "==",
+        "eqeqeq"
+      ],
       "keywordsZh": [
         "严格相等",
         "eqeqeq",
         "隐式类型转换",
         "判空",
-        "document.all"
+        "document.all",
+        "宽松相等"
       ],
       "keywordsEn": [
         "strict equality",
@@ -1276,13 +1295,17 @@
       "titleZh": "按业务语义选择 Promise 并发组合并显式处理每项拒绝",
       "titleEn": "Choose Promise concurrency combinators by business semantics and handle every rejection explicitly",
       "level": "强制",
-      "codeSignals": [],
+      "codeSignals": [
+        "Promise.all",
+        "Promise.allSettled"
+      ],
       "keywordsZh": [
         "Promise并发",
         "Promise.all",
         "Promise.allSettled",
         "并发拒绝处理",
-        "部分成功"
+        "部分成功",
+        "并发请求一个失败"
       ],
       "keywordsEn": [
         "promise concurrency",
@@ -1801,7 +1824,9 @@
         "回滚覆盖",
         "结果未知",
         "失败恢复",
-        "并发写入"
+        "并发写入",
+        "点赞撤回",
+        "失败撤回"
       ],
       "keywordsEn": [
         "optimistic update",
@@ -2191,7 +2216,11 @@
       "titleZh": "useEffect 必须声明完整依赖并返回对称清理函数",
       "titleEn": "Declare exhaustive useEffect dependencies and return symmetric cleanup",
       "level": "强制",
-      "codeSignals": [],
+      "codeSignals": [
+        "useEffect",
+        "exhaustive-deps",
+        "cleanup"
+      ],
       "keywordsZh": [
         "useEffect依赖",
         "依赖数组完整",
@@ -2543,14 +2572,15 @@
       "level": "强制",
       "codeSignals": [
         "DestroyRef",
-        "takeUntilDestroyed",
-        "strictTemplates"
+        "takeUntilDestroyed"
       ],
       "keywordsZh": [
         "DestroyRef",
         "takeUntilDestroyed",
         "依赖注入上下文",
-        "订阅泄漏防护"
+        "订阅泄漏防护",
+        "没退订",
+        "订阅没取消"
       ],
       "keywordsEn": [
         "DestroyRef",
@@ -2730,7 +2760,10 @@
       "titleZh": "Angular 工程必须开启严格模板类型检查",
       "titleEn": "Enable strict template type checking in Angular projects",
       "level": "强制",
-      "codeSignals": [],
+      "codeSignals": [
+        "strictTemplates",
+        "strictInjectionParameters"
+      ],
       "keywordsZh": [
         "strictTemplates",
         "严格模板检查",
@@ -2783,7 +2816,9 @@
         "$derived纯净派生",
         "禁止混用$:",
         "存量迁移边界",
-        "state_unsafe_mutation"
+        "state_unsafe_mutation",
+        "混着用",
+        "旧写法"
       ],
       "keywordsEn": [
         "svelte 5 runes",
@@ -3020,8 +3055,7 @@
       "titleEn": "Isolate per-request server state from module globals and check the browser-bound data boundary",
       "level": "强制",
       "codeSignals": [
-        "SSR",
-        "hydrateRoot"
+        "SSR"
       ],
       "keywordsZh": [
         "SSR请求隔离",
@@ -3418,12 +3452,19 @@
       "titleZh": "SSR 首屏与客户端首次水合输出必须确定性一致",
       "titleEn": "Keep SSR first paint and first client hydration output deterministically identical",
       "level": "强制",
-      "codeSignals": [],
+      "codeSignals": [
+        "hydrateRoot",
+        "Math.random",
+        "Date.now"
+      ],
       "keywordsZh": [
         "水合一致性",
         "Hydration Mismatch",
         "确定性渲染",
-        "首屏确定性"
+        "首屏确定性",
+        "水合不一致",
+        "水合错误",
+        "水合报错"
       ],
       "keywordsEn": [
         "hydration mismatch",
@@ -3925,7 +3966,9 @@
         "旧结果覆盖",
         "旧数据覆盖新数据",
         "搜索结果串了",
-        "迟到响应"
+        "迟到响应",
+        "旧结果覆盖新结果",
+        "快速打字"
       ],
       "keywordsEn": [
         "race condition",
@@ -4363,7 +4406,9 @@
       "titleZh": "尊重减少动效偏好，非必要动画应可降级",
       "titleEn": "Respect prefers-reduced-motion and degrade non-essential animation",
       "level": "推荐",
-      "codeSignals": [],
+      "codeSignals": [
+        "prefers-reduced-motion"
+      ],
       "keywordsZh": [
         "减少动效",
         "prefers-reduced-motion",
@@ -4472,7 +4517,9 @@
         "业务表单",
         "表单报错",
         "填错了不知道哪错",
-        "提交按钮没反应"
+        "提交按钮没反应",
+        "只变红",
+        "没有文字说明"
       ],
       "keywordsEn": [
         "form validation",
@@ -4606,7 +4653,9 @@
         "列表稳定身份",
         "跨页全选",
         "勾选错位",
-        "批量操作"
+        "批量操作",
+        "勾选后翻页",
+        "批量删除范围"
       ],
       "keywordsEn": [
         "bulk selection",
@@ -4775,7 +4824,9 @@
       "titleZh": "返回列表时恢复滚动位置，新导航回到顶部",
       "titleEn": "Restore scroll position on return, start new navigation at the top",
       "level": "推荐",
-      "codeSignals": [],
+      "codeSignals": [
+        "scrollRestoration"
+      ],
       "keywordsZh": [
         "滚动位置恢复",
         "返回列表位置",
@@ -5048,7 +5099,9 @@
         "输入卡顿",
         "列表卡顿",
         "滚动卡顿",
-        "点击没反应"
+        "点击没反应",
+        "列表滚动卡",
+        "一万条"
       ],
       "keywordsEn": [
         "long task",
@@ -5244,7 +5297,9 @@
         "登录回跳",
         "开放重定向",
         "外链",
-        "白名单"
+        "白名单",
+        "外站地址",
+        "被带走"
       ],
       "keywordsEn": [
         "return URL",
@@ -5454,13 +5509,17 @@
       "titleZh": "外部链接新窗口打开应显式声明 rel=\"noopener noreferrer\"",
       "titleEn": "Explicitly declare rel=\"noopener noreferrer\" when opening external links in a new window",
       "level": "推荐",
-      "codeSignals": [],
+      "codeSignals": [
+        "target=\"_blank\"",
+        "noopener"
+      ],
       "keywordsZh": [
         "noopener noreferrer",
         "外部链接",
         "target _blank",
         "window.open",
-        "反向标签页劫持"
+        "反向标签页劫持",
+        "外链新窗口"
       ],
       "keywordsEn": [
         "noopener noreferrer",
@@ -5497,13 +5556,20 @@
       "titleZh": "前端日志、错误上报与诊断输出严禁输出凭据原文",
       "titleEn": "Never emit credential material in frontend logs, error reports, or diagnostics",
       "level": "强制",
-      "codeSignals": [],
+      "codeSignals": [
+        "Authorization",
+        "[REDACTED]",
+        "REDACTED"
+      ],
       "keywordsZh": [
         "日志脱敏",
         "错误上报脱敏",
         "Authorization脱敏",
         "凭据保护",
-        "遥测边界"
+        "遥测边界",
+        "token打到日志",
+        "token打出来",
+        "日志里有token"
       ],
       "keywordsEn": [
         "log redaction",
@@ -6417,7 +6483,8 @@
         "只维护当前基线",
         "删除旧版兼容",
         "破坏性调整",
-        "数据可舍弃"
+        "数据可舍弃",
+        "还没上线删兼容"
       ],
       "keywordsEn": [
         "not yet in production",

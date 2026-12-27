@@ -1,6 +1,6 @@
 ---
 name: modern-frontend-guidelines
-description: 'Use for implementing, debugging, refactoring or independently reviewing frontend web behavior, UI, accessibility, framework and SSR boundaries, API integration or release evidence. Search offline single-rule cards by task signals, then confirm stack, version and rendering mode. Includes Chinese and English task prompts.'
+description: 'Use for implementing, debugging, refactoring or independently reviewing frontend web behavior, UI, accessibility, framework and SSR boundaries, API integration or release evidence. Search offline rule cards by task signals; confirm stack, version and rendering mode.'
 license: Apache-2.0
 metadata:
   version: '1.0.0'
@@ -15,7 +15,7 @@ metadata:
 
 高影响硬触发：命中文件、下载、导出、跨请求、共享状态、并发、乱序、竞态、非幂等、回执、权限、安全、支付或持久写入，直接判 T3，不得降为 T2，即使表面只是请求或界面变化。 Hard triggers: files, downloads, exports, cross-request, shared state, concurrency, out-of-order behavior, races, non-idempotent writes, uncertain receipts, permissions, security, payments or persistent writes. Each hard trigger requires T3 and must never downgrade to T2.
 
-Skip workflows.md for an existing task. Only extract one matching section for a prompt request. Reviews are read-only by default. Check the lockfile and rendering mode. Do not read the full dictionary or JSON router. Query matching rows only. Read the matching card first. If the card marks **必读正文**, run `node scripts/lookup.mjs --spec <ID>` from the skill directory and extract the bounded rule specification before acting or reviewing. Do not rely on the summary alone. For exceptions or evidence, extract the linked rule up to the next rule heading. Full clauses are in Chinese.
+Skip workflows.md for an existing task; extract one section only for a prompt request. Reviews are read-only by default. Check the lockfile and rendering mode. Do not read the full dictionary or JSON router. Query matching rows only. Read the matching card first. If the card marks **必读正文**, run `node scripts/lookup.mjs --spec <ID>` from the skill directory and extract the bounded rule specification before acting or reviewing. For exceptions or evidence, extract the linked rule up to the next rule heading.
 
 ## Step-0 核对上下文
 
@@ -72,7 +72,7 @@ From the skill directory run `node scripts/lookup.mjs "aria-modal"` or search up
 
 在字典中只搜索命中行，或用脚本解析机器可读[信号索引](references/00-signal-router.json)，只打印匹配的标题、等级、信号、作用域和卡片路径。它含手工映射的常见代码信号，不是静态代码扫描器。`detailPath` 相对 JSON 文件所在目录解析。例如“空页续查”会指向 `FE-API-003`，页面反馈再按实际反例查 `FE-UX-008`。命中后先读单条卡片，再按实际反例展开关联条款。
 
-Resolve `detailPath` relative to the JSON file. Stop when the known requirements, failures and side effects are covered. Never expand the entire related-rule graph.
+Stop when requirements, failures and side effects are covered; never expand the whole related-rule graph.
 
 - `count || 10` 对库存为零会怎样？搜 `||`, `count`, `undefined`，先读 `FE-GEN-001`。看到未校验的响应类型断言时再读 `FE-TS-002`。
 - 清空按钮在表单内是否触发提交？搜 `<button`, `type="button"`, `focus()`，先读 `FE-HTML-001`，再按焦点反例查 `FE-A11Y-001`。

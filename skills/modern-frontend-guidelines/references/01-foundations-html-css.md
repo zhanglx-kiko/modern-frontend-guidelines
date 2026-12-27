@@ -1262,7 +1262,7 @@ button {
 
 #### 例外与检查边界
 
-- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套（深层选择器治理见 `FE-CSS-008`）。
+- `.prose` 基础排版区的选择器例外见 `FE-CSS-008`，本条不重复登记；这里只管令牌和作用域。
 - 全局基础样式（重置、排版基线）可放在明确命名的全局层统一维护，不算作用域泄漏；业务组件样式不得借此改写裸元素。
 
 将按钮放在普通页面与弹窗中分别切换主题。只在一页用高优先级选择器覆盖颜色，另一处焦点环与背景重合，说明复用遗漏了状态。圆角大小本身不构成可访问性结论。
@@ -1679,6 +1679,7 @@ button {
 
 - 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden="until-found" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。
 - 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
+- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。
 - 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
 
 - **静态检查切片（`static`，`partial`，`warning`）**：Stylelint `declaration-no-important`、`selector-max-compound-selectors`（上限 3）、`selector-max-id`（禁 `#id`）以 `warning` 提醒，正反例夹具在 `fixtures/lint/`；warning 不拦 CI，合法豁免（如 `[hidden]` 兜底）须带理由 `stylelint-disable` 登记，覆盖是否合理仍靠评审判断。

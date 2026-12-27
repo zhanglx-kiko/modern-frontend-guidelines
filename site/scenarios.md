@@ -63,7 +63,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **交替使用两个测试账号。** 用有权限账号打开详情，退出后换成无权限账号，尝试从历史记录返回。检查旧内容、缓存、迟到响应和服务端首屏均未暴露前一账号的数据。再用过期会话触发多个读取请求，核对只需完成一次登录，允许的读取能恢复，写入没有自动重放，日志中没有凭据。
 
-参阅 [FE-API-005](./guide/ch12.md#fe-api-005)、[FE-SEC-003](./guide/ch15.md#fe-sec-003)、[FE-SEC-002](./guide/ch15.md#fe-sec-002)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)、[FE-SSR-005](./guide/ch11.md#fe-ssr-005)、[FE-API-002](./guide/ch12.md#fe-api-002)。
+参阅 [FE-API-005](./guide/ch12.md#fe-api-005)、[FE-SEC-003](./guide/ch15.md#fe-sec-003)、[FE-SEC-002](./guide/ch15.md#fe-sec-002)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)、[FE-SSR-005](./guide/ch11.md#fe-ssr-005)、[FE-API-002](./guide/ch12.md#fe-api-002)、[FE-SEC-009](./guide/ch15.md#fe-sec-009)。
 
 **样板边界** · [Next、Nuxt 与 SvelteKit](./examples.md) 用不同演示视角检查并发 SSR 响应隔离。演示视角不提供身份认证，登录和授权要在业务环境另验。
 
@@ -89,7 +89,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **换一种输入再走一次。** 用键盘关闭抽屉并确认焦点回到触发位置，再用触摸完成相同任务。网络失败后仍能修改条件并重试。真机另查软键盘展开、旋转及底部固定栏遮挡，开启减少动态效果后仍应看得出状态变化。
 
-参阅 [FE-CSS-002](./guide/ch03.md#fe-css-002)、[FE-CSS-005](./guide/ch03.md#fe-css-005)、[FE-A11Y-001](./guide/ch13.md#fe-a11y-001)、[FE-A11Y-007](./guide/ch13.md#fe-a11y-007)、[FE-A11Y-003](./guide/ch13.md#fe-a11y-003)。[原生样板](./examples.md) 可复查窄屏检索和空态恢复，视口模拟不能证明真机键盘表现。
+参阅 [FE-CSS-002](./guide/ch03.md#fe-css-002)、[FE-CSS-005](./guide/ch03.md#fe-css-005)、[FE-A11Y-001](./guide/ch13.md#fe-a11y-001)、[FE-A11Y-007](./guide/ch13.md#fe-a11y-007)、[FE-A11Y-003](./guide/ch13.md#fe-a11y-003)、[FE-A11Y-009](./guide/ch13.md#fe-a11y-009)。[原生样板](./examples.md) 可复查窄屏检索和空态恢复，视口模拟不能证明真机键盘表现。
 
 ## 国际化与主题切换 {#i18n}
 
@@ -97,7 +97,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **带着错误切换。** 用跨日时刻、零金额和长译文，在表单报错后切语言和深浅主题。检查输入、错误关联、按钮、焦点轮廓和提交值。模拟缺词条时按项目约定回退到可读文本。SSR 页面再对照首次响应和水合后的语言、时区与主题，排查首屏内容跳变。
 
-参阅 [FE-CSS-003](./guide/ch03.md#fe-css-003)、[FE-GEN-001](./guide/ch01.md#fe-gen-001)、[FE-UX-007](./guide/ch13.md#fe-ux-007)、[FE-JS-006](./guide/ch04.md#fe-js-006)、[FE-A11Y-006](./guide/ch13.md#fe-a11y-006)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)。
+参阅 [FE-CSS-003](./guide/ch03.md#fe-css-003)、[FE-GEN-001](./guide/ch01.md#fe-gen-001)、[FE-UX-007](./guide/ch13.md#fe-ux-007)、[FE-JS-006](./guide/ch04.md#fe-js-006)、[FE-A11Y-006](./guide/ch13.md#fe-a11y-006)、[FE-SSR-001](./guide/ch11.md#fe-ssr-001)、[FE-SSR-008](./guide/ch11.md#fe-ssr-008)。
 
 ## 前后端联调 {#integration}
 
@@ -115,7 +115,7 @@ description: 从后台管理、表单、文件、可视化等任务出发，找�
 
 **一次替换一个边界。** 先用同一组链接和数据跑原路径，再换组件重跑。刻意让一次读取失败，核对重试、返回及离开页面后的请求清理。若参数丢失或重复订阅，隔离改动并恢复可用实现再定位。只看新组件截图或顺手改依赖版本会失去对照。退役旧入口前核实支持承诺与数据保护要求。
 
-参阅 [FE-AGT-002](./guide/ch19.md#fe-agt-002)、[FE-AGT-005](./guide/ch19.md#fe-agt-005)、[FE-ARCH-002](./guide/ch17.md#fe-arch-002)、[FE-ARCH-004](./guide/ch17.md#fe-arch-004)、[FE-ENG-001](./guide/ch16.md#fe-eng-001)、[FE-PERF-003](./guide/ch14.md#fe-perf-003)。
+参阅 [FE-AGT-002](./guide/ch19.md#fe-agt-002)、[FE-AGT-005](./guide/ch19.md#fe-agt-005)、[FE-ARCH-002](./guide/ch17.md#fe-arch-002)、[FE-ARCH-004](./guide/ch17.md#fe-arch-004)、[FE-ENG-001](./guide/ch16.md#fe-eng-001)、[FE-PERF-003](./guide/ch14.md#fe-perf-003)。对照 [FE-AGT-007](./guide/ch19.md#fe-agt-007)：那条只适用于还没投用、数据可舍弃的项目；已投用的旧项目接手不套用，仍按上面的行为基线和数据保护要求走。
 
 ## 开发清单 {#development}
 
