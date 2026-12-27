@@ -42,7 +42,7 @@
 
 - **决策**：
   - `ai/` 提供精炼的下游业务项目常驻模板（`AGENTS.md` / `AGENTS.en.md` / `CLAUDE.md` / Cursor `.mdc` / Copilot / Junie）和选用说明。双语九类任务提示词集中在 `skills/modern-frontend-guidelines/workflows.md`，供站点与离线用户共用；
-  - `skills/modern-frontend-guidelines/` 遵循 [Agent Skills 开放规范](https://agentskills.io/specification)，由 `npm run generate` 自动生成 10 份章节切片、1 份字典、127 张单条规则卡与机器路由 JSON；卡片提取执行摘要、适用条件及核验要点，按目标项目核对。字典与 JSON 共用代码信号，只读命中行或运行包内 `scripts/lookup.mjs`，需要完整条件时按卡片锚点提取单条原文，并由 `npm run verify:skills` 在仓库外临时目录检验 100% 离线自包含与 1:1 规则覆盖。
+  - `skills/modern-frontend-guidelines/` 遵循 [Agent Skills 开放规范](https://agentskills.io/specification)，由 `npm run generate` 自动生成 10 份章节切片、1 份字典、138 张单条规则卡与机器路由 JSON；卡片提取执行摘要、适用条件及核验要点，按目标项目核对。字典与 JSON 共用代码信号，只读命中行或运行包内 `scripts/lookup.mjs`，需要完整条件时按卡片锚点提取单条原文，并由 `npm run verify:skills` 在仓库外临时目录检验 100% 离线自包含与 1:1 规则覆盖。
 
 ---
 

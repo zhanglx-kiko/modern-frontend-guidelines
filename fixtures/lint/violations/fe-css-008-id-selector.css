@@ -1,0 +1,4 @@
+/* 故意违规夹具：#id 选择器特异度过高，组件样式难以覆盖（FE-CSS-008，warn） */
+#rule-card .rule-title {
+  font-weight: 600;
+}

@@ -99,6 +99,7 @@
   ],
   "relatedRules": [
     "FE-A11Y-003",
+    "FE-A11Y-009",
     "FE-A11Y-006",
     "FE-CSS-003"
   ]

@@ -53,6 +53,8 @@ body {
 }
 
 [hidden] {
+  /* FE-CSS-008 豁免：[hidden] 必须压过组件 display 声明，属无障碍兜底类合法 !important */
+  /* stylelint-disable-next-line declaration-no-important */
   display: none !important;
 }
 

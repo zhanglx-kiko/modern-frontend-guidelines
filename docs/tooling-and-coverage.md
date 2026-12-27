@@ -14,54 +14,56 @@
 
 ### 根目录直接开发依赖（精确版本锁定）
 
-| 包名                        | 锁定版本           | 许可证     | 用途与对应规则                                                                                      |
-| :-------------------------- | :----------------- | :--------- | :-------------------------------------------------------------------------------------------------- |
-| `typescript`                | `6.0.3`            | Apache-2.0 | 严格类型检查与 `typescript-eslint` 类型服务（满足 `<6.1` 约束，不升 7.x）                           |
-| `eslint`                    | `10.17.0`          | MIT        | Flat Config 静态检查器与 Node API 探针（映射 `FE-JS-001`、`FE-JS-002` 及多条选择器切片，见下）      |
-| `@eslint/js`                | `10.0.1`           | MIT        | ESLint 官方 JS 推荐规则集底座                                                                       |
-| `typescript-eslint`         | `8.76.0`           | MIT        | TypeScript 解析与类型感知检查（映射 `FE-TS-001`、`FE-TS-002`、`FE-TS-003`）                         |
-| `eslint-plugin-react-hooks` | `7.1.1`            | MIT        | ESLint 10 原生兼容 React Hooks 静态检查（映射 `FE-REACT-002`、`FE-REACT-003`）                      |
-| `eslint-plugin-vue`         | `10.13.0`          | MIT        | ESLint 10 原生兼容 Vue SFC 静态检查（映射 `FE-VUE-001`、`FE-HTML-001`、`FE-SEC-001`、`FE-CMP-003`） |
-| `vue-eslint-parser`         | `10.5.1`           | MIT        | Vue `.vue` 单文件组件模板与 `<script lang="ts">` 联合解析器                                         |
-| `eslint-config-prettier`    | `10.2.0`           | MIT        | 关闭 ESLint 中与 Prettier 冲突的排版规则                                                            |
-| `globals`                   | `17.15.0`          | MIT        | browser / node / es2022 全局变量声明                                                                |
-| `stylelint`                 | `18.2.0`           | MIT        | CSS 声明质量静态检查（映射 `FE-CSS-001`、`FE-CSS-002`）                                             |
-| `prettier`                  | `3.10.3`           | MIT        | 全仓代码排版与只读格式检查                                                                          |
-| `vite`                      | `8.4.3`            | MIT        | Rule Explorer 开发服务器、生产构建与预览                                                            |
-| `vitest`                    | `5.1.2`            | MIT        | 规则校验、搜索、契约、Markdown 安全性与确定性异步单测                                               |
-| `@playwright/test`          | `1.66.0`           | Apache-2.0 | 真实 Chromium 浏览器测试（Rule Explorer、VitePress 文档站与四大框架样板）                           |
-| `ajv` / `ajv-formats`       | `8.20.0` / `3.0.1` | MIT        | JSON Schema Draft-07 校验引擎与标准格式校验                                                         |
-| `yaml`                      | `2.9.1`            | ISC        | 严格解析规则与 Skill Markdown 的 YAML Frontmatter                                                   |
-| `@types/node`               | `24.19.5`          | MIT        | Node 24 LTS 类型声明                                                                                |
+| 包名                        | 锁定版本           | 许可证     | 用途与对应规则                                                                                                  |
+| :-------------------------- | :----------------- | :--------- | :-------------------------------------------------------------------------------------------------------------- |
+| `typescript`                | `6.0.3`            | Apache-2.0 | 严格类型检查与 `typescript-eslint` 类型服务（满足 `<6.1` 约束，不升 7.x）                                       |
+| `eslint`                    | `10.17.0`          | MIT        | Flat Config 静态检查器与 Node API 探针（映射 `FE-JS-001/002/005/008/009` 及多条选择器切片，见下）               |
+| `@eslint/js`                | `10.0.1`           | MIT        | ESLint 官方 JS 推荐规则集底座                                                                                   |
+| `typescript-eslint`         | `8.76.0`           | MIT        | TypeScript 解析与类型感知检查（映射 `FE-TS-001/002/003`、`FE-GEN-001`、`FE-JS-002` 的 only-throw-error）        |
+| `eslint-plugin-react-hooks` | `7.1.1`            | MIT        | ESLint 10 原生兼容 React Hooks 静态检查（映射 `FE-REACT-001/002/003/007`）                                      |
+| `eslint-plugin-vue`         | `10.13.0`          | MIT        | ESLint 10 原生兼容 Vue SFC 静态检查（映射 `FE-VUE-001/003`、`FE-HTML-001/004`、`FE-SEC-001/008`、`FE-CMP-003`） |
+| `vue-eslint-parser`         | `10.5.1`           | MIT        | Vue `.vue` 单文件组件模板与 `<script lang="ts">` 联合解析器                                                     |
+| `eslint-config-prettier`    | `10.2.0`           | MIT        | 关闭 ESLint 中与 Prettier 冲突的排版规则                                                                        |
+| `globals`                   | `17.15.0`          | MIT        | browser / node / es2022 全局变量声明                                                                            |
+| `stylelint`                 | `18.2.0`           | MIT        | CSS 声明质量静态检查（映射 `FE-CSS-001`、`FE-CSS-002`、`FE-CSS-008`）                                           |
+| `prettier`                  | `3.10.3`           | MIT        | 全仓代码排版与只读格式检查                                                                                      |
+| `vite`                      | `8.4.3`            | MIT        | Rule Explorer 开发服务器、生产构建与预览                                                                        |
+| `vitest`                    | `5.1.2`            | MIT        | 规则校验、搜索、契约、Markdown 安全性与确定性异步单测                                                           |
+| `@playwright/test`          | `1.66.0`           | Apache-2.0 | 真实 Chromium 浏览器测试（Rule Explorer、VitePress 文档站与四大框架样板）                                       |
+| `ajv` / `ajv-formats`       | `8.20.0` / `3.0.1` | MIT        | JSON Schema Draft-07 校验引擎与标准格式校验                                                                     |
+| `yaml`                      | `2.9.1`            | ISC        | 严格解析规则与 Skill Markdown 的 YAML Frontmatter                                                               |
+| `@types/node`               | `24.19.5`          | MIT        | Node 24 LTS 类型声明                                                                                            |
 
 ---
 
 ## 2. 工具职责分离与正式规则映射边界
 
 1. **格式归 Prettier，质量归 ESLint / Stylelint**：Prettier 独占排版职责，`eslint.config.mjs` 末尾加载 `eslint-config-prettier`，Stylelint 18 不启用纯排版规则，消除保存循环与冲突。
-2. **根仓已映射正式手册条款（23 条正式规则，其中【强制】21 条、【推荐】2 条；18 个检查器键；57 份夹具，其中正例 28 份、反例 29 份）**。新增的都是切片覆盖：查得住的那一小块查死，剩下的照旧靠评审和测试，每条的漏检面写在手册 `coverageSummary` 里，不冒充整条已覆盖。
-   - `FE-JS-001` -> ESLint `no-unsafe-finally`（`error`）
-   - `FE-JS-002` -> ESLint `eqeqeq`（`['error', 'smart']`，按语法豁免 `null`、`typeof` 和同类型字面量比较，无法排除装箱值转换。`document.all` 要用严格双判）；增补 `no-empty`（`allowEmptyCatch: false` 显式写死）与 `.catch(() => {})` / `.catch(() => null)` 选择器查静默吞错
-   - `FE-TS-001` -> typescript-eslint `@typescript-eslint/no-floating-promises`（`error`, `ignoreVoid: false`, `ignoreIIFE: false`）
-   - `FE-TS-002` -> typescript-eslint `@typescript-eslint/no-explicit-any`（`error`）
-   - `FE-TS-003` -> typescript-eslint `@typescript-eslint/no-non-null-assertion`（`error`，只开应用源码，测试块 `off` 并在手册登记 `excludedScopes`）
-   - `FE-CSS-001` -> Stylelint `declaration-block-no-duplicate-properties`（`ignore: ['consecutive-duplicates-with-different-values']`）
-   - `FE-CSS-002` -> Stylelint `declaration-block-no-shorthand-property-overrides`（`true`）
-   - `FE-REACT-002` -> `eslint-plugin-react-hooks` `react-hooks/rules-of-hooks`（`error`）
-   - `FE-REACT-003` -> `eslint-plugin-react-hooks` `react-hooks/exhaustive-deps`（`warn`，匹配【推荐】等级）
-   - `FE-VUE-001` -> `eslint-plugin-vue` `vue/no-side-effects-in-computed-properties`（`error`）与 `vue/no-mutating-props`（`error`）
-   - 选择器切片（共用 ESLint `no-restricted-syntax` 一个键，诊断消息带规则 ID；没有 jsx-a11y，JSX 侧靠选择器，带 `{...spread}` 的元素放行）：`FE-HTML-001` button 缺 `type` / `type` 字面量非法、`FE-HTML-002` `href="#"` 与无 `href` 挂 `onClick`、`FE-HTML-004` `img` 缺 `alt`、`FE-HTML-005` 链接/按钮内嵌交互控件、`FE-A11Y-001` 正数 `tabindex`、`FE-SEC-001` 危险 HTML 注入点绊线、`FE-SEC-002` 公开 env 密钥名与 `_blank` 缺 `rel`、`FE-TEST-002` 测试 `.only`、`FE-AGT-003` 空 / 只打 `console` 的处理函数
-   - Vue 模板切片：`FE-HTML-001` -> `vue/html-button-has-type`、`FE-SEC-001` -> `vue/no-v-html`、`FE-CMP-003`、`FE-VUE-003` -> `vue/require-v-for-key`（均为 `error`）
-   - `FE-PERF-003` -> 本地自定义规则 `lingxiao/no-anonymous-longlived-listener`（`scripts/eslint-rules/`，查长生命周期目标上的匿名监听，只开应用源码与脚本，测试块 `off`）
+2. **已映射正式手册条款（36 条正式规则，其中【强制】31 条、【推荐】5 条；53 个检查器键；149 份夹具，其中正例 74 份、反例 75 份；155 个生产目标路径）**。全部是切片覆盖：查得住的那一小块查死，剩下的照旧靠评审和测试，每条的漏检面写在手册 `coverageSummary` 里，不冒充整条已覆盖。`warn` 级切片不拦 CI、靠评审确认，下游硬门禁可升 `error`。
+   - `FE-JS-001` -> ESLint `no-unsafe-finally`（`error`）；`FE-JS-008` -> `eqeqeq`（`['error', 'smart']`，按语法豁免 `null`、`typeof` 和同类型字面量比较，无法排除装箱值转换，`document.all` 要用严格双判）；`FE-JS-005` -> `no-loss-of-precision`（`error`）；`FE-JS-009` -> `no-async-promise-executor`（`error`）
+   - `FE-JS-002` -> ESLint `no-empty`（`allowEmptyCatch: false` 显式写死）与 `.catch(() => {})` / `.catch(() => null)` 选择器查静默吞错（同开 Vue script 段）；`@typescript-eslint/only-throw-error`（`error`，只开应用源码，测试块 `off`）
+   - `FE-TS-001` -> typescript-eslint 类型感知三键：`no-floating-promises`（`error`, `ignoreVoid: false`, `ignoreIIFE: false`）、`no-misused-promises`（`error` 默认配置）、`await-thenable`（`error`）；react-tsx/vue-sfc 块无类型信息不在射程
+   - `FE-TS-002` -> `no-explicit-any`（`error`，含 `as any`）、双重断言选择器（`error`，只开应用源码）、`ban-ts-comment`（`error`，带说明的 `@ts-expect-error` 放行）、`switch-exhaustiveness-check`（`error`，只开应用源码）、`no-unsafe-assignment/call/member-access/argument/return`（`warn`，只开应用源码）
+   - `FE-TS-003` -> `@typescript-eslint/no-non-null-assertion`（`error`，开应用源码与 Vue script 段，测试块 `off` 并在手册登记 `excludedScopes`）
+   - `FE-GEN-001` -> `@typescript-eslint/prefer-nullish-coalescing`（`warn`，`ignorePrimitives: { string: true }` + `ignoreTernaryTests: true`）
+   - `FE-CSS-001` -> Stylelint `declaration-block-no-duplicate-properties`（`ignore: ['consecutive-duplicates-with-different-values']`）；`FE-CSS-002` -> `declaration-block-no-shorthand-property-overrides`（`true`）；`FE-CSS-008` -> `declaration-no-important` / `selector-max-compound-selectors`（上限 3）/ `selector-max-id`（0），均为 `warning`，合法豁免带理由 `stylelint-disable` 登记
+   - `FE-REACT-001` -> `eslint-plugin-react-hooks` 纯度五键 `purity` / `immutability` / `globals` / `set-state-in-render` / `static-components`（`error`）；`FE-REACT-002` -> `rules-of-hooks`（`error`）；`FE-REACT-003` -> `no-deriving-state-in-effects`（`warn`）；`FE-REACT-007` -> `exhaustive-deps`（`warn`；本条【强制】但本仓不拦 CI、靠评审清零）
+   - `FE-VUE-001` -> `eslint-plugin-vue` `no-side-effects-in-computed-properties` / `no-mutating-props` / `no-async-in-computed-properties`（`error`）
+   - 选择器切片（共用 ESLint `no-restricted-syntax` 一个键，诊断消息带规则 ID；没有 jsx-a11y，JSX 侧靠选择器，带 `{...spread}` 的元素放行；Vue script 段同开切片）：`FE-HTML-001` button 缺 `type` / `type` 字面量非法、`FE-HTML-002` `href="#"`、无 `href` 挂 `onClick`、div/span 挂 `onClick` 无 `role`、`FE-HTML-004` `img` 缺 `alt`、`FE-HTML-005` 链接/按钮内嵌交互控件、`FE-A11Y-001` 正数 `tabindex`、`FE-SEC-001` 危险 HTML 注入点绊线与 `javascript:` 字面量 href、`FE-SEC-002` 公开 env 密钥名、`FE-SEC-004` 令牌类键名入 `localStorage`、`FE-SEC-008` `_blank` 缺 `rel`（【推荐】但本仓选择器为 `error`）、`FE-API-002` fetch 写请求缺 `signal`、`FE-JS-006` `new Date(日期-only)`、`FE-REACT-005` 受控 `value` 无 `onChange`/`readOnly`、`FE-CMP-003` JSX map 缺 `key` / 裸 Fragment、`FE-TEST-002` 测试 `.only`、`FE-AGT-003` 空 / 只打 `console` 的处理函数
+   - `FE-SEC-001` eval 族 -> ESLint `no-eval` / `no-implied-eval` / `no-new-func`（`error`，测试块 `off`：正文示例运行器属受控设施；`no-script-url` 与 `javascript:` href 选择器双报故不启用）
+   - Vue 模板切片：`FE-HTML-001` -> `vue/html-button-has-type`、`FE-SEC-001` -> `vue/no-v-html`、`FE-CMP-003`、`FE-VUE-003` -> `vue/require-v-for-key`、`FE-SEC-008` -> `vue/no-template-target-blank`、`FE-HTML-004` -> `vue/no-restricted-syntax` img alt 选择器（均为 `error`）
+   - 本地自定义规则（`scripts/eslint-rules/`，下游包同名副本）：`FE-PERF-003` -> `lingxiao/no-anonymous-longlived-listener`（长生命周期目标匿名监听，测试块 `off`）；`FE-CMP-003` -> `lingxiao/no-index-key`（`warn`，key 直接用 map 下标）
    - `FE-ENG-001` -> 本地脚本 `scripts/check-engines-lockfile.mjs`（查 `engines.node` 非无上限、恰好一份锁文件、`scripts` 无 `--force`/`--legacy-peer-deps`；`verify:fixtures` 真跑脚本并核对退出码与诊断行数）
 3. **框架子项目检查器与边界**：React/Next 与 Vue/Nuxt 的 `.tsx`、`.vue` 静态检查由根仓 `eslint.config.mjs` 负责，两个隔离样板没有独立 `lint` 脚本；
-   - `examples/angular/` 运行 `angular-eslint@22.8.0`（含模板无障碍规则）与 `strictTemplates: true`；
-   - `examples/svelte-kit/` 运行 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1`；
+   - `examples/angular/` 运行 `angular-eslint@22.8.0` 与 `strictTemplates: true`；已登记键：`FE-HTML-001` -> `@angular-eslint/template/button-has-type`（显式启用，templateAccessibility 不含）、`FE-HTML-004` -> `template/alt-text`、`FE-HTML-002` -> `template/click-events-have-key-events`（后两键在 templateAccessibility 内显式登记防上游改名漏检）；
+   - `examples/svelte-kit/` 运行 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1`；已登记键：`FE-HTML-001` -> `svelte/button-has-type`（显式启用，recommended 不含）、`FE-SVELTE-003` -> `svelte/require-each-key`、`FE-SEC-001` -> `svelte/no-at-html-tags`（后两键在 recommended 内显式登记）；
+   - 子项目键的夹具本体在 `fixtures/lint/`，`verify:fixtures` 把内容以子项目 `src/` 下虚拟路径喂给子项目自己的 ESLint 实例真跑（不落盘），生产目标用子项目配置 `calculateConfigForFile` 核对严重度；下游配置包含 Angular/Svelte 段同口径镜像；
    - `examples/vue-nuxt/` 额外运行 `nuxt typecheck`（`vue-tsc@3.4.2`）。
    - `scripts/verify-examples.mjs` 对 Next、Nuxt、SvelteKit 执行并发 SSR 隔离与浏览器验收，Angular 只启动构建产物的静态预览并执行浏览器交互检查。
-4. **工具基础配置不计入正式规则数**：`@eslint/js` / `typescript-eslint` recommended 其余条目与 `stylelint.config.mjs` 的基础语法规则仅作工具卫生保障，不充当正式手册条款计数。
+4. **工具基础配置不计入正式规则数**：`@eslint/js` / `typescript-eslint` recommended 其余条目与 `stylelint.config.mjs` 的基础语法规则仅作工具卫生保障，不充当正式手册条款计数。已升正式登记的 `ban-ts-comment` / `no-loss-of-precision` / `no-async-promise-executor` 在各源码块显式写死并补齐 tsx/vue 作用域，不再靠 recommended 间接生效。
 5. **双向一致性与 `CI=true` 内存探针**：
-   - `npm run verify:fixtures` 直接从 `handbook/` 读取静态检查器映射，校验 `manifest.json` 双向完整性、源码类别覆盖（`app-ts`、`unit-test-ts`、`node-js-scripts`、`app-css`、`react-tsx`、`vue-sfc`、`repo-root`，含切片检查器显式登记的 `excludedScopes`）、默认 `stylelint.config.mjs` 不得忽略合规 CSS 夹具，以及普通环境与 `CI=true` 下使用独立内存 `ts.Program` 的零落盘生产探针诊断。
+   - `npm run verify:fixtures` 直接从 `handbook/` 读取静态检查器映射，校验 `manifest.json` 双向完整性、源码类别覆盖（`app-ts`、`unit-test-ts`、`node-js-scripts`、`app-css`、`react-tsx`、`vue-sfc`、`angular-ts`、`svelte-sfc`、`repo-root`，含切片检查器显式登记的 `excludedScopes`）、默认 `stylelint.config.mjs` 不得忽略合规 CSS 夹具，以及普通环境与 `CI=true` 下使用独立内存 `ts.Program` 的零落盘生产探针诊断。`warn` 级检查器按登记严重度核对：ESLint 诊断 severity 1，Stylelint 登记 `warn` 对应诊断 `warning`。
+   - 未启用项（试跑后明确不启用，避免误报或重复报告）：`outline: none` 选择器、typescript-eslint `strict-boolean-expressions`、图标按钮选择器、`exactOptionalPropertyTypes`（暂缓）、jsx-a11y（未安装，JSX 侧靠选择器切片）、`no-script-url`（与 `javascript:` href 选择器双报）。
 
 ---
 

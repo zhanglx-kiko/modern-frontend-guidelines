@@ -106,6 +106,7 @@
   ],
   "relatedRules": [
     "FE-SSR-001",
+    "FE-SSR-008",
     "FE-REACT-001",
     "FE-SEC-002"
   ]

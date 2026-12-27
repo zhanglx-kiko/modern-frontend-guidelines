@@ -1,0 +1,4 @@
+/* 故意违规夹具：!important 解决自家权重冲突，后续覆盖只能继续加码（FE-CSS-008，warn） */
+.rule-card {
+  color: #1f2328 !important;
+}

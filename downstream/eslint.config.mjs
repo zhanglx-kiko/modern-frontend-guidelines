@@ -1,29 +1,38 @@
-// 下游配置包：复制本目录文件到业务项目根目录。版本基线与手册一致：
-// eslint 10.17 / typescript-eslint 8.76 / eslint-plugin-react-hooks 7.1 / eslint-plugin-vue 10.13
-// 规则映射与根仓 eslint.config.mjs 同口径：FE-JS-001 no-unsafe-finally、
-// FE-JS-002 eqeqeq(smart) + no-empty + .catch 吞错选择器、FE-TS-001 no-floating-promises、
-// FE-TS-002 no-explicit-any、FE-TS-003 no-non-null-assertion（只开应用源码，测试 off）、
-// FE-REACT-002/003 react-hooks、FE-VUE-001 vue computed/props、
-// FE-HTML-001/002/004/005、FE-A11Y-001、FE-SEC-001/002、FE-AGT-003、FE-TEST-002 选择器切片、
-// FE-CMP-003 vue/require-v-for-key、FE-PERF-003 本地规则（eslint-rules/，测试 off）。
-// FE-ENG-001 用同目录脚本查：node check-engines-lockfile.mjs .
+// 下游配置包：复制本目录文件到业务项目根目录，按框架删减不需要的段（React/Vue/Angular/Svelte）。
+// 版本基线与手册一致：eslint 10.17 / typescript-eslint 8.76 / eslint-plugin-react-hooks 7.1 /
+// eslint-plugin-vue 10.13 / angular-eslint 22.8 / eslint-plugin-svelte 3.24。
+// 规则映射与根仓 eslint.config.mjs 同口径，覆盖 36 条正式规则（53 个检查器键，含子项目键）：
+// FE-JS-001/002/005/006/008/009、FE-TS-001/002/003、FE-GEN-001（warn）、
+// FE-REACT-001/002/003（warn）/005/007（warn）、FE-VUE-001、FE-CMP-003（下标 key 为 warn）、
+// FE-HTML-001/002/004/005、FE-A11Y-001、FE-SEC-001/002/004/008、FE-API-002、
+// FE-AGT-003、FE-TEST-002、FE-PERF-003、FE-SVELTE-003；FE-CSS-001/002/008（warn）在
+// stylelint.config.mjs，FE-ENG-001 用同目录脚本查：node check-engines-lockfile.mjs .
+// 只开应用源码、测试段关掉的：FE-TS-003、FE-PERF-003、双重断言选择器、eval 族、
+// only-throw-error、switch-exhaustiveness-check、no-unsafe-*（warn）。
 // 全部是切片覆盖：查得住的那一小块查死，其余照旧靠评审和测试，漏检面见手册各条 coverageSummary。
 import js from '@eslint/js';
+import angular from 'angular-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
+import svelte from 'eslint-plugin-svelte';
 import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
 import noAnonymousLongLivedListener from './eslint-rules/no-anonymous-longlived-listener.mjs';
+import noIndexKey from './eslint-rules/no-index-key.mjs';
 
 const handbookRules = {
   'no-unsafe-finally': 'error',
   eqeqeq: ['error', 'smart']
 };
 
-// 本地插件：FE-PERF-003 的匿名长生命周期监听检查，选择器表达不了“看第三个参数”，故写小规则。
+// 本地插件：选择器表达不了的切片写小规则——FE-PERF-003 匿名长生命周期监听
+// （要看第三个参数）、FE-CMP-003 下标作 key（要认 map 第二参，warn 级）。
 const lingxiaoPlugin = {
-  rules: { 'no-anonymous-longlived-listener': noAnonymousLongLivedListener }
+  rules: {
+    'no-anonymous-longlived-listener': noAnonymousLongLivedListener,
+    'no-index-key': noIndexKey
+  }
 };
 
 // 切片选择器（no-restricted-syntax 一个键承载多条规则的切片，诊断消息里带规则 ID）。
@@ -65,16 +74,16 @@ const restrictedSyntaxSelectors = [
     message:
       'FE-SEC-002: 公开前缀环境变量会下发浏览器，名字里带 SECRET/PRIVATE/PASSWORD/TOKEN 的值不得放这里。'
   },
-  // FE-SEC-002 target="_blank" 须 rel 同时含 noopener 与 noreferrer（缺哪个报哪个）
+  // FE-SEC-008 target="_blank" 须 rel 同时含 noopener 与 noreferrer（缺哪个报哪个）
   {
     selector:
       "JSXOpeningElement[name.name='a']:has(JSXAttribute[name.name='target'][value.value='_blank']):not(:has(JSXSpreadAttribute)):not(:has(JSXAttribute[name.name='rel'][value.value=/noopener/]))",
-    message: 'FE-SEC-002: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noopener）。'
+    message: 'FE-SEC-008: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noopener）。'
   },
   {
     selector:
       "JSXOpeningElement[name.name='a']:has(JSXAttribute[name.name='target'][value.value='_blank']):not(:has(JSXSpreadAttribute)):not(:has(JSXAttribute[name.name='rel'][value.value=/noreferrer/]))",
-    message: 'FE-SEC-002: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noreferrer）。'
+    message: 'FE-SEC-008: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noreferrer）。'
   },
   // FE-JS-002 静默吞错切片：.catch(() => {}) / .catch(() => null)（空 catch 块由 no-empty 管）
   {
@@ -151,6 +160,86 @@ const restrictedSyntaxSelectors = [
     selector:
       "CallExpression[callee.property.name='only'][callee.object.property.name=/^(describe|test|it)$/]",
     message: 'FE-TEST-002: 禁止提交 .only，整套用例会被静默跳过；本地调试后务必去掉。'
+  },
+  // FE-SEC-001 javascript: 字面量 href（动态拼协议查不到，仍靠评审；no-script-url
+  // 会与本选择器对同一 href 双报，故不启用，赋值形态 location.href= 亦不在射程）
+  {
+    selector: "JSXAttribute[name.name='href'][value.value=/^\\s*javascript:/i]",
+    message:
+      'FE-SEC-001: 禁止 javascript: 协议 href；动作改用 <button type="button">，跳转目标走协议白名单校验。'
+  },
+  // FE-HTML-002 div/span 挂 onClick 充当按钮（带 role 的写法放行给评审判键盘路径，
+  // 无 role 的纯鼠标伪按钮直接拦）
+  {
+    selector:
+      "JSXOpeningElement[name.name=/^(div|span)$/]:has(JSXAttribute[name.name='onClick']):not(:has(JSXAttribute[name.name='role'])):not(:has(JSXSpreadAttribute))",
+    message:
+      'FE-HTML-002: div/span 不得挂 onClick 充当按钮（键盘与读屏不可达）；改用 <button type="button"> 或 <a href>。'
+  },
+  // FE-REACT-005 受控 value 无 onChange 又无 readOnly：输入被锁死，多半是漏接回写
+  {
+    selector:
+      "JSXOpeningElement[name.name=/^(input|textarea|select)$/]:has(JSXAttribute[name.name='value']):not(:has(JSXAttribute[name.name='onChange'])):not(:has(JSXAttribute[name.name='readOnly'])):not(:has(JSXAttribute[name.name='type'][value.value=/^(hidden|submit|button|reset|checkbox|radio|file)$/])):not(:has(JSXSpreadAttribute))",
+    message: 'FE-REACT-005: 受控 value 必须配 onChange 同步回写；确属只读展示请显式 readOnly。'
+  },
+  // FE-API-002 写请求（POST/PUT/PATCH/DELETE 字面量 method）选项里没有 signal：
+  // 超时与取消无从落地。spread 选项放行（signal 可能在展开对象里），GET 不查。
+  {
+    selector:
+      "CallExpression[callee.name='fetch'] > ObjectExpression:has(Property[key.name='method'][value.value=/^(POST|PUT|PATCH|DELETE)$/i]):not(:has(Property[key.name='signal'])):not(:has(SpreadElement))",
+    message:
+      'FE-API-002: 写请求必须传 signal（超时/取消边界）；用 AbortSignal.timeout 或调用方 AbortController。'
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='fetch'] > ObjectExpression:has(Property[key.name='method'][value.value=/^(POST|PUT|PATCH|DELETE)$/i]):not(:has(Property[key.name='signal'])):not(:has(SpreadElement))",
+    message:
+      'FE-API-002: 写请求必须传 signal（超时/取消边界）；用 AbortSignal.timeout 或调用方 AbortController。'
+  },
+  // FE-JS-006 new Date('YYYY-MM-DD') 按 UTC 午夜解析，本地时区会差一天
+  {
+    selector: "NewExpression[callee.name='Date'] > Literal[value=/^\\d{4}-\\d{2}-\\d{2}$/]",
+    message:
+      'FE-JS-006: 禁止 new Date(日期-only 字符串)，会被当 UTC 午夜；日历日期用年月日分量构造或带时区偏移的完整时刻。'
+  },
+  // FE-SEC-004 令牌类键名写入 localStorage（键名启发式：token/jwt/session 字样）
+  {
+    selector:
+      "CallExpression[callee.object.name='localStorage'][callee.property.name='setItem'] > Literal[value=/token|jwt|session/i]",
+    message:
+      'FE-SEC-004: 会话令牌不得存 localStorage（XSS 可直接窃取）；用 HttpOnly Cookie，显式授权头方案令牌优先内存短期存放。'
+  },
+  // FE-CMP-003 map 回调直接返回无 key 元素 / 裸 Fragment（条件与逻辑表达式返回、
+  // 先存变量再渲染的写法查不到，仍靠评审；key 用得对不对见 no-index-key warn）
+  {
+    selector:
+      "CallExpression[callee.property.name='map'] > ArrowFunctionExpression > JSXElement > JSXOpeningElement:not(:has(JSXAttribute[name.name='key'])):not(:has(JSXSpreadAttribute))",
+    message: 'FE-CMP-003: map 渲染的元素必须有稳定 key（业务 ID），不得缺省按位置复用。'
+  },
+  {
+    selector: "CallExpression[callee.property.name='map'] > ArrowFunctionExpression > JSXFragment",
+    message: 'FE-CMP-003: map 里裸 <> Fragment 无法带 key；改用 <Fragment key={业务ID}>。'
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='map'] > ArrowFunctionExpression > BlockStatement > ReturnStatement > JSXElement > JSXOpeningElement:not(:has(JSXAttribute[name.name='key'])):not(:has(JSXSpreadAttribute))",
+    message: 'FE-CMP-003: map 渲染的元素必须有稳定 key（业务 ID），不得缺省按位置复用。'
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='map'] > ArrowFunctionExpression > BlockStatement > ReturnStatement > JSXFragment",
+    message: 'FE-CMP-003: map 里裸 <> Fragment 无法带 key；改用 <Fragment key={业务ID}>。'
+  }
+];
+
+// 只开应用源码的选择器：FE-TS-002 双重断言 as unknown as X。tests/ 里双重断言
+// 多是构造夹具/模拟对象的前提（与 FE-TS-003 同口径），测试块不带这一片。
+// as any 已由 @typescript-eslint/no-explicit-any 拦截，不再叠选择器双报。
+const appOnlySyntaxSelectors = [
+  {
+    selector: 'TSAsExpression > TSAsExpression',
+    message:
+      'FE-TS-002: 禁止双重断言（as unknown as X）绕过类型检查；未知数据先收窄，确有前提带理由 eslint-disable 登记。'
   }
 ];
 
@@ -160,21 +249,75 @@ const restrictedSyntaxSelectors = [
 // 在测试里开这两条只会刷屏，所以只对应用源码开。
 const sliceRules = {
   'no-empty': ['error', { allowEmptyCatch: false }],
-  'no-restricted-syntax': ['error', ...restrictedSyntaxSelectors],
-  'lingxiao/no-anonymous-longlived-listener': 'error'
+  'no-restricted-syntax': ['error', ...restrictedSyntaxSelectors, ...appOnlySyntaxSelectors],
+  'lingxiao/no-anonymous-longlived-listener': 'error',
+  // FE-CMP-003 下标作 key（warn：固定静态列表未必错，靠评审确认）
+  'lingxiao/no-index-key': 'warn',
+  // FE-SEC-001 eval 族（no-script-url 与 javascript: href 选择器双报，不启用）
+  'no-eval': 'error',
+  'no-implied-eval': 'error',
+  'no-new-func': 'error',
+  // FE-JS-005 超出安全整数的字面量在解析期就已丢精度
+  'no-loss-of-precision': 'error',
+  // FE-JS-009 async executor 的拒绝无人接收，new Promise 永不 settle
+  'no-async-promise-executor': 'error'
 };
 
+// 测试块关掉：FE-PERF-003（e2e 注入观测监听）、双重断言选择器（夹具构造前提）、
+// eval 族（正文示例运行器用 Function 构造执行文档代码，属受控测试设施）。
 const testSliceRules = {
   ...sliceRules,
-  'lingxiao/no-anonymous-longlived-listener': 'off'
+  'no-restricted-syntax': ['error', ...restrictedSyntaxSelectors],
+  'lingxiao/no-anonymous-longlived-listener': 'off',
+  'no-eval': 'off',
+  'no-implied-eval': 'off',
+  'no-new-func': 'off'
+};
+
+// 类型感知组（须 parserOptions.project）：应用、测试、夹具 TS 块共用。
+// FE-TS-001 misused/await-thenable 默认配置；FE-GEN-001 prefer-nullish 以 warn
+// 提醒（字符串原语与三元测试放行，避免把有意空串回退误报成缺陷）。
+const typeAwarePromiseRules = {
+  '@typescript-eslint/no-misused-promises': 'error',
+  '@typescript-eslint/await-thenable': 'error',
+  '@typescript-eslint/prefer-nullish-coalescing': [
+    'warn',
+    { ignorePrimitives: { string: true }, ignoreTernaryTests: true }
+  ]
+};
+
+// 只开应用源码的类型感知组（夹具块同开以便正反例真跑；测试块不开：
+// 测试里 throw 字符串、switch 不穷尽、any 扩散多是夹具前提，开了只会刷屏）。
+// FE-JS-002 only-throw-error、FE-TS-002 switch 穷尽与 no-unsafe-*（warn）。
+const appOnlyTypeAwareRules = {
+  '@typescript-eslint/only-throw-error': 'error',
+  '@typescript-eslint/switch-exhaustiveness-check': 'error',
+  '@typescript-eslint/no-unsafe-assignment': 'warn',
+  '@typescript-eslint/no-unsafe-call': 'warn',
+  '@typescript-eslint/no-unsafe-member-access': 'warn',
+  '@typescript-eslint/no-unsafe-argument': 'warn',
+  '@typescript-eslint/no-unsafe-return': 'warn'
 };
 
 export default [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', '**/.nuxt/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.next/**',
+      '**/.nuxt/**',
+      '**/.angular/**',
+      '**/.svelte-kit/**'
+    ]
+  },
   {
     files: ['**/*.{js,mjs}'],
     ...js.configs.recommended,
-    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.browser },
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.es2022 }
+    },
     plugins: { lingxiao: lingxiaoPlugin },
     rules: { ...js.configs.recommended.rules, ...handbookRules, ...sliceRules }
   },
@@ -186,7 +329,11 @@ export default [
       sourceType: 'module',
       globals: { ...globals.browser, ...globals.es2022 },
       parser: tseslint.parser,
-      parserOptions: { project: ['./tsconfig.json'], tsconfigRootDir: import.meta.dirname }
+      parserOptions: {
+        project: ['./tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+        ecmaFeatures: { jsx: true }
+      }
     },
     plugins: { '@typescript-eslint': tseslint.plugin, lingxiao: lingxiaoPlugin },
     rules: {
@@ -196,14 +343,18 @@ export default [
         { ignoreVoid: false, ignoreIIFE: false }
       ],
       '@typescript-eslint/no-explicit-any': 'error',
-      // FE-TS-003 只开应用源码，测试块在下面关掉
+      // FE-TS-003 只开应用源码，测试段在下面关掉
       '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/ban-ts-comment': 'error',
+      ...typeAwarePromiseRules,
+      ...appOnlyTypeAwareRules,
       ...sliceRules
     }
   },
   {
-    // 测试代码不开 FE-TS-003 / FE-PERF-003：非空断言多是夹具前提，
-    // e2e 注入观测监听也常见，开了只会刷屏。其余切片（含 .only）照常。
+    // 测试代码不开 FE-TS-003 / FE-PERF-003 / 双重断言 / eval 族 / 只开应用源码的类型感知组：
+    // 非空断言与 any 扩散多是夹具前提，e2e 注入观测监听也常见，开了只会刷屏。
+    // 其余切片（含 .only、misused-promises、prefer-nullish warn）照常。
     files: [
       '**/*.{test,spec}.{js,mjs,ts,tsx}',
       '**/tests/**/*.{js,mjs,ts,tsx}',
@@ -212,6 +363,13 @@ export default [
     plugins: { '@typescript-eslint': tseslint.plugin, lingxiao: lingxiaoPlugin },
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/only-throw-error': 'off',
+      '@typescript-eslint/switch-exhaustiveness-check': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
       ...testSliceRules
     }
   },
@@ -220,23 +378,100 @@ export default [
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn'
+      'react-hooks/exhaustive-deps': 'warn',
+      // FE-REACT-001 渲染纯度族 / FE-REACT-003 派生状态进 Effect（warn）
+      'react-hooks/purity': 'error',
+      'react-hooks/immutability': 'error',
+      'react-hooks/globals': 'error',
+      'react-hooks/set-state-in-render': 'error',
+      'react-hooks/static-components': 'error',
+      'react-hooks/no-deriving-state-in-effects': 'warn'
     }
   },
   {
     files: ['**/*.vue'],
     languageOptions: {
       parser: vueParser,
-      parserOptions: { parser: tseslint.parser, ecmaVersion: 2022, sourceType: 'module' }
+      parserOptions: {
+        parser: tseslint.parser,
+        ecmaVersion: 2022,
+        sourceType: 'module',
+        extraFileExtensions: ['.vue']
+      }
     },
-    plugins: { vue },
+    plugins: { '@typescript-eslint': tseslint.plugin, vue, lingxiao: lingxiaoPlugin },
     rules: {
+      ...handbookRules,
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/ban-ts-comment': 'error',
       'vue/no-side-effects-in-computed-properties': 'error',
       'vue/no-mutating-props': 'error',
-      // FE-HTML-001 / FE-SEC-001 / FE-CMP-003 的 Vue 模板切片
+      'vue/no-async-in-computed-properties': 'error',
+      // FE-HTML-001 / FE-SEC-001 / FE-CMP-003 / FE-SEC-008 的 Vue 模板切片
       'vue/html-button-has-type': 'error',
       'vue/no-v-html': 'error',
-      'vue/require-v-for-key': 'error'
+      'vue/require-v-for-key': 'error',
+      'vue/no-template-target-blank': 'error',
+      // FE-HTML-004 Vue 模板 img 缺 alt（:alt 与 v-bind 展开放行）
+      'vue/no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "VElement[name='img']:not(:has(VAttribute[directive=false][key.name='alt'])):not(:has(VAttribute[directive=true][key.name.name='bind'][key.argument.name='alt'])):not(:has(VAttribute[directive=true][key.name.name='bind'][key.argument=null]))",
+          message: 'FE-HTML-004: <img> 必须有 alt；纯装饰图写 alt=""，信息图写等价文本。'
+        }
+      ],
+      // Vue script 段与 TS 块同口径的切片选择器
+      ...sliceRules
+    }
+  },
+  // Angular 段：不用 Angular 的项目整段删掉（含顶部 angular import）。
+  ...angular.configs.tsRecommended.map((config) => ({ ...config, files: ['src/**/*.ts'] })),
+  {
+    files: ['src/**/*.ts'],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
+        { type: 'attribute', prefix: 'app', style: 'camelCase' }
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'app', style: 'kebab-case' }
+      ]
+    }
+  },
+  ...[...angular.configs.templateRecommended, ...angular.configs.templateAccessibility].map(
+    (config) => ({ ...config, files: ['src/**/*.html'] })
+  ),
+  {
+    files: ['src/**/*.html'],
+    rules: {
+      // FE-HTML-001 / FE-HTML-004 / FE-HTML-002 的 Angular 模板切片
+      '@angular-eslint/template/button-has-type': 'error',
+      '@angular-eslint/template/alt-text': 'error',
+      '@angular-eslint/template/click-events-have-key-events': 'error'
+    }
+  },
+  // Svelte 段：不用 Svelte 的项目整段删掉（含顶部 svelte import）。
+  ...svelte.configs.recommended,
+  {
+    files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
+    languageOptions: {
+      parserOptions: {
+        extraFileExtensions: ['.svelte'],
+        parser: tseslint.parser
+      }
+    }
+  },
+  {
+    files: ['**/*.svelte'],
+    rules: {
+      // FE-HTML-001 / FE-SVELTE-003 / FE-SEC-001 的 Svelte 模板切片
+      'svelte/button-has-type': 'error',
+      'svelte/require-each-key': 'error',
+      'svelte/no-at-html-tags': 'error'
     }
   }
 ];

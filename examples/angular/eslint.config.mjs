@@ -23,6 +23,13 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.html'],
-    extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility]
+    extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
+    rules: {
+      // 正式手册规则映射：FE-HTML-001（templateAccessibility 不含此键，显式启用）
+      '@angular-eslint/template/button-has-type': 'error',
+      // 正式手册规则映射：FE-HTML-004 / FE-HTML-002（已在 templateAccessibility 内，显式登记防上游改名漏检）
+      '@angular-eslint/template/alt-text': 'error',
+      '@angular-eslint/template/click-events-have-key-events': 'error'
+    }
   }
 );

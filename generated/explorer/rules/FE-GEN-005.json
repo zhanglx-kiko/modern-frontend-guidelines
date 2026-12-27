@@ -39,7 +39,7 @@
   "sections": {
     "specification": "决定能否删除、发布或扣减的必需数据缺失时，必须停止对应写入。区分尚未加载、加载失败、明确拒绝和允许，为可恢复状态提供重新获取入口。结论属于其他对象时单独算过期，别混进加载中或重试。禁止用 `?.`、宽松的否定条件或非空断言把未知当作成功。\n\n操作入口再次核对当前对象与状态。权限来自已校验且与当前会话匹配的响应，服务端仍须检查请求本身。",
     "rationale": "页面从甲切到乙，乙的权限还未返回。`canDelete !== false` 对 `undefined` 也成立，误放行的操作会在错误对象上发起请求。",
-    "compliantExamples": "```ts\ntype Access =\n  { state: 'loading' | 'error'; id: string } | { state: 'ready'; id: string; canDelete: boolean };\n\nexport function deleteAction(id: string, access: Access) {\n  if (access.id !== id) return 'stale'; // 他对象的结论过期了，重新获取，别报加载中\n  if (access.state === 'error') return 'retry';\n  if (access.state === 'loading') return 'loading';\n  return access.canDelete ? 'confirm' : 'denied';\n}\n```",
+    "compliantExamples": "```ts\ntype Access =\n  | { state: 'loading'; id: string }\n  | { state: 'error'; id: string }\n  | { state: 'ready'; id: string; canDelete: boolean };\n\nexport function deleteAction(id: string, access: Access) {\n  if (access.id !== id) return 'stale'; // 他对象的结论过期了，重新获取，别报加载中\n  if (access.state === 'error') return 'retry';\n  if (access.state === 'loading') return 'loading';\n  return access.canDelete ? 'confirm' : 'denied';\n}\n```",
     "nonCompliantExamples": "```ts\nexport function mayDelete(access?: { canDelete?: boolean }) {\n  return access?.canDelete !== false;\n}\n```",
     "exceptionsDetail": "非关键展示信息可以缺省。例如允许用占位图替代缺失头像，前提是不会据此决定身份或权限。",
     "verificationBoundary": "依次测试未返回、拒绝、失败、其他对象的允许和当前对象的允许。只有最后一种可进入确认，确认前写请求均为零。其他对象的结论应提示重新获取，不要显示成加载中或重试。\n\n本仓未连接业务权限服务，需要人工核实状态与请求记录。"

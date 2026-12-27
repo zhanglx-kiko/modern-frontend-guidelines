@@ -47,7 +47,7 @@
     "compliantExamples": "按钮的 `aria-pressed` 和可见的“已选”都取自 `isSelected`。标记只重复状态，向辅助技术隐藏它，按钮名称就不会随选择变化。焦点移开后仍能辨认选中项。\n\n```tsx\nimport { useState } from 'react';\n\nexport interface RuleSummary {\n  readonly id: string;\n  readonly title: string;\n  readonly priority: number;\n}\n\ninterface RuleListProps {\n  readonly items: readonly RuleSummary[];\n  readonly activeCategory: string;\n}\n\nexport function RuleList({ items, activeCategory }: RuleListProps) {\n  const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);\n\n  // 合法：基于不可变副本排序，不修改 props.items 原数组\n  const sortedItems = [...items].sort((a, b) => a.priority - b.priority);\n\n  // 合法：local mutation 仅修改本次渲染新建的局部 Map\n  const badgeById = new Map<string, string>();\n  for (const item of sortedItems) {\n    badgeById.set(item.id, `${activeCategory}:${item.priority}`);\n  }\n\n  // 合法：在事件处理器中以不可变方式更新 state\n  function handleToggleSelect(ruleId: string): void {\n    setSelectedIds((prev) =>\n      prev.includes(ruleId) ? prev.filter((id) => id !== ruleId) : [...prev, ruleId]\n    );\n  }\n\n  return (\n    <ul>\n      {sortedItems.map((item) => {\n        const isSelected = selectedIds.includes(item.id);\n        return (\n          <li key={item.id}>\n            <button\n              type=\"button\"\n              aria-pressed={isSelected}\n              onClick={() => handleToggleSelect(item.id)}\n            >\n              {item.title} ({badgeById.get(item.id)})\n              {isSelected && <span aria-hidden=\"true\"> 已选</span>}\n            </button>\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n```",
     "nonCompliantExamples": "```tsx\nimport { useRef, useState } from 'react';\n\ninterface MutableRule {\n  id: string;\n  title: string;\n  priority: number;\n}\n\nlet renderSequence = 0;\n\nexport function ImpureRuleList({ items }: { items: MutableRule[] }) {\n  const [selectedIds, setSelectedIds] = useState<string[]>([]);\n  const renderCountRef = useRef(0);\n\n  // 违规一：原地修改 props.items，破坏调用方数据且在并发/StrictMode 下产生不可预期排序\n  items.sort((a, b) => a.priority - b.priority);\n\n  // 违规二：在渲染期间修改模块级变量并作为展示输出，破坏渲染幂等性\n  renderSequence += 1;\n\n  // 违规三：在渲染期间读写 ref.current 参与界面输出\n  renderCountRef.current += 1;\n\n  // 违规四：在渲染期间直接修改外部 DOM 属性（副作用应移入 useEffect）\n  document.title = `规则总数：${items.length}`; // SSR 下 document 不存在，会直接抛错，不只是副作用\n\n  function handleSelectBroken(ruleId: string): void {\n    // 违规五：原地修改现有 state 数组并传入同一引用，React 可能 bail out、界面不更新\n    selectedIds.push(ruleId);\n    setSelectedIds(selectedIds);\n  }\n\n  return (\n    <section>\n      <p>\n        批次 {renderSequence} / 渲染 {renderCountRef.current}\n      </p>\n      {items.map((item) => (\n        <button key={item.id} type=\"button\" onClick={() => handleSelectBroken(item.id)}>\n          {item.title}\n        </button>\n      ))}\n    </section>\n  );\n}\n```",
     "exceptionsDetail": "- **局部对象组装（Local Mutation）合法**：在本次渲染调用内部新创建的数组、对象或 `Map`/`Set`，在尚未传递出去之前对其调用 `.push()`、`.set()` 不会影响任何外部状态，属于完全合规的纯渲染实现。\n- **一次性惰性 Ref 初始化**：若某纯工具对象（如 formatter）构造开销极高且不能在模块顶层创建，允许在渲染期间执行幂等的 `if (ref.current === null) { ref.current = createInstance(); }`，初始化后本次渲染即可用它格式化输出；边界是不得把该对象的可变内部状态当作渲染输入，也不得在后续渲染中改写它来改变输出。\n- **作用域边界**：本条仅适用于 React 组件与自定义 Hook；非 React 领域算法内部为性能执行的受控局部原地修改不受本条限制。",
-    "verificationBoundary": "- `tests/e2e/business-examples.spec.ts` 用 `examples/react-next/` 锁定的 React 执行正例。冻结输入后核对排序，按空格选中、移开焦点、按回车取消，确认名称稳定、按下状态和可见标记同步。这项测试只能发现本例路径上的问题。\n- **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助。本仓 verification 无 checker：`eslint-plugin-react-hooks` 7.x 虽已有 refs/纯度类规则，本仓尚未为本条登记这类 checker 与成对夹具，故不宣称静态覆盖，登记后改标 partial。静态分析也难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。"
+    "verificationBoundary": "- `tests/e2e/business-examples.spec.ts` 用 `examples/react-next/` 锁定的 React 执行正例。冻结输入后核对排序，按空格选中、移开焦点、按回车取消，确认名称稳定、按下状态和可见标记同步。这项测试只能发现本例路径上的问题。\n- **下游工程补充手段与覆盖边界**：下游 React 19 工程应在开发态启用 `<StrictMode>` 主动暴露双重渲染下的非幂等缺陷，并可按需接入 React Compiler / `eslint-plugin-react-hooks` 的纯度相关规则做静态辅助。本仓已登记 `eslint-plugin-react-hooks` 7.1.1 纯度五键（`purity`/`immutability`/`globals`/`set-state-in-render`/`static-components`，均为 `error`）与成对夹具，覆盖标 `partial`；条件式渲染期调整 state（React 官方允许形态）规则放行。静态分析也难以识别跨多层辅助函数间接修改入参或深层对象引用的行为，仍需结合不可变类型约束（`readonly`）、单元测试与人工评审兜底。"
   },
   "exceptions": {
     "allowed": true,
@@ -60,15 +60,99 @@
   },
   "verification": {
     "methods": [
+      "static",
       "browser",
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "Chromium 用冻结的输入执行正例，核对排序、切换和焦点移开后的可见标记。其他渲染副作用需结合 StrictMode 和代码评审识别。",
-    "checkers": [],
-    "fixtures": [],
+    "coverageSummary": "eslint-plugin-react-hooks 7.1.1 渲染纯度五键（purity/immutability/globals/set-state-in-render/static-components，均为 error）覆盖 react-tsx 与夹具；Chromium 用冻结输入执行正例核对排序、切换与焦点标记。条件式渲染期调整 state（React 官方允许形态）规则放行；ref 读写、StrictMode 双渲染一致性等其余副作用仍靠浏览器测试与评审。",
+    "checkers": [
+      {
+        "tool": "eslint-plugin-react-hooks",
+        "ruleKey": "react-hooks/purity",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-react-hooks",
+        "ruleKey": "react-hooks/immutability",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-react-hooks",
+        "ruleKey": "react-hooks/globals",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-react-hooks",
+        "ruleKey": "react-hooks/set-state-in-render",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-react-hooks",
+        "ruleKey": "react-hooks/static-components",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-react-001-purity.tsx",
+      "fixtures/lint/violations/fe-react-001-purity.tsx",
+      "fixtures/lint/compliant/fe-react-001-immutability.tsx",
+      "fixtures/lint/violations/fe-react-001-immutability.tsx",
+      "fixtures/lint/compliant/fe-react-001-globals.tsx",
+      "fixtures/lint/violations/fe-react-001-globals.tsx",
+      "fixtures/lint/compliant/fe-react-001-set-state-in-render.tsx",
+      "fixtures/lint/violations/fe-react-001-set-state-in-render.tsx",
+      "fixtures/lint/compliant/fe-react-001-static-components.tsx",
+      "fixtures/lint/violations/fe-react-001-static-components.tsx"
+    ],
     "tests": [
-      "tests/e2e/business-examples.spec.ts"
+      "tests/e2e/business-examples.spec.ts",
+      "scripts/verify-fixtures.mjs"
     ],
     "manualReviewPoints": [
       "核对组件函数体与自定义 Hook 顶层是否对 props、state 数组或对象调用 sort/reverse/splice/push 或直接属性赋值",
@@ -97,6 +181,7 @@
     "FE-A11Y-006",
     "FE-REACT-002",
     "FE-REACT-003",
+    "FE-REACT-007",
     "FE-SSR-002"
   ]
 }

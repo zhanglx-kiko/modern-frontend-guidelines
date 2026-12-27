@@ -43,7 +43,7 @@
     "compliantExamples": "父级把关键字初始化为 `''`、缺货开关初始化为 `false`，将对应状态更新函数直接传给筛选栏。`useMemo` / `useDeferredValue` 与 `SlowResultList`（已用 `memo` 包裹的慢子树）由父级模块导入/定义，此处为节选；`aria-busy` 落在包住慢列表的 `section` 上，保证它真的进 DOM。\n\n```tsx\ntype Filters = {\n  query: string;\n  setQuery: (query: string) => void;\n  missing: boolean;\n  setMissing: (checked: boolean) => void;\n};\n\nfunction StockFilters({ query, setQuery, missing, setMissing }: Filters) {\n  // 筛选参数作为一个对象整体延迟：只延迟 query、同步传 missing，\n  // 慢列表会用旧 query + 新 missing 渲染出从未存在过的组合\n  const filters = useMemo(() => ({ query, missing }), [query, missing]);\n  const deferredFilters = useDeferredValue(filters);\n  const isStale = deferredFilters !== filters;\n  return (\n    <>\n      <label>\n        品名\n        {/* 逐键直传不变换；trim 这类标准化放到失焦，组字期间不回写变换值 */}\n        <input\n          value={query}\n          onChange={(e) => setQuery(e.target.value)}\n          onBlur={() => setQuery(query.trim())}\n        />\n      </label>\n      <label>\n        <input type=\"checkbox\" checked={missing} onChange={(e) => setMissing(e.target.checked)} />\n        只看缺货\n      </label>\n      <section aria-busy={isStale}>\n        <SlowResultList query={deferredFilters.query} missing={deferredFilters.missing} />\n      </section>\n    </>\n  );\n}\n```",
     "nonCompliantExamples": "```tsx\n<input\n  aria-label=\"品名\"\n  value={query || undefined}\n  onChange={(event) => {\n    const next = event.target.value;\n    setTimeout(() => setQuery(next), 300);\n  }}\n/>\n```",
     "exceptionsDetail": "仅需提交时读取的文本框可用 `defaultValue` 配合表单读取。它只设置初值，不能用后来变化的默认值刷新当前编辑。只读字段可用 `readOnly` 明确表达意图。",
-    "verificationBoundary": "延迟回填后连续输入、在中间插入字符、清空、用空格切换复选框。核对光标位置、父级值与提交内容，放行旧回填后编辑仍在。仅筛选结果变了无法证明受控输入契约正确。"
+    "verificationBoundary": "延迟回填后连续输入、在中间插入字符、清空、用空格切换复选框。核对光标位置、父级值与提交内容，放行旧回填后编辑仍在。仅筛选结果变了无法证明受控输入契约正确。选择器静态拦截受控 `value` 无 `onChange` 又无 `readOnly` 的 `input`/`textarea`/`select`，正反例夹具在 `fixtures/lint/`。"
   },
   "exceptions": {
     "allowed": true,
@@ -55,13 +55,38 @@
   },
   "verification": {
     "methods": [
+      "static",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "现有筛选样板未覆盖父组件异步回填与输入模式切换。",
-    "checkers": [],
-    "fixtures": [],
-    "tests": [],
+    "coverage": "partial",
+    "coverageSummary": "选择器拦截受控 value 无 onChange 又无 readOnly 的 input/textarea/select（输入被锁死，spread 放行），覆盖 JSX 与夹具；父组件异步回填、输入模式切换与草稿寿命仍靠评审与测试，现有筛选样板未覆盖。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（受控 value 缺 onChange/readOnly；诊断消息带规则 ID，spread 放行）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "node-js-scripts",
+          "react-tsx"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-react-005-controlled-input.tsx",
+      "fixtures/lint/violations/fe-react-005-controlled-input.tsx"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs"
+    ],
     "manualReviewPoints": [
       "状态拥有者是否在输入事件内更新？是否从接口默认值覆盖了用户已改动的字段？"
     ]

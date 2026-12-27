@@ -45,7 +45,7 @@
     "conditions": [
       "只展示一组链接时无需仿照桌面菜单的方向键模型。"
     ],
-    "approvalAndVerification": "确认触发器反映展开状态，而且收起时焦点有合理去向。"
+    "approvalAndVerification": "确认触发器反映展开状态，收起时焦点有合理去向。"
   },
   "verification": {
     "methods": [

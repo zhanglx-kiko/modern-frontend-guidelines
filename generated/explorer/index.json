@@ -1,10 +1,10 @@
 {
   "generatedBy": "scripts/generate.mjs",
   "handbookVersion": "1.0.0",
-  "totalRules": 127,
+  "totalRules": 138,
   "levelCounts": {
-    "强制": 67,
-    "推荐": 52,
+    "强制": 74,
+    "推荐": 56,
     "参考": 8
   },
   "rules": [
@@ -21,9 +21,10 @@
       "domainNameZh": "通用编程",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "空值合并",
         "逻辑或",
@@ -204,9 +205,9 @@
     {
       "id": "FE-HTML-002",
       "compactId": "fehtml002",
-      "titleZh": "交互控件优先使用原生语义标签，需输入的表单控件要有可编程名称、优先关联 label",
-      "titleEn": "Prefer native semantic interactive elements and give every input control a programmatic name, preferably via label",
-      "summaryEn": "Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons, and give every control that takes user input a programmatic name, preferably an associated <label>, rather than relying on placeholder alone. Hidden inputs take no label, and submit/button/reset/image inputs are named by value or alt.",
+      "titleZh": "交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态",
+      "titleEn": "Prefer native semantic interactive elements with programmatic names, roles and true states",
+      "summaryEn": "Use native <button>, <a href>, and form controls instead of clickable <div>/<span> pseudo-buttons. Give input controls a programmatic name, preferably an associated <label>; keep visible text at the start of the accessible name (Label in Name), name icon-only buttons, add the object in repeated rows, and expose true selected/expanded/invalid states.",
       "level": "强制",
       "chapter": "02",
       "chapterTitleZh": "HTML、语义化与 DOM",
@@ -227,7 +228,10 @@
         "标签关联错误",
         "伪按钮",
         "可访问名称",
-        "placeholder陷阱"
+        "placeholder陷阱",
+        "Label in Name",
+        "图标按钮名称",
+        "状态暴露"
       ],
       "keywordsEn": [
         "semantic html",
@@ -236,7 +240,10 @@
         "duplicate id",
         "div button antipattern",
         "accessible name",
-        "placeholder"
+        "placeholder",
+        "label in name",
+        "icon button name",
+        "aria-expanded"
       ],
       "detailPath": "rules/FE-HTML-002.json"
     },
@@ -404,9 +411,9 @@
     {
       "id": "FE-CSS-002",
       "compactId": "fecss002",
-      "titleZh": "禁止简写属性覆盖同块长写属性，并保障 320px 响应式重排",
-      "titleEn": "Disallow shorthand properties overriding longhand properties in the same block and ensure 320px responsive reflow",
-      "summaryEn": "Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block, and design fluid Flex/Grid layouts with overflow guards that reflow cleanly at 320 CSS pixels without horizontal page scrolling.",
+      "titleZh": "禁止简写属性覆盖同块长写属性",
+      "titleEn": "Disallow shorthand properties overriding longhand properties in the same block",
+      "summaryEn": "Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block. Responsive reflow at 320 CSS pixels is governed by FE-A11Y-003.",
       "level": "强制",
       "chapter": "03",
       "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
@@ -415,34 +422,27 @@
       "status": "active",
       "verificationMethods": [
         "static",
-        "browser",
         "manual"
       ],
       "coverage": "partial",
       "keywordsZh": [
         "简写覆盖长写",
-        "响应式重排",
-        "320px视口",
-        "横向溢出",
-        "现代布局",
-        "min-width: 0"
+        "声明顺序",
+        "简写重置"
       ],
       "keywordsEn": [
         "shorthand override",
-        "responsive reflow",
-        "320px viewport",
-        "horizontal overflow",
-        "css grid flexbox",
-        "wcag reflow"
+        "declaration order",
+        "shorthand reset"
       ],
       "detailPath": "rules/FE-CSS-002.json"
     },
     {
       "id": "FE-CSS-003",
       "compactId": "fecss003",
-      "titleZh": "使用语义化 CSS 自定义属性与受控作用域，避免滥用 !important 与深层选择器",
-      "titleEn": "Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors",
-      "summaryEn": "Express theme and design tokens via semantic CSS custom properties (--*), scope component selectors and order cascade layers separately, and avoid escalating specificity with !important or fragile deeply nested selectors.",
+      "titleZh": "使用语义化 CSS 自定义属性与受控样式作用域",
+      "titleEn": "Use semantic CSS custom properties and controlled style scoping",
+      "summaryEn": "Express theme and design tokens via semantic CSS custom properties (--*) and scope component selectors so styles do not leak globally. Cascade layers and specificity are governed by FE-CSS-008.",
       "level": "推荐",
       "chapter": "03",
       "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
@@ -456,18 +456,12 @@
       "keywordsZh": [
         "CSS自定义属性",
         "语义令牌",
-        "样式作用域",
-        "禁止滥用important",
-        "选择器特异度",
-        "级联层"
+        "样式作用域"
       ],
       "keywordsEn": [
         "css custom properties",
         "design tokens",
-        "style scoping",
-        "css specificity",
-        "important abuse",
-        "cascade layers"
+        "style scoping"
       ],
       "detailPath": "rules/FE-CSS-003.json"
     },
@@ -590,7 +584,10 @@
         "安全区域",
         "软键盘遮挡",
         "底部按钮",
-        "移动端布局"
+        "移动端布局",
+        "背景滚动",
+        "底部按钮被挡",
+        "键盘顶起页面"
       ],
       "keywordsEn": [
         "dynamic viewport",
@@ -600,6 +597,37 @@
         "sticky footer"
       ],
       "detailPath": "rules/FE-CSS-007.json"
+    },
+    {
+      "id": "FE-CSS-008",
+      "compactId": "fecss008",
+      "titleZh": "用级联层管理层叠顺序，避免滥用 !important 与深层选择器",
+      "titleEn": "Order the cascade with cascade layers; avoid !important abuse and deeply nested selectors",
+      "summaryEn": "Order cascade layers separately from selector scoping, and avoid escalating specificity with !important or fragile deeply nested selectors.",
+      "level": "推荐",
+      "chapter": "03",
+      "chapterTitleZh": "CSS、现代布局、响应式设计与样式工程",
+      "domain": "CSS",
+      "domainNameZh": "CSS 样式",
+      "status": "active",
+      "verificationMethods": [
+        "static",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "禁止滥用important",
+        "选择器特异度",
+        "级联层",
+        "深层选择器"
+      ],
+      "keywordsEn": [
+        "css specificity",
+        "important abuse",
+        "cascade layers",
+        "deep selectors"
+      ],
+      "detailPath": "rules/FE-CSS-008.json"
     },
     {
       "id": "FE-JS-001",
@@ -640,9 +668,9 @@
     {
       "id": "FE-JS-002",
       "compactId": "fejs002",
-      "titleZh": "默认使用严格相等并规范 Promise 并发与拒绝处理，禁止静默吞错",
-      "titleEn": "Use strict equality by default and handle Promise concurrency and rejections without silent swallowing",
-      "summaryEn": "Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons. Handle concurrent Promise failures explicitly.",
+      "titleZh": "禁止静默吞错，捕获的异常必须重抛、进入可观测错误态或受控上报",
+      "titleEn": "Never swallow errors silently; rethrow, surface an observable error state, or report under control",
+      "summaryEn": "Never hide failures behind an empty catch or a silent .catch fallback. Every locally caught exception is rethrown, turned into an observable error or degraded state, or written to controlled error reporting.",
       "level": "强制",
       "chapter": "04",
       "chapterTitleZh": "JavaScript 现代语法与运行机制",
@@ -651,26 +679,21 @@
       "status": "active",
       "verificationMethods": [
         "static",
-        "browser",
         "unit",
         "manual"
       ],
       "coverage": "partial",
       "keywordsZh": [
-        "严格相等",
-        "eqeqeq",
-        "隐式类型转换",
-        "Promise并发",
-        "Promise.allSettled",
-        "静默吞错"
+        "静默吞错",
+        "空catch",
+        "异常上报",
+        "降级恢复"
       ],
       "keywordsEn": [
-        "strict equality",
-        "eqeqeq smart",
-        "type coercion",
-        "promise concurrency",
-        "promise allSettled",
-        "swallowed error"
+        "swallowed error",
+        "empty catch",
+        "error reporting",
+        "silent failure"
       ],
       "detailPath": "rules/FE-JS-002.json"
     },
@@ -710,9 +733,9 @@
     {
       "id": "FE-JS-004",
       "compactId": "fejs004",
-      "titleZh": "按任务边界控制并发，别用微任务等待画面刷新",
-      "titleEn": "Bound concurrency and plan when to yield",
-      "summaryEn": "Start work in bounded groups. Awaiting an already fulfilled promise resumes in a microtask and does not guarantee a paint or an opportunity for input.",
+      "titleZh": "限制同时启动的任务数，别先全部启动再分组等待",
+      "titleEn": "Bound how many tasks start at once; do not start everything then group the waiting",
+      "summaryEn": "Start work in bounded groups, storing functions or inputs until their turn. Grouping already-started tasks does not lower the starting peak. Yielding the main thread is covered by FE-PERF-006.",
       "level": "推荐",
       "chapter": "04",
       "chapterTitleZh": "JavaScript 现代语法与运行机制",
@@ -724,17 +747,13 @@
       ],
       "coverage": "manual-only",
       "keywordsZh": [
-        "微任务",
-        "事件循环",
         "并发上限",
         "批量加载",
-        "卡顿"
+        "启动峰值"
       ],
       "keywordsEn": [
-        "event loop",
-        "microtask",
         "bounded concurrency",
-        "yielding"
+        "concurrency limit"
       ],
       "detailPath": "rules/FE-JS-004.json"
     },
@@ -751,9 +770,10 @@
       "domainNameZh": "JavaScript",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "金额精度",
         "浮点误差",
@@ -784,16 +804,20 @@
       "domainNameZh": "JavaScript",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "时区",
         "日期偏移",
         "跨日",
         "夏令时",
         "时间戳",
-        "日期筛选"
+        "日期筛选",
+        "日期差一天",
+        "生日差一天",
+        "时区差"
       ],
       "keywordsEn": [
         "date-only",
@@ -835,6 +859,75 @@
         "subscription"
       ],
       "detailPath": "rules/FE-JS-007.json"
+    },
+    {
+      "id": "FE-JS-008",
+      "compactId": "fejs008",
+      "titleZh": "默认使用严格相等，判空只对普通业务值用 == null",
+      "titleEn": "Use strict equality by default; reserve == null for ordinary business values",
+      "summaryEn": "Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons.",
+      "level": "强制",
+      "chapter": "04",
+      "chapterTitleZh": "JavaScript 现代语法与运行机制",
+      "domain": "JS",
+      "domainNameZh": "JavaScript",
+      "status": "active",
+      "verificationMethods": [
+        "static",
+        "browser",
+        "unit",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "严格相等",
+        "eqeqeq",
+        "隐式类型转换",
+        "判空",
+        "document.all"
+      ],
+      "keywordsEn": [
+        "strict equality",
+        "eqeqeq smart",
+        "type coercion",
+        "nullish check",
+        "document.all"
+      ],
+      "detailPath": "rules/FE-JS-008.json"
+    },
+    {
+      "id": "FE-JS-009",
+      "compactId": "fejs009",
+      "titleZh": "按业务语义选择 Promise 并发组合并显式处理每项拒绝",
+      "titleEn": "Choose Promise concurrency combinators by business semantics and handle every rejection explicitly",
+      "summaryEn": "Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.",
+      "level": "强制",
+      "chapter": "04",
+      "chapterTitleZh": "JavaScript 现代语法与运行机制",
+      "domain": "JS",
+      "domainNameZh": "JavaScript",
+      "status": "active",
+      "verificationMethods": [
+        "static",
+        "unit",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "Promise并发",
+        "Promise.all",
+        "Promise.allSettled",
+        "并发拒绝处理",
+        "部分成功"
+      ],
+      "keywordsEn": [
+        "promise concurrency",
+        "promise all",
+        "promise allSettled",
+        "concurrent rejection",
+        "partial success"
+      ],
+      "detailPath": "rules/FE-JS-009.json"
     },
     {
       "id": "FE-TS-001",
@@ -1039,9 +1132,9 @@
     {
       "id": "FE-CMP-002",
       "compactId": "fecmp002",
-      "titleZh": "保持组件单一职责与单向数据流契约，优先复用既有基础组件",
-      "titleEn": "Keep components focused with unidirectional data flow contracts and reuse existing base components",
-      "summaryEn": "Design components around a single clear responsibility with explicit unidirectional input/output contracts, never mutate parent-owned props in place, and reuse existing base UI components before introducing parallel wrappers.",
+      "titleZh": "保持组件单一职责与单向数据流契约",
+      "titleEn": "Keep components focused with unidirectional data flow contracts",
+      "summaryEn": "Design components around a single clear responsibility with explicit unidirectional input/output contracts, and never mutate parent-owned props in place. Reusing existing base components is governed by FE-AGT-002.",
       "level": "推荐",
       "chapter": "06",
       "chapterTitleZh": "组件设计、状态管理与数据流",
@@ -1057,17 +1150,13 @@
         "单向数据流",
         "组件契约",
         "公共组件API",
-        "禁止修改props",
-        "组件复用",
-        "避免平行封装"
+        "禁止修改props"
       ],
       "keywordsEn": [
         "single responsibility",
         "unidirectional data flow",
         "component contract",
-        "immutable props",
-        "component reuse",
-        "avoid parallel wrappers"
+        "immutable props"
       ],
       "detailPath": "rules/FE-CMP-002.json"
     },
@@ -1224,7 +1313,10 @@
         "版本冲突",
         "冲突呈现",
         "保留我的修改",
-        "并发编辑"
+        "并发编辑",
+        "保存冲突",
+        "别人改过了",
+        "回滚把输入弄没了"
       ],
       "keywordsEn": [
         "optimistic rollback",
@@ -1248,6 +1340,7 @@
       "domainNameZh": "React",
       "status": "active",
       "verificationMethods": [
+        "static",
         "browser",
         "manual"
       ],
@@ -1309,9 +1402,9 @@
     {
       "id": "FE-REACT-003",
       "compactId": "fereact003",
-      "titleZh": "仅在同步外部系统时使用 useEffect 并声明完整依赖与清理函数",
-      "titleEn": "Use useEffect only to synchronize with external systems with exhaustive dependencies and cleanup",
-      "summaryEn": "Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record, declare all reactive dependencies and clean up pending work.",
+      "titleZh": "仅在同步外部系统时使用 useEffect，不用它替代派生计算或事件响应",
+      "titleEn": "Use useEffect only to synchronize with external systems, not for derived values or event responses",
+      "summaryEn": "Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record with key. Exhaustive dependencies and cleanup are mandatory under FE-REACT-007.",
       "level": "推荐",
       "chapter": "07",
       "chapterTitleZh": "React 专项",
@@ -1320,25 +1413,22 @@
       "status": "active",
       "verificationMethods": [
         "static",
-        "browser",
         "manual"
       ],
       "coverage": "partial",
       "keywordsZh": [
         "useEffect边界",
         "外部系统同步",
-        "依赖数组完整",
-        "清理函数",
         "避免多余Effect",
-        "过期请求防护"
+        "派生状态",
+        "事件处理"
       ],
       "keywordsEn": [
         "useEffect",
         "external system sync",
-        "exhaustive deps",
-        "effect cleanup",
         "derived state",
-        "abort controller"
+        "event handler",
+        "you might not need an effect"
       ],
       "detailPath": "rules/FE-REACT-003.json"
     },
@@ -1385,9 +1475,10 @@
       "domainNameZh": "React",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "React受控输入",
         "输入回跳",
@@ -1432,6 +1523,42 @@
         "render profiling"
       ],
       "detailPath": "rules/FE-REACT-006.json"
+    },
+    {
+      "id": "FE-REACT-007",
+      "compactId": "fereact007",
+      "titleZh": "useEffect 必须声明完整依赖并返回对称清理函数",
+      "titleEn": "Declare exhaustive useEffect dependencies and return symmetric cleanup",
+      "summaryEn": "Declare all reactive dependencies an effect reads and clean up listeners, timers, subscriptions and pending requests symmetrically, so stale closures and leaks cannot survive unmount or parameter changes.",
+      "level": "强制",
+      "chapter": "07",
+      "chapterTitleZh": "React 专项",
+      "domain": "REACT",
+      "domainNameZh": "React",
+      "status": "active",
+      "verificationMethods": [
+        "static",
+        "browser",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "useEffect依赖",
+        "依赖数组完整",
+        "清理函数",
+        "exhaustive-deps",
+        "过期请求防护",
+        "useEffectEvent"
+      ],
+      "keywordsEn": [
+        "useEffect dependencies",
+        "exhaustive deps",
+        "effect cleanup",
+        "abort controller",
+        "stale closure",
+        "useEffectEvent"
+      ],
+      "detailPath": "rules/FE-REACT-007.json"
     },
     {
       "id": "FE-VUE-001",
@@ -1632,9 +1759,9 @@
     {
       "id": "FE-ANG-002",
       "compactId": "feang002",
-      "titleZh": "通过依赖注入与 DestroyRef 管理资源释放并开启严格模板类型检查",
-      "titleEn": "Manage teardown with Dependency Injection and DestroyRef and enable strict template type checking",
-      "summaryEn": "Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately, enable strictTemplates and check the Angular 22 Node and TypeScript baseline.",
+      "titleZh": "通过依赖注入与 DestroyRef 管理订阅与资源释放",
+      "titleEn": "Manage subscription and resource teardown with Dependency Injection and DestroyRef",
+      "summaryEn": "Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately. Strict template checking is FE-ANG-006; the Angular 22 toolchain matrix is FE-ENG-001.",
       "level": "强制",
       "chapter": "09",
       "chapterTitleZh": "Angular 专项",
@@ -1651,16 +1778,12 @@
         "DestroyRef",
         "takeUntilDestroyed",
         "依赖注入上下文",
-        "strictTemplates",
-        "Angular 22版本矩阵",
         "订阅泄漏防护"
       ],
       "keywordsEn": [
         "DestroyRef",
         "takeUntilDestroyed",
         "injection context",
-        "strictTemplates",
-        "angular 22 compatibility",
         "subscription teardown"
       ],
       "detailPath": "rules/FE-ANG-002.json"
@@ -1757,6 +1880,37 @@
       "detailPath": "rules/FE-ANG-005.json"
     },
     {
+      "id": "FE-ANG-006",
+      "compactId": "feang006",
+      "titleZh": "Angular 工程必须开启严格模板类型检查",
+      "titleEn": "Enable strict template type checking in Angular projects",
+      "summaryEn": "Enable strictTemplates and strictInjectionParameters in angularCompilerOptions together with TypeScript strict mode; do not disable strict template checks to accommodate legacy template errors.",
+      "level": "强制",
+      "chapter": "09",
+      "chapterTitleZh": "Angular 专项",
+      "domain": "ANG",
+      "domainNameZh": "Angular",
+      "status": "active",
+      "verificationMethods": [
+        "type",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "strictTemplates",
+        "严格模板检查",
+        "strictInjectionParameters",
+        "Angular编译基线"
+      ],
+      "keywordsEn": [
+        "strictTemplates",
+        "strict template checking",
+        "strictInjectionParameters",
+        "angular compiler baseline"
+      ],
+      "detailPath": "rules/FE-ANG-006.json"
+    },
+    {
       "id": "FE-SVELTE-001",
       "compactId": "fesvelte001",
       "titleZh": "在 Svelte 5 Runes 模式下使用 $state 与纯净 $derived 建模并禁止混用旧版 $:",
@@ -1837,9 +1991,10 @@
       "domainNameZh": "Svelte",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "Svelte附件排序",
         "重建预览",
@@ -1913,9 +2068,9 @@
     {
       "id": "FE-SSR-001",
       "compactId": "fessr001",
-      "titleZh": "严格隔离服务端请求上下文与模块可变状态并保证水合输出一致",
-      "titleEn": "Isolate per-request server state from module globals and guarantee deterministic SSR hydration output",
-      "summaryEn": "Never store per-request or per-user mutable state in shared server module globals, and keep initial SSR HTML deterministic so client hydration matches without mismatch warnings or cross-user data leaks.",
+      "titleZh": "严格隔离服务端请求上下文与模块可变状态，并核查下发浏览器的数据边界",
+      "titleEn": "Isolate per-request server state from module globals and check the browser-bound data boundary",
+      "summaryEn": "Never store per-request or per-user mutable state in shared server module globals, and intersect authorized fields with client-needed fields before anything is sent to the browser.",
       "level": "强制",
       "chapter": "11",
       "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
@@ -1929,18 +2084,15 @@
       "keywordsZh": [
         "SSR请求隔离",
         "禁止模块级用户态",
-        "水合一致性",
-        "Hydration Mismatch",
-        "确定性渲染",
-        "跨用户串号防护"
+        "跨用户串号防护",
+        "下发数据边界"
       ],
       "keywordsEn": [
         "ssr request isolation",
         "server module global state",
-        "hydration mismatch",
-        "deterministic rendering",
         "cross-user data leak",
-        "universal rendering"
+        "universal rendering",
+        "browser-bound data boundary"
       ],
       "detailPath": "rules/FE-SSR-001.json"
     },
@@ -2023,7 +2175,7 @@
       "compactId": "fessr004",
       "titleZh": "SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态",
       "titleEn": "Forbid shared server module user state in SvelteKit and isolate page state via load functions and Svelte Context",
-      "summaryEn": "Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions, use valid relative or configured #lib imports (since $lib is removed), and share reactive tree state via Svelte Context without stale initial-prop capture.",
+      "summaryEn": "Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions and share reactive tree state via Svelte Context without stale initial-prop capture.",
       "level": "强制",
       "chapter": "11",
       "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
@@ -2148,6 +2300,36 @@
       "detailPath": "rules/FE-SSR-007.json"
     },
     {
+      "id": "FE-SSR-008",
+      "compactId": "fessr008",
+      "titleZh": "SSR 首屏与客户端首次水合输出必须确定性一致",
+      "titleEn": "Keep SSR first paint and first client hydration output deterministically identical",
+      "summaryEn": "Keep initial SSR HTML deterministic so client hydration matches without mismatch warnings: no random values, wall-clock reads, or browser-only branches in the first synchronous render.",
+      "level": "强制",
+      "chapter": "11",
+      "chapterTitleZh": "Next.js、Nuxt、SvelteKit 与服务端渲染",
+      "domain": "SSR",
+      "domainNameZh": "服务端渲染与元框架",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "水合一致性",
+        "Hydration Mismatch",
+        "确定性渲染",
+        "首屏确定性"
+      ],
+      "keywordsEn": [
+        "hydration mismatch",
+        "deterministic rendering",
+        "ssr first paint",
+        "hydration consistency"
+      ],
+      "detailPath": "rules/FE-SSR-008.json"
+    },
+    {
       "id": "FE-API-001",
       "compactId": "feapi001",
       "titleZh": "使用外部响应数据前验证 HTTP 结果及数据契约",
@@ -2206,6 +2388,7 @@
       "domainNameZh": "网络与契约",
       "status": "active",
       "verificationMethods": [
+        "static",
         "unit",
         "browser",
         "manual"
@@ -2219,7 +2402,11 @@
         "禁止盲重试",
         "幂等键",
         "结果未确认",
-        "AbortSignal"
+        "AbortSignal",
+        "双击重复提交",
+        "连点两下",
+        "重复下单",
+        "提交没反应"
       ],
       "keywordsEn": [
         "duplicate submission guard",
@@ -2256,7 +2443,11 @@
         "稳定排序",
         "清空筛选",
         "末页",
-        "分页查询"
+        "分页查询",
+        "筛选条件",
+        "翻页",
+        "下一页没了",
+        "列表跳页"
       ],
       "keywordsEn": [
         "cursor pagination",
@@ -2324,7 +2515,11 @@
         "并发刷新",
         "权限不足",
         "401",
-        "403"
+        "403",
+        "登录过期",
+        "掉线",
+        "被踢下线",
+        "重新登录"
       ],
       "keywordsEn": [
         "session expiry",
@@ -2492,7 +2687,11 @@
         "乱序响应",
         "AbortController",
         "请求代次",
-        "加载态保护"
+        "加载态保护",
+        "旧结果覆盖",
+        "旧数据覆盖新数据",
+        "搜索结果串了",
+        "迟到响应"
       ],
       "keywordsEn": [
         "race condition",
@@ -2530,7 +2729,10 @@
         "无障碍",
         "focus-visible",
         "键盘陷阱",
-        "WCAG"
+        "WCAG",
+        "焦点丢了",
+        "键盘选不到",
+        "弹窗关不掉"
       ],
       "keywordsEn": [
         "modal dialog",
@@ -2582,9 +2784,9 @@
     {
       "id": "FE-A11Y-003",
       "compactId": "fea11y003",
-      "titleZh": "核心页面在 320px 宽度下应支持无二维滚动的响应式重排并尊重减少动效偏好",
-      "titleEn": "Support reflow without two-dimensional scrolling at 320 CSS pixels and respect prefers-reduced-motion",
-      "summaryEn": "Design vertical-scrolling core pages to reflow cleanly down to 320 CSS pixels without horizontal overflow or lost functionality per WCAG 2.2 SC 1.4.10, and gracefully tone down non-essential animations when prefers-reduced-motion is active.",
+      "titleZh": "核心页面在 320px 宽度下应支持无二维滚动的响应式重排",
+      "titleEn": "Support reflow without two-dimensional scrolling at 320 CSS pixels",
+      "summaryEn": "Design vertical-scrolling core pages to reflow cleanly down to 320 CSS pixels without horizontal overflow or lost functionality per WCAG 2.2 SC 1.4.10, using fluid Flex/Grid layouts with overflow guards. Reduced-motion handling is FE-A11Y-009.",
       "level": "推荐",
       "chapter": "13",
       "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
@@ -2600,8 +2802,8 @@
         "响应式重排",
         "320px",
         "二维滚动",
-        "减少动效",
-        "prefers-reduced-motion",
+        "min-width: 0",
+        "横向溢出",
         "WCAG 1.4.10",
         "窄屏可用性"
       ],
@@ -2609,8 +2811,8 @@
         "reflow",
         "320px viewport",
         "two-dimensional scrolling",
-        "prefers-reduced-motion",
-        "reduced motion",
+        "horizontal overflow",
+        "css grid flexbox",
         "wcag 1.4.10",
         "responsive accessibility"
       ],
@@ -2685,9 +2887,9 @@
     {
       "id": "FE-A11Y-006",
       "compactId": "fea11y006",
-      "titleZh": "让名称、状态与对比度在不同主题下都可辨",
-      "titleEn": "Keep accessible names, states and contrast clear in every theme",
-      "summaryEn": "Match visible labels to accessible names, expose state without color alone and check text and non-text contrast under each supported theme.",
+      "titleZh": "状态不只靠颜色区分，对比度在不同主题下都可辨",
+      "titleEn": "Do not distinguish state by color alone; keep contrast clear in every theme",
+      "summaryEn": "Distinguish state with text or shape in addition to color, and check text and non-text contrast under each supported theme. Accessible names and programmatic state exposure are covered by FE-HTML-002.",
       "level": "强制",
       "chapter": "13",
       "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
@@ -2699,19 +2901,17 @@
       ],
       "coverage": "manual-only",
       "keywordsZh": [
-        "可访问名称",
         "对比度",
         "深色模式",
         "颜色",
-        "图标按钮",
-        "读屏"
+        "不只靠颜色",
+        "状态区分"
       ],
       "keywordsEn": [
-        "accessible name",
         "contrast ratio",
         "dark mode",
-        "label in name",
-        "icon button"
+        "use of color",
+        "non-text contrast"
       ],
       "detailPath": "rules/FE-A11Y-006.json"
     },
@@ -2770,7 +2970,11 @@
         "侧栏",
         "弹窗",
         "模态与非模态",
-        "还焦"
+        "还焦",
+        "背景滚动",
+        "弹窗后面还能滚",
+        "抽屉关不掉",
+        "遮罩滚动穿透"
       ],
       "keywordsEn": [
         "drawer",
@@ -2780,6 +2984,37 @@
         "breakpoint"
       ],
       "detailPath": "rules/FE-A11Y-008.json"
+    },
+    {
+      "id": "FE-A11Y-009",
+      "compactId": "fea11y009",
+      "titleZh": "尊重减少动效偏好，非必要动画应可降级",
+      "titleEn": "Respect prefers-reduced-motion and degrade non-essential animation",
+      "summaryEn": "Gracefully tone down non-essential animations, parallax and smooth scrolling when prefers-reduced-motion is active, in both CSS and JavaScript-driven motion.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "A11Y",
+      "domainNameZh": "无障碍可访问性",
+      "status": "active",
+      "verificationMethods": [
+        "browser",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "减少动效",
+        "prefers-reduced-motion",
+        "动效降级",
+        "前庭不适"
+      ],
+      "keywordsEn": [
+        "prefers-reduced-motion",
+        "reduced motion",
+        "motion degradation",
+        "vestibular"
+      ],
+      "detailPath": "rules/FE-A11Y-009.json"
     },
     {
       "id": "FE-UX-001",
@@ -2804,7 +3039,10 @@
         "保留上下文",
         "重试入口",
         "空状态区分",
-        "交互体验"
+        "交互体验",
+        "筛选条件丢了",
+        "报错清空",
+        "重试没反应"
       ],
       "keywordsEn": [
         "error recovery",
@@ -2839,7 +3077,10 @@
         "重复提交防护",
         "aria-describedby",
         "aria-invalid",
-        "业务表单"
+        "业务表单",
+        "表单报错",
+        "填错了不知道哪错",
+        "提交按钮没反应"
       ],
       "keywordsEn": [
         "form validation",
@@ -3054,6 +3295,40 @@
       "detailPath": "rules/FE-UX-008.json"
     },
     {
+      "id": "FE-UX-009",
+      "compactId": "feux009",
+      "titleZh": "返回列表时恢复滚动位置，新导航回到顶部",
+      "titleEn": "Restore scroll position on return, start new navigation at the top",
+      "summaryEn": "Save list and page scroll positions per history entry, restore them after content renders when the user goes back, and scroll to the top (or fragment target) on genuinely new navigation.",
+      "level": "推荐",
+      "chapter": "13",
+      "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
+      "domain": "UX",
+      "domainNameZh": "交互与错误恢复",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "滚动位置恢复",
+        "返回列表位置",
+        "回到顶部",
+        "后退恢复",
+        "scrollRestoration",
+        "返回顶部了",
+        "后退位置丢了",
+        "列表位置没了"
+      ],
+      "keywordsEn": [
+        "scroll restoration",
+        "restore scroll position",
+        "back to list position",
+        "scroll to top"
+      ],
+      "detailPath": "rules/FE-UX-009.json"
+    },
+    {
       "id": "FE-PERF-001",
       "compactId": "feperf001",
       "titleZh": "依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强",
@@ -3111,7 +3386,11 @@
         "现场数据",
         "RUM",
         "实验室测量",
-        "性能优化"
+        "性能优化",
+        "页面跳动",
+        "布局偏移",
+        "内容跳来跳去",
+        "打字卡"
       ],
       "keywordsEn": [
         "core web vitals",
@@ -3183,7 +3462,11 @@
         "字体",
         "首屏",
         "懒加载",
-        "预加载"
+        "预加载",
+        "页面跳动",
+        "图片撑开页面",
+        "首屏慢",
+        "白屏久"
       ],
       "keywordsEn": [
         "LCP image",
@@ -3214,7 +3497,12 @@
         "大列表",
         "虚拟滚动",
         "代码拆分",
-        "包体积"
+        "包体积",
+        "打字卡",
+        "输入卡顿",
+        "列表卡顿",
+        "滚动卡顿",
+        "点击没反应"
       ],
       "keywordsEn": [
         "long task",
@@ -3246,7 +3534,9 @@
         "scheduler.yield",
         "让出主线程",
         "输入延迟",
-        "时间切片"
+        "时间切片",
+        "微任务",
+        "MessageChannel"
       ],
       "keywordsEn": [
         "INP",
@@ -3254,7 +3544,9 @@
         "scheduler.yield",
         "yield to main thread",
         "input delay",
-        "time slicing"
+        "time slicing",
+        "microtask",
+        "MessageChannel"
       ],
       "detailPath": "rules/FE-PERF-006.json"
     },
@@ -3298,9 +3590,9 @@
     {
       "id": "FE-SEC-002",
       "compactId": "fesec002",
-      "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，并守住外部链接与日志脱敏边界",
-      "titleEn": "Never embed secrets in frontend bundles or public env vars, and enforce external link and log redaction boundaries",
-      "summaryEn": "Treat frontend build artifacts and public environment variables (such as VITE_*, NEXT_PUBLIC_*, NUXT_PUBLIC_*) as public read-only data, keep private secrets strictly server-side, protect external target=\"_blank\" links with rel=\"noopener noreferrer\", and redact Authorization/Cookie credentials from client logs.",
+      "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端",
+      "titleEn": "Never embed secrets in frontend bundles or public env vars; keep private credentials server-side",
+      "summaryEn": "Treat frontend build artifacts and public environment variables (such as VITE_*, NEXT_PUBLIC_*, NUXT_PUBLIC_*) as public read-only data and keep private secrets strictly server-side behind authenticated BFF routes.",
       "level": "强制",
       "chapter": "15",
       "chapterTitleZh": "前端安全编码",
@@ -3316,8 +3608,7 @@
         "前端密钥安全",
         "公开环境变量",
         "构建产物边界",
-        "noopener noreferrer",
-        "日志脱敏",
+        "环境变量边界",
         "凭据保护",
         "前端安全"
       ],
@@ -3325,8 +3616,7 @@
         "frontend secrets",
         "public env vars",
         "bundle exposure",
-        "noopener noreferrer",
-        "log redaction",
+        "env variable boundary",
         "credential boundary",
         "frontend security"
       ],
@@ -3374,9 +3664,10 @@
       "domainNameZh": "前端安全",
       "status": "active",
       "verificationMethods": [
+        "static",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "会话",
         "跨域",
@@ -3487,11 +3778,76 @@
       "detailPath": "rules/FE-SEC-007.json"
     },
     {
+      "id": "FE-SEC-008",
+      "compactId": "fesec008",
+      "titleZh": "外部链接新窗口打开应显式声明 rel=\"noopener noreferrer\"",
+      "titleEn": "Explicitly declare rel=\"noopener noreferrer\" when opening external links in a new window",
+      "summaryEn": "Protect external target=\"_blank\" links and window.open calls with an explicit rel=\"noopener noreferrer\" (or the noopener,noreferrer feature string) instead of relying on implicit browser defaults.",
+      "level": "推荐",
+      "chapter": "15",
+      "chapterTitleZh": "前端安全编码",
+      "domain": "SEC",
+      "domainNameZh": "前端安全",
+      "status": "active",
+      "verificationMethods": [
+        "static",
+        "manual"
+      ],
+      "coverage": "partial",
+      "keywordsZh": [
+        "noopener noreferrer",
+        "外部链接",
+        "target _blank",
+        "window.open",
+        "反向标签页劫持"
+      ],
+      "keywordsEn": [
+        "noopener noreferrer",
+        "external link",
+        "target blank",
+        "window.open",
+        "reverse tabnabbing"
+      ],
+      "detailPath": "rules/FE-SEC-008.json"
+    },
+    {
+      "id": "FE-SEC-009",
+      "compactId": "fesec009",
+      "titleZh": "前端日志、错误上报与诊断输出严禁输出凭据原文",
+      "titleEn": "Never emit credential material in frontend logs, error reports, or diagnostics",
+      "summaryEn": "Redact Authorization, Cookie and other credentials from client logs, telemetry and diagnostic exports; record only allowlisted error codes, field names and public trace identifiers.",
+      "level": "强制",
+      "chapter": "15",
+      "chapterTitleZh": "前端安全编码",
+      "domain": "SEC",
+      "domainNameZh": "前端安全",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "日志脱敏",
+        "错误上报脱敏",
+        "Authorization脱敏",
+        "凭据保护",
+        "遥测边界"
+      ],
+      "keywordsEn": [
+        "log redaction",
+        "telemetry redaction",
+        "authorization header",
+        "credential boundary",
+        "diagnostic output"
+      ],
+      "detailPath": "rules/FE-SEC-009.json"
+    },
+    {
       "id": "FE-ENG-001",
       "compactId": "feeng001",
       "titleZh": "锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装",
       "titleEn": "Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs",
-      "summaryEn": "Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, and forbid --force or --legacy-peer-deps to mask incompatibilities.",
+      "summaryEn": "Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, forbid --force or --legacy-peer-deps to mask incompatibilities, and keep framework toolchain versions inside their official compatibility matrix (for example Angular 22).",
       "level": "强制",
       "chapter": "16",
       "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
@@ -3509,7 +3865,9 @@
         "npm ci",
         "可复现构建",
         "包管理器",
-        "禁止强装"
+        "禁止强装",
+        "Angular 22版本矩阵",
+        "工具链兼容矩阵"
       ],
       "keywordsEn": [
         "node lts",
@@ -3517,16 +3875,18 @@
         "npm ci",
         "reproducible build",
         "package manager",
-        "no legacy peer deps"
+        "no legacy peer deps",
+        "angular 22 compatibility",
+        "toolchain compatibility matrix"
       ],
       "detailPath": "rules/FE-ENG-001.json"
     },
     {
       "id": "FE-ENG-002",
       "compactId": "feeng002",
-      "titleZh": "明确构建编译目标、运行时能力与环境变量边界",
-      "titleEn": "Separate build targets, runtime capabilities, and env boundaries",
-      "summaryEn": "Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, and keep server secrets out of public client build env vars. Dependency evaluation is governed by FE-ENG-003.",
+      "titleZh": "明确构建编译目标、运行时能力与实测范围",
+      "titleEn": "Separate build targets, runtime capabilities, and the tested scope",
+      "summaryEn": "Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline. Public env-var secrets are governed by FE-SEC-002 and dependency evaluation by FE-ENG-003.",
       "level": "推荐",
       "chapter": "16",
       "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
@@ -3541,7 +3901,6 @@
         "构建目标",
         "运行时能力",
         "Baseline",
-        "环境变量边界",
         "第三方依赖治理",
         "开源许可证"
       ],
@@ -3549,7 +3908,6 @@
         "build target",
         "runtime capability",
         "web platform baseline",
-        "env variable boundary",
         "dependency governance",
         "license compliance"
       ],
@@ -3560,7 +3918,7 @@
       "compactId": "feeng003",
       "titleZh": "按实际安装边界评估依赖和升级",
       "titleEn": "Evaluate dependencies at their installation boundary",
-      "summaryEn": "Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.",
+      "summaryEn": "Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile, and verify framework package-import aliases (such as SvelteKit 3",
       "level": "推荐",
       "chapter": "16",
       "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",
@@ -3575,13 +3933,17 @@
         "依赖治理",
         "许可证",
         "升级",
-        "锁文件"
+        "锁文件",
+        "导入别名",
+        "package imports"
       ],
       "keywordsEn": [
         "dependency review",
         "license",
         "peer dependencies",
-        "upgrade"
+        "upgrade",
+        "package imports",
+        "import alias"
       ],
       "detailPath": "rules/FE-ENG-003.json"
     },
@@ -3976,7 +4338,7 @@
       "compactId": "feagt002",
       "titleZh": "AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系",
       "titleEn": "AI agents must verify target repository stack, versions, and design system before coding",
-      "summaryEn": "Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems. Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.",
+      "summaryEn": "Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems.",
       "level": "强制",
       "chapter": "19",
       "chapterTitleZh": "AI 智能体协同编码专项",
@@ -4140,6 +4502,38 @@
         "evidence"
       ],
       "detailPath": "rules/FE-AGT-006.json"
+    },
+    {
+      "id": "FE-AGT-007",
+      "compactId": "feagt007",
+      "titleZh": "未投用项目经逐项确认后只维护当前基线，不保留旧版兼容",
+      "titleEn": "For projects not yet in production, maintain only the current baseline after item-by-item confirmation",
+      "summaryEn": "Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.",
+      "level": "强制",
+      "chapter": "19",
+      "chapterTitleZh": "AI 智能体协同编码专项",
+      "domain": "AGT",
+      "domainNameZh": "AI 智能体协同",
+      "status": "active",
+      "verificationMethods": [
+        "manual"
+      ],
+      "coverage": "manual-only",
+      "keywordsZh": [
+        "未投用项目",
+        "只维护当前基线",
+        "删除旧版兼容",
+        "破坏性调整",
+        "数据可舍弃"
+      ],
+      "keywordsEn": [
+        "not yet in production",
+        "current baseline only",
+        "remove legacy compatibility",
+        "breaking changes",
+        "disposable data"
+      ],
+      "detailPath": "rules/FE-AGT-007.json"
     },
     {
       "id": "FE-GATE-001",

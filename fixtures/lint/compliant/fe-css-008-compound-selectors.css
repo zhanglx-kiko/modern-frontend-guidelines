@@ -1,0 +1,4 @@
+/* FE-CSS-008 合规：选择器保持扁平，不与深层 DOM 结构强绑定。 */
+.rule-list .rule-card .rule-title {
+  font-weight: 600;
+}

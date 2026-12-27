@@ -1,0 +1,4 @@
+/* FE-CSS-008 合规：用类选择器写样式，特异度可预期。 */
+.rule-card .rule-title {
+  font-weight: 600;
+}

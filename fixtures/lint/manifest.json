@@ -68,20 +68,20 @@
       "expectedCount": 1
     },
     {
-      "id": "fe-js-002-compliant",
-      "ruleId": "FE-JS-002",
+      "id": "fe-js-008-compliant",
+      "ruleId": "FE-JS-008",
       "tool": "eslint",
-      "file": "fixtures/lint/compliant/fe-js-002-strict-equality.js",
+      "file": "fixtures/lint/compliant/fe-js-008-strict-equality.js",
       "expectation": "compliant",
       "expectedRule": "eqeqeq",
       "expectedCount": 0,
       "requireTypeInfo": false
     },
     {
-      "id": "fe-js-002-violation",
-      "ruleId": "FE-JS-002",
+      "id": "fe-js-008-violation",
+      "ruleId": "FE-JS-008",
       "tool": "eslint",
-      "file": "fixtures/lint/violations/fe-js-002-loose-equality.js",
+      "file": "fixtures/lint/violations/fe-js-008-loose-equality.js",
       "expectation": "violation",
       "expectedRule": "eqeqeq",
       "expectedCount": 2,
@@ -146,20 +146,20 @@
       "requireTypeInfo": false
     },
     {
-      "id": "fe-react-003-compliant",
-      "ruleId": "FE-REACT-003",
+      "id": "fe-react-007-compliant",
+      "ruleId": "FE-REACT-007",
       "tool": "eslint",
-      "file": "fixtures/lint/compliant/fe-react-003-exhaustive-deps.tsx",
+      "file": "fixtures/lint/compliant/fe-react-007-exhaustive-deps.tsx",
       "expectation": "compliant",
       "expectedRule": "react-hooks/exhaustive-deps",
       "expectedCount": 0,
       "requireTypeInfo": false
     },
     {
-      "id": "fe-react-003-violation",
-      "ruleId": "FE-REACT-003",
+      "id": "fe-react-007-violation",
+      "ruleId": "FE-REACT-007",
       "tool": "eslint",
-      "file": "fixtures/lint/violations/fe-react-003-missing-dep.tsx",
+      "file": "fixtures/lint/violations/fe-react-007-missing-dep.tsx",
       "expectation": "violation",
       "expectedRule": "react-hooks/exhaustive-deps",
       "expectedCount": 1,
@@ -369,7 +369,17 @@
       "id": "fe-sec-002-compliant",
       "ruleId": "FE-SEC-002",
       "tool": "eslint",
-      "file": "fixtures/lint/compliant/fe-sec-002-public-env-and-blank.tsx",
+      "file": "fixtures/lint/compliant/fe-sec-002-public-env.tsx",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-008-compliant",
+      "ruleId": "FE-SEC-008",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-008-blank-rel.tsx",
       "expectation": "compliant",
       "expectedRule": "no-restricted-syntax",
       "expectedCount": 0,
@@ -379,10 +389,20 @@
       "id": "fe-sec-002-violation",
       "ruleId": "FE-SEC-002",
       "tool": "eslint",
-      "file": "fixtures/lint/violations/fe-sec-002-env-and-blank.tsx",
+      "file": "fixtures/lint/violations/fe-sec-002-env-secret.tsx",
       "expectation": "violation",
       "expectedRule": "no-restricted-syntax",
-      "expectedCount": 4,
+      "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-008-violation",
+      "ruleId": "FE-SEC-008",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-008-blank-no-rel.tsx",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 2,
       "requireTypeInfo": false
     },
     {
@@ -561,6 +581,900 @@
       "expectation": "violation",
       "expectedRule": "vue/require-v-for-key",
       "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-ts-001-misused-promises-compliant",
+      "ruleId": "FE-TS-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-001-misused-promises.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/no-misused-promises",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-001-misused-promises-violation",
+      "ruleId": "FE-TS-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-001-misused-promises.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/no-misused-promises",
+      "expectedCount": 2,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-001-await-thenable-compliant",
+      "ruleId": "FE-TS-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-001-await-thenable.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/await-thenable",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-001-await-thenable-violation",
+      "ruleId": "FE-TS-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-001-await-thenable.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/await-thenable",
+      "expectedCount": 2,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-gen-001-prefer-nullish-compliant",
+      "ruleId": "FE-GEN-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-gen-001-prefer-nullish.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/prefer-nullish-coalescing",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-gen-001-prefer-nullish-violation",
+      "ruleId": "FE-GEN-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-gen-001-prefer-nullish.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/prefer-nullish-coalescing",
+      "expectedCount": 2,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-js-002-only-throw-error-compliant",
+      "ruleId": "FE-JS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-js-002-only-throw-error.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/only-throw-error",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-js-002-only-throw-error-violation",
+      "ruleId": "FE-JS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-js-002-only-throw-error.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/only-throw-error",
+      "expectedCount": 2,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-switch-exhaustiveness-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-switch-exhaustiveness.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/switch-exhaustiveness-check",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-switch-exhaustiveness-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-switch-exhaustiveness.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/switch-exhaustiveness-check",
+      "expectedCount": 1,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-assignment-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-unsafe-assignment.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/no-unsafe-assignment",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-assignment-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-unsafe-assignment.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/no-unsafe-assignment",
+      "expectedCount": 1,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-call-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-unsafe-call.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/no-unsafe-call",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-call-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-unsafe-call.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/no-unsafe-call",
+      "expectedCount": 1,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-member-access-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-unsafe-member-access.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/no-unsafe-member-access",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-member-access-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-unsafe-member-access.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/no-unsafe-member-access",
+      "expectedCount": 1,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-argument-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-unsafe-argument.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/no-unsafe-argument",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-argument-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-unsafe-argument.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/no-unsafe-argument",
+      "expectedCount": 1,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-return-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-unsafe-return.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/no-unsafe-return",
+      "expectedCount": 0,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-ts-002-unsafe-return-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-unsafe-return.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/no-unsafe-return",
+      "expectedCount": 1,
+      "requireTypeInfo": true
+    },
+    {
+      "id": "fe-sec-001-no-eval-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-001-no-eval.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-eval",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-no-eval-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-001-no-eval.ts",
+      "expectation": "violation",
+      "expectedRule": "no-eval",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-no-implied-eval-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-001-no-implied-eval.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-implied-eval",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-no-implied-eval-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-001-no-implied-eval.ts",
+      "expectation": "violation",
+      "expectedRule": "no-implied-eval",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-no-new-func-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-001-no-new-func.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-new-func",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-no-new-func-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-001-no-new-func.ts",
+      "expectation": "violation",
+      "expectedRule": "no-new-func",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-js-005-no-loss-of-precision-compliant",
+      "ruleId": "FE-JS-005",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-js-005-no-loss-of-precision.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-loss-of-precision",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-js-005-no-loss-of-precision-violation",
+      "ruleId": "FE-JS-005",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-js-005-no-loss-of-precision.ts",
+      "expectation": "violation",
+      "expectedRule": "no-loss-of-precision",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-js-009-no-async-promise-executor-compliant",
+      "ruleId": "FE-JS-009",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-js-009-no-async-promise-executor.js",
+      "expectation": "compliant",
+      "expectedRule": "no-async-promise-executor",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-js-009-no-async-promise-executor-violation",
+      "ruleId": "FE-JS-009",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-js-009-no-async-promise-executor.js",
+      "expectation": "violation",
+      "expectedRule": "no-async-promise-executor",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-ts-002-ban-ts-comment-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-ban-ts-comment.ts",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/ban-ts-comment",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-ts-002-ban-ts-comment-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-ban-ts-comment.ts",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/ban-ts-comment",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-api-002-fetch-signal-compliant",
+      "ruleId": "FE-API-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-api-002-fetch-signal.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-api-002-fetch-signal-violation",
+      "ruleId": "FE-API-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-api-002-fetch-signal.ts",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-js-006-new-date-compliant",
+      "ruleId": "FE-JS-006",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-js-006-new-date.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-js-006-new-date-violation",
+      "ruleId": "FE-JS-006",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-js-006-new-date.ts",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-004-token-storage-compliant",
+      "ruleId": "FE-SEC-004",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-004-token-storage.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-004-token-storage-violation",
+      "ruleId": "FE-SEC-004",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-004-token-storage.ts",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-ts-002-double-assertion-compliant",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-002-double-assertion.ts",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-ts-002-double-assertion-violation",
+      "ruleId": "FE-TS-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-002-double-assertion.ts",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-javascript-href-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-001-javascript-href.tsx",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-javascript-href-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-001-javascript-href.tsx",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-002-div-onclick-compliant",
+      "ruleId": "FE-HTML-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-html-002-div-onclick.tsx",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-002-div-onclick-violation",
+      "ruleId": "FE-HTML-002",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-html-002-div-onclick.tsx",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-005-controlled-input-compliant",
+      "ruleId": "FE-REACT-005",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-react-005-controlled-input.tsx",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-005-controlled-input-violation",
+      "ruleId": "FE-REACT-005",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-react-005-controlled-input.tsx",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-cmp-003-map-key-compliant",
+      "ruleId": "FE-CMP-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-cmp-003-map-key.tsx",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-cmp-003-map-key-violation",
+      "ruleId": "FE-CMP-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-cmp-003-map-key.tsx",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-cmp-003-index-key-compliant",
+      "ruleId": "FE-CMP-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-cmp-003-index-key.tsx",
+      "expectation": "compliant",
+      "expectedRule": "lingxiao/no-index-key",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-cmp-003-index-key-violation",
+      "ruleId": "FE-CMP-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-cmp-003-index-key.tsx",
+      "expectation": "violation",
+      "expectedRule": "lingxiao/no-index-key",
+      "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-purity-compliant",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-react-001-purity.tsx",
+      "expectation": "compliant",
+      "expectedRule": "react-hooks/purity",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-purity-violation",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-react-001-purity.tsx",
+      "expectation": "violation",
+      "expectedRule": "react-hooks/purity",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-immutability-compliant",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-react-001-immutability.tsx",
+      "expectation": "compliant",
+      "expectedRule": "react-hooks/immutability",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-immutability-violation",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-react-001-immutability.tsx",
+      "expectation": "violation",
+      "expectedRule": "react-hooks/immutability",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-globals-compliant",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-react-001-globals.tsx",
+      "expectation": "compliant",
+      "expectedRule": "react-hooks/globals",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-globals-violation",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-react-001-globals.tsx",
+      "expectation": "violation",
+      "expectedRule": "react-hooks/globals",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-set-state-in-render-compliant",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-react-001-set-state-in-render.tsx",
+      "expectation": "compliant",
+      "expectedRule": "react-hooks/set-state-in-render",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-set-state-in-render-violation",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-react-001-set-state-in-render.tsx",
+      "expectation": "violation",
+      "expectedRule": "react-hooks/set-state-in-render",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-static-components-compliant",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-react-001-static-components.tsx",
+      "expectation": "compliant",
+      "expectedRule": "react-hooks/static-components",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-001-static-components-violation",
+      "ruleId": "FE-REACT-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-react-001-static-components.tsx",
+      "expectation": "violation",
+      "expectedRule": "react-hooks/static-components",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-003-no-deriving-state-compliant",
+      "ruleId": "FE-REACT-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-react-003-no-deriving-state.tsx",
+      "expectation": "compliant",
+      "expectedRule": "react-hooks/no-deriving-state-in-effects",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-react-003-no-deriving-state-violation",
+      "ruleId": "FE-REACT-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-react-003-no-deriving-state.tsx",
+      "expectation": "violation",
+      "expectedRule": "react-hooks/no-deriving-state-in-effects",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-008-template-target-blank-compliant",
+      "ruleId": "FE-SEC-008",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-008-template-target-blank.vue",
+      "expectation": "compliant",
+      "expectedRule": "vue/no-template-target-blank",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-008-template-target-blank-violation",
+      "ruleId": "FE-SEC-008",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-008-template-target-blank.vue",
+      "expectation": "violation",
+      "expectedRule": "vue/no-template-target-blank",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-vue-001-async-computed-compliant",
+      "ruleId": "FE-VUE-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-vue-001-async-computed.vue",
+      "expectation": "compliant",
+      "expectedRule": "vue/no-async-in-computed-properties",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-vue-001-async-computed-violation",
+      "ruleId": "FE-VUE-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-vue-001-async-computed.vue",
+      "expectation": "violation",
+      "expectedRule": "vue/no-async-in-computed-properties",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-004-img-alt-vue-compliant",
+      "ruleId": "FE-HTML-004",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-html-004-img-alt.vue",
+      "expectation": "compliant",
+      "expectedRule": "vue/no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-004-img-alt-vue-violation",
+      "ruleId": "FE-HTML-004",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-html-004-img-alt.vue",
+      "expectation": "violation",
+      "expectedRule": "vue/no-restricted-syntax",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-ts-003-non-null-vue-compliant",
+      "ruleId": "FE-TS-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-ts-003-non-null.vue",
+      "expectation": "compliant",
+      "expectedRule": "@typescript-eslint/no-non-null-assertion",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-ts-003-non-null-vue-violation",
+      "ruleId": "FE-TS-003",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-ts-003-non-null.vue",
+      "expectation": "violation",
+      "expectedRule": "@typescript-eslint/no-non-null-assertion",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-vue-script-sink-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-001-vue-script-sink.vue",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-vue-script-sink-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-001-vue-script-sink.vue",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-css-008-no-important-compliant",
+      "ruleId": "FE-CSS-008",
+      "tool": "stylelint",
+      "file": "fixtures/lint/compliant/fe-css-008-no-important.css",
+      "expectation": "compliant",
+      "expectedRule": "declaration-no-important",
+      "expectedCount": 0
+    },
+    {
+      "id": "fe-css-008-no-important-violation",
+      "ruleId": "FE-CSS-008",
+      "tool": "stylelint",
+      "file": "fixtures/lint/violations/fe-css-008-no-important.css",
+      "expectation": "violation",
+      "expectedRule": "declaration-no-important",
+      "expectedCount": 1
+    },
+    {
+      "id": "fe-css-008-compound-selectors-compliant",
+      "ruleId": "FE-CSS-008",
+      "tool": "stylelint",
+      "file": "fixtures/lint/compliant/fe-css-008-compound-selectors.css",
+      "expectation": "compliant",
+      "expectedRule": "selector-max-compound-selectors",
+      "expectedCount": 0
+    },
+    {
+      "id": "fe-css-008-compound-selectors-violation",
+      "ruleId": "FE-CSS-008",
+      "tool": "stylelint",
+      "file": "fixtures/lint/violations/fe-css-008-compound-selectors.css",
+      "expectation": "violation",
+      "expectedRule": "selector-max-compound-selectors",
+      "expectedCount": 1
+    },
+    {
+      "id": "fe-css-008-id-selector-compliant",
+      "ruleId": "FE-CSS-008",
+      "tool": "stylelint",
+      "file": "fixtures/lint/compliant/fe-css-008-id-selector.css",
+      "expectation": "compliant",
+      "expectedRule": "selector-max-id",
+      "expectedCount": 0
+    },
+    {
+      "id": "fe-css-008-id-selector-violation",
+      "ruleId": "FE-CSS-008",
+      "tool": "stylelint",
+      "file": "fixtures/lint/violations/fe-css-008-id-selector.css",
+      "expectation": "violation",
+      "expectedRule": "selector-max-id",
+      "expectedCount": 1
+    },
+    {
+      "id": "fe-html-001-button-type-angular-compliant",
+      "ruleId": "FE-HTML-001",
+      "tool": "angular-eslint",
+      "file": "fixtures/lint/compliant/fe-html-001-button-type.html",
+      "expectation": "compliant",
+      "expectedRule": "@angular-eslint/template/button-has-type",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-001-button-type-angular-violation",
+      "ruleId": "FE-HTML-001",
+      "tool": "angular-eslint",
+      "file": "fixtures/lint/violations/fe-html-001-button-type.html",
+      "expectation": "violation",
+      "expectedRule": "@angular-eslint/template/button-has-type",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-004-alt-text-angular-compliant",
+      "ruleId": "FE-HTML-004",
+      "tool": "angular-eslint",
+      "file": "fixtures/lint/compliant/fe-html-004-alt-text.html",
+      "expectation": "compliant",
+      "expectedRule": "@angular-eslint/template/alt-text",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-004-alt-text-angular-violation",
+      "ruleId": "FE-HTML-004",
+      "tool": "angular-eslint",
+      "file": "fixtures/lint/violations/fe-html-004-alt-text.html",
+      "expectation": "violation",
+      "expectedRule": "@angular-eslint/template/alt-text",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-002-click-key-events-angular-compliant",
+      "ruleId": "FE-HTML-002",
+      "tool": "angular-eslint",
+      "file": "fixtures/lint/compliant/fe-html-002-click-key-events.html",
+      "expectation": "compliant",
+      "expectedRule": "@angular-eslint/template/click-events-have-key-events",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-002-click-key-events-angular-violation",
+      "ruleId": "FE-HTML-002",
+      "tool": "angular-eslint",
+      "file": "fixtures/lint/violations/fe-html-002-click-key-events.html",
+      "expectation": "violation",
+      "expectedRule": "@angular-eslint/template/click-events-have-key-events",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-001-button-type-svelte-compliant",
+      "ruleId": "FE-HTML-001",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/compliant/fe-html-001-button-type.svelte",
+      "expectation": "compliant",
+      "expectedRule": "svelte/button-has-type",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-html-001-button-type-svelte-violation",
+      "ruleId": "FE-HTML-001",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/violations/fe-html-001-button-type.svelte",
+      "expectation": "violation",
+      "expectedRule": "svelte/button-has-type",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-svelte-003-each-key-compliant",
+      "ruleId": "FE-SVELTE-003",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/compliant/fe-svelte-003-each-key.svelte",
+      "expectation": "compliant",
+      "expectedRule": "svelte/require-each-key",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-svelte-003-each-key-violation",
+      "ruleId": "FE-SVELTE-003",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/violations/fe-svelte-003-each-key.svelte",
+      "expectation": "violation",
+      "expectedRule": "svelte/require-each-key",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-no-at-html-svelte-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/compliant/fe-sec-001-no-at-html.svelte",
+      "expectation": "compliant",
+      "expectedRule": "svelte/no-at-html-tags",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-no-at-html-svelte-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/violations/fe-sec-001-no-at-html.svelte",
+      "expectation": "violation",
+      "expectedRule": "svelte/no-at-html-tags",
+      "expectedCount": 1,
       "requireTypeInfo": false
     }
   ]

@@ -225,6 +225,7 @@
   ],
   "relatedRules": [
     "FE-SSR-001",
+    "FE-SSR-008",
     "FE-VUE-002",
     "FE-API-001",
     "FE-API-002",

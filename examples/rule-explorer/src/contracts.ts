@@ -647,7 +647,7 @@ function parseFrameworkList(
   }
   const items: FrameworkScopeItem[] = [];
   for (let i = 0; i < value.length; i += 1) {
-    const raw = value[i];
+    const raw: unknown = value[i];
     if (!isRecord(raw)) {
       throw new RuleDataError('invalid-contract', `字段 ${fieldPath}[${i}] 必须为对象`, {
         targetId
@@ -777,7 +777,7 @@ function parseCheckers(value: unknown, targetId: string): RuleCheckerBinding[] {
   }
   const result: RuleCheckerBinding[] = [];
   for (let i = 0; i < value.length; i += 1) {
-    const raw = value[i];
+    const raw: unknown = value[i];
     if (!isRecord(raw)) {
       throw new RuleDataError('invalid-contract', `字段 verification.checkers[${i}] 必须为对象`, {
         targetId
@@ -914,7 +914,7 @@ function parseSources(value: unknown, targetId: string): RuleSourceEntry[] {
   }
   const list: RuleSourceEntry[] = [];
   for (let i = 0; i < value.length; i += 1) {
-    const raw = value[i];
+    const raw: unknown = value[i];
     if (!isRecord(raw)) {
       throw new RuleDataError('invalid-contract', `字段 sources[${i}] 必须为对象`, { targetId });
     }

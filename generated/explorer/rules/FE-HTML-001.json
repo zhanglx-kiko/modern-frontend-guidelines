@@ -41,7 +41,7 @@
     "compliantExamples": "```html\n<form id=\"rule-search-form\" novalidate>\n  <label for=\"rule-query\">检索规则</label>\n  <input id=\"rule-query\" name=\"query\" type=\"search\" />\n\n  <!-- 主提交动作明确声明 submit -->\n  <button type=\"submit\">检索</button>\n\n  <!-- 清空与筛选切换属于非提交动作，必须声明 type=\"button\" -->\n  <button type=\"button\" data-action=\"clear-filters\">清空条件</button>\n  <button type=\"button\" data-level=\"强制\" aria-pressed=\"false\">强制</button>\n</form>\n```",
     "nonCompliantExamples": "```html\n<form id=\"rule-search-form\">\n  <label for=\"rule-query\">检索规则</label>\n  <input id=\"rule-query\" name=\"query\" type=\"search\" />\n\n  <!-- 违规：位于表单内且未设置 command/commandfor，缺失 type 进入 Auto 状态成为提交按钮 -->\n  <button data-action=\"clear-filters\">清空条件</button>\n\n  <!-- 违规：非法 type 值同样回退到 Auto 状态，点击时会触发表单提交 -->\n  <button type=\"cancel\">取消</button>\n\n  <button type=\"submit\">检索</button>\n</form>\n```",
     "exceptionsDetail": "- 独立于任何 `<form>` 之外且未设置 `form` 属性的工具栏按钮，点击不会触发表单提交，但为了防止后续重构将其移入 `<form>` 时引入隐患，仍推荐显式写明 `type=\"button\"`。\n- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）；用之前先确认目标引擎已实现这套机制，未实现的引擎上行为不同。\n- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。可定制 select 同样先核对目标引擎支持情况。",
-    "verificationBoundary": "- **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。\n  将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。\n\n- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type` 查，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：自定义 Button 组件、纯 HTML 模板、`type={变量}` 的实际值查不到，表单归属关系仍需代码审查核对。"
+    "verificationBoundary": "- **真实浏览器验证（`browser`）**：`tests/e2e/rule-explorer.real.spec.ts` 在真实 Chromium 中监听表单 `submit` 事件，验证点击和键盘触发 `Rule Explorer` 表单中的等级筛选与清空按钮不会导致意外表单提交。\n  将外置的“导出”按钮移到表单前，先看实际 `button.form`，再用回车验证默认动作。若导出并非提交，不应抢占“查询”的默认提交位置。监听 `submit` 时检查 `event.submitter`，不要只看页面是否跳转。\n\n- **静态检查切片（`static`，`partial`）**：JSX 原生 `button` 缺 `type`、或 `type` 字面量非法，由 `eslint.config.mjs` 的 `no-restricted-syntax` 选择器拦截（`command`/`commandfor` 与 spread 放行）；Vue 模板由 `vue/html-button-has-type`、Angular 模板由 `@angular-eslint/template/button-has-type`、Svelte 模板由 `svelte/button-has-type` 查，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：自定义 Button 组件、纯 HTML 模板、`type={变量}` 的实际值查不到，表单归属关系仍需代码审查核对。"
   },
   "exceptions": {
     "allowed": true,
@@ -60,7 +60,7 @@
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "ESLint no-restricted-syntax 切片查 JSX 原生 button 缺 type 与 type 字面量非法（command/commandfor、spread 放行），Vue 模板由 vue/html-button-has-type 查；自定义 Button 组件、纯 HTML 模板、type={变量} 的实际值查不到，表单归属与隐式提交仍靠浏览器测试和评审。",
+    "coverageSummary": "ESLint 选择器查 JSX 原生 button 缺 type 与 type 字面量非法（command/commandfor、spread 放行），Vue 模板由 vue/html-button-has-type、Angular 模板由 @angular-eslint/template/button-has-type、Svelte 模板由 svelte/button-has-type 查；自定义 Button 组件、纯 HTML 模板、type={变量} 的实际值查不到，表单归属与隐式提交仍靠浏览器测试和评审。",
     "checkers": [
       {
         "tool": "ESLint",
@@ -91,13 +91,45 @@
         "targetPaths": [
           "examples/vue-nuxt/app/app.vue"
         ]
+      },
+      {
+        "tool": "angular-eslint",
+        "ruleKey": "@angular-eslint/template/button-has-type",
+        "configRef": "examples/angular/eslint.config.mjs",
+        "optionsSummary": "'error'（examples/angular 子项目配置显式启用）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "angular-ts"
+        ],
+        "targetPaths": [
+          "examples/angular/src/index.html"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-svelte",
+        "ruleKey": "svelte/button-has-type",
+        "configRef": "examples/svelte-kit/eslint.config.mjs",
+        "optionsSummary": "'error'（examples/svelte-kit 子项目配置显式启用）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "svelte-sfc"
+        ],
+        "targetPaths": [
+          "examples/svelte-kit/src/routes/+page.svelte"
+        ]
       }
     ],
     "fixtures": [
       "fixtures/lint/compliant/fe-html-001-button-type.tsx",
       "fixtures/lint/violations/fe-html-001-button-type.tsx",
       "fixtures/lint/compliant/fe-html-001-button-type.vue",
-      "fixtures/lint/violations/fe-html-001-button-type.vue"
+      "fixtures/lint/violations/fe-html-001-button-type.vue",
+      "fixtures/lint/compliant/fe-html-001-button-type.html",
+      "fixtures/lint/violations/fe-html-001-button-type.html",
+      "fixtures/lint/compliant/fe-html-001-button-type.svelte",
+      "fixtures/lint/violations/fe-html-001-button-type.svelte"
     ],
     "tests": [
       "tests/e2e/rule-explorer.real.spec.ts",

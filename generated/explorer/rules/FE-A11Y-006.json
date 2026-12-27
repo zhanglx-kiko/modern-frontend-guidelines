@@ -2,9 +2,9 @@
   "generatedBy": "scripts/generate.mjs",
   "handbookVersion": "1.0.0",
   "id": "FE-A11Y-006",
-  "titleZh": "让名称、状态与对比度在不同主题下都可辨",
-  "titleEn": "Keep accessible names, states and contrast clear in every theme",
-  "summaryEn": "Match visible labels to accessible names, expose state without color alone and check text and non-text contrast under each supported theme.",
+  "titleZh": "状态不只靠颜色区分，对比度在不同主题下都可辨",
+  "titleEn": "Do not distinguish state by color alone; keep contrast clear in every theme",
+  "summaryEn": "Distinguish state with text or shape in addition to color, and check text and non-text contrast under each supported theme. Accessible names and programmatic state exposure are covered by FE-HTML-002.",
   "level": "强制",
   "chapter": "13",
   "chapterTitleZh": "UI 设计、交互体验、表单、可访问性与动效",
@@ -28,16 +28,16 @@
     "frameworks": [],
     "metaFrameworks": [],
     "scenarios": [
-      "有可见文案或图标的控件、状态标签与可切换主题的页面"
+      "状态标签、选中/错误状态与可切换主题的页面"
     ]
   },
   "sections": {
-    "specification": "控件要有可编程识别的名称、角色和真实状态。优先用可见标签命名。有可见文字标签时，让可访问名称包含这段文字且最好以可见文字开头（WCAG 2.5.3 Label in Name），便于语音操作按所见名称匹配。重复行可在名称中补充对象。纯图标按钮要有说明用途的名称，装饰图标不应重复朗读。\n\n按 WCAG 2.2 AA 目标分别核对以下要求。\n\n- 不仅靠红绿、深浅色区分失败、选中和可操作状态。同步提供文字、形状或其他可见区别，并按实际控件表达选中、展开、无效等状态。\n- 普通文字与背景对比度至少 `4.5:1`，大号文字至少 `3:1`。大号指至少 18 磅（≈24 CSS px），或至少 14 磅且加粗（≈18.66 CSS px），或满足标准定义的相当字号。不要把 CSS 像素直接当磅。\n- 识别控件及状态所需的视觉信息、理解内容所需的图形部分，在适用 1.4.11 时与相邻颜色至少 `3:1`。这不是给所有边框一律设阈值。浅色、深色和交互后的背景分开取样。",
-    "rationale": "按钮写着“下载”，`aria-label` 却是“获取附件”，视觉用户按看到的名称发出语音指令时可能匹配不到。浅色上清楚的提示文字叠在深色选中行上也可能难以辨认。",
-    "compliantExamples": "```html\n<button type=\"button\" aria-label=\"下载订单 A17 的发票\">\n  <span aria-hidden=\"true\">↓</span> 下载\n</button>\n<p>审核结果 <strong>未通过</strong>，请补充发票号码。</p>\n<!-- 对比度取样示例（实测计算值，须按项目实际色值复测）：\n     浅色主题正文 #1a1a1a / 背景 #ffffff = 17.4:1；次要文字 #595959 / #ffffff = 7.0:1\n     深色主题正文 #ffffff / 背景 #1a1a1a = 17.4:1；次要文字 #a3a3a3 / #1a1a1a = 6.9:1\n     均高于普通文字 4.5:1。对比度可由检查器自动测量，人工只判文字指向与状态区别是否正确。 -->\n```",
-    "nonCompliantExamples": "```html\n<button type=\"button\" aria-label=\"获取附件\">下载</button>\n<!-- 仅靠同一形状的红色圆点表示拒绝，文字也未给出结果。 -->\n<p>审核结果 <span style=\"color: red\">●</span></p>\n```",
+    "specification": "可访问名称、角色与状态的程序化暴露见 `FE-HTML-002`（含 Label in Name 与重复行补充对象）；本条只管视觉可辨：状态不只靠颜色、对比度在每个主题下达标。\n\n按 WCAG 2.2 AA 目标分别核对以下要求。\n\n- 不仅靠红绿、深浅色区分失败、选中和可操作状态。同步提供文字、形状或其他可见区别；选中、展开、无效等状态的程序化暴露见 `FE-HTML-002`。\n- 普通文字与背景对比度至少 `4.5:1`，大号文字至少 `3:1`。大号指至少 18 磅（≈24 CSS px），或至少 14 磅且加粗（≈18.66 CSS px），或满足标准定义的相当字号。不要把 CSS 像素直接当磅。\n- 识别控件及状态所需的视觉信息、理解内容所需的图形部分，在适用 1.4.11 时与相邻颜色至少 `3:1`。这不是给所有边框一律设阈值。浅色、深色和交互后的背景分开取样。",
+    "rationale": "只靠红色圆点表示拒绝，去掉颜色后与通过无从区分。浅色上清楚的提示文字叠在深色选中行上也可能难以辨认。",
+    "compliantExamples": "```html\n<p>审核结果 <strong>未通过</strong>，请补充发票号码。</p>\n<!-- 对比度取样示例（实测计算值，须按项目实际色值复测）：\n     浅色主题正文 #1a1a1a / 背景 #ffffff = 17.4:1；次要文字 #595959 / #ffffff = 7.0:1\n     深色主题正文 #ffffff / 背景 #1a1a1a = 17.4:1；次要文字 #a3a3a3 / #1a1a1a = 6.9:1\n     均高于普通文字 4.5:1。对比度可由检查器自动测量，人工只判状态区别是否正确。 -->\n```",
+    "nonCompliantExamples": "```html\n<!-- 仅靠同一形状的红色圆点表示拒绝，文字也未给出结果。 -->\n<p>审核结果 <span style=\"color: red\">●</span></p>\n```",
     "exceptionsDetail": "1.4.3 对非活动控件内的文字、纯装饰、标志等有明确豁免。1.4.11 对非活动组件及外观完全由用户代理决定且作者未修改的控件等有不同边界。不可因一个按钮禁用就把旁边解释原因的正文一并豁免。",
-    "verificationBoundary": "在实际可访问树中核对下载按钮名称与目标，用键盘切换状态，按文字、图形分别测量合成背景后的颜色。抽查两种主题、焦点、悬停、错误和选中行。对比度数值允许用检查器自动测量并留存取样记录；工具测得达标后，人工只判断文字是否指向正确对象、状态区别是否不只靠颜色。"
+    "verificationBoundary": "用键盘切换状态，按文字、图形分别测量合成背景后的颜色。抽查两种主题、焦点、悬停、错误和选中行。对比度数值允许用检查器自动测量并留存取样记录；工具测得达标后，人工只判断状态区别是否不只靠颜色。"
   },
   "exceptions": {
     "allowed": true,
@@ -52,12 +52,11 @@
       "manual"
     ],
     "coverage": "manual-only",
-    "coverageSummary": "每个主题的实际渲染、名称计算和状态变化都需结合页面复核。",
+    "coverageSummary": "每个主题的实际渲染和状态变化都需结合页面复核；对比度数值可自动测量。",
     "checkers": [],
     "fixtures": [],
     "tests": [],
     "manualReviewPoints": [
-      "仅凭按钮名称能否区分多行操作？",
       "去掉颜色后能否区分选中、无效与正常？"
     ]
   },
@@ -70,19 +69,8 @@
       "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
       "verifiedAt": "2026-12-27",
-      "basis": "1.4.1、1.4.3、1.4.11、2.5.3 和 4.1.2 分别约束颜色、文字与非文字对比、可见标签和可访问名称、角色及状态。",
+      "basis": "1.4.1、1.4.3 和 1.4.11 分别约束不只靠颜色区分状态、文字对比与非文字对比；名称与状态暴露的 2.5.3、4.1.2 见 FE-HTML-002。",
       "boundary": "各准则适用范围及豁免分别判定，未规定统一配色。"
-    },
-    {
-      "key": "wai-aria-12-states",
-      "type": "STANDARD",
-      "name": "W3C Accessible Rich Internet Applications (WAI-ARIA) 1.2",
-      "url": "https://www.w3.org/TR/wai-aria-1.2/",
-      "section": "§6 Definitions of States and Properties, aria-label, aria-invalid, aria-describedby, aria-disabled",
-      "appliesToVersion": "WAI-ARIA 1.2 Recommendation (6 June 2023)",
-      "verifiedAt": "2026-12-27",
-      "basis": "WAI-ARIA 1.2 规定标签、描述和交互状态的可编程语义。",
-      "boundary": "ARIA 属性不代替原生交互行为或可感知的状态差异。"
     },
     {
       "key": "lx-engineering-policy",
@@ -102,6 +90,7 @@
     "FE-CSS-003",
     "FE-UX-007",
     "FE-A11Y-005",
-    "FE-UX-003"
+    "FE-UX-003",
+    "FE-HTML-002"
   ]
 }

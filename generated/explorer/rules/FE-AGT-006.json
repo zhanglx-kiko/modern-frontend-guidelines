@@ -46,7 +46,7 @@
     "conditions": [
       "结论须标明自查范围，不把作者验证写成独立复核"
     ],
-    "approvalAndVerification": "例外须经评审确认自查范围，初审与复验记录分别留存以便追溯。"
+    "approvalAndVerification": "例外须经评审确认自查范围，初审与复验记录分别留存，方便追溯。"
   },
   "verification": {
     "methods": [

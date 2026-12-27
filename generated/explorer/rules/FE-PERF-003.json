@@ -36,11 +36,11 @@
     ]
   },
   "sections": {
-    "specification": "凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：\n\n1. **事件监听器对称解绑**：\n   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；\n   - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。\n2. **定时器与动画帧显式取消**：\n   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄（短命局部定时器——作用域结束前必然触发且不持有跨视图引用——不在本条范围）并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；\n   - 递归式 `setTimeout` 或帧循环在回调入口必须检查销毁/中止标记，防止清理调用后再次续排下一次任务。\n3. **Observer 与长连接彻底断开**：\n   - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；\n   - `WebSocket`、`EventSource`、`BroadcastChannel` 调用 `close()`；`Worker` 调用 `terminate()`（它没有 `close()`，那是 Worker 内部的 `self.close()`）；`SharedWorker` 关闭其 `port`（`port.close()`）。\n4. **在途请求中止与僵尸回调防护**：\n   - 离开当前作用域时必须调用 `AbortController.abort()` 请求取消支持该信号且不再需要的在途工作。取消不能证明服务端停止执行。对不支持取消的任务仍需拦住迟到回写；\n   - 在异步回调与 `catch` / `finally` 分支中须先核对 `signal.aborted` 或销毁标记（配合 `FE-ASYNC-001` 的请求代次守卫），严禁向已销毁组件状态或已脱离文档树的 DOM 写入数据，也不得把主动卸载引发的中止误报为用户错误。\n5. **清理逻辑必须幂等**：\n   - 多次调用 `dispose()` / 清理函数不得抛出异常；组件重复挂载或框架开发期严格模式二次执行时，不得残留旧句柄导致监听器或轮询成倍叠加。\n\n6. **为对象 URL 指定最后一个消费者**。预览替换、清空或面板销毁时，先解除旧资源引用，再调用 `URL.revokeObjectURL()`。预览和下载共用时要等所有消费者结束，不能仅凭触发点击就立即撤销。按 `FE-API-008` 验证实际文件内容与回收时机。\n\n**明确资源属于哪次打开。** 面板每次打开创建独立的取消控制器。关闭时清理该次监听、观察器和定时器。重开时复用已中止的信号会让监听失效。应用级共享订阅应由所有者释放，单个视图只撤销自己的订阅。",
+    "specification": "凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：\n\n1. **事件监听器对称解绑**：\n   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项，卸载时一次集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；\n   - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。\n2. **定时器与动画帧显式取消**：\n   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄（短命局部定时器——作用域结束前必然触发且不持有跨视图引用——不在本条范围）并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；\n   - 递归式 `setTimeout` 或帧循环在回调入口必须检查销毁/中止标记，防止清理调用后再次续排下一次任务。\n3. **Observer 与长连接彻底断开**：\n   - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；\n   - `WebSocket`、`EventSource`、`BroadcastChannel` 调用 `close()`；`Worker` 调用 `terminate()`（它没有 `close()`，那是 Worker 内部的 `self.close()`）；`SharedWorker` 关闭其 `port`（`port.close()`）。\n4. **在途请求中止与僵尸回调防护**：\n   - 离开当前作用域时必须调用 `AbortController.abort()` 请求取消支持该信号且不再需要的在途工作。取消不能证明服务端停止执行。对不支持取消的任务仍需拦住迟到回写；\n   - 在异步回调与 `catch` / `finally` 分支中须先核对 `signal.aborted` 或销毁标记（配合 `FE-ASYNC-001` 的请求代次守卫），严禁向已销毁组件状态或已脱离文档树的 DOM 写入数据，也不得把主动卸载引发的中止误报为用户错误。\n5. **清理逻辑必须幂等**：\n   - 多次调用 `dispose()` / 清理函数不得抛出异常；组件重复挂载或框架开发期严格模式二次执行时，不得残留旧句柄导致监听器或轮询成倍叠加。\n\n6. **为对象 URL 指定最后一个消费者**。预览替换、清空或面板销毁时，先解除旧资源引用，再调用 `URL.revokeObjectURL()`。预览和下载共用时要等所有消费者结束，不能仅凭触发点击就立即撤销。按 `FE-API-008` 验证实际文件内容与回收时机。\n\n**明确资源属于哪次打开。** 面板每次打开创建独立的取消控制器。关闭时清理该次监听、观察器和定时器。重开时复用已中止的信号会让监听失效。应用级共享订阅应由所有者释放，单个视图只撤销自己的订阅。",
     "rationale": "单页应用（SPA）的页面会话往往持续数小时甚至全天。如果每次打开抽屉、切换标签页或往返路由都只“注册”不“释放”，宿主对象会持续持有回调函数闭包以及闭包引用的整棵组件状态与分离 DOM 节点（Detached DOM），垃圾回收器无法回收这些内存：\n\n- 反复切换路由十余次后，单个 `resize` 或 `scroll` 事件会同时触发十几个旧回调，页面越来越卡顿甚至标签页内存溢出崩溃；\n- 未关闭的 `setInterval` 轮询在页面离开后继续按秒向后端发请求，既浪费流量又在控制台不断刷出“操作已卸载节点”的异常；\n- 旧视图在途请求的响应在组件销毁后返回，若未中止且未校验销毁状态，僵尸回调会错误弹窗或污染共享存储。",
     "compliantExamples": "```ts\nexport interface LiveMonitorOptions {\n  target: HTMLElement;\n  endpoint: string;\n  pollIntervalMs: number;\n  onResize: (width: number) => void;\n  onData: (payload: unknown) => void;\n  onError: (error: unknown) => void;\n}\n\n/**\n * 统一托管事件监听、ResizeObserver、轮询定时器与在途请求，返回幂等的 dispose 清理函数。\n */\nexport function mountLiveMonitor(options: LiveMonitorOptions): () => void {\n  const lifecycle = new AbortController();\n  const { signal } = lifecycle;\n  let disposed = false;\n\n  // 请求代次守卫（FE-ASYNC-001）：只允许最新一轮写回，旧响应不得覆盖新数据；\n  // 在途防重入：上一轮没回来时跳过本轮轮询，慢响应下不叠加请求（下一轮定时器会再试）。\n  let generation = 0;\n  let inFlight = false;\n  const refresh = async (): Promise<void> => {\n    if (signal.aborted || inFlight) return;\n    inFlight = true;\n    const mine = ++generation;\n    try {\n      const response = await fetch(options.endpoint, { signal });\n      if (!response.ok) throw new Error(`HTTP ${response.status}`);\n      const payload: unknown = await response.json();\n      if (!signal.aborted && mine === generation) {\n        options.onData(payload);\n      }\n    } catch (error) {\n      // 非中止错误必须有出口，禁止吞掉后让界面停在旧数据且无提示\n      if (!signal.aborted && mine === generation) {\n        options.onError(error);\n      }\n    } finally {\n      inFlight = false;\n    }\n  };\n\n  const handleOnline = (): void => {\n    void refresh();\n  };\n  window.addEventListener('online', handleOnline, { signal });\n\n  const observer = new ResizeObserver((entries) => {\n    if (signal.aborted) return;\n    const width = entries[0]?.contentRect.width;\n    if (typeof width === 'number') {\n      options.onResize(width);\n    }\n  });\n  observer.observe(options.target);\n\n  const timerId = globalThis.setInterval(() => {\n    void refresh();\n  }, options.pollIntervalMs);\n\n  void refresh();\n\n  return () => {\n    if (disposed) return;\n    disposed = true;\n    lifecycle.abort();\n    observer.disconnect();\n    globalThis.clearInterval(timerId);\n  };\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规：匿名全局监听、ResizeObserver、setInterval 与在途 fetch 均无清理出口，反复挂载将叠加泄漏\nexport function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {\n  window.addEventListener('resize', () => {\n    target.dataset.viewport = String(window.innerWidth);\n  });\n\n  const observer = new ResizeObserver(() => {\n    target.dataset.observed = 'true';\n  });\n  observer.observe(target);\n\n  globalThis.setInterval(() => {\n    void fetch(endpoint)\n      .then((res) => res.json())\n      .then((data: unknown) => {\n        target.textContent = JSON.stringify(data);\n      });\n  }, 5000);\n}\n```",
-    "exceptionsDetail": "- 应用初始化阶段仅绑定一次且明确随整个文档生命周期共存的顶层全局错误收集器，可不单独卸载，但必须通过单例标记保证不会因热更新或多次入口调用重复绑定。\n- 挂载在局部短期 DOM 节点上且设置 `{ once: true }` 的一次性事件监听在触发后会自动移除；但若事件可能长期不触发且闭包持有大对象，仍应配合 `AbortSignal` 显式清理。\n- 各主流组件框架的专用清理约定与静态检查边界另见 `FE-REACT-003`、`FE-VUE-002`、`FE-ANG-002` 与 `FE-SVELTE-002`。",
+    "exceptionsDetail": "- 应用初始化阶段仅绑定一次且明确随整个文档生命周期共存的顶层全局错误收集器，可不单独卸载，但必须通过单例标记保证不会因热更新或多次入口调用重复绑定。\n- 挂载在局部短期 DOM 节点上且设置 `{ once: true }` 的一次性事件监听在触发后会自动移除；但若事件可能长期不触发且闭包持有大对象，仍应配合 `AbortSignal` 显式清理。\n- 各主流组件框架的专用清理约定与静态检查边界另见 `FE-REACT-007`、`FE-VUE-002`、`FE-ANG-002` 与 `FE-SVELTE-002`。",
     "verificationBoundary": "连续打开、关闭再打开。每次触发同一操作，打开时只响应一次，关闭后零次。让旧异步回调迟到，确认它不会把新面板状态清空。\n\n- **静态检查切片（`static`，`partial`）**：本地自定义规则 `lingxiao/no-anonymous-longlived-listener`（`scripts/eslint-rules/`）查 `window`/`document`/`globalThis` 上匿名监听且没给 `signal`、不是 `once: true` 的写法，只开应用源码与脚本，测试块关掉；命名函数、`signal`、`once`、局部元素放行，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：定时器、Observer、对象 URL、在途请求的释放跨函数跨生命周期，静态查不到，仍靠评审与运行期验证。\n- **落地验收建议**：在组件和控制器单元测试中显式断言卸载或 `dispose()` 后监听器移除、定时器不再触发、`observer.disconnect()` 与 `signal.aborted === true`；在复杂 SPA 验收阶段结合浏览器 DevTools Memory 面板反复切换路由比对堆快照，排查分离 DOM（Detached DOM）与残留定时器。"
   },
   "exceptions": {
@@ -58,7 +58,7 @@
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "本地自定义规则 lingxiao/no-anonymous-longlived-listener 查 window/document/globalThis 上匿名监听且没给 signal、不是 once:true 的写法，只开应用源码与脚本，测试块 off（e2e 会注入观测监听）；命名函数、signal、once、局部元素放行。定时器、Observer、对象 URL、在途请求的释放查不到，仍靠评审与卸载测试。",
+    "coverageSummary": "本地自定义规则 lingxiao/no-anonymous-longlived-listener 查 window/document/globalThis 上匿名监听且没给 signal、不是 once:true 的写法，开应用源码、脚本、React 与 Vue script 段，测试块 off（e2e 会注入观测监听）；命名函数、signal、once、局部元素放行。定时器、Observer、对象 URL、在途请求的释放查不到，仍靠评审与卸载测试。",
     "checkers": [
       {
         "tool": "ESLint",
@@ -70,12 +70,14 @@
         "targetScopes": [
           "app-ts",
           "node-js-scripts",
-          "react-tsx"
+          "react-tsx",
+          "vue-sfc"
         ],
         "targetPaths": [
           "examples/rule-explorer/src/controller.ts",
           "scripts/generate.mjs",
-          "examples/react-next/src/components/RuleChecklistClient.tsx"
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
         ],
         "excludedScopes": [
           "unit-test-ts"
@@ -136,6 +138,7 @@
     "FE-API-008",
     "FE-ASYNC-001",
     "FE-REACT-003",
+    "FE-REACT-007",
     "FE-VUE-002",
     "FE-ANG-002",
     "FE-SVELTE-002",

@@ -38,11 +38,11 @@
   },
   "sections": {
     "specification": "本条依据浏览器 DOM 安全语义及 **OWASP 业界安全工程参考（INDUSTRY，不冒充 W3C/WHATWG 开放标准）** 制定以下强制要求：\n\n1. **不可信文本默认使用纯文本通道渲染**：\n   - 凡来自用户输入、URL 查询参数、路由片段、服务端接口、第三方集成或本地存储的文本，默认必须视作**不可信数据**；\n   - 原生 DOM 渲染必须使用 `textContent`、`document.createTextNode()` 与显式 `document.createElement()` 结构化组装节点；在 React、Vue、Angular、Svelte 等框架中使用默认文本插值，由框架自动转义。\n2. **禁止未经白名单净化直接写入危险 HTML 注入点**：\n   - 严禁将未经严格白名单净化的字符串写入 `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`、React `dangerouslySetInnerHTML`、Vue `v-html`、Svelte `{@html}` 或 Angular `bypassSecurityTrustHtml` 及其同族 `bypassSecurityTrustUrl`、`bypassSecurityTrustResourceUrl`、`bypassSecurityTrustScript`、`bypassSecurityTrustStyle`（同族任一调用都须同等评审，不得只查 Html 一项）；\n   - 即使接口数据“来自自家后端”，只要其中可能包含用户提交内容、历史导入数据或第三方同步文本，同样不得跳过净化直接注入 HTML。\n3. **受控富文本必须采用集中式 DOM 级白名单净化**：\n   - 业务确需渲染富文本时，必须通过经安全评审、持续维护的 DOM 解析级白名单净化器统一清洗；净化封装须登记并可审查其允许的标签集、属性集与 URL 协议配置（只暴露 `sanitize(string): string` 而配置不可见不算合规），并评估 Trusted Types（`require-trusted-types-for 'script'`）作为纵深（判据：启用后净化结果须经登记的 Trusted Types policy 产出 `TrustedHTML` 再写入注入点，普通字符串赋值会被浏览器拦截；未启用时至少保证注入点清单与净化封装一一对应，为启用留出迁移面）；净化后经 `template.innerHTML` 再解析存在上下文错配/mXSS 面，须以最终挂载上下文复测，不得把为一种上下文净化的结果拼入另一种上下文；\n   - Markdown 转换、自动补链接或高亮等会改写 HTML 的步骤完成后，再按最终输出位置净化。禁止净化后重新拼入原始标签或不受控属性。库或策略升级后复测允许排版和拒绝项；\n   - **严禁手写正则表达式黑名单**（例如试图用正则删除特定标签或属性）替代正规 HTML 净化器。\n4. **动态链接与资源地址必须执行协议白名单校验**：\n   - 动态地址清单统一为 `<a href>`、表单 `action`、`window.open` 目标、`<img src>` 及其他可导航/可加载属性，评审点与正文同此范围。赋值前必须通过 `new URL(...)` 解析并按上下文分级校验：可导航上下文（href/action/window.open）仅允许登记的 `https:`（`http:` 仅限明确登记的公开站外主页场景并记录取舍）或严格限定的站内相对路径，拒绝 `javascript:`/`data:` 等未登记协议与含 userinfo 的地址；资源加载上下文（img src 等）另核对来源域与混合内容。登录回跳等受限目标另按 FE-SEC-003 的允许集，不得借本条的公开主页口径放行内网/回跳地址。\n5. **与服务端治理及安全响应头形成纵深防御**：\n   - 前端输出编码与净化属于客户端关键防线，仍应与服务端校验、最小化敏感凭据暴露（如 `HttpOnly` 会话 Cookie）及内容安全策略（CSP）协同部署。",
-    "rationale": "当应用程序把不可信文本直接交由浏览器 HTML 解析器解析时，数据与可执行标记之间的边界会被彻底打破，从而引发跨站脚本（XSS）漏洞。OWASP 业界安全参考指出，一旦攻击者能够通过未转义输出点在受害者浏览器上下文中注入可执行代码，就可能窃取前端可读会话状态、伪造用户发起敏感写请求或篡改页面关键业务展示。\n\n常见错误实现包括：\n\n- 为了在提示语里加粗某个关键词，顺手把整条来自接口或搜索框的文案拼进模板字符串再赋给 `element.innerHTML`；\n- 在 React/Vue/Svelte 卡片中直接把外部 Markdown 转换产物或接口描述字段塞进 `dangerouslySetInnerHTML`、`v-html` 或 `{@html}`，误以为“经过 Markdown 渲染就天然安全”；\n- 用几行正则替换试图过滤危险标签，却被大小写混写、嵌套实体编码或非标准属性轻易绕过；\n- 未校验外部个人主页链接的 URL 协议，直接写入 `<a href>` 导致点击触发非预期协议执行。",
-    "compliantExamples": "```ts\nexport interface CommentItem {\n  authorName: string;\n  bodyText: string;\n  homepageUrl?: string;\n}\n\nconst ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);\n\n// 默认拒绝内网/回环/链路本地等非公开目标。这里只判字面主机名：\n// 公开域名解析到内网地址（DNS rebinding）前端查不到，若服务端会抓取该地址，须在服务端解析后另行校验。\nfunction isNonPublicHost(hostname: string): boolean {\n  const host = hostname\n    .toLowerCase()\n    .replace(/^\\[|\\]$/g, '')\n    .replace(/\\.$/, '');\n  if (\n    host === 'localhost' ||\n    host.endsWith('.localhost') ||\n    host.endsWith('.local') ||\n    host.endsWith('.internal')\n  ) {\n    return true;\n  }\n  const ipv4 = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\n  if (ipv4) {\n    const a = Number(ipv4[1]);\n    const b = Number(ipv4[2]);\n    const c = Number(ipv4[3]);\n    return (\n      a === 0 ||\n      a === 10 ||\n      a === 127 ||\n      (a === 169 && b === 254) ||\n      (a === 172 && b >= 16 && b <= 31) ||\n      (a === 192 && (b === 168 || b === 0)) ||\n      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||\n      (a === 203 && b === 0 && c === 113) ||\n      a >= 224\n    );\n  }\n  if (host.includes(':')) {\n    // IPv6 字面量（URL 解析已规范化，如 ::ffff:127.0.0.1 会变成 ::ffff:7f00:1）\n    if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {\n      return true;\n    }\n    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);\n    if (mapped) {\n      const hi = parseInt(mapped[1] ?? '0', 16);\n      const lo = parseInt(mapped[2] ?? '0', 16);\n      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);\n    }\n    const first = parseInt(host.split(':')[0] || '0', 16);\n    return (\n      (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00\n    );\n  }\n  return false;\n}\n\n/**\n * 显式协议白名单校验：评论区公开站外主页允许 https:/http:，但默认拒绝内网/回环等非公开目标\n * （确需内网主页的部署须单独登记并改判据，不得删掉检查放行全部）；登录回跳另按 FE-SEC-003\n * 限定目标，拒绝未知或不可信协议与含 userinfo 的地址。\n */\nexport function normalizeSafeExternalUrl(rawUrl: string): string | null {\n  try {\n    const parsed = new URL(rawUrl.trim());\n    if (\n      parsed.username ||\n      parsed.password ||\n      !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol) ||\n      isNonPublicHost(parsed.hostname)\n    ) {\n      return null;\n    }\n    return parsed.href;\n  } catch {\n    return null;\n  }\n}\n\n/**\n * 默认纯文本通道：使用 DOM 节点 API 与 textContent 组装视图，不向 innerHTML 写入不可信文本。\n */\nexport function renderCommentCard(item: CommentItem): HTMLElement {\n  const article = document.createElement('article');\n  article.className = 'comment-card';\n\n  const authorEl = document.createElement('strong');\n  authorEl.textContent = item.authorName;\n\n  const bodyEl = document.createElement('p');\n  bodyEl.textContent = item.bodyText;\n\n  article.append(authorEl, bodyEl);\n\n  if (typeof item.homepageUrl === 'string' && item.homepageUrl.trim().length > 0) {\n    const safeHref = normalizeSafeExternalUrl(item.homepageUrl);\n    if (safeHref !== null) {\n      const link = document.createElement('a');\n      link.href = safeHref;\n      link.target = '_blank';\n      link.rel = 'noopener noreferrer';\n      link.textContent = '访问作者主页';\n      article.append(link);\n    }\n  }\n\n  return article;\n}\n\nexport interface AllowlistSanitizerConfig {\n  readonly allowedTags: readonly string[];\n  readonly allowedAttributes: Readonly<Record<string, readonly string[]>>;\n  readonly allowedProtocols: readonly string[];\n}\n\n/**\n * 净化配置与封装一起登记评审：改配置须走安全评审，并复测非白名单标签、\n * 内联事件属性与危险协议的拒绝样本。只暴露 sanitize(string) 而配置不可见不算合规。\n */\nexport const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {\n  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],\n  allowedAttributes: { a: ['href', 'title'] },\n  allowedProtocols: ['https:', 'http:', 'mailto:']\n};\n\nexport interface AllowlistHtmlSanitizer {\n  readonly config: AllowlistSanitizerConfig;\n  sanitize(dirtyHtml: string): string;\n}\n\n/**\n * 受控富文本唯一封装入口：注入的净化器须由集中模块按 RICH_TEXT_SANITIZER_CONFIG\n * 用经审计的 DOM 级净化库构造；配置不是登记值时拒绝渲染，\n * 避免调用方随手换一套更宽松的配置绕过评审。\n */\nexport function renderSanitizedRichFragment(\n  container: HTMLElement,\n  untrustedRichHtml: string,\n  sanitizer: AllowlistHtmlSanitizer\n): void {\n  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {\n    throw new Error('未登记的净化配置');\n  }\n  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);\n  // template 再解析只适用于普通流内容上下文：挂载点若是 title/textarea/svg/math 等\n  // 异类上下文，不得复用这份结果，须按最终上下文重新净化并复测（mXSS 面）。\n  // 净化器能直接返回 DOM 节点或 TrustedHTML 时优先用它，免去字符串再解析。\n  const template = document.createElement('template');\n  template.innerHTML = cleanHtml;\n  container.replaceChildren(template.content.cloneNode(true));\n}\n```",
+    "rationale": "当应用程序把不可信文本直接交由浏览器 HTML 解析器解析时，数据与可执行标记之间的边界就被打破了，跨站脚本（XSS）漏洞随之而来。OWASP 业界安全参考指出，一旦攻击者能够通过未转义输出点在受害者浏览器上下文中注入可执行代码，就可能窃取前端可读会话状态、伪造用户发起敏感写请求或篡改页面关键业务展示。\n\n常见错误实现包括：\n\n- 为了在提示语里加粗某个关键词，顺手把整条来自接口或搜索框的文案拼进模板字符串再赋给 `element.innerHTML`；\n- 在 React/Vue/Svelte 卡片中直接把外部 Markdown 转换产物或接口描述字段塞进 `dangerouslySetInnerHTML`、`v-html` 或 `{@html}`，误以为“经过 Markdown 渲染就天然安全”；\n- 用几行正则替换试图过滤危险标签，却被大小写混写、嵌套实体编码或非标准属性轻易绕过；\n- 未校验外部个人主页链接的 URL 协议，直接写入 `<a href>` 导致点击触发非预期协议执行。",
+    "compliantExamples": "```ts\nexport interface CommentItem {\n  authorName: string;\n  bodyText: string;\n  homepageUrl?: string;\n}\n\nconst ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);\n\n// 默认拒绝内网/回环/链路本地等非公开目标。这里只判字面主机名：\n// 公开域名解析到内网地址（DNS rebinding）前端查不到，若服务端会抓取该地址，须在服务端解析后另行校验。\nfunction isNonPublicHost(hostname: string): boolean {\n  const host = hostname\n    .toLowerCase()\n    .replace(/^\\[|\\]$/g, '')\n    .replace(/\\.+$/, '');\n  if (\n    host === 'localhost' ||\n    host.endsWith('.localhost') ||\n    host.endsWith('.local') ||\n    host.endsWith('.internal') ||\n    host.endsWith('.home.arpa')\n  ) {\n    return true;\n  }\n  const ipv4 = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\n  if (ipv4) {\n    const a = Number(ipv4[1]);\n    const b = Number(ipv4[2]);\n    const c = Number(ipv4[3]);\n    return (\n      a === 0 ||\n      a === 10 ||\n      a === 127 ||\n      (a === 100 && b >= 64 && b <= 127) || // 100.64.0.0/10 运营商级 NAT 共享地址\n      (a === 169 && b === 254) ||\n      (a === 172 && b >= 16 && b <= 31) ||\n      (a === 192 && (b === 168 || b === 0 || (b === 88 && c === 99))) ||\n      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||\n      (a === 203 && b === 0 && c === 113) ||\n      a >= 224\n    );\n  }\n  if (host.includes(':')) {\n    // IPv6 字面量（URL 解析已规范化，如 ::ffff:127.0.0.1 会变成 ::ffff:7f00:1）\n    if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {\n      return true;\n    }\n    // 内嵌 IPv4 的形态一律拆出内嵌地址再判：v4 映射 ::ffff:a.b.c.d、v4 兼容\n    // ::a.b.c.d（规范化后如 ::7f00:1）、NAT64 64:ff9b::/96 与 64:ff9b:1::/48、\n    // 6to4 2002::/16（内嵌地址在第 2、3 组）\n    const embedded =\n      host.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/) ??\n      host.match(/^64:ff9b:.*:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);\n    if (embedded) {\n      const hi = parseInt(embedded[1] ?? '0', 16);\n      const lo = parseInt(embedded[2] ?? '0', 16);\n      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);\n    }\n    if (host.startsWith('64:ff9b:')) return true; // 内嵌地址只剩一组时必为 0.x.x.x 段\n    const sixToFour = host.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/);\n    if (sixToFour) {\n      const hi = parseInt(sixToFour[1] ?? '0', 16);\n      const lo = parseInt(sixToFour[2] ?? '0', 16);\n      return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);\n    }\n    const first = parseInt(host.split(':')[0] || '0', 16);\n    return (\n      (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00\n    );\n  }\n  // 无点单标签名（如 http://intranet/）只能靠内网 DNS 解析，公开主页场景按非公开处理\n  return !host.includes('.');\n}\n\n/**\n * 显式协议白名单校验：评论区公开站外主页允许 https:/http:，但默认拒绝内网/回环等非公开目标\n * （确需内网主页的部署须单独登记并改判据，不得删掉检查放行全部）；登录回跳另按 FE-SEC-003\n * 限定目标，拒绝未知或不可信协议与含 userinfo 的地址。\n */\nexport function normalizeSafeExternalUrl(rawUrl: string): string | null {\n  try {\n    const parsed = new URL(rawUrl.trim());\n    if (\n      parsed.username ||\n      parsed.password ||\n      !ALLOWED_LINK_PROTOCOLS.has(parsed.protocol) ||\n      isNonPublicHost(parsed.hostname)\n    ) {\n      return null;\n    }\n    return parsed.href;\n  } catch {\n    return null;\n  }\n}\n\n/**\n * 默认纯文本通道：使用 DOM 节点 API 与 textContent 组装视图，不向 innerHTML 写入不可信文本。\n */\nexport function renderCommentCard(item: CommentItem): HTMLElement {\n  const article = document.createElement('article');\n  article.className = 'comment-card';\n\n  const authorEl = document.createElement('strong');\n  authorEl.textContent = item.authorName;\n\n  const bodyEl = document.createElement('p');\n  bodyEl.textContent = item.bodyText;\n\n  article.append(authorEl, bodyEl);\n\n  if (typeof item.homepageUrl === 'string' && item.homepageUrl.trim().length > 0) {\n    const safeHref = normalizeSafeExternalUrl(item.homepageUrl);\n    if (safeHref !== null) {\n      const link = document.createElement('a');\n      link.href = safeHref;\n      link.target = '_blank';\n      link.rel = 'noopener noreferrer';\n      link.textContent = '访问作者主页';\n      article.append(link);\n    }\n  }\n\n  return article;\n}\n\nexport interface AllowlistSanitizerConfig {\n  readonly allowedTags: readonly string[];\n  readonly allowedAttributes: Readonly<Record<string, readonly string[]>>;\n  readonly allowedProtocols: readonly string[];\n}\n\n/**\n * 净化配置与封装一起登记评审：改配置须走安全评审，并复测非白名单标签、\n * 内联事件属性与危险协议的拒绝样本。只暴露 sanitize(string) 而配置不可见不算合规。\n */\nexport const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {\n  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],\n  allowedAttributes: { a: ['href', 'title'] },\n  // 富文本内链接可含 mailto:；评论主页链接走 normalizeSafeExternalUrl，不放行 mailto:\n  allowedProtocols: ['https:', 'http:', 'mailto:']\n};\n\nexport interface AllowlistHtmlSanitizer {\n  readonly config: AllowlistSanitizerConfig;\n  sanitize(dirtyHtml: string): string;\n}\n\n/**\n * 受控富文本唯一封装入口：注入的净化器须由集中模块按 RICH_TEXT_SANITIZER_CONFIG\n * 用经审计的 DOM 级净化库构造；配置不是登记值时拒绝渲染，\n * 避免调用方随手换一套更宽松的配置绕过评审。\n */\nexport function renderSanitizedRichFragment(\n  container: HTMLElement,\n  untrustedRichHtml: string,\n  sanitizer: AllowlistHtmlSanitizer\n): void {\n  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {\n    throw new Error('未登记的净化配置');\n  }\n  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);\n  // template 再解析只适用于普通流内容上下文：挂载点若是 title/textarea/svg/math 等\n  // 异类上下文，不得复用这份结果，须按最终上下文重新净化并复测（mXSS 面）。\n  // 净化器能直接返回 DOM 节点或 TrustedHTML 时优先用它，免去字符串再解析。\n  const template = document.createElement('template');\n  template.innerHTML = cleanHtml;\n  container.replaceChildren(template.content.cloneNode(true));\n}\n```",
     "nonCompliantExamples": "```ts\ninterface UnsafeCommentItem {\n  authorName: string;\n  bodyHtml: string;\n  homepageUrl: string;\n}\n\n// 违规一：将不可信用户/接口文本直接拼接到 HTML 字符串并写入 innerHTML（同理禁止直写 dangerouslySetInnerHTML / v-html / {@html}）\nexport function renderUnsafeComment(container: HTMLElement, item: UnsafeCommentItem): void {\n  container.innerHTML =\n    `<article>` +\n    `<strong>${item.authorName}</strong>` +\n    `<p>${item.bodyHtml}</p>` +\n    `<a href=\"${item.homepageUrl}\">访问作者主页</a>` +\n    `</article>`;\n}\n\n// 违规二：依赖脆弱正则黑名单充当“净化器”，仍直接写入 HTML 注入点\nexport function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: string): void {\n  const superficiallyStripped = rawHtml.replace(/<iframe[\\s\\S]*?<\\/iframe>/gi, '');\n  container.innerHTML = superficiallyStripped;\n}\n```",
     "exceptionsDetail": "- 仅当业务明确需要保留有限富文本排版（如受控帮助中心正文、公告编辑器输出）时，允许通过集中封装、经安全评审的 DOM 级白名单净化器渲染受控 HTML，并须同步收敛允许标签、属性与安全协议。\n- 完全由仓库内受审源代码在构建期静态生成、且不包含任何运行期外部输入插值的静态只读片段（如内置静态图标模板），经评审确认无外部数据流入后可按静态资源管理。",
-    "verificationBoundary": "- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。\n- **人工评审边界（`manual`）**：净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。\n- **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。"
+    "verificationBoundary": "- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。\n- **人工评审边界（`manual`）**：净化器配置对不对、动态拼接的链接协议、赋值形态 `location.href = 'javascript:...'` 查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。`javascript:` 字面量 `href`、Vue script 段注入点与 Svelte `{@html}` 已由选择器/`svelte/no-at-html-tags` 切片拦截，eval 族由 `no-eval`/`no-implied-eval`/`no-new-func` 拦截（测试块关掉）。\n- **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。"
   },
   "exceptions": {
     "allowed": true,
@@ -59,7 +59,7 @@
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML，Vue 模板由 vue/no-v-html 查；净化后真要用须带理由 eslint-disable 登记豁免。净化器配置对不对、动态链接协议、Vue 脚本段的注入点查不到，仍靠安全评审与测试。",
+    "coverageSummary": "绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、javascript: 字面量 href，Vue 模板由 vue/no-v-html、Svelte 模板由 svelte/no-at-html-tags 查，Vue script 段同开选择器切片；no-eval/no-implied-eval/no-new-func 查 eval 族（测试块 off，正文示例运行器属受控设施；no-script-url 与 href 选择器双报故不启用）。净化后真要用须带理由 eslint-disable 登记；净化器配置、动态拼接协议与赋值形态 location.href= 查不到，仍靠安全评审与测试。",
     "checkers": [
       {
         "tool": "ESLint",
@@ -71,12 +71,14 @@
         "targetScopes": [
           "app-ts",
           "node-js-scripts",
-          "react-tsx"
+          "react-tsx",
+          "vue-sfc"
         ],
         "targetPaths": [
           "examples/rule-explorer/src/controller.ts",
           "scripts/generate.mjs",
-          "examples/react-next/src/components/RuleChecklistClient.tsx"
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
         ]
       },
       {
@@ -92,13 +94,99 @@
         "targetPaths": [
           "examples/vue-nuxt/app/app.vue"
         ]
+      },
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-eval",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 JS/TS/TSX/Vue script 与夹具，测试块 off）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "node-js-scripts",
+          "react-tsx",
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
+        ]
+      },
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-implied-eval",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 JS/TS/TSX/Vue script 与夹具，测试块 off）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "node-js-scripts",
+          "react-tsx",
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
+        ]
+      },
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-new-func",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error'（覆盖 JS/TS/TSX/Vue script 与夹具，测试块 off）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "node-js-scripts",
+          "react-tsx",
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
+        ]
+      },
+      {
+        "tool": "eslint-plugin-svelte",
+        "ruleKey": "svelte/no-at-html-tags",
+        "configRef": "examples/svelte-kit/eslint.config.mjs",
+        "optionsSummary": "'error'（examples/svelte-kit 子项目配置，recommended 内显式登记）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "svelte-sfc"
+        ],
+        "targetPaths": [
+          "examples/svelte-kit/src/routes/+page.svelte"
+        ]
       }
     ],
     "fixtures": [
       "fixtures/lint/compliant/fe-sec-001-text-content.ts",
       "fixtures/lint/violations/fe-sec-001-sinks.tsx",
       "fixtures/lint/compliant/fe-sec-001-no-v-html.vue",
-      "fixtures/lint/violations/fe-sec-001-v-html.vue"
+      "fixtures/lint/violations/fe-sec-001-v-html.vue",
+      "fixtures/lint/compliant/fe-sec-001-javascript-href.tsx",
+      "fixtures/lint/violations/fe-sec-001-javascript-href.tsx",
+      "fixtures/lint/compliant/fe-sec-001-vue-script-sink.vue",
+      "fixtures/lint/violations/fe-sec-001-vue-script-sink.vue",
+      "fixtures/lint/compliant/fe-sec-001-no-eval.ts",
+      "fixtures/lint/violations/fe-sec-001-no-eval.ts",
+      "fixtures/lint/compliant/fe-sec-001-no-implied-eval.ts",
+      "fixtures/lint/violations/fe-sec-001-no-implied-eval.ts",
+      "fixtures/lint/compliant/fe-sec-001-no-new-func.ts",
+      "fixtures/lint/violations/fe-sec-001-no-new-func.ts",
+      "fixtures/lint/compliant/fe-sec-001-no-at-html.svelte",
+      "fixtures/lint/violations/fe-sec-001-no-at-html.svelte"
     ],
     "tests": [
       "scripts/verify-fixtures.mjs"

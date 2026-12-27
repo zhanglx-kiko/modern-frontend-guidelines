@@ -39,7 +39,7 @@
     "compliantExamples": "```text\nSet-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<空闲上限秒数>（虚构样例；绝对过期另在服务端判定）\n取消预约 R7\n浏览器 → 同源 POST，携带会话 Cookie 与绑定该会话的防伪令牌（请求头）\n服务端 → 校验会话、令牌绑定、Origin/Sec-Fetch-Site、R7 归属和当前可取消状态\n缺少/不匹配令牌、来源信号不符或对象不在授权范围 → 拒绝，预约与通知均保持不变\n跨源读取 → 仅精确受信源 + Allow-Credentials + Vary: Origin，预检通过仍须逐次授权\n```",
     "nonCompliantExamples": "```text\n登录后把会话标识和角色长期存入 localStorage\n页面隐藏取消按钮 → 接口仅凭传入的角色执行取消\n前端读不到跨域回执 → 直接判定取消未执行\n```",
     "exceptionsDetail": "无登录态的公开只读页无需生成会话令牌。显式授权头方案须写明令牌存放（优先内存、短期有效，不长期存 `localStorage`）、XSS 暴露面与轮换/撤销，仍须独立检查资源访问权限。",
-    "verificationBoundary": "在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。\n\n必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。"
+    "verificationBoundary": "在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。\n\n选择器静态拦截令牌类键名写入 `localStorage`，正反例夹具在 `fixtures/lint/`；键名不带敏感词的令牌存储查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。"
   },
   "exceptions": {
     "allowed": true,
@@ -51,13 +51,42 @@
   },
   "verification": {
     "methods": [
+      "static",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。",
-    "checkers": [],
-    "fixtures": [],
-    "tests": [],
+    "coverage": "partial",
+    "coverageSummary": "选择器拦截令牌类键名（token/jwt/session 字样）写入 localStorage，覆盖 JS/TS/TSX/Vue script 与夹具；键名不带敏感词的令牌存储、Cookie 属性、CSRF 与 CORS 策略必须核验服务端配置和实际数据，本仓页面测试不能证明会话安全。",
+    "checkers": [
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（localStorage.setItem 令牌类键名；诊断消息带规则 ID）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "unit-test-ts",
+          "node-js-scripts",
+          "react-tsx",
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "tests/unit/contracts.test.ts",
+          "scripts/generate.mjs",
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-sec-004-token-storage.ts",
+      "fixtures/lint/violations/fe-sec-004-token-storage.ts"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs"
+    ],
     "manualReviewPoints": [
       "逐项核对 Cookie 属性：Secure、HttpOnly、SameSite 取值判据、__Host- 前缀条件、Path/Domain 最小作用范围、过期与登录/提权轮换、注销服务端失效",
       "核对 CSRF 最低组合：令牌绑定会话并在每个状态改变请求校验，Origin/Referer/Fetch Metadata 缺失或不符时对 Cookie 鉴权写请求 fail closed，GET 不改状态",

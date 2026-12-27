@@ -11,7 +11,7 @@
 | TypeScript                            | `6.0.3`                                 | Apache-2.0       | 匹配 `typescript-eslint@8.76.0`（`<6.1`）及 Angular 22（`>=6.0 <6.1`）；本阶段不升 7.x |
 | ESLint                                | `10.17.0`                               | MIT              | Flat Config，覆盖 JS/MJS、TS（type-checked）、React `.tsx` 与 Vue `.vue`               |
 | typescript-eslint                     | `8.76.0`                                | MIT              | 类型感知规则绑定 `tsconfig.app.json` / `tsconfig.node.json` / `tsconfig.fixtures.json` |
-| eslint-plugin-react-hooks             | `7.1.1`                                 | MIT              | 原生支持 ESLint 10，检查 `FE-REACT-002` 与 `FE-REACT-003`                              |
+| eslint-plugin-react-hooks             | `7.1.1`                                 | MIT              | 原生支持 ESLint 10，检查 `FE-REACT-002` 与 `FE-REACT-007`                              |
 | eslint-plugin-vue + vue-eslint-parser | `10.13.0` / `10.5.1`                    | MIT              | 原生支持 ESLint 10，检查 `FE-VUE-001`                                                  |
 | Stylelint                             | `18.2.0`                                | MIT              | 检查 `FE-CSS-001` 与 `FE-CSS-002` 及基础样式质量规则                                   |
 | Prettier                              | `3.10.3`                                | MIT              | 独占全仓排版，通过 `eslint-config-prettier` 消除冲突                                   |

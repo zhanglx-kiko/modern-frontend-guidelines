@@ -1,0 +1,4 @@
+/* 故意违规夹具：四层复合选择器与 DOM 结构强绑定，改版即失效（FE-CSS-008，warn） */
+.page .rule-list .rule-card .rule-title {
+  font-weight: 600;
+}

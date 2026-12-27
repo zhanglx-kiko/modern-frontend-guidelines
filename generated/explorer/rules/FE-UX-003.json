@@ -87,6 +87,7 @@
   ],
   "relatedRules": [
     "FE-A11Y-006",
+    "FE-HTML-002",
     "FE-UX-006",
     "FE-AGT-003"
   ]

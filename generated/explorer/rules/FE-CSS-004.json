@@ -38,14 +38,14 @@
     "rationale": "桌面两列各占 50% 再加间距，合计就可能超出容器。两个文件前 30 个字相同，单行末尾截断会让用户在删除前无法辨认版本。",
     "compliantExamples": "```css\n.attachments {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));\n  gap: 1rem;\n}\n.attachment,\n.attachment__name {\n  min-inline-size: 0;\n  overflow-wrap: anywhere;\n}\n.attachment__actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.5rem;\n}\n.attachment__actions > button {\n  max-inline-size: 100%;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n```",
     "nonCompliantExamples": "```css\n.attachments {\n  display: grid;\n  grid-template-columns: 50% 50%;\n  gap: 1rem;\n  overflow: hidden;\n}\n.attachment__name {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n} /* 缺少查看完整名称的途径 */\n```",
-    "exceptionsDetail": "上下顺排的简单文档可以直接使用普通流。需要二维关系的数据表按 FE-CSS-002 保留局部滚动，避免强行折行破坏对应关系。",
+    "exceptionsDetail": "上下顺排的简单文档可以直接使用普通流。需要二维关系的数据表按 FE-A11Y-003 保留局部滚动，避免强行折行破坏对应关系。",
     "verificationBoundary": "并列两个只有尾号不同的文件，换成两倍长度的按钮译文。从宽屏连续缩到 320 CSS 像素，确认能分辨并打开正确文件。\n\n本仓样板的宽度断言不能证明其他页面信息完整，需要人工检查。"
   },
   "exceptions": {
     "allowed": true,
     "summary": "上下顺排的简单文档可以直接使用普通流。",
     "conditions": [
-      "需要二维关系的数据表按 FE-CSS-002 保留局部滚动，避免强行折行破坏对应关系。"
+      "需要二维关系的数据表按 FE-A11Y-003 保留局部滚动，避免强行折行破坏对应关系。"
     ],
     "approvalAndVerification": "用业务最长样本验证临界宽度前后状态。"
   },

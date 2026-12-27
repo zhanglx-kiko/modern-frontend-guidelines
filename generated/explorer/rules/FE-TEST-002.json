@@ -70,11 +70,13 @@
         "requireTypeInfo": false,
         "targetScopes": [
           "unit-test-ts",
-          "node-js-scripts"
+          "node-js-scripts",
+          "vue-sfc"
         ],
         "targetPaths": [
           "tests/unit/contracts.test.ts",
-          "scripts/generate.mjs"
+          "scripts/generate.mjs",
+          "examples/vue-nuxt/app/app.vue"
         ]
       }
     ],

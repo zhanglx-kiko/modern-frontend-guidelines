@@ -43,7 +43,7 @@
     "compliantExamples": "附件备注属于行实例。预览器只在换附件时重建，并在销毁时释放由它创建的对象 URL。\n\n```svelte\n{#each files as file (file.id)}\n  <AttachmentNote {file} />\n{/each}\n\n{#if selected}\n  {#key selected.id}\n    <Preview file={selected} />\n  {/key}\n{/if}\n```",
     "nonCompliantExamples": "```svelte\n{#key selected?.id}\n  {#each files as file}\n    <AttachmentNote {file} />\n  {/each}\n{/key}\n```",
     "exceptionsDetail": "没有局部状态的重复占位元素可以使用无键循环。预览器能根据新属性正确更新并清理旧资源时，可直接复用实例。",
-    "verificationBoundary": "编辑 A 的备注，重排后替换为相同 ID 的新对象，再从 A 切换预览到 B。核对备注仍属 A，行未重新挂载，旧预览器释放一次。若只改附件名称，预览器不应重新创建。需在实际组件中记录实例与资源。"
+    "verificationBoundary": "编辑 A 的备注，重排后替换为相同 ID 的新对象，再从 A 切换预览到 B。核对备注仍属 A，行未重新挂载，旧预览器释放一次。若只改附件名称，预览器不应重新创建。需在实际组件中记录实例与资源。`svelte/require-each-key`（子项目配置）静态查 `each` 缺键，正反例夹具在 `fixtures/lint/`。"
   },
   "exceptions": {
     "allowed": true,
@@ -55,13 +55,34 @@
   },
   "verification": {
     "methods": [
+      "static",
       "manual"
     ],
-    "coverage": "manual-only",
-    "coverageSummary": "样板只覆盖带键清单，未验证预览器重建及行内草稿保留。",
-    "checkers": [],
-    "fixtures": [],
-    "tests": [],
+    "coverage": "partial",
+    "coverageSummary": "svelte/require-each-key（examples/svelte-kit 子项目配置，recommended 内显式登记）查 each 缺键；键用得对不对、预览器重建与行内草稿保留仍靠评审与测试，样板只覆盖带键清单。",
+    "checkers": [
+      {
+        "tool": "eslint-plugin-svelte",
+        "ruleKey": "svelte/require-each-key",
+        "configRef": "examples/svelte-kit/eslint.config.mjs",
+        "optionsSummary": "'error'（examples/svelte-kit 子项目配置，recommended 内显式登记）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "svelte-sfc"
+        ],
+        "targetPaths": [
+          "examples/svelte-kit/src/routes/+page.svelte"
+        ]
+      }
+    ],
+    "fixtures": [
+      "fixtures/lint/compliant/fe-svelte-003-each-key.svelte",
+      "fixtures/lint/violations/fe-svelte-003-each-key.svelte"
+    ],
+    "tests": [
+      "scripts/verify-fixtures.mjs"
+    ],
     "manualReviewPoints": [
       "预览目标改变时，哪些组件应释放资源？哪些输入必须保留？"
     ]

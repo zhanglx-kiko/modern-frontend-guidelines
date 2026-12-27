@@ -87,7 +87,9 @@
   ],
   "relatedRules": [
     "FE-CSS-003",
+    "FE-CSS-008",
     "FE-A11Y-001",
-    "FE-A11Y-003"
+    "FE-A11Y-003",
+    "FE-A11Y-009"
   ]
 }

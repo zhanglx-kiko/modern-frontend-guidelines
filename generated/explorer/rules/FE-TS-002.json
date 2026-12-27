@@ -42,16 +42,16 @@
     "rationale": "- **`any` 的传染性失明**：与安全顶层类型 `unknown` 不同，`any` 会同时关闭入参与出参的双向类型检查，并沿着函数返回值和解构赋值默默传染至下游模块，使本可在编译期暴露的字段更名、空引用与参数错序沦为线上 `TypeError: Cannot read properties of undefined`。\n- **脆弱的多布尔状态包**：若用 `{ isLoading: boolean; error?: string; data?: Rule }` 建模状态，类型系统允许同时出现 `isLoading: true`、`error: '超时'` 与 `data: oldRule` 的矛盾组合，渲染层只能靠层层防御性 `if` 猜状态；改用可辨识联合后，非法状态在类型层面即不可构造。\n- **伪安全类型断言**：将 `const data: any = JSON.parse(raw)` 仅改为 `const data = JSON.parse(raw) as UserProfile` 虽能逃过 `no-explicit-any`，但外部缺失字段时依旧会在运行期崩溃。",
     "compliantExamples": "```ts\nexport type SyncMessage =\n  | { readonly kind: 'rule-updated'; readonly ruleId: string; readonly version: number }\n  | { readonly kind: 'sync-failed'; readonly retryable: boolean; readonly reason: string };\n\nfunction isRecord(value: unknown): value is Record<string, unknown> {\n  return typeof value === 'object' && value !== null && !Array.isArray(value);\n}\n\nexport function parseSyncMessage(payload: unknown): SyncMessage | null {\n  if (!isRecord(payload) || typeof payload.kind !== 'string') {\n    return null;\n  }\n\n  if (\n    payload.kind === 'rule-updated' &&\n    typeof payload.ruleId === 'string' &&\n    payload.ruleId.trim().length > 0 &&\n    typeof payload.version === 'number' &&\n    Number.isInteger(payload.version) &&\n    payload.version >= 1\n  ) {\n    return {\n      kind: 'rule-updated',\n      ruleId: payload.ruleId,\n      version: payload.version\n    };\n  }\n\n  if (\n    payload.kind === 'sync-failed' &&\n    typeof payload.retryable === 'boolean' &&\n    typeof payload.reason === 'string'\n  ) {\n    return {\n      kind: 'sync-failed',\n      retryable: payload.retryable,\n      reason: payload.reason\n    };\n  }\n\n  return null;\n}\n\nfunction assertNever(_unexpected: never): never {\n  throw new Error('未处理的同步消息分支');\n}\n\nexport function describeSyncMessage(message: SyncMessage): string {\n  switch (message.kind) {\n    case 'rule-updated':\n      return `规则 ${message.ruleId} 已更新至 v${message.version}`;\n    case 'sync-failed':\n      return message.retryable\n        ? `同步失败（可重试）：${message.reason}`\n        : `同步失败：${message.reason}`;\n    default:\n      return assertNever(message);\n  }\n}\n```",
     "nonCompliantExamples": "```ts\n// 违规一：显式 any 关闭全部类型检查，字段拼写错误与空值访问在编译期完全静默\nexport function handleSyncMessageBad(payload: any): string {\n  if (payload.kind === 'rule-updated') {\n    return `规则 ${payload.ruleId.toUpperCase()} 版本 ${payload.verison}`;\n  }\n  return payload.reason.trim();\n}\n\n// 违规二：用无校验 as 断言假装替代 any，编译擦除后对畸形输入同样在运行期崩溃\nexport function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; ruleId: string } {\n  return JSON.parse(raw) as { kind: 'rule-updated'; ruleId: string };\n}\n```",
-    "exceptionsDetail": "- 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。checker 是覆盖全部 TS 源码的 `no-explicit-any: 'error'`，豁免处须带理由写 `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <原因与退出条件>` 登记，不得整文件关闭。\n- 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-002`）与单元测试兜底。",
-    "verificationBoundary": "先给 `SyncMessage` 增加第三个变体，漏写分支时应在 `assertNever(message)` 处报类型错误。再从网络输入加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。\n\n- **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`，并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径内存探针持续验证。\n- **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。\n- **单元测试（`unit`）**：`tests/unit/contracts.test.ts` 对外部 `unknown` 载荷的运行期收窄解析器进行正向与畸形边界输入测试，证明运行期类型守卫真实有效。\n- **人工评审边界（`manual`）**：自定义类型谓词 `value is T` 内部逻辑的严密性、双重断言绕过检查与可辨识联合的状态建模质量，仍须由单元测试与人工评审持续把关。"
+    "exceptionsDetail": "- 极少数底层类型工具或无类型第三方库声明适配层若因函数参数逆变或条件类型推导限制确实无法用 `unknown` 表达，可在独立隔离的适配模块中局部豁免，并附带解释注释，但对外导出类型严禁暴露 `any`。checker 是覆盖全部 TS 源码的 `no-explicit-any: 'error'`，豁免处须带理由写 `eslint-disable-next-line @typescript-eslint/no-explicit-any -- <原因与退出条件>` 登记，不得整文件关闭。\n- 纯 JavaScript 文件不具备 TypeScript 静态类型检查，应通过运行期防御性校验（`FE-API-001`、`FE-JS-008`）与单元测试兜底。",
+    "verificationBoundary": "先给 `SyncMessage` 增加第三个变体，漏写分支时应在 `assertNever(message)` 处报类型错误。再从网络输入加入未知标签、缺字段、数组中的坏项及合法的零值。前几项应进入协议错误分支并保留诊断位置，最后一项正常显示。类型谓词声明本身无法证明函数体正确。\n\n- **静态检查（`static`）**：本仓在 `eslint.config.mjs` 显式启用 `@typescript-eslint/no-explicit-any: 'error'`（含 `as any`）、双重断言选择器（只开应用源码）、`ban-ts-comment`、`switch-exhaustiveness-check`（只开应用源码）与 `no-unsafe-*` 五键 `warn`（只开应用源码），并通过 `fixtures/lint/` 正反例夹具及 `scripts/verify-fixtures.mjs` 生产路径核对持续验证。\n- **类型检查（`type`）**：本仓 `tsconfig.app.json`、`tsconfig.node.json` 与 `tsconfig.fixtures.json` 均启用 `strict: true`（包含 `noImplicitAny` 与 `useUnknownInCatchVariables`），编译期阻止隐式 `any` 及未收窄的 `unknown` 属性访问。\n- **单元测试（`unit`）**：`tests/unit/contracts.test.ts` 对外部 `unknown` 载荷的运行期收窄解析器进行正向与畸形边界输入测试，证明运行期类型守卫真实有效。\n- **人工评审边界（`manual`）**：自定义类型谓词 `value is T` 内部逻辑的严密性、可辨识联合的状态建模质量与 `no-unsafe-*` warn 命中是否真缺陷，仍须由单元测试与人工评审持续把关。"
   },
   "exceptions": {
     "allowed": true,
-    "summary": "业务代码中禁止显式 any 逃逸类型检查；仅在极少数无法用 unknown 或受约束泛型表达的底层类型擦除适配层或第三方无类型库声明补丁中允许局部隔离豁免，且不得泄露至公开 API。",
+    "summary": "禁止显式 any 逃逸；仅底层类型擦除适配层或无类型库补丁可局部隔离豁免，不得泄露至公开 API。",
     "conditions": [
       "底层泛型高阶函数或第三方无类型 JS 库补丁确因逆变/条件类型擦除限制而无法用 unknown 或 never[] 表达时，允许在独立隔离的适配文件中局部使用，并紧邻说明原因及退出条件",
       "隔离适配层对外暴露的函数签名、返回值与领域模型仍须收敛为精确类型或 unknown，严禁向业务模块透传 any",
-      "checker 为 no-explicit-any: error 且覆盖全部 TS 源码，豁免处须带理由写 eslint-disable-next-line 登记，不得整文件关闭"
+      "豁免处须带理由写 eslint-disable-next-line 登记，不得整文件关闭 checker"
     ],
     "approvalAndVerification": "局部底层豁免须经人工代码评审批准，并通过 tsc --noEmit 与边界输入单元测试验证外部异常数据不会击穿适配层。"
   },
@@ -63,7 +63,7 @@
       "manual"
     ],
     "coverage": "partial",
-    "coverageSummary": "typescript-eslint 8.76.0 的 @typescript-eslint/no-explicit-any（static）拦截显式 any 注解，已绑定正反例夹具与生产配置探针；TypeScript strict（type）拦截隐式 any 并要求消费 unknown 前收窄；单元测试（tests/unit/contracts.test.ts，unit）验证外部 unknown 载荷的运行期收窄；双重断言绕过与可辨识联合建模完整性仍须人工评审（manual）。",
+    "coverageSummary": "no-explicit-any 拦截显式 any（含 as any）；选择器查双重断言 as unknown as X（只开应用源码，测试块 off）；ban-ts-comment 查 @ts-ignore/@ts-nocheck（带说明的 @ts-expect-error 放行，覆盖 TS/TSX/Vue script）；switch-exhaustiveness-check 只开应用源码查可辨识联合 switch 漏分支；no-unsafe-* 五键 warn 只开应用源码提醒 any 扩散（赋值/调用/成员访问/传参/返回）。隐式 any 与 unknown 收窄靠 strict 与单测；可辨识联合建模完整性、warn 命中是否真缺陷仍靠评审。",
     "checkers": [
       {
         "tool": "typescript-eslint",
@@ -80,20 +80,179 @@
           "examples/rule-explorer/src/contracts.ts",
           "tests/unit/contracts.test.ts"
         ]
+      },
+      {
+        "tool": "ESLint",
+        "ruleKey": "no-restricted-syntax",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 选择器切片（双重断言 TSAsExpression 嵌套；只开应用源码，测试块 off）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "react-tsx",
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
+      },
+      {
+        "tool": "typescript-eslint",
+        "ruleKey": "@typescript-eslint/ban-ts-comment",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 默认配置（@ts-expect-error 须带说明；覆盖 TS/TSX/Vue script 与夹具）",
+        "severity": "error",
+        "requireTypeInfo": false,
+        "targetScopes": [
+          "app-ts",
+          "unit-test-ts",
+          "react-tsx",
+          "vue-sfc"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts",
+          "tests/unit/contracts.test.ts",
+          "examples/react-next/src/components/RuleChecklistClient.tsx",
+          "examples/vue-nuxt/app/app.vue"
+        ]
+      },
+      {
+        "tool": "typescript-eslint",
+        "ruleKey": "@typescript-eslint/switch-exhaustiveness-check",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'error' 默认配置（只开应用源码与夹具，测试块 off）",
+        "severity": "error",
+        "requireTypeInfo": true,
+        "targetScopes": [
+          "app-ts"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
+      },
+      {
+        "tool": "typescript-eslint",
+        "ruleKey": "@typescript-eslint/no-unsafe-assignment",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'warn'（只开应用源码与夹具，测试块 off；warn 不拦 CI，靠评审确认）",
+        "severity": "warn",
+        "requireTypeInfo": true,
+        "targetScopes": [
+          "app-ts"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
+      },
+      {
+        "tool": "typescript-eslint",
+        "ruleKey": "@typescript-eslint/no-unsafe-call",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'warn'（只开应用源码与夹具，测试块 off；warn 不拦 CI，靠评审确认）",
+        "severity": "warn",
+        "requireTypeInfo": true,
+        "targetScopes": [
+          "app-ts"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
+      },
+      {
+        "tool": "typescript-eslint",
+        "ruleKey": "@typescript-eslint/no-unsafe-member-access",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'warn'（只开应用源码与夹具，测试块 off；warn 不拦 CI，靠评审确认）",
+        "severity": "warn",
+        "requireTypeInfo": true,
+        "targetScopes": [
+          "app-ts"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
+      },
+      {
+        "tool": "typescript-eslint",
+        "ruleKey": "@typescript-eslint/no-unsafe-argument",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'warn'（只开应用源码与夹具，测试块 off；warn 不拦 CI，靠评审确认）",
+        "severity": "warn",
+        "requireTypeInfo": true,
+        "targetScopes": [
+          "app-ts"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
+      },
+      {
+        "tool": "typescript-eslint",
+        "ruleKey": "@typescript-eslint/no-unsafe-return",
+        "configRef": "eslint.config.mjs",
+        "optionsSummary": "'warn'（只开应用源码与夹具，测试块 off；warn 不拦 CI，靠评审确认）",
+        "severity": "warn",
+        "requireTypeInfo": true,
+        "targetScopes": [
+          "app-ts"
+        ],
+        "targetPaths": [
+          "examples/rule-explorer/src/controller.ts"
+        ],
+        "excludedScopes": [
+          "unit-test-ts"
+        ]
       }
     ],
     "fixtures": [
       "fixtures/lint/compliant/fe-ts-002-unknown-narrowing.ts",
-      "fixtures/lint/violations/fe-ts-002-explicit-any.ts"
+      "fixtures/lint/violations/fe-ts-002-explicit-any.ts",
+      "fixtures/lint/compliant/fe-ts-002-double-assertion.ts",
+      "fixtures/lint/violations/fe-ts-002-double-assertion.ts",
+      "fixtures/lint/compliant/fe-ts-002-ban-ts-comment.ts",
+      "fixtures/lint/violations/fe-ts-002-ban-ts-comment.ts",
+      "fixtures/lint/compliant/fe-ts-002-switch-exhaustiveness.ts",
+      "fixtures/lint/violations/fe-ts-002-switch-exhaustiveness.ts",
+      "fixtures/lint/compliant/fe-ts-002-unsafe-assignment.ts",
+      "fixtures/lint/violations/fe-ts-002-unsafe-assignment.ts",
+      "fixtures/lint/compliant/fe-ts-002-unsafe-call.ts",
+      "fixtures/lint/violations/fe-ts-002-unsafe-call.ts",
+      "fixtures/lint/compliant/fe-ts-002-unsafe-member-access.ts",
+      "fixtures/lint/violations/fe-ts-002-unsafe-member-access.ts",
+      "fixtures/lint/compliant/fe-ts-002-unsafe-argument.ts",
+      "fixtures/lint/violations/fe-ts-002-unsafe-argument.ts",
+      "fixtures/lint/compliant/fe-ts-002-unsafe-return.ts",
+      "fixtures/lint/violations/fe-ts-002-unsafe-return.ts"
     ],
     "tests": [
       "scripts/verify-fixtures.mjs",
       "tests/unit/contracts.test.ts"
     ],
     "manualReviewPoints": [
-      "核查业务源码、API 解析与测试断言中是否出现显式 any、Record<string, any> 或未经运行期校验的 as unknown as Target 双重断言",
-      "核查 JSON.parse、postMessage、localStorage、URL 参数与 catch (error: unknown) 边界是否统一以 unknown 进入并经运行期类型守卫收窄",
-      "核查自定义类型谓词（value is T）内部是否确实逐项校验了必填字段类型，未仅靠宽松 truthy 判断放行畸形对象",
+      "核查显式 any 与未经运行期校验的双重断言（checker 已拦，豁免须登记）",
+      "核查 JSON.parse、postMessage、localStorage、URL 参数与 catch 边界是否以 unknown 进入并收窄",
+      "核查类型谓词（value is T）内部是否逐项校验必填字段，未靠 truthy 放行畸形对象",
       "核查互斥业务状态（加载中/成功/失败、不同事件类型）是否采用带字面量判别字段的可辨识联合并配合 never 穷尽检查"
     ]
   },

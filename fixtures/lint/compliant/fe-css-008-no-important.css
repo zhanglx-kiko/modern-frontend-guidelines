@@ -1,0 +1,4 @@
+/* FE-CSS-008 合规：靠级联层与选择器顺序解决覆盖，不用 !important。 */
+.rule-card {
+  color: #1f2328;
+}
