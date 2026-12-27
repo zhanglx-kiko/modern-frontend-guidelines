@@ -235,7 +235,7 @@ export async function fetchRuleDetailChecked(
   const payload = await fetchJsonChecked(
     fetchImpl,
     url,
-    { signal, cache: 'no-store' },
+    { ...(signal !== undefined ? { signal } : {}), cache: 'no-store' },
     expectedRuleId,
     timeoutMs
   );
@@ -273,7 +273,7 @@ export function createHttpRuleDataLoader(
       const payload = await fetchJsonChecked(
         fetchImpl,
         resolveEndpointUrl(basePath, 'index.json'),
-        { signal, cache: 'no-store' },
+        { ...(signal !== undefined ? { signal } : {}), cache: 'no-store' },
         undefined,
         timeoutMs
       );

@@ -191,7 +191,9 @@
         "表单提交",
         "意外提交",
         "Auto状态",
-        "非提交按钮"
+        "非提交按钮",
+        "按钮提交了表单",
+        "点按钮却提交"
       ],
       "keywordsEn": [
         "button type",
@@ -299,7 +301,9 @@
         "图片链接",
         "图表",
         "视频字幕",
-        "音频文字稿"
+        "音频文字稿",
+        "替代文字",
+        "读屏读不出"
       ],
       "keywordsEn": [
         "alt text",
@@ -519,7 +523,10 @@
         "层叠上下文",
         "弹层被裁剪",
         "定位",
-        "层级"
+        "层级",
+        "被裁掉",
+        "下拉被挡住",
+        "菜单看不见"
       ],
       "keywordsEn": [
         "stacking context",
@@ -780,7 +787,9 @@
         "大整数",
         "舍入",
         "分转元",
-        "订单号"
+        "订单号",
+        "金额计算",
+        "浮点数金额"
       ],
       "keywordsEn": [
         "currency precision",
@@ -884,7 +893,8 @@
         "eqeqeq",
         "隐式类型转换",
         "判空",
-        "document.all"
+        "document.all",
+        "宽松相等"
       ],
       "keywordsEn": [
         "strict equality",
@@ -900,7 +910,7 @@
       "compactId": "fejs009",
       "titleZh": "按业务语义选择 Promise 并发组合并显式处理每项拒绝",
       "titleEn": "Choose Promise concurrency combinators by business semantics and handle every rejection explicitly",
-      "summaryEn": "Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.",
+      "summaryEn": "Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable. Never pass an async executor to new Promise.",
       "level": "强制",
       "chapter": "04",
       "chapterTitleZh": "JavaScript 现代语法与运行机制",
@@ -918,7 +928,8 @@
         "Promise.all",
         "Promise.allSettled",
         "并发拒绝处理",
-        "部分成功"
+        "部分成功",
+        "并发请求一个失败"
       ],
       "keywordsEn": [
         "promise concurrency",
@@ -1282,7 +1293,9 @@
         "回滚覆盖",
         "结果未知",
         "失败恢复",
-        "并发写入"
+        "并发写入",
+        "点赞撤回",
+        "失败撤回"
       ],
       "keywordsEn": [
         "optimistic update",
@@ -1778,7 +1791,9 @@
         "DestroyRef",
         "takeUntilDestroyed",
         "依赖注入上下文",
-        "订阅泄漏防护"
+        "订阅泄漏防护",
+        "没退订",
+        "订阅没取消"
       ],
       "keywordsEn": [
         "DestroyRef",
@@ -1932,7 +1947,9 @@
         "$derived纯净派生",
         "禁止混用$:",
         "存量迁移边界",
-        "state_unsafe_mutation"
+        "state_unsafe_mutation",
+        "混着用",
+        "旧写法"
       ],
       "keywordsEn": [
         "svelte 5 runes",
@@ -2319,7 +2336,10 @@
         "水合一致性",
         "Hydration Mismatch",
         "确定性渲染",
-        "首屏确定性"
+        "首屏确定性",
+        "水合不一致",
+        "水合错误",
+        "水合报错"
       ],
       "keywordsEn": [
         "hydration mismatch",
@@ -2691,7 +2711,9 @@
         "旧结果覆盖",
         "旧数据覆盖新数据",
         "搜索结果串了",
-        "迟到响应"
+        "迟到响应",
+        "旧结果覆盖新结果",
+        "快速打字"
       ],
       "keywordsEn": [
         "race condition",
@@ -3080,7 +3102,9 @@
         "业务表单",
         "表单报错",
         "填错了不知道哪错",
-        "提交按钮没反应"
+        "提交按钮没反应",
+        "只变红",
+        "没有文字说明"
       ],
       "keywordsEn": [
         "form validation",
@@ -3181,7 +3205,9 @@
         "列表稳定身份",
         "跨页全选",
         "勾选错位",
-        "批量操作"
+        "批量操作",
+        "勾选后翻页",
+        "批量删除范围"
       ],
       "keywordsEn": [
         "bulk selection",
@@ -3502,7 +3528,9 @@
         "输入卡顿",
         "列表卡顿",
         "滚动卡顿",
-        "点击没反应"
+        "点击没反应",
+        "列表滚动卡",
+        "一万条"
       ],
       "keywordsEn": [
         "long task",
@@ -3642,7 +3670,9 @@
         "登录回跳",
         "开放重定向",
         "外链",
-        "白名单"
+        "白名单",
+        "外站地址",
+        "被带走"
       ],
       "keywordsEn": [
         "return URL",
@@ -3799,7 +3829,8 @@
         "外部链接",
         "target _blank",
         "window.open",
-        "反向标签页劫持"
+        "反向标签页劫持",
+        "外链新窗口"
       ],
       "keywordsEn": [
         "noopener noreferrer",
@@ -3831,7 +3862,10 @@
         "错误上报脱敏",
         "Authorization脱敏",
         "凭据保护",
-        "遥测边界"
+        "遥测边界",
+        "token打到日志",
+        "token打出来",
+        "日志里有token"
       ],
       "keywordsEn": [
         "log redaction",
@@ -4524,7 +4558,8 @@
         "只维护当前基线",
         "删除旧版兼容",
         "破坏性调整",
-        "数据可舍弃"
+        "数据可舍弃",
+        "还没上线删兼容"
       ],
       "keywordsEn": [
         "not yet in production",

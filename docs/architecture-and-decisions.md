@@ -23,7 +23,7 @@
 ### ADR-03：原生 TypeScript `Rule Explorer` 作为核心参考样板
 
 - **背景**：核心规范体系需要一个零框架依赖、可直接验证 JSON Schema 契约、Unicode 码点校验、过期异步令牌、URL 历史回退、320px 响应式重排与键盘焦点恢复的参考实现。
-- **决策**：采用原生 TypeScript + HTML + CSS + Vite 8（`examples/rule-explorer/`），通过 `publicDir: generated/explorer` 直接托管真实派生索引与 127 份详情 JSON。
+- **决策**：采用原生 TypeScript + HTML + CSS + Vite 8（`examples/rule-explorer/`），通过 `publicDir: generated/explorer` 直接托管真实派生索引与 138 份详情 JSON。
 
 ### ADR-04（P1 历史决策）与 ADR-05（P2–P4 演进）：根仓与多框架/文档站采用显式独立锁文件隔离
 

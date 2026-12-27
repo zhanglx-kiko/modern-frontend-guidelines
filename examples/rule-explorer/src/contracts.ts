@@ -352,7 +352,7 @@ function assertStringArray(
     minLength?: number;
     allowedValues?: ReadonlySet<string>;
     unique?: boolean;
-    targetId?: string;
+    targetId?: string | undefined;
   } = {}
 ): string[] {
   if (!Array.isArray(value) || value.length < minLength) {

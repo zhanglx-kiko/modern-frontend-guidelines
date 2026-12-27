@@ -5,15 +5,18 @@ import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
+import noBlankWithoutRel from './scripts/eslint-rules/no-blank-without-rel.mjs';
 import noAnonymousLongLivedListener from './scripts/eslint-rules/no-anonymous-longlived-listener.mjs';
 import noIndexKey from './scripts/eslint-rules/no-index-key.mjs';
 
 // 本地插件：选择器表达不了的切片写小规则——FE-PERF-003 匿名长生命周期监听
-// （要看第三个参数）、FE-CMP-003 下标作 key（要认 map 第二参，warn 级）。
+// （要看第三个参数）、FE-CMP-003 下标作 key（要认 map 第二参，warn 级）、
+// FE-SEC-008 _blank 缺 rel（【推荐】级须 warn，选择器只能 error 故写小规则）。
 const lingxiaoPlugin = {
   rules: {
     'no-anonymous-longlived-listener': noAnonymousLongLivedListener,
-    'no-index-key': noIndexKey
+    'no-index-key': noIndexKey,
+    'no-blank-without-rel': noBlankWithoutRel
   }
 };
 
@@ -55,17 +58,6 @@ const restrictedSyntaxSelectors = [
       "MemberExpression[object.property.name='env'][property.value=/^(VITE|NEXT_PUBLIC|NUXT_PUBLIC|PUBLIC)_.*(SECRET|PRIVATE|PASSWORD|TOKEN)/]",
     message:
       'FE-SEC-002: 公开前缀环境变量会下发浏览器，名字里带 SECRET/PRIVATE/PASSWORD/TOKEN 的值不得放这里。'
-  },
-  // FE-SEC-008 target="_blank" 须 rel 同时含 noopener 与 noreferrer（缺哪个报哪个）
-  {
-    selector:
-      "JSXOpeningElement[name.name='a']:has(JSXAttribute[name.name='target'][value.value='_blank']):not(:has(JSXSpreadAttribute)):not(:has(JSXAttribute[name.name='rel'][value.value=/noopener/]))",
-    message: 'FE-SEC-008: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noopener）。'
-  },
-  {
-    selector:
-      "JSXOpeningElement[name.name='a']:has(JSXAttribute[name.name='target'][value.value='_blank']):not(:has(JSXSpreadAttribute)):not(:has(JSXAttribute[name.name='rel'][value.value=/noreferrer/]))",
-    message: 'FE-SEC-008: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noreferrer）。'
   },
   // FE-JS-002 静默吞错切片：.catch(() => {}) / .catch(() => null)（空 catch 块由 no-empty 管）
   {
@@ -235,6 +227,8 @@ const sliceRules = {
   'lingxiao/no-anonymous-longlived-listener': 'error',
   // FE-CMP-003 下标作 key（warn：固定静态列表未必错，靠评审确认）
   'lingxiao/no-index-key': 'warn',
+  // FE-SEC-008 _blank 缺 rel（warn：本条【推荐】级，不拦 CI，靠评审确认）
+  'lingxiao/no-blank-without-rel': 'warn',
   // FE-SEC-001 eval 族（no-script-url 与 javascript: href 选择器双报，不启用）
   'no-eval': 'error',
   'no-implied-eval': 'error',
@@ -544,7 +538,7 @@ export function createEslintConfig({ includeViolations = false } = {}) {
         // 正式手册规则映射：FE-REACT-002
         'react-hooks/rules-of-hooks': 'error',
         // 正式手册规则映射：FE-REACT-007
-        'react-hooks/exhaustive-deps': 'warn',
+        'react-hooks/exhaustive-deps': 'error',
         // 正式手册规则映射：FE-REACT-001 渲染纯度族
         'react-hooks/purity': 'error',
         'react-hooks/immutability': 'error',
@@ -596,7 +590,7 @@ export function createEslintConfig({ includeViolations = false } = {}) {
         'vue/html-button-has-type': 'error',
         'vue/no-v-html': 'error',
         'vue/require-v-for-key': 'error',
-        'vue/no-template-target-blank': 'error',
+        'vue/no-template-target-blank': 'warn',
         // 正式手册规则映射：FE-HTML-004 Vue 模板 img 缺 alt（:alt 与 v-bind 展开放行）
         'vue/no-restricted-syntax': [
           'error',

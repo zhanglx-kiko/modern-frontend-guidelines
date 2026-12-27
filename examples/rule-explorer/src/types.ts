@@ -46,8 +46,8 @@ export interface RuleScope {
   readonly hosts: readonly string[];
   readonly phases: readonly string[];
   readonly languages: readonly string[];
-  readonly languageVersion?: string;
-  readonly browserBaseline?: string;
+  readonly languageVersion?: string | undefined;
+  readonly browserBaseline?: string | undefined;
   readonly frameworks: readonly FrameworkScopeItem[];
   readonly metaFrameworks: readonly FrameworkScopeItem[];
   readonly scenarios: readonly string[];
@@ -143,13 +143,13 @@ export type DataErrorKind =
 
 export class RuleDataError extends Error {
   public readonly kind: DataErrorKind;
-  public readonly httpStatus?: number;
-  public readonly targetId?: string;
+  public readonly httpStatus?: number | undefined;
+  public readonly targetId?: string | undefined;
 
   public constructor(
     kind: DataErrorKind,
     message: string,
-    options?: { httpStatus?: number; targetId?: string; cause?: unknown }
+    options?: { httpStatus?: number | undefined; targetId?: string | undefined; cause?: unknown }
   ) {
     super(message, options?.cause !== undefined ? { cause: options.cause } : undefined);
     this.name = 'RuleDataError';
@@ -162,8 +162,8 @@ export class RuleDataError extends Error {
 export interface ExplorerErrorState {
   readonly kind: DataErrorKind;
   readonly message: string;
-  readonly httpStatus?: number;
-  readonly targetId?: string;
+  readonly httpStatus?: number | undefined;
+  readonly targetId?: string | undefined;
 }
 
 export interface ExplorerState {

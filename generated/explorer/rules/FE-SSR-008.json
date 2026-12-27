@@ -60,7 +60,9 @@
     "coverageSummary": "时区/视口导致的水合错配无法仅靠单文件静态 linter 穷尽检测，须靠真实浏览器水合核验与人工评审；本仓三个隔离 SSR 样板通过 scripts/verify-examples.mjs 执行 Chromium 水合验收。",
     "checkers": [],
     "fixtures": [],
-    "tests": [],
+    "tests": [
+      "scripts/verify-examples.mjs"
+    ],
     "manualReviewPoints": [
       "核对组件首屏同步渲染路径中是否直接调用 Date.now()、Math.random() 或未显式固定 locale 与 timeZone 的日期/数字格式化方法",
       "核对首屏渲染分支是否以 typeof window !== undefined、window.innerWidth 或 localStorage 读取直接改变初始 DOM 结构或文本，导致水合错配",

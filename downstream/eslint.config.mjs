@@ -1,10 +1,10 @@
 // 下游配置包：复制本目录文件到业务项目根目录，按框架删减不需要的段（React/Vue/Angular/Svelte）。
 // 版本基线与手册一致：eslint 10.17 / typescript-eslint 8.76 / eslint-plugin-react-hooks 7.1 /
 // eslint-plugin-vue 10.13 / angular-eslint 22.8 / eslint-plugin-svelte 3.24。
-// 规则映射与根仓 eslint.config.mjs 同口径，覆盖 36 条正式规则（53 个检查器键，含子项目键）：
+// 规则映射与根仓 eslint.config.mjs 同口径，覆盖 36 条正式规则（54 个检查器键，含子项目键）：
 // FE-JS-001/002/005/006/008/009、FE-TS-001/002/003、FE-GEN-001（warn）、
-// FE-REACT-001/002/003（warn）/005/007（warn）、FE-VUE-001、FE-CMP-003（下标 key 为 warn）、
-// FE-HTML-001/002/004/005、FE-A11Y-001、FE-SEC-001/002/004/008、FE-API-002、
+// FE-REACT-001/002/003（warn）/005/007、FE-VUE-001、FE-CMP-003（下标 key 为 warn）、
+// FE-HTML-001/002/004/005、FE-A11Y-001、FE-SEC-001/002/004/008（warn）、FE-API-002、
 // FE-AGT-003、FE-TEST-002、FE-PERF-003、FE-SVELTE-003；FE-CSS-001/002/008（warn）在
 // stylelint.config.mjs，FE-ENG-001 用同目录脚本查：node check-engines-lockfile.mjs .
 // 只开应用源码、测试段关掉的：FE-TS-003、FE-PERF-003、双重断言选择器、eval 族、
@@ -18,6 +18,7 @@ import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
+import noBlankWithoutRel from './eslint-rules/no-blank-without-rel.mjs';
 import noAnonymousLongLivedListener from './eslint-rules/no-anonymous-longlived-listener.mjs';
 import noIndexKey from './eslint-rules/no-index-key.mjs';
 
@@ -27,11 +28,13 @@ const handbookRules = {
 };
 
 // 本地插件：选择器表达不了的切片写小规则——FE-PERF-003 匿名长生命周期监听
-// （要看第三个参数）、FE-CMP-003 下标作 key（要认 map 第二参，warn 级）。
+// （要看第三个参数）、FE-CMP-003 下标作 key（要认 map 第二参，warn 级）、
+// FE-SEC-008 _blank 缺 rel（【推荐】级须 warn，选择器只能 error 故写小规则）。
 const lingxiaoPlugin = {
   rules: {
     'no-anonymous-longlived-listener': noAnonymousLongLivedListener,
-    'no-index-key': noIndexKey
+    'no-index-key': noIndexKey,
+    'no-blank-without-rel': noBlankWithoutRel
   }
 };
 
@@ -73,17 +76,6 @@ const restrictedSyntaxSelectors = [
       "MemberExpression[object.property.name='env'][property.value=/^(VITE|NEXT_PUBLIC|NUXT_PUBLIC|PUBLIC)_.*(SECRET|PRIVATE|PASSWORD|TOKEN)/]",
     message:
       'FE-SEC-002: 公开前缀环境变量会下发浏览器，名字里带 SECRET/PRIVATE/PASSWORD/TOKEN 的值不得放这里。'
-  },
-  // FE-SEC-008 target="_blank" 须 rel 同时含 noopener 与 noreferrer（缺哪个报哪个）
-  {
-    selector:
-      "JSXOpeningElement[name.name='a']:has(JSXAttribute[name.name='target'][value.value='_blank']):not(:has(JSXSpreadAttribute)):not(:has(JSXAttribute[name.name='rel'][value.value=/noopener/]))",
-    message: 'FE-SEC-008: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noopener）。'
-  },
-  {
-    selector:
-      "JSXOpeningElement[name.name='a']:has(JSXAttribute[name.name='target'][value.value='_blank']):not(:has(JSXSpreadAttribute)):not(:has(JSXAttribute[name.name='rel'][value.value=/noreferrer/]))",
-    message: 'FE-SEC-008: target="_blank" 必须显式 rel="noopener noreferrer"（缺 noreferrer）。'
   },
   // FE-JS-002 静默吞错切片：.catch(() => {}) / .catch(() => null)（空 catch 块由 no-empty 管）
   {
@@ -253,6 +245,8 @@ const sliceRules = {
   'lingxiao/no-anonymous-longlived-listener': 'error',
   // FE-CMP-003 下标作 key（warn：固定静态列表未必错，靠评审确认）
   'lingxiao/no-index-key': 'warn',
+  // FE-SEC-008 _blank 缺 rel（warn：本条【推荐】级，不拦 CI，靠评审确认）
+  'lingxiao/no-blank-without-rel': 'warn',
   // FE-SEC-001 eval 族（no-script-url 与 javascript: href 选择器双报，不启用）
   'no-eval': 'error',
   'no-implied-eval': 'error',
@@ -378,7 +372,7 @@ export default [
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/exhaustive-deps': 'error',
       // FE-REACT-001 渲染纯度族 / FE-REACT-003 派生状态进 Effect（warn）
       'react-hooks/purity': 'error',
       'react-hooks/immutability': 'error',
@@ -412,7 +406,7 @@ export default [
       'vue/html-button-has-type': 'error',
       'vue/no-v-html': 'error',
       'vue/require-v-for-key': 'error',
-      'vue/no-template-target-blank': 'error',
+      'vue/no-template-target-blank': 'warn',
       // FE-HTML-004 Vue 模板 img 缺 alt（:alt 与 v-bind 展开放行）
       'vue/no-restricted-syntax': [
         'error',

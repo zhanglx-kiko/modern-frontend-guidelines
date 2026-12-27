@@ -381,7 +381,17 @@
       "tool": "eslint",
       "file": "fixtures/lint/compliant/fe-sec-008-blank-rel.tsx",
       "expectation": "compliant",
-      "expectedRule": "no-restricted-syntax",
+      "expectedRule": "lingxiao/no-blank-without-rel",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-008-dynamic-rel-compliant",
+      "ruleId": "FE-SEC-008",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-008-blank-dynamic-rel.tsx",
+      "expectation": "compliant",
+      "expectedRule": "lingxiao/no-blank-without-rel",
       "expectedCount": 0,
       "requireTypeInfo": false
     },
@@ -401,7 +411,7 @@
       "tool": "eslint",
       "file": "fixtures/lint/violations/fe-sec-008-blank-no-rel.tsx",
       "expectation": "violation",
-      "expectedRule": "no-restricted-syntax",
+      "expectedRule": "lingxiao/no-blank-without-rel",
       "expectedCount": 2,
       "requireTypeInfo": false
     },

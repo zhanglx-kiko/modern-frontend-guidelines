@@ -38,14 +38,14 @@
     "rationale": "- **作用域泄漏污染全局**：在局部业务样式中无约束改写全局裸元素（如 `button {}`），会让其他模块的按钮、链接一起变形，排查时还找不到来源；\n- **硬编码色值阻碍主题演进**：在几十个样式文件中散落 `#1f2328`、`#ffffff` 而未通过 W3C CSS Custom Properties（`--*`）抽离语义令牌，引入暗色模式或强制高对比度适配时不得不逐文件排查替换，极易遗漏对比度缺陷。",
     "compliantExamples": "```css\n/* 1. 令牌分层：基础色板与语义令牌解耦，暗色主题仅覆写语义层 */\n:root {\n  --palette-neutral-0: #ffffff;\n  --palette-neutral-100: #f6f8fa;\n  --palette-neutral-900: #1f2328;\n  --palette-blue-600: #0969da;\n\n  --color-surface: var(--palette-neutral-0);\n  --color-surface-muted: var(--palette-neutral-100);\n  --color-text-primary: var(--palette-neutral-900);\n  --color-focus-ring: var(--palette-blue-600);\n  --space-md: 1rem;\n  --radius-md: 0.5rem;\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n    /* 暗色也先建基础色板，语义令牌只做映射，别直接写死 hex */\n    --palette-neutral-950: #0d1117;\n    --palette-neutral-900-dark: #161b22;\n    --palette-neutral-100-dark: #e6edf3;\n    --palette-blue-400: #58a6ff;\n\n    --color-surface: var(--palette-neutral-950);\n    --color-surface-muted: var(--palette-neutral-900-dark);\n    --color-text-primary: var(--palette-neutral-100-dark);\n    --color-focus-ring: var(--palette-blue-400);\n  }\n}\n\n/* 2. 受控类选择器 + 消费语义令牌 */\n.rule-card {\n  padding: var(--space-md, 1rem);\n  border-radius: var(--radius-md, 0.5rem);\n  background-color: var(--color-surface);\n  color: var(--color-text-primary);\n}\n\n.rule-card--selected {\n  background-color: var(--color-surface-muted);\n}\n\n/* 卡片本身是链接时才给焦点样式；普通容器别加 tabindex 凑焦点 */\na.rule-card:focus-visible {\n  outline: 2px solid var(--color-focus-ring);\n  outline-offset: 2px;\n}\n```",
     "nonCompliantExamples": "```css\n/* 违规一：组件样式硬编码散落色值，暗色主题只能逐文件排查替换 */\n.rule-card {\n  background-color: #ffffff;\n  color: #1f2328;\n  border: 1px solid #d0d7de;\n}\n\n/* 违规二：局部业务样式直接覆盖全局裸标签，污染无关页面组件 */\nbutton {\n  padding: 12px;\n  border-radius: 4px;\n}\n```",
-    "exceptionsDetail": "- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套（深层选择器治理见 `FE-CSS-008`）。\n- 全局基础样式（重置、排版基线）可放在明确命名的全局层统一维护，不算作用域泄漏；业务组件样式不得借此改写裸元素。",
+    "exceptionsDetail": "- `.prose` 基础排版区的选择器例外见 `FE-CSS-008`，本条不重复登记；这里只管令牌和作用域。\n- 全局基础样式（重置、排版基线）可放在明确命名的全局层统一维护，不算作用域泄漏；业务组件样式不得借此改写裸元素。",
     "verificationBoundary": "将按钮放在普通页面与弹窗中分别切换主题。只在一页用高优先级选择器覆盖颜色，另一处焦点环与背景重合，说明复用遗漏了状态。圆角大小本身不构成可访问性结论。\n\n- **仅人工评审（`manual-only`）**：通用 linter 无法判断令牌命名是否具备真实语义分层、作用域边界是否清晰，须人工评审。\n- **验证建议**：在代码评审中重点核查新增样式文件的作用域边界、自定义属性引用一致性，并在不同主题/高对比度模式下实测组件样式表现。"
   },
   "exceptions": {
     "allowed": true,
-    "summary": "基础排版区域与第三方隔离适配存在作用域界定说明；!important 豁免见 FE-CSS-008。",
+    "summary": "第三方隔离适配存在作用域界定说明；.prose 排版区与 !important 豁免见 FE-CSS-008。",
     "conditions": [
-      "基础排版文章区域（如渲染 Markdown 正文的 .prose 容器）允许按受控父级类限定直接子元素排版标签（如 .prose h3、.prose pre），但不应写多层链式深嵌套"
+      ".prose 基础排版区的选择器例外登记在 FE-CSS-008，本条不重复登记"
     ],
     "approvalAndVerification": "评审新增样式时核对令牌语义与作用域边界，并在浅色/暗色或高对比度主题下验证视觉一致性。"
   },

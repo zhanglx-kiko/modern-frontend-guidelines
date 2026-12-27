@@ -68,9 +68,9 @@
       "key": "playwright-visual-comparisons",
       "type": "TOOL",
       "name": "Playwright Documentation — Visual comparisons",
-      "url": "https://github.com/microsoft/playwright/blob/main/docs/src/test-snapshots-js.md",
+      "url": "https://playwright.dev/docs/test-snapshots",
       "section": "toHaveScreenshot baselines, same-environment warning, platform suffix, --update-snapshots, threshold/maxDiffPixels",
-      "appliesToVersion": "Playwright 文档 main 分支（核验日）",
+      "appliesToVersion": "Playwright 文档（核验日）",
       "verifiedAt": "2026-12-27",
       "basis": "Playwright Test 用 expect(page).toHaveScreenshot() 做视觉比对，首次运行生成参考截图、后续运行与参考比对；浏览器渲染随宿主 OS、版本、设置、硬件、电源与无头模式变化，官方要求在生成基线的同一环境中运行比对；基线文件名带浏览器与平台后缀，不同浏览器与平台需要各自的基线；--update-snapshots 用于更新参考截图，threshold 定义单像素色差容忍、maxDiffPixels/maxDiffPixelRatio 定义可接受的不同像素数/比例，animations='disabled' 停用动画，mask 遮罩指定元素区域。",
       "boundary": "Playwright 文档说明工具机制，不规定选哪些页面建基线、阈值取多少、谁审批基线变更；截图比对只能发现像素差异，不能证明交互与业务行为正确。"
