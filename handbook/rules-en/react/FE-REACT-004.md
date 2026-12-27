@@ -19,7 +19,7 @@ function Note({ sku }: { sku: string }) {
   const [text, setText] = useState('');
   return (
     <label>
-      {sku} note
+      {sku} 备注
       <input value={text} onChange={(event) => setText(event.target.value)} />
     </label>
   );
@@ -38,6 +38,8 @@ export function PriceNotes({ skus }: { skus: readonly string[] }) {
   );
 }
 ```
+
+Each field label pairs the SKU with 备注 (note).
 
 ## Negative example
 

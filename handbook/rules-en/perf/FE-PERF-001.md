@@ -96,11 +96,13 @@ function isModernBrowserByUA(): boolean {
 // Violation 2: assuming a passing bundler build.target means target browsers have every runtime API, with no feature detection or fallback
 export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
   if (!isModernBrowserByUA()) {
-    throw new Error('Please upgrade your browser');
+    throw new Error('请升级浏览器');
   }
   return fetch(url, { signal: AbortSignal.timeout(5000) });
 }
 ```
+
+请升级浏览器 means “Please update your browser.”
 
 ## Exceptions and non-applicability
 

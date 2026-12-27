@@ -53,7 +53,7 @@ export class LatestDetailGuard<T> {
       this.error = null;
     } catch (err) {
       if (token !== this.activeToken) return;
-      this.error = err instanceof Error ? err.message : '加载失败'; // fallback kept verbatim: "Load failed"
+      this.error = err instanceof Error ? err.message : '加载失败';
     } finally {
       // End the loading state only if this request is still the latest valid one
       if (token === this.activeToken) {
@@ -75,6 +75,8 @@ export class LatestDetailGuard<T> {
 }
 ```
 
+The fallback message 加载失败 means “Loading failed.”
+
 ## Negative example
 
 ```ts
@@ -94,7 +96,7 @@ export class UnsafeDetailLoader<T> {
       this.error = null;
     } catch {
       // Violation 2: an old request's failure overwrites the current new success view
-      this.error = '加载失败'; // kept verbatim: "Load failed"
+      this.error = '加载失败';
     } finally {
       // Violation 3: the old request finishing first switches off the loading state while the current one is still in flight
       this.loading = false;
@@ -102,6 +104,8 @@ export class UnsafeDetailLoader<T> {
   }
 }
 ```
+
+加载失败 (loading failed) can appear even after the newer request succeeds.
 
 ## Exceptions and non-applicability
 

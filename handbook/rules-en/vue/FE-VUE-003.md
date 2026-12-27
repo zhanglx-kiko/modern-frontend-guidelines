@@ -14,7 +14,7 @@ Each parcel has a fixed `parcelId`, and `PackingNote` maintains this packing not
 
 ```vue
 <template>
-  <section aria-label="Awaiting shipment">
+  <section aria-label="待发货">
     <template v-for="parcel in visibleParcels" :key="parcel.parcelId">
       <h3>{{ parcel.label }}</h3>
       <PackingNote :parcel-id="parcel.parcelId" :active="parcel.parcelId === currentId" />
@@ -23,11 +23,13 @@ Each parcel has a fixed `parcelId`, and `PackingNote` maintains this packing not
 </template>
 ```
 
+待发货 means “Awaiting shipment.”
+
 ## Negative example
 
 ```vue
 <template>
-  <section aria-label="Awaiting shipment">
+  <section aria-label="待发货">
     <template v-for="(parcel, index) in visibleParcels" :key="index">
       <h3>{{ parcel.label }}</h3>
       <PackingNote :parcel-id="parcel.parcelId" :active="parcel.parcelId === currentId" />
@@ -35,6 +37,8 @@ Each parcel has a fixed `parcelId`, and `PackingNote` maintains this packing not
   </section>
 </template>
 ```
+
+The section still has the accessible name 待发货 (awaiting shipment).
 
 ## Exceptions and non-applicability
 

@@ -14,12 +14,14 @@ Removing a row from a local array and putting it back proves nothing about wheth
 
 ```html
 <dialog aria-labelledby="delete-title" aria-describedby="consequence">
-  <h2 id="delete-title">Permanently delete department “West” (D-17)?</h2>
-  <p id="consequence">Its 4 assignment rules will be deleted with it. This cannot be undone.</p>
-  <button type="button" autofocus>Cancel</button>
-  <button type="button">Permanently delete West</button>
+  <h2 id="delete-title">永久删除部门“西区”（D-17）？</h2>
+  <p id="consequence">该部门的 4 条分配规则会一并删除，无法撤销。</p>
+  <button type="button" autofocus>取消</button>
+  <button type="button">永久删除西区</button>
 </dialog>
 ```
+
+The dialog asks “Permanently delete the West department (D-17)?” It warns that deletion also removes four assignment rules and cannot be undone. 取消 cancels the operation. 永久删除西区 permanently deletes West.
 
 This fragment only illustrates the confirmation content. Actual modal interaction follows `FE-A11Y-001`. The server rechecks permissions and whether the dependency count changed, and only removes the record after receiving the confirmation receipt.
 
@@ -29,8 +31,10 @@ This fragment only illustrates the confirmation content. Actual modal interactio
 // Success is reported before the delete request completes, and undo only changes local data.
 startDeletion(row.id);
 removeFromView(row);
-toast('Deleted', { undo: () => insertIntoView(row) });
+toast('已删除', { undo: () => insertIntoView(row) });
 ```
+
+已删除 means “Deleted.”
 
 ## Exceptions and non-applicability
 

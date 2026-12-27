@@ -27,7 +27,7 @@ Once copies of the same business fact are stored in multiple places, the system 
 export interface RuleSummary {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考'; // kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly level: '强制' | '推荐' | '参考';
 }
 
 // Source-of-truth state holds only the minimal orthogonal set: all rules, search term, level filter, currently selected ID
@@ -79,6 +79,8 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
   };
 }
 ```
+
+The level values are 强制 (mandatory), 推荐 (recommended), and 参考 (reference).
 
 ## Negative example
 

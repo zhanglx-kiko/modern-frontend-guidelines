@@ -20,26 +20,30 @@ Merely filling twice and then waiting for the final result may mean the first re
 //   await page.clock.pauseAt(new Date('2026-12-27T10:02:00+08:00'));
 // The debounce timer starts only after fill fires the input event; once paused, fill itself does not advance the clock, which is what makes the 299ms assertion hold,
 // and timing restarts from each fill (the second fill resets the debounce window).
-const search = page.getByLabel('搜索'); // label kept verbatim: "Search"
+const search = page.getByLabel('搜索');
 const sent: string[] = []; // The probe pushes the query term synchronously when the request is actually sent
-await search.fill('甲'); // query term "A"
+await search.fill('甲');
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
-await search.fill('乙'); // query term "B"
+await search.fill('乙');
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
 await page.clock.runFor(1);
 expect(sent).toEqual(['乙']);
 ```
 
+The field label 搜索 means “Search.” The test types 甲 (A), then 乙 (B), and expects only 乙 to reach the request layer.
+
 ## Negative example
 
 ```ts
-await search.fill('甲'); // query term "A"
-await search.fill('乙'); // query term "B"
+await search.fill('甲');
+await search.fill('乙');
 await page.waitForTimeout(1000);
 expect(await results.count()).toBeGreaterThan(0);
 ```
+
+The test types 甲 (A) and 乙 (B) into the same field.
 
 ## Exceptions and non-applicability
 

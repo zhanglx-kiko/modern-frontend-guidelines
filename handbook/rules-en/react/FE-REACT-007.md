@@ -58,16 +58,18 @@ function Detail({ ruleId }: { ruleId: string }) {
 
   return (
     <p role="status">
-      {result.status === 'loading' && 'Loading details'}
+      {result.status === 'loading' && '正在加载详情'}
       {result.status === 'ready' && result.title}
-      {result.status === 'error' && 'Failed to load details'}
+      {result.status === 'error' && '详情加载失败'}
       <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-        Reload
+        重新加载
       </button>
     </p>
   );
 }
 ```
+
+正在加载详情 means “Loading details.” If loading fails (详情加载失败), choose 重新加载 (reload).
 
 Extracting non-reactive logic into an Effect Event (React 19.2+; `createConnection` / `showToast` are excerpted external-system and notification functions): `theme` is read at its latest value only when the connection succeeds and stays out of dependencies, so switching themes does not reconnect; `roomId` is a reactive dependency, and changing it cleans up and reconnects.
 
@@ -77,7 +79,7 @@ import { useEffect, useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
   const onConnected = useEffectEvent(() => {
-    showToast(`Connected to ${roomId}`, theme);
+    showToast(`已连接 ${roomId}`, theme);
   });
 
   useEffect(() => {
@@ -90,6 +92,8 @@ function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
   return <p>{roomId}</p>;
 }
 ```
+
+已连接 announces “Connected to” followed by the room ID.
 
 ## Negative example
 

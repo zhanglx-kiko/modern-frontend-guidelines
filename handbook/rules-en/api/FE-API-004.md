@@ -23,7 +23,7 @@ function toPatch(id: string, note: NoteEdit) {
 
 // Submit money as integer minor units (cents), kept separate from display formatting; zero is a real value — no || fallback
 function toAmountPatch(id: string, amountCents: number) {
-  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围'); // kept verbatim: "Amount is outside the safe-integer range"
+  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围');
   return { id, amountCents };
 }
 
@@ -33,6 +33,8 @@ function canApprove(state: string): boolean {
   return KNOWN_STATES.has(state) && state === 'open';
 }
 ```
+
+金额超出安全整数范围 means “The amount exceeds the safe integer range.”
 
 ## Negative example
 

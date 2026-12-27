@@ -18,20 +18,20 @@ The classic decay: baselines generated on individual laptops, CI red every day o
 import { test, expect } from '@playwright/test';
 
 // Viewport, locale, and timezone are pinned in the desktop project in playwright.config; not repeated here.
-test('order confirmation page on desktop viewport', async ({ page }) => {
+test('订单确认页在桌面视口下的长相', async ({ page }) => {
   // Pin time and data first; only then does the page have a definite look.
   await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+08:00'));
   await page.route('**/api/orders/42', (route) =>
-    route.fulfill({ json: { id: 42, total: '128.00', status: 'awaiting payment' } })
+    route.fulfill({ json: { id: 42, total: '128.00', status: '待支付' } })
   );
   await page.goto('/orders/42/confirm');
 
   // Confirm the expected state before capturing: a visible heading is not
   // enough — assert the data has loaded too, or a skeleton screen with a
   // heading becomes the baseline. A blank page must never get that chance either.
-  await expect(page.getByRole('heading', { name: 'Confirm order' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '确认订单' })).toBeVisible();
   await expect(page.getByText('128.00')).toBeVisible();
-  await expect(page.getByText('awaiting payment')).toBeVisible();
+  await expect(page.getByText('待支付')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page).toHaveScreenshot('order-confirm-desktop.png', {
@@ -46,6 +46,8 @@ test('order confirmation page on desktop viewport', async ({ page }) => {
   });
 });
 ```
+
+The test checks the desktop appearance of the order confirmation page. It locates 确认订单 (confirm order) and waits for the fixture’s 待支付 (awaiting payment) status.
 
 Update baselines scoped, and look at every image:
 

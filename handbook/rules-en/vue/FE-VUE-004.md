@@ -36,9 +36,11 @@ const code = defineModel<string>('code', { required: true });
 </script>
 
 <template>
-  <label>Postal code<input v-model="code" autocomplete="postal-code" /></label>
+  <label>邮编<input v-model="code" autocomplete="postal-code" /></label>
 </template>
 ```
+
+邮编 labels the postal code field.
 
 ## Negative example
 
@@ -50,9 +52,11 @@ const code = defineModel<string>('code', { default: '00100' });
 </script>
 
 <template>
-  <label>Postal code<input v-model="code" /></label>
+  <label>邮编<input v-model="code" /></label>
 </template>
 ```
+
+The field label is 邮编 (postal code).
 
 ## Exceptions and non-applicability
 

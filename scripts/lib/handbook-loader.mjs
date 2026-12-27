@@ -95,6 +95,28 @@ export function parseRuleMarkdown(rawContent, relPath) {
 
   const frontmatterLineCount = fmMatch[1].split('\n').length + 2;
   const body = fmMatch[2];
+  const { sectionsByHeading, headingOrder, bodyDiagnostics } = parseRuleBody(
+    body,
+    frontmatterLineCount,
+    (heading) => REQUIRED_HEADING_SET.has(heading)
+  );
+  const sections = {};
+  for (const spec of REQUIRED_BODY_SECTIONS) {
+    sections[spec.key] = sectionsByHeading.get(spec.heading) ?? '';
+  }
+
+  return {
+    relPath: relPath.replace(/\\/g, '/'),
+    metadata,
+    sections,
+    headingOrder,
+    bodyDiagnostics,
+    rawBody: body.trim()
+  };
+}
+
+// 中英文正文共用围栏和标题解析。英文译文没有 Frontmatter，行号从第一行算起。
+export function parseRuleBody(body, lineOffset, acceptsHeading) {
   const bodyLines = body.split('\n');
 
   const sectionsByHeading = new Map();
@@ -114,7 +136,7 @@ export function parseRuleMarkdown(rawContent, relPath) {
 
   for (let idx = 0; idx < bodyLines.length; idx += 1) {
     const line = bodyLines[idx];
-    const lineNumber = frontmatterLineCount + idx + 1;
+    const lineNumber = lineOffset + idx + 1;
 
     if (activeFence) {
       if (currentHeadingCapture) {
@@ -160,7 +182,7 @@ export function parseRuleMarkdown(rawContent, relPath) {
       currentHeading = headingText;
       buffer = [];
 
-      if (!REQUIRED_HEADING_SET.has(headingText)) {
+      if (!acceptsHeading(headingText, line)) {
         currentHeadingCapture = false;
         bodyDiagnostics.push({
           field: '/body',
@@ -209,19 +231,7 @@ export function parseRuleMarkdown(rawContent, relPath) {
     });
   }
 
-  const sections = {};
-  for (const spec of REQUIRED_BODY_SECTIONS) {
-    sections[spec.key] = sectionsByHeading.get(spec.heading) ?? '';
-  }
-
-  return {
-    relPath: relPath.replace(/\\/g, '/'),
-    metadata,
-    sections,
-    headingOrder,
-    bodyDiagnostics,
-    rawBody: body.trim()
-  };
+  return { sectionsByHeading, headingOrder, bodyDiagnostics };
 }
 
 function walkMarkdownFiles(dir, baseDir) {
@@ -286,8 +296,19 @@ export function loadHandbook(rootDir) {
 
   // 英文全文事实源：handbook/rules-en/<domain>/FE-*.md，正文与中文规则同 ID 一一对应
   const englishBodies = new Map();
+  const englishPaths = new Map();
   for (const file of walkMarkdownFiles(path.join(handbookDir, 'rules-en'), rootDir)) {
     const id = path.basename(file.absPath, '.md');
+    if (englishPaths.has(id)) {
+      parseErrors.push({
+        file: file.relPath,
+        ruleId: id,
+        field: '/english',
+        message: `Duplicate English rule ID "${id}" (already defined in ${englishPaths.get(id)})`
+      });
+      continue;
+    }
+    englishPaths.set(id, file.relPath);
     englishBodies.set(id, normalizeNewlines(fs.readFileSync(file.absPath, 'utf8')).trim());
   }
 
@@ -297,6 +318,7 @@ export function loadHandbook(rootDir) {
     sourcesRegistry,
     parsedRules,
     parseErrors,
+    englishPaths,
     englishBodies
   };
 }

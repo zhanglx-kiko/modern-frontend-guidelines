@@ -18,7 +18,7 @@ function Row({ id, selected, open }: RowProps) {
   return (
     // aria-current="false" is a valid explicit value; this example prefers omitting the attribute when unselected — a preference, not a semantic fix
     <button type="button" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>
-      View order {id}
+      查看订单 {id}
     </button>
   );
 }
@@ -48,6 +48,8 @@ export function OrderList({
   );
 }
 ```
+
+查看订单 means “View order,” followed by the order ID.
 
 ## Negative example
 

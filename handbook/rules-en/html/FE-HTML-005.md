@@ -15,11 +15,11 @@ This example handles only the favorite button in a direct child row of `#reports
 ```html
 <ul id="reports">
   <li>
-    <a href="/report/7">July report</a>
+    <a href="/report/7">七月报表</a>
     <button type="button" data-action="favorite" aria-pressed="false">
       <span aria-hidden="true">★</span>
-      <span>Favorite</span> the July report
-      <span aria-hidden="true" data-status hidden>Favorited</span>
+      <span>收藏</span>七月报表
+      <span aria-hidden="true" data-status hidden>已收藏</span>
     </button>
   </li>
 </ul>
@@ -37,14 +37,16 @@ This example handles only the favorite button in a direct child row of `#reports
 </script>
 ```
 
+七月报表 opens the July report. 收藏七月报表 means “Add the July report to favorites.” 已收藏 indicates that the report is already a favorite.
+
 ## Negative example
 
 Matching only `button[aria-pressed]` also picks up other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The button below also directly embeds a link.
 
 ```html
 <a href="/report/7">
-  July report
-  <button type="button" onclick="event.stopPropagation()">Favorite</button>
+  七月报表
+  <button type="button" onclick="event.stopPropagation()">收藏</button>
 </a>
 <script>
   // Bad delegation 1: matching on aria-pressed alone also catches other toggles in the row
@@ -55,6 +57,8 @@ Matching only `button[aria-pressed]` also picks up other toggle buttons in the s
   });
 </script>
 ```
+
+The 收藏 (add to favorites) button sits inside the 七月报表 (July report) link.
 
 ## Exceptions and non-applicability
 

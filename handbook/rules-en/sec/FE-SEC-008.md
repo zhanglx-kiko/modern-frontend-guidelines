@@ -14,9 +14,11 @@ An external-site link that omits `rel="noopener noreferrer"` can leak business c
 ```html
 <!-- Links that open external sites in a new window state rel="noopener noreferrer" explicitly -->
 <a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
-  View external security documentation
+  查看外部安全文档
 </a>
 ```
+
+查看外部安全文档 means “View external security documentation.”
 
 ```ts
 // window.open likewise passes its features argument explicitly; with noopener
@@ -30,8 +32,10 @@ export function openExternalReference(url: string): void {
 
 ```html
 <!-- Violation: an external link opens a new window without stating rel="noopener noreferrer" explicitly -->
-<a href="https://partner.example/report" target="_blank">Open the partner page</a>
+<a href="https://partner.example/report" target="_blank">打开外部合作页面</a>
 ```
+
+打开外部合作页面 means “Open the partner page.”
 
 ## Exceptions and non-applicability
 

@@ -48,7 +48,7 @@ export function parseRuleDetail(payload: unknown, expectedId: string): RuleDetai
     typeof payload.title !== 'string' ||
     payload.title.trim().length === 0
   ) {
-    throw new Error(`Rule ${expectedId} detail response has an invalid structure or mismatched ID`);
+    throw new Error(`规则 ${expectedId} 详情响应结构无效或编号不匹配`);
   }
   return { id: payload.id, title: payload.title };
 }
@@ -81,7 +81,7 @@ export function useRuleDetailVue35(
         active = false;
         controller.abort();
         detail.value = null;
-        errorMessage.value = 'Loading timed out; please retry';
+        errorMessage.value = '加载超时，请重试';
         loading.value = false;
       }, timeoutMs);
 
@@ -111,7 +111,7 @@ export function useRuleDetailVue35(
       } catch (err: unknown) {
         if (!active || controller.signal.aborted) return;
         detail.value = null;
-        errorMessage.value = err instanceof Error ? err.message : 'Loading failed';
+        errorMessage.value = err instanceof Error ? err.message : '加载失败';
       } finally {
         clearTimeout(timer);
         if (active) {
@@ -132,6 +132,8 @@ export function useRuleDetailVue35(
   };
 }
 ```
+
+The check rejects an invalid detail response or a mismatched rule ID. 加载超时，请重试 means “Loading timed out. Try again.” 加载失败 means “Loading failed.”
 
 ### Positive example 2 (independent Vue 3.0–3.4 / cross-minor-version compatible module: using the `onCleanup` parameter)
 
@@ -156,7 +158,7 @@ export function parseRuleDetailCompat(payload: unknown, expectedId: string): Rul
     typeof payload.title !== 'string' ||
     payload.title.trim().length === 0
   ) {
-    throw new Error(`Rule ${expectedId} detail response has an invalid structure or mismatched ID`);
+    throw new Error(`规则 ${expectedId} 详情响应结构无效或编号不匹配`);
   }
   return { id: payload.id, title: payload.title };
 }
@@ -189,7 +191,7 @@ export function useRuleDetailCompat(
         active = false;
         controller.abort();
         detail.value = null;
-        errorMessage.value = 'Loading timed out; please retry';
+        errorMessage.value = '加载超时，请重试';
         loading.value = false;
       }, timeoutMs);
 
@@ -219,7 +221,7 @@ export function useRuleDetailCompat(
       } catch (err: unknown) {
         if (!active || controller.signal.aborted) return;
         detail.value = null;
-        errorMessage.value = err instanceof Error ? err.message : 'Loading failed';
+        errorMessage.value = err instanceof Error ? err.message : '加载失败';
       } finally {
         clearTimeout(timer);
         if (active) {
@@ -240,6 +242,8 @@ export function useRuleDetailCompat(
   };
 }
 ```
+
+Both versions report invalid details, a timeout with a retry prompt, or a load failure.
 
 ## Negative example
 

@@ -17,19 +17,23 @@ If the main image is only assigned after script runs, its download queues behind
   sizes="(max-width: 720px) 100vw, 720px"
   width="720"
   height="480"
-  alt="Inner dividers of a woven bamboo basket"
+  alt="竹编提篮的内部分隔"
 />
 <!-- Next, a below-the-fold detail image -->
-<img loading="lazy" src="/handle.webp" width="360" height="240" alt="Handle stitching" />
+<img loading="lazy" src="/handle.webp" width="360" height="240" alt="提手缝线" />
 ```
+
+The image descriptions read “Dividers inside a woven bamboo basket” and “Handle stitching.”
 
 ## Negative example
 
 ```html
 <!-- This cover has been measured as the largest content element in the initial viewport -->
-<img loading="lazy" src="/cover-1440.webp" alt="Inner dividers of a woven bamboo basket" />
+<img loading="lazy" src="/cover-1440.webp" alt="竹编提篮的内部分隔" />
 <link rel="preload" as="font" href="/unused-display.woff2" crossorigin />
 ```
+
+The cover image describes the dividers inside a woven bamboo basket.
 
 ## Exceptions and non-applicability
 

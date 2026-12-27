@@ -166,9 +166,11 @@ function onSaveError(
 ) {
   state.rows = state.snapshotBeforeEdit;
   state.draftInput.value = '';
-  showToast('保存失败'); // kept verbatim: "Save failed"
+  showToast('保存失败');
 }
 ```
+
+保存失败 means “Save failed.”
 
 ## Exceptions and non-applicability
 

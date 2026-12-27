@@ -19,9 +19,10 @@ Executing `push` on a raw container of ordinary data may already change the unde
   }
 </script>
 
-<!-- 共 {count} 行 "{count} rows in total" -->
 <p>共 {count} 行</p>
 ```
+
+共 … 行 gives the total row count.
 
 `export function replaceBatch` is a component instance method, not a module export: the parent obtains the instance with `bind:this` and then calls it, as in `let board: BatchBoard; <BatchBoard bind:this={board} />` followed by `board.replaceBatch(next)` (annotate the instance variable with the component type; do not leave it untyped under strict TS). When parent imperative calls are not needed, prefer passing new batches through callbacks/props, avoiding introducing an unexplained export mechanism.
 
@@ -33,10 +34,11 @@ Executing `push` on a raw container of ordinary data may already change the unde
   const count = $derived(rows.length);
 </script>
 
-<!-- 增加一行 "Add a row"; 共 {count} 行 "{count} rows in total" -->
 <button type="button" onclick={() => rows.push('A')}>增加一行</button>
 <p>共 {count} 行</p>
 ```
+
+增加一行 means “Add a row.” 共 … 行 gives the row count.
 
 ## Exceptions and non-applicability
 

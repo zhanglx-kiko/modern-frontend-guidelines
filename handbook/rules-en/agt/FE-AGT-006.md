@@ -20,7 +20,7 @@ Closing: bind candidate B and the re-verification environment (state browser/dat
 ## Negative example
 
 ```text
-Directly changed the handler during review, weakening the assertion to "the list exists"
+Directly changed the handler during review, weakening the assertion to “列表存在” (the list exists)
 Did not run the original case; based on the new build succeeding, claimed all browsers pass
 ```
 

@@ -39,7 +39,7 @@ import {
 export interface RuleEntry {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly level: '强制' | '推荐' | '参考';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -60,7 +60,6 @@ export class RuleFilterStore {
   }
 }
 
-// Template text kept verbatim: "Matching rules: N, currently selected: …" ('无' = "none")
 @Component({
   selector: 'app-rule-board',
   template: `
@@ -106,6 +105,8 @@ export class RuleBoardComponent {
   }
 }
 ```
+
+The rule levels are 强制 (mandatory), 推荐 (recommended), and 参考 (reference). The template shows the number of matching rules and the current selection, with 无 for “none.”
 
 ## Negative example
 

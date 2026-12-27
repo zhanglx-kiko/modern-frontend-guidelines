@@ -29,7 +29,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
   return (
     <>
       <label>
-        Product name
+        品名
         {/* Pass each keystroke through unchanged; normalization such as trim happens on blur — never write a transformed value back during IME composition */}
         <input
           value={query}
@@ -39,7 +39,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
       </label>
       <label>
         <input type="checkbox" checked={missing} onChange={(e) => setMissing(e.target.checked)} />
-        Out of stock only
+        只看缺货
       </label>
       <section aria-busy={isStale}>
         <SlowResultList query={deferredFilters.query} missing={deferredFilters.missing} />
@@ -49,11 +49,13 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
 }
 ```
 
+品名 means “Product name.” 只看缺货 means “Show only out-of-stock items.”
+
 ## Negative example
 
 ```tsx
 <input
-  aria-label="Product name"
+  aria-label="品名"
   value={query || undefined}
   onChange={(event) => {
     const next = event.target.value;
@@ -61,6 +63,8 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
   }}
 />
 ```
+
+品名 gives the input the accessible name “Product name.”
 
 ## Exceptions and non-applicability
 

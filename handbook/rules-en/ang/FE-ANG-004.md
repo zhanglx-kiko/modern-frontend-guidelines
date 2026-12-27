@@ -15,7 +15,6 @@ The following control only changes the draft quantity. The parent wires it up wi
 ```ts
 import { Component, model, output } from '@angular/core';
 
-// Template text kept verbatim: "Add one" / "N to reserve" / "Confirm reservation"
 @Component({
   selector: 'app-count',
   template: `
@@ -33,6 +32,8 @@ export class CountControl {
   }
 }
 ```
+
+增加一件 adds one item. 待预留 shows how many items to reserve, and 确认预留 confirms the reservation.
 
 ## Negative example
 

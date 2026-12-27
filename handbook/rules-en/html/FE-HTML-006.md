@@ -12,14 +12,14 @@ Validating only on the button's `click` misses submission paths that bypass that
 
 ```html
 <form id="lookup" action="/reports">
-  <label for="ref">Report ID</label>
+  <label for="ref">报表编号</label>
   <input id="ref" name="ref" required />
-  <button type="submit" name="action" value="lookup">Look up</button>
+  <button type="submit" name="action" value="lookup">查询</button>
   <!-- The draft action alone skips validation; the real submit is unaffected -->
-  <button type="submit" name="action" value="draft" formnovalidate>Save draft</button>
+  <button type="submit" name="action" value="draft" formnovalidate>存草稿</button>
 </form>
 <!-- A submit button outside the form associates via form and uses the same submit entry point -->
-<button type="submit" name="action" value="lookup" form="lookup">Look up</button>
+<button type="submit" name="action" value="lookup" form="lookup">查询</button>
 <script>
   document.getElementById('lookup').addEventListener('submit', (event) => {
     // Distinguish actions via event.submitter; on implicit submission it may be the default button or null
@@ -33,15 +33,19 @@ Validating only on the button's `click` misses submission paths that bypass that
 </script>
 ```
 
+Enter a 报表编号 (report ID). Both 查询 (look up) buttons search for it. 存草稿 saves a draft.
+
 ## Negative example
 
 ```html
 <form id="lookup" action="/reports">
-  <label for="ref">Report ID</label>
+  <label for="ref">报表编号</label>
   <input id="ref" name="ref" required />
-  <button type="button" onclick="this.form.submit()">Look up</button>
+  <button type="button" onclick="this.form.submit()">查询</button>
 </form>
 ```
+
+查询 (look up) submits the 报表编号 (report ID) through `form.submit()`.
 
 ## Exceptions and non-applicability
 

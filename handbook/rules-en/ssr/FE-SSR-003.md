@@ -39,7 +39,7 @@ const {
   () => `rule-detail-${ruleId.value}`,
   async (_app, { signal }) => {
     const id = ruleId.value;
-    if (!id) throw new Error('编号无效'); // "Invalid ID"
+    if (!id) throw new Error('编号无效');
     const raw: unknown = await $fetch(`/api/rules/${id}`, { signal, retry: 0 });
     if (
       typeof raw !== 'object' ||
@@ -53,7 +53,7 @@ const {
       !('summary' in raw) ||
       typeof raw.summary !== 'string'
     ) {
-      throw new Error('详情与目标不匹配或字段无效'); // "Detail does not match the target, or fields are invalid"
+      throw new Error('详情与目标不匹配或字段无效');
     }
     return { id, title: raw.title, summary: raw.summary };
   },
@@ -63,7 +63,6 @@ const {
 
 <template>
   <article>
-    <!-- UI text kept verbatim: "Invalid ID; return to the rule catalog" / "Loading rule…" / "Failed to load the detail; please retry"; button: 重试 "Retry" / 刷新 "Refresh" -->
     <p v-if="!ruleId" role="alert">编号无效，请返回规则目录。</p>
     <p v-else-if="status === 'pending'" role="status">正在加载规则…</p>
     <p v-else-if="error || !rule || rule.id !== ruleId" role="alert">详情加载失败，请重试。</p>
@@ -77,6 +76,8 @@ const {
   </article>
 </template>
 ```
+
+The checks reject an invalid ID, mismatched details, or invalid fields. The UI says “Invalid ID. Return to the rule catalog,” “Loading rule…,” or “Couldn’t load details. Try again.” The button switches between 重试 (retry) and 刷新 (refresh).
 
 If the page also supports favoriting, call the project's existing write method in the click callback, sending the request through `$fetch` and distinguishing business success, failure, and unknown results per `FE-API-002`. Detail refresh only handles reading and cannot replay write operations.
 
@@ -145,11 +146,12 @@ async function handleSubmitBad(): Promise<void> {
   <section>
     <h1>{{ rule.title }}</h1>
     <p>{{ related }}</p>
-    <!-- 收藏 "Bookmark" -->
     <button type="button" :disabled="submitting" @click="handleSubmitBad">收藏</button>
   </section>
 </template>
 ```
+
+收藏 means “Add to favorites.”
 
 Two comparison columns need independently retained results, yet read the same mutable selection with the same key. When the right column switches to B and refreshes, the A originally shown in the left column is also overwritten by B. It goes wrong even with consistent handlers. Key the two columns separately by their own targets.
 

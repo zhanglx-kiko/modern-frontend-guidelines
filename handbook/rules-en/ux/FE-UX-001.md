@@ -54,11 +54,11 @@ function renderDetailErrorPanel(
   container.hidden = false;
   const message = document.createElement('p');
   // Use only user-facing copy (consistent with the publicMessage rule in FE-UX-002/FE-UX-008); do not concatenate raw error information
-  message.textContent = `Failed to load rule details: ${state.detailError.publicMessage ?? 'please retry later'}`;
+  message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;
 
   const retryBtn = document.createElement('button');
   retryBtn.type = 'button';
-  retryBtn.textContent = 'Retry loading this rule';
+  retryBtn.textContent = '重试加载当前规则';
   retryBtn.addEventListener('click', () => {
     // Focus intent: move focus only if the user did not move it during the
     // retry. If they deliberately moved focus or clicked elsewhere while waiting,
@@ -104,11 +104,11 @@ function renderEmptyFilterResult(
   searchInput: HTMLInputElement
 ): void {
   const hint = document.createElement('p');
-  hint.textContent = 'No rules match the current search and filters';
+  hint.textContent = '未找到符合当前检索与筛选条件的规则';
 
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
-  resetBtn.textContent = 'Clear filters and restore the list';
+  resetBtn.textContent = '清空筛选并恢复列表';
   resetBtn.addEventListener('click', () => {
     controller.clearFilters();
     // Move focus to the search box only because the user just activated this button and it disappears with the empty-result area;
@@ -120,6 +120,8 @@ function renderEmptyFilterResult(
 }
 ```
 
+The error starts with “Couldn’t load rule details” and defaults to “Try again later.” 重试加载当前规则 retries the current rule. When no rules match the search and filters, 清空筛选并恢复列表 clears the filters and restores the list.
+
 ## Negative example
 
 ```ts
@@ -129,9 +131,11 @@ catch {
   state.levelFilter = 'ALL';
   state.selectedRuleId = null;
   state.rules = [];
-  renderMessage('No matching rules');
+  renderMessage('暂无符合条件的规则');
 }
 ```
+
+暂无符合条件的规则 means “No matching rules.”
 
 ## Exceptions and non-applicability
 

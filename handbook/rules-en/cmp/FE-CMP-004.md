@@ -45,12 +45,14 @@ export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
 export function keepDraftOnConflict(draft: Draft, next: Entry): Draft {
   if (draft.id !== next.id || next.version <= draft.version) {
     throw new Error(
-      `冲突解决参数不匹配: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}` // kept verbatim: "Conflict-resolution arguments do not match: …"
+      `冲突解决参数不匹配: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}`
     );
   }
   return { ...draft, version: next.version, baseName: next.name, dirty: draft.name !== next.name };
 }
 ```
+
+The error reports mismatched conflict-resolution arguments and includes the draft and incoming IDs and versions.
 
 ## Negative example
 

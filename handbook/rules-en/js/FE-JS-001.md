@@ -31,7 +31,7 @@ async function notifyCleanupSafely(onCleanup, result) {
   try {
     await onCleanup(`cleaned:${result}`);
   } catch {
-    console.warn('Cleanup reporting failed'); // Placeholder: replace with controlled reporting in a real project, preserving the original result or exception
+    console.warn('规则清理记录失败'); // Placeholder: replace with controlled reporting in a real project, preserving the original result or exception
   }
 }
 
@@ -53,6 +53,8 @@ export function parseRuleTag(rawInput, onCleanup) {
   }
 }
 ```
+
+The warning says “Failed to log rule cleanup.”
 
 ## Negative example
 

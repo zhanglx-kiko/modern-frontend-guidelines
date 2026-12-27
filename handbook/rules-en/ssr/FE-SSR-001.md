@@ -55,9 +55,11 @@ export async function renderProfileUnsafe(
   activeSessionUser = await loadUser(userId);
   // If further async steps follow here, concurrent request B overwrites activeSessionUser
   await Promise.resolve();
-  return `<p>当前用户：${activeSessionUser.email}</p>`; // "Current user: …"
+  return `<p>当前用户：${activeSessionUser.email}</p>`;
 }
 ```
+
+当前用户 means “Current user.”
 
 ## Exceptions and non-applicability
 

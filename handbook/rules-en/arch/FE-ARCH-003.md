@@ -22,7 +22,7 @@ Open the same URL directly → use the same parsing function and permission chec
 
 ```text
 Route changes → page resets the page number → listener rewrites the route
-Request wrapper returns [] after catch → component shows "no orders"
+Request wrapper returns [] after catch → component shows “没有订单” (no orders)
 ```
 
 ## Exceptions and non-applicability

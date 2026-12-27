@@ -23,12 +23,6 @@
 
 ```yaml
 # Example of an honest coverage declaration from the rules' single source of truth (handbook/rules/<domain>/<ID>.md)
-# coverageSummary below is kept verbatim from the Chinese original; it says typescript-eslint statically catches
-# unhandled floating Promises (including void cases) but cannot tell whether an empty catch in a business
-# callback is justified or whether an async error gives the user a recoverable path, so coverage is honestly
-# marked partial with manual review points; listing only two files in targetPaths is a path-limited example
-# registration, the real scope follows targetScopes, and that limitation must be stated in coverageSummary so
-# readers do not assume all of app-ts is covered.
 verification:
   methods:
     - static
@@ -40,7 +34,7 @@ verification:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
       configRef: eslint.config.mjs
-      optionsSummary: "'error' (including void cases; ignoreVoid/ignoreIIFE at their full effective-config values)"
+      optionsSummary: "'error'（含 void 场景；ignoreVoid/ignoreIIFE 取有效配置全量值）"
       severity: error
       requireTypeInfo: true
       targetScopes:
@@ -55,8 +49,12 @@ verification:
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
-    - 'Confirm the catch branch really records the error and gives the UI a recovery state, without masking the exception behind an empty .catch(() => {})'
+    - '确认 catch 分支真实记录错误并向界面提供恢复态，未用空 .catch(() => {}) 掩盖异常'
 ```
+
+In `coverageSummary`, the author explains that typescript-eslint flags floating promises, including `void` cases. Reviewers still need to judge whether an empty `catch` is justified and whether users can recover from an error. The two files in `targetPaths` illustrate the check. The actual scope comes from `targetScopes`.
+
+The options specify error severity and use the effective values of `ignoreVoid` and `ignoreIIFE`. The manual check asks reviewers to verify that the handler records failures and offers recovery instead of swallowing errors in an empty `.catch(() => {})`.
 
 ```ts
 // Derived artifacts and validation scripts consume the single source of truth directly; never build a parallel mapping table

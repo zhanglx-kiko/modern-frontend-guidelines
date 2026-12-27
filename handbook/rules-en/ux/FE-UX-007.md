@@ -11,11 +11,12 @@ Two suppliers differ only in the branch name at the end. On a narrow screen both
 ## Positive example
 
 ```html
-<!-- 收款方 "Payee" …，编号 "ID" … -->
 <p lang="zh-Hans" dir="ltr">
   收款方 <bdi lang="ar" dir="rtl">شركة الميناء</bdi>，编号 <bdi dir="ltr">A-019</bdi>
 </p>
 ```
+
+收款方 (payee) precedes the Arabic company name. 编号 (ID) precedes A-019.
 
 ```js
 // Message-catalog example: complete messages with plural forms and named placeholders; no fragment concatenation
@@ -53,6 +54,8 @@ function switchTheme(theme) {
   document.documentElement.dataset.theme = theme;
 }
 ```
+
+`已选 {count} 笔订单（{store}）` corresponds to the singular and plural English messages below it in the catalog.
 
 ## Negative example
 

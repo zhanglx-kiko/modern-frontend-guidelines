@@ -56,13 +56,15 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
     <article data-compact={compact}>
       <p>{detail.summary}</p>
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)}>
-        {expanded ? 'Collapse' : 'Expand'}
+        {expanded ? '收起' : '展开'}
       </button>
       {expanded && <p>{detail.body}</p>}
     </article>
   );
 }
 ```
+
+The toggle reads 收起 (collapse) or 展开 (expand).
 
 ## Negative example
 
@@ -78,7 +80,7 @@ interface BrokenPanelProps {
 
 export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
   if (!ruleId) {
-    return <p>No rule selected</p>;
+    return <p>未选择规则</p>;
   }
 
   // Violation 1: calling a traditional Hook after an early return breaks Hook call order when ruleId goes from empty to non-empty
@@ -107,6 +109,8 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
   );
 }
 ```
+
+未选择规则 means “No rule selected.”
 
 ## Exceptions and non-applicability
 

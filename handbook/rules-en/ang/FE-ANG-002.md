@@ -23,7 +23,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, interval, type Subscription } from 'rxjs';
 import { throttleTime } from 'rxjs/operators';
 
-// Template text kept verbatim: "Container width: Npx" / "Heartbeat count: N" / "Stop polling" / "Start polling"
 @Component({
   selector: 'app-metrics-ticker',
   template: `
@@ -84,6 +83,8 @@ export class MetricsTickerComponent {
   }
 }
 ```
+
+The template shows 容器宽度 (container width in pixels) and 心跳计数 (heartbeat count). The button switches between 停止轮询 (stop polling) and 开启轮询 (start polling).
 
 ## Negative example
 

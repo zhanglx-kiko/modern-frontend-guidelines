@@ -64,22 +64,24 @@ export function parseSyncMessage(payload: unknown): SyncMessage | null {
 }
 
 function assertNever(_unexpected: never): never {
-  throw new Error('Unhandled sync-message branch');
+  throw new Error('未处理的同步消息分支');
 }
 
 export function describeSyncMessage(message: SyncMessage): string {
   switch (message.kind) {
     case 'rule-updated':
-      return `Rule ${message.ruleId} updated to v${message.version}`;
+      return `规则 ${message.ruleId} 已更新至 v${message.version}`;
     case 'sync-failed':
       return message.retryable
-        ? `Sync failed (retryable): ${message.reason}`
-        : `Sync failed: ${message.reason}`;
+        ? `同步失败（可重试）：${message.reason}`
+        : `同步失败：${message.reason}`;
     default:
       return assertNever(message);
   }
 }
 ```
+
+On success the message gives the updated rule ID and version. 同步失败 means “Sync failed,” and 可重试 means “Retry available.” An unhandled message variant raises an error.
 
 ## Negative example
 
@@ -87,7 +89,7 @@ export function describeSyncMessage(message: SyncMessage): string {
 // Violation 1: explicit any switches off all type checking; field typos and null accesses are completely silent at compile time
 export function handleSyncMessageBad(payload: any): string {
   if (payload.kind === 'rule-updated') {
-    return `Rule ${payload.ruleId.toUpperCase()} version ${payload.verison}`;
+    return `规则 ${payload.ruleId.toUpperCase()} 版本 ${payload.verison}`;
   }
   return payload.reason.trim();
 }
@@ -97,6 +99,8 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
   return JSON.parse(raw) as { kind: 'rule-updated'; ruleId: string };
 }
 ```
+
+The message reads “Rule … version …” with the ID and version filled in.
 
 ## Exceptions and non-applicability
 

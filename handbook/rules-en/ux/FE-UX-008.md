@@ -16,24 +16,26 @@ The example below only decides the status prompt for a read-only list. `next` is
 
 ```html
 <p role="status" id="list-status"></p>
-<button type="button" id="list-retry" hidden>Retry query</button>
+<button type="button" id="list-retry" hidden>重试查询</button>
 ```
+
+重试查询 means “Retry query.”
 
 ```js
 function describeList(state, reportUnknown = () => {}) {
-  if (state.kind === 'idle') return 'Choose a billing period';
-  if (state.kind === 'loading') return 'Loading bills…';
+  if (state.kind === 'idle') return '请选择账期';
+  if (state.kind === 'loading') return '正在查询账单…';
   // Fall back when publicMessage is missing or empty; never show the user `undefined`
   if (state.kind === 'error')
-    return state.publicMessage?.trim() ? state.publicMessage : 'Loading failed; please retry';
+    return state.publicMessage?.trim() ? state.publicMessage : '加载失败，请重试查询';
   if (state.kind !== 'loaded') {
     reportUnknown(state.kind); // show a fallback message and report it (injected by the caller, deduplicated); never throw while rendering
-    return 'Status cannot be confirmed right now; please retry';
+    return '状态暂时无法确认，请重试';
   }
-  if (state.rows.length) return 'Showing ' + state.rows.length + ' on this page';
-  if (state.next != null) return 'No bills on this page; you can keep loading';
-  if (!state.firstPage) return 'No more bills on this page';
-  return state.filtered ? 'No bills match the current filters' : 'No bills yet this period';
+  if (state.rows.length) return '本页显示 ' + state.rows.length + ' 笔';
+  if (state.next != null) return '本页暂无账单，可继续加载';
+  if (!state.firstPage) return '本页没有更多账单';
+  return state.filtered ? '当前条件没有匹配的账单' : '本账期还没有账单';
 }
 
 // Minimal mounting: the message goes into the role="status" region, and failure also offers a recovery action
@@ -43,12 +45,16 @@ function renderListStatus(output, retryButton, state, reportUnknown) {
 }
 ```
 
+The prompts ask the user to select a billing period, wait while bills load, or retry a failed query or unknown status. A successful query reports how many bills appear on this page. The empty messages distinguish “You can load more,” “No more bills on this page,” “No bills match the filters,” and “No bills yet this period.”
+
 ## Negative example
 
 ```js
 const rows = await loadBills().catch(() => []);
-message.textContent = rows.length ? 'Success' : 'No data';
+message.textContent = rows.length ? '成功' : '暂无数据';
 ```
+
+成功 means “Success.” 暂无数据 means “No data.”
 
 ## Exceptions and non-applicability
 

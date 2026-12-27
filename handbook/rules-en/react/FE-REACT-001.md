@@ -67,7 +67,7 @@ export function RuleList({ items, activeCategory }: RuleListProps) {
               onClick={() => handleToggleSelect(item.id)}
             >
               {item.title} ({badgeById.get(item.id)})
-              {isSelected && <span aria-hidden="true"> Selected</span>}
+              {isSelected && <span aria-hidden="true"> 已选</span>}
             </button>
           </li>
         );
@@ -76,6 +76,8 @@ export function RuleList({ items, activeCategory }: RuleListProps) {
   );
 }
 ```
+
+已选 means “Selected.”
 
 ## Negative example
 
@@ -104,7 +106,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   renderCountRef.current += 1;
 
   // Violation 4: directly modifying external DOM properties during render (side effects belong in useEffect)
-  document.title = `Total rules: ${items.length}`; // Under SSR, document does not exist, so this throws outright — it is not merely a side effect
+  document.title = `规则总数：${items.length}`; // Under SSR, document does not exist, so this throws outright — it is not merely a side effect
 
   function handleSelectBroken(ruleId: string): void {
     // Violation 5: mutating the existing state array in place and passing the same reference; React may bail out and the UI may not update
@@ -115,7 +117,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   return (
     <section>
       <p>
-        Batch {renderSequence} / render {renderCountRef.current}
+        批次 {renderSequence} / 渲染 {renderCountRef.current}
       </p>
       {items.map((item) => (
         <button key={item.id} type="button" onClick={() => handleSelectBroken(item.id)}>
@@ -126,6 +128,8 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   );
 }
 ```
+
+规则总数 gives the total rule count in the page title. 批次 and 渲染 label the batch and render counts.
 
 ## Exceptions and non-applicability
 

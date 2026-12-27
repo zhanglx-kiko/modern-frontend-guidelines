@@ -49,9 +49,11 @@ onDeactivated(() => {
 </script>
 
 <template>
-  <p>Viewport width {{ width ?? 'not measured yet' }}</p>
+  <p>视口宽度 {{ width ?? '待测量' }}</p>
 </template>
 ```
+
+视口宽度 means “Viewport width.” 待测量 means “Awaiting measurement.”
 
 ## Negative example
 

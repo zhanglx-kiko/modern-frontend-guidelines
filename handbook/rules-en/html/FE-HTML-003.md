@@ -12,7 +12,6 @@ If every card carries its own top-level heading, readers can hardly tell from th
 
 ```html
 <main>
-  <!-- Text kept verbatim from the Chinese original: "Order A17" / "Payment history" / "First payment" / "200 yuan received" / "Delivery address" / "To be confirmed" -->
   <h1>订单 A17</h1>
   <section>
     <h2>付款记录</h2>
@@ -26,17 +25,20 @@ If every card carries its own top-level heading, readers can hardly tell from th
 </main>
 ```
 
+Under 订单 A17 (order A17), 付款记录 (payment history) lists 首次付款 (first payment) and 已到账 200 元 (200 yuan received). 配送地址 (delivery address) says 待确认 (awaiting confirmation).
+
 ## Negative example
 
 ```html
 <main>
-  <!-- Text kept verbatim, as above: "Order A17" / "Payment history" / "First payment" / "Delivery address" -->
   <div class="title">订单 A17</div>
   <h4>付款记录</h4>
   <h1>首次付款</h1>
   <h5>配送地址</h5>
 </main>
 ```
+
+The headings jump from 付款记录 (payment history) to 首次付款 (first payment) and 配送地址 (delivery address). 订单 A17 (order A17) lacks a heading.
 
 ## Exceptions and non-applicability
 

@@ -13,13 +13,17 @@
 | **唯一事实源**                          | `handbook/chapters.json`                                                     | 二十章总体目录、受控领域注册表（`domains`）、手册版本号与已退役规则编号清单（`retiredIds`）                  |
 | **唯一事实源**                          | `handbook/sources.json`                                                      | 全部被正式规则引用的来源登记表（按 `STANDARD` / `FRAMEWORK` / `OFFICIAL` / `INDUSTRY` / `TOOL` / `LX` 分类） |
 | **唯一事实源**                          | `handbook/rules/<domain>/FE-XXX-NNN.md`                                      | 单条正式规则的 YAML Frontmatter 结构化元数据与规范正文（元数据与正文不重复维护同一定义）                     |
+| **英文译文源**                          | `handbook/rules-en/<domain>/FE-XXX-NNN.md`                                   | 与中文同目录层级、同领域、同编号，每条一份。规则含义以中文为准。                                             |
 | **结构契约**                            | `schemas/*.schema.json`                                                      | 由 Ajv 8 校验的章节、来源、规则元数据及派生索引/详情 JSON Schema                                             |
 | **正式派生产物（纳入交付）**            | `现代前端开发手册（凌霄版）.md`                                              | 根目录完整中文手册，由 `npm run generate` 确定性生成                                                         |
 | **正式派生产物（纳入交付）**            | `generated/rules.json`                                                       | 机器可读全量规则字典（合法 JSON，含 `generatedBy` 标识）                                                     |
+| **正式派生产物（纳入交付）**            | [`generated/handbook.en.md`](../generated/handbook.en.md)                    | 英文全文，按章节汇编各条译文                                                                                 |
 | **正式派生产物（纳入交付）**            | `generated/rule-reference.en.md`                                             | 人工编写英文摘要生成的英文规则速查索引（**非完整英文手册**）                                                 |
 | **正式派生产物（纳入交付）**            | `generated/gate-matrix.md`                                                   | 可阅读的自动化检查器与人工评审覆盖边界映射表                                                                 |
 | **正式派生产物（纳入交付）**            | `generated/explorer/index.json` 与 `generated/explorer/rules/<ID>.json`      | 供 `examples/rule-explorer` 按需同源读取的检索索引与单条详情 JSON                                            |
 | **构建与临时产物（`.gitignore` 忽略）** | `dist/`、`node_modules/`、`test-results/`、`playwright-report/`、`coverage/` | 本地构建、依赖及浏览器测试过程产物，不纳入正式交付                                                           |
+
+英文源文件不重复填写元数据。每篇依次写六个非空二级标题及正文，标题为 `Requirements`、`Rationale and typical failure consequences`、`Positive example`、`Negative example`、`Exceptions and non-applicability`、`Verification and coverage boundaries`。代码示例保留中文版的字符串、模板、可见文本和无障碍名称，连标点也保持一致。注释写英文，界面文案的英文释义放在相邻段落中。修改示例时一并检查依赖文案的选择器和断言。
 
 - 生成脚本 `npm run generate` 严格按章节与规则 ID 稳定排序，不写入当前时间戳，重复执行保证字节完全一致。
 - 检查命令 `npm run check:generated` 采用**只读模式（no-write）**直接全量比对磁盘实际文件与完整预期产物集合（涵盖缺失、内容漂移、UTF-8 BOM 及 `generated/` 下的多余过期文件），绝不先覆写磁盘再宣称一致，也不依赖 `git diff` 判定同步。

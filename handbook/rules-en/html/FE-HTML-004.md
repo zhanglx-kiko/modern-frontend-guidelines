@@ -11,17 +11,19 @@ Calling a download icon a "blue arrow" does not explain what happens on activati
 ## Positive example
 
 ```html
-<a href="/report/7"> <img src="/icons/report.svg" alt="" />View the July report </a>
+<a href="/report/7"> <img src="/icons/report.svg" alt="" />查看七月报表 </a>
 <figure>
-  <img src="/charts/q3.svg" alt="Refunds peaked in July, then fell month by month from August" />
-  <figcaption>Q3 refund counts: 12 in July, 8 in August, 3 in September.</figcaption>
+  <img src="/charts/q3.svg" alt="七月退款最多，八月起逐月回落" />
+  <figcaption>第三季度退款笔数，七月 12 笔，八月 8 笔，九月 3 笔。</figcaption>
 </figure>
 <video controls src="/training.mp4">
-  <track kind="captions" src="/training.zh.vtt" srclang="zh" label="Simplified Chinese" default />
+  <track kind="captions" src="/training.zh.vtt" srclang="zh" label="简体中文" default />
 </video>
 <!-- The transcript includes the on-screen steps, supplying visual information captions alone cannot convey -->
-<p><a href="/training-transcript">Training video transcript (including on-screen steps)</a></p>
+<p><a href="/training-transcript">培训视频文字版（含画面步骤）</a></p>
 ```
+
+The link says “View the July report.” The chart description says refunds peaked in July and fell each month from August. The caption gives the Q3 counts of 12, 8 and 3 for July, August and September. The video offers 简体中文 (Simplified Chinese) captions and a transcript that includes on-screen steps.
 
 ## Negative example
 

@@ -70,7 +70,7 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
 
   return (
     <section data-viewport={viewportWidth}>
-      <p>Matching items: {visibleItems.length}</p>
+      <p>匹配条目：{visibleItems.length}</p>
       <Detail key={ruleId} ruleId={ruleId} />
     </section>
   );
@@ -99,7 +99,7 @@ function Detail({ ruleId }: { ruleId: string }) {
         const payload: unknown = await response.json();
         if (cancelled) return;
         if (!isRuleDetail(payload, ruleId)) {
-          throw new Error('Rule detail response has an invalid structure or mismatched ID');
+          throw new Error('规则详情返回结构无效或与目标编号不匹配');
         }
         setResult({ status: 'ready', detail: payload });
       } finally {
@@ -127,19 +127,21 @@ function Detail({ ruleId }: { ruleId: string }) {
   return (
     <>
       <p role="status">
-        {result.status === 'loading' && 'Loading details'}
+        {result.status === 'loading' && '正在加载详情'}
         {result.status === 'ready' && result.detail.title}
-        {result.status === 'error' && 'Failed to load details; please reload'}
+        {result.status === 'error' && '详情加载失败，请重新加载'}
       </p>
       {/* aria-disabled rather than disabled: still focusable while loading so focus is not lost; the guard inside reload blocks the click.
           Do not copy this choice where true disabling (not focusable) is required */}
       <button type="button" aria-disabled={result.status === 'loading'} onClick={reload}>
-        Reload
+        重新加载
       </button>
     </>
   );
 }
 ```
+
+匹配条目 shows the number of matches. Validation rejects malformed details or a mismatched ID. The panel shows 正在加载详情 (loading details) or 详情加载失败，请重新加载 (couldn’t load details, please reload). 重新加载 means “Reload.”
 
 ## Negative example
 
@@ -173,12 +175,14 @@ export function BadEffectPanel({
     <div>
       <p>{visibleItems.length}</p>
       <button type="button" onClick={() => setSaveRequested(true)}>
-        Save
+        保存
       </button>
     </div>
   );
 }
 ```
+
+保存 means “Save.”
 
 ## Exceptions and non-applicability
 

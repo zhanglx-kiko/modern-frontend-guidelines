@@ -28,9 +28,11 @@ export function notePatch(edit: Edit): Patch {
 }
 
 function assertNever(value: never): never {
-  throw new Error(`Unknown edit intent: ${JSON.stringify(value)}`);
+  throw new Error(`未知的编辑意图: ${JSON.stringify(value)}`);
 }
 ```
+
+The error names the unknown edit intent and includes its serialized value.
 
 ## Negative example
 

@@ -172,9 +172,11 @@ window.addEventListener('online', async () => {
     // no operation ID, no reconciliation: a lost receipt means a duplicate record
     await fetch('/api/inspections', { method: 'POST', body: JSON.stringify(item) });
   }
-  showToast('全部保存成功'); // "All saved" — yet nobody checked whether anything actually landed
+  showToast('全部保存成功'); // The code never checks which changes reached the server.
 });
 ```
+
+全部保存成功 claims “All changes saved.”
 
 ## Exceptions and non-applicability
 

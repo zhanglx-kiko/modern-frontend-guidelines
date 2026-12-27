@@ -15,14 +15,14 @@ export function disableRetry(root: ParentNode) {
   const node = root.querySelector('[data-retry]');
   // A cross-window (iframe) node needs its own window's constructor; the current window's HTMLButtonElement test would be false
   const view = node?.ownerDocument.defaultView;
-  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('Missing retry button');
+  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('缺少重试按钮');
   node.disabled = true;
 }
 
 // Index reads: under noUncheckedIndexedAccess the result includes undefined, so branch first
 export function firstTotal(rows: readonly { totalCents: number }[]): number {
   const first = rows[0];
-  if (first === undefined) throw new Error('Missing first row');
+  if (first === undefined) throw new Error('缺少首行');
   return first.totalCents;
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
@@ -31,6 +31,8 @@ export function labelFor(labels: Record<string, string>, key: string): string {
   return Object.hasOwn(labels, key) ? labels[key]! : key;
 }
 ```
+
+The errors report a missing retry button or a missing first row.
 
 ## Negative example
 

@@ -9,7 +9,7 @@
 ### ADR-01：采用“单条规则 Markdown + 结构化 Frontmatter + JSON 注册表”作为唯一事实源
 
 - **背景**：前端生态跨越 HTML、CSS、JS、TS、4 个主流组件框架、3 个元框架与浏览器/Node 双宿主，规则作用域维度远高于单一后端语言生态。
-- **决策**：采用 `handbook/rules/<domain>/FE-XXX-NNN.md` 搭配 `handbook/chapters.json`、`handbook/sources.json` 与 `schemas/*.schema.json` 作为唯一权威源，由 `scripts/generate.mjs` 确定性生成根目录完整中文手册、`generated/`、`skills/modern-frontend-guidelines/references/`、`skills/modern-frontend-guidelines/rules/`、`site/guide/` 与 `site/en/rule-reference.md`。
+- **决策**：采用 `handbook/rules/<domain>/FE-XXX-NNN.md` 搭配 `handbook/chapters.json`、`handbook/sources.json` 与 `schemas/*.schema.json` 作为唯一权威源，英文译文按同一领域和编号维护在 `handbook/rules-en/`，由 `scripts/generate.mjs` 汇编为 [英文全文](../generated/handbook.en.md)。同一命令还生成根目录完整中文手册、`generated/`、`skills/modern-frontend-guidelines/references/`、`skills/modern-frontend-guidelines/rules/`、`site/guide/` 与 `site/en/rule-reference.md`。
 - **收益**：单条规则独立演化、便于 PR 评审与 Ajv Schema 校验；所有人类阅读物、机器字典、文档站页面与离线 Skill 切片共享同一权威源，通过只读 `npm run check:generated` 彻底消除漂移。
 
 ### ADR-02：首版锁定 TypeScript 6.0.3，不强行升级至 TypeScript 7.x

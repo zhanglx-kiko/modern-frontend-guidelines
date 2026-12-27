@@ -22,7 +22,7 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   const ids = [...panelIds];
   const tasks = ids.map(async (panelId) => {
     if (typeof panelId !== 'string' || panelId.trim() === '') {
-      throw new TypeError('panelId must be a non-empty string');
+      throw new TypeError('panelId 必须为非空字符串');
     }
     return fetchPanel(panelId);
   });
@@ -66,6 +66,8 @@ export async function loadOrderTotal(fetchPart, partIds) {
   }
 }
 ```
+
+The error says “panelId must be a nonempty string.”
 
 ## Negative example
 

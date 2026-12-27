@@ -27,7 +27,7 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
 <!-- Above-the-fold core LCP image: declare width/height explicitly to prevent CLS, avoid loading="lazy", and raise loading priority -->
 <img
   src="/assets/handbook-hero.webp"
-  alt="Overview diagram of the front-end engineering architecture"
+  alt="现代前端工程架构总览图"
   width="1200"
   height="630"
   fetchpriority="high"
@@ -36,13 +36,15 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
 <!-- Below-the-fold image: keep explicit dimensions to reserve space, and use native lazy loading to save above-the-fold bandwidth -->
 <img
   src="/assets/workflow-diagram.webp"
-  alt="Diagram of the quality-gate workflow"
+  alt="质量门禁工作流示意图"
   width="960"
   height="540"
   loading="lazy"
   decoding="async"
 />
 ```
+
+The alternative text describes an overview of modern front-end architecture and a diagram of the verification workflow.
 
 ```ts
 /**
@@ -103,12 +105,10 @@ export function scheduleDeferredWork<T>(
 
 ```html
 <!-- Violation: the above-the-fold hero image wrongly gets loading="lazy", delaying LCP, and missing dimension attributes cause severe CLS jumps after loading -->
-<img
-  src="/assets/handbook-hero.webp"
-  alt="Overview diagram of the front-end engineering architecture"
-  loading="lazy"
-/>
+<img src="/assets/handbook-hero.webp" alt="现代前端工程架构总览图" loading="lazy" />
 ```
+
+The image description reads “Overview of modern front-end architecture.”
 
 ```ts
 // Violation: costly layout work and heavy computation run synchronously in a click handler, blocking the main thread and visibly stalling the next frame's paint (worse INP)

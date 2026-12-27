@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   // Fail explicitly on authentication failure: never silently fall back to a default tenant such as 'public' when the session is empty, masking the auth failure.
   // Only when the business explicitly allows an anonymous public tenant, write an explicit anonymous branch here and document why.
   if (!locals.session) {
-    error(401, '未登录或会话已失效'); // "Not signed in, or the session has expired"
+    error(401, '未登录或会话已失效');
   }
   const keyword = url.searchParams.get('q')?.trim() ?? '';
   const rules = await listVisibleRules({
@@ -49,6 +49,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   };
 };
 ```
+
+The 401 error says “You’re signed out or your session has expired.”
 
 ```ts
 // src/lib/rule-workspace-context.svelte.ts — Context container factory instantiated per render (zero module-level mutable state; getters respond to route reuse)
@@ -142,13 +144,14 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 </script>
 
 <section>
-  <!-- UI text kept verbatim: "Current user: …" / "Filter within the loaded results" / "Restore the route's default filters" / "Matching results: N" -->
   <p>当前用户：{workspace.viewer.displayName}</p>
   <label>在已载入结果中筛选<input type="search" bind:value={workspace.keyword} /></label>
   <button type="button" onclick={() => workspace.resetDraft()}>恢复路由默认筛选</button>
   <p>匹配结果：{visibleRules.length} 条</p>
 </section>
 ```
+
+The page identifies the 当前用户 (current user). Users can filter the loaded results, restore the route’s default filters, and see the 匹配结果 (match count).
 
 ## Negative example
 

@@ -152,7 +152,7 @@ export function renderCommentCard(item: CommentItem): HTMLElement {
       link.href = safeHref;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Visit author homepage';
+      link.textContent = '访问作者主页';
       article.append(link);
     }
   }
@@ -197,7 +197,7 @@ export function renderSanitizedRichFragment(
   sanitizer: AllowlistHtmlSanitizer
 ): void {
   if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
-    throw new Error('Unregistered sanitizer configuration');
+    throw new Error('未登记的净化配置');
   }
   const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
   // Re-parsing through template only suits ordinary flow-content contexts: if the mount point is
@@ -209,6 +209,8 @@ export function renderSanitizedRichFragment(
   container.replaceChildren(template.content.cloneNode(true));
 }
 ```
+
+The link reads 访问作者主页 (visit the author’s homepage). The error flags an unregistered sanitizer configuration.
 
 ## Negative example
 
@@ -225,7 +227,7 @@ export function renderUnsafeComment(container: HTMLElement, item: UnsafeCommentI
     `<article>` +
     `<strong>${item.authorName}</strong>` +
     `<p>${item.bodyHtml}</p>` +
-    `<a href="${item.homepageUrl}">Visit author homepage</a>` +
+    `<a href="${item.homepageUrl}">访问作者主页</a>` +
     `</article>`;
 }
 
@@ -235,6 +237,8 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
   container.innerHTML = superficiallyStripped;
 }
 ```
+
+访问作者主页 means “Visit the author’s homepage.”
 
 ## Exceptions and non-applicability
 

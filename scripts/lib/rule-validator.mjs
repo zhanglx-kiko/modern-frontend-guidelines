@@ -6,10 +6,19 @@ import {
   REQUIRED_BODY_SECTIONS,
   hasNonEmptyCodeBlock,
   loadHandbook,
+  parseRuleBody,
   readJsonFile
 } from './handbook-loader.mjs';
 
 const RULE_ID_RE = /^FE-([A-Z][A-Z0-9]{1,11})-([0-9]{3})$/;
+const ENGLISH_HEADINGS = [
+  'Requirements',
+  'Rationale and typical failure consequences',
+  'Positive example',
+  'Negative example',
+  'Exceptions and non-applicability',
+  'Verification and coverage boundaries'
+];
 
 export const CONTRACT_MIN_LENGTHS = {
   titleZh: 4,
@@ -189,7 +198,7 @@ export function validateHandbook(
     });
   }
 
-  const { chaptersRegistry, sourcesRegistry, parsedRules, englishBodies } = loaded;
+  const { chaptersRegistry, sourcesRegistry, parsedRules, englishBodies, englishPaths } = loaded;
 
   // 1. Schema 校验 chapters.json
   if (!validators.chapters(chaptersRegistry)) {
@@ -1127,50 +1136,47 @@ export function validateHandbook(
     }
   });
 
-  // 英文全文完整性：每条规则必须有同 ID 英文正文且六个二级标题齐全，不许有多余译文
-  const EN_HEADINGS = [
-    '## Requirements',
-    '## Rationale and typical failure consequences',
-    '## Positive example',
-    '## Negative example',
-    '## Exceptions and non-applicability',
-    '## Verification and coverage boundaries'
-  ];
-  if (englishBodies) {
-    for (const parsed of parsedRules) {
-      const meta = isPlainObject(parsed.metadata) ? parsed.metadata : {};
-      const ruleId = typeof meta.id === 'string' ? meta.id : null;
-      if (!ruleId) continue;
-      const body = englishBodies.get(ruleId);
-      if (!body) {
-        pushError(
-          'handbook/rules-en',
-          ruleId,
-          `Missing English full text for rule "${ruleId}"`,
-          '/english'
-        );
-        continue;
-      }
-      for (const h of EN_HEADINGS) {
-        if (!body.includes(`\n${h}\n`) && !body.startsWith(`${h}\n`)) {
-          pushError(
-            'handbook/rules-en',
-            ruleId,
-            `English text for "${ruleId}" is missing heading "${h}"`,
-            '/english'
-          );
-        }
+  // 英文正文与中文规则同域、同 ID，六段按序且非空。代码里的示例标题不参与对账。
+  for (const [id, rule] of ruleById) {
+    const expectedPath = rule.relPath.replace('handbook/rules/', 'handbook/rules-en/');
+    const file = englishPaths.get(id);
+    if (!file) {
+      pushError(expectedPath, id, `Missing English full text for rule "${id}"`, '/english');
+      continue;
+    }
+    if (file !== expectedPath) {
+      pushError(file, id, `English rule file path must be "${expectedPath}"`, '/english');
+    }
+    const { sectionsByHeading, headingOrder, bodyDiagnostics } = parseRuleBody(
+      englishBodies.get(id),
+      0,
+      (heading, line) => ENGLISH_HEADINGS.includes(heading) && line === `## ${heading}`
+    );
+    for (const diag of bodyDiagnostics) {
+      pushError(file, id, diag.message, '/english');
+    }
+    for (const heading of ENGLISH_HEADINGS) {
+      if (!sectionsByHeading.has(heading)) {
+        pushError(file, id, `Missing English heading "## ${heading}"`, '/english');
+      } else if (!sectionsByHeading.get(heading)) {
+        pushError(file, id, `Empty English section "## ${heading}"`, '/english');
       }
     }
-    for (const id of englishBodies.keys()) {
-      if (!ruleById.has(id)) {
-        pushError(
-          'handbook/rules-en',
-          id,
-          `English text "${id}" has no matching Chinese rule`,
-          '/english'
-        );
-      }
+    if (
+      sectionsByHeading.size === ENGLISH_HEADINGS.length &&
+      ENGLISH_HEADINGS.some((heading, i) => headingOrder[i] !== heading)
+    ) {
+      pushError(
+        file,
+        id,
+        `English H2 sections must follow canonical order: ${ENGLISH_HEADINGS.join(' -> ')}`,
+        '/english'
+      );
+    }
+  }
+  for (const [id, file] of englishPaths) {
+    if (!ruleById.has(id)) {
+      pushError(file, id, `English text "${id}" has no matching Chinese rule`, '/english');
     }
   }
 
@@ -1196,7 +1202,7 @@ export function validateHandbook(
       domainMap,
       sourceMap,
       rules: sortedRules,
-      englishBodies: englishBodies ?? new Map(),
+      englishBodies,
       validators,
       controlledEnums: validators.controlledEnums
     }

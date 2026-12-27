@@ -13,13 +13,13 @@ Once the same `2026-01-01` is parsed as UTC midnight, it displays as the previou
 ```js
 // Validate a calendar date before binding it: accept it only if the format is right and it is a real calendar date
 export function parseCalendarDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('Date must be YYYY-MM-DD');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('日期须为 YYYY-MM-DD');
   const [y, m, d] = text.split('-').map(Number);
   // Avoid Date.UTC(y, ...): years 0-99 would be mapped to 1900-1999
   const probe = new Date(0);
   probe.setUTCFullYear(y, m - 1, d);
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
-    throw new RangeError('Not a real calendar day');
+    throw new RangeError('不是真实日历日');
   }
   return text;
 }
@@ -37,7 +37,7 @@ export const appointment = {
 // 'exists' / 'nonexistent' / 'ambiguous'.
 export function assertAppointmentTime(candidate, validateZonedTime) {
   if (validateZonedTime(candidate) !== 'exists') {
-    throw new RangeError('Local time does not exist or is ambiguous; user confirmation required');
+    throw new RangeError('当地时刻不存在或重复，须用户确认');
   }
   return candidate;
 }
@@ -47,6 +47,8 @@ const localDay = new Intl.DateTimeFormat('zh-CN', {
 });
 export const bookedDay = localDay.format(new Date('2025-12-31T16:30:00Z'));
 ```
+
+The errors distinguish an invalid date format (expected YYYY-MM-DD), a nonexistent calendar date, and a missing or ambiguous local time that needs the user’s confirmation.
 
 ## Negative example
 

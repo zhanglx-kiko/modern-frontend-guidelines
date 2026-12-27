@@ -54,7 +54,6 @@ Mixing the two modes or breaking `$derived` purity leads to:
 </script>
 
 <section>
-  <!-- UI text kept verbatim: 筛选规则 "Filter rules"; 排序 "Sort": 升序 "ascending" / 降序 "descending", "N in total" -->
   <label>筛选规则<input type="search" bind:value={keyword} /></label>
   <button type="button" onclick={() => (sortAsc = !sortAsc)}>
     排序：{sortAsc ? '升序' : '降序'}（共 {visibleRules.length} 条）
@@ -68,6 +67,8 @@ Mixing the two modes or breaking `$derived` purity leads to:
   </ul>
 </section>
 ```
+
+筛选规则 means “Filter rules.” 排序 shows the sort order, 升序 (ascending) or 降序 (descending), alongside the total count.
 
 ## Negative example
 

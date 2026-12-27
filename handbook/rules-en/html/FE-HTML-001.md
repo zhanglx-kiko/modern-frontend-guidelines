@@ -25,34 +25,38 @@ In an ordinary business form, however, once a developer forgets to write `type="
 
 ```html
 <form id="rule-search-form" novalidate>
-  <label for="rule-query">Search rules</label>
+  <label for="rule-query">检索规则</label>
   <input id="rule-query" name="query" type="search" />
 
   <!-- The primary submit button declares type="submit" explicitly -->
-  <button type="submit">Search</button>
+  <button type="submit">检索</button>
 
   <!-- Clearing and filter toggles are non-submit actions and must declare type="button" -->
-  <button type="button" data-action="clear-filters">Clear filters</button>
-  <button type="button" data-level="required" aria-pressed="false">Required</button>
+  <button type="button" data-action="clear-filters">清空条件</button>
+  <button type="button" data-level="强制" aria-pressed="false">强制</button>
 </form>
 ```
+
+检索规则 (search rules) labels the field. 检索 runs the search, 清空条件 clears filters, and 强制 selects mandatory rules.
 
 ## Negative example
 
 ```html
 <form id="rule-search-form">
-  <label for="rule-query">Search rules</label>
+  <label for="rule-query">检索规则</label>
   <input id="rule-query" name="query" type="search" />
 
   <!-- Violation: inside a form with no command/commandfor set, a missing type enters the Auto state and becomes a submit button -->
-  <button data-action="clear-filters">Clear filters</button>
+  <button data-action="clear-filters">清空条件</button>
 
   <!-- Violation: an invalid type value likewise falls back to the Auto state, so clicking submits the form -->
-  <button type="cancel">Cancel</button>
+  <button type="cancel">取消</button>
 
-  <button type="submit">Search</button>
+  <button type="submit">检索</button>
 </form>
 ```
+
+In the 检索规则 (search rules) form, 清空条件 (clear filters) and 取消 (cancel) can submit the form just like 检索 (search).
 
 ## Exceptions and non-applicability
 

@@ -30,11 +30,13 @@ export const decoded = decodeWith({ totalCents: 45 }, (value) => {
     !('totalCents' in value) ||
     typeof value.totalCents !== 'number'
   ) {
-    throw new Error('Payload lacks a numeric totalCents');
+    throw new Error('载荷缺少数值 totalCents');
   }
   return { totalCents: value.totalCents };
 });
 ```
+
+The error says “Payload must contain a numeric totalCents field.”
 
 ## Negative example
 

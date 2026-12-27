@@ -17,9 +17,10 @@ Duplicate keys make multiple rows correspond to the same identity. When tracking
 <app-quantity [line]="line" (changed)="edit(line.lineKey, $event)" />
 } @empty {
 <p>尚未添加明细</p>
-<!-- kept verbatim: "No line items added yet" -->
 }
 ```
+
+尚未添加明细 means “No line items yet.”
 
 The editor explicitly resets the draft and validation by row identity (`lineKey`), without relying on track-field changes or constructor re-runs, and without keying on object reference — a new object with the same key keeps the draft:
 

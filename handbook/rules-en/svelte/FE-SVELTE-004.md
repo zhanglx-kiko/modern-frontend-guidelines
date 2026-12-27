@@ -16,10 +16,11 @@ The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName}
   let { value = $bindable(), oncancel }: Props = $props();
 </script>
 
-<!-- UI text kept verbatim: 收货人 "Recipient"; 取消修改 "Cancel changes" -->
 <label>收货人<input bind:value /></label>
 <button type="button" onclick={oncancel}>取消修改</button>
 ```
+
+收货人 labels the recipient field. 取消修改 means “Cancel changes.”
 
 ## Negative example
 
@@ -28,9 +29,10 @@ The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName}
   let { saved }: { saved: { name: string } } = $props();
 </script>
 
-<!-- 收货人 "Recipient" -->
 <label>收货人<input bind:value={saved.name} /></label>
 ```
+
+收货人 means “Recipient.”
 
 ## Exceptions and non-applicability
 

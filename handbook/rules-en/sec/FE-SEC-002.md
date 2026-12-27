@@ -31,7 +31,7 @@ function normalizeApiBase(raw: string): string {
   try {
     parsed = new URL(raw, location.origin);
   } catch {
-    throw new Error('VITE_PUBLIC_API_PREFIX must be a registered in-site API base');
+    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');
   }
   const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
   if (
@@ -42,7 +42,7 @@ function normalizeApiBase(raw: string): string {
     parsed.hash ||
     !REGISTERED_API_BASES.has(pathname)
   ) {
-    throw new Error('VITE_PUBLIC_API_PREFIX must be a registered in-site API base');
+    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');
   }
   return pathname;
 }
@@ -57,6 +57,8 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
   });
 }
 ```
+
+The error says that `VITE_PUBLIC_API_PREFIX` must match a registered API base on this site.
 
 ```ts
 // 2. Keep client-public configuration clearly separate: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults

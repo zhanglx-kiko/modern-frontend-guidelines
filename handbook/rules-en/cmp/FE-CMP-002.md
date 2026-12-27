@@ -21,7 +21,7 @@ Before adding a component, prefer reusing existing base components and avoid par
 ```ts
 export interface FilterBarInput {
   readonly query: string;
-  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';
   readonly disabled?: boolean;
 }
 
@@ -146,6 +146,8 @@ export function bindFilterBarView(
   return { update: applyView, dispose: () => controller.abort() };
 }
 ```
+
+The filter accepts 强制 (mandatory), 推荐 (recommended), and 参考 (reference), along with `ALL`.
 
 ## Negative example
 

@@ -286,7 +286,7 @@ function buildIndexRecord(details, data) {
   };
 }
 
-// 正文的 H3/H4 在各阅读入口下属于规则小节。示例中的 Markdown 必须原样保留。
+// 按阅读入口调整正文标题层级。示例中的 Markdown 必须原样保留。
 function nestSection(markdown, parentLevel) {
   let fence = null;
   return markdown
@@ -298,7 +298,7 @@ function nestSection(markdown, parentLevel) {
       }
       fence = parseFenceOpen(line);
       return line.replace(
-        /^( {0,3})(#{3,4})(?=[ \t])/,
+        /^( {0,3})(#{2,4})(?=[ \t])/,
         (_, indent, marks) => indent + '#'.repeat(Math.min(6, parentLevel + marks.length - 2))
       );
     })
@@ -616,12 +616,7 @@ function renderFullEnglishHandbook(details, indexRecord, data) {
     lines.push(detail.summaryEn);
     lines.push('');
     const body = data.englishBodies?.get(detail.id) ?? '';
-    // Demote body H2 headings to H3 so they nest under the rule heading; leave code fences alone.
-    let inFence = false;
-    for (const line of body.split('\n')) {
-      if (/^ {0,3}(```|~~~)/.test(line)) inFence = !inFence;
-      lines.push(!inFence && line.startsWith('## ') ? `#${line}` : line);
-    }
+    lines.push(nestSection(body, 3));
     lines.push('');
   }
   return `${lines.join('\n')}`;

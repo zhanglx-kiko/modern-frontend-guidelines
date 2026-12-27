@@ -38,7 +38,7 @@ export function startSessionResources(openSocket, startTimer) {
         errors.push(error);
       }
     }
-    if (errors.length > 0) throw new AggregateError(errors, 'Failed to release resources');
+    if (errors.length > 0) throw new AggregateError(errors, '释放资源失败');
   };
   try {
     disposers.push(openSocket());
@@ -47,13 +47,15 @@ export function startSessionResources(openSocket, startTimer) {
     try {
       release();
     } catch (releaseError) {
-      console.error('Rollback release failed', releaseError); // Placeholder: replace with controlled reporting; do not mask the original error
+      console.error('回滚释放失败', releaseError); // Placeholder: replace with controlled reporting; do not mask the original error
     }
     throw error;
   }
   return release;
 }
 ```
+
+The errors distinguish “Failed to release resources” from “Cleanup failed during rollback.”
 
 ## Negative example
 

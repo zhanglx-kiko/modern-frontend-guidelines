@@ -63,7 +63,7 @@ export async function fetchJsonChecked(
       'request-error',
       targetId
         ? `构造规则 ${targetId} 详情请求失败：请求地址、方法、头或参数非法`
-        : '构造规则索引请求失败：请求地址、方法、头或参数非法', // kept verbatim: "Failed to build the rule-<id>-detail / rule-index request: invalid URL, method, headers, or parameters"
+        : '构造规则索引请求失败：请求地址、方法、头或参数非法',
       { targetId, cause }
     );
   }
@@ -90,7 +90,7 @@ export async function fetchJsonChecked(
       'network',
       targetId
         ? `请求发送或传输失败，无法获取规则 ${targetId} 详情`
-        : '请求发送或传输失败，无法获取规则索引', // kept verbatim: "Send/transport failed; could not fetch the rule <id> detail / rule index"
+        : '请求发送或传输失败，无法获取规则索引',
       { targetId, cause }
     );
   }
@@ -106,7 +106,7 @@ export async function fetchJsonChecked(
       'http',
       targetId
         ? `规则 ${targetId} 详情请求返回非预期 HTTP 状态 ${response.status}`
-        : `规则索引请求返回非预期 HTTP 状态 ${response.status}`, // kept verbatim: "Rule <id> detail / rule index request returned unexpected HTTP status …"
+        : `规则索引请求返回非预期 HTTP 状态 ${response.status}`,
       { httpStatus: response.status, targetId }
     );
   }
@@ -119,9 +119,8 @@ export async function fetchJsonChecked(
   ) {
     // Abandon the unread stream; a cleanup failure must not mask the original contract error.
     response.body?.cancel().catch(() => undefined);
-    const target = targetId ? `规则 ${targetId} 详情` : '规则索引'; // kept verbatim: "rule <id> detail" / "rule index"
+    const target = targetId ? `规则 ${targetId} 详情` : '规则索引';
     throw new RuleDataError('invalid-contract', `${target}的 Content-Type 缺失或不符合 JSON 契约`, {
-      // kept verbatim: "<target>'s Content-Type is missing or violates the JSON contract"
       targetId
     });
   }
@@ -138,7 +137,7 @@ export async function fetchJsonChecked(
       'body-read',
       targetId
         ? `读取规则 ${targetId} 详情响应体失败（连接中断或响应流异常）`
-        : '读取规则索引响应体失败（连接中断或响应流异常）', // kept verbatim: "Failed to read the rule <id> detail / rule index response body (connection dropped or stream error)"
+        : '读取规则索引响应体失败（连接中断或响应流异常）',
       { targetId, cause }
     );
   }
@@ -151,7 +150,7 @@ export async function fetchJsonChecked(
       'invalid-json',
       targetId
         ? `规则 ${targetId} 详情响应不是合法的 JSON 格式`
-        : '规则索引响应不是合法的 JSON 格式', // kept verbatim: "The rule <id> detail / rule index response is not valid JSON"
+        : '规则索引响应不是合法的 JSON 格式',
       { targetId, cause }
     );
   }
@@ -165,7 +164,6 @@ export async function fetchRuleDetailChecked(
 ): Promise<RuleDetailDocument> {
   if (!RULE_ID_RE.test(expectedRuleId)) {
     throw new RuleDataError('request-error', `请求的规则编号格式非法：${expectedRuleId}`, {
-      // kept verbatim: "Malformed rule ID requested: …"
       targetId: expectedRuleId
     });
   }
@@ -182,7 +180,7 @@ export async function fetchRuleDetailChecked(
   });
   const cancel = () => stop(signal?.reason);
   signal?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000); // message kept verbatim: "Detail load timed out"
+  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000);
   try {
     const payload = await Promise.race([
       fetchJsonChecked(
@@ -206,15 +204,21 @@ export function parseMinimalDetail(
   expectedId: string
 ): { readonly id: string; readonly title: string } {
   if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-    throw new Error('详情响应不是对象'); // kept verbatim: "Detail response is not an object"
+    throw new Error('详情响应不是对象');
   }
   const record = payload as Record<string, unknown>;
   if (record.id !== expectedId || typeof record.title !== 'string' || !record.title.trim()) {
-    throw new Error('详情响应字段无效或编号不匹配'); // kept verbatim: "Detail response has invalid fields or a mismatched ID"
+    throw new Error('详情响应字段无效或编号不匹配');
   }
   return { id: expectedId, title: record.title };
 }
 ```
+
+The errors identify the affected resource, 规则索引 (rule index) or 规则 … 详情 (rule details for a given ID), and the stage that failed.
+
+- Request errors distinguish an invalid rule ID, invalid URL, method, headers or parameters, a failed transfer, a timeout, and an unexpected HTTP status.
+- Response errors distinguish a missing or incompatible `Content-Type`, an interrupted body read, and invalid JSON.
+- The detail parser reports “The response is not an object” or “Invalid fields or mismatched ID.”
 
 ## Negative example
 

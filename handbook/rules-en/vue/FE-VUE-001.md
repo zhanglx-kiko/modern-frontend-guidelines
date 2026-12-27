@@ -56,7 +56,7 @@ function handleKeywordInput(event: Event): void {
 
 <template>
   <section>
-    <label>Keyword<input type="search" :value="props.keyword" @input="handleKeywordInput" /></label>
+    <label>关键字<input type="search" :value="props.keyword" @input="handleKeywordInput" /></label>
     <ul>
       <li v-for="rule in sortedFilteredRules" :key="rule.id">
         <button type="button" @click="emit('select', rule.id)">
@@ -67,6 +67,8 @@ function handleKeywordInput(event: Event): void {
   </section>
 </template>
 ```
+
+关键字 labels the keyword field.
 
 ## Negative example
 
@@ -111,11 +113,13 @@ function clearFilterBroken(): void {
   <div>
     <!-- Violation 4: v-model bound directly to a nested props field, implicitly mutating parent state behind its back -->
     <input v-model="props.filter.keyword" type="search" />
-    <button type="button" @click="clearFilterBroken">Clear ({{ lastCount }} items)</button>
+    <button type="button" @click="clearFilterBroken">清空（共 {{ lastCount }} 项）</button>
     <p>{{ brokenSortedRules.length }}</p>
   </div>
 </template>
 ```
+
+The button says “Clear” and shows the total item count.
 
 ## Exceptions and non-applicability
 

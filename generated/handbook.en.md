@@ -33,7 +33,7 @@ Typical consequences of confusing the two in real front-end engineering include:
 - **Boolean switches failing**: the user explicitly passes `{ enableCache: false }`, but if the component writes `options.enableCache || true`, the switch is forcibly overridden back to `true` and turning the feature off completely fails;
 - **Legitimate zero values being swallowed**: a pagination index `pageIndex = 0`, a debounce delay `debounceMs = 0`, product stock `stock = 0`, or a discount `discount = 0` is replaced under `value || defaultValue` by a non-zero default, causing out-of-range queries or pricing errors;
 - **User-cleared content being unsavable**: the form allows the user to clear a note to `""`, but code written as `draft.note || saved.note` causes the clearing action to be overridden by the old value;
-- **The reverse mechanical-replacement trap**: if a team mechanically bans `||` everywhere and force- changes `userInput.trim() || 'Unnamed'` to `userInput.trim() ?? 'Unnamed'`, then because `""` is not nullish, the page renders a blank title.
+- **Blank titles**. Replacing `userInput.trim() || '未命名'` with `userInput.trim() ?? '未命名'` leaves a blank title when the user enters only spaces. The empty string bypasses the 未命名 (unnamed) fallback.
 
 ### Positive example
 
@@ -65,11 +65,11 @@ export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOp
   const debounceMs = Number.isFinite(rawDebounce) && rawDebounce >= 0 ? rawDebounce : 200;
 
   const enableHighlight = input.enableHighlight ?? true;
-  const emptyPlaceholder = input.emptyPlaceholder ?? 'No results yet';
+  const emptyPlaceholder = input.emptyPlaceholder ?? '暂无结果';
 
   // Compliant 2: when blank strings must fall back to the default title, keeping || says exactly that
   const trimmedTitle = (input.displayTitle ?? '').trim();
-  const displayTitle = trimmedTitle || 'Default search view';
+  const displayTitle = trimmedTitle || '默认检索视图';
 
   return {
     pageIndex,
@@ -80,6 +80,8 @@ export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOp
   };
 }
 ```
+
+The placeholder reads 暂无结果 (no results yet). A blank title falls back to 默认检索视图 (default search view).
 
 ### Negative example
 
@@ -100,15 +102,17 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
     // Violation 3: a note the user deliberately cleared ("") is overwritten by the old note
     customNote: input.customNote || savedNote,
     // Violation 4: mechanically replacing an empty-string-filtering || with ?? means "" can no longer fall back to the default title
-    label: (input.customNote ?? '').trim() ?? 'No note'
+    label: (input.customNote ?? '').trim() ?? '无备注'
   };
 }
 ```
 
+After trimming, an empty string never reaches the 无备注 (no note) fallback.
+
 ### Exceptions and non-applicability
 
 - Boolean conditions (such as `if (isLoading || hasError)` and the permission combination `isAdmin || isMaintainer`) are standard boolean-logic short-circuits and should use `||`; this rule does not ask you to change them to `??`.
-- When the business explicitly treats `""` (or the empty string after `trim()`) as "no display content" and needs to fall back to default display copy, using `trimmed || 'default value'` is clear and compliant.
+- When the business explicitly treats `""` (or the empty string after `trim()`) as "no display content" and needs to fall back to default display copy, using `trimmed || '默认值'` (default value) is clear and compliant.
 - If a numeric field may be neither `null`/`undefined` nor `NaN` or negative, an explicit numeric guard (such as `Number.isFinite(v) && v >= 0`) should be used, because `??` does not intercept `NaN`.
 
 ### Verification and coverage boundaries
@@ -165,16 +169,16 @@ export type ValidationOutcome =
 
 export function validateAttachmentCandidate(candidate: UploadCandidate | null): ValidationOutcome {
   if (candidate === null) {
-    return { ok: false, reason: '请先选择待上传文件' }; // reason kept verbatim: "Please select a file to upload first"
+    return { ok: false, reason: '请先选择待上传文件' };
   }
 
   if (candidate.isVirusScanPending) {
-    return { ok: false, reason: '文件安全扫描尚未完成，请稍后提交' }; // kept verbatim: "The file security scan has not finished yet; please submit later"
+    return { ok: false, reason: '文件安全扫描尚未完成，请稍后提交' };
   }
 
   // A MIME allowlist check alone is no substitute for server-side magic-number validation; here it only gives fast feedback before submit
   if (!ALLOWED_MIME_TYPES.has(candidate.mimeType)) {
-    return { ok: false, reason: `不支持的文件类型：${candidate.mimeType}` }; // kept verbatim: "Unsupported file type: …"
+    return { ok: false, reason: `不支持的文件类型：${candidate.mimeType}` };
   }
 
   if (
@@ -182,12 +186,14 @@ export function validateAttachmentCandidate(candidate: UploadCandidate | null): 
     candidate.sizeBytes <= 0 ||
     candidate.sizeBytes > MAX_ATTACHMENT_BYTES
   ) {
-    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MiB' }; // kept verbatim: "File size must be greater than 0 and at most 5 MiB"
+    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MiB' };
   }
 
   return { ok: true };
 }
 ```
+
+The messages ask the user to choose a file, wait for the security scan, select a supported file type, or provide a file larger than zero bytes and no larger than 5 MiB. The type error includes the rejected MIME type.
 
 ### Negative example
 
@@ -427,34 +433,38 @@ In an ordinary business form, however, once a developer forgets to write `type="
 
 ```html
 <form id="rule-search-form" novalidate>
-  <label for="rule-query">Search rules</label>
+  <label for="rule-query">检索规则</label>
   <input id="rule-query" name="query" type="search" />
 
   <!-- The primary submit button declares type="submit" explicitly -->
-  <button type="submit">Search</button>
+  <button type="submit">检索</button>
 
   <!-- Clearing and filter toggles are non-submit actions and must declare type="button" -->
-  <button type="button" data-action="clear-filters">Clear filters</button>
-  <button type="button" data-level="required" aria-pressed="false">Required</button>
+  <button type="button" data-action="clear-filters">清空条件</button>
+  <button type="button" data-level="强制" aria-pressed="false">强制</button>
 </form>
 ```
+
+检索规则 (search rules) labels the field. 检索 runs the search, 清空条件 clears filters, and 强制 selects mandatory rules.
 
 ### Negative example
 
 ```html
 <form id="rule-search-form">
-  <label for="rule-query">Search rules</label>
+  <label for="rule-query">检索规则</label>
   <input id="rule-query" name="query" type="search" />
 
   <!-- Violation: inside a form with no command/commandfor set, a missing type enters the Auto state and becomes a submit button -->
-  <button data-action="clear-filters">Clear filters</button>
+  <button data-action="clear-filters">清空条件</button>
 
   <!-- Violation: an invalid type value likewise falls back to the Auto state, so clicking submits the form -->
-  <button type="cancel">Cancel</button>
+  <button type="cancel">取消</button>
 
-  <button type="submit">Search</button>
+  <button type="submit">检索</button>
 </form>
 ```
+
+In the 检索规则 (search rules) form, 清空条件 (clear filters) and 取消 (cancel) can submit the form just like 检索 (search).
 
 ### Exceptions and non-applicability
 
@@ -483,7 +493,7 @@ Use native <button>, <a href>, and form controls instead of clickable <div>/<spa
    - **Navigation** that jumps to a target URL, locates an anchor, or supports right-click "open in new tab" must use an `<a href="...">` with a valid `href`; do not use `<a href="#">` or an `<a>` without `href` as a button;
    - For form interactions such as selection, input, and switches, prefer native `<input>`, `<select>`, `<textarea>`, and `<fieldset>`/`<legend>` combinations.
 2. **A form control that takes user input must have a programmatic name, preferably through an associated `<label>`** (`type="hidden"` cannot be labeled, so do not force a label onto it; `submit`/`button`/`reset`/`image` take no label and are named by `value`/`alt`):
-   - Prefer explicit association (`<label for="field-id">` paired with a unique `id="field-id"` in the same tree) or implicit wrapping (`<label>Field name <input ... /></label>`); in compact layouts `aria-labelledby` pointing at existing visible text is an equivalent name, but do not use it to dodge a label you could simply write;
+   - Prefer explicit association (`<label for="field-id">` paired with a unique `id="field-id"` in the same tree) or implicit wrapping (`<label>字段名 <input ... /></label>`, where 字段名 means “Field name”); in compact layouts `aria-labelledby` pointing at existing visible text is an equivalent name, but do not use it to dodge a label you could simply write;
    - When the same component is rendered multiple times on a page (for example a multi-row list form or multiple micro-frontend/SSR instances), generate a unique `id` (such as a framework `useId` or a scope prefix) to prevent a `for`/`id` conflict from making a click on the second row's label focus the first row's input;
    - **Never use `placeholder` alone as a substitute for a label or programmatic name**; an icon-only button must provide a programmatic accessible name (such as `aria-label` or visually hidden `.sr-only` text).
 
@@ -508,30 +518,30 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 ```html
 <form id="member-filter-form" novalidate>
   <div class="field-group">
-    <label for="member-keyword">Member name or email</label>
+    <label for="member-keyword">成员姓名或邮箱</label>
     <!-- A filter keyword is not a sign-in field: turn autofill off so the browser does not fill account details into it -->
     <input
       id="member-keyword"
       name="keyword"
       type="search"
-      placeholder="e.g. zhang@example.com"
+      placeholder="例如：zhang@example.com"
       autocomplete="off"
     />
   </div>
 
   <fieldset>
-    <legend>Member status</legend>
+    <legend>成员状态</legend>
     <label>
       <input type="checkbox" name="onlyActive" value="1" />
-      Active members only
+      仅显示在职成员
     </label>
   </fieldset>
 
   <div class="action-bar">
     <!-- In-page actions use a native button with an explicit type -->
-    <button type="submit">Apply filters</button>
-    <button type="button" data-action="reset">Reset</button>
-    <button type="button" aria-label="Export current filter results">
+    <button type="submit">应用筛选</button>
+    <button type="button" data-action="reset">重置条件</button>
+    <button type="button" aria-label="导出当前筛选结果">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
         <path
           d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10"
@@ -543,29 +553,33 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
     </button>
 
     <!-- The visible text starts the accessible name; repeated rows add the object to tell them apart, and the decorative icon is not read out -->
-    <button type="button" aria-label="Download invoice for order A17">
-      <span aria-hidden="true">↓</span> Download
+    <button type="button" aria-label="下载订单 A17 的发票">
+      <span aria-hidden="true">↓</span> 下载
     </button>
 
     <!-- Page navigation uses a native link with a real URL -->
-    <a href="/docs/member-roles">View permission notes</a>
+    <a href="/docs/member-roles">查看权限说明</a>
   </div>
 </form>
 ```
+
+Enter a 成员姓名或邮箱 (member name or email), for example `zhang@example.com`. Under 成员状态 (member status), 仅显示在职成员 limits the list to active members. 应用筛选 applies the filters and 重置条件 resets them.
+
+The icon button exports the filtered results. The visible 下载 (download) starts the accessible name 下载订单 A17 的发票 (download the invoice for order A17). 查看权限说明 opens the permissions guide.
 
 ### Negative example
 
 ```html
 <div class="bad-filter-form">
   <!-- Violation 1: placeholder alone as the label, with no associated <label>; once text is entered, nothing labels the field -->
-  <input type="text" placeholder="Enter a member name or email" />
+  <input type="text" placeholder="请输入成员姓名或邮箱" />
 
   <!-- Violation 2: bare div/span with click handlers impersonating buttons and navigation; not Tab-focusable and without button/link semantics -->
-  <div class="btn-primary" onclick="submitFilter()">Apply filters</div>
-  <span class="btn-link" onclick="location.href='/docs/member-roles'">View permission notes</span>
+  <div class="btn-primary" onclick="submitFilter()">应用筛选</div>
+  <span class="btn-link" onclick="location.href='/docs/member-roles'">查看权限说明</span>
 
   <!-- Violation 3: visible text and accessible name diverge, so voice control cannot match what is seen -->
-  <button type="button" aria-label="Get attachment">Download</button>
+  <button type="button" aria-label="获取附件">下载</button>
 
   <!-- Violation 4: the icon-only control has no accessible name, and <a href="#"> is misused as a reset action -->
   <a href="#" onclick="resetFilter(); return false;">
@@ -573,6 +587,8 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
   </a>
 </div>
 ```
+
+The placeholder asks for a member name or email. 应用筛选 (apply filters) and 查看权限说明 (view permission details) imitate native controls. The button says 下载 (download), but its accessible name is 获取附件 (get attachment).
 
 ### Exceptions and non-applicability
 
@@ -583,7 +599,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 
 Copy two rows and swap their order. Clicking the second row's label should focus only that row's input, and keyboard-activating that row's action should change only the corresponding record. Check whether the accessible name conveys both the action and the object.
 
-- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` in real Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
+- **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` (“Search rules by Chinese text, English text, or rule ID”) in Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
 - **Static-check slice (`static`, `partial`)**: placeholder `href="#"` / `href=""` and an `a` without `href` carrying `onClick` as a button are blocked by selectors, with paired fixtures in `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: a `div` acting as a button and label association cannot be checked, and the sample E2E covers only the `Rule Explorer` page; multi-instance `id` uniqueness, icon-only button naming, composite ARIA controls, and the real screen-reader experience (NVDA / VoiceOver / JAWS, not actually tested in this repository) in a business project must be covered by code review and dedicated accessibility testing.
 
@@ -607,7 +623,6 @@ If every card carries its own top-level heading, readers can hardly tell from th
 
 ```html
 <main>
-  <!-- Text kept verbatim from the Chinese original: "Order A17" / "Payment history" / "First payment" / "200 yuan received" / "Delivery address" / "To be confirmed" -->
   <h1>订单 A17</h1>
   <section>
     <h2>付款记录</h2>
@@ -621,17 +636,20 @@ If every card carries its own top-level heading, readers can hardly tell from th
 </main>
 ```
 
+Under 订单 A17 (order A17), 付款记录 (payment history) lists 首次付款 (first payment) and 已到账 200 元 (200 yuan received). 配送地址 (delivery address) says 待确认 (awaiting confirmation).
+
 ### Negative example
 
 ```html
 <main>
-  <!-- Text kept verbatim, as above: "Order A17" / "Payment history" / "First payment" / "Delivery address" -->
   <div class="title">订单 A17</div>
   <h4>付款记录</h4>
   <h1>首次付款</h1>
   <h5>配送地址</h5>
 </main>
 ```
+
+The headings jump from 付款记录 (payment history) to 首次付款 (first payment) and 配送地址 (delivery address). 订单 A17 (order A17) lacks a heading.
 
 ### Exceptions and non-applicability
 
@@ -662,17 +680,19 @@ Calling a download icon a "blue arrow" does not explain what happens on activati
 ### Positive example
 
 ```html
-<a href="/report/7"> <img src="/icons/report.svg" alt="" />View the July report </a>
+<a href="/report/7"> <img src="/icons/report.svg" alt="" />查看七月报表 </a>
 <figure>
-  <img src="/charts/q3.svg" alt="Refunds peaked in July, then fell month by month from August" />
-  <figcaption>Q3 refund counts: 12 in July, 8 in August, 3 in September.</figcaption>
+  <img src="/charts/q3.svg" alt="七月退款最多，八月起逐月回落" />
+  <figcaption>第三季度退款笔数，七月 12 笔，八月 8 笔，九月 3 笔。</figcaption>
 </figure>
 <video controls src="/training.mp4">
-  <track kind="captions" src="/training.zh.vtt" srclang="zh" label="Simplified Chinese" default />
+  <track kind="captions" src="/training.zh.vtt" srclang="zh" label="简体中文" default />
 </video>
 <!-- The transcript includes the on-screen steps, supplying visual information captions alone cannot convey -->
-<p><a href="/training-transcript">Training video transcript (including on-screen steps)</a></p>
+<p><a href="/training-transcript">培训视频文字版（含画面步骤）</a></p>
 ```
+
+The link says “View the July report.” The chart description says refunds peaked in July and fell each month from August. The caption gives the Q3 counts of 12, 8 and 3 for July, August and September. The video offers 简体中文 (Simplified Chinese) captions and a transcript that includes on-screen steps.
 
 ### Negative example
 
@@ -718,11 +738,11 @@ This example handles only the favorite button in a direct child row of `#reports
 ```html
 <ul id="reports">
   <li>
-    <a href="/report/7">July report</a>
+    <a href="/report/7">七月报表</a>
     <button type="button" data-action="favorite" aria-pressed="false">
       <span aria-hidden="true">★</span>
-      <span>Favorite</span> the July report
-      <span aria-hidden="true" data-status hidden>Favorited</span>
+      <span>收藏</span>七月报表
+      <span aria-hidden="true" data-status hidden>已收藏</span>
     </button>
   </li>
 </ul>
@@ -740,14 +760,16 @@ This example handles only the favorite button in a direct child row of `#reports
 </script>
 ```
 
+七月报表 opens the July report. 收藏七月报表 means “Add the July report to favorites.” 已收藏 indicates that the report is already a favorite.
+
 ### Negative example
 
 Matching only `button[aria-pressed]` also picks up other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The button below also directly embeds a link.
 
 ```html
 <a href="/report/7">
-  July report
-  <button type="button" onclick="event.stopPropagation()">Favorite</button>
+  七月报表
+  <button type="button" onclick="event.stopPropagation()">收藏</button>
 </a>
 <script>
   // Bad delegation 1: matching on aria-pressed alone also catches other toggles in the row
@@ -758,6 +780,8 @@ Matching only `button[aria-pressed]` also picks up other toggle buttons in the s
   });
 </script>
 ```
+
+The 收藏 (add to favorites) button sits inside the 七月报表 (July report) link.
 
 ### Exceptions and non-applicability
 
@@ -789,14 +813,14 @@ Validating only on the button's `click` misses submission paths that bypass that
 
 ```html
 <form id="lookup" action="/reports">
-  <label for="ref">Report ID</label>
+  <label for="ref">报表编号</label>
   <input id="ref" name="ref" required />
-  <button type="submit" name="action" value="lookup">Look up</button>
+  <button type="submit" name="action" value="lookup">查询</button>
   <!-- The draft action alone skips validation; the real submit is unaffected -->
-  <button type="submit" name="action" value="draft" formnovalidate>Save draft</button>
+  <button type="submit" name="action" value="draft" formnovalidate>存草稿</button>
 </form>
 <!-- A submit button outside the form associates via form and uses the same submit entry point -->
-<button type="submit" name="action" value="lookup" form="lookup">Look up</button>
+<button type="submit" name="action" value="lookup" form="lookup">查询</button>
 <script>
   document.getElementById('lookup').addEventListener('submit', (event) => {
     // Distinguish actions via event.submitter; on implicit submission it may be the default button or null
@@ -810,15 +834,19 @@ Validating only on the button's `click` misses submission paths that bypass that
 </script>
 ```
 
+Enter a 报表编号 (report ID). Both 查询 (look up) buttons search for it. 存草稿 saves a draft.
+
 ### Negative example
 
 ```html
 <form id="lookup" action="/reports">
-  <label for="ref">Report ID</label>
+  <label for="ref">报表编号</label>
   <input id="ref" name="ref" required />
-  <button type="button" onclick="this.form.submit()">Look up</button>
+  <button type="button" onclick="this.form.submit()">查询</button>
 </form>
 ```
+
+查询 (look up) submits the 报表编号 (report ID) through `form.submit()`.
 
 ### Exceptions and non-applicability
 
@@ -1450,7 +1478,7 @@ async function notifyCleanupSafely(onCleanup, result) {
   try {
     await onCleanup(`cleaned:${result}`);
   } catch {
-    console.warn('Cleanup reporting failed'); // Placeholder: replace with controlled reporting in a real project, preserving the original result or exception
+    console.warn('规则清理记录失败'); // Placeholder: replace with controlled reporting in a real project, preserving the original result or exception
   }
 }
 
@@ -1472,6 +1500,8 @@ export function parseRuleTag(rawInput, onCleanup) {
   }
 }
 ```
+
+The warning says “Failed to log rule cleanup.”
 
 ### Negative example
 
@@ -1753,13 +1783,13 @@ Once the same `2026-01-01` is parsed as UTC midnight, it displays as the previou
 ```js
 // Validate a calendar date before binding it: accept it only if the format is right and it is a real calendar date
 export function parseCalendarDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('Date must be YYYY-MM-DD');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('日期须为 YYYY-MM-DD');
   const [y, m, d] = text.split('-').map(Number);
   // Avoid Date.UTC(y, ...): years 0-99 would be mapped to 1900-1999
   const probe = new Date(0);
   probe.setUTCFullYear(y, m - 1, d);
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
-    throw new RangeError('Not a real calendar day');
+    throw new RangeError('不是真实日历日');
   }
   return text;
 }
@@ -1777,7 +1807,7 @@ export const appointment = {
 // 'exists' / 'nonexistent' / 'ambiguous'.
 export function assertAppointmentTime(candidate, validateZonedTime) {
   if (validateZonedTime(candidate) !== 'exists') {
-    throw new RangeError('Local time does not exist or is ambiguous; user confirmation required');
+    throw new RangeError('当地时刻不存在或重复，须用户确认');
   }
   return candidate;
 }
@@ -1787,6 +1817,8 @@ const localDay = new Intl.DateTimeFormat('zh-CN', {
 });
 export const bookedDay = localDay.format(new Date('2025-12-31T16:30:00Z'));
 ```
+
+The errors distinguish an invalid date format (expected YYYY-MM-DD), a nonexistent calendar date, and a missing or ambiguous local time that needs the user’s confirmation.
 
 ### Negative example
 
@@ -1853,7 +1885,7 @@ export function startSessionResources(openSocket, startTimer) {
         errors.push(error);
       }
     }
-    if (errors.length > 0) throw new AggregateError(errors, 'Failed to release resources');
+    if (errors.length > 0) throw new AggregateError(errors, '释放资源失败');
   };
   try {
     disposers.push(openSocket());
@@ -1862,13 +1894,15 @@ export function startSessionResources(openSocket, startTimer) {
     try {
       release();
     } catch (releaseError) {
-      console.error('Rollback release failed', releaseError); // Placeholder: replace with controlled reporting; do not mask the original error
+      console.error('回滚释放失败', releaseError); // Placeholder: replace with controlled reporting; do not mask the original error
     }
     throw error;
   }
   return release;
 }
 ```
+
+The errors distinguish “Failed to release resources” from “Cleanup failed during rollback.”
 
 ### Negative example
 
@@ -1915,11 +1949,13 @@ export function classifyPanelIds(panelIds) {
     return 'empty';
   }
   if (typeof panelIds === 'string') {
-    throw new TypeError('panelIds must be an array of ids; a string would be split per character');
+    throw new TypeError('panelIds 须为编号数组，传字符串会被逐字拆开');
   }
   return panelIds.length === 1 ? 'single' : 'multiple';
 }
 ```
+
+The error says “Pass an array of IDs for panelIds. A string would split into individual characters.”
 
 ### Negative example
 
@@ -1973,7 +2009,7 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   const ids = [...panelIds];
   const tasks = ids.map(async (panelId) => {
     if (typeof panelId !== 'string' || panelId.trim() === '') {
-      throw new TypeError('panelId must be a non-empty string');
+      throw new TypeError('panelId 必须为非空字符串');
     }
     return fetchPanel(panelId);
   });
@@ -2017,6 +2053,8 @@ export async function loadOrderTotal(fetchPart, partIds) {
   }
 }
 ```
+
+The error says “panelId must be a nonempty string.”
 
 ### Negative example
 
@@ -2206,22 +2244,24 @@ export function parseSyncMessage(payload: unknown): SyncMessage | null {
 }
 
 function assertNever(_unexpected: never): never {
-  throw new Error('Unhandled sync-message branch');
+  throw new Error('未处理的同步消息分支');
 }
 
 export function describeSyncMessage(message: SyncMessage): string {
   switch (message.kind) {
     case 'rule-updated':
-      return `Rule ${message.ruleId} updated to v${message.version}`;
+      return `规则 ${message.ruleId} 已更新至 v${message.version}`;
     case 'sync-failed':
       return message.retryable
-        ? `Sync failed (retryable): ${message.reason}`
-        : `Sync failed: ${message.reason}`;
+        ? `同步失败（可重试）：${message.reason}`
+        : `同步失败：${message.reason}`;
     default:
       return assertNever(message);
   }
 }
 ```
+
+On success the message gives the updated rule ID and version. 同步失败 means “Sync failed,” and 可重试 means “Retry available.” An unhandled message variant raises an error.
 
 ### Negative example
 
@@ -2229,7 +2269,7 @@ export function describeSyncMessage(message: SyncMessage): string {
 // Violation 1: explicit any switches off all type checking; field typos and null accesses are completely silent at compile time
 export function handleSyncMessageBad(payload: any): string {
   if (payload.kind === 'rule-updated') {
-    return `Rule ${payload.ruleId.toUpperCase()} version ${payload.verison}`;
+    return `规则 ${payload.ruleId.toUpperCase()} 版本 ${payload.verison}`;
   }
   return payload.reason.trim();
 }
@@ -2239,6 +2279,8 @@ export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; r
   return JSON.parse(raw) as { kind: 'rule-updated'; ruleId: string };
 }
 ```
+
+The message reads “Rule … version …” with the ID and version filled in.
 
 ### Exceptions and non-applicability
 
@@ -2277,14 +2319,14 @@ export function disableRetry(root: ParentNode) {
   const node = root.querySelector('[data-retry]');
   // A cross-window (iframe) node needs its own window's constructor; the current window's HTMLButtonElement test would be false
   const view = node?.ownerDocument.defaultView;
-  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('Missing retry button');
+  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('缺少重试按钮');
   node.disabled = true;
 }
 
 // Index reads: under noUncheckedIndexedAccess the result includes undefined, so branch first
 export function firstTotal(rows: readonly { totalCents: number }[]): number {
   const first = rows[0];
-  if (first === undefined) throw new Error('Missing first row');
+  if (first === undefined) throw new Error('缺少首行');
   return first.totalCents;
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
@@ -2293,6 +2335,8 @@ export function labelFor(labels: Record<string, string>, key: string): string {
   return Object.hasOwn(labels, key) ? labels[key]! : key;
 }
 ```
+
+The errors report a missing retry button or a missing first row.
 
 ### Negative example
 
@@ -2353,9 +2397,11 @@ export function notePatch(edit: Edit): Patch {
 }
 
 function assertNever(value: never): never {
-  throw new Error(`Unknown edit intent: ${JSON.stringify(value)}`);
+  throw new Error(`未知的编辑意图: ${JSON.stringify(value)}`);
 }
 ```
+
+The error names the unknown edit intent and includes its serialized value.
 
 ### Negative example
 
@@ -2413,11 +2459,13 @@ export const decoded = decodeWith({ totalCents: 45 }, (value) => {
     !('totalCents' in value) ||
     typeof value.totalCents !== 'number'
   ) {
-    throw new Error('Payload lacks a numeric totalCents');
+    throw new Error('载荷缺少数值 totalCents');
   }
   return { totalCents: value.totalCents };
 });
 ```
+
+The error says “Payload must contain a numeric totalCents field.”
 
 ### Negative example
 
@@ -2476,7 +2524,7 @@ Once copies of the same business fact are stored in multiple places, the system 
 export interface RuleSummary {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考'; // kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly level: '强制' | '推荐' | '参考';
 }
 
 // Source-of-truth state holds only the minimal orthogonal set: all rules, search term, level filter, currently selected ID
@@ -2528,6 +2576,8 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
   };
 }
 ```
+
+The level values are 强制 (mandatory), 推荐 (recommended), and 参考 (reference).
 
 ### Negative example
 
@@ -2599,7 +2649,7 @@ Before adding a component, prefer reusing existing base components and avoid par
 ```ts
 export interface FilterBarInput {
   readonly query: string;
-  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';
   readonly disabled?: boolean;
 }
 
@@ -2724,6 +2774,8 @@ export function bindFilterBarView(
   return { update: applyView, dispose: () => controller.abort() };
 }
 ```
+
+The filter accepts 强制 (mandatory), 推荐 (recommended), and 参考 (reference), along with `ALL`.
 
 ### Negative example
 
@@ -2874,12 +2926,14 @@ export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
 export function keepDraftOnConflict(draft: Draft, next: Entry): Draft {
   if (draft.id !== next.id || next.version <= draft.version) {
     throw new Error(
-      `冲突解决参数不匹配: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}` // kept verbatim: "Conflict-resolution arguments do not match: …"
+      `冲突解决参数不匹配: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}`
     );
   }
   return { ...draft, version: next.version, baseName: next.name, dirty: draft.name !== next.name };
 }
 ```
+
+The error reports mismatched conflict-resolution arguments and includes the draft and incoming IDs and versions.
 
 ### Negative example
 
@@ -3225,9 +3279,11 @@ function onSaveError(
 ) {
   state.rows = state.snapshotBeforeEdit;
   state.draftInput.value = '';
-  showToast('保存失败'); // kept verbatim: "Save failed"
+  showToast('保存失败');
 }
 ```
+
+保存失败 means “Save failed.”
 
 ### Exceptions and non-applicability
 
@@ -3316,7 +3372,7 @@ export function RuleList({ items, activeCategory }: RuleListProps) {
               onClick={() => handleToggleSelect(item.id)}
             >
               {item.title} ({badgeById.get(item.id)})
-              {isSelected && <span aria-hidden="true"> Selected</span>}
+              {isSelected && <span aria-hidden="true"> 已选</span>}
             </button>
           </li>
         );
@@ -3325,6 +3381,8 @@ export function RuleList({ items, activeCategory }: RuleListProps) {
   );
 }
 ```
+
+已选 means “Selected.”
 
 ### Negative example
 
@@ -3353,7 +3411,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   renderCountRef.current += 1;
 
   // Violation 4: directly modifying external DOM properties during render (side effects belong in useEffect)
-  document.title = `Total rules: ${items.length}`; // Under SSR, document does not exist, so this throws outright — it is not merely a side effect
+  document.title = `规则总数：${items.length}`; // Under SSR, document does not exist, so this throws outright — it is not merely a side effect
 
   function handleSelectBroken(ruleId: string): void {
     // Violation 5: mutating the existing state array in place and passing the same reference; React may bail out and the UI may not update
@@ -3364,7 +3422,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   return (
     <section>
       <p>
-        Batch {renderSequence} / render {renderCountRef.current}
+        批次 {renderSequence} / 渲染 {renderCountRef.current}
       </p>
       {items.map((item) => (
         <button key={item.id} type="button" onClick={() => handleSelectBroken(item.id)}>
@@ -3375,6 +3433,8 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   );
 }
 ```
+
+规则总数 gives the total rule count in the page title. 批次 and 渲染 label the batch and render counts.
 
 ### Exceptions and non-applicability
 
@@ -3451,13 +3511,15 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
     <article data-compact={compact}>
       <p>{detail.summary}</p>
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)}>
-        {expanded ? 'Collapse' : 'Expand'}
+        {expanded ? '收起' : '展开'}
       </button>
       {expanded && <p>{detail.body}</p>}
     </article>
   );
 }
 ```
+
+The toggle reads 收起 (collapse) or 展开 (expand).
 
 ### Negative example
 
@@ -3473,7 +3535,7 @@ interface BrokenPanelProps {
 
 export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
   if (!ruleId) {
-    return <p>No rule selected</p>;
+    return <p>未选择规则</p>;
   }
 
   // Violation 1: calling a traditional Hook after an early return breaks Hook call order when ruleId goes from empty to non-empty
@@ -3502,6 +3564,8 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
   );
 }
 ```
+
+未选择规则 means “No rule selected.”
 
 ### Exceptions and non-applicability
 
@@ -3592,7 +3656,7 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
 
   return (
     <section data-viewport={viewportWidth}>
-      <p>Matching items: {visibleItems.length}</p>
+      <p>匹配条目：{visibleItems.length}</p>
       <Detail key={ruleId} ruleId={ruleId} />
     </section>
   );
@@ -3621,7 +3685,7 @@ function Detail({ ruleId }: { ruleId: string }) {
         const payload: unknown = await response.json();
         if (cancelled) return;
         if (!isRuleDetail(payload, ruleId)) {
-          throw new Error('Rule detail response has an invalid structure or mismatched ID');
+          throw new Error('规则详情返回结构无效或与目标编号不匹配');
         }
         setResult({ status: 'ready', detail: payload });
       } finally {
@@ -3649,19 +3713,21 @@ function Detail({ ruleId }: { ruleId: string }) {
   return (
     <>
       <p role="status">
-        {result.status === 'loading' && 'Loading details'}
+        {result.status === 'loading' && '正在加载详情'}
         {result.status === 'ready' && result.detail.title}
-        {result.status === 'error' && 'Failed to load details; please reload'}
+        {result.status === 'error' && '详情加载失败，请重新加载'}
       </p>
       {/* aria-disabled rather than disabled: still focusable while loading so focus is not lost; the guard inside reload blocks the click.
           Do not copy this choice where true disabling (not focusable) is required */}
       <button type="button" aria-disabled={result.status === 'loading'} onClick={reload}>
-        Reload
+        重新加载
       </button>
     </>
   );
 }
 ```
+
+匹配条目 shows the number of matches. Validation rejects malformed details or a mismatched ID. The panel shows 正在加载详情 (loading details) or 详情加载失败，请重新加载 (couldn’t load details, please reload). 重新加载 means “Reload.”
 
 ### Negative example
 
@@ -3695,12 +3761,14 @@ export function BadEffectPanel({
     <div>
       <p>{visibleItems.length}</p>
       <button type="button" onClick={() => setSaveRequested(true)}>
-        Save
+        保存
       </button>
     </div>
   );
 }
 ```
+
+保存 means “Save.”
 
 ### Exceptions and non-applicability
 
@@ -3740,7 +3808,7 @@ function Note({ sku }: { sku: string }) {
   const [text, setText] = useState('');
   return (
     <label>
-      {sku} note
+      {sku} 备注
       <input value={text} onChange={(event) => setText(event.target.value)} />
     </label>
   );
@@ -3759,6 +3827,8 @@ export function PriceNotes({ skus }: { skus: readonly string[] }) {
   );
 }
 ```
+
+Each field label pairs the SKU with 备注 (note).
 
 ### Negative example
 
@@ -3815,7 +3885,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
   return (
     <>
       <label>
-        Product name
+        品名
         {/* Pass each keystroke through unchanged; normalization such as trim happens on blur — never write a transformed value back during IME composition */}
         <input
           value={query}
@@ -3825,7 +3895,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
       </label>
       <label>
         <input type="checkbox" checked={missing} onChange={(e) => setMissing(e.target.checked)} />
-        Out of stock only
+        只看缺货
       </label>
       <section aria-busy={isStale}>
         <SlowResultList query={deferredFilters.query} missing={deferredFilters.missing} />
@@ -3835,11 +3905,13 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
 }
 ```
 
+品名 means “Product name.” 只看缺货 means “Show only out-of-stock items.”
+
 ### Negative example
 
 ```tsx
 <input
-  aria-label="Product name"
+  aria-label="品名"
   value={query || undefined}
   onChange={(event) => {
     const next = event.target.value;
@@ -3847,6 +3919,8 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
   }}
 />
 ```
+
+品名 gives the input the accessible name “Product name.”
 
 ### Exceptions and non-applicability
 
@@ -3882,7 +3956,7 @@ function Row({ id, selected, open }: RowProps) {
   return (
     // aria-current="false" is a valid explicit value; this example prefers omitting the attribute when unselected — a preference, not a semantic fix
     <button type="button" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>
-      View order {id}
+      查看订单 {id}
     </button>
   );
 }
@@ -3912,6 +3986,8 @@ export function OrderList({
   );
 }
 ```
+
+查看订单 means “View order,” followed by the order ID.
 
 ### Negative example
 
@@ -3993,16 +4069,18 @@ function Detail({ ruleId }: { ruleId: string }) {
 
   return (
     <p role="status">
-      {result.status === 'loading' && 'Loading details'}
+      {result.status === 'loading' && '正在加载详情'}
       {result.status === 'ready' && result.title}
-      {result.status === 'error' && 'Failed to load details'}
+      {result.status === 'error' && '详情加载失败'}
       <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-        Reload
+        重新加载
       </button>
     </p>
   );
 }
 ```
+
+正在加载详情 means “Loading details.” If loading fails (详情加载失败), choose 重新加载 (reload).
 
 Extracting non-reactive logic into an Effect Event (React 19.2+; `createConnection` / `showToast` are excerpted external-system and notification functions): `theme` is read at its latest value only when the connection succeeds and stays out of dependencies, so switching themes does not reconnect; `roomId` is a reactive dependency, and changing it cleans up and reconnects.
 
@@ -4012,7 +4090,7 @@ import { useEffect, useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
   const onConnected = useEffectEvent(() => {
-    showToast(`Connected to ${roomId}`, theme);
+    showToast(`已连接 ${roomId}`, theme);
   });
 
   useEffect(() => {
@@ -4025,6 +4103,8 @@ function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
   return <p>{roomId}</p>;
 }
 ```
+
+已连接 announces “Connected to” followed by the room ID.
 
 ### Negative example
 
@@ -4128,7 +4208,7 @@ function handleKeywordInput(event: Event): void {
 
 <template>
   <section>
-    <label>Keyword<input type="search" :value="props.keyword" @input="handleKeywordInput" /></label>
+    <label>关键字<input type="search" :value="props.keyword" @input="handleKeywordInput" /></label>
     <ul>
       <li v-for="rule in sortedFilteredRules" :key="rule.id">
         <button type="button" @click="emit('select', rule.id)">
@@ -4139,6 +4219,8 @@ function handleKeywordInput(event: Event): void {
   </section>
 </template>
 ```
+
+关键字 labels the keyword field.
 
 ### Negative example
 
@@ -4183,11 +4265,13 @@ function clearFilterBroken(): void {
   <div>
     <!-- Violation 4: v-model bound directly to a nested props field, implicitly mutating parent state behind its back -->
     <input v-model="props.filter.keyword" type="search" />
-    <button type="button" @click="clearFilterBroken">Clear ({{ lastCount }} items)</button>
+    <button type="button" @click="clearFilterBroken">清空（共 {{ lastCount }} 项）</button>
     <p>{{ brokenSortedRules.length }}</p>
   </div>
 </template>
 ```
+
+The button says “Clear” and shows the total item count.
 
 ### Exceptions and non-applicability
 
@@ -4233,7 +4317,7 @@ On a route detail page or typeahead search, when the user rapidly switches targe
 
 Call either composable below synchronously during component initialization, first passing a `ruleId` whose value is `null`. Assign the ref only after the initial request is ready. The watcher is then already registered with the component, and switching away during the wait stops it automatically.
 
-### Positive example 1 (independent Vue 3.5+ module: using `onWatcherCleanup`)
+#### Positive example 1 (independent Vue 3.5+ module: using `onWatcherCleanup`)
 
 ```ts
 // use-rule-detail.vue35.ts — Vue 3.5+ only (onWatcherCleanup can be safely statically imported)
@@ -4256,7 +4340,7 @@ export function parseRuleDetail(payload: unknown, expectedId: string): RuleDetai
     typeof payload.title !== 'string' ||
     payload.title.trim().length === 0
   ) {
-    throw new Error(`Rule ${expectedId} detail response has an invalid structure or mismatched ID`);
+    throw new Error(`规则 ${expectedId} 详情响应结构无效或编号不匹配`);
   }
   return { id: payload.id, title: payload.title };
 }
@@ -4289,7 +4373,7 @@ export function useRuleDetailVue35(
         active = false;
         controller.abort();
         detail.value = null;
-        errorMessage.value = 'Loading timed out; please retry';
+        errorMessage.value = '加载超时，请重试';
         loading.value = false;
       }, timeoutMs);
 
@@ -4319,7 +4403,7 @@ export function useRuleDetailVue35(
       } catch (err: unknown) {
         if (!active || controller.signal.aborted) return;
         detail.value = null;
-        errorMessage.value = err instanceof Error ? err.message : 'Loading failed';
+        errorMessage.value = err instanceof Error ? err.message : '加载失败';
       } finally {
         clearTimeout(timer);
         if (active) {
@@ -4341,7 +4425,9 @@ export function useRuleDetailVue35(
 }
 ```
 
-### Positive example 2 (independent Vue 3.0–3.4 / cross-minor-version compatible module: using the `onCleanup` parameter)
+The check rejects an invalid detail response or a mismatched rule ID. 加载超时，请重试 means “Loading timed out. Try again.” 加载失败 means “Loading failed.”
+
+#### Positive example 2 (independent Vue 3.0–3.4 / cross-minor-version compatible module: using the `onCleanup` parameter)
 
 ```ts
 // use-rule-detail.compat.ts — compatible with Vue 3.0–3.4 and cross-version shared libraries (never statically import onWatcherCleanup)
@@ -4364,7 +4450,7 @@ export function parseRuleDetailCompat(payload: unknown, expectedId: string): Rul
     typeof payload.title !== 'string' ||
     payload.title.trim().length === 0
   ) {
-    throw new Error(`Rule ${expectedId} detail response has an invalid structure or mismatched ID`);
+    throw new Error(`规则 ${expectedId} 详情响应结构无效或编号不匹配`);
   }
   return { id: payload.id, title: payload.title };
 }
@@ -4397,7 +4483,7 @@ export function useRuleDetailCompat(
         active = false;
         controller.abort();
         detail.value = null;
-        errorMessage.value = 'Loading timed out; please retry';
+        errorMessage.value = '加载超时，请重试';
         loading.value = false;
       }, timeoutMs);
 
@@ -4427,7 +4513,7 @@ export function useRuleDetailCompat(
       } catch (err: unknown) {
         if (!active || controller.signal.aborted) return;
         detail.value = null;
-        errorMessage.value = err instanceof Error ? err.message : 'Loading failed';
+        errorMessage.value = err instanceof Error ? err.message : '加载失败';
       } finally {
         clearTimeout(timer);
         if (active) {
@@ -4448,6 +4534,8 @@ export function useRuleDetailCompat(
   };
 }
 ```
+
+Both versions report invalid details, a timeout with a retry prompt, or a load failure.
 
 ### Negative example
 
@@ -4526,7 +4614,7 @@ Each parcel has a fixed `parcelId`, and `PackingNote` maintains this packing not
 
 ```vue
 <template>
-  <section aria-label="Awaiting shipment">
+  <section aria-label="待发货">
     <template v-for="parcel in visibleParcels" :key="parcel.parcelId">
       <h3>{{ parcel.label }}</h3>
       <PackingNote :parcel-id="parcel.parcelId" :active="parcel.parcelId === currentId" />
@@ -4535,11 +4623,13 @@ Each parcel has a fixed `parcelId`, and `PackingNote` maintains this packing not
 </template>
 ```
 
+待发货 means “Awaiting shipment.”
+
 ### Negative example
 
 ```vue
 <template>
-  <section aria-label="Awaiting shipment">
+  <section aria-label="待发货">
     <template v-for="(parcel, index) in visibleParcels" :key="index">
       <h3>{{ parcel.label }}</h3>
       <PackingNote :parcel-id="parcel.parcelId" :active="parcel.parcelId === currentId" />
@@ -4547,6 +4637,8 @@ Each parcel has a fixed `parcelId`, and `PackingNote` maintains this packing not
   </section>
 </template>
 ```
+
+The section still has the accessible name 待发货 (awaiting shipment).
 
 ### Exceptions and non-applicability
 
@@ -4600,9 +4692,11 @@ const code = defineModel<string>('code', { required: true });
 </script>
 
 <template>
-  <label>Postal code<input v-model="code" autocomplete="postal-code" /></label>
+  <label>邮编<input v-model="code" autocomplete="postal-code" /></label>
 </template>
 ```
+
+邮编 labels the postal code field.
 
 ### Negative example
 
@@ -4614,9 +4708,11 @@ const code = defineModel<string>('code', { default: '00100' });
 </script>
 
 <template>
-  <label>Postal code<input v-model="code" /></label>
+  <label>邮编<input v-model="code" /></label>
 </template>
 ```
+
+The field label is 邮编 (postal code).
 
 ### Exceptions and non-applicability
 
@@ -4683,9 +4779,11 @@ onDeactivated(() => {
 </script>
 
 <template>
-  <p>Viewport width {{ width ?? 'not measured yet' }}</p>
+  <p>视口宽度 {{ width ?? '待测量' }}</p>
 </template>
 ```
+
+视口宽度 means “Viewport width.” 待测量 means “Awaiting measurement.”
 
 ### Negative example
 
@@ -4766,7 +4864,7 @@ import {
 export interface RuleEntry {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly level: '强制' | '推荐' | '参考';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -4787,7 +4885,6 @@ export class RuleFilterStore {
   }
 }
 
-// Template text kept verbatim: "Matching rules: N, currently selected: …" ('无' = "none")
 @Component({
   selector: 'app-rule-board',
   template: `
@@ -4833,6 +4930,8 @@ export class RuleBoardComponent {
   }
 }
 ```
+
+The rule levels are 强制 (mandatory), 推荐 (recommended), and 参考 (reference). The template shows the number of matching rules and the current selection, with 无 for “none.”
 
 ### Negative example
 
@@ -4914,7 +5013,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, interval, type Subscription } from 'rxjs';
 import { throttleTime } from 'rxjs/operators';
 
-// Template text kept verbatim: "Container width: Npx" / "Heartbeat count: N" / "Stop polling" / "Start polling"
 @Component({
   selector: 'app-metrics-ticker',
   template: `
@@ -4975,6 +5073,8 @@ export class MetricsTickerComponent {
   }
 }
 ```
+
+The template shows 容器宽度 (container width in pixels) and 心跳计数 (heartbeat count). The button switches between 停止轮询 (stop polling) and 开启轮询 (start polling).
 
 ### Negative example
 
@@ -5047,9 +5147,10 @@ Duplicate keys make multiple rows correspond to the same identity. When tracking
 <app-quantity [line]="line" (changed)="edit(line.lineKey, $event)" />
 } @empty {
 <p>尚未添加明细</p>
-<!-- kept verbatim: "No line items added yet" -->
 }
 ```
+
+尚未添加明细 means “No line items yet.”
 
 The editor explicitly resets the draft and validation by row identity (`lineKey`), without relying on track-field changes or constructor re-runs, and without keying on object reference — a new object with the same key keeps the draft:
 
@@ -5108,7 +5209,6 @@ The following control only changes the draft quantity. The parent wires it up wi
 ```ts
 import { Component, model, output } from '@angular/core';
 
-// Template text kept verbatim: "Add one" / "N to reserve" / "Confirm reservation"
 @Component({
   selector: 'app-count',
   template: `
@@ -5126,6 +5226,8 @@ export class CountControl {
   }
 }
 ```
+
+增加一件 adds one item. 待预留 shows how many items to reserve, and 确认预留 confirms the reservation.
 
 ### Negative example
 
@@ -5342,7 +5444,6 @@ Mixing the two modes or breaking `$derived` purity leads to:
 </script>
 
 <section>
-  <!-- UI text kept verbatim: 筛选规则 "Filter rules"; 排序 "Sort": 升序 "ascending" / 降序 "descending", "N in total" -->
   <label>筛选规则<input type="search" bind:value={keyword} /></label>
   <button type="button" onclick={() => (sortAsc = !sortAsc)}>
     排序：{sortAsc ? '升序' : '降序'}（共 {visibleRules.length} 条）
@@ -5356,6 +5457,8 @@ Mixing the two modes or breaking `$derived` purity leads to:
   </ul>
 </section>
 ```
+
+筛选规则 means “Filter rules.” 排序 shows the sort order, 升序 (ascending) or 降序 (descending), alongside the total count.
 
 ### Negative example
 
@@ -5494,12 +5597,12 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
         const raw: unknown = await res.json();
         if (cancelled) return;
         if (!isRuleDetail(raw, targetId)) {
-          throw new Error('规则详情返回结构无效或与目标编号不匹配'); // "Rule-detail response is malformed or its ID does not match"
+          throw new Error('规则详情返回结构无效或与目标编号不匹配');
         }
         detail = raw;
       } catch {
         if (cancelled) return;
-        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败'; // "Loading timed out" / "Failed to load the detail"
+        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败';
       } finally {
         clearTimeout(timer);
         if (!cancelled) {
@@ -5517,7 +5620,6 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
 </script>
 
 <section bind:this={containerEl} data-width={containerWidth}>
-  <!-- UI text kept verbatim: 列表总数 "Total items"; 正在加载详情 "Loading detail"; 重新加载 "Reload" -->
   <p>列表总数：{totalCount}</p>
   <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
   <!-- aria-disabled, not disabled: keep button focus while loading; the click handler blocks re-entry -->
@@ -5526,6 +5628,8 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
   }}>重新加载</button>
 </section>
 ```
+
+The parser rejects malformed details or a mismatched ID. The page shows 列表总数 (total items) and 正在加载详情 (loading details). After 加载超时 (timeout) or 详情加载失败 (failed to load details), choose 重新加载 (reload).
 
 ### Negative example
 
@@ -5655,10 +5759,11 @@ The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName}
   let { value = $bindable(), oncancel }: Props = $props();
 </script>
 
-<!-- UI text kept verbatim: 收货人 "Recipient"; 取消修改 "Cancel changes" -->
 <label>收货人<input bind:value /></label>
 <button type="button" onclick={oncancel}>取消修改</button>
 ```
+
+收货人 labels the recipient field. 取消修改 means “Cancel changes.”
 
 ### Negative example
 
@@ -5667,9 +5772,10 @@ The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName}
   let { saved }: { saved: { name: string } } = $props();
 </script>
 
-<!-- 收货人 "Recipient" -->
 <label>收货人<input bind:value={saved.name} /></label>
 ```
+
+收货人 means “Recipient.”
 
 ### Exceptions and non-applicability
 
@@ -5706,9 +5812,10 @@ Executing `push` on a raw container of ordinary data may already change the unde
   }
 </script>
 
-<!-- 共 {count} 行 "{count} rows in total" -->
 <p>共 {count} 行</p>
 ```
+
+共 … 行 gives the total row count.
 
 `export function replaceBatch` is a component instance method, not a module export: the parent obtains the instance with `bind:this` and then calls it, as in `let board: BatchBoard; <BatchBoard bind:this={board} />` followed by `board.replaceBatch(next)` (annotate the instance variable with the component type; do not leave it untyped under strict TS). When parent imperative calls are not needed, prefer passing new batches through callbacks/props, avoiding introducing an unexplained export mechanism.
 
@@ -5720,10 +5827,11 @@ Executing `push` on a raw container of ordinary data may already change the unde
   const count = $derived(rows.length);
 </script>
 
-<!-- 增加一行 "Add a row"; 共 {count} 行 "{count} rows in total" -->
 <button type="button" onclick={() => rows.push('A')}>增加一行</button>
 <p>共 {count} 行</p>
 ```
+
+增加一行 means “Add a row.” 共 … 行 gives the row count.
 
 ### Exceptions and non-applicability
 
@@ -5798,9 +5906,11 @@ export async function renderProfileUnsafe(
   activeSessionUser = await loadUser(userId);
   // If further async steps follow here, concurrent request B overwrites activeSessionUser
   await Promise.resolve();
-  return `<p>当前用户：${activeSessionUser.email}</p>`; // "Current user: …"
+  return `<p>当前用户：${activeSessionUser.email}</p>`;
 }
 ```
+
+当前用户 means “Current user.”
 
 ### Exceptions and non-applicability
 
@@ -5850,7 +5960,7 @@ import { getRuleRecordsFromDb } from '@/server/rules-repo';
 export interface PublicRuleCardDto {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly level: '强制' | '推荐' | '参考';
 }
 
 export default async function RulesPage() {
@@ -5865,7 +5975,6 @@ export default async function RulesPage() {
 
   return (
     <main>
-      {/* UI text kept verbatim: 规则目录 "Rule catalog"; the paragraph below reads "N public rules in total (this paragraph is server-rendered only)" */}
       <h1>规则目录</h1>
       {/* Compliant 2: make only the interactive leaf a Client Component, keeping the server-rendered static explanation via the children slot */}
       <RuleFilterBar initialRules={publicRules}>
@@ -5875,6 +5984,8 @@ export default async function RulesPage() {
   );
 }
 ```
+
+The levels are 强制 (mandatory), 推荐 (recommended), and 参考 (reference). 规则目录 means “Rule catalog.” The paragraph gives the total number of public rules and says that only the server renders this paragraph.
 
 ```tsx
 // app/rules/rule-filter-bar.tsx — minimal interactive-leaf Client Component
@@ -5896,7 +6007,6 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
 
   return (
     <section>
-      {/* aria-label below: 筛选规则 "Filter rules" */}
       <input
         type="search"
         value={keyword}
@@ -5915,6 +6025,8 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
   );
 }
 ```
+
+筛选规则 gives the search field the accessible name “Filter rules.”
 
 ### Negative example
 
@@ -6010,7 +6122,7 @@ const {
   () => `rule-detail-${ruleId.value}`,
   async (_app, { signal }) => {
     const id = ruleId.value;
-    if (!id) throw new Error('编号无效'); // "Invalid ID"
+    if (!id) throw new Error('编号无效');
     const raw: unknown = await $fetch(`/api/rules/${id}`, { signal, retry: 0 });
     if (
       typeof raw !== 'object' ||
@@ -6024,7 +6136,7 @@ const {
       !('summary' in raw) ||
       typeof raw.summary !== 'string'
     ) {
-      throw new Error('详情与目标不匹配或字段无效'); // "Detail does not match the target, or fields are invalid"
+      throw new Error('详情与目标不匹配或字段无效');
     }
     return { id, title: raw.title, summary: raw.summary };
   },
@@ -6034,7 +6146,6 @@ const {
 
 <template>
   <article>
-    <!-- UI text kept verbatim: "Invalid ID; return to the rule catalog" / "Loading rule…" / "Failed to load the detail; please retry"; button: 重试 "Retry" / 刷新 "Refresh" -->
     <p v-if="!ruleId" role="alert">编号无效，请返回规则目录。</p>
     <p v-else-if="status === 'pending'" role="status">正在加载规则…</p>
     <p v-else-if="error || !rule || rule.id !== ruleId" role="alert">详情加载失败，请重试。</p>
@@ -6048,6 +6159,8 @@ const {
   </article>
 </template>
 ```
+
+The checks reject an invalid ID, mismatched details, or invalid fields. The UI says “Invalid ID. Return to the rule catalog,” “Loading rule…,” or “Couldn’t load details. Try again.” The button switches between 重试 (retry) and 刷新 (refresh).
 
 If the page also supports favoriting, call the project's existing write method in the click callback, sending the request through `$fetch` and distinguishing business success, failure, and unknown results per `FE-API-002`. Detail refresh only handles reading and cannot replay write operations.
 
@@ -6116,11 +6229,12 @@ async function handleSubmitBad(): Promise<void> {
   <section>
     <h1>{{ rule.title }}</h1>
     <p>{{ related }}</p>
-    <!-- 收藏 "Bookmark" -->
     <button type="button" :disabled="submitting" @click="handleSubmitBad">收藏</button>
   </section>
 </template>
 ```
+
+收藏 means “Add to favorites.”
 
 Two comparison columns need independently retained results, yet read the same mutable selection with the same key. When the right column switches to B and refreshes, the A originally shown in the left column is also overwritten by B. It goes wrong even with consistent handlers. Key the two columns separately by their own targets.
 
@@ -6182,7 +6296,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   // Fail explicitly on authentication failure: never silently fall back to a default tenant such as 'public' when the session is empty, masking the auth failure.
   // Only when the business explicitly allows an anonymous public tenant, write an explicit anonymous branch here and document why.
   if (!locals.session) {
-    error(401, '未登录或会话已失效'); // "Not signed in, or the session has expired"
+    error(401, '未登录或会话已失效');
   }
   const keyword = url.searchParams.get('q')?.trim() ?? '';
   const rules = await listVisibleRules({
@@ -6201,6 +6315,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   };
 };
 ```
+
+The 401 error says “You’re signed out or your session has expired.”
 
 ```ts
 // src/lib/rule-workspace-context.svelte.ts — Context container factory instantiated per render (zero module-level mutable state; getters respond to route reuse)
@@ -6294,13 +6410,14 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 </script>
 
 <section>
-  <!-- UI text kept verbatim: "Current user: …" / "Filter within the loaded results" / "Restore the route's default filters" / "Matching results: N" -->
   <p>当前用户：{workspace.viewer.displayName}</p>
   <label>在已载入结果中筛选<input type="search" bind:value={workspace.keyword} /></label>
   <button type="button" onclick={() => workspace.resetDraft()}>恢复路由默认筛选</button>
   <p>匹配结果：{visibleRules.length} 条</p>
 </section>
 ```
+
+The page identifies the 当前用户 (current user). Users can filter the loaded results, restore the route’s default filters, and see the 匹配结果 (match count).
 
 ### Negative example
 
@@ -6430,7 +6547,6 @@ export default async function Page({
   if (!/^[A-Za-z0-9_-]+$/.test(id)) {
     return (
       <p>
-        {/* "Invalid target, back to the list" */}
         目标无效，<a href="/orders">返回列表</a>
       </p>
     );
@@ -6439,7 +6555,6 @@ export default async function Page({
   if (typeof page !== 'string' || !/^[1-9][0-9]{0,3}$/.test(page)) {
     return (
       <p>
-        {/* "Invalid page number, back to the first page" */}
         页码无效，<a href="/orders">返回第一页</a>
       </p>
     );
@@ -6447,6 +6562,8 @@ export default async function Page({
   return <Orders id={id} page={Number(page)} />;
 }
 ```
+
+目标无效 (invalid target) offers a link back to the list. 页码无效 (invalid page number) offers a link to the first page.
 
 ### Negative example
 
@@ -6676,7 +6793,7 @@ export async function fetchJsonChecked(
       'request-error',
       targetId
         ? `构造规则 ${targetId} 详情请求失败：请求地址、方法、头或参数非法`
-        : '构造规则索引请求失败：请求地址、方法、头或参数非法', // kept verbatim: "Failed to build the rule-<id>-detail / rule-index request: invalid URL, method, headers, or parameters"
+        : '构造规则索引请求失败：请求地址、方法、头或参数非法',
       { targetId, cause }
     );
   }
@@ -6703,7 +6820,7 @@ export async function fetchJsonChecked(
       'network',
       targetId
         ? `请求发送或传输失败，无法获取规则 ${targetId} 详情`
-        : '请求发送或传输失败，无法获取规则索引', // kept verbatim: "Send/transport failed; could not fetch the rule <id> detail / rule index"
+        : '请求发送或传输失败，无法获取规则索引',
       { targetId, cause }
     );
   }
@@ -6719,7 +6836,7 @@ export async function fetchJsonChecked(
       'http',
       targetId
         ? `规则 ${targetId} 详情请求返回非预期 HTTP 状态 ${response.status}`
-        : `规则索引请求返回非预期 HTTP 状态 ${response.status}`, // kept verbatim: "Rule <id> detail / rule index request returned unexpected HTTP status …"
+        : `规则索引请求返回非预期 HTTP 状态 ${response.status}`,
       { httpStatus: response.status, targetId }
     );
   }
@@ -6732,9 +6849,8 @@ export async function fetchJsonChecked(
   ) {
     // Abandon the unread stream; a cleanup failure must not mask the original contract error.
     response.body?.cancel().catch(() => undefined);
-    const target = targetId ? `规则 ${targetId} 详情` : '规则索引'; // kept verbatim: "rule <id> detail" / "rule index"
+    const target = targetId ? `规则 ${targetId} 详情` : '规则索引';
     throw new RuleDataError('invalid-contract', `${target}的 Content-Type 缺失或不符合 JSON 契约`, {
-      // kept verbatim: "<target>'s Content-Type is missing or violates the JSON contract"
       targetId
     });
   }
@@ -6751,7 +6867,7 @@ export async function fetchJsonChecked(
       'body-read',
       targetId
         ? `读取规则 ${targetId} 详情响应体失败（连接中断或响应流异常）`
-        : '读取规则索引响应体失败（连接中断或响应流异常）', // kept verbatim: "Failed to read the rule <id> detail / rule index response body (connection dropped or stream error)"
+        : '读取规则索引响应体失败（连接中断或响应流异常）',
       { targetId, cause }
     );
   }
@@ -6764,7 +6880,7 @@ export async function fetchJsonChecked(
       'invalid-json',
       targetId
         ? `规则 ${targetId} 详情响应不是合法的 JSON 格式`
-        : '规则索引响应不是合法的 JSON 格式', // kept verbatim: "The rule <id> detail / rule index response is not valid JSON"
+        : '规则索引响应不是合法的 JSON 格式',
       { targetId, cause }
     );
   }
@@ -6778,7 +6894,6 @@ export async function fetchRuleDetailChecked(
 ): Promise<RuleDetailDocument> {
   if (!RULE_ID_RE.test(expectedRuleId)) {
     throw new RuleDataError('request-error', `请求的规则编号格式非法：${expectedRuleId}`, {
-      // kept verbatim: "Malformed rule ID requested: …"
       targetId: expectedRuleId
     });
   }
@@ -6795,7 +6910,7 @@ export async function fetchRuleDetailChecked(
   });
   const cancel = () => stop(signal?.reason);
   signal?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000); // message kept verbatim: "Detail load timed out"
+  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000);
   try {
     const payload = await Promise.race([
       fetchJsonChecked(
@@ -6819,15 +6934,21 @@ export function parseMinimalDetail(
   expectedId: string
 ): { readonly id: string; readonly title: string } {
   if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-    throw new Error('详情响应不是对象'); // kept verbatim: "Detail response is not an object"
+    throw new Error('详情响应不是对象');
   }
   const record = payload as Record<string, unknown>;
   if (record.id !== expectedId || typeof record.title !== 'string' || !record.title.trim()) {
-    throw new Error('详情响应字段无效或编号不匹配'); // kept verbatim: "Detail response has invalid fields or a mismatched ID"
+    throw new Error('详情响应字段无效或编号不匹配');
   }
   return { id: expectedId, title: record.title };
 }
 ```
+
+The errors identify the affected resource, 规则索引 (rule index) or 规则 … 详情 (rule details for a given ID), and the stage that failed.
+
+- Request errors distinguish an invalid rule ID, invalid URL, method, headers or parameters, a failed transfer, a timeout, and an unexpected HTTP status.
+- Response errors distinguish a missing or incompatible `Content-Type`, an interrupted body read, and invalid JSON.
+- The detail parser reports “The response is not an object” or “Invalid fields or mismatched ID.”
 
 ### Negative example
 
@@ -6906,7 +7027,7 @@ export class TimeoutError extends Error {
     super(
       stage === 'headers'
         ? `请求等待响应头超过 ${timeoutMs}ms 未返回`
-        : `读取响应体超过 ${timeoutMs}ms 未完成` // kept verbatim: "No response headers within …ms" / "Response body not fully read within …ms"
+        : `读取响应体超过 ${timeoutMs}ms 未完成`
     );
     this.name = 'TimeoutError';
     this.timeoutMs = timeoutMs;
@@ -6937,7 +7058,7 @@ export async function fetchAndReadTextWithTimeout(
   readonly headersRejected: boolean;
 }> {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    throw new RangeError('timeoutMs 须为正的有限毫秒数'); // kept verbatim: "timeoutMs must be a positive, finite number of milliseconds"
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
   }
   const controller = new AbortController();
   const externalSignal = init.signal;
@@ -7033,13 +7154,13 @@ export function createOrderSubmitter(
   // NaN so the expiry check is never true (the tombstone neither expires nor blocks),
   // and a NaN timeout is treated by setTimeout as 0 and fires immediately
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    throw new RangeError('timeoutMs 须为正的有限毫秒数'); // kept verbatim: "timeoutMs must be a positive, finite number of milliseconds"
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
   }
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
   if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {
-    throw new RangeError('intentTtlMs 须为正的有限毫秒数'); // kept verbatim: "intentTtlMs must be a positive, finite number of milliseconds"
+    throw new RangeError('intentTtlMs 须为正的有限毫秒数');
   }
   const intents = new Map<
     string,
@@ -7063,7 +7184,7 @@ export function createOrderSubmitter(
     async submit(payload, callOptions = {}): Promise<OrderSubmissionResult> {
       // Compliant 1: lock synchronously before the first await, blocking rapid double-clicks, repeated Enter presses, and programmatic re-entry
       if (inFlight) {
-        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' }; // message kept verbatim: "Order is already being submitted; please don't click again"
+        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' };
       }
 
       inFlight = true; // Set before serialization, so a re-entrant payload toJSON cannot bypass the guard
@@ -7073,7 +7194,7 @@ export function createOrderSubmitter(
         return {
           status: 'aborted',
           reason: externalSignal.reason,
-          message: '提交已在发起前取消' // kept verbatim: "Submission was cancelled before it was sent"
+          message: '提交已在发起前取消'
         };
       }
 
@@ -7089,7 +7210,7 @@ export function createOrderSubmitter(
         new Request(submitUrl, { method: 'POST', headers, body }); // Pre-check URL and headers together: an invalid URL throws here as request-error, never reaching the network catch (Node requires an absolute URL)
       } catch {
         inFlight = false;
-        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' }; // kept verbatim: "Could not build the request; nothing was sent — please fix the submission"
+        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };
       }
 
       const now = Date.now();
@@ -7098,14 +7219,14 @@ export function createOrderSubmitter(
         const existing = intents.get(trimmedKey);
         if (existing && existing.digest !== digestOf(body)) {
           inFlight = false;
-          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' }; // kept verbatim: "Submission content changed; use a new key for the new intent"
+          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
         }
         if (existing && existing.expiresAt <= now) {
           // The server idempotency commitment may have lapsed: resending the same key could be treated as a new intent and stored twice; reconcile first, then use a new key
           inFlight = false;
           return {
             status: 'intent-conflict',
-            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交' // kept verbatim: "Idempotency intent expired; check the order records first, then resubmit under a new key"
+            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
           };
         }
         if (!existing) {
@@ -7154,7 +7275,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? `服务端暂不可用（HTTP ${response.status}），结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`
-              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交` // kept verbatim: "Server temporarily unavailable (HTTP …) / returned HTTP …; outcome unconfirmed — check the order records/list first; retry with the same key only if safe, never blindly resubmit"
+              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交`
           };
         }
 
@@ -7165,7 +7286,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实` // kept verbatim: "Unexpected server response (HTTP …); cannot confirm the order-creation receipt — refresh the order list and check first"
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
           };
         }
 
@@ -7175,7 +7296,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实' // kept verbatim: "Receipt media type is not JSON; cannot confirm whether the order was created — refresh and check first"
+            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 
@@ -7185,7 +7306,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实` // kept verbatim: "Unexpected server response (HTTP …); cannot confirm the order-creation receipt — refresh the order list and check first"
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
           };
         }
 
@@ -7198,7 +7319,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实' // kept verbatim: "Response body is not valid JSON; cannot confirm whether the order was created — refresh and check first"
+            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 
@@ -7231,7 +7352,7 @@ export function createOrderSubmitter(
           return {
             status: 'submitted',
             orderId: parsed.orderId,
-            message: `订单 ${parsed.orderId} 提交成功` // kept verbatim: "Order … submitted successfully"
+            message: `订单 ${parsed.orderId} 提交成功`
           };
         }
 
@@ -7240,7 +7361,7 @@ export function createOrderSubmitter(
           reason: 'unexpected-response',
           httpStatus: response.status,
           safeToRetryWithSameKey,
-          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作' // kept verbatim: "Order receipt lacks a valid confirmation field; refresh the list and check before doing anything else"
+          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'
         };
       } catch (error: unknown) {
         // Compliant 4: distinguish caller-initiated cancellation first and preserve its reason as-is
@@ -7252,7 +7373,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? '已停止等待，订单提交结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
-              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交' // kept verbatim: "Stopped waiting; submission outcome unconfirmed — check the order records first; retry with the same key only if safe, never just resubmit"
+              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'
           };
         }
         if (error instanceof TimeoutError) {
@@ -7263,7 +7384,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? `${error.message}，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`
-              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单` // kept verbatim: "<error>, outcome unconfirmed — check the order records/list first before deciding whether to retry or reorder"
+              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单`
           };
         }
         // A dropped connection / transport failure is likewise an unconfirmed outcome; never classify it as a definite rejection
@@ -7273,7 +7394,7 @@ export function createOrderSubmitter(
           safeToRetryWithSameKey,
           message: safeToRetryWithSameKey
             ? '网络连接中断，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
-            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交' // kept verbatim: "Connection dropped; outcome unconfirmed — check the order records/list first; retry with the same key only if safe, never blindly resubmit"
+            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交'
         };
       } finally {
         // Compliant 5: every exit path reliably unlocks, so a later legitimate new intent can still be submitted
@@ -7283,6 +7404,12 @@ export function createOrderSubmitter(
   };
 }
 ```
+
+The two timeout messages distinguish waiting for headers from reading the body. The request timeout (`timeoutMs`) and the retention period for the submission key (`intentTtlMs`) must each be a positive, finite number of milliseconds.
+
+- Before sending, the form reports a submission already in progress, cancellation, or a request it could not build. Changed content needs a new key. If the key has expired, check the order records before submitting again with a new key.
+- 订单 … 提交成功 means “Order … submitted successfully.” An unexpected HTTP status, a non-JSON media type, malformed JSON, or missing confirmation fields prompts the user to refresh and check the order list.
+- 结果未确认 means “Outcome unconfirmed.” If the server is unavailable, the connection drops, or the caller stops waiting, check the order records first. Only the branch that permits a controlled retry tells the user to reuse the same key. Otherwise, check the order list before deciding whether to submit again.
 
 ### Negative example
 
@@ -7305,9 +7432,11 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
       // Silently blind-retrying a non-idempotent write risks serious duplicate charges
     }
   }
-  throw new Error('支付失败'); // kept verbatim: "Payment failed"
+  throw new Error('支付失败');
 }
 ```
+
+支付失败 means “Payment failed.” A missing receipt alone cannot establish that outcome.
 
 ### Exceptions and non-applicability
 
@@ -7363,7 +7492,7 @@ function firstPage({ state, order, pageSize }: Filter) {
 // request with the same token does not block itself.
 function createPager(query: Filter) {
   if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
-    throw new RangeError('pageSize 须为正整数'); // kept verbatim: "pageSize must be a positive integer"
+    throw new RangeError('pageSize 须为正整数');
   }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
@@ -7380,11 +7509,11 @@ function createPager(query: Filter) {
       }
       // An empty/whitespace token is not a valid cursor; treat it as a contract anomaly, do not pass it back as-is
       if (page.next.trim().length === 0) {
-        throw new Error('分页令牌为空，响应不符合契约'); // kept verbatim: "Empty pagination token; response violates the contract"
+        throw new Error('分页令牌为空，响应不符合契约');
       }
       // A token that repeats within one query stops loading and reports an anomaly, instead of auto-loading forever
       if (seenCursors.has(page.next)) {
-        throw new Error('分页令牌重复，已停止自动加载'); // kept verbatim: "Repeated pagination token; automatic loading stopped"
+        throw new Error('分页令牌重复，已停止自动加载');
       }
       if (pendingCursor !== null && pendingCursor !== page.next) {
         // The caller moved on to the next page without confirmPage, so the previous
@@ -7406,6 +7535,8 @@ function createPager(query: Filter) {
   };
 }
 ```
+
+The errors read “Page size must be a positive integer,” “The empty page token violates the response contract,” and “Repeated page token. Automatic loading stopped.”
 
 ### Negative example
 
@@ -7454,7 +7585,7 @@ function toPatch(id: string, note: NoteEdit) {
 
 // Submit money as integer minor units (cents), kept separate from display formatting; zero is a real value — no || fallback
 function toAmountPatch(id: string, amountCents: number) {
-  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围'); // kept verbatim: "Amount is outside the safe-integer range"
+  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围');
   return { id, amountCents };
 }
 
@@ -7464,6 +7595,8 @@ function canApprove(state: string): boolean {
   return KNOWN_STATES.has(state) && state === 'open';
 }
 ```
+
+金额超出安全整数范围 means “The amount exceeds the safe integer range.”
 
 ### Negative example
 
@@ -7582,10 +7715,12 @@ function reconcile(operationIds, receipts) {
   const counts = {};
   for (const status of result.values()) counts[status] = (counts[status] ?? 0) + 1;
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致'); // kept verbatim: "Reconciliation total does not match the number submitted"
+  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致');
   return { result, counts, contractAnomalies };
 }
 ```
+
+The error says the reconciliation total differs from the number of operations submitted.
 
 ### Negative example
 
@@ -7696,9 +7831,10 @@ A gateway redirects an expired session to the sign-in page, finally returning `2
 The example shows an authorized small plain-text report. The server limits size, and the contract is `200 text/plain` with non-empty bytes. The caller calls `clear()` first when starting a new query and uses the request layer to control timeout, redirects, and cancellation. Only the latest request's response is passed to `show`; on failure an error is shown, and on unmount `clear()` is called. Replacement strategy: in this example `show` calls `clear()` first, then validates, so on validation failure the old entry point has already been withdrawn; if the product requires keeping the old entry point, validate the new response before replacing, and state this in the contract. When the contract requires checking the `Content-Disposition` file name and checksum, validate those too before publishing the entry point. This example provides no general preview capability.
 
 ```html
-<!-- Link text kept verbatim: "Download report" -->
 <a id="report" download="report.txt" hidden>下载报表</a>
 ```
+
+下载报表 means “Download report.”
 
 ```js
 function bindReport(link) {
@@ -7716,11 +7852,11 @@ function bindReport(link) {
     const mine = revision;
     const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
     if (response.status !== 200 || type !== 'text/plain') {
-      throw new Error('报表响应不符合约定'); // kept verbatim: "Report response does not match the contract"
+      throw new Error('报表响应不符合约定');
     }
     const file = await response.blob();
     if (mine !== revision) return false;
-    if (!file.size) throw new Error('报表内容为空'); // kept verbatim: "Report is empty"
+    if (!file.size) throw new Error('报表内容为空');
     current = URL.createObjectURL(file);
     link.href = current;
     link.hidden = false;
@@ -7729,6 +7865,8 @@ function bindReport(link) {
   return { show, clear };
 }
 ```
+
+The errors distinguish “Unexpected report response” from “Empty report.”
 
 ### Negative example
 
@@ -7938,9 +8076,11 @@ window.addEventListener('online', async () => {
     // no operation ID, no reconciliation: a lost receipt means a duplicate record
     await fetch('/api/inspections', { method: 'POST', body: JSON.stringify(item) });
   }
-  showToast('全部保存成功'); // "All saved" — yet nobody checked whether anything actually landed
+  showToast('全部保存成功'); // The code never checks which changes reached the server.
 });
 ```
+
+全部保存成功 claims “All changes saved.”
 
 ### Exceptions and non-applicability
 
@@ -8013,7 +8153,7 @@ export class LatestDetailGuard<T> {
       this.error = null;
     } catch (err) {
       if (token !== this.activeToken) return;
-      this.error = err instanceof Error ? err.message : '加载失败'; // fallback kept verbatim: "Load failed"
+      this.error = err instanceof Error ? err.message : '加载失败';
     } finally {
       // End the loading state only if this request is still the latest valid one
       if (token === this.activeToken) {
@@ -8035,6 +8175,8 @@ export class LatestDetailGuard<T> {
 }
 ```
 
+The fallback message 加载失败 means “Loading failed.”
+
 ### Negative example
 
 ```ts
@@ -8054,7 +8196,7 @@ export class UnsafeDetailLoader<T> {
       this.error = null;
     } catch {
       // Violation 2: an old request's failure overwrites the current new success view
-      this.error = '加载失败'; // kept verbatim: "Load failed"
+      this.error = '加载失败';
     } finally {
       // Violation 3: the old request finishing first switches off the loading state while the current one is still in flight
       this.loading = false;
@@ -8062,6 +8204,8 @@ export class UnsafeDetailLoader<T> {
   }
 }
 ```
+
+加载失败 (loading failed) can appear even after the newer request succeeds.
 
 ### Exceptions and non-applicability
 
@@ -8117,13 +8261,13 @@ Common violation consequences include:
     <!-- Mark the item being viewed with aria-current; aria-pressed means a toggle button — don't mix the two -->
     <button type="button" class="rule-card-btn" data-rule-id="FE-HTML-001" aria-current="true">
       <span class="rule-id-code">FE-HTML-001</span>
-      <span class="rule-card-title-zh"
-        >Buttons in ordinary business forms must declare their type</span
-      >
+      <span class="rule-card-title-zh">普通业务表单中的按钮必须明确声明操作类型</span>
     </button>
   </li>
 </ul>
 ```
+
+The rule title reads “Buttons in ordinary business forms must declare their type.”
 
 ```css
 /* Keyboard-visible focus indicator. Note whether :focus-visible matches a
@@ -8141,12 +8285,12 @@ The following example only removes a local candidate item. The dialog contains o
 On Cancel or `Escape`, the native close flow restores focus. After confirming removal, the application hands focus to the list heading. Remote operations must wait for the authoritative result; on failure, retain the object and the recovery entry point.
 
 ```html
-<h2 id="selection" tabindex="-1">Selection list</h2>
-<button type="button" id="remove">Remove draft A</button>
+<h2 id="selection" tabindex="-1">待选清单</h2>
+<button type="button" id="remove">移除草稿 A</button>
 <dialog aria-labelledby="question" id="confirm">
-  <h2 id="question">Remove draft A from the list?</h2>
-  <button type="button" id="cancel" autofocus>Cancel</button>
-  <button type="button" id="accept">Confirm removal</button>
+  <h2 id="question">从清单移除草稿 A？</h2>
+  <button type="button" id="cancel" autofocus>取消</button>
+  <button type="button" id="accept">确认移除</button>
 </dialog>
 <script>
   const trigger = document.querySelector('#remove');
@@ -8170,6 +8314,8 @@ On Cancel or `Escape`, the native close flow restores focus. After confirming re
 </script>
 ```
 
+From 待选清单 (selection list), choose 移除草稿 A (remove draft A). The dialog asks “Remove draft A from the list?” Focus starts on 取消 (cancel), next to 确认移除 (confirm removal).
+
 ### Negative example
 
 The dialog only covers the page with a translucent backdrop, Tab can still trigger the underlying "Approve" action, and on close it unconditionally calls `focus()` on an already deleted button. Even if the mouse flow is complete, keyboard users lose their place.
@@ -8177,9 +8323,11 @@ The dialog only covers the page with a translucent backdrop, Tab can still trigg
 ```html
 <!-- Violation: a click handler on a non-interactive div — not Tab-focusable, no keyboard activation, no role -->
 <div class="rule-row" onclick="openRule('FE-HTML-001')">
-  FE-HTML-001 Buttons in ordinary business forms must declare their type
+  FE-HTML-001 普通业务表单中的按钮必须明确声明操作类型
 </div>
 ```
+
+The row shows the same title, “Buttons in ordinary business forms must declare their type.”
 
 ```css
 /* Violation: removing the focus outline without providing a visible alternative style */
@@ -8238,7 +8386,7 @@ Common failure consequences include:
 ```html
 <!-- Result counts and filter feedback: announced politely, without stealing focus from the search box -->
 <!-- role="status"/"alert" already imply aria-live and aria-atomic="true"; do not restate them -->
-<p id="results-status" role="status">Showing 11 formal rules (11 total).</p>
+<p id="results-status" role="status">当前显示 11 条正式规则（共 11 条）。</p>
 
 <!-- Loading feedback and errors get different urgency -->
 <div id="detail-status" role="status"></div>
@@ -8247,19 +8395,23 @@ Common failure consequences include:
 <div id="detail-error-banner" role="alert"></div>
 ```
 
+The status reads “Showing 11 rules out of 11.”
+
 ### Negative example
 
 ```html
 <!-- Violation 1: search results and errors are shown visually, but with no status role or live attribute at all -->
-<div class="hint-text">No matching rules</div>
-<div class="error-red-text">Request failed; please retry</div>
+<div class="hint-text">未找到匹配的规则</div>
+<div class="error-red-text">请求失败，请重试</div>
 
 <!-- Violation 2: the whole long detail body stuffed into an assertive region, with a redundant nested role="status" -->
 <section aria-live="assertive">
-  <div role="status">Loading...</div>
+  <div role="status">正在加载...</div>
   <article><!-- Long rule body and code examples --></article>
 </section>
 ```
+
+The messages read “No matching rules,” “Request failed. Try again,” and “Loading…”
 
 ### Exceptions and non-applicability
 
@@ -8290,7 +8442,7 @@ Prefer letting content reflow with the available width, preserving complete info
 2. **Do not block browser zoom**:
    - Never declare `user-scalable=no` in `<meta name="viewport">` or limit `maximum-scale` to `1`, ensuring low-vision users can freely magnify the page (corresponding to WCAG 1.4.4 Resize Text: text can be enlarged to 200% without loss of content or functionality; this and 1.4.10's 400% reflow are two independent criteria, and sources must cite both).
 3. **Confine scrolling of local two-dimensional content**:
-   - Code, table, or flowchart areas that must preserve two-dimensional relationships should be confined within a local scrolling container with `max-width: 100%; overflow-x: auto;`, avoiding dragging the outer document into whole-page two-dimensional scrolling; the scrollable container itself must be keyboard-reachable: add `tabindex="0"` and an accessible name (such as `role="region" aria-label="代码示例，可横向滚动"`), otherwise keyboard users cannot scroll that area (coordinate with `FE-A11Y-001`). But putting `role="region"` on every code block floods multi-block pages with landmarks: names must be distinguishable and the landmark count assessed; where needed, use `role="group"` + `aria-label` to keep the name without entering the landmark list, and verify what a screen reader announces.
+   - Code, table, or flowchart areas that must preserve two-dimensional relationships should be confined within a local scrolling container with `max-width: 100%; overflow-x: auto;`, avoiding dragging the outer document into whole-page two-dimensional scrolling; the scrollable container itself must be keyboard-reachable: add `tabindex="0"` and an accessible name (such as `role="region" aria-label="代码示例，可横向滚动"` for “Code example, scroll horizontally”), otherwise keyboard users cannot scroll that area (coordinate with `FE-A11Y-001`). But putting `role="region"` on every code block floods multi-block pages with landmarks: names must be distinguishable and the landmark count assessed; where needed, use `role="group"` + `aria-label` to keep the name without entering the landmark list, and verify what a screen reader announces.
 
 **On narrow screens, first find what stretched the page wide.** Replace short samples with the longest file name, long translations, and the failure-retry area. Keep the local horizontal scrolling needed for table row/column correspondence, while filters, pagination, and error recovery must still wrap within the available width.
 
@@ -8322,7 +8474,7 @@ Common violation consequences include:
   max-width: 100%;
   overflow-x: auto;
 }
-/* Corresponding markup (aria-label kept verbatim from the markup, meaning "code example, horizontally scrollable"): <div class="code-block" tabindex="0" role="region" aria-label="代码示例，可横向滚动">…</div> */
+/* Corresponding markup: <div class="code-block" tabindex="0" role="region" aria-label="代码示例，可横向滚动">…</div> */
 
 @media (max-width: 820px) {
   .workspace-grid {
@@ -8387,18 +8539,20 @@ Building city selection as a set of menu commands loses the meaning of the curre
 Delivery method allows only fixed values, while invoice download directly provides a standalone command.
 
 ```html
-<label for="delivery">Delivery method</label>
+<label for="delivery">配送方式</label>
 <select id="delivery" name="delivery">
-  <option value="pickup">Store pickup</option>
-  <option value="courier">Courier</option>
+  <option value="pickup">门店自取</option>
+  <option value="courier">快递</option>
 </select>
-<a href="/invoices/latest.pdf" download>Download the latest invoice</a>
+<a href="/invoices/latest.pdf" download>下载最近一张发票</a>
 ```
+
+For 配送方式 (delivery method), choose 门店自取 (store pickup) or 快递 (courier). The link downloads the latest invoice.
 
 Editable combobox example (focus stays in the input, the active option is tracked with `aria-activedescendant`, and `aria-selected` follows the active option; the committed value is whatever the input/form holds):
 
 ```html
-<label for="city">City</label>
+<label for="city">城市</label>
 <input
   id="city"
   type="text"
@@ -8408,9 +8562,9 @@ Editable combobox example (focus stays in the input, the active option is tracke
   aria-autocomplete="list"
   aria-activedescendant="city-opt-shanghai"
 />
-<ul id="city-listbox" role="listbox" aria-label="City suggestions">
-  <li id="city-opt-shanghai" role="option" aria-selected="true">Shanghai</li>
-  <li id="city-opt-beijing" role="option" aria-selected="false">Beijing</li>
+<ul id="city-listbox" role="listbox" aria-label="城市候选">
+  <li id="city-opt-shanghai" role="option" aria-selected="true">上海</li>
+  <li id="city-opt-beijing" role="option" aria-selected="false">北京</li>
 </ul>
 <script>
   const cityInput = document.querySelector('#city');
@@ -8453,15 +8607,15 @@ Editable combobox example (focus stays in the input, the active option is tracke
 </script>
 ```
 
+城市 means “City.” The list of 城市候选 (city suggestions) offers 上海 (Shanghai) and 北京 (Beijing).
+
 Command menu example (the trigger reports the expanded state, items use a roving tabindex, and the keyboard behavior matches the requirements above):
 
 ```html
-<button type="button" aria-haspopup="menu" aria-expanded="false" id="more-actions">
-  More actions
-</button>
+<button type="button" aria-haspopup="menu" aria-expanded="false" id="more-actions">更多操作</button>
 <div role="menu" aria-labelledby="more-actions" id="more-actions-menu" hidden>
-  <button type="button" role="menuitem" tabindex="-1">Export</button>
-  <button type="button" role="menuitem" tabindex="-1">Archive</button>
+  <button type="button" role="menuitem" tabindex="-1">导出</button>
+  <button type="button" role="menuitem" tabindex="-1">归档</button>
 </div>
 <script>
   const menuButton = document.querySelector('#more-actions');
@@ -8510,15 +8664,19 @@ Command menu example (the trigger reports the expanded state, items use a roving
 </script>
 ```
 
+更多操作 (more actions) opens a menu with 导出 (export) and 归档 (archive).
+
 ### Negative example
 
 ```html
 <!-- The user has to pick a delivery option, but below there are only two non-focusable commands and nothing holds the chosen value. -->
-<div role="menu" aria-label="Delivery method">
-  <div role="menuitem">Store pickup</div>
-  <div role="menuitem">Courier</div>
+<div role="menu" aria-label="配送方式">
+  <div role="menuitem">门店自取</div>
+  <div role="menuitem">快递</div>
 </div>
 ```
+
+门店自取 (store pickup) and 快递 (courier) are choices for 配送方式 (delivery method).
 
 ### Exceptions and non-applicability
 
@@ -8551,9 +8709,9 @@ Putting all tabs in the Tab order forces users to pass through them one by one. 
 The following shows only a two-item, fixed, manually activated horizontal group. The browser focus outline indicates the keyboard position, and the "current" marker follows the selected item. The marker repeats the `aria-selected` information, so hide it from assistive technologies to keep tab and panel names stable. A reusable component also needs to give each instance a unique ID.
 
 ```html
-<div role="tablist" aria-label="Order details" id="order-tabs">
+<div role="tablist" aria-label="订单资料" id="order-tabs">
   <button type="button" id="summary" role="tab" aria-controls="summary-panel" aria-selected="true">
-    Summary <span aria-hidden="true">current</span>
+    摘要 <span aria-hidden="true">当前</span>
   </button>
   <button
     type="button"
@@ -8563,14 +8721,12 @@ The following shows only a two-item, fixed, manually activated horizontal group.
     aria-selected="false"
     tabindex="-1"
   >
-    Change history <span aria-hidden="true" hidden>current</span>
+    变更记录 <span aria-hidden="true" hidden>当前</span>
   </button>
 </div>
-<section id="summary-panel" role="tabpanel" aria-labelledby="summary" tabindex="0">
-  Awaiting review
-</section>
+<section id="summary-panel" role="tabpanel" aria-labelledby="summary" tabindex="0">待复核</section>
 <section id="history-panel" role="tabpanel" aria-labelledby="history" tabindex="0" hidden>
-  Submitted yesterday
+  昨日提交
 </section>
 <script>
   const list = document.querySelector('#order-tabs');
@@ -8607,6 +8763,8 @@ The following shows only a two-item, fixed, manually activated horizontal group.
   }
 </script>
 ```
+
+Under 订单资料 (order details), the 摘要 (summary) tab shows 待复核 (awaiting review). The 变更记录 (change history) tab shows 昨日提交 (submitted yesterday). 当前 marks the current tab.
 
 ### Negative example
 
@@ -8651,19 +8809,23 @@ A red dot alone meaning rejection is indistinguishable from approval once color 
 ### Positive example
 
 ```html
-<p>Review result: <strong>not approved</strong>; please add the invoice number.</p>
+<p>审核结果 <strong>未通过</strong>，请补充发票号码。</p>
 <!-- Contrast sampling example (measured computed values; must be re-measured against the project's actual color values):
      Light-theme body text #1a1a1a / background #ffffff = 17.4:1; secondary text #595959 / #ffffff = 7.0:1
      Dark-theme body text #ffffff / background #1a1a1a = 17.4:1; secondary text #a3a3a3 / #1a1a1a = 6.9:1
      All exceed 4.5:1 for ordinary text. Contrast can be measured automatically by a checker; humans only judge whether the state distinction itself is right. -->
 ```
 
+The message says “Review failed. Please provide the invoice number.” Readers can see the outcome in 未通过 (failed) even without color.
+
 ### Negative example
 
 ```html
 <!-- Rejection is shown only by a red dot — same shape as the pass mark — and the text never states the result. -->
-<p>Review result <span style="color: red">●</span></p>
+<p>审核结果 <span style="color: red">●</span></p>
 ```
+
+After 审核结果 (review result), only a colored dot indicates the outcome.
 
 ### Exceptions and non-applicability
 
@@ -8698,9 +8860,11 @@ A fixed bottom bar covers the last row: in a desktop screenshot the control is s
 The following provides focusable reordering entry points. The actions bind to the same reordering logic as dragging, and the first/last buttons are handled according to availability. For the soft keyboard: the editing container uses `dvh` and stays scrollable, and fields and the submit button keep `scroll-margin-bottom` clear of the fixed bottom bar.
 
 ```html
-<button type="button" class="move" aria-label="Move invoice B up">Move up</button>
-<button type="button" class="move" aria-label="Move invoice B down">Move down</button>
+<button type="button" class="move" aria-label="上移 发票 B">上移</button>
+<button type="button" class="move" aria-label="下移 发票 B">下移</button>
 ```
+
+The buttons read 上移 (move up) and 下移 (move down). Each accessible name identifies 发票 B (invoice B).
 
 ```css
 .move {
@@ -8747,13 +8911,15 @@ The following provides focusable reordering entry points. The actions bind to th
 <!-- Violating structure: fixed bottom bar + non-scrollable container; once the soft keyboard opens, the submit button sits under the bottom bar and can't be scrolled into reach -->
 <div class="edit-screen">
   <form>
-    <label>Note <textarea></textarea></label>
+    <label>备注 <textarea></textarea></label>
     <div class="fixed-bottom-bar">
-      <button type="submit">Submit</button>
+      <button type="submit">提交</button>
     </div>
   </form>
 </div>
 ```
+
+备注 labels the notes field. 提交 means “Submit.”
 
 ### Exceptions and non-applicability
 
@@ -8787,12 +8953,10 @@ This is an always-non-modal, single-instance sidebar. The button stays in the do
 
 ```html
 <div id="details-drawer">
-  <button type="button" id="toggle" aria-controls="details" aria-expanded="false">
-    Order details
-  </button>
-  <aside id="details" aria-label="Order details" hidden>
-    <p>Order A17 is under review.</p>
-    <button type="button" id="close">Close details</button>
+  <button type="button" id="toggle" aria-controls="details" aria-expanded="false">订单详情</button>
+  <aside id="details" aria-label="订单详情" hidden>
+    <p>订单 A17 正在复核。</p>
+    <button type="button" id="close">收起详情</button>
   </aside>
 </div>
 <script>
@@ -8818,14 +8982,18 @@ This is an always-non-modal, single-instance sidebar. The button stays in the do
 </script>
 ```
 
+订单详情 (order details) opens a panel that says “Order A17 is under review.” 收起详情 closes the panel.
+
 ### Negative example
 
 ```html
 <!-- Declared modal, yet the background still works; slid off-screen, its buttons are still reachable by Tab. -->
 <div role="dialog" aria-modal="true" style="transform: translateX(100%)">
-  <button type="button">Apply filters</button>
+  <button type="button">应用筛选</button>
 </div>
 ```
+
+应用筛选 means “Apply filters.”
 
 ### Exceptions and non-applicability
 
@@ -8984,11 +9152,11 @@ function renderDetailErrorPanel(
   container.hidden = false;
   const message = document.createElement('p');
   // Use only user-facing copy (consistent with the publicMessage rule in FE-UX-002/FE-UX-008); do not concatenate raw error information
-  message.textContent = `Failed to load rule details: ${state.detailError.publicMessage ?? 'please retry later'}`;
+  message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;
 
   const retryBtn = document.createElement('button');
   retryBtn.type = 'button';
-  retryBtn.textContent = 'Retry loading this rule';
+  retryBtn.textContent = '重试加载当前规则';
   retryBtn.addEventListener('click', () => {
     // Focus intent: move focus only if the user did not move it during the
     // retry. If they deliberately moved focus or clicked elsewhere while waiting,
@@ -9034,11 +9202,11 @@ function renderEmptyFilterResult(
   searchInput: HTMLInputElement
 ): void {
   const hint = document.createElement('p');
-  hint.textContent = 'No rules match the current search and filters';
+  hint.textContent = '未找到符合当前检索与筛选条件的规则';
 
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
-  resetBtn.textContent = 'Clear filters and restore the list';
+  resetBtn.textContent = '清空筛选并恢复列表';
   resetBtn.addEventListener('click', () => {
     controller.clearFilters();
     // Move focus to the search box only because the user just activated this button and it disappears with the empty-result area;
@@ -9050,6 +9218,8 @@ function renderEmptyFilterResult(
 }
 ```
 
+The error starts with “Couldn’t load rule details” and defaults to “Try again later.” 重试加载当前规则 retries the current rule. When no rules match the search and filters, 清空筛选并恢复列表 clears the filters and restores the list.
+
 ### Negative example
 
 ```ts
@@ -9059,9 +9229,11 @@ catch {
   state.levelFilter = 'ALL';
   state.selectedRuleId = null;
   state.rules = [];
-  renderMessage('No matching rules');
+  renderMessage('暂无符合条件的规则');
 }
 ```
+
+暂无符合条件的规则 means “No matching rules.”
 
 ### Exceptions and non-applicability
 
@@ -9117,7 +9289,7 @@ The invitation page has only one instance. The request adapter `sendInvite(email
 
 ```html
 <form id="invite" novalidate>
-  <label for="email">Work email (required)</label>
+  <label for="email">工作邮箱（必填）</label>
   <input
     id="email"
     name="email"
@@ -9127,11 +9299,13 @@ The invitation page has only one instance. The request adapter `sendInvite(email
     aria-describedby="email-error"
   />
   <p id="email-error" hidden></p>
-  <button type="submit">Send invitation</button>
+  <button type="submit">发送邀请</button>
 </form>
 <p id="feedback" role="status"></p>
-<a href="/invitations">View invitation records</a>
+<a href="/invitations">查看邀请记录</a>
 ```
+
+工作邮箱（必填） means “Work email (required).” 发送邀请 sends the invitation. 查看邀请记录 opens the invitation history.
 
 ```js
 function bindInviteForm(form, sendInvite) {
@@ -9161,8 +9335,8 @@ function bindInviteForm(form, sendInvite) {
       // Report empty and malformed as distinct errors, so the user knows which one it is
       describe(
         email.value.trim() === ''
-          ? 'Work email is required; please enter it'
-          : 'Enter a work email, e.g. name@example.com'
+          ? '工作邮箱不能为空，请输入工作邮箱'
+          : '请输入工作邮箱，例如 name@example.com'
       );
       email.focus();
       return;
@@ -9173,16 +9347,16 @@ function bindInviteForm(form, sendInvite) {
     email.readOnly = true;
     form.setAttribute('aria-busy', 'true');
     submit.setAttribute('aria-disabled', 'true');
-    status.textContent = 'Sending invitation…';
-    const pending = 'Send outcome unconfirmed; check the invitation records first.';
+    status.textContent = '正在发送邀请…';
+    const pending = '发送结果未确认，请先查看邀请记录。';
     try {
       const result = await sendInvite(email.value);
       if (!active) return;
       if (result.kind === 'created') {
-        status.textContent = 'Invitation created; see the invitation records.';
+        status.textContent = '邀请已创建，可查看邀请记录。';
       } else if (result.kind === 'rejected') {
         canSend = true;
-        status.textContent = result.message || 'Not sent; check your input.';
+        status.textContent = result.message || '未发送，请核对输入。';
         if (result.emailError) {
           describe(result.emailError);
           if (form.contains(document.activeElement)) email.focus();
@@ -9211,6 +9385,8 @@ function bindInviteForm(form, sendInvite) {
 }
 ```
 
+The form asks for a work email and shows `name@example.com` as a format example. While the request runs, the status reads “Sending invitation…” If the outcome is unclear, check the invitation history. Success means “Invitation created. See invitation history.” The fallback for a rejection is “Invitation not sent. Check your input.”
+
 Here only one invitation is demonstrated. Only on receiving an explicit rejection is modification and resubmission allowed. The submit button staying `aria-disabled` after success or an unknown outcome is a single-instance terminal state, and the status region already explains why (created / outcome unconfirmed); a form that can send again must re-enable the button once the terminal state is confirmed and say so — do not copy permanent disabling as a template. When the outcome is unclear, investigating the original record and initiating the next independent invitation belong to subsequent flows; it cannot be inferred from clearing the form that the invitation was not created.
 
 ### Negative example
@@ -9226,14 +9402,16 @@ function bindInviteForm(form, sendInvite) {
       const result = await sendInvite(form.elements.namedItem('email').value);
       if (result.kind === 'rejected') {
         form.reset();
-        status.textContent = 'Invalid parameters';
+        status.textContent = '参数错误';
       }
     } catch {
-      status.textContent = 'Send failed; please send again';
+      status.textContent = '发送失败，请重新发送';
     }
   });
 }
 ```
+
+参数错误 means “Invalid parameters.” 发送失败，请重新发送 asks the user to send again after a failure.
 
 ### Exceptions and non-applicability
 
@@ -9269,26 +9447,30 @@ Both the top of the edit page and the bottom of the modal say "Save". The user t
 
 ```html
 <form action="/orders/A17" method="post" aria-labelledby="review">
-  <h2 id="review">Order A17 · Awaiting submission</h2>
-  <p>Submitting sends it to finance review; line items cannot change during review.</p>
-  <label>Review note <input type="text" name="note" /></label>
+  <h2 id="review">订单 A17 · 待提交</h2>
+  <p>提交后进入财务复核，复核期间不能修改明细。</p>
+  <label>复核备注 <input type="text" name="note" /></label>
   <!-- Main submit first: implicit submission via Enter in a field triggers the first submit button,
        so the default action is submit-for-review, not save-draft; if the product wants draft-saving by default, swap the order and say so explicitly -->
-  <button type="submit" name="intent" value="review">Submit for review</button>
-  <button type="submit" name="intent" value="draft" formnovalidate>Save draft</button>
+  <button type="submit" name="intent" value="review">提交复核</button>
+  <button type="submit" name="intent" value="draft" formnovalidate>保存草稿</button>
 </form>
 ```
+
+Order A17 awaits submission. The notice explains that finance will review it and users cannot change line items during review. 复核备注 labels the review note. 提交复核 submits the order for review and 保存草稿 saves a draft.
 
 The buttons belong to the same form. The server distinguishes draft from submission for review by intent, separately validating fields allowed to be missing and operation permissions. The default submission behavior is already determined by button order (Enter triggers submit for review); changing the order changes the default action and must be reviewed in sync. Adding `aria-labelledby` to a `form` makes it a landmark; on multi-form pages the number of landmarks must be evaluated to avoid landmark proliferation.
 
 ### Negative example
 
 ```html
-<h2>Smart operations center</h2>
-<p>Click a button below to perform the operation you want.</p>
-<button type="button">OK</button>
-<button type="button">OK</button>
+<h2>智能操作中心</h2>
+<p>请点击下方按钮完成您希望进行的操作。</p>
+<button type="button">确定</button>
+<button type="button">确定</button>
 ```
+
+The heading reads “Smart operations center.” The instruction says “Click a button below to do what you want.” Both buttons say 确定 (OK).
 
 ### Exceptions and non-applicability
 
@@ -9411,29 +9593,29 @@ Below is a single-page, single-instance selection list. Order numbers are unique
 ```html
 <table id="orders">
   <caption>
-    Orders awaiting review
+    待复核订单
   </caption>
   <thead>
     <tr>
-      <th scope="col">
-        <input type="checkbox" id="select-page" aria-label="Select all orders on this page" />
-      </th>
-      <th scope="col" aria-sort="descending"><button type="button">Order ID</button></th>
+      <th scope="col"><input type="checkbox" id="select-page" aria-label="选择本页全部订单" /></th>
+      <th scope="col" aria-sort="descending"><button type="button">订单号</button></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><input type="checkbox" value="B" aria-label="Select order B" /></td>
+      <td><input type="checkbox" value="B" aria-label="选择订单 B" /></td>
       <th scope="row">B</th>
     </tr>
     <tr>
-      <td><input type="checkbox" value="A" aria-label="Select order A" /></td>
+      <td><input type="checkbox" value="A" aria-label="选择订单 A" /></td>
       <th scope="row">A</th>
     </tr>
   </tbody>
 </table>
-<p role="status" id="selection">Nothing selected on this page</p>
+<p role="status" id="selection">本页未选择</p>
 ```
+
+The table lists orders awaiting review by 订单号 (order ID). Checkboxes select all orders on this page, order B, or order A. 本页未选择 means “Nothing selected on this page.”
 
 ```js
 function mountSelection(table, output) {
@@ -9458,9 +9640,7 @@ function mountSelection(table, output) {
     // Select-all checkbox mixed state: indeterminate when partially selected, without claiming everything is selected
     selectPage.checked = ids.length > 0 && ids.length === boxes().length;
     selectPage.indeterminate = ids.length > 0 && ids.length < boxes().length;
-    const text = ids.length
-      ? 'Selected on this page: ' + ids.join(', ')
-      : 'Nothing selected on this page';
+    const text = ids.length ? '本页已选 ' + ids.join('、') : '本页未选择';
     // Do not rewrite role="status" when the status text is unchanged, avoiding repeated announcements (see FE-A11Y-002)
     if (output.textContent !== text) output.textContent = text;
   }
@@ -9492,6 +9672,8 @@ function mountSelection(table, output) {
 }
 ```
 
+The status reports “Selected on this page” followed by the IDs, or “Nothing selected on this page.”
+
 ### Negative example
 
 Reusing the same table. The implementation below carries checked positions into the new sort result, so both the visual check and the object to be processed switch to a different order.
@@ -9510,10 +9692,12 @@ function mountSelection(table, output) {
     const ids = boxes()
       .filter((box) => box.checked)
       .map((box) => box.value);
-    output.textContent = 'Selected on this page: ' + ids.join(', ');
+    output.textContent = '本页已选 ' + ids.join('、');
   };
 }
 ```
+
+本页已选 introduces the selected IDs on this page.
 
 ### Exceptions and non-applicability
 
@@ -9545,12 +9729,14 @@ Removing a row from a local array and putting it back proves nothing about wheth
 
 ```html
 <dialog aria-labelledby="delete-title" aria-describedby="consequence">
-  <h2 id="delete-title">Permanently delete department “West” (D-17)?</h2>
-  <p id="consequence">Its 4 assignment rules will be deleted with it. This cannot be undone.</p>
-  <button type="button" autofocus>Cancel</button>
-  <button type="button">Permanently delete West</button>
+  <h2 id="delete-title">永久删除部门“西区”（D-17）？</h2>
+  <p id="consequence">该部门的 4 条分配规则会一并删除，无法撤销。</p>
+  <button type="button" autofocus>取消</button>
+  <button type="button">永久删除西区</button>
 </dialog>
 ```
+
+The dialog asks “Permanently delete the West department (D-17)?” It warns that deletion also removes four assignment rules and cannot be undone. 取消 cancels the operation. 永久删除西区 permanently deletes West.
 
 This fragment only illustrates the confirmation content. Actual modal interaction follows `FE-A11Y-001`. The server rechecks permissions and whether the dependency count changed, and only removes the record after receiving the confirmation receipt.
 
@@ -9560,8 +9746,10 @@ This fragment only illustrates the confirmation content. Actual modal interactio
 // Success is reported before the delete request completes, and undo only changes local data.
 startDeletion(row.id);
 removeFromView(row);
-toast('Deleted', { undo: () => insertIntoView(row) });
+toast('已删除', { undo: () => insertIntoView(row) });
 ```
+
+已删除 means “Deleted.”
 
 ### Exceptions and non-applicability
 
@@ -9590,11 +9778,12 @@ Two suppliers differ only in the branch name at the end. On a narrow screen both
 ### Positive example
 
 ```html
-<!-- 收款方 "Payee" …，编号 "ID" … -->
 <p lang="zh-Hans" dir="ltr">
   收款方 <bdi lang="ar" dir="rtl">شركة الميناء</bdi>，编号 <bdi dir="ltr">A-019</bdi>
 </p>
 ```
+
+收款方 (payee) precedes the Arabic company name. 编号 (ID) precedes A-019.
 
 ```js
 // Message-catalog example: complete messages with plural forms and named placeholders; no fragment concatenation
@@ -9632,6 +9821,8 @@ function switchTheme(theme) {
   document.documentElement.dataset.theme = theme;
 }
 ```
+
+`已选 {count} 笔订单（{store}）` corresponds to the singular and plural English messages below it in the catalog.
 
 ### Negative example
 
@@ -9673,24 +9864,26 @@ The example below only decides the status prompt for a read-only list. `next` is
 
 ```html
 <p role="status" id="list-status"></p>
-<button type="button" id="list-retry" hidden>Retry query</button>
+<button type="button" id="list-retry" hidden>重试查询</button>
 ```
+
+重试查询 means “Retry query.”
 
 ```js
 function describeList(state, reportUnknown = () => {}) {
-  if (state.kind === 'idle') return 'Choose a billing period';
-  if (state.kind === 'loading') return 'Loading bills…';
+  if (state.kind === 'idle') return '请选择账期';
+  if (state.kind === 'loading') return '正在查询账单…';
   // Fall back when publicMessage is missing or empty; never show the user `undefined`
   if (state.kind === 'error')
-    return state.publicMessage?.trim() ? state.publicMessage : 'Loading failed; please retry';
+    return state.publicMessage?.trim() ? state.publicMessage : '加载失败，请重试查询';
   if (state.kind !== 'loaded') {
     reportUnknown(state.kind); // show a fallback message and report it (injected by the caller, deduplicated); never throw while rendering
-    return 'Status cannot be confirmed right now; please retry';
+    return '状态暂时无法确认，请重试';
   }
-  if (state.rows.length) return 'Showing ' + state.rows.length + ' on this page';
-  if (state.next != null) return 'No bills on this page; you can keep loading';
-  if (!state.firstPage) return 'No more bills on this page';
-  return state.filtered ? 'No bills match the current filters' : 'No bills yet this period';
+  if (state.rows.length) return '本页显示 ' + state.rows.length + ' 笔';
+  if (state.next != null) return '本页暂无账单，可继续加载';
+  if (!state.firstPage) return '本页没有更多账单';
+  return state.filtered ? '当前条件没有匹配的账单' : '本账期还没有账单';
 }
 
 // Minimal mounting: the message goes into the role="status" region, and failure also offers a recovery action
@@ -9700,12 +9893,16 @@ function renderListStatus(output, retryButton, state, reportUnknown) {
 }
 ```
 
+The prompts ask the user to select a billing period, wait while bills load, or retry a failed query or unknown status. A successful query reports how many bills appear on this page. The empty messages distinguish “You can load more,” “No more bills on this page,” “No bills match the filters,” and “No bills yet this period.”
+
 ### Negative example
 
 ```js
 const rows = await loadBills().catch(() => []);
-message.textContent = rows.length ? 'Success' : 'No data';
+message.textContent = rows.length ? '成功' : '暂无数据';
 ```
+
+成功 means “Success.” 暂无数据 means “No data.”
 
 ### Exceptions and non-applicability
 
@@ -9903,11 +10100,13 @@ function isModernBrowserByUA(): boolean {
 // Violation 2: assuming a passing bundler build.target means target browsers have every runtime API, with no feature detection or fallback
 export async function fetchWithUnsafeTimeout(url: string): Promise<Response> {
   if (!isModernBrowserByUA()) {
-    throw new Error('Please upgrade your browser');
+    throw new Error('请升级浏览器');
   }
   return fetch(url, { signal: AbortSignal.timeout(5000) });
 }
 ```
+
+请升级浏览器 means “Please update your browser.”
 
 ### Exceptions and non-applicability
 
@@ -9954,7 +10153,7 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
 <!-- Above-the-fold core LCP image: declare width/height explicitly to prevent CLS, avoid loading="lazy", and raise loading priority -->
 <img
   src="/assets/handbook-hero.webp"
-  alt="Overview diagram of the front-end engineering architecture"
+  alt="现代前端工程架构总览图"
   width="1200"
   height="630"
   fetchpriority="high"
@@ -9963,13 +10162,15 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
 <!-- Below-the-fold image: keep explicit dimensions to reserve space, and use native lazy loading to save above-the-fold bandwidth -->
 <img
   src="/assets/workflow-diagram.webp"
-  alt="Diagram of the quality-gate workflow"
+  alt="质量门禁工作流示意图"
   width="960"
   height="540"
   loading="lazy"
   decoding="async"
 />
 ```
+
+The alternative text describes an overview of modern front-end architecture and a diagram of the verification workflow.
 
 ```ts
 /**
@@ -10030,12 +10231,10 @@ export function scheduleDeferredWork<T>(
 
 ```html
 <!-- Violation: the above-the-fold hero image wrongly gets loading="lazy", delaying LCP, and missing dimension attributes cause severe CLS jumps after loading -->
-<img
-  src="/assets/handbook-hero.webp"
-  alt="Overview diagram of the front-end engineering architecture"
-  loading="lazy"
-/>
+<img src="/assets/handbook-hero.webp" alt="现代前端工程架构总览图" loading="lazy" />
 ```
+
+The image description reads “Overview of modern front-end architecture.”
 
 ```ts
 // Violation: costly layout work and heavy computation run synchronously in a click handler, blocking the main thread and visibly stalling the next frame's paint (worse INP)
@@ -10240,19 +10439,23 @@ If the main image is only assigned after script runs, its download queues behind
   sizes="(max-width: 720px) 100vw, 720px"
   width="720"
   height="480"
-  alt="Inner dividers of a woven bamboo basket"
+  alt="竹编提篮的内部分隔"
 />
 <!-- Next, a below-the-fold detail image -->
-<img loading="lazy" src="/handle.webp" width="360" height="240" alt="Handle stitching" />
+<img loading="lazy" src="/handle.webp" width="360" height="240" alt="提手缝线" />
 ```
+
+The image descriptions read “Dividers inside a woven bamboo basket” and “Handle stitching.”
 
 ### Negative example
 
 ```html
 <!-- This cover has been measured as the largest content element in the initial viewport -->
-<img loading="lazy" src="/cover-1440.webp" alt="Inner dividers of a woven bamboo basket" />
+<img loading="lazy" src="/cover-1440.webp" alt="竹编提篮的内部分隔" />
 <link rel="preload" as="font" href="/unused-display.woff2" crossorigin />
 ```
+
+The cover image describes the dividers inside a woven bamboo basket.
 
 ### Exceptions and non-applicability
 
@@ -10602,7 +10805,7 @@ export function renderCommentCard(item: CommentItem): HTMLElement {
       link.href = safeHref;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Visit author homepage';
+      link.textContent = '访问作者主页';
       article.append(link);
     }
   }
@@ -10647,7 +10850,7 @@ export function renderSanitizedRichFragment(
   sanitizer: AllowlistHtmlSanitizer
 ): void {
   if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
-    throw new Error('Unregistered sanitizer configuration');
+    throw new Error('未登记的净化配置');
   }
   const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
   // Re-parsing through template only suits ordinary flow-content contexts: if the mount point is
@@ -10659,6 +10862,8 @@ export function renderSanitizedRichFragment(
   container.replaceChildren(template.content.cloneNode(true));
 }
 ```
+
+The link reads 访问作者主页 (visit the author’s homepage). The error flags an unregistered sanitizer configuration.
 
 ### Negative example
 
@@ -10675,7 +10880,7 @@ export function renderUnsafeComment(container: HTMLElement, item: UnsafeCommentI
     `<article>` +
     `<strong>${item.authorName}</strong>` +
     `<p>${item.bodyHtml}</p>` +
-    `<a href="${item.homepageUrl}">Visit author homepage</a>` +
+    `<a href="${item.homepageUrl}">访问作者主页</a>` +
     `</article>`;
 }
 
@@ -10685,6 +10890,8 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
   container.innerHTML = superficiallyStripped;
 }
 ```
+
+访问作者主页 means “Visit the author’s homepage.”
 
 ### Exceptions and non-applicability
 
@@ -10736,7 +10943,7 @@ function normalizeApiBase(raw: string): string {
   try {
     parsed = new URL(raw, location.origin);
   } catch {
-    throw new Error('VITE_PUBLIC_API_PREFIX must be a registered in-site API base');
+    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');
   }
   const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
   if (
@@ -10747,7 +10954,7 @@ function normalizeApiBase(raw: string): string {
     parsed.hash ||
     !REGISTERED_API_BASES.has(pathname)
   ) {
-    throw new Error('VITE_PUBLIC_API_PREFIX must be a registered in-site API base');
+    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');
   }
   return pathname;
 }
@@ -10762,6 +10969,8 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
   });
 }
 ```
+
+The error says that `VITE_PUBLIC_API_PREFIX` must match a registered API base on this site.
 
 ```ts
 // 2. Keep client-public configuration clearly separate: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
@@ -11125,9 +11334,11 @@ An external-site link that omits `rel="noopener noreferrer"` can leak business c
 ```html
 <!-- Links that open external sites in a new window state rel="noopener noreferrer" explicitly -->
 <a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
-  View external security documentation
+  查看外部安全文档
 </a>
 ```
+
+查看外部安全文档 means “View external security documentation.”
 
 ```ts
 // window.open likewise passes its features argument explicitly; with noopener
@@ -11141,8 +11352,10 @@ export function openExternalReference(url: string): void {
 
 ```html
 <!-- Violation: an external link opens a new window without stating rel="noopener noreferrer" explicitly -->
-<a href="https://partner.example/report" target="_blank">Open the partner page</a>
+<a href="https://partner.example/report" target="_blank">打开外部合作页面</a>
 ```
+
+打开外部合作页面 means “Open the partner page.”
 
 ### Exceptions and non-applicability
 
@@ -11715,7 +11928,7 @@ Open the same URL directly → use the same parsing function and permission chec
 
 ```text
 Route changes → page resets the page number → listener rewrites the route
-Request wrapper returns [] after catch → component shows "no orders"
+Request wrapper returns [] after catch → component shows “没有订单” (no orders)
 ```
 
 ### Exceptions and non-applicability
@@ -11941,10 +12154,12 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
-  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001'); // "Loaded FE-HTML-001"
+  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001');
   await expect(page.getByRole('heading', { name: /FE-HTML-001/ })).toBeVisible();
 });
 ```
+
+The test expects the status “Loaded FE-HTML-001.”
 
 ```ts
 // 2. Route interception without swallowing errors: treat a failure as a client abort only on observed ERR_ABORTED evidence from the real client; every other error must be thrown
@@ -12045,7 +12260,7 @@ Browser → at 320px, enter the confirmation dialog by keyboard, tab backwards t
 ### Negative example
 
 ```text
-Unit, component, and browser tests each assert "1 item selected"
+Unit, component, and browser tests each assert “已选 1 项” (one item selected)
 All responses come from the same static array; the request body is never read and objects are never checked
 ```
 
@@ -12129,26 +12344,30 @@ Merely filling twice and then waiting for the final result may mean the first re
 //   await page.clock.pauseAt(new Date('2026-12-27T10:02:00+08:00'));
 // The debounce timer starts only after fill fires the input event; once paused, fill itself does not advance the clock, which is what makes the 299ms assertion hold,
 // and timing restarts from each fill (the second fill resets the debounce window).
-const search = page.getByLabel('搜索'); // label kept verbatim: "Search"
+const search = page.getByLabel('搜索');
 const sent: string[] = []; // The probe pushes the query term synchronously when the request is actually sent
-await search.fill('甲'); // query term "A"
+await search.fill('甲');
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
-await search.fill('乙'); // query term "B"
+await search.fill('乙');
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
 await page.clock.runFor(1);
 expect(sent).toEqual(['乙']);
 ```
 
+The field label 搜索 means “Search.” The test types 甲 (A), then 乙 (B), and expects only 乙 to reach the request layer.
+
 ### Negative example
 
 ```ts
-await search.fill('甲'); // query term "A"
-await search.fill('乙'); // query term "B"
+await search.fill('甲');
+await search.fill('乙');
 await page.waitForTimeout(1000);
 expect(await results.count()).toBeGreaterThan(0);
 ```
+
+The test types 甲 (A) and 乙 (B) into the same field.
 
 ### Exceptions and non-applicability
 
@@ -12186,20 +12405,20 @@ The classic decay: baselines generated on individual laptops, CI red every day o
 import { test, expect } from '@playwright/test';
 
 // Viewport, locale, and timezone are pinned in the desktop project in playwright.config; not repeated here.
-test('order confirmation page on desktop viewport', async ({ page }) => {
+test('订单确认页在桌面视口下的长相', async ({ page }) => {
   // Pin time and data first; only then does the page have a definite look.
   await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+08:00'));
   await page.route('**/api/orders/42', (route) =>
-    route.fulfill({ json: { id: 42, total: '128.00', status: 'awaiting payment' } })
+    route.fulfill({ json: { id: 42, total: '128.00', status: '待支付' } })
   );
   await page.goto('/orders/42/confirm');
 
   // Confirm the expected state before capturing: a visible heading is not
   // enough — assert the data has loaded too, or a skeleton screen with a
   // heading becomes the baseline. A blank page must never get that chance either.
-  await expect(page.getByRole('heading', { name: 'Confirm order' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '确认订单' })).toBeVisible();
   await expect(page.getByText('128.00')).toBeVisible();
-  await expect(page.getByText('awaiting payment')).toBeVisible();
+  await expect(page.getByText('待支付')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page).toHaveScreenshot('order-confirm-desktop.png', {
@@ -12214,6 +12433,8 @@ test('order confirmation page on desktop viewport', async ({ page }) => {
   });
 });
 ```
+
+The test checks the desktop appearance of the order confirmation page. It locates 确认订单 (confirm order) and waits for the fixture’s 待支付 (awaiting payment) status.
 
 Update baselines scoped, and look at every image:
 
@@ -12461,7 +12682,6 @@ The most common quality trap in AI interface generation is "looks good at first 
 A single read-only task search demonstrates the five states. When calling `mountSearch`, pass a query function that returns validated responses, sets a timeout, and rejects on failure, returning an array of title strings. The timeout is the injected function's caller contract: the component sets no timeout of its own, so a query that never settles holds the in-flight lock forever and leaves the UI in its loading state — the integrator must guarantee timeout rejection and must not pass in a request with no timeout. The component reuses the input and status area in place, and calls the returned cleanup function when the page unmounts. See `FE-API-002` for write receipts and duplicate prevention.
 
 ```html
-<!-- Visible text kept verbatim from the Chinese original: "Task name" / "Search" / "Clear filters" / "Retry search" -->
 <form id="tasks">
   <label for="term">任务名称</label>
   <input id="term" type="search" />
@@ -12472,6 +12692,8 @@ A single read-only task search demonstrates the five states. When calling `mount
 <p role="status" id="notice"></p>
 <ul id="matches"></ul>
 ```
+
+Enter a 任务名称 (task name) and choose 查询 (search). 清空筛选 clears the filters and 重试查询 retries the search.
 
 ```js
 function mountSearch(search) {
@@ -12502,7 +12724,7 @@ function mountSearch(search) {
     if (reset === document.activeElement || retry === document.activeElement) input.focus();
     retry.hidden = true;
     list.replaceChildren();
-    notice.textContent = '正在查询…'; // kept verbatim: "Searching…"
+    notice.textContent = '正在查询…';
     try {
       const titles = await search(query, active.signal);
       if (mine !== generation) return;
@@ -12516,12 +12738,12 @@ function mountSearch(search) {
         ? `找到 ${titles.length} 项`
         : query
           ? '没有匹配的任务'
-          : '暂无任务'; // kept verbatim: "Found N item(s)" / "No matching tasks" / "No tasks yet"
+          : '暂无任务';
     } catch {
       if (mine !== generation) return;
       // A recoverable query failure is announced politely via role="status" and keeps a way to retry;
       // reserve role="alert" for blocking failures (e.g. a rejected submission with no way back) — match the role to the urgency
-      notice.textContent = '查询失败，已保留输入，请重试'; // kept verbatim: "Search failed; your input is kept — please retry"
+      notice.textContent = '查询失败，已保留输入，请重试';
       retry.hidden = false;
       reset.hidden = !query; // keep the clear-filter escape hatch in the failure state; don't hide reset
     } finally {
@@ -12558,26 +12780,29 @@ function mountSearch(search) {
 }
 ```
 
+While the query runs, the status reads “Searching…” It then shows the number of matches, 没有匹配的任务 (no matching tasks), or 暂无任务 (no tasks yet). On failure it reads “Search failed. We kept your input. Try again.”
+
 When checking, let an early request ignore cancellation and arrive late, then create a failure. After pressing retry, focus should return to a position where typing can continue, and if the user actively moved focus during loading, it must not be stolen back on completion. A demo-injected query can only prove view behavior. The real data contract is verified separately.
 
 ### Negative example
 
 ```html
 <!-- Violation 1: decorative slogans that say nothing; violation 2: a div standing in for a button, not keyboard-focusable -->
-<!-- Text kept verbatim: badge "AI-powered · blazing-fast workspace"; "Start an unprecedented journey of efficient collaboration and effortlessly command every spark of inspiration and data!" -->
 <section class="hero-card">
   <span class="badge">AI 智能赋能 · 极速丝滑工作台</span>
   <p>在这里开启前所未有的高效协作之旅，轻松掌控每一份灵感与数据！</p>
 
-  <!-- Violation 3: fake save — no request is sent, failures are ignored, success is reported anyway (text kept verbatim: "Saved!" / "Save changes") -->
+  <!-- Violation 3: fake save — no request is sent, failures are ignored, success is reported anyway -->
   <div class="fake-btn" onclick="alert('保存成功！')">保存更改</div>
 
-  <!-- Violation 4: dead button — clicking it does nothing (label kept verbatim: "Export report") -->
+  <!-- Violation 4: dead button — clicking it does nothing -->
   <button onclick="console.log('TODO: export')">导出报表</button>
 </section>
 ```
 
-The above negative example is full of decorative promotional filler, lacks loading, empty, error, and retry-recovery mechanisms, uses a keyboard-inaccessible `<div>` to fake "Saved successfully", and leaves a dead button that only prints a log.
+The badge advertises an “AI-powered, blazing-fast workspace” and the slogan promises effortless collaboration. 保存更改 (save changes) announces 保存成功！ (saved!) without saving. 导出报表 (export report) does nothing.
+
+Keyboard users cannot reach the save action on the `<div>`. The page gives no feedback for loading, empty results, or errors, and offers no retry.
 
 ### Exceptions and non-applicability
 
@@ -12619,7 +12844,7 @@ Failure case: when the task is rejected, conditions are retained, with no empty 
 ### Negative example
 
 ```text
-Button sets exporting; after a timer ends it shows "Export succeeded"
+Button sets exporting; after a timer ends it shows “导出成功” (export succeeded)
 Evidence: button restored, download icon exists, screenshot passed
 Task status and file contents were not read
 ```
@@ -12709,7 +12934,7 @@ Closing: bind candidate B and the re-verification environment (state browser/dat
 ### Negative example
 
 ```text
-Directly changed the handler during review, weakening the assertion to "the list exists"
+Directly changed the handler during review, weakening the assertion to “列表存在” (the list exists)
 Did not run the original case; based on the new build succeeding, claimed all browsers pass
 ```
 
@@ -12808,12 +13033,6 @@ Derive automated linter and quality-gate checker mappings directly from the auth
 
 ```yaml
 # Example of an honest coverage declaration from the rules' single source of truth (handbook/rules/<domain>/<ID>.md)
-# coverageSummary below is kept verbatim from the Chinese original; it says typescript-eslint statically catches
-# unhandled floating Promises (including void cases) but cannot tell whether an empty catch in a business
-# callback is justified or whether an async error gives the user a recoverable path, so coverage is honestly
-# marked partial with manual review points; listing only two files in targetPaths is a path-limited example
-# registration, the real scope follows targetScopes, and that limitation must be stated in coverageSummary so
-# readers do not assume all of app-ts is covered.
 verification:
   methods:
     - static
@@ -12825,7 +13044,7 @@ verification:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
       configRef: eslint.config.mjs
-      optionsSummary: "'error' (including void cases; ignoreVoid/ignoreIIFE at their full effective-config values)"
+      optionsSummary: "'error'（含 void 场景；ignoreVoid/ignoreIIFE 取有效配置全量值）"
       severity: error
       requireTypeInfo: true
       targetScopes:
@@ -12840,8 +13059,12 @@ verification:
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
-    - 'Confirm the catch branch really records the error and gives the UI a recovery state, without masking the exception behind an empty .catch(() => {})'
+    - '确认 catch 分支真实记录错误并向界面提供恢复态，未用空 .catch(() => {}) 掩盖异常'
 ```
+
+In `coverageSummary`, the author explains that typescript-eslint flags floating promises, including `void` cases. Reviewers still need to judge whether an empty `catch` is justified and whether users can recover from an error. The two files in `targetPaths` illustrate the check. The actual scope comes from `targetScopes`.
+
+The options specify error severity and use the effective values of `ignoreVoid` and `ignoreIIFE`. The manual check asks reviewers to verify that the handler records failures and offers recovery instead of swallowing errors in an empty `.catch(() => {})`.
 
 ```ts
 // Derived artifacts and validation scripts consume the single source of truth directly; never build a parallel mapping table

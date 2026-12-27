@@ -22,7 +22,7 @@ Failure case: when the task is rejected, conditions are retained, with no empty 
 ## Negative example
 
 ```text
-Button sets exporting; after a timer ends it shows "Export succeeded"
+Button sets exporting; after a timer ends it shows “导出成功” (export succeeded)
 Evidence: button restored, download icon exists, screenshot passed
 Task status and file contents were not read
 ```

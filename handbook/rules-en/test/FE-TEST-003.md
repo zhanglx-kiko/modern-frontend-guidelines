@@ -21,7 +21,7 @@ Browser → at 320px, enter the confirmation dialog by keyboard, tab backwards t
 ## Negative example
 
 ```text
-Unit, component, and browser tests each assert "1 item selected"
+Unit, component, and browser tests each assert “已选 1 项” (one item selected)
 All responses come from the same static array; the request body is never read and objects are never checked
 ```
 

@@ -44,10 +44,12 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
-  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001'); // "Loaded FE-HTML-001"
+  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001');
   await expect(page.getByRole('heading', { name: /FE-HTML-001/ })).toBeVisible();
 });
 ```
+
+The test expects the status “Loaded FE-HTML-001.”
 
 ```ts
 // 2. Route interception without swallowing errors: treat a failure as a client abort only on observed ERR_ABORTED evidence from the real client; every other error must be thrown

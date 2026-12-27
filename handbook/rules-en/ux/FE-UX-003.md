@@ -14,26 +14,30 @@ Both the top of the edit page and the bottom of the modal say "Save". The user t
 
 ```html
 <form action="/orders/A17" method="post" aria-labelledby="review">
-  <h2 id="review">Order A17 · Awaiting submission</h2>
-  <p>Submitting sends it to finance review; line items cannot change during review.</p>
-  <label>Review note <input type="text" name="note" /></label>
+  <h2 id="review">订单 A17 · 待提交</h2>
+  <p>提交后进入财务复核，复核期间不能修改明细。</p>
+  <label>复核备注 <input type="text" name="note" /></label>
   <!-- Main submit first: implicit submission via Enter in a field triggers the first submit button,
        so the default action is submit-for-review, not save-draft; if the product wants draft-saving by default, swap the order and say so explicitly -->
-  <button type="submit" name="intent" value="review">Submit for review</button>
-  <button type="submit" name="intent" value="draft" formnovalidate>Save draft</button>
+  <button type="submit" name="intent" value="review">提交复核</button>
+  <button type="submit" name="intent" value="draft" formnovalidate>保存草稿</button>
 </form>
 ```
+
+Order A17 awaits submission. The notice explains that finance will review it and users cannot change line items during review. 复核备注 labels the review note. 提交复核 submits the order for review and 保存草稿 saves a draft.
 
 The buttons belong to the same form. The server distinguishes draft from submission for review by intent, separately validating fields allowed to be missing and operation permissions. The default submission behavior is already determined by button order (Enter triggers submit for review); changing the order changes the default action and must be reviewed in sync. Adding `aria-labelledby` to a `form` makes it a landmark; on multi-form pages the number of landmarks must be evaluated to avoid landmark proliferation.
 
 ## Negative example
 
 ```html
-<h2>Smart operations center</h2>
-<p>Click a button below to perform the operation you want.</p>
-<button type="button">OK</button>
-<button type="button">OK</button>
+<h2>智能操作中心</h2>
+<p>请点击下方按钮完成您希望进行的操作。</p>
+<button type="button">确定</button>
+<button type="button">确定</button>
 ```
+
+The heading reads “Smart operations center.” The instruction says “Click a button below to do what you want.” Both buttons say 确定 (OK).
 
 ## Exceptions and non-applicability
 

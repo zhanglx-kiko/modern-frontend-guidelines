@@ -32,10 +32,12 @@ function reconcile(operationIds, receipts) {
   const counts = {};
   for (const status of result.values()) counts[status] = (counts[status] ?? 0) + 1;
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致'); // kept verbatim: "Reconciliation total does not match the number submitted"
+  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致');
   return { result, counts, contractAnomalies };
 }
 ```
+
+The error says the reconciliation total differs from the number of operations submitted.
 
 ## Negative example
 

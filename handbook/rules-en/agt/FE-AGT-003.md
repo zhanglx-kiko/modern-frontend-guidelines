@@ -35,7 +35,6 @@ The most common quality trap in AI interface generation is "looks good at first 
 A single read-only task search demonstrates the five states. When calling `mountSearch`, pass a query function that returns validated responses, sets a timeout, and rejects on failure, returning an array of title strings. The timeout is the injected function's caller contract: the component sets no timeout of its own, so a query that never settles holds the in-flight lock forever and leaves the UI in its loading state — the integrator must guarantee timeout rejection and must not pass in a request with no timeout. The component reuses the input and status area in place, and calls the returned cleanup function when the page unmounts. See `FE-API-002` for write receipts and duplicate prevention.
 
 ```html
-<!-- Visible text kept verbatim from the Chinese original: "Task name" / "Search" / "Clear filters" / "Retry search" -->
 <form id="tasks">
   <label for="term">任务名称</label>
   <input id="term" type="search" />
@@ -46,6 +45,8 @@ A single read-only task search demonstrates the five states. When calling `mount
 <p role="status" id="notice"></p>
 <ul id="matches"></ul>
 ```
+
+Enter a 任务名称 (task name) and choose 查询 (search). 清空筛选 clears the filters and 重试查询 retries the search.
 
 ```js
 function mountSearch(search) {
@@ -76,7 +77,7 @@ function mountSearch(search) {
     if (reset === document.activeElement || retry === document.activeElement) input.focus();
     retry.hidden = true;
     list.replaceChildren();
-    notice.textContent = '正在查询…'; // kept verbatim: "Searching…"
+    notice.textContent = '正在查询…';
     try {
       const titles = await search(query, active.signal);
       if (mine !== generation) return;
@@ -90,12 +91,12 @@ function mountSearch(search) {
         ? `找到 ${titles.length} 项`
         : query
           ? '没有匹配的任务'
-          : '暂无任务'; // kept verbatim: "Found N item(s)" / "No matching tasks" / "No tasks yet"
+          : '暂无任务';
     } catch {
       if (mine !== generation) return;
       // A recoverable query failure is announced politely via role="status" and keeps a way to retry;
       // reserve role="alert" for blocking failures (e.g. a rejected submission with no way back) — match the role to the urgency
-      notice.textContent = '查询失败，已保留输入，请重试'; // kept verbatim: "Search failed; your input is kept — please retry"
+      notice.textContent = '查询失败，已保留输入，请重试';
       retry.hidden = false;
       reset.hidden = !query; // keep the clear-filter escape hatch in the failure state; don't hide reset
     } finally {
@@ -132,26 +133,29 @@ function mountSearch(search) {
 }
 ```
 
+While the query runs, the status reads “Searching…” It then shows the number of matches, 没有匹配的任务 (no matching tasks), or 暂无任务 (no tasks yet). On failure it reads “Search failed. We kept your input. Try again.”
+
 When checking, let an early request ignore cancellation and arrive late, then create a failure. After pressing retry, focus should return to a position where typing can continue, and if the user actively moved focus during loading, it must not be stolen back on completion. A demo-injected query can only prove view behavior. The real data contract is verified separately.
 
 ## Negative example
 
 ```html
 <!-- Violation 1: decorative slogans that say nothing; violation 2: a div standing in for a button, not keyboard-focusable -->
-<!-- Text kept verbatim: badge "AI-powered · blazing-fast workspace"; "Start an unprecedented journey of efficient collaboration and effortlessly command every spark of inspiration and data!" -->
 <section class="hero-card">
   <span class="badge">AI 智能赋能 · 极速丝滑工作台</span>
   <p>在这里开启前所未有的高效协作之旅，轻松掌控每一份灵感与数据！</p>
 
-  <!-- Violation 3: fake save — no request is sent, failures are ignored, success is reported anyway (text kept verbatim: "Saved!" / "Save changes") -->
+  <!-- Violation 3: fake save — no request is sent, failures are ignored, success is reported anyway -->
   <div class="fake-btn" onclick="alert('保存成功！')">保存更改</div>
 
-  <!-- Violation 4: dead button — clicking it does nothing (label kept verbatim: "Export report") -->
+  <!-- Violation 4: dead button — clicking it does nothing -->
   <button onclick="console.log('TODO: export')">导出报表</button>
 </section>
 ```
 
-The above negative example is full of decorative promotional filler, lacks loading, empty, error, and retry-recovery mechanisms, uses a keyboard-inaccessible `<div>` to fake "Saved successfully", and leaves a dead button that only prints a log.
+The badge advertises an “AI-powered, blazing-fast workspace” and the slogan promises effortless collaboration. 保存更改 (save changes) announces 保存成功！ (saved!) without saving. 导出报表 (export report) does nothing.
+
+Keyboard users cannot reach the save action on the `<div>`. The page gives no feedback for loading, empty results, or errors, and offers no retry.
 
 ## Exceptions and non-applicability
 

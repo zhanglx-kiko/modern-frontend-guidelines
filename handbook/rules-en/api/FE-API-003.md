@@ -31,7 +31,7 @@ function firstPage({ state, order, pageSize }: Filter) {
 // request with the same token does not block itself.
 function createPager(query: Filter) {
   if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
-    throw new RangeError('pageSize 须为正整数'); // kept verbatim: "pageSize must be a positive integer"
+    throw new RangeError('pageSize 须为正整数');
   }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
@@ -48,11 +48,11 @@ function createPager(query: Filter) {
       }
       // An empty/whitespace token is not a valid cursor; treat it as a contract anomaly, do not pass it back as-is
       if (page.next.trim().length === 0) {
-        throw new Error('分页令牌为空，响应不符合契约'); // kept verbatim: "Empty pagination token; response violates the contract"
+        throw new Error('分页令牌为空，响应不符合契约');
       }
       // A token that repeats within one query stops loading and reports an anomaly, instead of auto-loading forever
       if (seenCursors.has(page.next)) {
-        throw new Error('分页令牌重复，已停止自动加载'); // kept verbatim: "Repeated pagination token; automatic loading stopped"
+        throw new Error('分页令牌重复，已停止自动加载');
       }
       if (pendingCursor !== null && pendingCursor !== page.next) {
         // The caller moved on to the next page without confirmPage, so the previous
@@ -74,6 +74,8 @@ function createPager(query: Filter) {
   };
 }
 ```
+
+The errors read “Page size must be a positive integer,” “The empty page token violates the response contract,” and “Repeated page token. Automatic loading stopped.”
 
 ## Negative example
 

@@ -37,7 +37,7 @@ export class TimeoutError extends Error {
     super(
       stage === 'headers'
         ? `请求等待响应头超过 ${timeoutMs}ms 未返回`
-        : `读取响应体超过 ${timeoutMs}ms 未完成` // kept verbatim: "No response headers within …ms" / "Response body not fully read within …ms"
+        : `读取响应体超过 ${timeoutMs}ms 未完成`
     );
     this.name = 'TimeoutError';
     this.timeoutMs = timeoutMs;
@@ -68,7 +68,7 @@ export async function fetchAndReadTextWithTimeout(
   readonly headersRejected: boolean;
 }> {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    throw new RangeError('timeoutMs 须为正的有限毫秒数'); // kept verbatim: "timeoutMs must be a positive, finite number of milliseconds"
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
   }
   const controller = new AbortController();
   const externalSignal = init.signal;
@@ -164,13 +164,13 @@ export function createOrderSubmitter(
   // NaN so the expiry check is never true (the tombstone neither expires nor blocks),
   // and a NaN timeout is treated by setTimeout as 0 and fires immediately
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    throw new RangeError('timeoutMs 须为正的有限毫秒数'); // kept verbatim: "timeoutMs must be a positive, finite number of milliseconds"
+    throw new RangeError('timeoutMs 须为正的有限毫秒数');
   }
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
   if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {
-    throw new RangeError('intentTtlMs 须为正的有限毫秒数'); // kept verbatim: "intentTtlMs must be a positive, finite number of milliseconds"
+    throw new RangeError('intentTtlMs 须为正的有限毫秒数');
   }
   const intents = new Map<
     string,
@@ -194,7 +194,7 @@ export function createOrderSubmitter(
     async submit(payload, callOptions = {}): Promise<OrderSubmissionResult> {
       // Compliant 1: lock synchronously before the first await, blocking rapid double-clicks, repeated Enter presses, and programmatic re-entry
       if (inFlight) {
-        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' }; // message kept verbatim: "Order is already being submitted; please don't click again"
+        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' };
       }
 
       inFlight = true; // Set before serialization, so a re-entrant payload toJSON cannot bypass the guard
@@ -204,7 +204,7 @@ export function createOrderSubmitter(
         return {
           status: 'aborted',
           reason: externalSignal.reason,
-          message: '提交已在发起前取消' // kept verbatim: "Submission was cancelled before it was sent"
+          message: '提交已在发起前取消'
         };
       }
 
@@ -220,7 +220,7 @@ export function createOrderSubmitter(
         new Request(submitUrl, { method: 'POST', headers, body }); // Pre-check URL and headers together: an invalid URL throws here as request-error, never reaching the network catch (Node requires an absolute URL)
       } catch {
         inFlight = false;
-        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' }; // kept verbatim: "Could not build the request; nothing was sent — please fix the submission"
+        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };
       }
 
       const now = Date.now();
@@ -229,14 +229,14 @@ export function createOrderSubmitter(
         const existing = intents.get(trimmedKey);
         if (existing && existing.digest !== digestOf(body)) {
           inFlight = false;
-          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' }; // kept verbatim: "Submission content changed; use a new key for the new intent"
+          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
         }
         if (existing && existing.expiresAt <= now) {
           // The server idempotency commitment may have lapsed: resending the same key could be treated as a new intent and stored twice; reconcile first, then use a new key
           inFlight = false;
           return {
             status: 'intent-conflict',
-            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交' // kept verbatim: "Idempotency intent expired; check the order records first, then resubmit under a new key"
+            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
           };
         }
         if (!existing) {
@@ -285,7 +285,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? `服务端暂不可用（HTTP ${response.status}），结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`
-              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交` // kept verbatim: "Server temporarily unavailable (HTTP …) / returned HTTP …; outcome unconfirmed — check the order records/list first; retry with the same key only if safe, never blindly resubmit"
+              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交`
           };
         }
 
@@ -296,7 +296,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实` // kept verbatim: "Unexpected server response (HTTP …); cannot confirm the order-creation receipt — refresh the order list and check first"
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
           };
         }
 
@@ -306,7 +306,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实' // kept verbatim: "Receipt media type is not JSON; cannot confirm whether the order was created — refresh and check first"
+            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 
@@ -316,7 +316,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实` // kept verbatim: "Unexpected server response (HTTP …); cannot confirm the order-creation receipt — refresh the order list and check first"
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
           };
         }
 
@@ -329,7 +329,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实' // kept verbatim: "Response body is not valid JSON; cannot confirm whether the order was created — refresh and check first"
+            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 
@@ -362,7 +362,7 @@ export function createOrderSubmitter(
           return {
             status: 'submitted',
             orderId: parsed.orderId,
-            message: `订单 ${parsed.orderId} 提交成功` // kept verbatim: "Order … submitted successfully"
+            message: `订单 ${parsed.orderId} 提交成功`
           };
         }
 
@@ -371,7 +371,7 @@ export function createOrderSubmitter(
           reason: 'unexpected-response',
           httpStatus: response.status,
           safeToRetryWithSameKey,
-          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作' // kept verbatim: "Order receipt lacks a valid confirmation field; refresh the list and check before doing anything else"
+          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'
         };
       } catch (error: unknown) {
         // Compliant 4: distinguish caller-initiated cancellation first and preserve its reason as-is
@@ -383,7 +383,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? '已停止等待，订单提交结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
-              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交' // kept verbatim: "Stopped waiting; submission outcome unconfirmed — check the order records first; retry with the same key only if safe, never just resubmit"
+              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'
           };
         }
         if (error instanceof TimeoutError) {
@@ -394,7 +394,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? `${error.message}，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`
-              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单` // kept verbatim: "<error>, outcome unconfirmed — check the order records/list first before deciding whether to retry or reorder"
+              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单`
           };
         }
         // A dropped connection / transport failure is likewise an unconfirmed outcome; never classify it as a definite rejection
@@ -404,7 +404,7 @@ export function createOrderSubmitter(
           safeToRetryWithSameKey,
           message: safeToRetryWithSameKey
             ? '网络连接中断，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
-            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交' // kept verbatim: "Connection dropped; outcome unconfirmed — check the order records/list first; retry with the same key only if safe, never blindly resubmit"
+            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交'
         };
       } finally {
         // Compliant 5: every exit path reliably unlocks, so a later legitimate new intent can still be submitted
@@ -414,6 +414,12 @@ export function createOrderSubmitter(
   };
 }
 ```
+
+The two timeout messages distinguish waiting for headers from reading the body. The request timeout (`timeoutMs`) and the retention period for the submission key (`intentTtlMs`) must each be a positive, finite number of milliseconds.
+
+- Before sending, the form reports a submission already in progress, cancellation, or a request it could not build. Changed content needs a new key. If the key has expired, check the order records before submitting again with a new key.
+- 订单 … 提交成功 means “Order … submitted successfully.” An unexpected HTTP status, a non-JSON media type, malformed JSON, or missing confirmation fields prompts the user to refresh and check the order list.
+- 结果未确认 means “Outcome unconfirmed.” If the server is unavailable, the connection drops, or the caller stops waiting, check the order records first. Only the branch that permits a controlled retry tells the user to reuse the same key. Otherwise, check the order list before deciding whether to submit again.
 
 ## Negative example
 
@@ -436,9 +442,11 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
       // Silently blind-retrying a non-idempotent write risks serious duplicate charges
     }
   }
-  throw new Error('支付失败'); // kept verbatim: "Payment failed"
+  throw new Error('支付失败');
 }
 ```
+
+支付失败 means “Payment failed.” A missing receipt alone cannot establish that outcome.
 
 ## Exceptions and non-applicability
 

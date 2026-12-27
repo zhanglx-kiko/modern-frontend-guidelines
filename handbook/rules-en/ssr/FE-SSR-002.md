@@ -29,7 +29,7 @@ import { getRuleRecordsFromDb } from '@/server/rules-repo';
 export interface PublicRuleCardDto {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
+  readonly level: '强制' | '推荐' | '参考';
 }
 
 export default async function RulesPage() {
@@ -44,7 +44,6 @@ export default async function RulesPage() {
 
   return (
     <main>
-      {/* UI text kept verbatim: 规则目录 "Rule catalog"; the paragraph below reads "N public rules in total (this paragraph is server-rendered only)" */}
       <h1>规则目录</h1>
       {/* Compliant 2: make only the interactive leaf a Client Component, keeping the server-rendered static explanation via the children slot */}
       <RuleFilterBar initialRules={publicRules}>
@@ -54,6 +53,8 @@ export default async function RulesPage() {
   );
 }
 ```
+
+The levels are 强制 (mandatory), 推荐 (recommended), and 参考 (reference). 规则目录 means “Rule catalog.” The paragraph gives the total number of public rules and says that only the server renders this paragraph.
 
 ```tsx
 // app/rules/rule-filter-bar.tsx — minimal interactive-leaf Client Component
@@ -75,7 +76,6 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
 
   return (
     <section>
-      {/* aria-label below: 筛选规则 "Filter rules" */}
       <input
         type="search"
         value={keyword}
@@ -94,6 +94,8 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
   );
 }
 ```
+
+筛选规则 gives the search field the accessible name “Filter rules.”
 
 ## Negative example
 

@@ -18,11 +18,13 @@ export function classifyPanelIds(panelIds) {
     return 'empty';
   }
   if (typeof panelIds === 'string') {
-    throw new TypeError('panelIds must be an array of ids; a string would be split per character');
+    throw new TypeError('panelIds 须为编号数组，传字符串会被逐字拆开');
   }
   return panelIds.length === 1 ? 'single' : 'multiple';
 }
 ```
+
+The error says “Pass an array of IDs for panelIds. A string would split into individual characters.”
 
 ## Negative example
 

@@ -90,12 +90,12 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
         const raw: unknown = await res.json();
         if (cancelled) return;
         if (!isRuleDetail(raw, targetId)) {
-          throw new Error('规则详情返回结构无效或与目标编号不匹配'); // "Rule-detail response is malformed or its ID does not match"
+          throw new Error('规则详情返回结构无效或与目标编号不匹配');
         }
         detail = raw;
       } catch {
         if (cancelled) return;
-        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败'; // "Loading timed out" / "Failed to load the detail"
+        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败';
       } finally {
         clearTimeout(timer);
         if (!cancelled) {
@@ -113,7 +113,6 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
 </script>
 
 <section bind:this={containerEl} data-width={containerWidth}>
-  <!-- UI text kept verbatim: 列表总数 "Total items"; 正在加载详情 "Loading detail"; 重新加载 "Reload" -->
   <p>列表总数：{totalCount}</p>
   <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
   <!-- aria-disabled, not disabled: keep button focus while loading; the click handler blocks re-entry -->
@@ -122,6 +121,8 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
   }}>重新加载</button>
 </section>
 ```
+
+The parser rejects malformed details or a mismatched ID. The page shows 列表总数 (total items) and 正在加载详情 (loading details). After 加载超时 (timeout) or 详情加载失败 (failed to load details), choose 重新加载 (reload).
 
 ## Negative example
 
