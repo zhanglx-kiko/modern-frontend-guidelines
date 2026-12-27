@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-API-004",
   "titleZh": "往返保留标识、金额、枚举和空值的业务含义",
   "titleEn": "Preserve IDs, money, enum values and field presence on the wire",
@@ -32,9 +32,9 @@
     ]
   },
   "sections": {
-    "specification": "在请求适配层列清每个字段的传输名称、类型、单位、精度、可空性和读写方向。对照真实服务样本走通“读取 → 修改一项 → 提交 → 回读”，不能只对照 TypeScript 接口。\n\n- 标识按契约保持原值，包括前导零和大小写。超出安全整数范围的 ID 与服务端约定用文本等无损表示，禁止把已经舍入的数字转成字符串补救。\n- 金额明确币种和小数位，分开显示格式与提交值。使用最小单位整数时，先确认范围安全。日期要区分日历日、带偏移的时刻与业务时区。\n- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。",
+    "specification": "在请求适配层列清每个字段的传输名称、类型、单位、精度、可空性和读写方向。对照真实服务样本走通“读取 → 修改一项 → 提交 → 回读”，不能只对照 TypeScript 接口。\n\n- 标识按契约保持原值，包括前导零和大小写。超出安全整数范围的 ID 与服务端约定用文本等无损表示，禁止把已经舍入的数字转成字符串补救。\n- 金额明确币种和小数位，分开显示格式与提交值。使用最小单位整数时，先确认范围安全。日期要区分日历日、带偏移的时刻与业务时区。\n- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别（缺字段与 `null` 的语义以接口契约本身为准；PATCH 背景可参考 RFC 5789 与 JSON Merge Patch RFC 7396，但不替代契约约定）。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。",
     "rationale": "两个相邻订单号转成同一数字，可能把甲的退款提交给乙。把未修改字段补成空串，会在只改备注时一并删除联系人。",
-    "compliantExamples": "本接口把不传备注解释为保持原值，`null` 表示清除，空串可保存。记录标识由接口直接给出文本。\n\n```ts\ntype NoteEdit = { kind: 'keep' } | { kind: 'clear' } | { kind: 'replace'; text: string };\nfunction toPatch(id: string, note: NoteEdit) {\n  if (note.kind === 'keep') return { id };\n  return { id, note: note.kind === 'clear' ? null : note.text };\n}\n```",
+    "compliantExamples": "本接口把不传备注解释为保持原值，`null` 表示清除，空串可保存。记录标识由接口直接给出文本。\n\n```ts\ntype NoteEdit = { kind: 'keep' } | { kind: 'clear' } | { kind: 'replace'; text: string };\nfunction toPatch(id: string, note: NoteEdit) {\n  if (note.kind === 'keep') return { id };\n  return { id, note: note.kind === 'clear' ? null : note.text };\n}\n\n// 金额用最小单位整数提交（分），显示格式与提交值分开；零是有效值，不得用 || 回退\nfunction toAmountPatch(id: string, amountCents: number) {\n  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围');\n  return { id, amountCents };\n}\n\n// 未知枚举只显示待识别，不开放依赖该状态的动作\nconst KNOWN_STATES = new Set(['open', 'paid', 'closed']);\nfunction canApprove(state: string): boolean {\n  return KNOWN_STATES.has(state) && state === 'open';\n}\n```",
     "nonCompliantExamples": "```js\nconst id = String(JSON.parse('{\"id\":9007199254740993}').id);\n// 二进制双精度解析后得到 \"9007199254740992\"。\nconst patch = { id, note: draft.note || '', amount: draft.amount || previous.amount };\nconst canApprove = state !== 'closed'; // 未识别的新状态也被放行\n```",
     "exceptionsDetail": "有完整范围保证的整数无需一律改成字符串。采用专用编解码时也要让接口文档、客户端、网关、测试夹具和日志脱敏策略一致。",
     "verificationBoundary": "使用 `\"0007\"` 和 `\"9007199254740993\"` 两个标识。将金额改为零，分别保持和清空备注，再注入未知状态。比对请求原文与回读值，确认未知状态未开放审批。通用 Schema 不能推断这些业务意图。"

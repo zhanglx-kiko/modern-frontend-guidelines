@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-CSS-003",
   "titleZh": "使用语义化 CSS 自定义属性与受控作用域，禁止滥用 !important 与深层选择器",
   "titleEn": "Use semantic CSS custom properties and controlled style scoping; avoid !important abuse and deeply nested selectors",

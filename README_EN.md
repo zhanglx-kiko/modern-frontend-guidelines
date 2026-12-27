@@ -5,9 +5,9 @@
 **Executable modern frontend engineering guidelines for frontend developers, quality-governance teams, and AI coding agents.**
 
 - **Chinese Name**: 《现代前端开发手册（凌霄版）》
-- **Current Version & Status**: `0.1.0` (Complete 20-chapter first-edition baseline — **not yet formally released**)
+- **Current Version & Status**: `1.0.0` (Complete 20-chapter first-edition baseline — **not yet formally released**)
 - **Repository**: https://github.com/zhanglx-kiko/modern-frontend-guidelines
-- **License**: [Apache License 2.0](./LICENSE) (confirmed by the project owner to align with the sister Java handbook; `0.1.0` remains an unreleased development baseline and license confirmation does not authorize formal release; see [`docs/architecture-and-decisions.md`](./docs/architecture-and-decisions.md#2-开源许可证与发布边界)).
+- **License**: [Apache License 2.0](./LICENSE) (confirmed by the project owner to align with the sister Java handbook; `1.0.0` remains an unreleased development baseline and license confirmation does not authorize formal release; see [`docs/architecture-and-decisions.md`](./docs/architecture-and-decisions.md#2-开源许可证与发布边界)).
 
 > **Language Coverage Notice**: The authoritative normative handbook is written in Simplified Chinese ([`现代前端开发手册（凌霄版）.md`](./%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md)), generated from `handbook/`. [`generated/rule-reference.en.md`](./generated/rule-reference.en.md) and the VitePress English portal (`site/en/`) provide orientation, onboarding, and a **concise English quick-reference index**, not a word-for-word English translation of the full normative manual.
 
@@ -21,7 +21,7 @@ Read the [English rule index](./generated/rule-reference.en.md) or save the [Chi
 - Choose one of [nine task prompts](./skills/modern-frontend-guidelines/workflows.md) and supply your stack, permissions, and expected outcome. The standalone Skill directory includes its own references.
 - For print, run `npm run docs:pdf` after setting up the repository tools and Chromium. See the [local PDF guide](./docs/print.md).
 
-## First-Edition Capabilities (`v0.1.0` Unreleased Baseline)
+## First-Edition Capabilities (`v1.0.0` Unreleased Baseline)
 
 1. **Structured Single Source of Truth (SSoT)**: All **20** chapters (`01`–`20`), 22 controlled domains, and 170 registered sources (169 external, 169 verified, 1 internal LX) live in `handbook/` and are validated against `schemas/*.schema.json` (Ajv 8.20.0).
 2. **122 Formal Active Rules**: **67 Mandatory (`强制`)**, **47 Recommended (`推荐`)**, and **8 Reference (`参考`)**, spanning general conventions, HTML/DOM, modern CSS, JavaScript, TypeScript, component state/dataflow, React 19, Vue 3.5, Angular 22, Svelte 5, Next.js/Nuxt/SvelteKit SSR, API contracts & async races, UX/accessibility, browser compatibility & performance, frontend security, Node engineering, architecture, testing, AI agent collaboration, and automated quality gates.
@@ -80,7 +80,7 @@ npm run verify:sources:online -- --json=target/source-online-verification.json
 
 - Run `npm run test:e2e` for Rule Explorer and executable handbook examples. Chromium checks form recovery, table selection after sorting, tab focus, downloaded bytes and object URL cleanup.
 - Root static configs enforce **9 formal rules (10 rule keys)** directly (`FE-JS-001`, `FE-JS-002`, `FE-TS-001`, `FE-TS-002`, `FE-CSS-001`, `FE-CSS-002`, `FE-REACT-002`, `FE-REACT-003`, `FE-VUE-001`); Angular and Svelte examples run their respective `angular-eslint` and `eslint-plugin-svelte` checks locally.
-- Browser E2E tests run in **Playwright Chromium only** (`1280px` desktop and `320px` narrow mobile CSS viewports). Real Firefox/Safari, physical mobile hardware, real screen readers (NVDA / VoiceOver / JAWS), and remote GitHub Actions execution remain **unverified** in this local unreleased `0.1.0` baseline.
+- Browser E2E tests run in **Playwright Chromium only** (`1280px` desktop and `320px` narrow mobile CSS viewports). Real Firefox/Safari, physical mobile hardware, real screen readers (NVDA / VoiceOver / JAWS), and remote GitHub Actions execution remain **unverified** in this local unreleased `1.0.0` baseline.
 - `npm run verify:sources:online` is an explicit network-level check for each non-`LX` source URL. It uses low concurrency and retries transient network, rate-limit, and server errors. It does not prove that a browser can read challenge pages or that a cited section exists.
 
 See [`AGENTS.md`](./AGENTS.md) and [`CONTRIBUTING.md`](./CONTRIBUTING.md) before contributing changes.

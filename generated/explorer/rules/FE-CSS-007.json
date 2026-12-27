@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-CSS-007",
   "titleZh": "移动端按视口变化与安全区域布置底部操作",
   "titleEn": "Allow for viewport changes and safe areas",

@@ -1,6 +1,6 @@
 # modern-frontend-guidelines 仓库维护规则
 
-本文件仅适用于维护《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，当前开发版本 `0.1.0`，尚未正式发布）本仓库自身。提供给下游前端业务项目采用的通用 AI 编码指引位于 [`ai/AGENTS.md`](./ai/AGENTS.md)，两者职责严格分离，不得混改。
+本文件仅适用于维护《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，当前开发版本 `1.0.0`，尚未正式发布）本仓库自身。提供给下游前端业务项目采用的通用 AI 编码指引位于 [`ai/AGENTS.md`](./ai/AGENTS.md)，两者职责严格分离，不得混改。
 
 开始任何改动前，先查阅 [`CONTRIBUTING.md`](./CONTRIBUTING.md) 与现有工作区差异，禁止覆盖、回滚或清理他人未提交成果。
 
@@ -28,7 +28,7 @@
 
 ## 4. 版本权限、发布边界与审核留痕
 
-- 日常维护与修订保持开发版本 `0.1.0` 不变；未经项目所有者明确授权，**禁止擅自升版、禁止执行 `git add` / `commit` / `push` / `tag`、禁止发布 GitHub Release 或 npm 包、禁止启用 Pages 或修改远端仓库设置**。
+- 日常维护与修订保持开发版本 `1.0.0` 不变；未经项目所有者明确授权，**禁止擅自升版、禁止执行 `git add` / `commit` / `push` / `tag`、禁止发布 GitHub Release 或 npm 包、禁止启用 Pages 或修改远端仓库设置**。
 - 独立技术审核或整改阶段，保留全部正式工作区差异、新增文件、锁文件与测试夹具供复核；仅清理本轮启动的临时进程与无须保留的临时目录。
 - 所有文本文件保持 UTF-8 无 BOM 与 LF 换行（`.bat`/`.cmd` 除外），遵守 `.editorconfig` 与 `.gitattributes`。
 

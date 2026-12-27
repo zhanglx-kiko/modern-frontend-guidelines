@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-CSS-001",
   "titleZh": "避免无意义的重复普通属性声明",
   "titleEn": "Disallow meaningless duplicate ordinary property declarations in CSS blocks",

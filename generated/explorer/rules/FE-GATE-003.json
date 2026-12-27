@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-GATE-003",
   "titleZh": "把检查结果绑定到候选、范围和执行条件",
   "titleEn": "Tie each gate result to the candidate and scope",
@@ -44,7 +44,7 @@
     "conditions": [
       "若交付条件明确只要求该子集，仍须说明范围，不推断其他浏览器和环境"
     ],
-    "approvalAndVerification": "比对候选、实际产物、执行范围及首轮失败处置。"
+    "approvalAndVerification": "例外须经评审确认证据绑定方式，候选与产物标识随交付记录留存。"
   },
   "verification": {
     "methods": [

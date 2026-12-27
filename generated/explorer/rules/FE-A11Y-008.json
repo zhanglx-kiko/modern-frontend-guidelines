@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-A11Y-008",
   "titleZh": "按背景是否可操作决定抽屉焦点与关闭行为",
   "titleEn": "Choose drawer focus behavior based on background availability",
@@ -32,9 +32,9 @@
     ]
   },
   "sections": {
-    "specification": "先回答“打开后还能不能操作列表”。需要同时对照列表的详情侧栏，应保持背景可用，让用户通过正常 Tab 顺序进入和离开。覆盖页面并要求先完成选择的模态抽屉，按 `FE-A11Y-001` 做有名称的弹窗、背景阻断、初始聚焦、双向循环和关闭还焦。\n\n- 展开按钮应反映真实状态。收起前若焦点仍在即将隐藏的非模态区域，转到触发点或下一可用位置。若已移到别处，不得抢回。\n- 取消、Escape、允许的遮罩点击和换路由要服从相同的草稿处理约定。明确区分“放弃变更”和“清空已生效条件”。\n- 断点变化时解除旧模态留下的背景限制与滚动锁，避免两个副本共用 ID 或各自维护草稿。关闭后重新核对焦点目标仍可用。",
+    "specification": "先回答“打开后还能不能操作列表”。需要同时对照列表的详情侧栏，应保持背景可用，让用户通过正常 Tab 顺序进入和离开。覆盖页面并要求先完成选择的模态抽屉，按 `FE-A11Y-001` 做有名称的弹窗、背景阻断、初始聚焦、双向循环和关闭还焦。\n\n- 展开按钮用 `aria-expanded` 反映真实状态并以 `aria-controls` 指向被控区域（非模态展开属 Disclosure 模式，不套用模态弹窗的焦点循环）。Escape 约定：监听挂在能覆盖触发按钮与侧栏的共同祖先上，焦点在触发按钮时按 Escape 也能收起；侧栏内嵌组合框等组件先消费 Escape（收起自身弹层并 `preventDefault`），抽屉只处理未被内层消费的 Escape，分层口径与 `FE-A11Y-004` 一致。收起前若焦点仍在即将隐藏的非模态区域，转到触发点或下一可用位置。若已移到别处，不得抢回。\n- 取消、Escape、允许的遮罩点击和换路由要服从相同的草稿处理约定。明确区分“放弃变更”和“清空已生效条件”。\n- 断点变化时解除旧模态留下的背景限制与滚动锁，避免两个副本共用 ID 或各自维护草稿。关闭后重新核对焦点目标仍可用。",
     "rationale": "桌面抽屉只是并排内容，却循环拦截 Tab，用户无法回到列表比较数据。反过来，窄屏只盖遮罩，键盘还能在遮罩下触发审批。",
-    "compliantExamples": "这是一个始终非模态的单实例侧栏。按钮留在文档中，展开后下一步即可进入侧栏，背景仍可操作。\n\n```html\n<button type=\"button\" id=\"toggle\" aria-controls=\"details\" aria-expanded=\"false\">订单详情</button>\n<aside id=\"details\" aria-label=\"订单详情\" hidden>\n  <p>订单 A17 正在复核。</p>\n  <button type=\"button\" id=\"close\">收起详情</button>\n</aside>\n<script>\n  const toggle = document.querySelector('#toggle');\n  const details = document.querySelector('#details');\n  function setExpanded(open) {\n    if (!open && details.contains(document.activeElement)) toggle.focus();\n    details.hidden = !open;\n    toggle.setAttribute('aria-expanded', String(open));\n  }\n  toggle.onclick = () => setExpanded(details.hidden);\n  details.querySelector('#close').onclick = () => setExpanded(false);\n  details.onkeydown = (event) => {\n    if (event.key === 'Escape' && !event.defaultPrevented) setExpanded(false);\n  };\n</script>\n```",
+    "compliantExamples": "这是一个始终非模态的单实例侧栏。按钮留在文档中，展开后下一步即可进入侧栏，背景仍可操作。\n\n```html\n<button type=\"button\" id=\"toggle\" aria-controls=\"details\" aria-expanded=\"false\">订单详情</button>\n<aside id=\"details\" aria-label=\"订单详情\" hidden>\n  <p>订单 A17 正在复核。</p>\n  <button type=\"button\" id=\"close\">收起详情</button>\n</aside>\n<script>\n  const toggle = document.querySelector('#toggle');\n  const details = document.querySelector('#details');\n  function setExpanded(open) {\n    if (!open && details.contains(document.activeElement)) toggle.focus();\n    details.hidden = !open;\n    toggle.setAttribute('aria-expanded', String(open));\n  }\n  toggle.onclick = () => setExpanded(details.hidden);\n  details.querySelector('#close').onclick = () => setExpanded(false);\n  // Escape 监听上移到共同祖先：焦点在触发按钮或侧栏内都能收起；\n  // 内层组件（如组合框）先消费并 preventDefault 时，抽屉不误关\n  document.addEventListener('keydown', (event) => {\n    if (event.key !== 'Escape' || event.defaultPrevented) return;\n    if (details.hidden) return;\n    if (details.contains(document.activeElement) || document.activeElement === toggle) {\n      setExpanded(false);\n    }\n  });\n</script>\n```",
     "nonCompliantExamples": "```html\n<!-- 声明模态但背景仍能操作。移出屏幕后仍可 Tab 到内部按钮。 -->\n<div role=\"dialog\" aria-modal=\"true\" style=\"transform: translateX(100%)\">\n  <button type=\"button\">应用筛选</button>\n</div>\n```",
     "exceptionsDetail": "固定侧栏不必模拟弹窗。若抽屉内再打开确认框，只有最上层模态接管按键，关掉确认框应回到抽屉内的合理位置。",
     "verificationBoundary": "用键盘从列表打开侧栏，移到关闭按钮后按 Escape，再打开并把焦点移到背景。核对收起时两种焦点落点。将布局切换为模态后，验证首尾各一次 Tab 与 Shift+Tab 循环、背景不可点击、关闭恢复滚动及焦点。断点和嵌套行为需按具体组件实测。"
@@ -83,6 +83,17 @@
       "verifiedAt": "2026-12-18",
       "basis": "APG 描述模态区域内的焦点进入、双向循环、取消和合理还焦。",
       "boundary": "交互模式由是否阻断背景决定，滑入的视觉动效不决定模态性。"
+    },
+    {
+      "key": "wai-aria-12-states",
+      "type": "STANDARD",
+      "name": "W3C Accessible Rich Internet Applications (WAI-ARIA) 1.2",
+      "url": "https://www.w3.org/TR/wai-aria-1.2/",
+      "section": "§6 Definitions of States and Properties, aria-label, aria-invalid, aria-describedby, aria-disabled",
+      "appliesToVersion": "WAI-ARIA 1.2 Recommendation (6 June 2023)",
+      "verifiedAt": "2026-12-18",
+      "basis": "aria-expanded 表达触发器控制区域的展开状态，须与实际可见状态同步。",
+      "boundary": "非模态展开（Disclosure 模式）的焦点与 Escape 分层约定为凌霄版工程要求，本仓未登记 APG Disclosure 来源。"
     },
     {
       "key": "lx-engineering-policy",

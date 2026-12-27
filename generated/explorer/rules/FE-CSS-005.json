@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-CSS-005",
   "titleZh": "先找浮层的层叠上下文和裁剪祖先",
   "titleEn": "Diagnose stacking contexts before raising z-index",

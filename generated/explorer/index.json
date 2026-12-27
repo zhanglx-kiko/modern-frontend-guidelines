@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "totalRules": 122,
   "levelCounts": {
     "强制": 67,
@@ -3055,9 +3055,9 @@
     {
       "id": "FE-PERF-003",
       "compactId": "feperf003",
-      "titleZh": "事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放",
+      "titleZh": "长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放",
       "titleEn": "Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit",
-      "summaryEn": "Require every global or cross-node event listener, timer, Web Observer, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks.",
+      "summaryEn": "Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.",
       "level": "强制",
       "chapter": "14",
       "chapterTitleZh": "浏览器兼容性、性能优化、资源与内存管理",
@@ -3380,9 +3380,9 @@
     {
       "id": "FE-ENG-002",
       "compactId": "feeng002",
-      "titleZh": "明确构建编译目标、运行时能力与环境变量边界并审慎引入第三方依赖",
-      "titleEn": "Separate build targets, runtime capabilities, and env boundaries while governing third-party dependencies",
-      "summaryEn": "Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, keep server secrets out of public client build env vars, and evaluate necessity, license, and maintenance health before adding dependencies.",
+      "titleZh": "明确构建编译目标、运行时能力与环境变量边界",
+      "titleEn": "Separate build targets, runtime capabilities, and env boundaries",
+      "summaryEn": "Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, and keep server secrets out of public client build env vars. Dependency evaluation is governed by FE-ENG-003.",
       "level": "推荐",
       "chapter": "16",
       "chapterTitleZh": "Node.js 前端工程环境、包管理、构建与依赖治理",

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-API-003",
   "titleZh": "让筛选、排序与翻页共用同一查询条件",
   "titleEn": "Keep filters, ordering and continuation tokens in the same query",
@@ -34,7 +34,7 @@
   "sections": {
     "specification": "把筛选、排序字段及方向、可见数据范围和分页位置组成一次查询。改变条件或清空筛选时，先将页号归到约定起点或取消游标，再发新请求。旧数据、总数和选择范围按新条件一起核对，迟到响应按 `FE-ASYNC-001` 处理。\n\n- 页号接口要约定从 0 还是 1 开始。若删除使末页越界，按新总数请求合法页，避免无限回退。总数缺失或只是估计值时，不显示虚构的精确页数。\n- 游标接口按原值传回服务端发出的令牌，禁止拆解拼装。按契约判断末页。令牌过期时保留条件，提示从头刷新，不能把新首页接在旧结果之后。连续重复令牌应停止自动加载并报告异常。\n- 数据可变时与服务端约定稳定的次序，例如 `createdAt DESC, id DESC`。要求全量不重不漏的导出另约快照边界，唯一排序本身无法冻结期间的增删。",
     "rationale": "按时间排序时，多笔订单可能落在同一秒。换筛选后沿用上一组的续查位置，会跳过新结果的前几页。页面看似有数据，用户却无法找到刚创建的订单。",
-    "compliantExamples": "此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。\n\n```ts\ntype Filter = { state: 'open' | 'paid'; order: 'newest' | 'oldest' };\nfunction firstPage({ state, order }: Filter) {\n  return { state, order };\n}\nfunction continuePage(query: Filter, page: { next?: string | null }) {\n  if (page.next == null) return null;\n  return { ...firstPage(query), cursor: page.next };\n}\n```",
+    "compliantExamples": "此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。\n\n```ts\n// 筛选、排序、页大小与可见范围共同组成一次查询；本例无可见范围维度时须注明，\n// 有则一并入 Filter。改页大小能否沿用游标按契约决定（见例外），默认视为新查询。\ntype Filter = {\n  state: 'open' | 'paid';\n  order: 'newest' | 'oldest';\n  pageSize: number;\n};\nfunction firstPage({ state, order, pageSize }: Filter) {\n  return { state, order, pageSize };\n}\nconst seenCursors = new Set<string>();\nfunction continuePage(query: Filter, page: { next?: string | null }) {\n  if (page.next == null) return null;\n  // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回\n  if (page.next.trim().length === 0) {\n    throw new Error('分页令牌为空，响应不符合契约');\n  }\n  // 重复令牌停载并报告异常，防止自动加载死循环（调用层若已负责，须在此注明）\n  if (seenCursors.has(page.next)) {\n    throw new Error('分页令牌重复，已停止自动加载');\n  }\n  seenCursors.add(page.next);\n  return { ...firstPage(query), cursor: page.next };\n}\n```",
     "nonCompliantExamples": "```js\n// 换了订单状态却复用上一页的游标，且错误地将不足 20 行当成末页。\nconst changed = { ...previousRequest, state: 'paid' };\nconst atEnd = response.rows.length < 20;\n```",
     "exceptionsDetail": "本地完整小集合可在内存中排序分页。服务端若按 AIP-158 支持续查时改变页大小，可保留令牌。不能据此推断另一个接口也支持。",
     "verificationBoundary": "给第一页返回空数组和有效令牌，下一页返回两条时间相同的记录。核对续查请求带原令牌且两条记录均可达。切换筛选后再放回旧请求，核对新请求不带旧令牌、列表和计数不回退。此项需要有对应契约的服务联调。"

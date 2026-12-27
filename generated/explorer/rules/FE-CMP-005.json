@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-CMP-005",
   "titleZh": "缓存键覆盖结果依赖，写入后按影响范围刷新",
   "titleEn": "Key cached results by scope and invalidate affected views",
@@ -35,7 +35,7 @@
     ]
   },
   "sections": {
-    "specification": "请求层管理服务器数据快照。输入焦点、展开项、未提交的筛选草稿留在页面。只有真正影响响应的已提交参数才进入查询键，包括查看者范围、排序、页大小与游标。使用非敏感作用域标识，避免把凭据写进缓存键。\n\n写入确认后列出受影响的详情、列表、筛选分组与总数。明确哪些立即更新、哪些标为陈旧并在再次可见时重取。退出账号时隔离或清除旧缓存，阻止迟到的旧请求重新填充。",
+    "specification": "请求层管理服务器数据快照。输入焦点、展开项、未提交的筛选草稿留在页面。只有真正影响响应的已提交参数才进入查询键，包括查看者范围、排序、页大小与游标；筛选字段须逐项入键，漏掉任一筛选字段都会让不同查询共享结果。使用非敏感作用域标识，避免把凭据写进缓存键；搜索文本原文入键可能含敏感内容，键会进入日志与持久化缓存时须评估脱敏或只存摘要。\n\n写入确认后列出受影响的详情、列表、筛选分组与总数；乐观写入（`FE-CMP-006`）的失效时机须约定：确认后失效是默认，乐观时先失效会让待确认状态被重取结果覆盖。明确哪些立即更新、哪些标为陈旧并在再次可见时重取。退出账号时隔离或清除旧缓存，阻止迟到的旧请求重新填充。",
     "rationale": "只更新当前行看似正确，移到“已归档”后，“待处理”总数和其他页仍显示旧记录。只按页码缓存，则切换组织后可能瞬间展示上个组织的数据。",
     "compliantExamples": "```ts\ntype Query = { text: string; sort: string; size: number; cursor: string | null };\n\nexport function pageKey(viewerScope: string, q: Query) {\n  return ['reports', viewerScope, q.text, q.sort, q.size, q.cursor] as const;\n}\n// 对按数组前缀失效的缓存，写入后可匹配此查看范围的全部列表。\nexport const listsToRefresh = (viewerScope: string) => ['reports', viewerScope] as const;\n```",
     "nonCompliantExamples": "```ts\nexport function pageKey(page: number) {\n  return ['reports', page]; // 不同用户、查询和排序共享同一结果\n}\n```",
@@ -99,6 +99,7 @@
     }
   ],
   "relatedRules": [
+    "FE-CMP-006",
     "FE-CMP-001",
     "FE-ASYNC-001",
     "FE-SSR-001"

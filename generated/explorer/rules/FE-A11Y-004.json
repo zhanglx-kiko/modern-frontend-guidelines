@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-A11Y-004",
   "titleZh": "按任务选择菜单、下拉选择或可编辑组合框",
   "titleEn": "Distinguish command menus, selects and editable comboboxes",
@@ -32,9 +32,9 @@
     ]
   },
   "sections": {
-    "specification": "先区分“执行命令”“保存一个值”和“输入时找候选项”。三者即使都画成向下箭头，按键和提交时机也不同。\n\n- **命令菜单**。触发按钮有名称、`aria-haspopup=\"menu\"` 与真实展开状态。按 APG 模式，用 Enter 或空格打开并进入首项，纵向菜单用上下键移动，Enter 执行，Escape 收起并返回触发点。不要把 Tab 当逐项菜单导航。\n- **固定候选值**。优先使用带标签的原生 `select`，保留平台键盘和移动端选择行为。选择值与执行不可逆操作分开。\n- **可编辑建议**。明确允许任意文本还是只能选列表项。采用列表弹层时可把 DOM 焦点留在输入框，通过 `aria-controls`、`aria-expanded` 和指向可见选项的 `aria-activedescendant` 同步活动项。上下键浏览，Enter 确认，Escape 收起。别拦截正常编辑、粘贴或输入法选词。过滤后先核对活动项仍存在。",
+    "specification": "先区分“执行命令”“保存一个值”和“输入时找候选项”。三者即使都画成向下箭头，按键和提交时机也不同。\n\n- **命令菜单**。触发按钮有名称、`aria-haspopup=\"menu\"` 与 `aria-expanded`（真实展开状态，展开时为 `\"true\"`）；弹层用 `role=\"menu\"`、命令用 `role=\"menuitem\"`（可勾选命令用 `menuitemcheckbox`/`menuitemradio` 并同步 `aria-checked`）。按 APG 模式，用 Enter、空格或 ↓ 打开并进入首项（↑ 打开并进入末项），纵向菜单用上下键移动、Home/End 到首末项，Enter 执行，Escape 收起并返回触发点；Tab 收起菜单并把焦点移至下一个可聚焦控件，不要把 Tab 当逐项菜单导航。\n- **固定候选值**。优先使用带标签的原生 `select`，保留平台键盘和移动端选择行为。选择值与执行不可逆操作分开。\n- **可编辑建议（组合框）**。明确允许任意文本还是只能选列表项。语义清单缺一不可：输入框 `role=\"combobox\"` + `aria-expanded` + `aria-controls`（指向弹层 id）+ `aria-autocomplete`（`list`/`both`/`none` 按行为选）+ `aria-activedescendant`（指向当前活动选项 id，DOM 焦点留在输入框）；弹层 `role=\"listbox\"`，选项 `role=\"option\"` 并以 `aria-selected` 表达选中。上下键浏览，Enter 确认，Escape 分层收起（先关弹层，再按才清空或退出）。别拦截正常编辑、粘贴或输入法选词。过滤后先核对活动项仍存在。",
     "rationale": "把城市选择做成一组菜单命令会丢掉当前值的含义。每按一次向下键就自动提交，用户仅想浏览候选项却不断发送请求。",
-    "compliantExamples": "配送方式只允许固定值，发票下载则直接提供独立命令。\n\n```html\n<label for=\"delivery\">配送方式</label>\n<select id=\"delivery\" name=\"delivery\">\n  <option value=\"pickup\">门店自取</option>\n  <option value=\"courier\">快递</option>\n</select>\n<a href=\"/invoices/latest.pdf\" download>下载最近一张发票</a>\n```",
+    "compliantExamples": "配送方式只允许固定值，发票下载则直接提供独立命令。\n\n```html\n<label for=\"delivery\">配送方式</label>\n<select id=\"delivery\" name=\"delivery\">\n  <option value=\"pickup\">门店自取</option>\n  <option value=\"courier\">快递</option>\n</select>\n<a href=\"/invoices/latest.pdf\" download>下载最近一张发票</a>\n```\n\n可编辑组合框正例（焦点留在输入框，活动项用 `aria-activedescendant` 同步）：\n\n```html\n<label for=\"city\">城市</label>\n<input\n  id=\"city\"\n  type=\"text\"\n  role=\"combobox\"\n  aria-expanded=\"true\"\n  aria-controls=\"city-listbox\"\n  aria-autocomplete=\"list\"\n  aria-activedescendant=\"city-opt-shanghai\"\n/>\n<ul id=\"city-listbox\" role=\"listbox\" aria-label=\"城市候选\">\n  <li id=\"city-opt-shanghai\" role=\"option\" aria-selected=\"true\">上海</li>\n  <li id=\"city-opt-beijing\" role=\"option\" aria-selected=\"false\">北京</li>\n</ul>\n```\n\n命令菜单正例（触发器点名展开状态）：\n\n```html\n<button type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" id=\"more-actions\">更多操作</button>\n<div role=\"menu\" aria-labelledby=\"more-actions\" hidden>\n  <button type=\"button\" role=\"menuitem\">导出</button>\n  <button type=\"button\" role=\"menuitem\">归档</button>\n</div>\n```",
     "nonCompliantExamples": "```html\n<!-- 用户需要选择一个配送值，下面只有两个不可聚焦的命令，也没有选中值。 -->\n<div role=\"menu\" aria-label=\"配送方式\">\n  <div role=\"menuitem\">门店自取</div>\n  <div role=\"menuitem\">快递</div>\n</div>\n```",
     "exceptionsDetail": "普通导航可以用展开按钮和链接，不必引入菜单。若组合框弹出的是对话框，按对话框模式移动焦点，不能让 `aria-activedescendant` 指向任意弹层。",
     "verificationBoundary": "分别用键盘打开命令、浏览后取消、选择并提交表单，再用输入法快速改写查询。核对展开状态、当前值、活动项和请求次数，复查辅助技术实际读出的名称与选中信息。只看到下拉层出现不能据此判定通过。"

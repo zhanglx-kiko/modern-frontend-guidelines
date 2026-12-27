@@ -27,6 +27,7 @@ export function createEslintConfig({ includeViolations = false } = {}) {
     'playwright-report/**',
     'test-results/**',
     'generated/**',
+    'downstream/**',
     'fixtures/rule-validation/**',
     'examples/angular/**',
     'examples/svelte-kit/**',

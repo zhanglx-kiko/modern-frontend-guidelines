@@ -5,7 +5,7 @@
 **面向前端研发工程师、工程质量治理团队与 AI Coding Agent 的可执行现代前端开发规约。**
 
 - **英文名称**：Modern Frontend Guidelines
-- **当前版本与状态**：`0.1.0`（二十章首版完整工程基线，**尚未正式发布**）
+- **当前版本与状态**：`1.0.0`（二十章首版完整工程基线，**尚未正式发布**）
 - **仓库地址**：https://github.com/zhanglx-kiko/modern-frontend-guidelines
 - **许可证**：[Apache License 2.0](./LICENSE)（项目所有者已确认采用 Apache-2.0，与同系列 Java 手册保持一致；当前仍为未正式发布的开发基线，许可确认不代表授权正式发布，详见 [架构设计决策说明](./docs/architecture-and-decisions.md#2-开源许可证与发布边界)）
 
@@ -20,7 +20,7 @@
 - **交给 AI**。从[九类任务提示词](./skills/modern-frontend-guidelines/workflows.md)选一段，填入技术栈、授权范围和验收条件。可选[常驻模板](./ai/README.md)或完整离线 Skill。
 - **打印**。已有 PDF 可直接阅读。从仓库生成请看[本地导出说明](./docs/print.md)。
 
-## 首版完整能力总览（v0.1.0 未发布基线）
+## 首版完整能力总览（v1.0.0 未发布基线）
 
 本仓库已围绕“唯一事实源 -> 确定性派生 -> 真实静态与浏览器门禁 -> 主流框架样板与分层渲染验证 -> 文档站与离线 Skill”建立完整可验证闭环：
 
@@ -50,6 +50,7 @@
 | [docs/roadmap.md](./docs/roadmap.md)                                                                                                                        | 二十章首版完成明细与后续演进方向                                                                                                  |
 | [docs/release-checklist.md](./docs/release-checklist.md)                                                                                                    | 本地只读发布准备检查清单（当前尚未授权发布）                                                                                      |
 | [ai/README.md](./ai/README.md) · [ai/AGENTS.md](./ai/AGENTS.md)                                                                                             | 下游前端业务项目多 AI 工具规则模板（与维护本仓的根 [`AGENTS.md`](./AGENTS.md) 严格分离）                                          |
+| [阅读路线、图示与渐进采用](./docs/reading-and-adoption.md)                                                                                                  | 按角色限时阅读、六个主题图示与存量项目渐进采用路径                                                                                |
 | [场景指南与清单](./site/scenarios.md)                                                                                                                       | 从 12 类任务查找规则、失败恢复与验收步骤                                                                                          |
 | [CHANGELOG.md](./CHANGELOG.md) · [CONTRIBUTING.md](./CONTRIBUTING.md)                                                                                       | 未发布基线变更记录与贡献指南                                                                                                      |
 

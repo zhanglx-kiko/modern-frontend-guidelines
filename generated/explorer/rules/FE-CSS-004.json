@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "0.1.0",
+  "handbookVersion": "1.0.0",
   "id": "FE-CSS-004",
   "titleZh": "按内容选择 Flex 或 Grid，先验证最长的那一行",
   "titleEn": "Choose layout from content constraints",
