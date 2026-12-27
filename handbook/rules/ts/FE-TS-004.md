@@ -73,7 +73,7 @@ keywords:
 
 先约定请求体中缺键、`null`、`""` 分别意味着什么。用明确意图构造更新对象，避免把整个表单默认值散入请求。用 `Partial` 描述所有可选字段，不能自动限制哪些字段允许修改。
 
-需要拒绝给可选属性显式赋 `undefined` 时，评估单独启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根应用配置未启用此项，但下游基座 `downstream/tsconfig.base.json` 已启用、供下游 `extends`——手册推荐姿态是随基座开启；下面的构造函数不依赖该开关，开启时同样成立。
+需要拒绝给可选属性显式赋 `undefined` 时，启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根配置、夹具配置、各框架样板与下游基座 `downstream/tsconfig.base.json` 均已启用此项——手册推荐姿态是随基座开启；下面的构造函数不依赖该开关，开启时同样成立。
 
 ## 原因与典型错误后果
 

@@ -21,7 +21,7 @@ export function canReserve(remaining: number, amount: number) {
   );
 }
 
-// The caller already limits concurrency per FE-API-002; reserve settles only on confirmed success.
+// The caller already limits concurrency per FE-API-002; the reservation takes effect only once success is confirmed.
 export async function reserveAndRefresh(
   reserve: () => Promise<string>,
   reload: () => Promise<void>
@@ -31,7 +31,7 @@ export async function reserveAndRefresh(
     await reload();
     return { receipt, stale: false };
   } catch (error) {
-    // Show the receipt and offer "Refresh list"; keep the failure reason for reporting
+    // Show the receipt and offer "Refresh list"; keep the failure reason for reporting — do not swallow it
     return { receipt, stale: true, refreshError: error };
   }
 }

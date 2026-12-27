@@ -50,7 +50,7 @@ function createControllableLoader(indexDoc: RuleIndexDocument) {
   return { loader, requests };
 }
 
-// 2. Choreograph deterministically in the test: A sent first -> B sent later -> B succeeds first -> A succeeds late -> assert send order, completion order, and terminal state
+// 2. Drive the sequence deterministically: A sent first -> B sent later -> B succeeds first -> A succeeds late -> assert send order, completion order, and terminal state
 const indexDoc = loadRealIndex();
 const detailA = loadRealDetail('FE-HTML-001');
 const detailB = loadRealDetail('FE-CSS-001');
@@ -62,16 +62,16 @@ const events: string[] = [];
 const runA = controller.selectRule('FE-HTML-001').finally(() => events.push('A-settled'));
 const runB = controller.selectRule('FE-CSS-001').finally(() => events.push('B-settled'));
 
-// Confirm the send order and that the AbortController optimization has fired
+// Confirm the send order and that the abort was signalled
 expect(requests.map((r) => r.ruleId)).toEqual(['FE-HTML-001', 'FE-CSS-001']);
 expect(requests[0]?.signal?.aborted).toBe(true);
 
-// Release B first and wait for B to settle
+// Resolve B first and wait for it to settle
 requests[1]?.deferred.resolve(detailB);
 await runB;
 expect(controller.getState().detail?.id).toBe('FE-CSS-001');
 
-// Then release the late A, wait for A to fully settle, and assert B is not overwritten
+// Then resolve the late A, wait for it to fully settle, and assert B was not overwritten
 requests[0]?.deferred.resolve(detailA);
 await runA;
 expect(events).toEqual(['B-settled', 'A-settled']);
@@ -84,7 +84,7 @@ expect(controller.getState().detailLoading).toBe(false);
 ## Negative example
 
 ```ts
-// Counterexample: relying on fixed-time waits to guess at reordering, without proving A settles after B, let alone waiting for A to actually finish
+// Counterexample: guessing the interleaving with fixed waits, without proving A settles after B, let alone waiting for A to actually finish
 test('fragile race test', async () => {
   void controller.selectRule('FE-HTML-001'); // Internally assumed to return in 80ms
   void controller.selectRule('FE-CSS-001'); // Internally assumed to return in 20ms

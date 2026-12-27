@@ -34,7 +34,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Dark mode gets its own base palette too; semantic tokens only map to it */
+    /* Dark mode gets its own base palette too; semantic tokens only map to it — never hard-code hex in the semantic layer */
     --palette-neutral-950: #0d1117;
     --palette-neutral-900-dark: #161b22;
     --palette-neutral-100-dark: #e6edf3;
@@ -59,7 +59,7 @@
   background-color: var(--color-surface-muted);
 }
 
-/* Focus styling only when the card is itself a link; do not add tabindex to a plain container to fake it */
+/* Focus styling only when the card itself is a link; don't bolt tabindex onto a plain container to fake focusability */
 a.rule-card:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
@@ -69,14 +69,14 @@ a.rule-card:focus-visible {
 ## Negative example
 
 ```css
-/* Violation 1: component styles hard-code scattered color values; a dark theme can only be fixed file by file */
+/* Violation 1: hard-coded color values scattered through component styles; a dark theme means hunting them down file by file */
 .rule-card {
   background-color: #ffffff;
   color: #1f2328;
   border: 1px solid #d0d7de;
 }
 
-/* Violation 2: local business styles directly override a global bare tag, polluting unrelated page components */
+/* Violation 2: a local business style overrides a global bare element selector, leaking into unrelated components */
 button {
   padding: 12px;
   border-radius: 4px;
@@ -85,7 +85,7 @@ button {
 
 ## Exceptions and non-applicability
 
-- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope direct-child typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting (deep-selector governance is covered by `FE-CSS-008`).
+- The selector exception for `.prose` typography areas is registered in `FE-CSS-008` and not repeated here; this rule covers tokens and scoping only.
 - Global base styles (reset, typography baseline) may live in a clearly named global layer maintained uniformly; that is not scope leakage. Business component styles must not use it to rewrite bare elements.
 
 ## Verification and coverage boundaries

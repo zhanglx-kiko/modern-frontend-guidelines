@@ -22,7 +22,7 @@ test('order confirmation page on desktop viewport', async ({ page }) => {
   // Pin time and data first; only then does the page have a definite look.
   await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+08:00'));
   await page.route('**/api/orders/42', (route) =>
-    route.fulfill({ json: { id: 42, total: '128.00', status: 'pending' } })
+    route.fulfill({ json: { id: 42, total: '128.00', status: 'awaiting payment' } })
   );
   await page.goto('/orders/42/confirm');
 
@@ -31,7 +31,7 @@ test('order confirmation page on desktop viewport', async ({ page }) => {
   // heading becomes the baseline. A blank page must never get that chance either.
   await expect(page.getByRole('heading', { name: 'Confirm order' })).toBeVisible();
   await expect(page.getByText('128.00')).toBeVisible();
-  await expect(page.getByText('pending')).toBeVisible();
+  await expect(page.getByText('awaiting payment')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page).toHaveScreenshot('order-confirm-desktop.png', {

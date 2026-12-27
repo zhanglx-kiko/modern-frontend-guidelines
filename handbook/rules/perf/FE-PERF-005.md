@@ -63,6 +63,8 @@ keywords:
     - 列表卡顿
     - 滚动卡顿
     - 点击没反应
+    - 列表滚动卡
+    - 一万条
   en:
     - long task
     - virtual list

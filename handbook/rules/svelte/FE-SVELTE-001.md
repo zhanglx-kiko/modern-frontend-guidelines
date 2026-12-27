@@ -74,6 +74,8 @@ keywords:
     - '禁止混用$:'
     - 存量迁移边界
     - state_unsafe_mutation
+    - 混着用
+    - 旧写法
   en:
     - svelte 5 runes
     - '$state'

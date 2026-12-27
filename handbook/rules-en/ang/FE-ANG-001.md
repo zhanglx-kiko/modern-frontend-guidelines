@@ -39,7 +39,7 @@ import {
 export interface RuleEntry {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考';
+  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
 }
 
 @Injectable({ providedIn: 'root' })
@@ -47,7 +47,7 @@ export class RuleFilterStore {
   private readonly _keyword = signal('');
   private readonly _level = signal<'all' | RuleEntry['level']>('all');
 
-  // Compliant: externally expose only a read-only view; write entry points converge into semantic methods
+  // Compliant: only a read-only view faces out; all writes go through semantic methods
   public readonly keyword = this._keyword.asReadonly();
   public readonly level = this._level.asReadonly();
 
@@ -60,6 +60,7 @@ export class RuleFilterStore {
   }
 }
 
+// Template text kept verbatim: "Matching rules: N, currently selected: …" ('无' = "none")
 @Component({
   selector: 'app-rule-board',
   template: `
@@ -69,16 +70,16 @@ export class RuleFilterStore {
 export class RuleBoardComponent {
   private readonly store = inject(RuleFilterStore);
   public readonly rules = input.required<readonly RuleEntry[]>();
-  // The read-only view comes from the store; the component does not maintain another public writable keyword; writes go through store.setKeyword()
+  // The read-only view comes from the store; the component keeps no second, publicly writable copy of keyword — writes go through store.setKeyword()
   public readonly keyword = this.store.keyword;
 
-  // Compliance 1: pure computed() lazy derivation, without mutating the input array in place and with no external side effects
+  // Compliant 1: a pure, lazily evaluated computed() — no in-place mutation of the input array, no side effects
   public readonly filteredRules = computed<readonly RuleEntry[]>(() => {
     const query = this.keyword().trim().toLowerCase();
     return this.rules().filter((rule) => rule.title.toLowerCase().includes(query));
   });
 
-  // Compliance 2: when resetting as filteredRules changes but local override is allowed, use linkedSignal rather than effect writing state
+  // Compliant 2: reset when filteredRules changes yet allow local override — use linkedSignal, not state writes from an effect
   public readonly selectedRuleId = linkedSignal<readonly RuleEntry[], string | null>({
     source: this.filteredRules,
     computation: (list, previous) => {
@@ -91,7 +92,7 @@ export class RuleBoardComponent {
   });
 
   public constructor() {
-    // In the browser, notify external listeners of the public match count; cancel unsent notifications on destroy or input change
+    // In the browser, publish the match count to outside listeners; cancel any pending notification on destroy or input change
     effect((onCleanup) => {
       if (typeof window === 'undefined') return;
       const count = this.filteredRules().length;

@@ -11,7 +11,7 @@ If every item starts a download inside `map`, resources are already occupied sim
 ## Positive example
 
 ```js
-// Simple grouping. The caller presents successes and errors by id; a slow item holds up its group.
+// Simple batching. The caller renders successes and errors keyed by id; a slow item holds up its batch.
 export async function previews(ids, limit, load) {
   if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('limit');
   const queue = [...ids];
@@ -29,7 +29,7 @@ export async function previews(ids, limit, load) {
 
 ```js
 export async function previews(ids, load) {
-  const pending = ids.map((id) => load(id)); // All already started
+  const pending = ids.map((id) => load(id)); // Everything has already started
   for (const task of pending) {
     await task; // After an earlier item fails, other rejections may still go unhandled
   }

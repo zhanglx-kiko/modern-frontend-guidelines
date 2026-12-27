@@ -81,6 +81,8 @@ keywords:
     - 表单报错
     - 填错了不知道哪错
     - 提交按钮没反应
+    - 只变红
+    - 没有文字说明
   en:
     - form validation
     - error association

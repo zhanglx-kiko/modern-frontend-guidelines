@@ -61,7 +61,7 @@ function mountSelection(table, output) {
       box.checked = selected.has(box.value);
       if (box.checked) ids.push(box.value);
     }
-    // Select-all checkbox mixed state: indeterminate when partially selected, never impersonating select-all
+    // Select-all checkbox mixed state: indeterminate when partially selected, without claiming everything is selected
     selectPage.checked = ids.length > 0 && ids.length === boxes().length;
     selectPage.indeterminate = ids.length > 0 && ids.length < boxes().length;
     const text = ids.length
@@ -79,7 +79,7 @@ function mountSelection(table, output) {
     const asc = header.getAttribute('aria-sort') === 'descending';
     const rows = [...body.rows];
     // ID sorting needs a business comparator: localeCompare by default puts A2 after A17;
-    // identifiers containing digits need at least numeric sorting, with the real rule defined by the business
+    // identifiers containing digits need at least numeric sorting; the actual ordering rule is a business decision
     rows.sort((a, b) =>
       a.cells[1].textContent.localeCompare(b.cells[1].textContent, undefined, {
         numeric: true

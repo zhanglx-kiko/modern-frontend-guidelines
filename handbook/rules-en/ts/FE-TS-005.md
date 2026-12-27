@@ -19,7 +19,7 @@ export const amount = row?.totalCents; // number | undefined
 
 // Legitimate generic: the return type is inferred from the caller-supplied parser,
 // which validates at runtime — unlike the negative decode<T>(payload): T, T has a
-// real source and failure has a branch
+// real source and failure is handled explicitly
 export function decodeWith<T>(payload: unknown, parse: (value: unknown) => T): T {
   return parse(payload);
 }

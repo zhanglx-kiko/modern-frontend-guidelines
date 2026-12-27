@@ -22,8 +22,8 @@ export function watchViewport(host, update) {
 }
 
 // Multi-resource initialization: if a later step fails, release what was already acquired
-// in reverse order, leaving no half-initialized state. The disposer is idempotent:
-// calling it again releases nothing twice, and one throwing dispose skips none of the rest.
+// in reverse order, leaving no half-initialized state. The release function is idempotent:
+// repeated calls release only once, and one throwing dispose does not skip the rest.
 export function startSessionResources(openSocket, startTimer) {
   const disposers = [];
   let released = false;
@@ -47,7 +47,7 @@ export function startSessionResources(openSocket, startTimer) {
     try {
       release();
     } catch (releaseError) {
-      console.error('Rollback release failed', releaseError); // Placeholder: controlled reporting; keep the original error
+      console.error('Rollback release failed', releaseError); // Placeholder: replace with controlled reporting; do not mask the original error
     }
     throw error;
   }

@@ -30,7 +30,7 @@ export function formatInitialDate(isoTimestamp: string, locale: string, timeZone
   }).format(new Date(isoTimestamp));
 }
 
-// Compliant 2: the first screen returns a deterministic initial state, and
+// Compliant 2: the initial render returns a deterministic state, and
 // browser-only viewport reads are deferred to the client mount callback
 export function resolveInitialViewportLabel(): string {
   return 'standard';
@@ -47,7 +47,7 @@ export function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {
 ## Negative example
 
 ```ts
-// Violation: first-screen synchronous rendering depends on host local time zone,
+// Violation: synchronous first-screen rendering depends on the host's local time zone,
 // random numbers, and browser-only APIs, inevitably causing a Hydration Mismatch
 export function renderGreetingUnsafe(updatedAtIso: string): string {
   const randomNonce = Math.floor(Math.random() * 1000);

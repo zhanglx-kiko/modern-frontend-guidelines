@@ -14,7 +14,7 @@
 ## Rationale and typical failure consequences
 
 - **The contagious blindness of `any`**: unlike the safe top type `unknown`, `any` simultaneously turns off bidirectional type checking of both inputs and outputs, and silently spreads to downstream modules along function return values and destructuring assignments, turning field renames, null references, and parameter misordering that could have been exposed at compile time into online `TypeError: Cannot read properties of undefined`.
-- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: '超时'`, and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
+- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: '超时'` ("timeout"), and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
 - **Pseudo-safe type assertions**: merely changing `const data: any = JSON.parse(raw)` to `const data = JSON.parse(raw) as UserProfile` may escape `no-explicit-any`, but missing external fields will still crash at runtime.
 
 ## Positive example
@@ -92,7 +92,7 @@ export function handleSyncMessageBad(payload: any): string {
   return payload.reason.trim();
 }
 
-// Violation 2: an unvalidated `as` assertion posing as an any substitute; once erased at compile time it crashes on malformed input at runtime just the same
+// Violation 2: an unvalidated `as` assertion masquerading as a safer `any`; once erased at compile time it crashes on malformed input at runtime just the same
 export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; ruleId: string } {
   return JSON.parse(raw) as { kind: 'rule-updated'; ruleId: string };
 }

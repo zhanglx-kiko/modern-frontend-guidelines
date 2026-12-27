@@ -22,13 +22,13 @@ Validating only on the button's `click` misses submission paths that bypass that
 <button type="submit" name="action" value="lookup" form="lookup">Look up</button>
 <script>
   document.getElementById('lookup').addEventListener('submit', (event) => {
-    // Tell actions apart by submitter; on implicit submission it may be the default button or null
+    // Distinguish actions via event.submitter; on implicit submission it may be the default button or null
     const action = event.submitter?.value ?? 'lookup';
     // When assembling the request by hand, pass the submitter to FormData so its name/value is included;
     // on older engines without that parameter, append it yourself: body.append(submitter.name, submitter.value)
     const body = new FormData(event.currentTarget, event.submitter ?? undefined);
     void action;
-    void body; // Take over navigation here, or let the native submit proceed
+    void body; // Take over navigation here, or let the native submit proceed — pick one
   });
 </script>
 ```

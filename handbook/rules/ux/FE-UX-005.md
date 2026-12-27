@@ -61,6 +61,8 @@ keywords:
     - 跨页全选
     - 勾选错位
     - 批量操作
+    - 勾选后翻页
+    - 批量删除范围
   en:
     - bulk selection
     - sortable table

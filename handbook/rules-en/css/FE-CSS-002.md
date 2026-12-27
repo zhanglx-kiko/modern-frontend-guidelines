@@ -14,7 +14,7 @@ According to W3C CSS Cascading and Inheritance Level 5, a shorthand property doe
 ## Positive example
 
 ```css
-/* Compliant: shorthand first to set the baseline, longhand after for precise adjustment, no silent override */
+/* Compliant: shorthand first to set the baseline, longhand after to fine-tune — nothing silently overridden */
 .rule-detail-card {
   padding: 1rem;
   padding-inline-start: 1.25rem;

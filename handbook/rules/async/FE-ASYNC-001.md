@@ -72,6 +72,8 @@ keywords:
     - 旧数据覆盖新数据
     - 搜索结果串了
     - 迟到响应
+    - 旧结果覆盖新结果
+    - 快速打字
   en:
     - race condition
     - stale response

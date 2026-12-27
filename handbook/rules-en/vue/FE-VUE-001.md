@@ -46,7 +46,7 @@ const sortedFilteredRules = computed<readonly RuleItem[]>(() => {
     .sort((a, b) => a.priority - b.priority);
 });
 
-// The parent must not transform each keystroke and write it back after update:keyword (write-back during composition breaks the IME); transform on blur/submit
+// The parent must not transform each keystroke and write it back after update:keyword (write-back during composition breaks the IME); defer the transformation to blur/submit
 function handleKeywordInput(event: Event): void {
   if (event.target instanceof HTMLInputElement) {
     emit('update:keyword', event.target.value);
@@ -92,7 +92,7 @@ const props = defineProps<{
 const lastCount = ref(0);
 
 const brokenSortedRules = computed(() => {
-  // Violation 1: sorting props.rules in place directly pollutes the parent's reactive array
+  // Violation 1: sorting props.rules in place mutates the parent's reactive array
   const sorted = props.rules.sort((a, b) => a.priority - b.priority);
 
   // Violation 2: modifying external reactive state inside a computed getter, creating hidden side effects
@@ -109,7 +109,7 @@ function clearFilterBroken(): void {
 
 <template>
   <div>
-    <!-- Violation 4: v-model bound directly to a nested props field, implicitly tampering with parent state -->
+    <!-- Violation 4: v-model bound directly to a nested props field, implicitly mutating parent state behind its back -->
     <input v-model="props.filter.keyword" type="search" />
     <button type="button" @click="clearFilterBroken">Clear ({{ lastCount }} items)</button>
     <p>{{ brokenSortedRules.length }}</p>

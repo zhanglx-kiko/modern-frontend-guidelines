@@ -48,10 +48,10 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
   let containerEl = $state<HTMLElement | null>(null);
   let containerWidth = $state(0);
 
-  // Compliant point 1: pure derivation uses $derived directly, never $effect
+  // Compliant 1: derive purely with $derived, never inside $effect
   const totalCount = $derived(items.length);
 
-  // Compliant point 2: synchronize the external ResizeObserver and return a symmetric teardown cleanup function
+  // Compliant 2: wire up the external ResizeObserver and return the matching teardown
   $effect(() => {
     if (!containerEl || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
@@ -67,10 +67,10 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
     };
   });
 
-  // Compliant point 3: read the ruleId dependency at the top of the synchronous body and return a cleanup function using AbortController + a cancelled flag
+  // Compliant 3: read the ruleId dependency at the top of the synchronous body and return a cleanup function using AbortController + a cancelled flag
   $effect(() => {
     const targetId = ruleId;
-    void attempt; // Subscribe to the retry count synchronously, so it can reload even when the target is unchanged
+    void attempt; // Read attempt synchronously to subscribe to it, so a retry reloads even when the target is unchanged
     const controller = new AbortController();
     let cancelled = false;
     const timer = setTimeout(() => controller.abort(), 8_000);
@@ -90,12 +90,12 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
         const raw: unknown = await res.json();
         if (cancelled) return;
         if (!isRuleDetail(raw, targetId)) {
-          throw new Error('规则详情返回结构无效或与目标编号不匹配');
+          throw new Error('规则详情返回结构无效或与目标编号不匹配'); // "Rule-detail response is malformed or its ID does not match"
         }
         detail = raw;
       } catch {
         if (cancelled) return;
-        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败';
+        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败'; // "Loading timed out" / "Failed to load the detail"
       } finally {
         clearTimeout(timer);
         if (!cancelled) {
@@ -113,6 +113,7 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
 </script>
 
 <section bind:this={containerEl} data-width={containerWidth}>
+  <!-- UI text kept verbatim: 列表总数 "Total items"; 正在加载详情 "Loading detail"; 重新加载 "Reload" -->
   <p>列表总数：{totalCount}</p>
   <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
   <!-- aria-disabled, not disabled: keep button focus while loading; the click handler blocks re-entry -->

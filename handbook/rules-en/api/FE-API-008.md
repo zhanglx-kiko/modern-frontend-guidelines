@@ -13,6 +13,7 @@ A gateway redirects an expired session to the sign-in page, finally returning `2
 The example shows an authorized small plain-text report. The server limits size, and the contract is `200 text/plain` with non-empty bytes. The caller calls `clear()` first when starting a new query and uses the request layer to control timeout, redirects, and cancellation. Only the latest request's response is passed to `show`; on failure an error is shown, and on unmount `clear()` is called. Replacement strategy: in this example `show` calls `clear()` first, then validates, so on validation failure the old entry point has already been withdrawn; if the product requires keeping the old entry point, validate the new response before replacing, and state this in the contract. When the contract requires checking the `Content-Disposition` file name and checksum, validate those too before publishing the entry point. This example provides no general preview capability.
 
 ```html
+<!-- Link text kept verbatim: "Download report" -->
 <a id="report" download="report.txt" hidden>下载报表</a>
 ```
 
@@ -32,11 +33,11 @@ function bindReport(link) {
     const mine = revision;
     const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
     if (response.status !== 200 || type !== 'text/plain') {
-      throw new Error('报表响应不符合约定');
+      throw new Error('报表响应不符合约定'); // kept verbatim: "Report response does not match the contract"
     }
     const file = await response.blob();
     if (mine !== revision) return false;
-    if (!file.size) throw new Error('报表内容为空');
+    if (!file.size) throw new Error('报表内容为空'); // kept verbatim: "Report is empty"
     current = URL.createObjectURL(file);
     link.href = current;
     link.hidden = false;

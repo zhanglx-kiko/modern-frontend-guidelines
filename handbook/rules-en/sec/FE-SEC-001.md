@@ -39,7 +39,7 @@ export interface CommentItem {
 
 const ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);
 
-// Reject non-public targets (private, loopback, link-local) by default. This only judges the literal hostname:
+// Reject non-public targets (private, loopback, link-local) by default. This looks only at the literal hostname:
 // a public name resolving to a private address (DNS rebinding) is invisible to the client; if the server will fetch the address, it must re-validate after resolution.
 function isNonPublicHost(hostname: string): boolean {
   const host = hostname
@@ -78,7 +78,7 @@ function isNonPublicHost(hostname: string): boolean {
     if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {
       return true;
     }
-    // Forms embedding an IPv4 address are judged by the embedded address: v4-mapped
+    // For forms embedding an IPv4 address, extract the embedded address and judge that: v4-mapped
     // ::ffff:a.b.c.d, v4-compatible ::a.b.c.d (normalized, e.g. ::7f00:1), NAT64
     // 64:ff9b::/96 and 64:ff9b:1::/48, and 6to4 2002::/16 (embedded in groups 2-3)
     const embedded =
@@ -89,7 +89,7 @@ function isNonPublicHost(hostname: string): boolean {
       const lo = parseInt(embedded[2] ?? '0', 16);
       return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
     }
-    if (host.startsWith('64:ff9b:')) return true; // single trailing group means embedded 0.x.x.x
+    if (host.startsWith('64:ff9b:')) return true; // with only one group left, the embedded address must be in 0.x.x.x
     const sixToFour = host.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/);
     if (sixToFour) {
       const hi = parseInt(sixToFour[1] ?? '0', 16);
@@ -107,9 +107,9 @@ function isNonPublicHost(hostname: string): boolean {
 }
 
 /**
- * Explicit protocol-allowlist validation: public off-site homepages in comments may use https:/http:,
+ * Explicit protocol-allowlist check: a commenter's public external homepage may use https:/http:,
  * but non-public targets (private/loopback and the like) are rejected by default (a deployment that
- * truly needs intranet homepages must register that separately and change the criteria; never just
+ * truly needs intranet homepages must register that separately and change the check accordingly; never just
  * delete the check and allow everything). Login redirects are separately restricted per FE-SEC-003;
  * unknown or untrusted protocols and addresses containing userinfo are rejected.
  */
@@ -131,7 +131,7 @@ export function normalizeSafeExternalUrl(rawUrl: string): string | null {
 }
 
 /**
- * Default plain-text channel: assemble the view with DOM node APIs and textContent; never write untrusted text into innerHTML.
+ * Plain text by default: build the view with DOM node APIs and textContent; never write untrusted text into innerHTML.
  */
 export function renderCommentCard(item: CommentItem): HTMLElement {
   const article = document.createElement('article');
@@ -169,13 +169,13 @@ export interface AllowlistSanitizerConfig {
 /**
  * The sanitizer configuration is registered and reviewed together with the wrapper: changing it
  * needs a security review and retesting of the rejection samples (non-allowlisted tags, inline
- * event attributes, dangerous protocols). Exposing only sanitize(string) with invisible
- * configuration does not count as compliant.
+ * event attributes, dangerous protocols). Exposing only sanitize(string) while keeping the
+ * configuration out of sight is not compliant.
  */
 export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
   allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
   allowedAttributes: { a: ['href', 'title'] },
-  // Rich-text links may include mailto:; profile links go through
+  // Rich-text links may include mailto:; comment homepage links go through
   // normalizeSafeExternalUrl, which does not allow it
   allowedProtocols: ['https:', 'http:', 'mailto:']
 };
@@ -186,7 +186,7 @@ export interface AllowlistHtmlSanitizer {
 }
 
 /**
- * The single encapsulation entry for controlled rich text: the injected sanitizer must be built by
+ * The sole entry point for controlled rich text: the injected sanitizer must be built by
  * the central module from RICH_TEXT_SANITIZER_CONFIG using an audited DOM-level sanitizer library;
  * if the configuration is not the registered one, refuse to render, so a caller cannot quietly
  * swap in a looser configuration and bypass review.
@@ -201,8 +201,8 @@ export function renderSanitizedRichFragment(
   }
   const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
   // Re-parsing through template only suits ordinary flow-content contexts: if the mount point is
-  // a foreign context such as title/textarea/svg/math, do not reuse this result; sanitize again
-  // for the final context and retest (the mXSS surface). When the sanitizer can return DOM nodes
+  // a different context such as title/textarea/svg/math, do not reuse this result; sanitize again
+  // for the final context and retest (the mXSS risk). When the sanitizer can return DOM nodes
   // or TrustedHTML directly, prefer that and skip string re-parsing.
   const template = document.createElement('template');
   template.innerHTML = cleanHtml;

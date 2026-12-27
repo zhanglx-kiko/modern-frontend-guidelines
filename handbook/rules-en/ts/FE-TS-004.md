@@ -2,7 +2,7 @@
 
 First agree what a missing key, `null`, and `""` each mean in the request body. Construct the update object from explicit intent, instead of scattering whole-form default values into the request. Using `Partial` to describe all optional fields cannot automatically restrict which fields may be modified.
 
-When explicit assignment of `undefined` to an optional property must be rejected, evaluate separately enabling `exactOptionalPropertyTypes` and check whether the type explicitly includes it. This repository's root application configuration does not enable this option, but the downstream base `downstream/tsconfig.base.json` already does for downstream projects to `extends` — the handbook's recommended posture is to enable it with that base; the construction function below does not depend on the switch and holds with it on.
+When explicit assignment of `undefined` to an optional property must be rejected, enable `exactOptionalPropertyTypes` and check whether the type explicitly includes it. This repository's root configuration, fixture configuration, framework examples, and the downstream base `downstream/tsconfig.base.json` all enable this option — the handbook's recommended posture is to enable it with that base; the construction function below does not depend on the switch and holds with it on.
 
 ## Rationale and typical failure consequences
 
@@ -36,7 +36,7 @@ function assertNever(value: never): never {
 
 ```ts
 export function notePatch(value?: string) {
-  return { note: value || null }; // Both untouched and deliberately cleared become "restore the template"
+  return { note: value || null }; // Untouched and deliberately cleared both collapse into "restore the template default"
 }
 ```
 

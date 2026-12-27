@@ -15,7 +15,7 @@ Sorted by time, several orders can land in the same second. Carrying the previou
 In this API, a missing `next`, or `next` being `null`, means the end; otherwise it is a non-empty token. Inputs have already been parsed per `FE-API-001`. Passing the allowed query fields explicitly keeps an old position from slipping back in. The seen-cursor set is created with the query: when conditions change, create a new pager and drop the old set; a token is registered only after its continuation request succeeds, so a failed request can retry with the same token; if the caller skips confirmation and continues from the next page directly, the pager registers the previous token itself so it cannot escape duplicate detection.
 
 ```ts
-// Filters, sorting, page size, and visible scope together form one query; if this example has no visible-scope dimension, say so,
+// Filters, sorting, page size, and visible scope together define one query; if an example has no visible-scope dimension, say so,
 // and if it does, include it in Filter. Whether changing page size may keep the cursor is decided by the contract (see exceptions); by default it is a new query.
 type Filter = {
   state: 'open' | 'paid';
@@ -31,7 +31,7 @@ function firstPage({ state, order, pageSize }: Filter) {
 // request with the same token does not block itself.
 function createPager(query: Filter) {
   if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
-    throw new RangeError('pageSize must be a positive integer');
+    throw new RangeError('pageSize 须为正整数'); // kept verbatim: "pageSize must be a positive integer"
   }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
@@ -48,11 +48,11 @@ function createPager(query: Filter) {
       }
       // An empty/whitespace token is not a valid cursor; treat it as a contract anomaly, do not pass it back as-is
       if (page.next.trim().length === 0) {
-        throw new Error('Empty pagination token; response violates the contract');
+        throw new Error('分页令牌为空，响应不符合契约'); // kept verbatim: "Empty pagination token; response violates the contract"
       }
-      // A token repeated within the same query stops loading and reports an anomaly, preventing an automatic-loading infinite loop
+      // A token that repeats within one query stops loading and reports an anomaly, instead of auto-loading forever
       if (seenCursors.has(page.next)) {
-        throw new Error('Repeated pagination token; automatic loading stopped');
+        throw new Error('分页令牌重复，已停止自动加载'); // kept verbatim: "Repeated pagination token; automatic loading stopped"
       }
       if (pendingCursor !== null && pendingCursor !== page.next) {
         // The caller moved on to the next page without confirmPage, so the previous

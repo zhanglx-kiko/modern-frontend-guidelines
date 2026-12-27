@@ -21,7 +21,7 @@ Before adding a component, prefer reusing existing base components and avoid par
 ```ts
 export interface FilterBarInput {
   readonly query: string;
-  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';
+  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
   readonly disabled?: boolean;
 }
 
@@ -31,9 +31,9 @@ export interface FilterBarEvents {
   readonly onReset: () => void;
 }
 
-// Compliant: the base presentational component only receives read-only input and emits clearly-named callbacks; it sends no requests and mutates no input in place.
+// Compliant: the base presentational component takes read-only input and emits clearly named callbacks; it fires no requests and never mutates its inputs.
 // The caller provides the levelGroup container and buttons with data-level; this component supplies
-// the roles and keyboard model — writing aria-checked alone does not make the markup valid.
+// the roles and keyboard model — aria-checked on its own doesn't make the pattern work.
 export function bindFilterBarView(
   elements: {
     readonly input: HTMLInputElement;
@@ -156,7 +156,7 @@ export interface MutableFilterState {
   results: unknown[];
 }
 
-// Violation 1: a basic filter control mutates the parent's mutable state object in place, breaking one-way data flow
+// Violation 1: a plain filter control mutates the parent's state object in place, breaking one-way data flow
 // Violation 2: coupling network requests directly inside a presentational control makes the component unreusable and hard to test in isolation
 export function mountCoupledFilterBarBad(
   inputEl: HTMLInputElement,

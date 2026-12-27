@@ -42,14 +42,14 @@ export interface LiveMonitorOptions {
 }
 
 /**
- * Centrally manages event listeners, ResizeObserver, polling timers, and in-flight requests, returning an idempotent dispose cleanup function.
+ * Owns the event listeners, ResizeObserver, polling timer, and in-flight requests in one place, and returns an idempotent dispose function.
  */
 export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
   const lifecycle = new AbortController();
   const { signal } = lifecycle;
   let disposed = false;
 
-  // Generation guard (FE-ASYNC-001): only the latest round may write back.
+  // Generation guard (FE-ASYNC-001): only the latest round may write back; a stale response must not overwrite newer data.
   // In-flight guard: skip a poll while the previous round is still out, so
   // slow responses do not stack requests (the next timer tick retries).
   let generation = 0;
@@ -66,7 +66,7 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
         options.onData(payload);
       }
     } catch (error) {
-      // Non-abort errors must have an outlet; never swallow one and leave the UI on stale data with no notice
+      // Non-abort errors must surface somewhere; never swallow one and leave the UI on stale data with no notice
       if (!signal.aborted && mine === generation) {
         options.onError(error);
       }
@@ -108,7 +108,7 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
 ## Negative example
 
 ```ts
-// Violation: anonymous global listeners, ResizeObserver, setInterval, and in-flight fetch all lack a cleanup outlet; repeated mounting accumulates leaks
+// Violation: anonymous global listeners, ResizeObserver, setInterval, and in-flight fetch have no cleanup path; repeated mounting accumulates leaks
 export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
   window.addEventListener('resize', () => {
     target.dataset.viewport = String(window.innerWidth);

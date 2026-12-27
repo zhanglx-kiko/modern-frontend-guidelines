@@ -21,8 +21,8 @@ function Detail({ ruleId }: { ruleId: string }) {
   const [result, setResult] = useState<Result>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
-  // Synchronize an external network resource, declaring the target ruleId and the
-  // retry count attempt in full, with symmetric cleanup via AbortController and a
+  // Sync with an external network resource; declare the target ruleId and retry
+  // count attempt in full, and clean up symmetrically via AbortController plus a
   // local cancelled flag
   useEffect(() => {
     const controller = new AbortController();
@@ -72,6 +72,7 @@ function Detail({ ruleId }: { ruleId: string }) {
 Extracting non-reactive logic into an Effect Event (React 19.2+; `createConnection` / `showToast` are excerpted external-system and notification functions): `theme` is read at its latest value only when the connection succeeds and stays out of dependencies, so switching themes does not reconnect; `roomId` is a reactive dependency, and changing it cleans up and reconnects.
 
 ```tsx
+// createConnection / showToast are stand-ins for external dependencies; swap in the real implementations
 import { useEffect, useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
@@ -84,7 +85,7 @@ function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
     connection.on('connected', () => onConnected());
     connection.connect();
     return () => connection.disconnect();
-  }, [roomId]); // onConnected is not listed: an Effect Event is non-reactive, and listing it would be wrong
+  }, [roomId]); // onConnected stays out of the deps: an Effect Event is non-reactive, and listing it would be wrong
 
   return <p>{roomId}</p>;
 }
@@ -107,7 +108,7 @@ export function BadEffectPanel({ ruleId }: { ruleId: string }) {
     const timer = window.setInterval(() => {
       console.info('heartbeat', ruleId);
     }, 5000);
-    // Violation: clearInterval(timer) is never returned; the timer leaks forever after unmount
+    // Violation: clearInterval(timer) is never returned, so the timer leaks indefinitely after unmount
     void timer;
   }, []);
 
@@ -118,9 +119,10 @@ export function BadEffectPanel({ ruleId }: { ruleId: string }) {
 ## Exceptions and non-applicability
 
 - **Layout synchronization scenarios**: when DOM layout dimensions must be read synchronously before browser paint to avoid visual jumps (such as measuring Tooltip positioning), `useLayoutEffect` may be used, but exhaustive dependencies and cleanup are still required; note that `useLayoutEffect` does not run during SSR, React warns when it is rendered on the server, and the first hydrated frame may jump in layout, so give the server first frame an acceptable placeholder (hydration determinism is covered by `FE-SSR-008`).
+- **Dedicated custom Hook encapsulation**: Effects that talk to an external imperative library or data layer may be gathered into a dedicated custom Hook, with components consuming only its return value. Encapsulation just moves the code; exhaustive dependencies and symmetric cleanup still apply inside the Hook — wrapping an Effect must not hide the obligation.
 - **Mature request-library alternative**: if a business project adopts TanStack Query, SWR, or meta-framework server data loading, prefer the framework layer's caching and cancellation mechanisms instead of hand-writing network-fetching `useEffect`s; hand-written Effects remain subject to this rule.
 
 ## Verification and coverage boundaries
 
-- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'warn'`, verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`. `warn` means CI does not block: this repository relies on review to clear warnings, and downstream projects that want dependency completeness as a hard gate should raise it to `error` — `warn` does not mean ignorable.
+- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'error'`, verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`. `error` means a missing dependency blocks CI, matching this rule's mandatory level; if it ever looks like a false positive, refactor the code instead of suppressing it with `eslint-disable`.
 - **Real-browser sample and manual-review boundary (`browser` / `manual`)**: `scripts/verify-examples.mjs` runs the React 19 sample in real Chromium; static rules cannot verify whether async cleanup correctly defends against out-of-order write-back, so unit/browser timing tests and manual review are still required (no duplicate listeners across StrictMode mount-cleanup-remount, no stale overwrite on rapid parameter switches).

@@ -19,6 +19,7 @@ Executing `push` on a raw container of ordinary data may already change the unde
   }
 </script>
 
+<!-- 共 {count} 行 "{count} rows in total" -->
 <p>共 {count} 行</p>
 ```
 
@@ -32,6 +33,7 @@ Executing `push` on a raw container of ordinary data may already change the unde
   const count = $derived(rows.length);
 </script>
 
+<!-- 增加一行 "Add a row"; 共 {count} 行 "{count} rows in total" -->
 <button type="button" onclick={() => rows.push('A')}>增加一行</button>
 <p>共 {count} 行</p>
 ```

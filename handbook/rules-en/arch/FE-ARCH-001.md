@@ -21,7 +21,7 @@
 ## Positive example
 
 ```ts
-// 1. Low-level shared contract: src/shared/contracts/money.ts (no dependency on upper-layer business code),
+// 1. Shared contract at the bottom layer: src/shared/contracts/money.ts (depends on no business code above it),
 //    re-exported explicitly through the shared contracts' public entry src/shared/contracts/index.ts; consumers do not import money.ts directly
 export interface MoneyAmount {
   readonly currency: 'CNY' | 'USD';
@@ -51,7 +51,7 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
 // Violation 2: creates a circular dependency — orders/internal/summary.ts separately has
 //   import { buildPayableAmount } from '../../checkout/checkout-service.js';
-// which together with this file's imports forms an orders <-> checkout two-way edge (only this file's side is shown here)
+// which, together with this file's imports, makes the dependency bidirectional: orders <-> checkout (only this file's side is shown)
 import { formatCheckoutBanner } from '../checkout/checkout-service.js';
 
 export function inspectOrderTotal(orderId: string): string {

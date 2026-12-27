@@ -39,16 +39,16 @@ export type ValidationOutcome =
 
 export function validateAttachmentCandidate(candidate: UploadCandidate | null): ValidationOutcome {
   if (candidate === null) {
-    return { ok: false, reason: '请先选择待上传文件' };
+    return { ok: false, reason: '请先选择待上传文件' }; // reason kept verbatim: "Please select a file to upload first"
   }
 
   if (candidate.isVirusScanPending) {
-    return { ok: false, reason: '文件安全扫描尚未完成，请稍后提交' };
+    return { ok: false, reason: '文件安全扫描尚未完成，请稍后提交' }; // kept verbatim: "The file security scan has not finished yet; please submit later"
   }
 
-  // Checking a MIME allowlist alone cannot replace server-side magic-number validation; here it only gives fast pre-submit feedback
+  // A MIME allowlist check alone is no substitute for server-side magic-number validation; here it only gives fast feedback before submit
   if (!ALLOWED_MIME_TYPES.has(candidate.mimeType)) {
-    return { ok: false, reason: `不支持的文件类型：${candidate.mimeType}` };
+    return { ok: false, reason: `不支持的文件类型：${candidate.mimeType}` }; // kept verbatim: "Unsupported file type: …"
   }
 
   if (
@@ -56,7 +56,7 @@ export function validateAttachmentCandidate(candidate: UploadCandidate | null): 
     candidate.sizeBytes <= 0 ||
     candidate.sizeBytes > MAX_ATTACHMENT_BYTES
   ) {
-    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MiB' };
+    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MiB' }; // kept verbatim: "File size must be greater than 0 and at most 5 MiB"
   }
 
   return { ok: true };

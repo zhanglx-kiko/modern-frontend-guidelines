@@ -11,6 +11,7 @@ Two suppliers differ only in the branch name at the end. On a narrow screen both
 ## Positive example
 
 ```html
+<!-- 收款方 "Payee" …，编号 "ID" … -->
 <p lang="zh-Hans" dir="ltr">
   收款方 <bdi lang="ar" dir="rtl">شركة الميناء</bdi>，编号 <bdi dir="ltr">A-019</bdi>
 </p>
@@ -45,9 +46,9 @@ summary.textContent = t(
   document.documentElement.lang
 );
 
-// Theme switching only changes the root marker and never rebuilds the form:
+// Theme switching only changes an attribute on the root element; it never rebuilds the form:
 // focus, selection, and unsubmitted values stay exactly as they were.
-// Language switching likewise re-renders only copy nodes, not the inputs.
+// Language switching likewise re-renders only the text, not the inputs themselves.
 function switchTheme(theme) {
   document.documentElement.dataset.theme = theme;
 }

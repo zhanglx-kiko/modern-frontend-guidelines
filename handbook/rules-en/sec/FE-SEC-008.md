@@ -12,15 +12,15 @@ An external-site link that omits `rel="noopener noreferrer"` can leak business c
 ## Positive example
 
 ```html
-<!-- Links opening external sites in a new window explicitly declare rel="noopener noreferrer" -->
+<!-- Links that open external sites in a new window state rel="noopener noreferrer" explicitly -->
 <a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
   View external security documentation
 </a>
 ```
 
 ```ts
-// window.open likewise passes the feature string explicitly; with noopener it
-// returns null, which must not be judged as failure
+// window.open likewise passes its features argument explicitly; with noopener
+// it returns null, and that must not be treated as failure
 export function openExternalReference(url: string): void {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
@@ -29,7 +29,7 @@ export function openExternalReference(url: string): void {
 ## Negative example
 
 ```html
-<!-- Violation: an external new-window link without an explicit rel="noopener noreferrer" -->
+<!-- Violation: an external link opens a new window without stating rel="noopener noreferrer" explicitly -->
 <a href="https://partner.example/report" target="_blank">Open the partner page</a>
 ```
 
@@ -40,5 +40,5 @@ export function openExternalReference(url: string): void {
 
 ## Verification and coverage boundaries
 
-- **Static check slice (`static`, `partial`)**: `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately) is blocked by selectors, with paired fixtures in `fixtures/lint/`; elements with `{...spread}` pass.
-- **Manual-review boundary (`manual`)**: `window.open` feature strings, dynamically assembled `rel` values, and `origin` validation for same-origin collaboration exemptions cannot be checked and need review. This repository's checker blocks at `error`, stricter than this rule's Recommended level.
+- **Static check slice (`static`, `partial`, `warn`)**: a literal `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately) is flagged at `warn` by the local rule `lingxiao/no-blank-without-rel`, and Vue templates are checked by `vue/no-template-target-blank` (also `warn`), with paired fixtures in `fixtures/lint/`; elements with `{...spread}` and dynamic `rel` values pass. `warn` does not block CI, matching this rule's Recommended level; hits are confirmed in review.
+- **Manual-review boundary (`manual`)**: `window.open` feature strings, dynamically assembled `rel` values, and `origin` validation for same-origin collaboration exemptions cannot be checked and need review.

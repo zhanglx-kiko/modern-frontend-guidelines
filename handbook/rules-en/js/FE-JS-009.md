@@ -4,6 +4,7 @@
    - When multiple independent async tasks **must all succeed to form a valid result**, use `Promise.all`, and note that after a single item fails, `Promise.all` rejects immediately; if the remaining in-flight requests should not keep consuming resources or producing side effects, cancel them proactively through a shared `AbortController`;
    - When multiple independent async tasks **allow partial success and partial degradation**, use `Promise.allSettled`, and **explicitly check every item's `status === 'rejected'` branch** (record the reason, report metrics, or output perceptible local degradation information to the UI);
    - Starting work and attaching rejection handling must happen in the same tick: do not start a batch of Promises and only gather them up to await later. Building the tasks array and handing it straight to a combinator in the same tick, as in the example, is fine. A synchronous throw from a start function must be converted into a rejection (for example by wrapping it in an `async` callback), so no rejection goes unhandled.
+   - **Never write `new Promise(async (resolve, reject) => { ... })`**: an error thrown inside an `async` executor has nobody to catch it, and the outer Promise may never settle. If the logic is async, write an `async` function and return it; if you truly need an executor, keep it a plain function and wire the inner Promise's rejection through to `reject`.
 
 **Choose the combinator by what results are still needed after a failure.** When both the order and the exchange rate are indispensable, `Promise.all` may be used, and no total price is shown after any rejection. Independent inventory and reviews may use `allSettled` to show success and failure separately. Putting two writes into `all` provides no transactional guarantee; after the first fails, the second may still complete.
 
@@ -16,7 +17,7 @@
 
 ```js
 export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {
-  // Use an independent id snapshot. The async callback also converts synchronous
+  // Take an independent snapshot of the ids. The async callback also converts synchronous
   // throws during task creation into rejections.
   const ids = [...panelIds];
   const tasks = ids.map(async (panelId) => {
@@ -42,7 +43,7 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   }
 
   if (failures.length > 0) {
-    // onPartialFailure is contracted not to throw: reporting handles its own
+    // By contract, onPartialFailure must not throw: reporting handles its own
     // failures so a throwing callback does not discard already loaded panels
     onPartialFailure(failures);
   }
@@ -60,7 +61,7 @@ export async function loadOrderTotal(fetchPart, partIds) {
     );
     return parts.reduce((sum, part) => sum + part.amountCents, 0);
   } catch (error) {
-    controller.abort(); // Cancel remaining in-flight requests to stop resource use and side effects
+    controller.abort(); // Cancel the remaining in-flight requests so they stop consuming resources or causing side effects
     throw error;
   }
 }

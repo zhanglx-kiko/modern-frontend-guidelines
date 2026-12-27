@@ -31,7 +31,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 <form id="member-filter-form" novalidate>
   <div class="field-group">
     <label for="member-keyword">Member name or email</label>
-    <!-- A filter keyword is not a sign-in field; keep autofill from dropping an account into it -->
+    <!-- A filter keyword is not a sign-in field: turn autofill off so the browser does not fill account details into it -->
     <input
       id="member-keyword"
       name="keyword"
@@ -64,7 +64,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
       </svg>
     </button>
 
-    <!-- Visible text starts the name, the repeated row adds the object, and the decorative icon is not read out -->
+    <!-- The visible text starts the accessible name; repeated rows add the object to tell them apart, and the decorative icon is not read out -->
     <button type="button" aria-label="Download invoice for order A17">
       <span aria-hidden="true">↓</span> Download
     </button>
@@ -79,7 +79,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 
 ```html
 <div class="bad-filter-form">
-  <!-- Violation 1: placeholder alone as the label, with no associated <label>; the meaning disappears once text is entered -->
+  <!-- Violation 1: placeholder alone as the label, with no associated <label>; once text is entered, nothing labels the field -->
   <input type="text" placeholder="Enter a member name or email" />
 
   <!-- Violation 2: bare div/span with click handlers impersonating buttons and navigation; not Tab-focusable and without button/link semantics -->
@@ -89,7 +89,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
   <!-- Violation 3: visible text and accessible name diverge, so voice control cannot match what is seen -->
   <button type="button" aria-label="Get attachment">Download</button>
 
-  <!-- Violation 4: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
+  <!-- Violation 4: the icon-only control has no accessible name, and <a href="#"> is misused as a reset action -->
   <a href="#" onclick="resetFilter(); return false;">
     <svg width="16" height="16" viewBox="0 0 16 16"></svg>
   </a>

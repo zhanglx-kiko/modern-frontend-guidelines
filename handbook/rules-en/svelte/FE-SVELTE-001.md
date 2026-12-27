@@ -42,7 +42,7 @@ Mixing the two modes or breaking `$derived` purity leads to:
 
   const normalizedKeyword = $derived(keyword.trim().toLowerCase());
 
-  // Compliant: $derived.by stays pure and side-effect-free, sorting an immutable copy
+  // Compliant: $derived.by stays pure and side-effect-free, sorting a copy, without mutating the input
   const visibleRules = $derived.by(() => {
     const filtered = rules.filter((item) =>
       item.title.toLowerCase().includes(normalizedKeyword)
@@ -54,6 +54,7 @@ Mixing the two modes or breaking `$derived` purity leads to:
 </script>
 
 <section>
+  <!-- UI text kept verbatim: 筛选规则 "Filter rules"; 排序 "Sort": 升序 "ascending" / 降序 "descending", "N in total" -->
   <label>筛选规则<input type="search" bind:value={keyword} /></label>
   <button type="button" onclick={() => (sortAsc = !sortAsc)}>
     排序：{sortAsc ? '升序' : '降序'}（共 {visibleRules.length} 条）

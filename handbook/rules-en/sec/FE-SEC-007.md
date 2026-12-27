@@ -33,12 +33,12 @@ If images, fonts, or API calls come from other origins, add the narrowest source
 
 ```html
 <!-- Report-only in a meta element does nothing: no blocking, no reports,
-     while the team believes it's observing -->
+     while the team thinks it is monitoring -->
 <meta http-equiv="Content-Security-Policy-Report-Only" content="default-src 'self'" />
 ```
 
 ```http
-# Enforced cold, then loosened with unsafe-inline and a wildcard to stop the noise.
+# Enforced without a trial run, then loosened with unsafe-inline and a wildcard source to silence violations.
 # This policy defends nothing.
 Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval'
 ```

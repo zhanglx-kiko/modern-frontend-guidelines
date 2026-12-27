@@ -91,7 +91,7 @@ keywords:
 // 单页应用自管恢复：按条目标识保存文档滚动位置，渲染完再恢复
 const positions = new Map<string, number>();
 
-export function installScrollRestoration(entryKey: () => string) {
+export function installScrollRestoration(entryKey: () => string, showRestoreEntry: () => void) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let current = entryKey();
 
@@ -108,12 +108,18 @@ export function installScrollRestoration(entryKey: () => string) {
       if (target) target.scrollIntoView();
       else window.scrollTo(0, 0);
     },
-    // 后退/前进渲染完调用：内容高度够了再恢复，等不到就停顶部
+    // 后退/前进渲染完调用：高度够了才恢复；不够就停在顶部，并露出可达入口
+    // （如「回到刚才的位置」），别钳到半截，也别反复重试把页面跳来跳去
     enterRestored() {
       current = entryKey();
       const y = positions.get(current) ?? 0;
       const max = document.documentElement.scrollHeight - innerHeight;
-      window.scrollTo(0, Math.min(y, Math.max(max, 0)));
+      if (max < y) {
+        window.scrollTo(0, 0);
+        showRestoreEntry();
+        return;
+      }
+      window.scrollTo(0, y);
     }
   };
 }

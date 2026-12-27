@@ -55,7 +55,7 @@ commerce-platform/
   apps/
     storefront/
     merchant-portal/
-  legacy-admin/          # Isolated separately, excluded from the root workspaces; the whole directory retires once migration completes
+  legacy-admin/          # Kept isolated, outside the root workspaces; deleted wholesale once migration finishes
     package.json
     package-lock.json
 ```

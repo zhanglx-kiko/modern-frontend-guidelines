@@ -47,8 +47,8 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
   }
 
   // Valid (official React 19 exception): use(Context) and use(Promise) may be called after an early-return condition
-  // Premise: still inside a React function component, and detailPromise is cached by the parent / passed from the server and protected by Suspense;
-  // when enabled is false this component does not consume detailPromise, so its rejection must be caught by the parent's cache layer
+  // Provided that: this is still inside a React function component, detailPromise is cached by the parent or passed from the server, and a Suspense boundary covers it;
+  // when enabled is false this component does not consume detailPromise, so the parent's cache layer must handle its rejection
   const { compact } = use(DensityContext);
   const detail = use(detailPromise);
 
@@ -81,7 +81,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
     return <p>No rule selected</p>;
   }
 
-  // Violation 1: calling a traditional Hook after an early return breaks the Hook list order when ruleId goes from empty to non-empty
+  // Violation 1: calling a traditional Hook after an early return breaks Hook call order when ruleId goes from empty to non-empty
   const [pinned, setPinned] = useState(false);
 
   // Violation 2: mistakenly treating traditional useContext as React 19 use() and putting it in a conditional branch
@@ -95,7 +95,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
   }
 
   function handleInspect(): void {
-    // Violation 4: calling React 19 use() in an event handler; use() is likewise allowed only during component or custom-Hook rendering
+    // Violation 4: calling React 19 use() in an event handler; use() is likewise allowed only while rendering a component or custom Hook
     const currentTheme = use(ThemeContext);
     setPinned(currentTheme === 'dark');
   }

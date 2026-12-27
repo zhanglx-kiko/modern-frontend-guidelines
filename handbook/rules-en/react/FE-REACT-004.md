@@ -26,7 +26,7 @@ function Note({ sku }: { sku: string }) {
 }
 
 export function PriceNotes({ skus }: { skus: readonly string[] }) {
-  // This component provides the list-container semantics (or note that the caller provides them); do not return a bare array alone
+  // This component provides the list-container semantics (or note that the caller provides them); do not return just a bare array
   return (
     <ul>
       {skus.map((sku) => (

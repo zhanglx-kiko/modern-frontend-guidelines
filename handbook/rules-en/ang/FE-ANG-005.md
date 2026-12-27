@@ -23,7 +23,7 @@ declare function parseRows(raw: unknown): readonly unknown[];
 private readonly http = inject(HttpClient);
 private readonly terms = new Subject<string>();
 private readonly writableState = signal<SearchState>({ kind: 'idle' });
-readonly state = this.writableState.asReadonly(); // read-only outward; write access does not leak (with FE-ANG-001)
+readonly state = this.writableState.asReadonly(); // read-only to the outside; write access stays private (see FE-ANG-001)
 
 constructor() {
   this.terms.pipe(

@@ -15,6 +15,7 @@ The following control only changes the draft quantity. The parent wires it up wi
 ```ts
 import { Component, model, output } from '@angular/core';
 
+// Template text kept verbatim: "Add one" / "N to reserve" / "Confirm reservation"
 @Component({
   selector: 'app-count',
   template: `

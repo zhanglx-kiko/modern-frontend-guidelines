@@ -27,7 +27,7 @@ Once copies of the same business fact are stored in multiple places, the system 
 export interface RuleSummary {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考';
+  readonly level: '强制' | '推荐' | '参考'; // kept verbatim: "mandatory" | "recommended" | "reference"
 }
 
 // Source-of-truth state holds only the minimal orthogonal set: all rules, search term, level filter, currently selected ID
@@ -45,7 +45,7 @@ export interface ExplorerDerivedView {
   readonly selectedRule: RuleSummary | null;
 }
 
-// Derived live by pure functions (the same applies in a React render body, Vue/Angular computed, and Svelte $derived)
+// Derived on the fly by pure functions (same idea in a React render body, Vue/Angular computed, Svelte $derived)
 export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDerivedView {
   const normalizedQuery = state.query.trim().toLowerCase();
 
@@ -83,7 +83,7 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
 ## Negative example
 
 ```ts
-// Violation: storing computable filteredRules and matchedCount, plus the whole selectedRule object, as parallel mutable copies
+// Violation: filteredRules and matchedCount — both computable — plus the whole selectedRule object, all stored as parallel mutable copies
 export class RedundantExplorerStore {
   rules: RuleSummary[] = [];
   query = '';

@@ -33,7 +33,7 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
   fetchpriority="high"
 />
 
-<!-- Below-the-fold image: keep explicit dimensions as a placeholder and use native lazy loading to save above-the-fold bandwidth -->
+<!-- Below-the-fold image: keep explicit dimensions to reserve space, and use native lazy loading to save above-the-fold bandwidth -->
 <img
   src="/assets/workflow-diagram.webp"
   alt="Diagram of the quality-gate workflow"
@@ -46,7 +46,7 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
 
 ```ts
 /**
- * Break up non-urgent bulk work after filtering a large list, letting the current interaction state paint in the next frame first and reducing the INP impact of long main-thread blocking.
+ * Break up non-urgent bulk work after filtering a large list: let the current interaction state paint on the next frame first, and reduce how much long main-thread tasks hurt INP.
  */
 export function scheduleDeferredWork<T>(
   items: readonly T[],
@@ -60,8 +60,8 @@ export function scheduleDeferredWork<T>(
   const runChunk = (): void => {
     if (signal.aborted) return;
     try {
-      // Slice by time budget, not item count: one slow item overshoots by at
-      // most itself, instead of a large batchSize forming a long task.
+      // Slice by time budget, not item count: even a slow item overshoots the
+      // budget by at most that one item, unlike a large batchSize forming a long task.
       const deadline = performance.now() + budgetMs;
       while (index < items.length && performance.now() < deadline) {
         const current = items[index];
@@ -71,7 +71,7 @@ export function scheduleDeferredWork<T>(
         }
       }
     } catch (error) {
-      onError(error); // a throwing item needs an exit and stops later slices
+      onError(error); // a throwing item must surface via onError and stop later slices, not vanish silently or become an unhandled error
       return;
     }
     if (index < items.length && !signal.aborted) {
@@ -111,7 +111,7 @@ export function scheduleDeferredWork<T>(
 ```
 
 ```ts
-// Violation: expensive reflow and dense computation run synchronously in a click interaction, blocking the main thread and visibly stalling the next frame's paint (worse INP)
+// Violation: costly layout work and heavy computation run synchronously in a click handler, blocking the main thread and visibly stalling the next frame's paint (worse INP)
 export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: string): number {
   let visibleCount = 0;
   for (const row of rows) {

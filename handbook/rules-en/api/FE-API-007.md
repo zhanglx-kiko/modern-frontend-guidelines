@@ -20,14 +20,14 @@ let receipt;
 try {
   receipt = await upload(data, attempt.signal);
 } catch (error) {
-  // Timeout/disconnection but the server may have accepted it: outcome unconfirmed; verify by task ID/attempt identifier, do not directly judge failure or blindly re-upload
+  // Timed out or disconnected, yet the server may have accepted it: outcome unconfirmed — verify by task/attempt ID; don't call it a failure or blindly re-upload
   // Reconciliation failing must not mask the original error: swallow its failure, keep the unconfirmed state, verify again later
   try {
     if (attempts.get(rowId) === attempt) {
       showUncertain(rowId, attempt.id);
       await reconcileUploadByAttempt(attempt.id);
     } else {
-      // Superseded by a newer attempt: a detached remote object may remain and must still be verified and reclaimed
+      // Superseded by a newer attempt: an orphaned remote object may be left behind and still has to be checked and cleaned up
       await reconcileDetachedAttempt(attempt.id);
     }
   } catch {
@@ -50,10 +50,10 @@ const body = new FormData();
 body.append('attachment', file);
 await fetch('/attachments', {
   method: 'POST',
-  headers: { 'Content-Type': 'multipart/form-data' }, // Missing the actual boundary
+  headers: { 'Content-Type': 'multipart/form-data' }, // no actual boundary parameter
   body
 });
-rows[file.name].state = 'ready'; // Shows success even on HTTP failure or while still awaiting scanning
+rows[file.name].state = 'ready'; // marked ready even on HTTP failure or while the scan is still pending
 ```
 
 ## Exceptions and non-applicability

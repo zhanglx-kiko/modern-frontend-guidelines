@@ -29,13 +29,13 @@ import { getRuleRecordsFromDb } from '@/server/rules-repo';
 export interface PublicRuleCardDto {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考';
+  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
 }
 
 export default async function RulesPage() {
   const rawRecords = await getRuleRecordsFromDb();
 
-  // Compliant point 1: apply a minimal DTO projection before crossing the boundary, stripping internal audit fields and non-serializable instances
+  // Compliant 1: apply a minimal DTO projection before crossing the boundary, stripping internal audit fields and non-serializable instances
   const publicRules: readonly PublicRuleCardDto[] = rawRecords.map((record) => ({
     id: record.id,
     title: record.title,
@@ -44,8 +44,9 @@ export default async function RulesPage() {
 
   return (
     <main>
+      {/* UI text kept verbatim: 规则目录 "Rule catalog"; the paragraph below reads "N public rules in total (this paragraph is server-rendered only)" */}
       <h1>规则目录</h1>
-      {/* Compliant point 2: make only the interactive leaf a Client Component, keeping the server-rendered static explanation via the children slot */}
+      {/* Compliant 2: make only the interactive leaf a Client Component, keeping the server-rendered static explanation via the children slot */}
       <RuleFilterBar initialRules={publicRules}>
         <p>共收录 {publicRules.length} 条公开正式规则（本段仅在服务端渲染）。</p>
       </RuleFilterBar>
@@ -74,6 +75,7 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
 
   return (
     <section>
+      {/* aria-label below: 筛选规则 "Filter rules" */}
       <input
         type="search"
         value={keyword}
@@ -96,7 +98,7 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
 ## Negative example
 
 ```tsx
-// Violation 1: blindly declaring 'use client' at the top of the whole page, giving up Server Components and pulling server-dependency risk into the client
+// Violation 1: blindly declaring 'use client' at the top of the whole page, giving up Server Components and dragging server-only dependencies into the client bundle
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -125,7 +127,7 @@ interface DbUserRecord {
 }
 
 export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
-  // passwordHash and internalAuditNote are serialized in plain text into the RSC payload, and the formatAudit function triggers a serialization error
+  // passwordHash and internalAuditNote are serialized as plain text into the RSC payload, and the formatAudit function triggers a serialization error
   return <UserBadgeClient user={dbUser} onAudit={dbUser.formatAudit} />;
 }
 ```

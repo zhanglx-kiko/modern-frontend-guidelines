@@ -35,13 +35,13 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: 'JSX 选择器查 target="_blank" 缺 noopener/noreferrer（缺哪个报哪个，spread 放行），Vue 模板由 vue/no-template-target-blank 查；window.open 特性参数与动态拼接 rel 查不到，仍靠评审。本仓检查器以 error 拦截，严于本条【推荐】等级，下游可按自身基线调整严重度。'
+  coverageSummary: '本地规则 lingxiao/no-blank-without-rel 查 JSX target="_blank" 字面量缺 noopener/noreferrer（缺哪个报哪个，spread 与动态 rel 放行），Vue 模板由 vue/no-template-target-blank 查；window.open 特性参数与动态拼接 rel 查不到，仍靠评审。两键均以 warn 提醒、不拦 CI，与本条【推荐】等级对齐，命中靠评审确认。'
   checkers:
     - tool: ESLint
-      ruleKey: no-restricted-syntax
+      ruleKey: lingxiao/no-blank-without-rel
       configRef: eslint.config.mjs
-      optionsSummary: "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）"
-      severity: error
+      optionsSummary: "'warn'（scripts/eslint-rules/ 本地规则；只查 target 字面量，spread 与动态 rel 放行；warn 不拦 CI，靠评审确认）"
+      severity: warn
       requireTypeInfo: false
       targetScopes:
         - app-ts
@@ -52,8 +52,8 @@ verification:
     - tool: eslint-plugin-vue
       ruleKey: vue/no-template-target-blank
       configRef: eslint.config.mjs
-      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）"
-      severity: error
+      optionsSummary: "'warn'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue；warn 不拦 CI，靠评审确认）"
+      severity: warn
       requireTypeInfo: false
       targetScopes:
         - vue-sfc
@@ -61,6 +61,7 @@ verification:
         - examples/vue-nuxt/app/app.vue
   fixtures:
     - fixtures/lint/compliant/fe-sec-008-blank-rel.tsx
+    - fixtures/lint/compliant/fe-sec-008-blank-dynamic-rel.tsx
     - fixtures/lint/violations/fe-sec-008-blank-no-rel.tsx
     - fixtures/lint/compliant/fe-sec-008-template-target-blank.vue
     - fixtures/lint/violations/fe-sec-008-template-target-blank.vue
@@ -72,7 +73,7 @@ exceptions:
   allowed: true
   summary: '仅受控同源协作弹窗存在适用界定说明；跨站外部链接仍应保持显式声明。'
   conditions:
-    - '确需通过 window.opener 建立双向通信的严格同源弹窗，经安全评审并实施严格 origin 校验后可按同源协作方案处理；跨站外部链接仍须保持 rel="noopener noreferrer"'
+    - '确需通过 window.opener 建立双向通信的严格同源弹窗，经安全评审并实施严格 origin 校验后可按同源协作方案处理；跨站外部链接仍应保持 rel="noopener noreferrer"'
   approvalAndVerification: '涉及同源协作窗口时，须在安全评审记录中写明权限边界，并确认未向跨站目标泄露来源页敏感查询参数。'
 relatedRules:
   - FE-SEC-002
@@ -85,6 +86,7 @@ keywords:
     - target _blank
     - window.open
     - 反向标签页劫持
+    - 外链新窗口
   en:
     - noopener noreferrer
     - external link
@@ -134,5 +136,5 @@ export function openExternalReference(url: string): void {
 
 ## 检查方式与覆盖边界
 
-- **静态检查切片（`static`，`partial`）**：`target="_blank"` 缺 `noopener`/`noreferrer`（缺哪个报哪个）由选择器拦截，正反例夹具在 `fixtures/lint/`；带 `{...spread}` 的元素放行。
-- **人工评审边界（`manual`）**：`window.open` 特性参数、动态拼接的 `rel` 与同源协作豁免的 `origin` 校验查不到，须评审兜底。本仓检查器以 `error` 拦截，严于本条【推荐】等级。
+- **静态检查切片（`static`，`partial`，`warn`）**：`target="_blank"` 字面量缺 `noopener`/`noreferrer`（缺哪个报哪个）由本地规则 `lingxiao/no-blank-without-rel` 以 `warn` 提醒，Vue 模板由 `vue/no-template-target-blank`（同为 `warn`）查，正反例夹具在 `fixtures/lint/`；带 `{...spread}` 的元素与动态 `rel` 放行。`warn` 不拦 CI，与本条【推荐】等级对齐，命中靠评审确认。
+- **人工评审边界（`manual`）**：`window.open` 特性参数、动态拼接的 `rel` 与同源协作豁免的 `origin` 校验查不到，须评审兜底。

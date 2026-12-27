@@ -11,11 +11,11 @@ Once the same `2026-01-01` is parsed as UTC midnight, it displays as the previou
 ## Positive example
 
 ```js
-// Validate a calendar date before binding it: accept only if both the format and the actual calendar day are valid
+// Validate a calendar date before binding it: accept it only if the format is right and it is a real calendar date
 export function parseCalendarDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('Date must be YYYY-MM-DD');
   const [y, m, d] = text.split('-').map(Number);
-  // Not Date.UTC(y, ...): years 0-99 would be mapped to 1900-1999
+  // Avoid Date.UTC(y, ...): years 0-99 would be mapped to 1900-1999
   const probe = new Date(0);
   probe.setUTCFullYear(y, m - 1, d);
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
@@ -23,15 +23,15 @@ export function parseCalendarDate(text) {
   }
   return text;
 }
-export const birthday = parseCalendarDate('2026-01-01'); // Bind directly to the date control after validation
+export const birthday = parseCalendarDate('2026-01-01'); // Validated, then bound directly to the date control
 
 // Future appointment with a time zone: keep the local wall-clock time plus the agreed zone; do not pre-convert to a fixed-offset instant
 export const appointment = {
   localDateTime: '2026-03-08T03:30:00', // A valid time, after the daylight-saving jump
   timeZone: 'America/New_York'
 };
-// Validate before fulfillment: a nonexistent time (such as 02:30 that day, skipped by the
-// 02:00→03:00 jump) must be rejected or rescheduled with the user; for a repeated time
+// Check before the booking is honored: a nonexistent time (such as 02:30 that day, skipped by the
+// 02:00→03:00 jump) must be rejected, or the user asked to pick another time; for a repeated time
 // (autumn fall-back) the user must choose the offset. Never silently convert using one offset.
 // validateZonedTime is injected from a time-zone library / the server and returns
 // 'exists' / 'nonexistent' / 'ambiguous'.

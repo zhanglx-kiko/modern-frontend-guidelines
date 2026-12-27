@@ -63,7 +63,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Switch accounts.** Open a detail as an authorized tester. Sign out, use a restricted test account and navigate Back. Check the previous user's data stays out of cached views, late responses and initial HTML. Expire a session during concurrent reads and check that one sign-in recovers permitted reads, no write replays and credentials stay out of logs.
 
-[FE-API-005](./rule-reference.md#fe-api-005) · [FE-SEC-003](./rule-reference.md#fe-sec-003) · [FE-SEC-002](./rule-reference.md#fe-sec-002) · [FE-SSR-001](./rule-reference.md#fe-ssr-001) · [FE-SSR-005](./rule-reference.md#fe-ssr-005) · [FE-API-002](./rule-reference.md#fe-api-002)
+[FE-API-005](./rule-reference.md#fe-api-005) · [FE-SEC-003](./rule-reference.md#fe-sec-003) · [FE-SEC-002](./rule-reference.md#fe-sec-002) · [FE-SSR-001](./rule-reference.md#fe-ssr-001) · [FE-SSR-005](./rule-reference.md#fe-ssr-005) · [FE-API-002](./rule-reference.md#fe-api-002) · [FE-SEC-009](./rule-reference.md#fe-sec-009)
 
 **Example scope.** [Next, Nuxt and SvelteKit](../examples.md) demonstrate concurrent SSR request isolation with sample viewers. Verify authentication and permissions separately.
 
@@ -89,7 +89,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Change input methods.** Close the drawer by keyboard and verify focus returns. Retry by touch after a failed request. Check software keyboards, rotation and sticky bars on a device. Status changes should remain clear with reduced motion. [Rule Explorer](../examples.md) covers narrow search and empty-state recovery. Device behavior needs separate evidence.
 
-[FE-CSS-002](./rule-reference.md#fe-css-002) · [FE-CSS-005](./rule-reference.md#fe-css-005) · [FE-A11Y-001](./rule-reference.md#fe-a11y-001) · [FE-A11Y-007](./rule-reference.md#fe-a11y-007) · [FE-A11Y-003](./rule-reference.md#fe-a11y-003)
+[FE-CSS-002](./rule-reference.md#fe-css-002) · [FE-CSS-005](./rule-reference.md#fe-css-005) · [FE-A11Y-001](./rule-reference.md#fe-a11y-001) · [FE-A11Y-007](./rule-reference.md#fe-a11y-007) · [FE-A11Y-003](./rule-reference.md#fe-a11y-003) · [FE-A11Y-009](./rule-reference.md#fe-a11y-009)
 
 ## Internationalization and themes {#i18n}
 
@@ -97,7 +97,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Switch with an error visible.** Test an instant near midnight, zero and a long translation. Switch language and theme, then inspect inputs, error associations, focus indicators and submitted values. Remove one translation and check the agreed fallback. For SSR, compare initial and hydrated language, time zone and theme.
 
-[FE-CSS-003](./rule-reference.md#fe-css-003) · [FE-GEN-001](./rule-reference.md#fe-gen-001) · [FE-UX-007](./rule-reference.md#fe-ux-007) · [FE-JS-006](./rule-reference.md#fe-js-006) · [FE-A11Y-006](./rule-reference.md#fe-a11y-006) · [FE-SSR-001](./rule-reference.md#fe-ssr-001)
+[FE-CSS-003](./rule-reference.md#fe-css-003) · [FE-GEN-001](./rule-reference.md#fe-gen-001) · [FE-UX-007](./rule-reference.md#fe-ux-007) · [FE-JS-006](./rule-reference.md#fe-js-006) · [FE-A11Y-006](./rule-reference.md#fe-a11y-006) · [FE-SSR-001](./rule-reference.md#fe-ssr-001) · [FE-SSR-008](./rule-reference.md#fe-ssr-008)
 
 ## Frontend and backend integration {#integration}
 
@@ -115,7 +115,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Replace one boundary.** Replay the same links and data before and after the change. Fail a read and check retry, Back navigation and request cleanup on exit. Isolate the change and restore working behavior if parameters disappear or subscriptions multiply. A screenshot alone cannot establish parity. Check support and data retention obligations before retiring old entry points.
 
-[FE-AGT-002](./rule-reference.md#fe-agt-002) · [FE-AGT-005](./rule-reference.md#fe-agt-005) · [FE-ARCH-002](./rule-reference.md#fe-arch-002) · [FE-ARCH-004](./rule-reference.md#fe-arch-004) · [FE-ENG-001](./rule-reference.md#fe-eng-001) · [FE-PERF-003](./rule-reference.md#fe-perf-003)
+[FE-AGT-002](./rule-reference.md#fe-agt-002) · [FE-AGT-005](./rule-reference.md#fe-agt-005) · [FE-ARCH-002](./rule-reference.md#fe-arch-002) · [FE-ARCH-004](./rule-reference.md#fe-arch-004) · [FE-ENG-001](./rule-reference.md#fe-eng-001) · [FE-PERF-003](./rule-reference.md#fe-perf-003). Contrast [FE-AGT-007](./rule-reference.md#fe-agt-007): that rule only covers projects not yet in production whose data can be discarded; taking over a live project does not use it and still follows the behavior baseline and data-retention checks above.
 
 ## Development checklist {#development}
 

@@ -19,7 +19,7 @@ function withinLimit(bytes: number, limit: number) {
 }
 export const fitsAvatar = (bytes: number) => withinLimit(bytes, avatarLimitBytes);
 export const fitsReport = (bytes: number) => withinLimit(bytes, reportLimitBytes);
-// Report preview and sending share the one fitsReport check; neither copies the limit
+// Report preview and sending share the same fitsReport check; neither duplicates the limit
 export const reportEntryPoints = { preview: fitsReport, send: fitsReport };
 ```
 

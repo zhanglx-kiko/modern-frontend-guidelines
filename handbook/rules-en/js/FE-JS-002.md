@@ -17,7 +17,7 @@ export async function loadPanels(fetchPanel, panelIds, reportFailure) {
   try {
     return await Promise.all(panelIds.map(async (id) => fetchPanel(id)));
   } catch (error) {
-    // Report under control, then rethrow: the caller enters an error state and
+    // Report through the controlled channel, then rethrow: the caller enters an error state and
     // the failure signal is not lost
     reportFailure({ action: 'loadPanels', error });
     throw error;
@@ -26,7 +26,7 @@ export async function loadPanels(fetchPanel, panelIds, reportFailure) {
 
 export async function loadOptionalBadge(fetchBadge, reportFailure) {
   // A non-critical side task may degrade, but must leave a trace and return a
-  // perceptible degraded result
+  // user-visible degraded result
   return fetchBadge().catch((error) => {
     reportFailure({ action: 'loadOptionalBadge', error });
     return { degraded: true, count: null };
@@ -39,7 +39,7 @@ export async function loadOptionalBadge(fetchBadge, reportFailure) {
 ```js
 export async function loadPanelsUnsafe(fetchPanel, panelIds) {
   try {
-    // Violation 1: a single interface failure is silently swallowed with
+    // Violation 1: one failed request is silently swallowed with
     // .catch(() => null), losing the failure signal entirely
     const results = await Promise.all(panelIds.map((id) => fetchPanel(id).catch(() => null)));
     return results.filter((item) => item !== null);

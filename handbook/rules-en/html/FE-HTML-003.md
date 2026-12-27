@@ -12,6 +12,7 @@ If every card carries its own top-level heading, readers can hardly tell from th
 
 ```html
 <main>
+  <!-- Text kept verbatim from the Chinese original: "Order A17" / "Payment history" / "First payment" / "200 yuan received" / "Delivery address" / "To be confirmed" -->
   <h1>订单 A17</h1>
   <section>
     <h2>付款记录</h2>
@@ -29,6 +30,7 @@ If every card carries its own top-level heading, readers can hardly tell from th
 
 ```html
 <main>
+  <!-- Text kept verbatim, as above: "Order A17" / "Payment history" / "First payment" / "Delivery address" -->
   <div class="title">订单 A17</div>
   <h4>付款记录</h4>
   <h1>首次付款</h1>

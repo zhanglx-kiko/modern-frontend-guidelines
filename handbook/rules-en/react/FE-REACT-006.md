@@ -25,8 +25,8 @@ function Row({ id, selected, open }: RowProps) {
 
 const OrderRow = memo(Row);
 
-// The parent passes a stable callback so memo means something: pin `open` with useCallback (it changes only when navigate does);
-// avoid creating a new inline arrow callback per row during render — this rule is reference-level, a measured trade-off rather than a hard ban
+// The parent passes a stable callback so memo can actually help: keep `open` stable with useCallback (it changes only when navigate does);
+// avoid creating a new inline arrow callback per row during render — this rule is reference-level, a trade-off to decide from measurements, not a hard ban
 export function OrderList({
   rows,
   selectedId,

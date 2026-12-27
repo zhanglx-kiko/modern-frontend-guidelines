@@ -28,6 +28,7 @@ export default async function Page({
   if (!/^[A-Za-z0-9_-]+$/.test(id)) {
     return (
       <p>
+        {/* "Invalid target, back to the list" */}
         目标无效，<a href="/orders">返回列表</a>
       </p>
     );
@@ -36,6 +37,7 @@ export default async function Page({
   if (typeof page !== 'string' || !/^[1-9][0-9]{0,3}$/.test(page)) {
     return (
       <p>
+        {/* "Invalid page number, back to the first page" */}
         页码无效，<a href="/orders">返回第一页</a>
       </p>
     );

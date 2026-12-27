@@ -14,7 +14,7 @@ The table body and the toolbar are at levels 1 and 2 respectively. Even if a men
 /* DOM: .report > .report__toolbar + .report__body + .report__overlay, three siblings.
    The overlay and toolbar sit outside the scroll area. Compute coordinates from the
    trigger and write them to top/left (or use anchor positioning); the inset below
-   only shows the stacking relationship, it is not a top-left corner to ship. */
+   only illustrates the stacking relationship — it is not a position to ship as-is. */
 .report__body {
   position: relative;
   z-index: 1;

@@ -15,7 +15,7 @@
 ## Positive example
 
 ```ts
-// Runtime feature detection: do not rely on build.target to guess that a browser necessarily has a runtime API
+// Runtime feature detection: never infer from build.target that a browser must provide a given runtime API
 export async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {
   const writeText =
     typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'
@@ -43,7 +43,7 @@ export async function copyShareLink(url: string): Promise<'copied' | 'manual-fal
 ## Negative example
 
 ```ts
-// Violation: assuming a modern build.target guarantees the corresponding runtime APIs exist, and calling them with no capability detection
+// Violation: assuming a modern build.target guarantees the runtime APIs exist, and calling them without any feature detection
 export async function copyWithoutDetection(text: string): Promise<void> {
   await navigator.clipboard.writeText(text);
 }

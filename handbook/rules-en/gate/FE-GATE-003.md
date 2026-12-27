@@ -12,7 +12,7 @@ A command exiting with zero may have run only one project. Turning green after a
 
 ```text
 Candidate contains uncommitted form changes; use this build
-Run the Chromium form cases selectively: first run fails, retry succeeds
+Run the targeted Chromium form cases: first run fails, retry succeeds
 Conclusion: flakiness detected; keep the first-failure branch; the remaining projects were not run
 Re-check: restore the missing rejection assertion, replay the late receipt, then re-run the affected entry points
 ```
@@ -21,7 +21,7 @@ Re-check: restore the missing rejection assertion, replay the late receipt, then
 
 ```text
 Select only the passing cases and delete the operation-count assertion
-Reuse the previous static bundle; the list shows the cases were discovered
+Reuse the previous static bundle; the listing merely shows the cases were discovered
 Conclusion: full end-to-end and production release pass
 ```
 

@@ -14,7 +14,7 @@ An operation that appears only under `:hover` is hard to discover on a touch scr
 .toggle {
   color: var(--color-text-primary, #1f2328);
   background: var(--color-surface, #ffffff);
-  /* Pre-set a border the same width as the selected state; switching changes only style/color, avoiding layout shift */
+  /* Reserve the selected state's border width up front; switching then changes only style/color, with no layout shift */
   border: 4px solid transparent;
 }
 .toggle:enabled:hover {
@@ -29,7 +29,7 @@ An operation that appears only under `:hover` is hard to discover on a touch scr
   border-width: 4px;
 }
 .toggle:disabled {
-  /* The disabled state distinguishes both text and background, not just border style or opacity */
+  /* Disabled state: change text and background, not just border style or opacity */
   color: var(--color-text-disabled, #6e7781);
   background: var(--color-surface-disabled, #eaeef2);
   border-style: dashed;

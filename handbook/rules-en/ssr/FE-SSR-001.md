@@ -45,7 +45,7 @@ export function createRequestScopedStore(session: RequestSession): RequestScoped
 ## Negative example
 
 ```ts
-// Violation: mutable per-user/per-request state at the top level of a server module inevitably leaks data across users under concurrent requests
+// Violation: mutable per-user/per-request state at the top level of a server module: concurrent requests inevitably serve one user another's data
 let activeSessionUser: { id: string; email: string } | null = null;
 
 export async function renderProfileUnsafe(
@@ -55,7 +55,7 @@ export async function renderProfileUnsafe(
   activeSessionUser = await loadUser(userId);
   // If further async steps follow here, concurrent request B overwrites activeSessionUser
   await Promise.resolve();
-  return `<p>当前用户：${activeSessionUser.email}</p>`;
+  return `<p>当前用户：${activeSessionUser.email}</p>`; // "Current user: …"
 }
 ```
 

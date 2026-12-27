@@ -33,7 +33,7 @@ function scheduleIdle(work) {
   return setTimeout(() => work({ didTimeout: true, timeRemaining: () => 0 }), 0);
 }
 
-// budgetMs is a starting point to tune on target devices. isCurrent comes
+// budgetMs is only a starting point for experiments; tune it from measurements on target devices. isCurrent comes
 // from the caller and turns false when the query changes or the component
 // unmounts; stale slices stop instead of committing. If the caller omits
 // isCurrent, treat the task as always current instead of throwing in the check.
@@ -42,8 +42,8 @@ async function filterRows(rows, match, { budgetMs = 8, isCurrent, show, onError 
   const result = [];
   try {
     // Yield once before the first slice: the pressed state or loading
-    // indicator the caller just painted can only reach the screen once the
-    // main thread lets go; running the first slice synchronously would
+    // indicator the caller just rendered can only reach the screen once the
+    // main thread yields; running the first slice synchronously would
     // block that feedback behind it.
     await yieldToMain();
     if (!current()) return;
@@ -60,7 +60,8 @@ async function filterRows(rows, match, { budgetMs = 8, isCurrent, show, onError 
     if (current()) show(result);
   } catch (error) {
     // Errors from a stale task are not reported via onError, so an old
-    // query's failure cannot overwrite the new view; log separately if needed.
+    // query's failure cannot overwrite the new view; record them separately
+    // here if telemetry needs them.
     if (current()) onError(error);
   }
 }
@@ -74,14 +75,14 @@ The caller paints feedback before starting the heavy work: update the pressed st
 async function filterRows(rows, match, show) {
   const result = [];
   for (const row of rows) {
-    await Promise.resolve(); // microtasks don't yield; input still queues behind everything
+    await Promise.resolve(); // Microtasks don't yield the main thread; input still queues behind them
     if (match(row)) result.push(row);
   }
   show(result);
 }
 
 async function refresh(rows, match, show) {
-  await scheduler.yield(); // no feature detection: scheduler doesn't exist in Safari, this throws
+  await scheduler.yield(); // No feature detection: scheduler doesn't exist in Safari, so this throws
   show(rows.filter(match));
 }
 ```

@@ -26,7 +26,7 @@ This fragment only illustrates the confirmation content. Actual modal interactio
 ## Negative example
 
 ```js
-// Reporting success before the delete request completes, with undo changing only local data.
+// Success is reported before the delete request completes, and undo only changes local data.
 startDeletion(row.id);
 removeFromView(row);
 toast('Deleted', { undo: () => insertIntoView(row) });

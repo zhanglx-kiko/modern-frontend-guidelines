@@ -61,6 +61,8 @@ keywords:
     - 结果未知
     - 失败恢复
     - 并发写入
+    - 点赞撤回
+    - 失败撤回
   en:
     - optimistic update
     - rollback

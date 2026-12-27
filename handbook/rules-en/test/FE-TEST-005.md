@@ -11,8 +11,8 @@ Merely filling twice and then waiting for the final result may mean the first re
 ## Positive example
 
 ```ts
-// Test-design excerpt (not directly runnable): `search` is the search-box locator and `sent` is the recording array of a synchronous dispatch probe at the request layer;
-// network receipts are controlled separately. The clock must be installed before opening the page and before the app creates timers;
+// Test-design excerpt (not directly runnable): `search` is the search-box locator and `sent` is the array a request-layer probe pushes to synchronously on dispatch;
+// network responses are controlled separately. The clock must be installed before opening the page and before the app creates timers;
 // after install, time keeps flowing and is not paused, so pauseAt a fixed moment after goto and only then fill,
 // or the real time between fill and runFor crosses the 300ms debounce deadline and the empty-set assertion fails intermittently:
 //   await page.clock.install({ time: new Date('2026-12-27T10:00:00+08:00') });
@@ -20,12 +20,12 @@ Merely filling twice and then waiting for the final result may mean the first re
 //   await page.clock.pauseAt(new Date('2026-12-27T10:02:00+08:00'));
 // The debounce timer starts only after fill fires the input event; once paused, fill itself does not advance the clock, which is what makes the 299ms assertion hold,
 // and timing restarts from each fill (the second fill resets the debounce window).
-const search = page.getByLabel('搜索');
+const search = page.getByLabel('搜索'); // label kept verbatim: "Search"
 const sent: string[] = []; // The probe pushes the query term synchronously when the request is actually sent
-await search.fill('甲');
+await search.fill('甲'); // query term "A"
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
-await search.fill('乙');
+await search.fill('乙'); // query term "B"
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
 await page.clock.runFor(1);
@@ -35,8 +35,8 @@ expect(sent).toEqual(['乙']);
 ## Negative example
 
 ```ts
-await search.fill('甲');
-await search.fill('乙');
+await search.fill('甲'); // query term "A"
+await search.fill('乙'); // query term "B"
 await page.waitForTimeout(1000);
 expect(await results.count()).toBeGreaterThan(0);
 ```

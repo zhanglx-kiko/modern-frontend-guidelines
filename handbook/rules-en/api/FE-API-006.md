@@ -32,7 +32,7 @@ function reconcile(operationIds, receipts) {
   const counts = {};
   for (const status of result.values()) counts[status] = (counts[status] ?? 0) + 1;
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致');
+  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致'); // kept verbatim: "Reconciliation total does not match the number submitted"
   return { result, counts, contractAnomalies };
 }
 ```
@@ -40,7 +40,7 @@ function reconcile(operationIds, receipts) {
 ## Negative example
 
 ```js
-// Receipt order differs from the list, and a missing receipt is treated as failure, which may cause duplicate approval.
+// Receipts come back in a different order than the list, and a missing receipt counts as failure — an invitation to approve twice.
 const retry = visibleRows.filter((row, i) => !results[i]?.success);
 await approveAgain(retry);
 ```

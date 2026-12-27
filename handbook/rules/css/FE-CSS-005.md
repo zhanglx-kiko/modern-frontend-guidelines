@@ -61,6 +61,9 @@ keywords:
     - 弹层被裁剪
     - 定位
     - 层级
+    - 被裁掉
+    - 下拉被挡住
+    - 菜单看不见
   en:
     - stacking context
     - z-index

@@ -22,14 +22,14 @@ After an attachment is replaced, old check results may be applied to new bytes. 
 Attachment D version 3 → pending inspection (quarantined storage); show progress only
 Version 3 passes → authorized users get that version's static preview: server sets Content-Type + nosniff + CSP sandbox
 Original download → re-authorize + Content-Disposition: attachment; the short-lived URL is bound to principal/version/purpose and revocable
-Replaced by version 4 → back to pending inspection; a late version-3 receipt does not unlock the preview, and old short-lived URLs expire
+Replaced by version 4 → back to pending inspection; a late version-3 result does not unlock the preview, and old short-lived URLs are invalidated
 ```
 
 ## Negative example
 
 ```text
-File picker allows images only → upload completion is treated as trusted
-Reusing a filename that hit the previous check → embedding the original directly in the app page
+File picker allows images only → a completed upload is treated as proof the file is trusted
+Reusing a filename that matched the previous check → embedding the original directly in the app page
 ```
 
 ## Exceptions and non-applicability

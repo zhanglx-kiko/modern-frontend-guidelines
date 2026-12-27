@@ -37,7 +37,7 @@ interface RuleExplorerController {
   clearFilters(): void;
 }
 
-// 1. Detail-load failure branch: keep state.query, state.levelFilter, and state.selectedRuleId, and provide a keyboard-triggerable retry button
+// 1. Detail-load failure branch: keep state.query, state.levelFilter, and state.selectedRuleId, and provide a keyboard-operable retry button
 function renderDetailErrorPanel(
   container: HTMLElement,
   state: ExplorerState,
@@ -60,7 +60,7 @@ function renderDetailErrorPanel(
   retryBtn.type = 'button';
   retryBtn.textContent = 'Retry loading this rule';
   retryBtn.addEventListener('click', () => {
-    // Focus intent: hand focus over only if the user did not move it during the
+    // Focus intent: move focus only if the user did not move it during the
     // retry. If they deliberately moved focus or clicked elsewhere while waiting,
     // the intent is cancelled and completion must not steal it back (FE-A11Y-001).
     let focusIntent = true;
@@ -74,12 +74,12 @@ function renderDetailErrorPanel(
       .then(() => {
         if (!focusIntent) return;
         if (controller.getState().detailError === null) {
-          // Retry succeeded and the error area is gone: hand over to the
+          // Retry succeeded and the error area is gone: move focus to the
           // detail heading with tabindex="-1".
           detailHeading.focus();
         } else {
           // Retry failed again: the error area re-rendered and the old button
-          // was removed, so hand focus to the new retry button instead of
+          // was removed, so move focus to the new retry button instead of
           // letting it fall back to body with the removed button.
           const nextRetry = container.querySelector('button');
           if (nextRetry instanceof HTMLButtonElement) nextRetry.focus();
@@ -93,10 +93,11 @@ function renderDetailErrorPanel(
         document.removeEventListener('pointerdown', cancelIntent);
       });
   });
+
   container.replaceChildren(message, retryBtn);
 }
 
-// 2. Handle the empty-result branch separately: show it only when the index is healthy and filteredRules is empty, with a reset-filters entry point
+// 2. Handle the empty-result branch separately: show it only when the index is healthy and filteredRules is empty, with a way to reset the filters
 function renderEmptyFilterResult(
   container: HTMLElement,
   controller: RuleExplorerController,
@@ -110,8 +111,8 @@ function renderEmptyFilterResult(
   resetBtn.textContent = 'Clear filters and restore the list';
   resetBtn.addEventListener('click', () => {
     controller.clearFilters();
-    // Hand focus to the search box only because the user just activated this button and it disappears with the empty-result area;
-    // programmatically clearing filters must not unconditionally seize focus (see FE-A11Y-001).
+    // Move focus to the search box only because the user just activated this button and it disappears with the empty-result area;
+    // programmatically clearing filters must not steal focus unconditionally (see FE-A11Y-001).
     searchInput.focus();
   });
 

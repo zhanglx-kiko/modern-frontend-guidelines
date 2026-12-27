@@ -55,7 +55,7 @@ export function parseRuleDetail(payload: unknown, expectedId: string): RuleDetai
 
 export function useRuleDetailVue35(
   ruleId: Ref<string | null>,
-  // The default must be wrapped when called: taking globalThis.fetch bare and calling it as a plain function can throw Illegal invocation in the browser because `this` detaches from window
+  // Wrap the default fetch: calling a bare globalThis.fetch as a plain function can throw Illegal invocation in the browser, because `this` is detached from window
   fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
@@ -163,7 +163,7 @@ export function parseRuleDetailCompat(payload: unknown, expectedId: string): Rul
 
 export function useRuleDetailCompat(
   ruleId: Ref<string | null>,
-  // The default must be wrapped when called: taking globalThis.fetch bare and calling it as a plain function can throw Illegal invocation in the browser because `this` detaches from window
+  // Wrap the default fetch: calling a bare globalThis.fetch as a plain function can throw Illegal invocation in the browser, because `this` is detached from window
   fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
@@ -193,7 +193,7 @@ export function useRuleDetailCompat(
         loading.value = false;
       }, timeoutMs);
 
-      // Compliant (Lingxiao-edition engineering requirement): register onCleanup synchronously before the first await, so switching away while suspended does not leak cleanup
+      // Compliant (Lingxiao-edition engineering requirement): register onCleanup synchronously before the first await, so cleanup is not missed if the user switches away while suspended
       onCleanup(() => {
         active = false;
         clearTimeout(timer);
@@ -213,7 +213,7 @@ export function useRuleDetailCompat(
           throw new Error(`HTTP ${res.status}`);
         }
         const raw: unknown = await res.json();
-        // Compliant: after await res.json(), check `active` again and run a runtime guard over the unknown value
+        // Compliant: after await res.json(), check `active` again and validate the unknown response body at runtime
         if (!active) return;
         detail.value = parseRuleDetailCompat(raw, nextId);
       } catch (err: unknown) {
@@ -248,7 +248,7 @@ Creating `watch(sharedId, loadDetail)` inside `setTimeout` and discarding the st
 ```ts
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 
-// Violation 0: creating the watcher late and discarding its stop function, so the old watcher still fires on the shared ID after the component unmounts
+// Violation 0: creating the watcher late and discarding its stop function, so the old watcher is still triggered by the shared ID after the component unmounts
 export function scheduleUnsafeWatch(sharedId: Ref<string>, loadDetail: (id: string) => void) {
   setTimeout(() => {
     watch(sharedId, loadDetail); // The returned stop function is discarded; nothing can stop it
@@ -276,7 +276,7 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
       // Violation 2: no validity re-check after res.json(), and no runtime field/ID validation of the response body
       detail.value = await res.json();
     } finally {
-      // Violation 3: unconditionally turning off loading, so an old request finishing first prematurely closes the new request's loading indicator
+      // Violation 3: unconditionally turning off loading, so an old request finishing first turns off the new request's loading indicator too early
       loading.value = false;
     }
   });

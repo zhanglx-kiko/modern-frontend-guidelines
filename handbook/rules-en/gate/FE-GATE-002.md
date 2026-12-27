@@ -25,7 +25,7 @@ A false quality gate that "has failed but shows a green light" is more destructi
 ## Positive example
 
 ```js
-// Positive example: verify the effective config on production paths + assert exact diagnostics for positive/negative fixtures + always return a real non-zero exit code on error
+// Compliant example: verify the effective config on production paths, assert exact diagnostics for positive/negative fixtures, and exit non-zero on any failure
 // Layout in this example: the everyday lint config excludes fixtures/lint/violations/**, and the dedicated check uses the
 // includeViolations variant of the same config (createEslintConfig exported by this repository's eslint.config.mjs) for violation fixtures;
 // projects not using this layout may lint violation fixtures with the everyday config directly and drop the "everyday config must ignore" part below.
@@ -43,7 +43,7 @@ export async function runAntiFalsificationGate(
 ) {
   // `expected` comes from the fixture registry: { ruleId, severity, count, lines, requiredOptions }; never assert only that the hit count is greater than zero.
   // severity must be registered as the number 2 (messages.severity is numeric; registering 'error' always fails the exact comparison),
-  // and requiredOptions must be registered in the effective config's full form (including defaults the tool normalizes in); a partial registration false-alarms.
+  // and requiredOptions must be registered in the effective config's full form (including defaults the tool normalizes in); registering only part of it causes false failures.
   const prodEslint = new ESLint({
     overrideConfigFile: true,
     overrideConfig: createEslintConfig()
@@ -142,7 +142,7 @@ export async function runAntiFalsificationGate(
 ```
 
 ```js
-// Violation: adding production source directories to ignores or downgrading a mandatory rule to warn to get a green CI
+// Violation: adding production source directories to ignores, or downgrading a mandatory rule to warn, just to make CI pass
 export default [
   {
     ignores: ['dist/**', 'examples/**', 'src/**']

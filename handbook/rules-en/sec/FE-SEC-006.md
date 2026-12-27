@@ -14,9 +14,10 @@ Passing the order object as-is to an analytics service sends later-added fields 
 
 ```js
 function recordCheckout(consent, track, itemCount) {
-  // Consent must carry a validity window: ungranted, withdrawn, missing-expiresAt, or expired
-  // authorization must never be reported. Note that with expiresAt missing,
-  // undefined <= Date.now() is false, so an expiry comparison alone would let it through.
+  // Consent must carry an expiry: consent that was never granted, was withdrawn, lacks
+  // expiresAt, or has expired must not be sent. Note that with expiresAt missing,
+  // undefined <= Date.now() is false, so an expiry comparison alone would let
+  // consent with no expiry through.
   if (
     consent?.granted !== true ||
     !Number.isFinite(consent.expiresAt) ||

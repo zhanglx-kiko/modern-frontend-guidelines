@@ -21,16 +21,16 @@ In single-person self-testing on a development machine, a developer writes `expo
 The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). Import-alias configuration is covered by `FE-ENG-003`.
 
 ```ts
-// src/routes/rules/+page.server.ts — server-only load, isolated per request via event.locals with DTO trimming
+// src/routes/rules/+page.server.ts — server-only load, isolated per request via event.locals with DTO projection
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { listVisibleRules } from '../../lib/server/rules-service';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   // Fail explicitly on authentication failure: never silently fall back to a default tenant such as 'public' when the session is empty, masking the auth failure.
-  // Only when the business explicitly allows an anonymous public tenant, write an explicit anonymous branch here and state the basis.
+  // Only when the business explicitly allows an anonymous public tenant, write an explicit anonymous branch here and document why.
   if (!locals.session) {
-    error(401, '未登录或会话已失效');
+    error(401, '未登录或会话已失效'); // "Not signed in, or the session has expired"
   }
   const keyword = url.searchParams.get('q')?.trim() ?? '';
   const rules = await listVisibleRules({
@@ -63,7 +63,7 @@ export class RuleWorkspaceState {
   private readonly getInitialKeyword: () => string;
   private readonly getViewer: () => ViewerSummary;
   private readonly getPage: () => object;
-  // Isolated by the identity of this page's data; replace wholesale only, never turning the page object into a deep proxy.
+  // Keyed to this page data's identity and replaced wholesale only; the page object is never wrapped in a deep proxy.
   private draftOverride = $state.raw<{ readonly page: object; readonly value: string } | null>(
     null
   );
@@ -127,7 +127,7 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 
   let { data }: PageProps = $props();
 
-  // Compliant: each SSR request and client mount creates its own Context instance; getters respond live to same-route data updates
+  // Compliant: each SSR request and client mount creates its own Context instance; getters stay live across same-route data updates
   const workspace = createRuleWorkspaceContext(
     () => data.initialKeyword,
     () => data.viewer,
@@ -142,7 +142,8 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 </script>
 
 <section>
-  <p>Current user: {workspace.viewer.displayName}</p>
+  <!-- UI text kept verbatim: "Current user: …" / "Filter within the loaded results" / "Restore the route's default filters" / "Matching results: N" -->
+  <p>当前用户：{workspace.viewer.displayName}</p>
   <label>在已载入结果中筛选<input type="search" bind:value={workspace.keyword} /></label>
   <button type="button" onclick={() => workspace.resetDraft()}>恢复路由默认筛选</button>
   <p>匹配结果：{visibleRules.length} 条</p>

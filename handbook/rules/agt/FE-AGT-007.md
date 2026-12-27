@@ -52,6 +52,7 @@ keywords:
     - 删除旧版兼容
     - 破坏性调整
     - 数据可舍弃
+    - 还没上线删兼容
   en:
     - not yet in production
     - current baseline only

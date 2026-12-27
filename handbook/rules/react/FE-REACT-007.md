@@ -35,20 +35,20 @@ sources:
     boundary: 'exhaustive-deps 只能检查依赖是否齐全，无法判断清理函数是否真正取消了外部订阅或阻止了过期响应写回。'
   - key: lx-engineering-policy
     basis: '凌霄版将“依赖数组完整诚实 + 对称清理”定为强制级：缺失即陈旧闭包或泄漏，不是风格取舍；Effect 动机限定（只同步外部系统）为推荐级，见 FE-REACT-003。'
-    boundary: '本仓 exhaustive-deps 以 warn 运行不拦 CI，靠评审清零告警；下游要当硬门禁应升为 error。'
+    boundary: '本仓 exhaustive-deps 以 error 运行拦 CI，与本条【强制】等级对齐；它仍只能查依赖齐全与否，清理对称性靠评审与测试。'
 verification:
   methods:
     - static
     - browser
     - manual
   coverage: partial
-  coverageSummary: '根仓 eslint.config.mjs 已启用 eslint-plugin-react-hooks 7.1.1 的 react-hooks/exhaustive-deps（warn，CI 不拦，靠评审清零告警），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；异步清理的乱序保护仍须结合浏览器验证与人工评审核验。'
+  coverageSummary: '根仓 eslint.config.mjs 已启用 eslint-plugin-react-hooks 7.1.1 的 react-hooks/exhaustive-deps（error，拦 CI，与本条【强制】等级对齐），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；异步清理的乱序保护仍须结合浏览器验证与人工评审核验。'
   checkers:
     - tool: eslint-plugin-react-hooks
       ruleKey: react-hooks/exhaustive-deps
       configRef: eslint.config.mjs
-      optionsSummary: "'warn'（本仓不拦 CI、靠评审清零；下游硬门禁应升 error，覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
-      severity: warn
+      optionsSummary: "'error'（拦 CI，与本条【强制】等级对齐，覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）"
+      severity: error
       requireTypeInfo: false
       targetScopes:
         - react-tsx
@@ -69,6 +69,7 @@ exceptions:
   summary: '在已有成熟数据请求框架或明确需要与外部命令式库桥接时，可将 Effect 封装在专用自定义 Hook 或数据层，但仍须遵守完整依赖与对称清理原则。'
   conditions:
     - '需要按浏览器渲染后的真实几何尺寸（getBoundingClientRect）同步测布局、避免闪烁时，可使用 useLayoutEffect 替代 useEffect，并同样提供清理函数与完整依赖'
+    - '与外部命令式库或成熟数据层桥接的 Effect 可封装进专用自定义 Hook，组件只消费 Hook 的返回值；封装不豁免完整依赖与对称清理，Hook 内部照样受本条约束'
   approvalAndVerification: '封装外部库或复杂同步的自定义 Hook 须在 StrictMode 下通过单元或浏览器测试验证卸载与参数快速切换时的清理完整性。'
 relatedRules:
   - FE-REACT-003
@@ -76,6 +77,7 @@ relatedRules:
   - FE-PERF-003
   - FE-REACT-001
   - FE-REACT-002
+  - FE-SSR-008
 keywords:
   zh:
     - useEffect依赖
@@ -166,6 +168,7 @@ function Detail({ ruleId }: { ruleId: string }) {
 非响应式逻辑抽为 Effect Event 的写法（React 19.2+；`createConnection` / `showToast` 为节选的外部系统与提示函数）：`theme` 只在连接成功时读最新值，不进依赖，切换主题不会重连；`roomId` 是响应式依赖，变化时清理并重连。
 
 ```tsx
+// createConnection / showToast 是外部依赖示意，节选自真实工程时替换为实际实现
 import { useEffect, useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
@@ -212,9 +215,10 @@ export function BadEffectPanel({ ruleId }: { ruleId: string }) {
 ## 例外与不适用条件
 
 - **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`，但仍须遵守完整依赖与清理要求，并注意 SSR 环境不执行 `useLayoutEffect`、服务端渲染时 React 会给出警告，且水合首帧布局可能跳动，须给服务端首帧一个可接受的占位（水合确定性见 `FE-SSR-008`）。
+- **专用自定义 Hook 封装**：跟外部命令式库或数据层打交道的 Effect，可以收进一个专用自定义 Hook，组件只拿返回值。封装只是把代码挪个地方，完整依赖和对称清理在 Hook 里面照样要做到，不能借封装把义务藏起来。
 - **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`；手写的 Effect 仍受本条约束。
 
 ## 检查方式与覆盖边界
 
-- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'warn'`，并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。warn 意味着 CI 不拦：本仓靠评审清零告警，下游若要把依赖完整性当硬门禁，应升为 `error`，不要以为 warn 等于可忽略。
+- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'error'`，并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。`error` 意味着缺依赖直接拦 CI，与本条【强制】等级对齐；确属误报时改写法重构，不要用 `eslint-disable` 屏蔽。
 - **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查（StrictMode 挂载-清理-重挂载无重复监听、参数快速切换无过期覆盖）。

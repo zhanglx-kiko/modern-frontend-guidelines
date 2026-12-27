@@ -71,6 +71,8 @@ keywords:
     - takeUntilDestroyed
     - 依赖注入上下文
     - 订阅泄漏防护
+    - 没退订
+    - 订阅没取消
   en:
     - DestroyRef
     - takeUntilDestroyed

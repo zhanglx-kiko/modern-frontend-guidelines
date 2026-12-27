@@ -21,7 +21,7 @@ import { readQueue } from './queue.server';
 
 export const load: PageServerLoad = async ({ depends, locals }) => {
   depends('orders:queue');
-  // Pass only the minimal identity fields, never the whole locals object (with FE-SSR-001/004)
+  // Pass only the minimal identity fields, never the whole locals object (see FE-SSR-001/004)
   return { queue: await readQueue({ tenantId: locals.tenantId, userId: locals.userId }) };
 };
 ```
@@ -42,7 +42,7 @@ export function refreshQueue() {
 The current page declares only `depends('orders:queue')`; refreshing the detail identifier does not hit the queue, and the list stays on old data:
 
 ```ts
-// Violation: the invalidation identifier does not match the one registered with depends in load, so the queue never re-runs
+// Violation: the invalidation identifier does not match the one registered with depends in load, so the queue load never re-runs
 await invalidate('orders:detail');
 // Compliant counterpart: await invalidate('orders:queue');
 ```

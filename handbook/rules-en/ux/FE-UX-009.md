@@ -19,7 +19,7 @@ A user scrolls to order 80 in a list, opens the detail to check one thing, goes 
 // SPA-managed restoration: save the document scroll position per entry, restore after render
 const positions = new Map<string, number>();
 
-export function installScrollRestoration(entryKey: () => string) {
+export function installScrollRestoration(entryKey: () => string, showRestoreEntry: () => void) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let current = entryKey();
 
@@ -36,12 +36,19 @@ export function installScrollRestoration(entryKey: () => string) {
       if (target) target.scrollIntoView();
       else window.scrollTo(0, 0);
     },
-    // Call after back/forward renders: restore once tall enough, else stay at the top
+    // Call after back/forward renders: restore only once the content is tall
+    // enough; if it is not, stay at the top and surface a reachable entry point
+    // (such as "back to where you were") instead of clamping halfway or retrying
     enterRestored() {
       current = entryKey();
       const y = positions.get(current) ?? 0;
       const max = document.documentElement.scrollHeight - innerHeight;
-      window.scrollTo(0, Math.min(y, Math.max(max, 0)));
+      if (max < y) {
+        window.scrollTo(0, 0);
+        showRestoreEntry();
+        return;
+      }
+      window.scrollTo(0, y);
     }
   };
 }
@@ -50,11 +57,11 @@ export function installScrollRestoration(entryKey: () => string) {
 ## Negative example
 
 ```ts
-// Violation 1: automatic restoration off, nothing restored — back always lands at the top
+// Violation 1: automatic restoration is off and nothing replaces it, so going back always lands at the top
 history.scrollRestoration = 'manual';
 
 // Violation 2: positions keyed by URL overwrite each other on repeat visits, and the
-// restore runs before data arrives, so insufficient height clamps it to the top
+// restoring before the data arrives lets the browser clamp the scroll position to the top
 const byUrl = new Map<string, number>();
 addEventListener('popstate', () => window.scrollTo(0, byUrl.get(location.href) ?? 0));
 ```

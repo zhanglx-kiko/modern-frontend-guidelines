@@ -11,7 +11,7 @@ After moving a computation into a microtask, the main thread may still process a
 ## Positive example
 
 ```js
-// yieldToHost reference implementation: prefer scheduler.yield (probe first; see FE-PERF-001), falling back to setTimeout to enter the next task
+// yieldToHost reference implementation: prefer scheduler.yield (probe first; see FE-PERF-001), or fall back to setTimeout, which defers to the next task
 function yieldToHost() {
   if (typeof globalThis.scheduler?.yield === 'function') {
     return globalThis.scheduler.yield();
@@ -33,7 +33,7 @@ async function buildPreview(rows, isCurrent, formatRow, show, onError) {
     }
     if (isCurrent()) show(result);
   } catch (error) {
-    // Errors from formatRow and show both need an exit, never an unhandled
+    // Errors from formatRow and show must both surface, never become an unhandled
     // rejection (same rule as FE-PERF-006).
     if (isCurrent()) onError(error);
   }

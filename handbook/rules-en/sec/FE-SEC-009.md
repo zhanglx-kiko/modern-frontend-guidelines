@@ -4,7 +4,7 @@ The Node side of this rule covers only BFF/server-route code shipped with the fr
 
 1. **Mandatory redaction in front-end logs, error reporting, and diagnostic output**:
    - Browser console logs, global exception-monitoring telemetry, network-interceptor diagnostic logs, and test export artifacts **must never output or report `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization`, private API Keys, passwords, one-time token plaintext, or full URL query strings containing credentials**;
-   - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). Split by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
+   - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). If you really need the header shape for debugging, use an allowlist: only explicitly allowed header names keep their values, everything else becomes `[REDACTED]` — a blocklist sooner or later misses credential headers nobody listed, like `x-api-key` or `x-auth-token`. Split by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
 
 **Failure evidence also has data boundaries.** For form failures, record only allowed error codes, field names, and publicly shareable trace identifiers. Directly copying request bodies, signed download addresses, whole exceptions, or preview screenshots may carry input content into tickets and persistent logs.
 
@@ -15,17 +15,20 @@ When wrapping request error reporting, serializing the whole `Request` / `header
 ## Positive example
 
 ```ts
-// Log only permitted actions and status codes; do not copy request headers, raw errors, or response bodies.
+// Record only allowed actions and status codes; do not copy request headers, raw errors, or response bodies.
 export function checkoutDiagnostic(response: Response) {
   return { action: 'createCheckout', status: response.status };
 }
 
-// When the header shape is needed for debugging, redact item by item before output.
-const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'set-cookie', 'proxy-authorization']);
+// When you need the header structure for debugging, use an allowlist: only
+// explicitly allowed headers keep their values, everything else is [REDACTED].
+// A blocklist sooner or later misses credential headers like x-api-key or
+// x-auth-token that nobody thought to list; an allowlist cannot.
+const ALLOWED_HEADERS = new Set(['content-type', 'accept', 'cache-control']);
 export function redactedHeaders(headers: Headers): Record<string, string> {
   const out: Record<string, string> = {};
   headers.forEach((value, name) => {
-    out[name] = SENSITIVE_HEADERS.has(name.toLowerCase()) ? '[REDACTED]' : value;
+    out[name] = ALLOWED_HEADERS.has(name.toLowerCase()) ? value : '[REDACTED]';
   });
   return out;
 }

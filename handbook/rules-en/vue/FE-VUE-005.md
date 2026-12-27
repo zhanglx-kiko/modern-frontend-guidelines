@@ -30,26 +30,26 @@ onActivated(() => {
   };
   measure();
   window.addEventListener('resize', measure, { signal: events.signal });
-  // The async batch carries its generation: a result arriving after deactivation is checked at the commit point, and the old batch does not write back
+  // The async batch carries its generation: a result arriving after deactivation is checked at the commit point, and a stale batch never writes its result back
   props
     .loadWidth()
     .then((loaded) => {
       if (current === generation) width.value = loaded;
     })
     .catch(() => {
-      // A failed refresh keeps the current width; error presentation is the caller's agreement, not a silent state change here
+      // A failed refresh keeps the current width; how the error is surfaced is up to the caller; do not silently change state here
     });
 });
 
 onDeactivated(() => {
-  generation += 1; // invalidate the in-flight batch; reactivation must not accept its late result just because the page is active again
+  generation += 1; // Invalidate the in-flight batch; reactivation must not accept its late result just because the page is active again
   events?.abort();
   events = undefined;
 });
 </script>
 
 <template>
-  <p>Viewport width {{ width ?? 'measuring' }}</p>
+  <p>Viewport width {{ width ?? 'not measured yet' }}</p>
 </template>
 ```
 

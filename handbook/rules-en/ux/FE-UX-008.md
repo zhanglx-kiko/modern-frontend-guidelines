@@ -23,11 +23,11 @@ The example below only decides the status prompt for a read-only list. `next` is
 function describeList(state, reportUnknown = () => {}) {
   if (state.kind === 'idle') return 'Choose a billing period';
   if (state.kind === 'loading') return 'Loading bills…';
-  // Fall back when publicMessage is missing or empty; never show undefined
+  // Fall back when publicMessage is missing or empty; never show the user `undefined`
   if (state.kind === 'error')
     return state.publicMessage?.trim() ? state.publicMessage : 'Loading failed; please retry';
   if (state.kind !== 'loaded') {
-    reportUnknown(state.kind); // degraded notice plus reporting (caller injects and dedupes); never throw while rendering
+    reportUnknown(state.kind); // show a fallback message and report it (injected by the caller, deduplicated); never throw while rendering
     return 'Status cannot be confirmed right now; please retry';
   }
   if (state.rows.length) return 'Showing ' + state.rows.length + ' on this page';
@@ -36,7 +36,7 @@ function describeList(state, reportUnknown = () => {}) {
   return state.filtered ? 'No bills match the current filters' : 'No bills yet this period';
 }
 
-// Minimal mounting: copy goes into the role="status" region, and failure also offers a recovery action
+// Minimal mounting: the message goes into the role="status" region, and failure also offers a recovery action
 function renderListStatus(output, retryButton, state, reportUnknown) {
   output.textContent = describeList(state, reportUnknown);
   retryButton.hidden = state.kind !== 'error';

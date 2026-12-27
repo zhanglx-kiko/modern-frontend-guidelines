@@ -13,7 +13,7 @@
 
 ```js
 export function classifyPanelIds(panelIds) {
-  // eqeqeq smart permits the explicit null check value == null; all ordinary comparisons use === / !==
+  // The smart eqeqeq option permits the explicit null check value == null; every other comparison uses === / !==
   if (panelIds == null || panelIds.length === 0) {
     return 'empty';
   }

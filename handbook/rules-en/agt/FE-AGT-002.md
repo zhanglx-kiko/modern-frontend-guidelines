@@ -37,14 +37,14 @@ If an AI agent skips the environment check and generates code directly from a "c
 ```
 
 ```css
-/* Positive example: directly reuse the project's existing semantic design variables, keeping visuals, focus outline, and theme consistent */
+/* Positive example: reuse the project's existing semantic design tokens, so visuals, focus outline, and theme stay consistent */
 .rule-reset-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   padding: var(--space-md);
-  /* No hard-coded fallback value: a missing token should surface as a problem rather than being masked by a fallback color */
+  /* No hard-coded fallback: a missing token should fail visibly, not be papered over by a fallback color */
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -55,9 +55,9 @@ If an AI agent skips the environment check and generates code directly from a "c
 ## Negative example
 
 ```ts
-// Violation: without checking that the target project is native TS + an existing CSS variable system, arbitrarily introducing new dependencies, hard-coding a parallel palette, and bypassing the project's existing wrappers
-import axios from 'axios'; // The original repository does not use axios, yet a dependency is added unilaterally
-import 'bootstrap/dist/css/bootstrap.min.css'; // Introducing a second style library conflicting with the original design system
+// Violation: never checked that the target project is plain TS with an existing CSS-variable system — brings in new dependencies, hard-codes a parallel palette, and bypasses the project's own wrappers
+import axios from 'axios'; // the repo doesn't use axios; added anyway, unasked
+import 'bootstrap/dist/css/bootstrap.min.css'; // a second CSS library that fights the existing design system
 
 export async function loadRules(): Promise<unknown> {
   const res = await axios.get('/index.json');
@@ -65,7 +65,7 @@ export async function loadRules(): Promise<unknown> {
 }
 
 export function renderCard(title: string): string {
-  // Hard-coding parallel color values and fonts, ignoring the original theme CSS variables and existing button components
+  // Hard-coded parallel colors and fonts, ignoring the theme variables and the existing button component
   return `<div style="background:#1e293b;color:#f8fafc;padding:19px;border-radius:14px">${title}</div>`;
 }
 ```

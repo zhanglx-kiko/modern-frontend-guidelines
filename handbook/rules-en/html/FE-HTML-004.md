@@ -19,7 +19,7 @@ Calling a download icon a "blue arrow" does not explain what happens on activati
 <video controls src="/training.mp4">
   <track kind="captions" src="/training.zh.vtt" srclang="zh" label="Simplified Chinese" default />
 </video>
-<!-- The text version covers the on-screen steps captions cannot convey -->
+<!-- The transcript includes the on-screen steps, supplying visual information captions alone cannot convey -->
 <p><a href="/training-transcript">Training video transcript (including on-screen steps)</a></p>
 ```
 
@@ -28,7 +28,7 @@ Calling a download icon a "blue arrow" does not explain what happens on activati
 ```html
 <a href="/report/7"><img src="/icons/report.svg" alt="" /></a>
 <img src="/charts/q3.svg" alt="q3.svg" />
-<!-- This clip contains spoken instructions with no synchronized captions -->
+<!-- This clip is a walkthrough, but it has no synchronized captions -->
 <video controls src="/training.mp4"></video>
 ```
 

@@ -63,6 +63,8 @@ keywords:
     - 开放重定向
     - 外链
     - 白名单
+    - 外站地址
+    - 被带走
   en:
     - return URL
     - open redirect

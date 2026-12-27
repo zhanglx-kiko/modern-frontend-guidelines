@@ -28,7 +28,7 @@ In an ordinary business form, however, once a developer forgets to write `type="
   <label for="rule-query">Search rules</label>
   <input id="rule-query" name="query" type="search" />
 
-  <!-- The main submit action explicitly declares submit -->
+  <!-- The primary submit button declares type="submit" explicitly -->
   <button type="submit">Search</button>
 
   <!-- Clearing and filter toggles are non-submit actions and must declare type="button" -->

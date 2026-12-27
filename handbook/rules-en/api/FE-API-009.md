@@ -59,7 +59,7 @@ async function flushOutbox(deps: {
   remaining: number; // entries still queued after this flush; 0 when drained
 }> {
   const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);
-  const blocked = new Set<string>(); // aggregates whose head is unconfirmed; later entries must not overtake
+  const blocked = new Set<string>(); // aggregates with an earlier entry still unconfirmed; later entries must not overtake it
   let remaining = 0;
   let retryLater = false;
   for (let i = 0; i < entries.length; i += 1) {
@@ -95,11 +95,11 @@ async function flushOutbox(deps: {
         continue;
       }
       if (verdict === 'undecided') {
-        blocked.add(entry.aggregateId); // reconcile again next time; don't guess, and don't let later entries overtake
+        blocked.add(entry.aggregateId); // leave it for the next reconciliation; don't guess, and don't let later entries overtake
         remaining += 1;
         continue;
       }
-      // 'absent' with an idempotency contract in place: resend under the same opId
+      // 'absent' with an idempotency contract in place: back to queued, resent under the same opId
       entry.state = 'queued';
     }
     if (entry.attempts >= deps.maxAttempts) {
@@ -172,7 +172,7 @@ window.addEventListener('online', async () => {
     // no operation ID, no reconciliation: a lost receipt means a duplicate record
     await fetch('/api/inspections', { method: 'POST', body: JSON.stringify(item) });
   }
-  showToast('All saved'); // nobody checked whether anything actually landed
+  showToast('全部保存成功'); // "All saved" — yet nobody checked whether anything actually landed
 });
 ```
 

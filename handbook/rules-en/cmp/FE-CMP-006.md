@@ -12,7 +12,7 @@ Items A and B are renamed at the same time; B succeeds first and A is then rejec
 
 ```ts
 // Each row has only one pending operation, and the caller has already verified the row identity.
-// Fixed premise for confirmedName: it is always the server-confirmed value; the optimistic value exists only in `pending`
+// Invariant for confirmedName: it always holds the server-confirmed value; the optimistic value lives only in `pending`
 type Row = {
   confirmedName: string;
   pending?: { op: string; name: string; unknown: boolean };
@@ -20,7 +20,7 @@ type Row = {
 type Result = { state: 'confirmed'; name: string } | { state: 'denied' | 'unknown' };
 
 // Optimistic display = confirmed value overlaid with the pending intent; the UI reads this derived value, not confirmedName directly.
-// `unknown` must be exposed to the UI as a being-verified mark; returning only the name would present an unknown result as confirmed
+// `unknown` must reach the UI as a "still verifying" state; returning just the name would dress an unknown outcome up as confirmed
 export function displayState(row: Row): { name: string; pending: boolean; unknown: boolean } {
   return {
     name: row.pending ? row.pending.name : row.confirmedName,
@@ -29,7 +29,7 @@ export function displayState(row: Row): { name: string; pending: boolean; unknow
   };
 }
 
-// Settling a receipt returns a discriminated outcome: a late or crossed receipt whose op does not match is explicitly marked ignored for diagnosis, not silently dropped
+// Settling a receipt returns a discriminated outcome: a late or mismatched receipt (wrong op) is explicitly marked ignored for diagnosis, not silently dropped
 export type SettleOutcome =
   | { readonly kind: 'applied'; readonly row: Row }
   | { readonly kind: 'ignored'; readonly row: Row; readonly reason: 'no-pending' | 'op-mismatch' };
@@ -47,7 +47,7 @@ export function settle(row: Row, op: string, result: Result): SettleOutcome {
   return { kind: 'applied', row: { ...row, pending: { ...row.pending, unknown: true } } };
 }
 
-// Minimal rule for reapplying under concurrency: only when the target field was not changed by the new confirmed value and the intent is still based on the current confirmed version
+// When may a pending intent be reapplied after a concurrent update? Only if the new confirmed value didn't touch the target field and the intent is still based on the current confirmed version
 export function canReapply(
   intent: { readonly targetField: string; readonly baseVersion: number },
   current: { readonly version: number; readonly changedFields: ReadonlySet<string> }

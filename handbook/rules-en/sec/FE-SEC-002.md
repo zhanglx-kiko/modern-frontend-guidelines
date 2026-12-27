@@ -18,13 +18,13 @@ Front-end code runs in end-user browsers outside the developer's physical contro
 This demonstrates only same-origin transport and public-configuration reading. The API prefix comes from controlled deployment, and the server validates origin, session, and object permissions per `FE-SEC-004`. Callers handle duplicate prevention, deadlines, and unknown results per `FE-API-002`.
 
 ```ts
-// 1. The client reads only explicitly public, non-sensitive configuration and calls backend capabilities that need private secrets through same-origin BFF routes
+// 1. The client reads only explicitly public, non-sensitive configuration, and reaches backend services that need private secrets through same-origin BFF routes
 const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
-// The prefix may only be a registered in-site API base: parse it against the current origin first,
-// then validate. Bypass shapes — backslash (/\host), protocol-relative (//host), embedded
-// tab/newline — all resolve to a foreign origin, and path traversal (/api/../admin) no longer
-// resolves to a registered base; reject them all so the credentials:'same-origin' expectation
-// cannot be silently changed.
+// The prefix may only be a registered same-site API base: parse it against the current origin first,
+// then validate. Bypass forms — backslash (/\host), protocol-relative (//host), embedded
+// tab/newline — all resolve cross-origin, and path traversal (/api/../admin) no longer
+// resolves to a registered base; reject them all so credentials:'same-origin' cannot be
+// silently undermined.
 const REGISTERED_API_BASES = new Set(['/api']);
 function normalizeApiBase(raw: string): string {
   let parsed: URL;
@@ -59,7 +59,7 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
 ```
 
 ```ts
-// 2. Clearly isolate client-public configuration: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
+// 2. Keep client-public configuration clearly separate: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
 export interface PublicRuntimeConfig {
   readonly apiBaseUrl: string;
   readonly appEnv: 'development' | 'staging' | 'production';

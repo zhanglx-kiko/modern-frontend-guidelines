@@ -39,7 +39,7 @@ const {
   () => `rule-detail-${ruleId.value}`,
   async (_app, { signal }) => {
     const id = ruleId.value;
-    if (!id) throw new Error('编号无效');
+    if (!id) throw new Error('编号无效'); // "Invalid ID"
     const raw: unknown = await $fetch(`/api/rules/${id}`, { signal, retry: 0 });
     if (
       typeof raw !== 'object' ||
@@ -53,7 +53,7 @@ const {
       !('summary' in raw) ||
       typeof raw.summary !== 'string'
     ) {
-      throw new Error('详情与目标不匹配或字段无效');
+      throw new Error('详情与目标不匹配或字段无效'); // "Detail does not match the target, or fields are invalid"
     }
     return { id, title: raw.title, summary: raw.summary };
   },
@@ -63,6 +63,7 @@ const {
 
 <template>
   <article>
+    <!-- UI text kept verbatim: "Invalid ID; return to the rule catalog" / "Loading rule…" / "Failed to load the detail; please retry"; button: 重试 "Retry" / 刷新 "Refresh" -->
     <p v-if="!ruleId" role="alert">编号无效，请返回规则目录。</p>
     <p v-else-if="status === 'pending'" role="status">正在加载规则…</p>
     <p v-else-if="error || !rule || rule.id !== ruleId" role="alert">详情加载失败，请重试。</p>
@@ -122,10 +123,10 @@ import { ref } from 'vue';
 
 const route = useRoute();
 
-// Violation 1: calling $fetch bare at the top level of a universal-rendering setup — once on the server and again during browser hydration (double fetching)
+// Violation 1: a bare $fetch call at the top level of a universal-rendering setup — once on the server and again during browser hydration (double fetching)
 const rule = await $fetch<{ id: string; title: string }>(`/api/rules/${String(route.params.id)}`);
 
-// Violation 2: when the same component is reused, neither changing the key nor watching/refreshing; after routing to B it may still show A's related items.
+// Violation 2: when the same component is reused, the key never changes and nothing watches or refreshes, so after routing to B it may still show A's related items.
 const { data: related } = await useAsyncData('related-rules', () =>
   $fetch(`/api/rules/${String(route.params.id)}/related`)
 );
@@ -144,6 +145,7 @@ async function handleSubmitBad(): Promise<void> {
   <section>
     <h1>{{ rule.title }}</h1>
     <p>{{ related }}</p>
+    <!-- 收藏 "Bookmark" -->
     <button type="button" :disabled="submitting" @click="handleSubmitBad">收藏</button>
   </section>
 </template>

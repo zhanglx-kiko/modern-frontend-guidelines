@@ -38,8 +38,8 @@ Common violation consequences include:
 }
 
 /* @supports only proves the container-type declaration parses; it is a proxy
-   probe. Engines supporting the property usually shipped @container in the
-   same batch, but this does not prove the query condition itself evaluates.
+   probe. Engines that support the property usually support @container too,
+   but this does not prove the query condition itself can be evaluated.
    If a target engine supports only one of the two, test that version or probe
    in JS instead; without support, the .card-grid base layout above still works. */
 @supports (container-type: inline-size) {
@@ -61,7 +61,7 @@ export interface TimeoutSignalHandle {
 }
 
 /**
- * Runtime feature detection: prefer native AbortSignal.timeout, falling back smoothly to AbortController + setTimeout when unsupported.
+ * Runtime feature detection: prefer native AbortSignal.timeout, falling back gracefully to AbortController + setTimeout when unsupported.
  */
 export function createTimeoutSignal(timeoutMs: number): TimeoutSignalHandle {
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {

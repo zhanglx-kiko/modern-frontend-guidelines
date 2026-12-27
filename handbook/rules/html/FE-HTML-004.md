@@ -107,6 +107,8 @@ keywords:
     - 图表
     - 视频字幕
     - 音频文字稿
+    - 替代文字
+    - 读屏读不出
   en:
     - alt text
     - decorative image

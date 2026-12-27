@@ -21,13 +21,13 @@ function toPatch(id: string, note: NoteEdit) {
   return { id, note: note.kind === 'clear' ? null : note.text };
 }
 
-// Money is submitted as integer minor units (cents), display format separate from submitted value; zero is a valid value, do not fall back with ||
+// Submit money as integer minor units (cents), kept separate from display formatting; zero is a real value — no || fallback
 function toAmountPatch(id: string, amountCents: number) {
-  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围');
+  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围'); // kept verbatim: "Amount is outside the safe-integer range"
   return { id, amountCents };
 }
 
-// An unknown enum is only shown as unrecognized; actions depending on that status are not opened
+// An unknown enum value is shown as unrecognized only; anything that depends on that status stays disabled
 const KNOWN_STATES = new Set(['open', 'paid', 'closed']);
 function canApprove(state: string): boolean {
   return KNOWN_STATES.has(state) && state === 'open';
@@ -40,7 +40,7 @@ function canApprove(state: string): boolean {
 const id = String(JSON.parse('{"id":9007199254740993}').id);
 // After binary double-precision parsing this yields "9007199254740992".
 const patch = { id, note: draft.note || '', amount: draft.amount || previous.amount };
-const canApprove = state !== 'closed'; // An unrecognized new status is also let through
+const canApprove = state !== 'closed'; // an unrecognized new status slips through too
 ```
 
 ## Exceptions and non-applicability

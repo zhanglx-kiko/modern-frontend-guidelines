@@ -22,7 +22,13 @@
 ## Positive example
 
 ```yaml
-# Illustration of an honest coverage declaration in the single source of truth for rules (handbook/rules/<domain>/<ID>.md)
+# Example of an honest coverage declaration from the rules' single source of truth (handbook/rules/<domain>/<ID>.md)
+# coverageSummary below is kept verbatim from the Chinese original; it says typescript-eslint statically catches
+# unhandled floating Promises (including void cases) but cannot tell whether an empty catch in a business
+# callback is justified or whether an async error gives the user a recoverable path, so coverage is honestly
+# marked partial with manual review points; listing only two files in targetPaths is a path-limited example
+# registration, the real scope follows targetScopes, and that limitation must be stated in coverageSummary so
+# readers do not assume all of app-ts is covered.
 verification:
   methods:
     - static
@@ -69,7 +75,7 @@ export interface DerivedCheckerMapping {
 }
 
 // Preserve every key field when deriving; never drop configRef/optionsSummary/severity/targetScopes/fixtures and leave downstream code to guess —
-// without optionsSummary, downstream code cannot know the required options and cannot connect to FE-GATE-002's options probe
+// without optionsSummary, downstream code cannot know the required options or line up with FE-GATE-002's options probe
 export function extractCheckerMappings(
   rules: readonly {
     id: string;

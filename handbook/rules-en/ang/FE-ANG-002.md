@@ -23,6 +23,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, interval, type Subscription } from 'rxjs';
 import { throttleTime } from 'rxjs/operators';
 
+// Template text kept verbatim: "Container width: Npx" / "Heartbeat count: N" / "Stop polling" / "Start polling"
 @Component({
   selector: 'app-metrics-ticker',
   template: `
@@ -44,7 +45,7 @@ export class MetricsTickerComponent {
   protected readonly polling = signal<Subscription | null>(null);
 
   public constructor() {
-    // Compliance 1: calling no-argument takeUntilDestroyed() directly in an injection context
+    // Compliant 1: call takeUntilDestroyed() with no argument, directly in an injection context
     if (typeof window !== 'undefined') {
       fromEvent(window, 'resize')
         .pipe(throttleTime(150), takeUntilDestroyed())
@@ -53,7 +54,7 @@ export class MetricsTickerComponent {
         });
     }
 
-    // Compliance 2: non-RxJS external observers are precisely released via DestroyRef.onDestroy
+    // Compliant 2: release non-RxJS observers explicitly via DestroyRef.onDestroy
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver((entries) => {
         const entry = entries[0];
@@ -70,7 +71,7 @@ export class MetricsTickerComponent {
 
   public startPolling(): void {
     if (this.polling() || this.destroyRef.destroyed) return;
-    // Compliance 3: the event method is outside an injection context, so explicitly pass the pre-injected this.destroyRef
+    // Compliant 3: this event handler runs outside an injection context, so pass the pre-injected this.destroyRef explicitly
     const subscription = interval(5000)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.ticks.update((count) => count + 1));
@@ -101,14 +102,14 @@ export class LeakingTickerComponent implements OnInit {
   public readonly ticks = signal(0);
 
   public ngOnInit(): void {
-    // Violation 1: no cancellation logic bound; after component destruction the interval subscription leaks permanently and keeps triggering callbacks
+    // Violation 1: nothing cancels it — after the component is destroyed the interval subscription leaks for good and keeps firing
     interval(1000).subscribe((count) => {
       this.ticks.set(count);
     });
   }
 
   public startBroken(): void {
-    // Violation 2: calling no-argument takeUntilDestroyed() in a non-injection context (an ordinary event method), throwing NG0203 at runtime
+    // Violation 2: no-argument takeUntilDestroyed() outside an injection context (a plain event handler) throws NG0203 at runtime
     interval(2000)
       .pipe(takeUntilDestroyed())
       .subscribe((count) => {

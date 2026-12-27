@@ -22,7 +22,7 @@ export async function refreshRuleAndReturn(
   loadDetail: (id: string) => Promise<string>,
   id: string
 ): Promise<string> {
-  // Valid approach 1: await and propagate to the upper boundary
+  // Valid approach 1: await it and let failures propagate to the caller's boundary
   const detail = await loadDetail(id);
   return detail;
 }
@@ -46,8 +46,8 @@ export function triggerRuleLoadInEvent(
     }
   };
   run().catch(() => {
-    // run already absorbs every failure internally; this is only a last line of defense against unhandled rejections;
-    // do not copy this empty-catch shape to a chain tail that has not absorbed everything — that only swallows errors
+    // run already handles every failure internally; this is only a last line of defense against unhandled rejections;
+    // do not copy this empty-catch shape onto a chain whose failures are not all handled — that only swallows errors
   });
 }
 
@@ -55,7 +55,7 @@ export function forwardRuleLoad(
   loadDetail: (id: string) => Promise<string>,
   id: string
 ): Promise<string> {
-  // Valid approach 3: return directly for the caller to handle
+  // Valid approach 3: return it and let the caller handle failures
   return loadDetail(id);
 }
 ```
@@ -67,7 +67,7 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
   // Violation 1: a floating Promise, neither awaited/returned nor given error handling
   loadDetail(id);
 
-  // Violation 2: discarding with void alone cannot capture runtime rejections (ignoreVoid: false rejects this pattern)
+  // Violation 2: discarding with void alone leaves runtime rejections unhandled (ignoreVoid: false rejects this pattern)
   void loadDetail(id);
 }
 ```

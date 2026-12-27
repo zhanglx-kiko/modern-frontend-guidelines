@@ -2,7 +2,7 @@
 id: FE-JS-009
 titleZh: 按业务语义选择 Promise 并发组合并显式处理每项拒绝
 titleEn: Choose Promise concurrency combinators by business semantics and handle every rejection explicitly
-summaryEn: 'Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.'
+summaryEn: 'Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable. Never pass an async executor to new Promise.'
 level: 强制
 chapter: '04'
 domain: JS
@@ -89,6 +89,7 @@ keywords:
     - Promise.allSettled
     - 并发拒绝处理
     - 部分成功
+    - 并发请求一个失败
   en:
     - promise concurrency
     - promise all
@@ -103,6 +104,7 @@ keywords:
    - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；
    - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；
    - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。
+   - **禁止 `new Promise(async (resolve, reject) => { ... })`**：`async` executor 里抛的错没人接，外层这个 Promise 还可能永远不 settle。需要异步逻辑就直接写 `async` 函数返回它；真要用 executor，就写普通函数，并把内部 Promise 的拒绝接到 `reject` 上。
 
 **按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。
 

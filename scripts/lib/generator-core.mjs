@@ -647,7 +647,11 @@ function renderGateMatrix(details, data) {
     const checkers =
       detail.verification.checkers.length > 0
         ? detail.verification.checkers
-            .map((c) => escapeMarkdownTableCell(`${c.tool}: \`${c.ruleKey}\` (${c.configRef})`))
+            .map((c) =>
+              escapeMarkdownTableCell(
+                `${c.tool}: \`${c.ruleKey}\` (${c.severity ?? 'error'}) (${c.configRef})`
+              )
+            )
             .join('<br>')
         : '无静态检查器（运行期测试 / 人工评审）';
     const evidencePaths = [...detail.verification.fixtures, ...detail.verification.tests];
@@ -997,10 +1001,13 @@ export const codeSignals = {
   'FE-API-007': ['FormData', 'multipart/form-data'],
   'FE-UX-002': ['requestSubmit', 'aria-invalid', 'isSubmitting'],
   'FE-REACT-003': ['useEffect', 'cleanup'],
+  'FE-REACT-007': ['useEffect', 'exhaustive-deps', 'cleanup'],
   'FE-VUE-002': ['onWatcherCleanup', 'watchEffect', 'onCleanup'],
-  'FE-ANG-002': ['DestroyRef', 'takeUntilDestroyed', 'strictTemplates'],
+  'FE-ANG-002': ['DestroyRef', 'takeUntilDestroyed'],
+  'FE-ANG-006': ['strictTemplates', 'strictInjectionParameters'],
   'FE-SVELTE-002': ['$effect', 'onDestroy'],
-  'FE-SSR-001': ['SSR', 'hydrateRoot'],
+  'FE-SSR-001': ['SSR'],
+  'FE-SSR-008': ['hydrateRoot', 'Math.random', 'Date.now'],
   'FE-SSR-002': ['App Router', 'use client'],
   'FE-SSR-003': ['useAsyncData', 'useFetch'],
   'FE-SSR-004': ['+page.server', 'event.locals'],
@@ -1023,6 +1030,18 @@ export const codeSignals = {
   ],
   'FE-ASYNC-001': ['AbortController', 'AbortSignal', 'requestId'],
   'FE-CSS-002': ['@media', 'min-width', 'max-width', 'overflow-x'],
+  // overflow:hidden 祖先裁剪浮层是 CSS-005 的核心信号；lookup 对泛词 overflow 限分，
+  // 单查 overflow 仍由 CSS-004 的精确关键词胜出，带浮层语境时 CSS-005 靠共现胜出。
+  'FE-CSS-005': ['overflow'],
+  // lookup 分词会剥掉 !，裸 important 与 !important 都登记，单查 important 也能命中。
+  'FE-CSS-008': ['!important', 'important', '@layer'],
+  'FE-JS-008': ['==', 'eqeqeq'],
+  'FE-JS-009': ['Promise.all', 'Promise.allSettled'],
+  'FE-A11Y-009': ['prefers-reduced-motion'],
+  'FE-SEC-008': ['target="_blank"', 'noopener'],
+  // lookup 分词会剥掉 []，裸 REDACTED 与 [REDACTED] 都登记。
+  'FE-SEC-009': ['Authorization', '[REDACTED]', 'REDACTED'],
+  'FE-UX-009': ['scrollRestoration'],
   'FE-HTML-001': ['<button', 'type="button"', 'form'],
   'FE-HTML-005': ['closest(', 'addEventListener', 'aria-pressed'],
   'FE-HTML-006': ['<form', 'requestSubmit', 'submit'],
@@ -1380,7 +1399,11 @@ function renderSiteAppendixGates(details, data) {
     const checkers =
       detail.verification.checkers.length > 0
         ? detail.verification.checkers
-            .map((c) => escapeMarkdownTableCell(`${c.tool}: \`${c.ruleKey}\``, { vitePress: true }))
+            .map((c) =>
+              escapeMarkdownTableCell(`${c.tool}: \`${c.ruleKey}\` (${c.severity ?? 'error'})`, {
+                vitePress: true
+              })
+            )
             .join('<br>')
         : '运行期测试 / 人工评审';
     lines.push(

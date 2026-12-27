@@ -33,7 +33,7 @@ export function lineTotalCents(priceCents, quantity) {
 export function toLine(orderId, yuan) {
   return { id: Number(orderId), cents: Math.trunc(yuan * 100) };
 }
-// '9007199254740993' collapses into the previous ID, and 0.29 yuan may end up as only 28 cents.
+// '9007199254740993' becomes indistinguishable from the previous ID, and 0.29 yuan may end up as only 28 cents.
 ```
 
 ## Exceptions and non-applicability

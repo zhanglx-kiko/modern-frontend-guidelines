@@ -23,7 +23,7 @@ export type RefreshOutcome =
   | { readonly kind: 'adopted'; readonly draft: Draft };
 
 export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
-  // Switching to another record: return an explicit signal; the caller must first decide to save / stash / discard,
+  // Switching to another record: return an explicit signal and make the caller choose first — save, stash, or discard —
   // and must never silently return the old draft and leave the UI showing the previous record
   if (draft.id !== next.id) return { kind: 'switch-required', draft, next };
   if (next.version < draft.version) return { kind: 'stale', draft };
@@ -45,7 +45,7 @@ export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
 export function keepDraftOnConflict(draft: Draft, next: Entry): Draft {
   if (draft.id !== next.id || next.version <= draft.version) {
     throw new Error(
-      `Conflict-resolution arguments do not match: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}`
+      `冲突解决参数不匹配: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}` // kept verbatim: "Conflict-resolution arguments do not match: …"
     );
   }
   return { ...draft, version: next.version, baseName: next.name, dirty: draft.name !== next.name };

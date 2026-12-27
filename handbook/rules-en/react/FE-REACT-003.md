@@ -51,12 +51,12 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
   // Neither SSR nor the first hydration frame outputs a guessed width; measure only after mounting.
   const [viewportWidth, setViewportWidth] = useState<number>();
 
-  // Compliant point 1: compute the derived list directly during render, without a redundant useEffect + setState
+  // Compliant 1: compute the derived list directly during render, without a redundant useEffect + setState
   const visibleItems = items.filter((item) =>
     item.title.toLowerCase().includes(filterKeyword.trim().toLowerCase())
   );
 
-  // Compliant point 2: synchronize the external browser resize event, with honest dependencies and a symmetric cleanup function returned
+  // Compliant 2: sync with the browser's external resize event; the dependency list is honest and cleanup mirrors setup
   useEffect(() => {
     function handleResize(): void {
       setViewportWidth(window.innerWidth);
@@ -82,7 +82,7 @@ function Detail({ ruleId }: { ruleId: string }) {
   const [result, setResult] = useState<Result>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
-  // Compliant point 3: synchronize an external network resource, fully declaring the target ruleId and retry count attempt, combining AbortController with a local cancelled flag
+  // Compliant 3: sync with an external network resource; declare the target ruleId and retry count attempt in full, and combine AbortController with a local cancelled flag
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
@@ -163,7 +163,7 @@ export function BadEffectPanel({
     setVisibleItems(items.filter((item) => item.includes(filterKeyword)));
   }, [items, filterKeyword]);
 
-  // Violation 2: a user action detours through state and is executed by an Effect;
+  // Violation 2: a user action is routed through state for an Effect to execute;
   // non-submit paths such as restoring a draft may also trigger saving by mistake
   useEffect(() => {
     if (saveRequested) onSave();

@@ -45,14 +45,14 @@ export type Transition =
       readonly reason: 'op-mismatch' | 'stale-version';
     };
 
-// On 409/412: check the op and version monotonicity first, then become a conflict and ask
+// On 409/412: check the op and that the version advanced first, then enter the conflict state and wait for the user to choose
 export function onConflict(
   state: Extract<FieldState, { kind: 'pending' }>,
   op: string,
   server: { value: string; version: number }
 ): Transition {
   if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };
-  // A stale conflict arriving out of order (version not advanced) must not produce a lower-version conflict, or take-theirs would move the version backwards
+  // An out-of-order stale conflict (version not advanced) must not create a lower-version conflict state, or take-theirs would roll the version back
   if (server.version <= state.version) return { kind: 'ignored', state, reason: 'stale-version' };
   // They changed it to the same value as mine: there is no conflict; confirm directly and keep the draft
   if (server.value === state.mine) {
@@ -95,13 +95,15 @@ export function resolveConflict(
   nextOp: string
 ): ResolveOutcome {
   if (choice === 'take-theirs') {
+    // Taking theirs: if the draft still sits on my submitted value, reset it to
+    // theirs; a draft that has since diverged from mine is new typing — keep it
     return {
       kind: 'applied',
       state: {
         kind: 'confirmed',
         value: state.theirs,
         version: state.serverVersion,
-        draft: state.draft
+        draft: state.draft === state.mine ? state.theirs : state.draft
       }
     };
   }
@@ -164,7 +166,7 @@ function onSaveError(
 ) {
   state.rows = state.snapshotBeforeEdit;
   state.draftInput.value = '';
-  showToast('Save failed');
+  showToast('保存失败'); // kept verbatim: "Save failed"
 }
 ```
 

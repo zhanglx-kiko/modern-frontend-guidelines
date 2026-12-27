@@ -1,7 +1,7 @@
 ## Requirements
 
 1. **Pin the supported Node.js LTS and package-manager compatibility range**:
-   - The supported **Node.js LTS** and package-manager range must be explicitly declared in `engines.node` and `engines.npm` in `package.json` (or the chosen package manager's equivalent constraint, together with `.nvmrc` and the `packageManager` field); `packageManager` is only a declaration, so CI must verify that the package-manager version actually running matches the declaration: pnpm/yarn may enable Corepack to fetch the declared version; npm's Corepack shim is not enabled by default and `corepack enable` does nothing for npm, so npm projects must pin the Node version (npm ships with Node, e.g. via setup-node) and verify `npm --version` against the declaration — Corepack must not be presented as the way to pin npm. That range must also fall within the real intersection of the `engines` declared by the project's core toolchain (builder, test runner, lint, and type checker);
+   - The supported **Node.js LTS** and package-manager range must be explicitly declared in `engines.node` and `engines.npm` in `package.json` (or the chosen package manager's equivalent constraint, together with `.nvmrc` and the `packageManager` field); `packageManager` is only a declaration, so CI must verify that the package-manager version actually running matches the declaration: pnpm/yarn may enable Corepack to fetch the declared version, but note Corepack only ships with Node up to before 25 (`<25.0.0`) — from Node 25 on it is no longer bundled, so pnpm/yarn projects on 25+ must install Corepack manually first (for example `npm install -g corepack` in CI) before `corepack enable`, or pin and verify the package-manager version some other way; do not assume it is there out of the box; npm's Corepack shim is not enabled by default and `corepack enable` does nothing for npm, so npm projects must pin the Node version (npm ships with Node, e.g. via setup-node) and verify `npm --version` against the declaration — Corepack must not be presented as the way to pin npm. That range must also fall within the real intersection of the `engines` declared by the project's core toolchain (builder, test runner, lint, and type checker);
    - Broad ranges without an upper major-version bound (such as `>=20.0.0` or `>=24.15.0`) are prohibited, so an unsupported runtime or a future breaking major version does not slip through by default; this prohibition also applies to `engines.npm` (and equivalent package-manager constraints) — `"npm": ">=11.0.0"` without an upper bound does not comply, write a bounded range such as `"npm": "^11.0.0"`.
 2. **Commit and maintain a single authoritative lockfile**:
    - Each independently installed project root must commit exactly one authoritative lockfile matching the chosen package manager (one of `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`);
@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: '24.24.0'
           cache: npm
-      # npm does not go through Corepack (its shim is off by default): the Node version pinned above brings npm, then verify the actual version
+      # npm is not managed through Corepack (its shim is disabled by default): it ships with the Node version pinned above, so verify the actual version
       - name: Verify actual npm version matches packageManager declaration
         run: test "$(npm --version)" = "11.21.3"
       - name: Clean install strictly from package-lock.json
@@ -86,7 +86,7 @@ jobs:
 ```
 
 ```bash
-# Violation: committing both package-lock.json and pnpm-lock.yaml in the same root, and bypassing the conflict in CI with npm install and --legacy-peer-deps
+# Violation: both package-lock.json and pnpm-lock.yaml are committed at the same root, and CI sidesteps the conflict with npm install --legacy-peer-deps
 git ls-files "*lock*"
 # package-lock.json
 # pnpm-lock.yaml

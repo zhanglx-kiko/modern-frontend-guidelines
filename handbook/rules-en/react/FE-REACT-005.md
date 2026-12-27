@@ -30,7 +30,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
     <>
       <label>
         Product name
-        {/* Pass keystrokes through untransformed; normalization such as trim happens on blur, never as a write-back during composition */}
+        {/* Pass each keystroke through unchanged; normalization such as trim happens on blur — never write a transformed value back during IME composition */}
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}

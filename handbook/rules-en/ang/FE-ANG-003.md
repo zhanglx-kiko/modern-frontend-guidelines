@@ -17,13 +17,14 @@ Duplicate keys make multiple rows correspond to the same identity. When tracking
 <app-quantity [line]="line" (changed)="edit(line.lineKey, $event)" />
 } @empty {
 <p>尚未添加明细</p>
+<!-- kept verbatim: "No line items added yet" -->
 }
 ```
 
 The editor explicitly resets the draft and validation by row identity (`lineKey`), without relying on track-field changes or constructor re-runs, and without keying on object reference — a new object with the same key keeps the draft:
 
 ```ts
-// Inside app-quantity (fragment): when lineKey changes, the draft returns to the new row's value and validation is cleared
+// Inside app-quantity (fragment): a lineKey change resets the draft to the new row's value and clears validation
 readonly line = input.required<Line>();
 // Keyed by lineKey: a new object with the same key does not reset; only a real row change
 // restores the new row's value and clears validation. The computation reads the current

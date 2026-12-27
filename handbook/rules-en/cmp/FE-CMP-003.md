@@ -26,7 +26,7 @@ selectedVisibleIds('t1', [{ id: 'B' }, { id: 'A' }], selected); // ['B']
 The render key and the business identifier share the same source (for the framework syntax, see `FE-REACT-004`):
 
 ```tsx
-// Compliant: key uses the tenant-scoped stable business identifier — not the index, not the bare id
+// Compliant: key on the tenant-scoped stable business ID — not the index, not the bare id
 // (identical IDs from several tenants in one list would clash); in-row draft state follows the business
 // object. Bare row.id is acceptable only when the list is already tenant-isolated; note that premise in code
 rows.map((row) => <RowEditor key={scopedKey(row.tenantId, row.id)} row={row} />);
@@ -37,7 +37,7 @@ rows.map((row) => <RowEditor key={scopedKey(row.tenantId, row.id)} row={row} />)
 ```js
 const checkedIndexes = new Set([1]); // Initial order: A, B
 const sorted = [{ id: 'B' }, { id: 'A' }];
-const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // Wrongly points at A
+const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // now points at A — wrong row
 ```
 
 ## Exceptions and non-applicability

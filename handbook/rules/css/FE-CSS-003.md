@@ -44,9 +44,9 @@ verification:
     - 核查组件样式是否具备清晰的作用域隔离（CSS Modules、SFC scoped、组件前缀类），未向全局元素选择器（如 div、span、button）随意注入破坏性样式
 exceptions:
   allowed: true
-  summary: '基础排版区域与第三方隔离适配存在作用域界定说明；!important 豁免见 FE-CSS-008。'
+  summary: '第三方隔离适配存在作用域界定说明；.prose 排版区与 !important 豁免见 FE-CSS-008。'
   conditions:
-    - '基础排版文章区域（如渲染 Markdown 正文的 .prose 容器）允许按受控父级类限定直接子元素排版标签（如 .prose h3、.prose pre），但不应写多层链式深嵌套'
+    - '.prose 基础排版区的选择器例外登记在 FE-CSS-008，本条不重复登记'
   approvalAndVerification: '评审新增样式时核对令牌语义与作用域边界，并在浅色/暗色或高对比度主题下验证视觉一致性。'
 relatedRules:
   - FE-CSS-001
@@ -153,7 +153,7 @@ button {
 
 ## 例外与不适用条件
 
-- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套（深层选择器治理见 `FE-CSS-008`）。
+- `.prose` 基础排版区的选择器例外见 `FE-CSS-008`，本条不重复登记；这里只管令牌和作用域。
 - 全局基础样式（重置、排版基线）可放在明确命名的全局层统一维护，不算作用域泄漏；业务组件样式不得借此改写裸元素。
 
 ## 检查方式与覆盖边界

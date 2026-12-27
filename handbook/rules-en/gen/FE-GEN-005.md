@@ -17,7 +17,7 @@ type Access =
   | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
-  if (access.id !== id) return 'stale'; // Another object's conclusion: re-fetch, do not report loading
+  if (access.id !== id) return 'stale'; // That conclusion belongs to another object and is stale: re-fetch; do not report it as loading
   if (access.state === 'error') return 'retry';
   if (access.state === 'loading') return 'loading';
   return access.canDelete ? 'confirm' : 'denied';

@@ -15,7 +15,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
 ## Positive example
 
 ```css
-/* No duplicate declarations; responsibilities are clear */
+/* No duplicate declarations; each one has a single job */
 .rule-card {
   display: grid;
   gap: 0.5rem;
@@ -23,7 +23,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
   border: 1px solid #d0d7de;
 }
 
-/* Compliant fallback: consecutive, adjacent, and different values; old engines ignore dvh and keep vh */
+/* Compliant fallback: back-to-back declarations with different values; old engines ignore dvh and keep vh */
 .rule-viewport-shell {
   min-height: 100vh;
   min-height: 100dvh;

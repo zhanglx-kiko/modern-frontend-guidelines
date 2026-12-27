@@ -11,7 +11,7 @@ The string `false` is truthy in a condition. A payment entry point that appears 
 ## Positive example
 
 ```ts
-// The flag in this example is required: missing or invalid means failure. Optional flags need their own explicit-default branch and must not share this function as a silent fallback.
+// The flag in this example is required: missing or invalid means failure. Optional flags need their own explicit-default branch; do not reuse this function as a silent fallback for them.
 function parseFeature(value: string | undefined): boolean {
   if (value === 'true') return true;
   if (value === 'false') return false;

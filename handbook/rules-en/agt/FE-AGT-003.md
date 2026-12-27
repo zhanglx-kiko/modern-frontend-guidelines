@@ -35,6 +35,7 @@ The most common quality trap in AI interface generation is "looks good at first 
 A single read-only task search demonstrates the five states. When calling `mountSearch`, pass a query function that returns validated responses, sets a timeout, and rejects on failure, returning an array of title strings. The timeout is the injected function's caller contract: the component sets no timeout of its own, so a query that never settles holds the in-flight lock forever and leaves the UI in its loading state — the integrator must guarantee timeout rejection and must not pass in a request with no timeout. The component reuses the input and status area in place, and calls the returned cleanup function when the page unmounts. See `FE-API-002` for write receipts and duplicate prevention.
 
 ```html
+<!-- Visible text kept verbatim from the Chinese original: "Task name" / "Search" / "Clear filters" / "Retry search" -->
 <form id="tasks">
   <label for="term">任务名称</label>
   <input id="term" type="search" />
@@ -63,9 +64,9 @@ function mountSearch(search) {
   let inFlightQuery = null;
   async function run() {
     const query = input.value.trim();
-    // In-flight lock (same-intent duplicate prevention): repeated submission/double-click of the same query while in flight is ignored directly, sending only once;
-    // if the query term has changed, the new intent supersedes the old request (abort + generation guard) and is not blocked by the lock.
-    // The generation guard only prevents late write-back, not duplicate sending, so both are needed.
+    // In-flight lock (dedupe for the same intent): re-submitting or double-clicking the same query while it runs is ignored — it goes out once.
+    // A changed query term is a new intent: it supersedes the old request (abort + generation guard) and is not blocked by the lock.
+    // The generation guard only stops late write-backs, not duplicate sends, so both are needed.
     if (inFlightQuery === query) return;
     inFlightQuery = query;
     submit.setAttribute('aria-busy', 'true');
@@ -75,7 +76,7 @@ function mountSearch(search) {
     if (reset === document.activeElement || retry === document.activeElement) input.focus();
     retry.hidden = true;
     list.replaceChildren();
-    notice.textContent = '正在查询…';
+    notice.textContent = '正在查询…'; // kept verbatim: "Searching…"
     try {
       const titles = await search(query, active.signal);
       if (mine !== generation) return;
@@ -89,14 +90,14 @@ function mountSearch(search) {
         ? `找到 ${titles.length} 项`
         : query
           ? '没有匹配的任务'
-          : '暂无任务';
+          : '暂无任务'; // kept verbatim: "Found N item(s)" / "No matching tasks" / "No tasks yet"
     } catch {
       if (mine !== generation) return;
-      // A recoverable query failure uses role="status" for polite announcement and retains the retry entry point;
-      // only blocking failures (such as a rejected submission with no recovery path) use role="alert", distinguished by urgency
-      notice.textContent = '查询失败，已保留输入，请重试';
+      // A recoverable query failure is announced politely via role="status" and keeps a way to retry;
+      // reserve role="alert" for blocking failures (e.g. a rejected submission with no way back) — match the role to the urgency
+      notice.textContent = '查询失败，已保留输入，请重试'; // kept verbatim: "Search failed; your input is kept — please retry"
       retry.hidden = false;
-      reset.hidden = !query; // The failure state retains the clear-filter recovery path; do not hide reset
+      reset.hidden = !query; // keep the clear-filter escape hatch in the failure state; don't hide reset
     } finally {
       if (mine === generation) {
         inFlightQuery = null;
@@ -136,15 +137,16 @@ When checking, let an early request ignore cancellation and arrive late, then cr
 ## Negative example
 
 ```html
-<!-- Violation 1: piling up information-free decorative slogans; violation 2: using a div instead of a button, not keyboard-focusable -->
+<!-- Violation 1: decorative slogans that say nothing; violation 2: a div standing in for a button, not keyboard-focusable -->
+<!-- Text kept verbatim: badge "AI-powered · blazing-fast workspace"; "Start an unprecedented journey of efficient collaboration and effortlessly command every spark of inspiration and data!" -->
 <section class="hero-card">
   <span class="badge">AI 智能赋能 · 极速丝滑工作台</span>
   <p>在这里开启前所未有的高效协作之旅，轻松掌控每一份灵感与数据！</p>
 
-  <!-- Violation 3: fake save, initiating no request and ignoring failure to directly report success -->
+  <!-- Violation 3: fake save — no request is sent, failures are ignored, success is reported anyway (text kept verbatim: "Saved!" / "Save changes") -->
   <div class="fake-btn" onclick="alert('保存成功！')">保存更改</div>
 
-  <!-- Violation 4: actionless dead button; clicking has no actual business behavior -->
+  <!-- Violation 4: dead button — clicking it does nothing (label kept verbatim: "Export report") -->
   <button onclick="console.log('TODO: export')">导出报表</button>
 </section>
 ```

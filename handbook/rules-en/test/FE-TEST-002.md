@@ -44,13 +44,13 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
-  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001');
+  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001'); // "Loaded FE-HTML-001"
   await expect(page.getByRole('heading', { name: /FE-HTML-001/ })).toBeVisible();
 });
 ```
 
 ```ts
-// 2. Route interception without swallowing errors: judge an abort only on observed real client ERR_ABORTED evidence; every other error must be thrown
+// 2. Route interception without swallowing errors: treat a failure as a client abort only on observed ERR_ABORTED evidence from the real client; every other error must be thrown
 interface StrictRoute {
   request(): { failure(): { errorText: string } | null };
   fulfill(data: { status: number; body: string }): Promise<void>;
@@ -59,21 +59,21 @@ interface StrictRoute {
 export async function fulfillStrictRoute(
   route: StrictRoute,
   buildPayload: () => { status: number; body: string },
-  // Must bind to this request: the caller registers requestfailed observations per request object and provides a function
+  // This must be bound to the individual request: the caller registers requestfailed observations per request object and provides a function
   // that waits for the evidence (e.g. this repository tracker's waitForAbortEvidence(request, 1500)); a global boolean flag must not leak across requests
   waitForAbortEvidence: () => Promise<boolean>
 ): Promise<'fulfilled' | 'aborted-by-client'> {
-  // Payload-construction or fixture-read failures propagate straight out; never swallow them
+  // Payload-construction and fixture-read failures propagate as-is; never swallow them
   const payload = buildPayload();
   try {
     await route.fulfill(payload);
     return 'fulfilled';
   } catch (error) {
     // Compliant: first wait asynchronously for the same request's requestfailed evidence (with a timeout, e.g. 1500ms), then judge;
-    // checking synchronously once races — evidence not yet arrived misclassifies a real client abort as a test error and rethrows it
+    // a single synchronous check races: if the evidence has not arrived yet, it misclassifies a real client abort as a test error and rethrows it
     const observedAbort = await waitForAbortEvidence();
     const errText = route.request().failure()?.errorText ?? '';
-    // Classify as a client abort only when both pieces of evidence for the same request hold together; either one alone is rethrown
+    // Classify as a client abort only when both pieces of evidence for the same request hold; if only one holds, rethrow
     if (observedAbort && errText.includes('ERR_ABORTED')) {
       return 'aborted-by-client';
     }
@@ -85,7 +85,7 @@ export async function fulfillStrictRoute(
 ## Negative example
 
 ```ts
-// Violation 1: fully mocking the API, fixed sleeps, and only static screenshots, yet claiming end-to-end integration is verified
+// Violation 1: fully mocking the API, sleeping for fixed durations, and taking only static screenshots, yet claiming end-to-end integration is verified
 test('fake integration check', async ({ page }) => {
   await page.route('**/api/**', async (route) => {
     try {

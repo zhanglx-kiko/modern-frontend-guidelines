@@ -38,13 +38,13 @@ note.addEventListener('input', () => updateLeaveGuard(shouldBlockLeave()));
 async function onSave() {
   if (saving) return;
   saving = true;
-  updateLeaveGuard(true); // leaving mid-save risks loss too
+  updateLeaveGuard(true); // leaving mid-save risks losing the edit too
   const submitted = note.value;
   try {
     afterSave(submitted, await saveNote(submitted));
   } finally {
     saving = false;
-    updateLeaveGuard(shouldBlockLeave()); // failed save with edits left: guard stays on
+    updateLeaveGuard(shouldBlockLeave()); // Save failed and edits remain: the guard stays registered
   }
 }
 // Minimal beforeunload pattern: register only when there is a real risk of loss;
@@ -58,7 +58,7 @@ function updateLeaveGuard(block) {
   }
 }
 function preventLeave(event) {
-  event.preventDefault(); // modern browsers show the prompt because of preventDefault
+  event.preventDefault(); // in modern browsers, preventDefault is what triggers the prompt
   event.returnValue = 'unsaved'; // legacy triggering needs a non-empty truthy value; '' does not trigger, and the browser still controls the text
 }
 ```

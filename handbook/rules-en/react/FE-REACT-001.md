@@ -39,10 +39,10 @@ interface RuleListProps {
 export function RuleList({ items, activeCategory }: RuleListProps) {
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
 
-  // Valid: sort an immutable copy; do not modify the original props.items array
+  // Valid: sort a copy; never mutate the original props.items array
   const sortedItems = [...items].sort((a, b) => a.priority - b.priority);
 
-  // Valid: local mutation modifies only a local Map newly created in this render
+  // Valid: this local mutation touches only a Map created fresh in this render
   const badgeById = new Map<string, string>();
   for (const item of sortedItems) {
     badgeById.set(item.id, `${activeCategory}:${item.priority}`);
@@ -97,7 +97,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   // Violation 1: mutating props.items in place corrupts the caller's data and produces unpredictable ordering under concurrency/StrictMode
   items.sort((a, b) => a.priority - b.priority);
 
-  // Violation 2: modifying a module-level variable during render and using it as display output breaks render idempotence
+  // Violation 2: modifying a module-level variable during render and rendering it breaks render idempotency
   renderSequence += 1;
 
   // Violation 3: reading/writing ref.current during render as part of the UI output

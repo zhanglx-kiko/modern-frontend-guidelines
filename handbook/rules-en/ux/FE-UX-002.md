@@ -74,7 +74,7 @@ function bindInviteForm(form, sendInvite) {
     event.preventDefault();
     if (busy || !canSend) return;
     if (!email.validity.valid) {
-      // Say empty and malformed separately, so the user knows which it is
+      // Report empty and malformed as distinct errors, so the user knows which one it is
       describe(
         email.value.trim() === ''
           ? 'Work email is required; please enter it'

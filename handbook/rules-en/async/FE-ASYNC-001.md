@@ -53,7 +53,7 @@ export class LatestDetailGuard<T> {
       this.error = null;
     } catch (err) {
       if (token !== this.activeToken) return;
-      this.error = err instanceof Error ? err.message : '加载失败';
+      this.error = err instanceof Error ? err.message : '加载失败'; // fallback kept verbatim: "Load failed"
     } finally {
       // End the loading state only if this request is still the latest valid one
       if (token === this.activeToken) {
@@ -69,7 +69,7 @@ export class LatestDetailGuard<T> {
     this.controller = null;
     this.loading = false;
     this.data = null;
-    this.dataToken = 0; // data cleared; reset the generation marker too, so it cannot be misread as current-generation data
+    this.dataToken = this.activeToken;
     this.error = null;
   }
 }
@@ -89,14 +89,14 @@ export class UnsafeDetailLoader<T> {
     this.loading = true;
     try {
       const nextData = await fetcher();
-      // Violation 1: no request-generation check, so a late old A overwrites B; checking only id === selectedId cannot defend against A->B->A either
+      // Violation 1: no generation check, so a late A overwrites B; id === selectedId alone doesn't protect against A->B->A either
       this.data = nextData;
       this.error = null;
     } catch {
       // Violation 2: an old request's failure overwrites the current new success view
-      this.error = '加载失败';
+      this.error = '加载失败'; // kept verbatim: "Load failed"
     } finally {
-      // Violation 3: an old request finishing first prematurely closes the loading state of the request still in flight
+      // Violation 3: the old request finishing first switches off the loading state while the current one is still in flight
       this.loading = false;
     }
   }

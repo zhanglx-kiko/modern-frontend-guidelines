@@ -18,12 +18,12 @@ Even if the browser does not let scripts read the response, the write may still 
 ## Positive example
 
 ```text
-Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<idle-limit-seconds> (fictional example; absolute expiry is judged server-side)
+Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<idle-limit-seconds> (fictional example; absolute expiry is enforced server-side)
 Cancel appointment R7
 Browser → same-origin POST carrying the session cookie and the anti-forgery token bound to that session (request header)
 Server → validate the session, token binding, Origin/Sec-Fetch-Site, R7 ownership, and current cancellable state
-Missing/mismatched token, origin signal mismatch, or object outside the authorized scope → reject; appointment and notifications both stay unchanged
-Cross-origin read → exact trusted origins only + Allow-Credentials + Vary: Origin; a passed preflight still requires per-request authorization
+Missing/mismatched token, origin signals that do not match, or object outside the authorized scope → reject; appointment and notifications both stay unchanged
+Cross-origin read → only the exact trusted origin + Allow-Credentials + Vary: Origin; a passed preflight still requires per-request authorization
 ```
 
 ## Negative example
@@ -31,7 +31,7 @@ Cross-origin read → exact trusted origins only + Allow-Credentials + Vary: Ori
 ```text
 Storing the session identifier and role in localStorage long-term after login
 Page hides the cancel button → API performs the cancellation based solely on the passed-in role
-The frontend cannot read the cross-origin receipt → directly concludes the cancellation was not executed
+The frontend cannot read the cross-origin receipt → concludes outright that the cancellation was not executed
 ```
 
 ## Exceptions and non-applicability

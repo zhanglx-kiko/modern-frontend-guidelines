@@ -95,6 +95,7 @@ keywords:
     - 隐式类型转换
     - 判空
     - document.all
+    - 宽松相等
   en:
     - strict equality
     - eqeqeq smart

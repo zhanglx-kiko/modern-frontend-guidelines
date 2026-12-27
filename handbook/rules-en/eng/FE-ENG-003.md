@@ -17,7 +17,7 @@ Candidate and source: <package@version / official repository>; alternative: reus
 License: <license>; transitive-dependency licenses <list>; obligations when distributing with the artifact <conclusion>
 Maintenance and security: latest release <date>, security-advisory response <record>, install scripts <present/absent and contents>
 Impact: <n> new transitive dependencies, incremental bundle size <KB>, peer dependencies <range>, lockfile diff <link>
-Trial: zero, negative, and varying-decimal-place comparisons pass; clean install with zero conflicts
+Trial (fill in only on the branch that introduces/upgrades it): zero, negative, and different-decimal-place comparisons pass; clean install with zero conflicts
 Decision: keep the existing dependency. If an offline-rate need arises, evaluate the data source and license separately
 Exit: rollback method and the recoverable known-good combination <notes>
 ```

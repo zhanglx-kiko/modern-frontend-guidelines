@@ -29,7 +29,7 @@ This example handles only the favorite button in a direct child row of `#reports
     if (!(event.target instanceof Element)) return;
     const action = event.target.closest('button[data-action="favorite"]');
     const row = action?.closest('li');
-    if (!row || row.parentElement !== reports) return; // Direct child rows of #reports only
+    if (!row || row.parentElement !== reports) return; // Accept only direct child rows of #reports
     const pressed = action.getAttribute('aria-pressed') !== 'true';
     action.setAttribute('aria-pressed', String(pressed));
     action.querySelector('[data-status]').hidden = !pressed;

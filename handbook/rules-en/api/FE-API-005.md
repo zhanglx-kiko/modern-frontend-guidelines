@@ -15,10 +15,10 @@ Multiple concurrent refreshes make single-use renewal credentials conflict with 
 The example below only handles the recovery branching. Every sign-in or authorization-scope switch creates a new session object. The caller checks object identity again before the shared refresh completes and before the final submission result.
 
 ```ts
-// canRenew must be judged jointly from the WWW-Authenticate challenge and the business contract; do not guess from the status code alone
-// reauthRequired honors only an explicit contract marker (expired CSRF token, step-up re-authentication); never guess without one
+// Decide canRenew from the WWW-Authenticate challenge together with the business contract — never guess from the status code alone
+// Set reauthRequired only on an explicit contract marker (expired CSRF token, step-up re-authentication); without one, don't guess
 // operation distinguishes reads/writes: writes are not auto-replayed by default; after renewal, reconcile per FE-API-002 before deciding
-// replayed bounds every recovery path: failing again after a replay/re-authentication goes to sign-in, not another renewal
+// replayed caps every recovery path: fail again after a replay/re-authentication and it's off to sign-in, not another renewal
 function recovery(
   status: number,
   sameSession: boolean,

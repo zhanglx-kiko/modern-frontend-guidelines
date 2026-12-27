@@ -1907,12 +1907,12 @@
       "key": "playwright-visual-comparisons",
       "type": "TOOL",
       "name": "Playwright Documentation — Visual comparisons",
-      "url": "https://github.com/microsoft/playwright/blob/main/docs/src/test-snapshots-js.md",
+      "url": "https://playwright.dev/docs/test-snapshots",
       "section": "toHaveScreenshot baselines, same-environment warning, platform suffix, --update-snapshots, threshold/maxDiffPixels",
-      "appliesToVersion": "Playwright 文档 main 分支（核验日）",
+      "appliesToVersion": "Playwright 文档（核验日）",
       "verifiedAt": "2026-12-27",
       "verificationStatus": "verified",
-      "adoptionNotes": "首次运行生成参考截图、后续比对；渲染随 OS/版本/硬件等变化，官方要求同环境比对，基线带浏览器与平台后缀。选面、阈值与评审流程为凌霄版治理要求。登记 URL 为官方仓库文档源文件，合并时可换为 playwright.dev 对应页面并复核。"
+      "adoptionNotes": "首次运行生成参考截图、后续比对；渲染随 OS/版本/硬件等变化，官方要求同环境比对，基线带浏览器与平台后缀。选面、阈值与评审流程为凌霄版治理要求。登记 URL 已换为 playwright.dev 对应页面（Visual comparisons），2026-12-27 fetch 确认可达且内容对应 toHaveScreenshot 基线与同环境比对口径。"
     },
     {
       "key": "w3c-css-position-3",
@@ -2018,11 +2018,11 @@
       "type": "OFFICIAL",
       "name": "Node.js Documentation — Corepack",
       "url": "https://nodejs.org/api/corepack.html",
-      "section": "Enabling the feature / How does Corepack interact with npm?",
-      "appliesToVersion": "Node.js 24.x",
+      "section": "Enabling the feature / How does Corepack interact with npm? / How to Install（跳转后仓库 README）",
+      "appliesToVersion": "Node.js 24.x（Corepack 随 Node 分发至 <25.0.0）",
       "verifiedAt": "2026-12-27",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。"
+      "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。登记 URL https://nodejs.org/api/corepack.html 现跳转到 github.com/nodejs/corepack 仓库（2026-12-27 fetch 确认）；Corepack 只随 Node 分发到 25 之前（14.19.0 至 <25.0.0），Node 25 起不再自带，须手动安装（如 npm install -g corepack）后才能 corepack enable。"
     },
     {
       "key": "mdn-history-scroll-restoration",

@@ -13,9 +13,9 @@ Asserting only that an array's length is unchanged cannot discover that after so
 ```text
 Sample: two customers with the same name, C7 and C9; select only C9
 Unit test → after sorting and paging, the submitted set is still [C9]
-Component → the header's mixed selection state changes with checking
+Component → the header's mixed selection state updates as rows are checked
 Integration → the request carries C9 and per-item rejections are visible
-Browser → at 320px, enter the confirmation dialog by keyboard, cycle in reverse, cancel, and return focus to the original row
+Browser → at 320px, enter the confirmation dialog by keyboard, tab backwards through it, cancel, and return focus to the original row
 ```
 
 ## Negative example

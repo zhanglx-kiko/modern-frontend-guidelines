@@ -11,7 +11,7 @@ Updating only the current row looks correct, but after the item is moved to "arc
 ## Positive example
 
 ```ts
-// textKey is the form in which search text enters the key: the original text for non-sensitive searches, a digest when it may be sensitive — the caller decides by sensitivity;
+// textKey is how the search text enters the key: verbatim when it isn't sensitive, as a digest when it might be — the caller decides;
 // do not default to writing the original text into a key that reaches logs and persistent caches
 type Query = { textKey: string; sort: string; size: number; cursor: string | null };
 
@@ -47,7 +47,7 @@ export const isCurrentScope = (responseScope: string, currentScope: string): boo
 
 ```ts
 export function pageKey(page: number) {
-  return ['reports', page]; // Different users, queries, and sort orders share the same result
+  return ['reports', page]; // every user, query, and sort order shares one cached result
 }
 ```
 

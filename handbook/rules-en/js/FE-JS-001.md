@@ -23,15 +23,15 @@ Under ECMA-262, 17th edition (`14.15.3 Runtime Semantics: Evaluation`), when the
 ## Positive example
 
 ```js
-// Independent, guarded cleanup function: fault-tolerant inside, no exception escapes.
+// Standalone, guarded cleanup function: it contains its own failures, and no exception escapes.
 // onCleanup may be synchronous or return a Promise; rejections are caught here.
 // To wait until cleanup actually finishes, await this function at an async boundary;
-// a synchronous boundary only guarantees it cannot override the original result.
+// a synchronous boundary only guarantees it cannot override the original result; it cannot wait for cleanup to finish.
 async function notifyCleanupSafely(onCleanup, result) {
   try {
     await onCleanup(`cleaned:${result}`);
   } catch {
-    console.warn('Cleanup reporting failed'); // Placeholder: use controlled reporting in a real project
+    console.warn('Cleanup reporting failed'); // Placeholder: replace with controlled reporting in a real project, preserving the original result or exception
   }
 }
 
@@ -47,7 +47,8 @@ export function parseRuleTag(rawInput, onCleanup) {
   } finally {
     // Cleanup lives in its own guarded function: no nested try/catch, no control flow in finally.
     // This synchronous boundary explicitly does not wait for cleanup to finish (it may
-    // complete after the return), but its rejection is already caught inside the function.
+    // complete after the return), but its rejection is already caught inside the function,
+    // so it cannot become an unhandled rejection.
     void notifyCleanupSafely(onCleanup, result);
   }
 }

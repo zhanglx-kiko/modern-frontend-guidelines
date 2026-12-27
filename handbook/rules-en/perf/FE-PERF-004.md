@@ -19,7 +19,7 @@ If the main image is only assigned after script runs, its download queues behind
   height="480"
   alt="Inner dividers of a woven bamboo basket"
 />
-<!-- Below is a detail image below the fold -->
+<!-- Next, a below-the-fold detail image -->
 <img loading="lazy" src="/handle.webp" width="360" height="240" alt="Handle stitching" />
 ```
 

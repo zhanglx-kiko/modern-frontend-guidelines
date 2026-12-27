@@ -84,6 +84,8 @@ keywords:
     - 舍入
     - 分转元
     - 订单号
+    - 金额计算
+    - 浮点数金额
   en:
     - currency precision
     - floating point

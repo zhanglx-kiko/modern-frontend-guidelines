@@ -180,13 +180,15 @@ export function resolveConflict(
   nextOp: string
 ): ResolveOutcome {
   if (choice === 'take-theirs') {
+    // 选对方的：草稿还停在我提交的值上就跟着重置为对方的值；
+    // 已经又敲了新内容（偏离 mine）的草稿保留，别把新输入一起抹掉
     return {
       kind: 'applied',
       state: {
         kind: 'confirmed',
         value: state.theirs,
         version: state.serverVersion,
-        draft: state.draft
+        draft: state.draft === state.mine ? state.theirs : state.draft
       }
     };
   }

@@ -41,7 +41,7 @@ export interface NormalizedSearchOptions {
 }
 
 export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOptions {
-  // Compliant point 1: fall back only when missing, preserving legitimate 0, false, and the empty string ""
+  // Compliant 1: fall back only when missing, preserving legitimate 0, false, and the empty string ""
   // Search parameters can afford this leniency: a wrong value falls back like a missing one.
   // Do not copy this for pricing-like fields, where a wrong value should fail loudly.
   const rawPage = input.pageIndex ?? 0;
@@ -53,7 +53,7 @@ export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOp
   const enableHighlight = input.enableHighlight ?? true;
   const emptyPlaceholder = input.emptyPlaceholder ?? 'No results yet';
 
-  // Compliant point 2: when blank strings must explicitly fall back to the default title, keeping || states that clearly
+  // Compliant 2: when blank strings must fall back to the default title, keeping || says exactly that
   const trimmedTitle = (input.displayTitle ?? '').trim();
   const displayTitle = trimmedTitle || 'Default search view';
 
@@ -85,7 +85,7 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
     enableHighlight: input.enableHighlight || true,
     // Violation 3: a note the user deliberately cleared ("") is overwritten by the old note
     customNote: input.customNote || savedNote,
-    // Violation 4: mechanically changing an empty-string-filtering || to ??, so "" can no longer fall back to the default title
+    // Violation 4: mechanically replacing an empty-string-filtering || with ?? means "" can no longer fall back to the default title
     label: (input.customNote ?? '').trim() ?? 'No note'
   };
 }

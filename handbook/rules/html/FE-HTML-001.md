@@ -121,6 +121,8 @@ keywords:
     - 意外提交
     - Auto状态
     - 非提交按钮
+    - 按钮提交了表单
+    - 点按钮却提交
   en:
     - button type
     - form submit
