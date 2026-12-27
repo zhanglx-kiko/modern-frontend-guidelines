@@ -2274,12 +2274,12 @@
       "key": "playwright-visual-comparisons",
       "type": "TOOL",
       "name": "Playwright Documentation — Visual comparisons",
-      "url": "https://github.com/microsoft/playwright/blob/main/docs/src/test-snapshots-js.md",
+      "url": "https://playwright.dev/docs/test-snapshots",
       "section": "toHaveScreenshot baselines, same-environment warning, platform suffix, --update-snapshots, threshold/maxDiffPixels",
-      "appliesToVersion": "Playwright 文档 main 分支（核验日）",
+      "appliesToVersion": "Playwright 文档（核验日）",
       "verifiedAt": "2026-12-27",
       "verificationStatus": "verified",
-      "adoptionNotes": "首次运行生成参考截图、后续比对；渲染随 OS/版本/硬件等变化，官方要求同环境比对，基线带浏览器与平台后缀。选面、阈值与评审流程为凌霄版治理要求。登记 URL 为官方仓库文档源文件，合并时可换为 playwright.dev 对应页面并复核。"
+      "adoptionNotes": "首次运行生成参考截图、后续比对；渲染随 OS/版本/硬件等变化，官方要求同环境比对，基线带浏览器与平台后缀。选面、阈值与评审流程为凌霄版治理要求。登记 URL 已换为 playwright.dev 对应页面（Visual comparisons），2026-12-27 fetch 确认可达且内容对应 toHaveScreenshot 基线与同环境比对口径。"
     },
     {
       "key": "w3c-css-position-3",
@@ -2385,11 +2385,11 @@
       "type": "OFFICIAL",
       "name": "Node.js Documentation — Corepack",
       "url": "https://nodejs.org/api/corepack.html",
-      "section": "Enabling the feature / How does Corepack interact with npm?",
-      "appliesToVersion": "Node.js 24.x",
+      "section": "Enabling the feature / How does Corepack interact with npm? / How to Install（跳转后仓库 README）",
+      "appliesToVersion": "Node.js 24.x（Corepack 随 Node 分发至 <25.0.0）",
       "verifiedAt": "2026-12-27",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。"
+      "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。登记 URL https://nodejs.org/api/corepack.html 现跳转到 github.com/nodejs/corepack 仓库（2026-12-27 fetch 确认）；Corepack 只随 Node 分发到 25 之前（14.19.0 至 <25.0.0），Node 25 起不再自带，须手动安装（如 npm install -g corepack）后才能 corepack enable。"
     },
     {
       "key": "mdn-history-scroll-restoration",
@@ -4067,14 +4067,14 @@
         "rationale": "- **作用域泄漏污染全局**：在局部业务样式中无约束改写全局裸元素（如 `button {}`），会让其他模块的按钮、链接一起变形，排查时还找不到来源；\n- **硬编码色值阻碍主题演进**：在几十个样式文件中散落 `#1f2328`、`#ffffff` 而未通过 W3C CSS Custom Properties（`--*`）抽离语义令牌，引入暗色模式或强制高对比度适配时不得不逐文件排查替换，极易遗漏对比度缺陷。",
         "compliantExamples": "```css\n/* 1. 令牌分层：基础色板与语义令牌解耦，暗色主题仅覆写语义层 */\n:root {\n  --palette-neutral-0: #ffffff;\n  --palette-neutral-100: #f6f8fa;\n  --palette-neutral-900: #1f2328;\n  --palette-blue-600: #0969da;\n\n  --color-surface: var(--palette-neutral-0);\n  --color-surface-muted: var(--palette-neutral-100);\n  --color-text-primary: var(--palette-neutral-900);\n  --color-focus-ring: var(--palette-blue-600);\n  --space-md: 1rem;\n  --radius-md: 0.5rem;\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n    /* 暗色也先建基础色板，语义令牌只做映射，别直接写死 hex */\n    --palette-neutral-950: #0d1117;\n    --palette-neutral-900-dark: #161b22;\n    --palette-neutral-100-dark: #e6edf3;\n    --palette-blue-400: #58a6ff;\n\n    --color-surface: var(--palette-neutral-950);\n    --color-surface-muted: var(--palette-neutral-900-dark);\n    --color-text-primary: var(--palette-neutral-100-dark);\n    --color-focus-ring: var(--palette-blue-400);\n  }\n}\n\n/* 2. 受控类选择器 + 消费语义令牌 */\n.rule-card {\n  padding: var(--space-md, 1rem);\n  border-radius: var(--radius-md, 0.5rem);\n  background-color: var(--color-surface);\n  color: var(--color-text-primary);\n}\n\n.rule-card--selected {\n  background-color: var(--color-surface-muted);\n}\n\n/* 卡片本身是链接时才给焦点样式；普通容器别加 tabindex 凑焦点 */\na.rule-card:focus-visible {\n  outline: 2px solid var(--color-focus-ring);\n  outline-offset: 2px;\n}\n```",
         "nonCompliantExamples": "```css\n/* 违规一：组件样式硬编码散落色值，暗色主题只能逐文件排查替换 */\n.rule-card {\n  background-color: #ffffff;\n  color: #1f2328;\n  border: 1px solid #d0d7de;\n}\n\n/* 违规二：局部业务样式直接覆盖全局裸标签，污染无关页面组件 */\nbutton {\n  padding: 12px;\n  border-radius: 4px;\n}\n```",
-        "exceptionsDetail": "- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套（深层选择器治理见 `FE-CSS-008`）。\n- 全局基础样式（重置、排版基线）可放在明确命名的全局层统一维护，不算作用域泄漏；业务组件样式不得借此改写裸元素。",
+        "exceptionsDetail": "- `.prose` 基础排版区的选择器例外见 `FE-CSS-008`，本条不重复登记；这里只管令牌和作用域。\n- 全局基础样式（重置、排版基线）可放在明确命名的全局层统一维护，不算作用域泄漏；业务组件样式不得借此改写裸元素。",
         "verificationBoundary": "将按钮放在普通页面与弹窗中分别切换主题。只在一页用高优先级选择器覆盖颜色，另一处焦点环与背景重合，说明复用遗漏了状态。圆角大小本身不构成可访问性结论。\n\n- **仅人工评审（`manual-only`）**：通用 linter 无法判断令牌命名是否具备真实语义分层、作用域边界是否清晰，须人工评审。\n- **验证建议**：在代码评审中重点核查新增样式文件的作用域边界、自定义属性引用一致性，并在不同主题/高对比度模式下实测组件样式表现。"
       },
       "exceptions": {
         "allowed": true,
-        "summary": "基础排版区域与第三方隔离适配存在作用域界定说明；!important 豁免见 FE-CSS-008。",
+        "summary": "第三方隔离适配存在作用域界定说明；.prose 排版区与 !important 豁免见 FE-CSS-008。",
         "conditions": [
-          "基础排版文章区域（如渲染 Markdown 正文的 .prose 容器）允许按受控父级类限定直接子元素排版标签（如 .prose h3、.prose pre），但不应写多层链式深嵌套"
+          ".prose 基础排版区的选择器例外登记在 FE-CSS-008，本条不重复登记"
         ],
         "approvalAndVerification": "评审新增样式时核对令牌语义与作用域边界，并在浅色/暗色或高对比度主题下验证视觉一致性。"
       },
@@ -4552,7 +4552,7 @@
         "rationale": "依照 W3C CSS Cascading and Inheritance Level 5，层叠裁决中 `!important` 与高特异度选择器会破坏“源码后写覆盖前写”的直觉预期：\n\n- **`!important` 军备竞赛**：一处为了图省事加入 `!important`，后续普通声明即使提高特异度也可能无法覆盖它。重要声明在级联层之间优先级反转，不能简单靠把覆盖规则移到最后一层解决；\n- **深层 DOM 耦合脆断**：形如 `#app .panel > div > ul > li > button` 的选择器将样式死死绑定在某一代 HTML 结构上，一旦为了无障碍或布局微调增删一层包裹 `<div>`，样式即刻大面积失效。",
         "compliantExamples": "```css\n/* 级联层排定顺序，扁平类选择器低特异度易于覆写 */\n@layer base, components, utilities;\n\n@layer components {\n  .rule-card {\n    padding: var(--space-md, 1rem);\n    border-radius: var(--radius-md, 0.5rem);\n    background-color: var(--color-surface);\n    color: var(--color-text-primary);\n  }\n\n  .rule-card--selected {\n    background-color: var(--color-surface-muted);\n  }\n}\n```",
         "nonCompliantExamples": "```css\n/* 违规一：使用 #id 与 5 层 DOM 结构链式选择器，特异度极高且严重耦合 HTML 结构 */\n#rule-explorer-root .layout-body > aside > ul > li > button span {\n  color: #1f2328 !important;\n  background-color: #ffffff !important;\n}\n\n/* 违规二：直接覆盖全局裸标签并滥用 !important，污染无关页面组件 */\nbutton {\n  padding: 12px !important;\n  border-radius: 4px !important;\n}\n```",
-        "exceptionsDetail": "- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden=\"until-found\" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。\n- 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。\n- 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。",
+        "exceptionsDetail": "- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden=\"until-found\" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。\n- 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。\n- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。\n- 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。",
         "verificationBoundary": "- **静态检查切片（`static`，`partial`，`warning`）**：Stylelint `declaration-no-important`、`selector-max-compound-selectors`（上限 3）、`selector-max-id`（禁 `#id`）以 `warning` 提醒，正反例夹具在 `fixtures/lint/`；warning 不拦 CI，合法豁免（如 `[hidden]` 兜底）须带理由 `stylelint-disable` 登记，覆盖是否合理仍靠评审判断。\n- **验证建议**：在代码评审中重点核查新增 `!important` 的豁免理由与选择器层级，并在不同主题/高对比度模式下实测组件样式表现。"
       },
       "exceptions": {
@@ -5690,7 +5690,7 @@
       "id": "FE-JS-009",
       "titleZh": "按业务语义选择 Promise 并发组合并显式处理每项拒绝",
       "titleEn": "Choose Promise concurrency combinators by business semantics and handle every rejection explicitly",
-      "summaryEn": "Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.",
+      "summaryEn": "Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable. Never pass an async executor to new Promise.",
       "level": "强制",
       "chapter": "04",
       "chapterTitleZh": "JavaScript 现代语法与运行机制",
@@ -5724,7 +5724,7 @@
         ]
       },
       "sections": {
-        "specification": "1. **按业务语义显式选择 `Promise` 并发组合并正确处理拒绝**：\n   - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；\n   - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；\n   - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。\n\n**按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。",
+        "specification": "1. **按业务语义显式选择 `Promise` 并发组合并正确处理拒绝**：\n   - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；\n   - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；\n   - 启动与挂载拒绝处理须在同一 tick：别先启动一批 Promise、隔一段时间再攒起来等。正例那样同 tick 建好 tasks 数组并立刻交给组合器没问题。启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），避免拒绝无人处理。\n   - **禁止 `new Promise(async (resolve, reject) => { ... })`**：`async` executor 里抛的错没人接，外层这个 Promise 还可能永远不 settle。需要异步逻辑就直接写 `async` 函数返回它；真要用 executor，就写普通函数，并把内部 Promise 的拒绝接到 `reject` 上。\n\n**按失败后还需要的结果选组合方式。** 订单和汇率缺一不可时可用 `Promise.all`，任一拒绝后不展示总价。独立的库存和评论可用 `allSettled` 分别显示成功与失败。把两笔写入放进 `all` 无法获得事务性，第一笔失败后第二笔仍可能完成。",
         "rationale": "- 对互相独立的页面多区块数据加载误用 `Promise.all` 时，一个非核心推荐卡片超时会拖垮整个页面主内容渲染；\n- 对 `Promise.allSettled` 只用 `.filter((r) => r.status === 'fulfilled')` 丢弃 `rejected` 条目，会导致接口认证失效、契约变更或服务端 `500` 长期处于“无报错空白列表”状态，线上故障无法及时察觉与定位（静默吞错本身另见 `FE-JS-002`）。",
         "compliantExamples": "```js\nexport async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {\n  // 使用独立编号快照。async 回调也会把任务创建阶段的同步抛错转为拒绝。\n  const ids = [...panelIds];\n  const tasks = ids.map(async (panelId) => {\n    if (typeof panelId !== 'string' || panelId.trim() === '') {\n      throw new TypeError('panelId 必须为非空字符串');\n    }\n    return fetchPanel(panelId);\n  });\n\n  // 允许部分区块降级时选用 Promise.allSettled，并显式处理每个 rejected 分支\n  const settled = await Promise.allSettled(tasks);\n  const loadedPanels = [];\n  const failures = [];\n\n  for (let index = 0; index < settled.length; index += 1) {\n    const outcome = settled[index];\n    if (outcome.status === 'fulfilled') {\n      loadedPanels.push(outcome.value);\n    } else {\n      failures.push({ panelId: ids[index], reason: outcome.reason });\n    }\n  }\n\n  if (failures.length > 0) {\n    // 约定 onPartialFailure 不抛错：上报逻辑自己兜底，\n    // 别让回调抛错把已成功加载的面板一起丢掉\n    onPartialFailure(failures);\n  }\n\n  return loadedPanels;\n}\n\n// 全部成功才有效时用 Promise.all，任一失败经共享 AbortController 取消其余在途请求\nexport async function loadOrderTotal(fetchPart, partIds) {\n  const controller = new AbortController();\n  try {\n    const parts = await Promise.all(\n      partIds.map(async (id) => fetchPart(id, { signal: controller.signal }))\n    );\n    return parts.reduce((sum, part) => sum + part.amountCents, 0);\n  } catch (error) {\n    controller.abort(); // 取消其余在途请求，避免继续消耗资源或产生副作用\n    throw error;\n  }\n}\n```",
         "nonCompliantExamples": "```js\nexport async function loadDashboardPanelsUnsafe(fetchPanel, panelIds) {\n  // 违规：只过滤 fulfilled，rejected 条目被静默丢弃，故障信号完全丢失\n  const settled = await Promise.allSettled(panelIds.map((id) => fetchPanel(id)));\n  return settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);\n}\n```",
@@ -6471,7 +6471,7 @@
         ]
       },
       "sections": {
-        "specification": "先约定请求体中缺键、`null`、`\"\"` 分别意味着什么。用明确意图构造更新对象，避免把整个表单默认值散入请求。用 `Partial` 描述所有可选字段，不能自动限制哪些字段允许修改。\n\n需要拒绝给可选属性显式赋 `undefined` 时，评估单独启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根应用配置未启用此项，但下游基座 `downstream/tsconfig.base.json` 已启用、供下游 `extends`——手册推荐姿态是随基座开启；下面的构造函数不依赖该开关，开启时同样成立。",
+        "specification": "先约定请求体中缺键、`null`、`\"\"` 分别意味着什么。用明确意图构造更新对象，避免把整个表单默认值散入请求。用 `Partial` 描述所有可选字段，不能自动限制哪些字段允许修改。\n\n需要拒绝给可选属性显式赋 `undefined` 时，启用 `exactOptionalPropertyTypes` 并检查值域是否显式包含它。本仓根配置、夹具配置、各框架样板与下游基座 `downstream/tsconfig.base.json` 均已启用此项——手册推荐姿态是随基座开启；下面的构造函数不依赖该开关，开启时同样成立。",
         "rationale": "保留原值、恢复模板、主动清空和填写新内容是四种操作。`value || null` 会把空串送成恢复模板，在整单更新中还可能覆盖用户从未编辑的字段。",
         "compliantExamples": "```ts\ntype Edit = { kind: 'keep' } | { kind: 'inherit' } | { kind: 'set'; value: string };\ntype Patch = { note?: string | null };\n\nexport function notePatch(edit: Edit): Patch {\n  switch (edit.kind) {\n    case 'keep':\n      return {};\n    case 'inherit':\n      return { note: null };\n    case 'set':\n      return { note: edit.value }; // 空串表示不显示备注\n    default:\n      return assertNever(edit); // 与 FE-TS-002 穷尽性口径一致，非法 kind 不得静默返回 undefined\n  }\n}\n\nfunction assertNever(value: never): never {\n  throw new Error(`未知的编辑意图: ${JSON.stringify(value)}`);\n}\n```",
         "nonCompliantExamples": "```ts\nexport function notePatch(value?: string) {\n  return { note: value || null }; // 未编辑和主动清空都变成恢复模板\n}\n```",
@@ -7415,7 +7415,7 @@
       "sections": {
         "specification": "FE-CMP-006 讲的是状态机：确认值与待确认意图分开、拒绝只撤自己的操作、结果未知先核对。本条接着讲用户看得见的那一半——回滚和冲突发生时，界面怎么交代、怎么让用户抉择。最伤人的不是保存失败，而是界面悄悄把值改回去，用户还以为自己改成功了，过两天才发现数据是旧的。\n\n1. **乐观值要看得出是「还没确认」。** 待确认的值在界面上应有可感知的标记，比如行尾的「同步中」小字、轻微的视觉区分；不能只靠颜色深浅，读屏用户也要能听到状态。标记不是装饰：它是在提前告诉用户「这个值还可能退回去」，真退回时才不意外。确认成功后标记消失，不要长期挂着。「同步中」标记须能被读屏感知（如进入控件的可访问描述），只在视觉上出现一行小字不等于播报。\n2. **回滚只退自己那份。** 服务端明确拒绝时，只把本次操作改的字段退回确认值；等待期间用户在别的字段、甚至同一输入框里新敲的内容是草稿，不属于本次操作，不能跟着一起消失（草稿归属见 FE-CMP-004）。回滚后给一句明确提示，说明哪项没保存成功、为什么；提示用 `aria-live` 播报，但不要抢焦点——用户可能正在下一行打字。live region 须在播报前就已存在于 DOM（临时插入的区域常常播不出来），默认用 `polite`，只有会阻断当前任务的失败才考虑 `assertive`（状态消息的通用口径见 `FE-A11Y-002`）。焦点原本在被回滚的控件上时，把焦点留在原地并让用户能直接改完重提。\n3. **冲突不是失败，是要用户拍板。** 收到 409/412 或等效的版本冲突响应时，说明别人先改了同一份数据。这时不能自动重试覆盖（那是把对方的修改无声抹掉），也不能直接把用户的值丢掉。界面应把三样东西摆出来：你改成的值、服务端现在的值、（有条件时）你动手之前的原值，并给出明确选项——保留我的（以服务端新版本为基线重新提交）、用对方的（放弃我的修改）、逐字段挑（多字段时）。用户选之前，他的修改以草稿形式保留，关掉弹窗不等于放弃：弹窗打开时焦点移入弹窗，关闭后还焦到打开前的触发处（弹窗焦点口径见 `FE-A11Y-001`）；关掉后界面须留常驻入口（如行尾「待处理冲突」标记/按钮）让用户重新进入抉择，状态仍是冲突时不能无处可点。冲突响应最好带服务端当前值与新版本号，省得前端再查一次；契约没带时，前端重新拉取后再呈现，拉取期间保留用户草稿。\n4. **同一对象上的乐观操作要排队或串行。** 用户连改两次同一字段，前一次还没确认，后一次的基线版本就已经不可靠。简单做法是同一对象同时只允许一个待确认操作，后续修改先攒成草稿；确需并发时，每次提交带基线版本，冲突按第 3 条呈现。临时 ID 的新建条目被确认后换成正式 ID，排队中引用临时 ID 的后续操作要跟着改指向，不能发到一个不存在的 ID 上。\n5. **结果未知不许伪装成回滚。** 超时、断网这类没拿到结论的情况，按 FE-CMP-006 标记待核对，界面文案是「结果确认中」，不是「保存失败已退回」。先把值退回去再查证出其实已保存，用户会再改一遍，冲突就是这么人为制造出来的。",
         "rationale": "整表快照回滚是最常见的事故：甲改名被拒，界面恢复到操作前的整份列表，乙刚保存成功的新名字也跟着变回旧的，乙刷新后发现又好了，两个人开始怀疑系统。冲突自动后写覆盖更安静也更危险：甲乙同改标题，甲的提交晚到一秒，乙的修改无声消失，事后谁都说不清。还有一种是回滚时把输入框清空——用户改了一长段说明，保存被拒，界面退回旧值且草稿没了，他只能凭记忆重打。",
-        "compliantExamples": "单字段的冲突裁决（确认值、待确认意图、冲突三态分开，草稿与操作标识都在状态里；抉择是纯函数，界面只负责呈现，提交意图由返回类型显式给出）：\n\n```ts\n// draft 是输入框里用户当前敲的内容，与 mine（已提交的乐观值）分开持有：\n// 输入框受控于 draft，等待期间的新输入写 draft 不写 mine，回滚 mine 时草稿还在。\n// op 是操作标识（与 FE-CMP-006 同口径）：迟到回执/冲突先核对 op，不套到当前操作上\ntype FieldState =\n  | { kind: 'confirmed'; value: string; version: number; draft: string }\n  | { kind: 'pending'; op: string; confirmed: string; version: number; mine: string; draft: string }\n  | {\n      kind: 'conflict';\n      op: string;\n      base: string; // 我动手之前的值\n      mine: string; // 我想改成的值，抉择前一直保留\n      theirs: string; // 服务端当前值\n      serverVersion: number;\n      draft: string;\n    };\n\nexport const inputValue = (state: FieldState): string => state.draft;\nexport const editDraft = (state: FieldState, draft: string): FieldState => ({ ...state, draft });\n\n// 状态迁移返回可判别结果：不匹配信号显式标 ignored 供诊断，不静默吞掉\nexport type Transition =\n  | { readonly kind: 'applied'; readonly state: FieldState }\n  | {\n      readonly kind: 'ignored';\n      readonly state: FieldState;\n      readonly reason: 'op-mismatch' | 'stale-version';\n    };\n\n// 收到 409/412：先核对 op 与版本单调性，再转成冲突态等用户抉择\nexport function onConflict(\n  state: Extract<FieldState, { kind: 'pending' }>,\n  op: string,\n  server: { value: string; version: number }\n): Transition {\n  if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };\n  // 乱序到达的旧冲突（版本未推进）不能生成更低版本的 conflict，否则选 take-theirs 会倒退版本\n  if (server.version <= state.version) return { kind: 'ignored', state, reason: 'stale-version' };\n  // 对方改成了与我相同的值：本无冲突，直接确认，草稿保留\n  if (server.value === state.mine) {\n    return {\n      kind: 'applied',\n      state: { kind: 'confirmed', value: state.mine, version: server.version, draft: state.draft }\n    };\n  }\n  return {\n    kind: 'applied',\n    state: {\n      kind: 'conflict',\n      op: state.op,\n      base: state.confirmed,\n      mine: state.mine,\n      theirs: server.value,\n      serverVersion: server.version,\n      draft: state.draft\n    }\n  };\n}\n\n// keep-mine 返回带提交意图的结果：调用方必须以 serverVersion 为基线、用新 op 真正发请求；\n// 提交再被拒走 onRejected(newOp)，再次冲突走 onConflict(newOp)，不会永久停在「同步中」\nexport type ResolveOutcome =\n  | { readonly kind: 'applied'; readonly state: FieldState }\n  | {\n      readonly kind: 'submit';\n      readonly state: FieldState;\n      readonly request: {\n        readonly op: string;\n        readonly value: string;\n        readonly baseVersion: number;\n      };\n    };\n\nexport function resolveConflict(\n  state: Extract<FieldState, { kind: 'conflict' }>,\n  choice: 'keep-mine' | 'take-theirs',\n  nextOp: string\n): ResolveOutcome {\n  if (choice === 'take-theirs') {\n    return {\n      kind: 'applied',\n      state: {\n        kind: 'confirmed',\n        value: state.theirs,\n        version: state.serverVersion,\n        draft: state.draft\n      }\n    };\n  }\n  const pending: FieldState = {\n    kind: 'pending',\n    op: nextOp,\n    confirmed: state.theirs,\n    version: state.serverVersion,\n    mine: state.mine,\n    draft: state.draft\n  };\n  return {\n    kind: 'submit',\n    state: pending,\n    request: { op: nextOp, value: state.mine, baseVersion: state.serverVersion }\n  };\n}\n\n// 明确拒绝时的回滚：只退回确认值，draft 原样保留，用户新输入不跟着消失\nexport function onRejected(\n  state: Extract<FieldState, { kind: 'pending' }>,\n  op: string\n): Transition {\n  if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };\n  return {\n    kind: 'applied',\n    state: { kind: 'confirmed', value: state.confirmed, version: state.version, draft: state.draft }\n  };\n}\n```\n\n界面侧：输入框受控于状态里的 `draft`（`inputValue`），行内乐观展示读 `mine`，两者分开，回滚才不会吞掉等待期间新敲的内容；`pending` 时行尾显示「同步中」并进入控件的可访问描述；`conflict` 时弹出抉择，文案如「标题已被同事改成『新版方案』，你改的是『最终版方案』，保留哪一个？」，关掉后行尾留「待处理冲突」入口可重开；回滚时用预先存在的 `aria-live=\"polite\"` 区域播报「标题未保存成功，已恢复为原值，你输入的内容还在」，不抢焦点。",
+        "compliantExamples": "单字段的冲突裁决（确认值、待确认意图、冲突三态分开，草稿与操作标识都在状态里；抉择是纯函数，界面只负责呈现，提交意图由返回类型显式给出）：\n\n```ts\n// draft 是输入框里用户当前敲的内容，与 mine（已提交的乐观值）分开持有：\n// 输入框受控于 draft，等待期间的新输入写 draft 不写 mine，回滚 mine 时草稿还在。\n// op 是操作标识（与 FE-CMP-006 同口径）：迟到回执/冲突先核对 op，不套到当前操作上\ntype FieldState =\n  | { kind: 'confirmed'; value: string; version: number; draft: string }\n  | { kind: 'pending'; op: string; confirmed: string; version: number; mine: string; draft: string }\n  | {\n      kind: 'conflict';\n      op: string;\n      base: string; // 我动手之前的值\n      mine: string; // 我想改成的值，抉择前一直保留\n      theirs: string; // 服务端当前值\n      serverVersion: number;\n      draft: string;\n    };\n\nexport const inputValue = (state: FieldState): string => state.draft;\nexport const editDraft = (state: FieldState, draft: string): FieldState => ({ ...state, draft });\n\n// 状态迁移返回可判别结果：不匹配信号显式标 ignored 供诊断，不静默吞掉\nexport type Transition =\n  | { readonly kind: 'applied'; readonly state: FieldState }\n  | {\n      readonly kind: 'ignored';\n      readonly state: FieldState;\n      readonly reason: 'op-mismatch' | 'stale-version';\n    };\n\n// 收到 409/412：先核对 op 与版本单调性，再转成冲突态等用户抉择\nexport function onConflict(\n  state: Extract<FieldState, { kind: 'pending' }>,\n  op: string,\n  server: { value: string; version: number }\n): Transition {\n  if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };\n  // 乱序到达的旧冲突（版本未推进）不能生成更低版本的 conflict，否则选 take-theirs 会倒退版本\n  if (server.version <= state.version) return { kind: 'ignored', state, reason: 'stale-version' };\n  // 对方改成了与我相同的值：本无冲突，直接确认，草稿保留\n  if (server.value === state.mine) {\n    return {\n      kind: 'applied',\n      state: { kind: 'confirmed', value: state.mine, version: server.version, draft: state.draft }\n    };\n  }\n  return {\n    kind: 'applied',\n    state: {\n      kind: 'conflict',\n      op: state.op,\n      base: state.confirmed,\n      mine: state.mine,\n      theirs: server.value,\n      serverVersion: server.version,\n      draft: state.draft\n    }\n  };\n}\n\n// keep-mine 返回带提交意图的结果：调用方必须以 serverVersion 为基线、用新 op 真正发请求；\n// 提交再被拒走 onRejected(newOp)，再次冲突走 onConflict(newOp)，不会永久停在「同步中」\nexport type ResolveOutcome =\n  | { readonly kind: 'applied'; readonly state: FieldState }\n  | {\n      readonly kind: 'submit';\n      readonly state: FieldState;\n      readonly request: {\n        readonly op: string;\n        readonly value: string;\n        readonly baseVersion: number;\n      };\n    };\n\nexport function resolveConflict(\n  state: Extract<FieldState, { kind: 'conflict' }>,\n  choice: 'keep-mine' | 'take-theirs',\n  nextOp: string\n): ResolveOutcome {\n  if (choice === 'take-theirs') {\n    // 选对方的：草稿还停在我提交的值上就跟着重置为对方的值；\n    // 已经又敲了新内容（偏离 mine）的草稿保留，别把新输入一起抹掉\n    return {\n      kind: 'applied',\n      state: {\n        kind: 'confirmed',\n        value: state.theirs,\n        version: state.serverVersion,\n        draft: state.draft === state.mine ? state.theirs : state.draft\n      }\n    };\n  }\n  const pending: FieldState = {\n    kind: 'pending',\n    op: nextOp,\n    confirmed: state.theirs,\n    version: state.serverVersion,\n    mine: state.mine,\n    draft: state.draft\n  };\n  return {\n    kind: 'submit',\n    state: pending,\n    request: { op: nextOp, value: state.mine, baseVersion: state.serverVersion }\n  };\n}\n\n// 明确拒绝时的回滚：只退回确认值，draft 原样保留，用户新输入不跟着消失\nexport function onRejected(\n  state: Extract<FieldState, { kind: 'pending' }>,\n  op: string\n): Transition {\n  if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };\n  return {\n    kind: 'applied',\n    state: { kind: 'confirmed', value: state.confirmed, version: state.version, draft: state.draft }\n  };\n}\n```\n\n界面侧：输入框受控于状态里的 `draft`（`inputValue`），行内乐观展示读 `mine`，两者分开，回滚才不会吞掉等待期间新敲的内容；`pending` 时行尾显示「同步中」并进入控件的可访问描述；`conflict` 时弹出抉择，文案如「标题已被同事改成『新版方案』，你改的是『最终版方案』，保留哪一个？」，关掉后行尾留「待处理冲突」入口可重开；回滚时用预先存在的 `aria-live=\"polite\"` 区域播报「标题未保存成功，已恢复为原值，你输入的内容还在」，不抢焦点。",
         "nonCompliantExamples": "```ts\n// 冲突自动重试覆盖：对方的修改被无声抹掉。首次提交带基线 ETag，收到 409 后\n// 重新拉取最新 ETag 原样再发，等于宣布「我赢」\nasync function saveWithForce(id: string, title: string, baseEtag: string) {\n  const put = (etag: string) =>\n    fetch(`/api/docs/${id}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json', 'If-Match': etag },\n      body: JSON.stringify({ title })\n    });\n  const res = await put(baseEtag);\n  if (res.status === 409) {\n    const latest = await fetch(`/api/docs/${id}`);\n    const latestEtag = latest.headers.get('ETag'); // ETag 在响应头，不在 JSON 里\n    if (latestEtag) await put(latestEtag);\n  }\n}\n```\n\n```ts\n// 整表快照回滚：连带撤销别人已确认的修改，还顺手清掉用户草稿\nfunction onSaveError(\n  state: { rows: unknown[]; snapshotBeforeEdit: unknown[]; draftInput: { value: string } },\n  showToast: (message: string) => void\n) {\n  state.rows = state.snapshotBeforeEdit;\n  state.draftInput.value = '';\n  showToast('保存失败');\n}\n```",
         "exceptionsDetail": "点赞、收藏、已读标记这类低后果、可逆、单字段开关，自动退回加一句提示就够了，不必弹抉择。字段本身可安全自动合并的（如标签集合的增删、互不重叠的字段各改各的），可按契约自动合并，但合并结果要让用户看得见、查得到。已经用 CRDT 等机制做实时协同收敛的编辑器，不再叠加本条的抉择界面。支付、发布等高后果操作本来就不该乐观上屏，见 FE-CMP-006。",
         "verificationBoundary": "开两个账号改同一条记录：乙先保存，甲再保存应看到冲突抉择，分别选「保留我的」与「用对方的」，最终值与版本号都对得上；「保留我的」须真的发出带新基线版本的提交，再次冲突时回到抉择而不是停在「同步中」。乐观保存被拒时，等待期间新输入的内容和焦点都还在。只用键盘和读屏走一遍回滚与冲突提示：弹窗焦点移入与还焦、关掉后从常驻入口重开、live region 播报都成立，确认不看颜色也能明白发生了什么、该选什么。\n\n本仓未自动验证冲突呈现与回滚保留输入，双账号并发与读屏体验须在目标应用实测；冲突响应是否携带当前值与版本号取决于项目契约。"
@@ -8301,16 +8301,17 @@
       "sections": {
         "specification": "本条为【强制】级：清理函数与依赖数组完整性缺失即泄漏/陈旧闭包，不是取舍项。Effect 该不该写（动机限定）见推荐级 `FE-REACT-003`；决定写了，就必须满足本条。\n\n1. **声明完整、诚实的依赖数组**：Effect 体内读取的所有响应式值（`props`、`state` 以及组件体内派生的变量和函数）都**必须**如实列入依赖数组。禁止通过 `eslint-disable` 屏蔽 `react-hooks/exhaustive-deps` 来“让它只在挂载时运行一次”；若依赖触发了预期外的重跑，应通过函数式更新 `setState((prev) => ...)`、将常量或纯函数移出组件、在 Effect 内部声明局部函数等方式重构代码。只读最新值、不应触发重订阅的非响应式逻辑，React 19.2+ 应抽为 `useEffectEvent`（Effect Event）：它在 Effect 触发时读取最新 `props`/`state`，本身不具响应式、**不得列入依赖数组**，也只能从 Effect 内部调用，不得在渲染期或事件处理器里调用、不得传给其他组件或 Hook；低于 19.2 的版本没有这个 API，仍按全列依赖处理。接入时确认 `eslint-plugin-react-hooks` 版本能识别 Effect Event 不进依赖，避免 lint 反过来要求补上。\n2. **始终返回对称清理函数**：凡是注册监听器、定时器、观察者、第三方实例或发起异步请求的 `useEffect`，都必须返回清理函数（`return () => { ... }`）撤销注册或通过 `AbortController` 或等价的过期保护（如局部 `cancelled` 标志）阻断过期响应写回——两者满足其一即可，请求类优先 `AbortController`，不可取消的任务用代次/标志兜底（协同遵守 `FE-ASYNC-001` 与 `FE-PERF-003`）。",
         "rationale": "- **隐藏依赖导致闭包陈旧（Stale Closure）**：为了“避免重跑”而刻意删减依赖并压制 lint 告警，会让回调长期持有过期的 `props`/`state` 快照，在用户切换筛选条件或账号后提交错误数据；\n- **缺少清理引发泄漏与竞态**：忘记移除 `window` 监听器、关闭 `setInterval` 或中止旧请求，在路由切换与参数快速变更后会引发内存持续增长，甚至出现旧接口晚到覆盖当前详情页的严重竞态缺陷。",
-        "compliantExamples": "```tsx\nimport { useEffect, useState } from 'react';\n\ntype Result = { status: 'loading' } | { status: 'ready'; title: string } | { status: 'error' };\n\nfunction Detail({ ruleId }: { ruleId: string }) {\n  const [result, setResult] = useState<Result>({ status: 'loading' });\n  const [attempt, setAttempt] = useState(0);\n\n  // 同步外部网络资源，完整声明目标 ruleId 和重试次数 attempt，\n  // 同时结合 AbortController 与局部 cancelled 标志对称清理\n  useEffect(() => {\n    const controller = new AbortController();\n    let cancelled = false;\n    const timer = setTimeout(() => controller.abort(), 8_000);\n\n    async function loadDetail(): Promise<void> {\n      try {\n        const response = await fetch(`/api/rules/${encodeURIComponent(ruleId)}`, {\n          signal: controller.signal\n        });\n        if (!response.ok) {\n          throw new Error(`HTTP ${response.status}`);\n        }\n        const payload: unknown = await response.json();\n        if (cancelled) return;\n        setResult({ status: 'ready', title: String(payload) });\n      } finally {\n        clearTimeout(timer);\n      }\n    }\n\n    loadDetail().catch(() => {\n      if (!cancelled) setResult({ status: 'error' });\n    });\n\n    return () => {\n      cancelled = true;\n      clearTimeout(timer);\n      controller.abort();\n    };\n  }, [ruleId, attempt]);\n\n  return (\n    <p role=\"status\">\n      {result.status === 'loading' && '正在加载详情'}\n      {result.status === 'ready' && result.title}\n      {result.status === 'error' && '详情加载失败'}\n      <button type=\"button\" onClick={() => setAttempt((n) => n + 1)}>\n        重新加载\n      </button>\n    </p>\n  );\n}\n```\n\n非响应式逻辑抽为 Effect Event 的写法（React 19.2+；`createConnection` / `showToast` 为节选的外部系统与提示函数）：`theme` 只在连接成功时读最新值，不进依赖，切换主题不会重连；`roomId` 是响应式依赖，变化时清理并重连。\n\n```tsx\nimport { useEffect, useEffectEvent } from 'react';\n\nfunction ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {\n  const onConnected = useEffectEvent(() => {\n    showToast(`已连接 ${roomId}`, theme);\n  });\n\n  useEffect(() => {\n    const connection = createConnection(roomId);\n    connection.on('connected', () => onConnected());\n    connection.connect();\n    return () => connection.disconnect();\n  }, [roomId]); // onConnected 不列入依赖：Effect Event 非响应式，列入反而是错的\n\n  return <p>{roomId}</p>;\n}\n```",
+        "compliantExamples": "```tsx\nimport { useEffect, useState } from 'react';\n\ntype Result = { status: 'loading' } | { status: 'ready'; title: string } | { status: 'error' };\n\nfunction Detail({ ruleId }: { ruleId: string }) {\n  const [result, setResult] = useState<Result>({ status: 'loading' });\n  const [attempt, setAttempt] = useState(0);\n\n  // 同步外部网络资源，完整声明目标 ruleId 和重试次数 attempt，\n  // 同时结合 AbortController 与局部 cancelled 标志对称清理\n  useEffect(() => {\n    const controller = new AbortController();\n    let cancelled = false;\n    const timer = setTimeout(() => controller.abort(), 8_000);\n\n    async function loadDetail(): Promise<void> {\n      try {\n        const response = await fetch(`/api/rules/${encodeURIComponent(ruleId)}`, {\n          signal: controller.signal\n        });\n        if (!response.ok) {\n          throw new Error(`HTTP ${response.status}`);\n        }\n        const payload: unknown = await response.json();\n        if (cancelled) return;\n        setResult({ status: 'ready', title: String(payload) });\n      } finally {\n        clearTimeout(timer);\n      }\n    }\n\n    loadDetail().catch(() => {\n      if (!cancelled) setResult({ status: 'error' });\n    });\n\n    return () => {\n      cancelled = true;\n      clearTimeout(timer);\n      controller.abort();\n    };\n  }, [ruleId, attempt]);\n\n  return (\n    <p role=\"status\">\n      {result.status === 'loading' && '正在加载详情'}\n      {result.status === 'ready' && result.title}\n      {result.status === 'error' && '详情加载失败'}\n      <button type=\"button\" onClick={() => setAttempt((n) => n + 1)}>\n        重新加载\n      </button>\n    </p>\n  );\n}\n```\n\n非响应式逻辑抽为 Effect Event 的写法（React 19.2+；`createConnection` / `showToast` 为节选的外部系统与提示函数）：`theme` 只在连接成功时读最新值，不进依赖，切换主题不会重连；`roomId` 是响应式依赖，变化时清理并重连。\n\n```tsx\n// createConnection / showToast 是外部依赖示意，节选自真实工程时替换为实际实现\nimport { useEffect, useEffectEvent } from 'react';\n\nfunction ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {\n  const onConnected = useEffectEvent(() => {\n    showToast(`已连接 ${roomId}`, theme);\n  });\n\n  useEffect(() => {\n    const connection = createConnection(roomId);\n    connection.on('connected', () => onConnected());\n    connection.connect();\n    return () => connection.disconnect();\n  }, [roomId]); // onConnected 不列入依赖：Effect Event 非响应式，列入反而是错的\n\n  return <p>{roomId}</p>;\n}\n```",
         "nonCompliantExamples": "```tsx\nimport { useEffect, useState } from 'react';\n\nexport function BadEffectPanel({ ruleId }: { ruleId: string }) {\n  const [detail, setDetail] = useState<string | null>(null);\n\n  // 违规：遗漏 ruleId 依赖、未提供清理函数、未防过期响应覆盖\n  useEffect(() => {\n    fetch(`/api/rules/${ruleId}`)\n      .then((res) => res.json())\n      .then((data) => setDetail(String(data)));\n\n    const timer = window.setInterval(() => {\n      console.info('heartbeat', ruleId);\n    }, 5000);\n    // 违规：未返回 clearInterval(timer)，卸载后定时器永久泄漏\n    void timer;\n  }, []);\n\n  return <p>{detail}</p>;\n}\n```",
-        "exceptionsDetail": "- **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`，但仍须遵守完整依赖与清理要求，并注意 SSR 环境不执行 `useLayoutEffect`、服务端渲染时 React 会给出警告，且水合首帧布局可能跳动，须给服务端首帧一个可接受的占位（水合确定性见 `FE-SSR-008`）。\n- **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`；手写的 Effect 仍受本条约束。",
-        "verificationBoundary": "- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'warn'`，并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。warn 意味着 CI 不拦：本仓靠评审清零告警，下游若要把依赖完整性当硬门禁，应升为 `error`，不要以为 warn 等于可忽略。\n- **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查（StrictMode 挂载-清理-重挂载无重复监听、参数快速切换无过期覆盖）。"
+        "exceptionsDetail": "- **布局同步场景**：当需要在浏览器绘制前同步读取 DOM 布局尺寸以避免视觉跳动（如测量 Tooltip 定位）时，可使用 `useLayoutEffect`，但仍须遵守完整依赖与清理要求，并注意 SSR 环境不执行 `useLayoutEffect`、服务端渲染时 React 会给出警告，且水合首帧布局可能跳动，须给服务端首帧一个可接受的占位（水合确定性见 `FE-SSR-008`）。\n- **专用自定义 Hook 封装**：跟外部命令式库或数据层打交道的 Effect，可以收进一个专用自定义 Hook，组件只拿返回值。封装只是把代码挪个地方，完整依赖和对称清理在 Hook 里面照样要做到，不能借封装把义务藏起来。\n- **成熟请求库替代**：业务项目若采用 TanStack Query、SWR 或元框架服务端数据加载，应优先使用框架层缓存与取消机制，无需重复手写网络请求型 `useEffect`；手写的 Effect 仍受本条约束。",
+        "verificationBoundary": "- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已启用 `eslint-plugin-react-hooks` 7.1.1 的 `react-hooks/exhaustive-deps: 'error'`，并通过 `fixtures/lint/` 正反例 `.tsx` 夹具及 `examples/react-next/src/components/RuleChecklistClient.tsx` 生产路径探针验证。`error` 意味着缺依赖直接拦 CI，与本条【强制】等级对齐；确属误报时改写法重构，不要用 `eslint-disable` 屏蔽。\n- **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 React 19 样板；静态规则不能验证异步清理后是否正确防御了乱序写回，仍须通过单元/浏览器时序测试与人工评审核查（StrictMode 挂载-清理-重挂载无重复监听、参数快速切换无过期覆盖）。"
       },
       "exceptions": {
         "allowed": true,
         "summary": "在已有成熟数据请求框架或明确需要与外部命令式库桥接时，可将 Effect 封装在专用自定义 Hook 或数据层，但仍须遵守完整依赖与对称清理原则。",
         "conditions": [
-          "需要按浏览器渲染后的真实几何尺寸（getBoundingClientRect）同步测布局、避免闪烁时，可使用 useLayoutEffect 替代 useEffect，并同样提供清理函数与完整依赖"
+          "需要按浏览器渲染后的真实几何尺寸（getBoundingClientRect）同步测布局、避免闪烁时，可使用 useLayoutEffect 替代 useEffect，并同样提供清理函数与完整依赖",
+          "与外部命令式库或成熟数据层桥接的 Effect 可封装进专用自定义 Hook，组件只消费 Hook 的返回值；封装不豁免完整依赖与对称清理，Hook 内部照样受本条约束"
         ],
         "approvalAndVerification": "封装外部库或复杂同步的自定义 Hook 须在 StrictMode 下通过单元或浏览器测试验证卸载与参数快速切换时的清理完整性。"
       },
@@ -8321,14 +8322,14 @@
           "manual"
         ],
         "coverage": "partial",
-        "coverageSummary": "根仓 eslint.config.mjs 已启用 eslint-plugin-react-hooks 7.1.1 的 react-hooks/exhaustive-deps（warn，CI 不拦，靠评审清零告警），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；异步清理的乱序保护仍须结合浏览器验证与人工评审核验。",
+        "coverageSummary": "根仓 eslint.config.mjs 已启用 eslint-plugin-react-hooks 7.1.1 的 react-hooks/exhaustive-deps（error，拦 CI，与本条【强制】等级对齐），并绑定正反例夹具与 examples/react-next/ 生产路径内存探针；异步清理的乱序保护仍须结合浏览器验证与人工评审核验。",
         "checkers": [
           {
             "tool": "eslint-plugin-react-hooks",
             "ruleKey": "react-hooks/exhaustive-deps",
             "configRef": "eslint.config.mjs",
-            "optionsSummary": "'warn'（本仓不拦 CI、靠评审清零；下游硬门禁应升 error，覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）",
-            "severity": "warn",
+            "optionsSummary": "'error'（拦 CI，与本条【强制】等级对齐，覆盖 fixtures/lint/**/*.tsx 与 examples/react-next/src/**/*.tsx）",
+            "severity": "error",
             "requireTypeInfo": false,
             "targetScopes": [
               "react-tsx"
@@ -8384,7 +8385,7 @@
           "appliesToVersion": "1.0.0",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“依赖数组完整诚实 + 对称清理”定为强制级：缺失即陈旧闭包或泄漏，不是风格取舍；Effect 动机限定（只同步外部系统）为推荐级，见 FE-REACT-003。",
-          "boundary": "本仓 exhaustive-deps 以 warn 运行不拦 CI，靠评审清零告警；下游要当硬门禁应升为 error。"
+          "boundary": "本仓 exhaustive-deps 以 error 运行拦 CI，与本条【强制】等级对齐；它仍只能查依赖齐全与否，清理对称性靠评审与测试。"
         }
       ],
       "relatedRules": [
@@ -8392,7 +8393,8 @@
         "FE-ASYNC-001",
         "FE-PERF-003",
         "FE-REACT-001",
-        "FE-REACT-002"
+        "FE-REACT-002",
+        "FE-SSR-008"
       ]
     },
     {
@@ -11238,7 +11240,9 @@
         "coverageSummary": "时区/视口导致的水合错配无法仅靠单文件静态 linter 穷尽检测，须靠真实浏览器水合核验与人工评审；本仓三个隔离 SSR 样板通过 scripts/verify-examples.mjs 执行 Chromium 水合验收。",
         "checkers": [],
         "fixtures": [],
-        "tests": [],
+        "tests": [
+          "scripts/verify-examples.mjs"
+        ],
         "manualReviewPoints": [
           "核对组件首屏同步渲染路径中是否直接调用 Date.now()、Math.random() 或未显式固定 locale 与 timeZone 的日期/数字格式化方法",
           "核对首屏渲染分支是否以 typeof window !== undefined、window.innerWidth 或 localStorage 读取直接改变初始 DOM 结构或文本，导致水合错配",
@@ -13461,7 +13465,7 @@
         "rationale": "对于前庭功能敏感或易晕动用户，未响应 `prefers-reduced-motion: reduce` 的大范围平移、缩放与视差动效会直接引发眩晕与不适。常见违规是页面顶部或抽屉面板写死长时位移动画与 `scroll-behavior: smooth`，用户即使已在操作系统中勾选“减少动态效果”，仍被迫承受剧烈滑动动画。",
         "compliantExamples": "```css\n/* 常规平滑过渡仅在未开启减少动效时启用，并显式提供 reduce 降级 */\nhtml {\n  scroll-behavior: smooth;\n}\n\n.drawer-panel {\n  transition:\n    transform 200ms ease-out,\n    opacity 180ms ease-out;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  html {\n    scroll-behavior: auto;\n  }\n\n  .drawer-panel {\n    transition: opacity 0.01ms linear;\n    transform: none;\n  }\n}\n```\n\n```ts\nexport function scrollTargetIntoView(target: HTMLElement): void {\n  const prefersReducedMotion =\n    typeof window !== 'undefined' &&\n    typeof window.matchMedia === 'function' &&\n    window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n  target.scrollIntoView({\n    // 注意：'auto' 服从 CSS scroll-behavior，全局 smooth 时仍会平滑滚动；即时切换用 'instant'，并与上方 CSS reduce 降级配套\n    behavior: prefersReducedMotion ? 'instant' : 'smooth',\n    block: 'nearest'\n  });\n}\n```",
         "nonCompliantExamples": "```css\n/* 违规：持续大幅位移动画未响应 prefers-reduced-motion: reduce */\n.hero-banner {\n  animation: slide-bounce 2.4s ease-in-out infinite;\n}\n\n@keyframes slide-bounce {\n  0%,\n  100% {\n    transform: translateY(0);\n  }\n  50% {\n    transform: translateY(-28px);\n  }\n}\n```",
-        "exceptionsDetail": "- 开启 `prefers-reduced-motion: reduce` 并不意味着禁用一切视觉反馈：非位移、非闪烁的状态文案、焦点轮廓与静态加载指示应继续保持清晰可见。",
+        "exceptionsDetail": "- 开启 `prefers-reduced-motion: reduce` 并不意味着禁用一切视觉反馈：非位移、非闪烁的状态文案、焦点轮廓与静态加载指示应继续保持清晰可见。极简的不透明度渐变也可以留着（如正例里近乎即时的 `opacity` 过渡），但别借这个口子把位移、缩放塞回来。",
         "verificationBoundary": "- **未覆盖边界与人工评审（`browser` / `manual`，`partial`）**：`Rule Explorer` 样板当前未引入位移动画，因此现有 E2E **未覆盖** `prefers-reduced-motion: reduce` 媒体查询降级实测；含动效的业务页面须另行补充 `reducedMotion: 'reduce'` 浏览器用例与人工走查。"
       },
       "exceptions": {
@@ -14412,7 +14416,7 @@
       "sections": {
         "specification": "用户从列表进详情再后退，应回到离开时的滚动位置；点进一个新页面，应从顶部（或地址锚点指向处）开始。两件事分开处理，别用一套逻辑糊弄。\n\n- 多页应用先别关浏览器的自动恢复：`history.scrollRestoration` 默认 `auto`，后退时浏览器会把位置还回来。单页应用里内容是异步渲染的，浏览器恢复的时机在新内容进 DOM 之前，位置会被钳制到当时的最大高度。确需自己管时设为 `manual`，并把三件事做全：离开条目前保存位置、内容渲染完再恢复、新导航回顶部。只设 `manual` 不做恢复，等于把后退位置弄丢。\n- 位置按历史条目存，不按 URL 存：同一地址在历史里出现两次，位置可以不同。用条目标识做键，存内存或 `sessionStorage`（刷新后还要恢复就用后者）。\n- 列表是独立滚动容器时，浏览器恢复只管文档，不管容器。容器位置自己保存、自己恢复，口径同上。\n- 恢复要等内容高度够：数据回来、列表渲染完再滚。高度还不够就先滚，会被钳到顶部，之后内容长高也不会自动补。等不到就放弃恢复、停在顶部并给出可达入口，不要反复重试造成跳动。\n- 筛选、排序、页大小变化是新查询（见 `FE-API-003`），回到顶部，旧位置不许套到新结果上。数据已变化、原记录被删时，恢复到相邻位置或顶部，并让用户看得出发生了什么，不要停在空白中段。\n- 恢复滚动不抢焦点：焦点去向按 `FE-A11Y-001`，用户后退后键盘位置应落在可操作处，不要因为滚了页面把焦点丢回 `body`。",
         "rationale": "订单列表滚到第 80 条，点进详情看一眼，后退回列表顶部，还得重新滚、重新找。用户会以为筛选被清了，甚至重复处理同一条。反过来，新导航不回顶部，新页面停在半截，用户以为页面没加载完。两种毛病都来自把“返回”和“新进入”当成同一件事。",
-        "compliantExamples": "```ts\n// 单页应用自管恢复：按条目标识保存文档滚动位置，渲染完再恢复\nconst positions = new Map<string, number>();\n\nexport function installScrollRestoration(entryKey: () => string) {\n  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';\n  let current = entryKey();\n\n  return {\n    // 离开当前条目前调用（路由切换前）\n    save() {\n      positions.set(current, window.scrollY);\n    },\n    // 新导航渲染完调用：回顶部或锚点\n    enterNew() {\n      current = entryKey();\n      const hash = location.hash.slice(1);\n      const target = hash ? document.getElementById(hash) : null;\n      if (target) target.scrollIntoView();\n      else window.scrollTo(0, 0);\n    },\n    // 后退/前进渲染完调用：内容高度够了再恢复，等不到就停顶部\n    enterRestored() {\n      current = entryKey();\n      const y = positions.get(current) ?? 0;\n      const max = document.documentElement.scrollHeight - innerHeight;\n      window.scrollTo(0, Math.min(y, Math.max(max, 0)));\n    }\n  };\n}\n```",
+        "compliantExamples": "```ts\n// 单页应用自管恢复：按条目标识保存文档滚动位置，渲染完再恢复\nconst positions = new Map<string, number>();\n\nexport function installScrollRestoration(entryKey: () => string, showRestoreEntry: () => void) {\n  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';\n  let current = entryKey();\n\n  return {\n    // 离开当前条目前调用（路由切换前）\n    save() {\n      positions.set(current, window.scrollY);\n    },\n    // 新导航渲染完调用：回顶部或锚点\n    enterNew() {\n      current = entryKey();\n      const hash = location.hash.slice(1);\n      const target = hash ? document.getElementById(hash) : null;\n      if (target) target.scrollIntoView();\n      else window.scrollTo(0, 0);\n    },\n    // 后退/前进渲染完调用：高度够了才恢复；不够就停在顶部，并露出可达入口\n    // （如「回到刚才的位置」），别钳到半截，也别反复重试把页面跳来跳去\n    enterRestored() {\n      current = entryKey();\n      const y = positions.get(current) ?? 0;\n      const max = document.documentElement.scrollHeight - innerHeight;\n      if (max < y) {\n        window.scrollTo(0, 0);\n        showRestoreEntry();\n        return;\n      }\n      window.scrollTo(0, y);\n    }\n  };\n}\n```",
         "nonCompliantExamples": "```ts\n// 违规一：关掉自动恢复却不做任何恢复，后退回列表永远在顶部\nhistory.scrollRestoration = 'manual';\n\n// 违规二：按 URL 存位置，同一地址两次进入互相覆盖；\n// 且在数据回来前就恢复，高度不够被钳到顶部\nconst byUrl = new Map<string, number>();\naddEventListener('popstate', () => window.scrollTo(0, byUrl.get(location.href) ?? 0));\n```",
         "exceptionsDetail": "向导步骤、支付确认等明确要求每次从顶部开始的页面可以不恢复，但要在评审中列明清单。后退缓存（bfcache）整页恢复时位置天然保留，不要再叠加一层手动恢复造成跳动。",
         "verificationBoundary": "列表滚到中段进详情，后退核对位置与焦点；再前进、刷新各走一遍。改一次筛选条件，核对回到顶部。让列表数据延迟返回，核对恢复发生在渲染之后、没有先跳顶部再跳中段。此项需要在目标项目单独验收，本仓无内置样板覆盖。"
@@ -16243,13 +16247,13 @@
         "compliantExamples": "```html\n<!-- 外部站点新窗口链接显式声明 rel=\"noopener noreferrer\" -->\n<a href=\"https://example.org/security-reference\" target=\"_blank\" rel=\"noopener noreferrer\">\n  查看外部安全文档\n</a>\n```\n\n```ts\n// window.open 同样显式传入特性参数；带 noopener 时返回 null，不得据此判失败\nexport function openExternalReference(url: string): void {\n  window.open(url, '_blank', 'noopener,noreferrer');\n}\n```",
         "nonCompliantExamples": "```html\n<!-- 违规：外部新窗口链接未显式声明 rel=\"noopener noreferrer\" -->\n<a href=\"https://partner.example/report\" target=\"_blank\">打开外部合作页面</a>\n```",
         "exceptionsDetail": "- 仅在明确需要 `window.opener` 双向通信且严格校验同源 `origin` 的站内弹窗场景下，可经安全评审豁免 `noopener`；所有跨站外部链接均不应省略 `rel=\"noopener noreferrer\"`。\n- 同源站内链接新窗口打开不强制 `noreferrer`，但显式声明无副作用，统一写法更易评审。",
-        "verificationBoundary": "- **静态检查切片（`static`，`partial`）**：`target=\"_blank\"` 缺 `noopener`/`noreferrer`（缺哪个报哪个）由选择器拦截，正反例夹具在 `fixtures/lint/`；带 `{...spread}` 的元素放行。\n- **人工评审边界（`manual`）**：`window.open` 特性参数、动态拼接的 `rel` 与同源协作豁免的 `origin` 校验查不到，须评审兜底。本仓检查器以 `error` 拦截，严于本条【推荐】等级。"
+        "verificationBoundary": "- **静态检查切片（`static`，`partial`，`warn`）**：`target=\"_blank\"` 字面量缺 `noopener`/`noreferrer`（缺哪个报哪个）由本地规则 `lingxiao/no-blank-without-rel` 以 `warn` 提醒，Vue 模板由 `vue/no-template-target-blank`（同为 `warn`）查，正反例夹具在 `fixtures/lint/`；带 `{...spread}` 的元素与动态 `rel` 放行。`warn` 不拦 CI，与本条【推荐】等级对齐，命中靠评审确认。\n- **人工评审边界（`manual`）**：`window.open` 特性参数、动态拼接的 `rel` 与同源协作豁免的 `origin` 校验查不到，须评审兜底。"
       },
       "exceptions": {
         "allowed": true,
         "summary": "仅受控同源协作弹窗存在适用界定说明；跨站外部链接仍应保持显式声明。",
         "conditions": [
-          "确需通过 window.opener 建立双向通信的严格同源弹窗，经安全评审并实施严格 origin 校验后可按同源协作方案处理；跨站外部链接仍须保持 rel=\"noopener noreferrer\""
+          "确需通过 window.opener 建立双向通信的严格同源弹窗，经安全评审并实施严格 origin 校验后可按同源协作方案处理；跨站外部链接仍应保持 rel=\"noopener noreferrer\""
         ],
         "approvalAndVerification": "涉及同源协作窗口时，须在安全评审记录中写明权限边界，并确认未向跨站目标泄露来源页敏感查询参数。"
       },
@@ -16259,14 +16263,14 @@
           "manual"
         ],
         "coverage": "partial",
-        "coverageSummary": "JSX 选择器查 target=\"_blank\" 缺 noopener/noreferrer（缺哪个报哪个，spread 放行），Vue 模板由 vue/no-template-target-blank 查；window.open 特性参数与动态拼接 rel 查不到，仍靠评审。本仓检查器以 error 拦截，严于本条【推荐】等级，下游可按自身基线调整严重度。",
+        "coverageSummary": "本地规则 lingxiao/no-blank-without-rel 查 JSX target=\"_blank\" 字面量缺 noopener/noreferrer（缺哪个报哪个，spread 与动态 rel 放行），Vue 模板由 vue/no-template-target-blank 查；window.open 特性参数与动态拼接 rel 查不到，仍靠评审。两键均以 warn 提醒、不拦 CI，与本条【推荐】等级对齐，命中靠评审确认。",
         "checkers": [
           {
             "tool": "ESLint",
-            "ruleKey": "no-restricted-syntax",
+            "ruleKey": "lingxiao/no-blank-without-rel",
             "configRef": "eslint.config.mjs",
-            "optionsSummary": "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）",
-            "severity": "error",
+            "optionsSummary": "'warn'（scripts/eslint-rules/ 本地规则；只查 target 字面量，spread 与动态 rel 放行；warn 不拦 CI，靠评审确认）",
+            "severity": "warn",
             "requireTypeInfo": false,
             "targetScopes": [
               "app-ts",
@@ -16281,8 +16285,8 @@
             "tool": "eslint-plugin-vue",
             "ruleKey": "vue/no-template-target-blank",
             "configRef": "eslint.config.mjs",
-            "optionsSummary": "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）",
-            "severity": "error",
+            "optionsSummary": "'warn'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue；warn 不拦 CI，靠评审确认）",
+            "severity": "warn",
             "requireTypeInfo": false,
             "targetScopes": [
               "vue-sfc"
@@ -16294,6 +16298,7 @@
         ],
         "fixtures": [
           "fixtures/lint/compliant/fe-sec-008-blank-rel.tsx",
+          "fixtures/lint/compliant/fe-sec-008-blank-dynamic-rel.tsx",
           "fixtures/lint/violations/fe-sec-008-blank-no-rel.tsx",
           "fixtures/lint/compliant/fe-sec-008-template-target-blank.vue",
           "fixtures/lint/violations/fe-sec-008-template-target-blank.vue"
@@ -16373,9 +16378,9 @@
         ]
       },
       "sections": {
-        "specification": "本条的 Node 面只覆盖随前端交付的 BFF/服务端路由代码及其日志面；纯后端服务自身的日志治理不在本条范围，由后端规范管。\n\n1. **前端日志、错误上报与诊断输出强制脱敏**：\n   - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；\n   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。\n\n**故障证据也有数据边界。** 表单失败只记录允许的错误码、字段名和可公开的追踪标识。直接复制请求体、带签名的下载地址、整条异常或预览截图，可能把输入内容带入工单和持久日志。",
+        "specification": "本条的 Node 面只覆盖随前端交付的 BFF/服务端路由代码及其日志面；纯后端服务自身的日志治理不在本条范围，由后端规范管。\n\n1. **前端日志、错误上报与诊断输出强制脱敏**：\n   - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；\n   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。真要保留请求头形状排障，走白名单：只有明确允许的头名保留原值，其余一律 `[REDACTED]`——黑名单迟早漏掉 `x-api-key`、`x-auth-token` 这类没列进去的凭据头。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。\n\n**故障证据也有数据边界。** 表单失败只记录允许的错误码、字段名和可公开的追踪标识。直接复制请求体、带签名的下载地址、整条异常或预览截图，可能把输入内容带入工单和持久日志。",
         "rationale": "封装请求错误上报时直接把整个 `Request` / `headers` 对象序列化发往第三方监控平台，会导致大量线上用户的 `Authorization` Bearer 令牌与 `Cookie` 明文落盘在日志系统中；日志的访问面通常比生产数据库宽得多，一次日志泄露等于批量凭据泄露，且事后只能靠轮换补救。",
-        "compliantExamples": "```ts\n// 只记录允许的动作和状态码，不复制请求头、原始错误或响应体。\nexport function checkoutDiagnostic(response: Response) {\n  return { action: 'createCheckout', status: response.status };\n}\n\n// 需要保留请求头形状排障时，先逐项脱敏再输出。\nconst SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'set-cookie', 'proxy-authorization']);\nexport function redactedHeaders(headers: Headers): Record<string, string> {\n  const out: Record<string, string> = {};\n  headers.forEach((value, name) => {\n    out[name] = SENSITIVE_HEADERS.has(name.toLowerCase()) ? '[REDACTED]' : value;\n  });\n  return out;\n}\n```",
+        "compliantExamples": "```ts\n// 只记录允许的动作和状态码，不复制请求头、原始错误或响应体。\nexport function checkoutDiagnostic(response: Response) {\n  return { action: 'createCheckout', status: response.status };\n}\n\n// 需要保留请求头形状排障时走白名单：只有明确允许的头保留原值，其余一律 [REDACTED]。\n// 黑名单迟早漏掉 x-api-key、x-auth-token 这类没列进去的凭据头，白名单不会。\nconst ALLOWED_HEADERS = new Set(['content-type', 'accept', 'cache-control']);\nexport function redactedHeaders(headers: Headers): Record<string, string> {\n  const out: Record<string, string> = {};\n  headers.forEach((value, name) => {\n    out[name] = ALLOWED_HEADERS.has(name.toLowerCase()) ? value : '[REDACTED]';\n  });\n  return out;\n}\n```",
         "nonCompliantExamples": "```ts\nexport function reportOutboundFailure(requestHeaders: Headers): void {\n  // 违规：直接将包含 Authorization / Cookie 的原始请求头输出到控制台或远端错误日志\n  console.error('Outbound request debug:', Object.fromEntries(requestHeaders.entries()));\n}\n```",
         "exceptionsDetail": "- 前端日志与遥测禁止输出认证凭据原文**不设业务豁免**；若发现任何真实凭据曾误入日志、遥测或公开文档，必须立即移除并执行密钥轮换。\n- 只记录错误码、字段名与可公开追踪标识不属于豁免，而是本条要求的正常形态。",
         "verificationBoundary": "用可识别的虚构标记填充查询参数和表单，使请求失败。核对控制台、遥测载荷与导出的错误报告，标记不应出现在未授权位置。测试样本不得取自真实用户。\n\n- **人工评审边界（`manual-only`）**：日志脱敏查不到静态检查器，本仓也未内置针对任意业务仓库的秘密扫描器。\n- **落地验收建议**：在业务仓库中应将客户端日志脱敏单元测试与 CI 秘密扫描纳入交付前检查。"
@@ -16398,7 +16403,7 @@
         "fixtures": [],
         "tests": [],
         "manualReviewPoints": [
-          "核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数，且缺少配置时明确报错而非回退硬编码默认值"
+          "核查客户端日志工具、全局错误拦截、埋点与排障导出是否统一剔除或脱敏 Authorization、Cookie、Set-Cookie、API Key 及敏感查询参数"
         ]
       },
       "sources": [
@@ -16458,7 +16463,7 @@
         ]
       },
       "sections": {
-        "specification": "1. **锁定受支持的 Node.js LTS 与包管理器兼容范围**：\n   - 必须在 `package.json` 的 `engines.node` 与 `engines.npm`（或所选包管理器的等效约束，并配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 与包管理器范围；`packageManager` 只是声明，CI 须校验实际运行的包管理器版本与声明一致：pnpm/yarn 可启用 Corepack 按声明取用对应版本；npm 的 Corepack shim 默认不启用、`corepack enable` 对 npm 不起作用，npm 项目须靠 setup-node 等方式锁定 Node 版本（npm 随 Node 分发）并校验 `npm --version` 与声明一致，不得把 Corepack 当作 npm 的版本锁定手段。该范围还须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；\n   - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的运行时或未来破坏性主版本被默认放行；此禁令同样适用于 `engines.npm`（及等效包管理器约束），如 `\"npm\": \">=11.0.0\"` 无上限不合格，应写成 `\"npm\": \"^11.0.0\"` 一类带主版本上限的范围。\n2. **提交并维护单一权威锁文件**：\n   - 每个独立安装的工程根目录必须且只能提交一份与所选包管理器匹配的权威锁文件（`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 或 `bun.lock` 之一）；\n   - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`。面向外部发布的纯库包同样提交锁文件供自身 CI 可复现验证，对外兼容范围由 `engines` 并集表达，不得以纯库为由不提交锁文件。\n3. **通过干净安装命令保障可复现构建**：\n   - CI/CD 流水线、发布构建以及跨机器复现环境必须使用严格遵循锁文件且不改写锁文件的干净安装命令（如 `npm ci`、`pnpm install --frozen-lockfile`、`yarn install --immutable`）；\n   - 当 `package.json` 与锁文件不同步时，必须让安装步骤直接报错并修复，而不是在 CI 中静默重新解析依赖树。\n4. **严禁使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖冲突**：\n   - 遇到 `ERESOLVE`、peerDependencies 版本不兼容或 Node 版本不匹配时，必须核对冲突包的真实版本矩阵，通过升级、降级、替换依赖或按独立子工程隔离来彻底解决；\n   - **禁止在本地安装脚本、CI 配置、README、代理自动化命令中使用 `--force` 或 `--legacy-peer-deps` 强行绕过冲突，也禁止在 `.npmrc` 中写 `legacy-peer-deps=true`（或等效配置）静默开启**。\n\n5. **遵守框架官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`、TypeScript `>=6.0.0 <6.1.0` 与 RxJS `^6.5.3 || ^7.4.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。矩阵数值以来源登记的官方 Version compatibility 页为准，升级主版本时重新核对，不得照搬到其他主版本；其他框架同理查各自官方兼容矩阵，并与第 1 点的 `engines` 交集一并核对。\n\n**先找安装边界。** 从实际 CI 工作目录向上查包管理器声明与工作区根。一个共享工作区通常由根锁文件管理。独立安装的样板可以各有自己的锁文件。看到多份锁文件先核对安装命令与归属，避免误删。",
+        "specification": "1. **锁定受支持的 Node.js LTS 与包管理器兼容范围**：\n   - 必须在 `package.json` 的 `engines.node` 与 `engines.npm`（或所选包管理器的等效约束，并配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 与包管理器范围；`packageManager` 只是声明，CI 须校验实际运行的包管理器版本与声明一致：pnpm/yarn 可启用 Corepack 按声明取用对应版本，但注意 Corepack 只随 Node 分发到 25 之前（`<25.0.0`），Node 25 起不再自带——用 25+ 的 pnpm/yarn 项目须先手动安装 Corepack（如 CI 里 `npm install -g corepack`）再 `corepack enable`，或改用其他方式锁定并校验包管理器版本，别假设它开箱就有；npm 的 Corepack shim 默认不启用、`corepack enable` 对 npm 不起作用，npm 项目须靠 setup-node 等方式锁定 Node 版本（npm 随 Node 分发）并校验 `npm --version` 与声明一致，不得把 Corepack 当作 npm 的版本锁定手段。该范围还须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；\n   - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的运行时或未来破坏性主版本被默认放行；此禁令同样适用于 `engines.npm`（及等效包管理器约束），如 `\"npm\": \">=11.0.0\"` 无上限不合格，应写成 `\"npm\": \"^11.0.0\"` 一类带主版本上限的范围。\n2. **提交并维护单一权威锁文件**：\n   - 每个独立安装的工程根目录必须且只能提交一份与所选包管理器匹配的权威锁文件（`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 或 `bun.lock` 之一）；\n   - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`。面向外部发布的纯库包同样提交锁文件供自身 CI 可复现验证，对外兼容范围由 `engines` 并集表达，不得以纯库为由不提交锁文件。\n3. **通过干净安装命令保障可复现构建**：\n   - CI/CD 流水线、发布构建以及跨机器复现环境必须使用严格遵循锁文件且不改写锁文件的干净安装命令（如 `npm ci`、`pnpm install --frozen-lockfile`、`yarn install --immutable`）；\n   - 当 `package.json` 与锁文件不同步时，必须让安装步骤直接报错并修复，而不是在 CI 中静默重新解析依赖树。\n4. **严禁使用 `--force` 或 `--legacy-peer-deps` 掩盖依赖冲突**：\n   - 遇到 `ERESOLVE`、peerDependencies 版本不兼容或 Node 版本不匹配时，必须核对冲突包的真实版本矩阵，通过升级、降级、替换依赖或按独立子工程隔离来彻底解决；\n   - **禁止在本地安装脚本、CI 配置、README、代理自动化命令中使用 `--force` 或 `--legacy-peer-deps` 强行绕过冲突，也禁止在 `.npmrc` 中写 `legacy-peer-deps=true`（或等效配置）静默开启**。\n\n5. **遵守框架官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`、TypeScript `>=6.0.0 <6.1.0` 与 RxJS `^6.5.3 || ^7.4.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。矩阵数值以来源登记的官方 Version compatibility 页为准，升级主版本时重新核对，不得照搬到其他主版本；其他框架同理查各自官方兼容矩阵，并与第 1 点的 `engines` 交集一并核对。\n\n**先找安装边界。** 从实际 CI 工作目录向上查包管理器声明与工作区根。一个共享工作区通常由根锁文件管理。独立安装的样板可以各有自己的锁文件。看到多份锁文件先核对安装命令与归属，避免误删。",
         "rationale": "前端工程工具链（TypeScript、ESLint、Stylelint、Vite、Vitest、框架编译器插件等）对 Node 运行时及 peerDependencies 存在严格契约约束：\n\n- 无上限的 `engines.node` 会让开发者或 CI 镜像落入不受支持的非 LTS 版本，导致原生模块编译失败或运行期行为异常；\n- 混存多份锁文件或在 CI 中执行 `npm install`，会导致不同时间、不同机器拉取到不同的传递依赖小版本，使原本通过的构建和测试突然在无源码改动的情况下崩溃；\n- 用 `--force` 或 `--legacy-peer-deps` 压制依赖解析错误并不会消除真正的不兼容，反而会把问题推迟到运行期或构建期，引发重复打包两份框架实例、TypeScript 类型服务崩溃或静态规则插件静默失效。",
         "compliantExamples": "下列片段分别展示清单和安装作业。完整项目还需定义 `verify` 脚本。本例是 npm 项目：`packageManager` 只是声明，Corepack 管不了 npm，流水线靠 setup-node 锁定 Node 24.24.0（自带 npm 11.21.3）并校验实际 `npm --version` 与声明一致；pnpm/yarn 项目则改为启用 Corepack 后校验对应包管理器版本。\n\n```json\n{\n  \"name\": \"order-console-web\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"packageManager\": \"npm@11.21.3\",\n  \"engines\": {\n    \"node\": \"^24.15.0\",\n    \"npm\": \"^11.21.3\"\n  },\n  \"devDependencies\": {\n    \"eslint\": \"10.17.0\",\n    \"stylelint\": \"18.2.0\",\n    \"typescript\": \"6.0.3\",\n    \"vite\": \"8.4.3\",\n    \"vitest\": \"5.1.2\"\n  }\n}\n```\n\n```yaml\n# .github/workflows/ci.yml（关键安装步骤：严格基于单一锁文件执行干净安装）\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: '24.24.0'\n          cache: npm\n      # npm 不走 Corepack（shim 默认不启用）：靠上面 setup-node 锁定的 Node 版本带出 npm，再校验实际版本\n      - name: Verify actual npm version matches packageManager declaration\n        run: test \"$(npm --version)\" = \"11.21.3\"\n      - name: Clean install strictly from package-lock.json\n        run: npm ci\n      - name: Run full verification gate\n        run: npm run verify\n```",
         "nonCompliantExamples": "```json\n{\n  \"name\": \"order-console-web\",\n  \"private\": true,\n  \"engines\": {\n    \"node\": \">=20.0.0\"\n  },\n  \"scripts\": {\n    \"setup\": \"npm install --legacy-peer-deps\",\n    \"ci:install\": \"npm install --force\"\n  }\n}\n```\n\n```bash\n# 违规：同一根目录同时提交 package-lock.json 与 pnpm-lock.yaml，且在 CI 中用 npm install 与 --legacy-peer-deps 绕过冲突\ngit ls-files \"*lock*\"\n# package-lock.json\n# pnpm-lock.yaml\n\nnpm install --legacy-peer-deps\n```\n\n上述反例同时违背了四项底线：`engines.node` 无主版本上限会放行不受支持的非 LTS 版本；混存双锁文件破坏依赖唯一事实源；`npm install` 在 CI 中允许漂移传递依赖；`--legacy-peer-deps` / `--force` 掩盖了真实的版本不兼容。",
@@ -16542,8 +16547,8 @@
           "type": "OFFICIAL",
           "name": "Node.js Documentation — Corepack",
           "url": "https://nodejs.org/api/corepack.html",
-          "section": "Enabling the feature / How does Corepack interact with npm?",
-          "appliesToVersion": "Node.js 24.x",
+          "section": "Enabling the feature / How does Corepack interact with npm? / How to Install（跳转后仓库 README）",
+          "appliesToVersion": "Node.js 24.x（Corepack 随 Node 分发至 <25.0.0）",
           "verifiedAt": "2026-12-27",
           "basis": "Node.js Corepack 文档说明 corepack enable 为 pnpm/yarn 设置代理并按 packageManager 声明取用版本；npm 的 shim 默认不启用，packageManager 写 npm 时实际仍用全局 npm。",
           "boundary": "只支撑 Corepack 代理与 npm shim 的行为口径；npm 项目靠锁定 Node 版本并校验 npm --version 的做法属于凌霄版工程治理要求。"
@@ -17930,9 +17935,9 @@
           "key": "playwright-visual-comparisons",
           "type": "TOOL",
           "name": "Playwright Documentation — Visual comparisons",
-          "url": "https://github.com/microsoft/playwright/blob/main/docs/src/test-snapshots-js.md",
+          "url": "https://playwright.dev/docs/test-snapshots",
           "section": "toHaveScreenshot baselines, same-environment warning, platform suffix, --update-snapshots, threshold/maxDiffPixels",
-          "appliesToVersion": "Playwright 文档 main 分支（核验日）",
+          "appliesToVersion": "Playwright 文档（核验日）",
           "verifiedAt": "2026-12-27",
           "basis": "Playwright Test 用 expect(page).toHaveScreenshot() 做视觉比对，首次运行生成参考截图、后续运行与参考比对；浏览器渲染随宿主 OS、版本、设置、硬件、电源与无头模式变化，官方要求在生成基线的同一环境中运行比对；基线文件名带浏览器与平台后缀，不同浏览器与平台需要各自的基线；--update-snapshots 用于更新参考截图，threshold 定义单像素色差容忍、maxDiffPixels/maxDiffPixelRatio 定义可接受的不同像素数/比例，animations='disabled' 停用动画，mask 遮罩指定元素区域。",
           "boundary": "Playwright 文档说明工具机制，不规定选哪些页面建基线、阈值取多少、谁审批基线变更；截图比对只能发现像素差异，不能证明交互与业务行为正确。"
