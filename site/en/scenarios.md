@@ -19,7 +19,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Force a conflict.** For a per-item API, let one order succeed and the other fail a version check. Show the failed item and reason. Refresh its state before offering another attempt. A blanket success notice or a retry of both orders would be misleading. Reopen each record and inspect its history. For an atomic batch, verify that this request wrote neither record.
 
-[FE-CMP-002](./rule-reference.md#fe-cmp-002) · [FE-A11Y-001](./rule-reference.md#fe-a11y-001) · [FE-A11Y-004](./rule-reference.md#fe-a11y-004) · [FE-API-002](./rule-reference.md#fe-api-002) · [FE-API-006](./rule-reference.md#fe-api-006)
+[FE-CMP-002](./rule-reference.md#fe-cmp-002) · [FE-A11Y-001](./rule-reference.md#fe-a11y-001) · [FE-A11Y-008](./rule-reference.md#fe-a11y-008) · [FE-CMP-007](./rule-reference.md#fe-cmp-007) · [FE-API-002](./rule-reference.md#fe-api-002) · [FE-API-006](./rule-reference.md#fe-api-006)
 
 ## Search, filters and pagination {#search}
 
@@ -27,7 +27,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Reverse completion order.** Start A, then B. Finish B first, then let A succeed or fail in separate runs. B should own the rows, total, page and feedback. Finish A while B is pending, too. B's loading indicator should remain. Fail B and keep its filters for retry. Label any older data still visible. Showing “No orders” on timeout can cause a reviewer to overlook work. Remove the last row of the last page and check how the contract handles an invalid page.
 
-[FE-ASYNC-001](./rule-reference.md#fe-async-001) · [FE-API-003](./rule-reference.md#fe-api-003) · [FE-UX-001](./rule-reference.md#fe-ux-001) · [FE-UX-008](./rule-reference.md#fe-ux-008) · [FE-TEST-001](./rule-reference.md#fe-test-001)
+[FE-ASYNC-001](./rule-reference.md#fe-async-001) · [FE-API-003](./rule-reference.md#fe-api-003) · [FE-UX-001](./rule-reference.md#fe-ux-001) · [FE-UX-008](./rule-reference.md#fe-ux-008) · [FE-UX-009](./rule-reference.md#fe-ux-009) · [FE-TEST-001](./rule-reference.md#fe-test-001)
 
 **Try [Rule Explorer](../examples.md).** Enter `fehtml001` in the rule search field. Expect one match. Replace it with `不可能存在的规则词XYZ`, Tab to “清空筛选并恢复列表” (reset filters) and press Enter. Verify that the list returns and the search field has focus. See `tests/e2e/rule-explorer.async.spec.ts` for controlled detail requests and recovery. Search runs locally in this example. Test server pagination separately and record the outcome in the [review checklist](#review).
 
@@ -37,7 +37,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Reject one field.** Find its error from the field and check that other safe inputs remain. Correct it and submit twice quickly. Count writes. Drop the receipt after dispatch and show that the outcome is unknown. Look up the operation or reload the detail as the contract allows. Without a reliable lookup or idempotency contract, offer a way to investigate before resending. Reload to catch a false “Saved” message.
 
-[FE-HTML-001](./rule-reference.md#fe-html-001) · [FE-UX-002](./rule-reference.md#fe-ux-002) · [FE-UX-004](./rule-reference.md#fe-ux-004) · [FE-API-002](./rule-reference.md#fe-api-002)
+[FE-HTML-001](./rule-reference.md#fe-html-001) · [FE-UX-002](./rule-reference.md#fe-ux-002) · [FE-UX-004](./rule-reference.md#fe-ux-004) · [FE-CMP-004](./rule-reference.md#fe-cmp-004) · [FE-API-002](./rule-reference.md#fe-api-002)
 
 **Try [React/Next and SvelteKit](../examples.md).** Count validation POSTs after rapid submissions and inspect the receipt. Browser favorites and server validation provide separate evidence. Verify database writes in the target application.
 
@@ -63,7 +63,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Switch accounts.** Open a detail as an authorized tester. Sign out, use a restricted test account and navigate Back. Check the previous user's data stays out of cached views, late responses and initial HTML. Expire a session during concurrent reads and check that one sign-in recovers permitted reads, no write replays and credentials stay out of logs.
 
-[FE-SEC-002](./rule-reference.md#fe-sec-002) · [FE-SSR-001](./rule-reference.md#fe-ssr-001) · [FE-SSR-005](./rule-reference.md#fe-ssr-005) · [FE-API-002](./rule-reference.md#fe-api-002)
+[FE-API-005](./rule-reference.md#fe-api-005) · [FE-SEC-003](./rule-reference.md#fe-sec-003) · [FE-SEC-002](./rule-reference.md#fe-sec-002) · [FE-SSR-001](./rule-reference.md#fe-ssr-001) · [FE-SSR-005](./rule-reference.md#fe-ssr-005) · [FE-API-002](./rule-reference.md#fe-api-002)
 
 **Example scope.** [Next, Nuxt and SvelteKit](../examples.md) demonstrate concurrent SSR request isolation with sample viewers. Verify authentication and permissions separately.
 
@@ -97,7 +97,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Switch with an error visible.** Test an instant near midnight, zero and a long translation. Switch language and theme, then inspect inputs, error associations, focus indicators and submitted values. Remove one translation and check the agreed fallback. For SSR, compare initial and hydrated language, time zone and theme.
 
-[FE-CSS-003](./rule-reference.md#fe-css-003) · [FE-GEN-001](./rule-reference.md#fe-gen-001) · [FE-UX-007](./rule-reference.md#fe-ux-007) · [FE-SSR-001](./rule-reference.md#fe-ssr-001)
+[FE-CSS-003](./rule-reference.md#fe-css-003) · [FE-GEN-001](./rule-reference.md#fe-gen-001) · [FE-UX-007](./rule-reference.md#fe-ux-007) · [FE-JS-006](./rule-reference.md#fe-js-006) · [FE-A11Y-006](./rule-reference.md#fe-a11y-006) · [FE-SSR-001](./rule-reference.md#fe-ssr-001)
 
 ## Frontend and backend integration {#integration}
 
@@ -115,7 +115,7 @@ These examples assume specific product decisions. Use your own contracts for acc
 
 **Replace one boundary.** Replay the same links and data before and after the change. Fail a read and check retry, Back navigation and request cleanup on exit. Isolate the change and restore working behavior if parameters disappear or subscriptions multiply. A screenshot alone cannot establish parity. Check support and data retention obligations before retiring old entry points.
 
-[FE-AGT-002](./rule-reference.md#fe-agt-002) · [FE-AGT-005](./rule-reference.md#fe-agt-005) · [FE-ARCH-002](./rule-reference.md#fe-arch-002) · [FE-ARCH-004](./rule-reference.md#fe-arch-004) · [FE-PERF-003](./rule-reference.md#fe-perf-003)
+[FE-AGT-002](./rule-reference.md#fe-agt-002) · [FE-AGT-005](./rule-reference.md#fe-agt-005) · [FE-ARCH-002](./rule-reference.md#fe-arch-002) · [FE-ARCH-004](./rule-reference.md#fe-arch-004) · [FE-ENG-001](./rule-reference.md#fe-eng-001) · [FE-PERF-003](./rule-reference.md#fe-perf-003)
 
 ## Development checklist {#development}
 

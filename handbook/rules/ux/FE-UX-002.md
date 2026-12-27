@@ -78,6 +78,9 @@ keywords:
     - aria-describedby
     - aria-invalid
     - 业务表单
+    - 表单报错
+    - 填错了不知道哪错
+    - 提交按钮没反应
   en:
     - form validation
     - error association

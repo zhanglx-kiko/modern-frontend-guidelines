@@ -2012,6 +2012,28 @@
       "verifiedAt": "2026-12-27",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 APG Disclosure 模式：触发元素为 button，aria-expanded 随内容可见性同步（可见 true、隐藏 false），aria-controls 可选指向被控区域，Enter/Space 切换。非模态展开的焦点去向与 Escape 分层约定 APG 本页未规定，仍属凌霄版工程要求，不冒充 APG 原文。"
+    },
+    {
+      "key": "node-corepack",
+      "type": "OFFICIAL",
+      "name": "Node.js Documentation — Corepack",
+      "url": "https://nodejs.org/api/corepack.html",
+      "section": "Enabling the feature / How does Corepack interact with npm?",
+      "appliesToVersion": "Node.js 24.x",
+      "verifiedAt": "2026-12-27",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。"
+    },
+    {
+      "key": "mdn-history-scroll-restoration",
+      "type": "OFFICIAL",
+      "name": "MDN Web Docs — History: scrollRestoration property",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/History/scrollRestoration",
+      "section": "scrollRestoration auto/manual behavior on history traversal",
+      "appliesToVersion": "Baseline widely available",
+      "verifiedAt": "2026-12-27",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用 MDN 对 auto（浏览器恢复条目滚动位置）与 manual（页面自管）的说明，支撑 FE-UX-009 的恢复口径；独立滚动容器不在浏览器恢复范围内。"
     }
   ]
 }

@@ -292,21 +292,24 @@ async function verifyReactNext(browser, expectedTotalRules) {
     const badUnknown = await fetch(`${origin}/api/bookmarks`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-request-id': 'req-bad-unknown-01' },
-      body: JSON.stringify({ viewer: 'api_check', ruleIds: ['FE-UNKNOWN-999'] })
+      body: JSON.stringify({ viewer: 'api_check', ruleIds: ['FE-UNKNOWN-999'] }),
+      signal: AbortSignal.timeout(10_000)
     });
     assert(badUnknown.status === 422, `Expected 422 for unknown rule ID, got ${badUnknown.status}`);
 
     const badEmpty = await fetch(`${origin}/api/bookmarks`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-request-id': 'req-bad-empty-001' },
-      body: JSON.stringify({ viewer: 'api_check', ruleIds: [] })
+      body: JSON.stringify({ viewer: 'api_check', ruleIds: [] }),
+      signal: AbortSignal.timeout(10_000)
     });
     assert(badEmpty.status === 422, `Expected 422 for empty ruleIds, got ${badEmpty.status}`);
 
     const goodResp = await fetch(`${origin}/api/bookmarks`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-request-id': 'req-good-valid-01' },
-      body: JSON.stringify({ viewer: 'api_check', ruleIds: ['FE-REACT-002'] })
+      body: JSON.stringify({ viewer: 'api_check', ruleIds: ['FE-REACT-002'] }),
+      signal: AbortSignal.timeout(10_000)
     });
     assert(goodResp.status === 200, `Expected 200 for valid ruleIds, got ${goodResp.status}`);
     const goodJson = await goodResp.json();

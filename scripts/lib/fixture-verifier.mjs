@@ -13,6 +13,10 @@ const TOOL_NORMALIZE_MAP = new Map([
   ['typescript-eslint', 'eslint'],
   ['eslint-plugin-react-hooks', 'eslint'],
   ['eslint-plugin-vue', 'eslint'],
+  // 子项目自带配置（examples/angular、examples/svelte-kit 各自锁定插件版本），
+  // 必须用子项目自己的 ESLint 实例与配置核对，不能拿根仓配置顶替。
+  ['angular-eslint', 'angular-eslint'],
+  ['eslint-plugin-svelte', 'eslint-plugin-svelte'],
   ['stylelint', 'stylelint'],
   // 本地 Node 脚本检查器（如 FE-ENG-001 的 engines/锁文件检查）：真跑脚本、看退出码与诊断行数
   ['node-script', 'node-script']
@@ -243,6 +247,31 @@ const SOURCE_SCOPE_DEFINITIONS = new Map([
     }
   ],
   [
+    'angular-ts',
+    {
+      id: 'angular-ts',
+      description:
+        'examples/angular/src/**/*.ts (含内联模板) 与 examples/angular/src/**/*.html 模板',
+      matchesPath: (relPosix) => /^examples\/angular\/src\/.+\.(ts|html)$/.test(relPosix),
+      hasFilesInRepo: (repoRoot) =>
+        findMatchingFiles(path.join(repoRoot, 'examples/angular/src'), repoRoot, (rel) =>
+          /^examples\/angular\/src\/.+\.ts$/.test(rel)
+        ).length > 0
+    }
+  ],
+  [
+    'svelte-sfc',
+    {
+      id: 'svelte-sfc',
+      description: 'examples/svelte-kit/src/**/*.svelte',
+      matchesPath: (relPosix) => /^examples\/svelte-kit\/src\/.+\.svelte$/.test(relPosix),
+      hasFilesInRepo: (repoRoot) =>
+        findMatchingFiles(path.join(repoRoot, 'examples/svelte-kit/src'), repoRoot, (rel) =>
+          /^examples\/svelte-kit\/src\/.+\.svelte$/.test(rel)
+        ).length > 0
+    }
+  ],
+  [
     'repo-root',
     {
       id: 'repo-root',
@@ -275,6 +304,10 @@ function inferRequiredTargetScopes(ruleScope, checker, repoRoot) {
     required.add('react-tsx');
   } else if (rawTool === 'eslint-plugin-vue') {
     required.add('vue-sfc');
+  } else if (rawTool === 'angular-eslint') {
+    required.add('angular-ts');
+  } else if (rawTool === 'eslint-plugin-svelte') {
+    required.add('svelte-sfc');
   } else if (normTool === 'eslint') {
     if (languages.includes('typescript')) {
       if (
@@ -615,6 +648,31 @@ async function importFreshModule(absPath) {
   const url = `${pathToFileURL(absPath).href}?bust=${Date.now()}-${Math.random().toString(36).slice(2)}`;
   return import(url);
 }
+
+/**
+ * 子项目检查器登记：工具 -> 子项目配置与夹具虚拟落点。
+ * 夹具文件本体仍放在 fixtures/lint/ 与其他夹具同处管理；真跑时把内容以
+ * 子项目 src 下的虚拟路径喂给子项目自己的 ESLint 实例（lintText，不落盘），
+ * 这样 files 模式、模板解析器与插件版本都与子项目生产配置完全一致。
+ */
+const SUBPROJECT_CHECKERS = new Map([
+  [
+    'angular-eslint',
+    {
+      configRef: 'examples/angular/eslint.config.mjs',
+      cwdRel: 'examples/angular',
+      virtualFixtureRel: 'examples/angular/src/__lingxiao_fixture__.html'
+    }
+  ],
+  [
+    'eslint-plugin-svelte',
+    {
+      configRef: 'examples/svelte-kit/eslint.config.mjs',
+      cwdRel: 'examples/svelte-kit',
+      virtualFixtureRel: 'examples/svelte-kit/src/__lingxiao_fixture__.svelte'
+    }
+  ]
+]);
 
 /**
  * 执行从 handbook 正式规则 -> 夹具清单 -> 默认生产配置 -> 夹具配置的全链路双向结构化验证。
@@ -964,6 +1022,35 @@ export async function verifyLintFixtures({
         })
       : null;
 
+  // 子项目检查器：按工具懒加载子项目自己的配置与 ESLint 实例。
+  // 加载失败（如临时仓副本未链接子项目 node_modules）记为结构化失败并继续其余核对，不中断全链路。
+  const subprojectEslintCache = new Map();
+  const loadSubprojectEslint = async (tool) => {
+    if (subprojectEslintCache.has(tool)) return subprojectEslintCache.get(tool);
+    const def = SUBPROJECT_CHECKERS.get(tool);
+    let loaded;
+    try {
+      const mod = await importFreshModule(path.join(repoRoot, def.configRef));
+      loaded = {
+        ok: true,
+        def,
+        eslint: new ESLint({
+          cwd: path.join(repoRoot, def.cwdRel),
+          overrideConfigFile: true,
+          overrideConfig: mod.default
+        })
+      };
+    } catch (error) {
+      loaded = {
+        ok: false,
+        def,
+        error: `Failed to load subproject config ${def.configRef}: ${error instanceof Error ? error.message : String(error)}`
+      };
+    }
+    subprojectEslintCache.set(tool, loaded);
+    return loaded;
+  };
+
   // 同一生产目标路径会被多条规则重复登记（如 controller.ts），配置计算结果按路径缓存，
   // 免得检查器一多就把 verify:fixtures 拖过单测子进程的超时线。缓存只在本轮运行内有效。
   const prodConfigCache = new Map();
@@ -1254,6 +1341,51 @@ export async function verifyLintFixtures({
               typeInfoVerified: Boolean(checker.requireTypeInfo),
               probeMatchedCount
             });
+          } else if (SUBPROJECT_CHECKERS.has(normTool)) {
+            // 子项目生产路径：用子项目自己的配置核对严重度与选项（无内存探针，夹具真跑在第 5 步）
+            const loaded = await loadSubprojectEslint(normTool);
+            if (!loaded.ok) {
+              failures.push(`[ProdConfig] ${ruleId} [scope=${scopeLabel}] ${loaded.error}`);
+              continue;
+            }
+            const subEslint = loaded.eslint;
+            if (await subEslint.isPathIgnored(absTarget)) {
+              failures.push(
+                `[ProdConfig] ${ruleId} [scope=${scopeLabel}] production path is ignored by ${loaded.def.configRef}: ${targetPosix}`
+              );
+              continue;
+            }
+            const calculated = await subEslint.calculateConfigForFile(absTarget);
+            const ruleSetting = calculated?.rules?.[checker.ruleKey];
+            const actualSeverity = extractEslintSeverity(ruleSetting);
+            if (actualSeverity !== expectedEslintLevel) {
+              failures.push(
+                `[ProdConfig] ${ruleId} [scope=${scopeLabel}] expected ESLint rule "${checker.ruleKey}" severity ${expectedEslintLevel} (${expectedSeverity}) on production path "${targetPosix}", got ${JSON.stringify(ruleSetting)}`
+              );
+              continue;
+            }
+            if (requiredOptions) {
+              const optCheck = matchesRequiredOptionSubset(
+                extractEslintRuleOptions(ruleSetting),
+                requiredOptions
+              );
+              if (!optCheck.ok) {
+                failures.push(
+                  `[ProdConfig] ${ruleId} [scope=${scopeLabel}] ESLint rule "${checker.ruleKey}" options mismatch on "${targetPosix}": ${optCheck.mismatches.join('; ')}`
+                );
+                continue;
+              }
+            }
+            prodReports.push({
+              ruleId,
+              tool: normTool,
+              ruleKey: checker.ruleKey,
+              scope: scopeLabel,
+              targetPath: targetPosix,
+              severity: actualSeverity,
+              typeInfoVerified: false,
+              probeMatchedCount: 0
+            });
           } else if (normTool === 'stylelint') {
             const resolved = await stylelint.resolveConfig(absTarget, {
               config: resolvedStylelintProdConfig,
@@ -1273,9 +1405,11 @@ export async function verifyLintFixtures({
               continue;
             }
             const actualSeverity = extractStylelintSeverity(ruleSetting);
-            if (actualSeverity !== expectedSeverity) {
+            // handbook 登记口径 warn/error，stylelint 诊断口径 warning/error，两边在此对齐
+            const expectedStylelintSeverity = expectedSeverity === 'warn' ? 'warning' : 'error';
+            if (actualSeverity !== expectedStylelintSeverity) {
               failures.push(
-                `[ProdConfig] ${ruleId} [scope=${scopeLabel}] expected Stylelint rule "${checker.ruleKey}" severity "${expectedSeverity}" on "${targetPosix}", got "${actualSeverity}"`
+                `[ProdConfig] ${ruleId} [scope=${scopeLabel}] expected Stylelint rule "${checker.ruleKey}" severity "${expectedStylelintSeverity}" on "${targetPosix}", got "${actualSeverity}"`
               );
               continue;
             }
@@ -1331,7 +1465,7 @@ export async function verifyLintFixtures({
                 continue;
               }
               const matched = (res.warnings ?? []).filter(
-                (w) => w.rule === checker.ruleKey && w.severity === expectedSeverity
+                (w) => w.rule === checker.ruleKey && w.severity === expectedStylelintSeverity
               );
               probeMatchedCount = matched.length;
               if (matched.length !== probe.expectedCount) {
@@ -1646,6 +1780,93 @@ export async function verifyLintFixtures({
         configVerified: true,
         typeInfoVerified: Boolean(entry.requireTypeInfo)
       });
+    } else if (SUBPROJECT_CHECKERS.has(normTool)) {
+      // 子项目夹具：内容以子项目 src 下虚拟路径喂给子项目 ESLint（lintText 不落盘），
+      // 解析器、files 模式与插件版本与子项目生产配置一致；根仓忽略边界不适用于此类夹具。
+      const loaded = await loadSubprojectEslint(normTool);
+      if (!loaded.ok) {
+        failures.push(`[${entry.id}] ${loaded.error}`);
+        continue;
+      }
+      const virtualAbs = path.join(repoRoot, loaded.def.virtualFixtureRel);
+      if (await loaded.eslint.isPathIgnored(virtualAbs)) {
+        failures.push(
+          `[${entry.id}] Virtual fixture path is ignored by ${loaded.def.configRef}: ${loaded.def.virtualFixtureRel}`
+        );
+        continue;
+      }
+      const calculated = await loaded.eslint.calculateConfigForFile(virtualAbs);
+      const ruleSetting = calculated?.rules?.[entry.expectedRule];
+      const expectedEslintSeverity = matchedChecker?.severity === 'warn' ? 1 : 2;
+      const expectedSeverityLabel = expectedEslintSeverity === 1 ? 'warn' : 'error';
+      if (extractEslintSeverity(ruleSetting) !== expectedEslintSeverity) {
+        failures.push(
+          `[${entry.id}] Expected ESLint rule "${entry.expectedRule}" to be configured as ${expectedSeverityLabel} (${expectedEslintSeverity}) on ${entry.file}, got ${JSON.stringify(ruleSetting)}`
+        );
+        continue;
+      }
+      if (requiredOptions) {
+        const optCheck = matchesRequiredOptionSubset(
+          extractEslintRuleOptions(ruleSetting),
+          requiredOptions
+        );
+        if (!optCheck.ok) {
+          failures.push(
+            `[${entry.id}] ESLint rule "${entry.expectedRule}" options mismatch on ${entry.file}: ${optCheck.mismatches.join('; ')}`
+          );
+          continue;
+        }
+      }
+      let lintResults;
+      try {
+        lintResults = await loaded.eslint.lintText(fs.readFileSync(absPath, 'utf8'), {
+          filePath: virtualAbs
+        });
+      } catch (error) {
+        failures.push(
+          `[${entry.id}] ESLint execution failed for ${entry.file}: ${error instanceof Error ? error.message : String(error)}`
+        );
+        continue;
+      }
+      const result = lintResults[0];
+      const messages = result?.messages ?? [];
+      const fatalMessages = messages.filter((m) => m.fatal === true || m.ruleId === null);
+      if (fatalMessages.length > 0) {
+        failures.push(
+          `[${entry.id}] ESLint reported syntax/parse/config error in ${entry.file}: ${fatalMessages.map((m) => m.message).join('; ')}`
+        );
+        continue;
+      }
+      const unexpectedMessages = messages.filter((m) => m.ruleId !== entry.expectedRule);
+      if (unexpectedMessages.length > 0) {
+        failures.push(
+          `[${entry.id}] Unexpected extra ESLint diagnostic(s) in ${entry.file}: ${unexpectedMessages.map((m) => `${m.ruleId}@L${m.line}`).join(', ')}`
+        );
+      }
+      const matched = messages.filter((m) => m.ruleId === entry.expectedRule);
+      if (matched.some((m) => m.severity !== expectedEslintSeverity)) {
+        failures.push(
+          `[${entry.id}] Matched ESLint diagnostic(s) in ${entry.file} did not have ${expectedSeverityLabel} severity (${expectedEslintSeverity})`
+        );
+      }
+      if (matched.length !== entry.expectedCount) {
+        failures.push(
+          `[${entry.id}] Expected ${entry.expectedCount} diagnostic(s) of "${entry.expectedRule}" in ${entry.file}, got ${matched.length}`
+        );
+      }
+      reports.push({
+        id: entry.id,
+        ruleId: entry.ruleId,
+        tool: normTool,
+        file: entry.file,
+        expectation: entry.expectation,
+        expectedRule: entry.expectedRule,
+        expectedCount: entry.expectedCount,
+        actualCount: matched.length,
+        extraCount: unexpectedMessages.length,
+        configVerified: true,
+        typeInfoVerified: false
+      });
     } else if (normTool === 'stylelint') {
       // B：核对默认 stylelint.config.mjs 中的合规/违规 CSS 夹具忽略边界
       if (!skipProductionChecks && resolvedStylelintProdConfig) {
@@ -1704,9 +1925,10 @@ export async function verifyLintFixtures({
       }
 
       const configuredSeverity = extractStylelintSeverity(ruleSetting);
-      if (configuredSeverity !== 'error') {
+      const expectedStylelintSeverity = matchedChecker?.severity === 'warn' ? 'warning' : 'error';
+      if (configuredSeverity !== expectedStylelintSeverity) {
         failures.push(
-          `[${entry.id}] Expected Stylelint rule "${entry.expectedRule}" severity "error" on ${entry.file}, got "${configuredSeverity}"`
+          `[${entry.id}] Expected Stylelint rule "${entry.expectedRule}" severity "${expectedStylelintSeverity}" on ${entry.file}, got "${configuredSeverity}"`
         );
         continue;
       }
@@ -1774,10 +1996,10 @@ export async function verifyLintFixtures({
       }
 
       const matched = warnings.filter((w) => w.rule === entry.expectedRule);
-      const wrongSeverity = matched.filter((w) => w.severity !== 'error');
+      const wrongSeverity = matched.filter((w) => w.severity !== expectedStylelintSeverity);
       if (wrongSeverity.length > 0) {
         failures.push(
-          `[${entry.id}] Matched Stylelint diagnostic(s) in ${entry.file} did not have severity "error"`
+          `[${entry.id}] Matched Stylelint diagnostic(s) in ${entry.file} did not have severity "${expectedStylelintSeverity}"`
         );
       }
 

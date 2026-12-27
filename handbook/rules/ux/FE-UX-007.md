@@ -52,6 +52,7 @@ exceptions:
   approvalAndVerification: 按支持范围记录实际使用的文案样本和设备组合。
 relatedRules:
   - FE-A11Y-003
+  - FE-A11Y-009
   - FE-A11Y-006
   - FE-CSS-003
 keywords:

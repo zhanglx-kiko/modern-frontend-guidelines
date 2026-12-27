@@ -70,6 +70,8 @@ const TOOL_EXPECTED_CONFIG = new Map([
   ['typescript-eslint', 'eslint.config.mjs'],
   ['eslint-plugin-react-hooks', 'eslint.config.mjs'],
   ['eslint-plugin-vue', 'eslint.config.mjs'],
+  ['angular-eslint', 'examples/angular/eslint.config.mjs'],
+  ['eslint-plugin-svelte', 'examples/svelte-kit/eslint.config.mjs'],
   ['Stylelint', 'stylelint.config.mjs']
 ]);
 

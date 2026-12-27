@@ -48,6 +48,7 @@ exceptions:
   approvalAndVerification: 让目标用户在不依赖口头解释的情况下完成各组任务。
 relatedRules:
   - FE-A11Y-006
+  - FE-HTML-002
   - FE-UX-006
   - FE-AGT-003
 keywords:

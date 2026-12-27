@@ -54,7 +54,7 @@ verification:
     - browser
     - manual
   coverage: partial
-  coverageSummary: '根仓 eslint.config.mjs 已接入 eslint-plugin-vue 10.13.0 与 vue-eslint-parser 10.5.1，启用 vue/no-side-effects-in-computed-properties 与 vue/no-mutating-props（均为 error），并绑定两对正反例 .vue 夹具及 examples/vue-nuxt/ 生产路径探针；深层嵌套对象 props 间接修改与跨函数隐蔽副作用仍须测试与人工评审兜底。'
+  coverageSummary: 'eslint-plugin-vue 10.13.0 三键（no-side-effects-in-computed-properties、no-mutating-props、no-async-in-computed-properties，均为 error）覆盖 vue-sfc 与夹具；深层嵌套对象 props 间接修改、跨函数隐蔽副作用与 async computed 之外的异步派生仍须测试与人工评审兜底。'
   checkers:
     - tool: eslint-plugin-vue
       ruleKey: vue/no-side-effects-in-computed-properties
@@ -77,11 +77,23 @@ verification:
         - vue-sfc
       targetPaths:
         - examples/vue-nuxt/app/components/RuleFilterCard.vue
+    - tool: eslint-plugin-vue
+      ruleKey: vue/no-async-in-computed-properties
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - vue-sfc
+      targetPaths:
+        - examples/vue-nuxt/app/app.vue
   fixtures:
     - fixtures/lint/compliant/fe-vue-001-pure-computed.vue
     - fixtures/lint/violations/fe-vue-001-computed-side-effect.vue
     - fixtures/lint/compliant/fe-vue-001-emit-instead-of-mutate.vue
     - fixtures/lint/violations/fe-vue-001-mutating-props.vue
+    - fixtures/lint/compliant/fe-vue-001-async-computed.vue
+    - fixtures/lint/violations/fe-vue-001-async-computed.vue
   tests:
     - scripts/verify-fixtures.mjs
     - scripts/verify-examples.mjs
@@ -247,5 +259,5 @@ function clearFilterBroken(): void {
 
 ## 检查方式与覆盖边界
 
-- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已接入 `eslint-plugin-vue` 10.13.0 与 `vue-eslint-parser` 10.5.1，启用 `vue/no-side-effects-in-computed-properties: 'error'` 与 `vue/no-mutating-props: 'error'`，并通过 `fixtures/lint/` 两对正反例 `.vue` 夹具及 `examples/vue-nuxt/` 生产路径内存探针持续验证。
+- **静态检查（`static`）**：本仓 `eslint.config.mjs` 已接入 `eslint-plugin-vue` 10.13.0 与 `vue-eslint-parser` 10.5.1，启用 `vue/no-side-effects-in-computed-properties: 'error'`、`vue/no-mutating-props: 'error'` 与 `vue/no-async-in-computed-properties: 'error'`，并通过 `fixtures/lint/` 三对正反例 `.vue` 夹具及 `examples/vue-nuxt/` 生产路径核对持续验证。
 - **真实浏览器样板与人工评审边界（`browser` / `manual`）**：`scripts/verify-examples.mjs` 在真实 Chromium 中运行 Vue 3.5 + Nuxt 4.7 样板并执行 `vue-tsc` 严格类型检查；静态插件难以追踪被传入外部工具函数后间接修改的深层对象 prop，也无法识别 `computed` 内调用带隐蔽副作用的辅助方法，仍须通过单元测试与代码评审兜底。
