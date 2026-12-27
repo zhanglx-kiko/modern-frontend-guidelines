@@ -31,7 +31,7 @@ function createTempHandbookCopy(): string {
   return dir;
 }
 
-function createTempRepoCopy(): string {
+async function createTempRepoCopy(): Promise<string> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mfg-repo-test-'));
   tempDirs.push(dir);
 
@@ -77,7 +77,7 @@ function createTempRepoCopy(): string {
     '.svelte-kit',
     'cache'
   ]);
-  for (const dirName of [
+  const directories = [
     'handbook',
     'schemas',
     'generated',
@@ -90,19 +90,26 @@ function createTempRepoCopy(): string {
     'skills',
     'site',
     '.github'
-  ]) {
-    if (fs.existsSync(path.join(repoRoot, dirName))) {
-      fs.cpSync(path.join(repoRoot, dirName), path.join(dir, dirName), {
-        recursive: true,
-        filter: (src) => {
-          const base = path.basename(src);
-          if (SKIP_DIR_NAMES.has(base)) return false;
-          if (base === 'next-env.d.ts' || base === 'rules-index.json') return false;
-          if (base.endsWith('.tsbuildinfo')) return false;
-          return true;
-        }
-      });
-    }
+  ];
+  // Each tree has a separate destination. Wait for all writes, even on failure, before cleanup.
+  const copies = await Promise.allSettled(
+    directories.map(async (dirName) => {
+      if (fs.existsSync(path.join(repoRoot, dirName))) {
+        await fs.promises.cp(path.join(repoRoot, dirName), path.join(dir, dirName), {
+          recursive: true,
+          filter: (src) => {
+            const base = path.basename(src);
+            if (SKIP_DIR_NAMES.has(base)) return false;
+            if (base === 'next-env.d.ts' || base === 'rules-index.json') return false;
+            if (base.endsWith('.tsbuildinfo')) return false;
+            return true;
+          }
+        });
+      }
+    })
+  );
+  for (const result of copies) {
+    if (result.status === 'rejected') throw result.reason;
   }
   return dir;
 }
@@ -427,8 +434,8 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     expect(malformedRes.errors.some((e) => e.file === 'handbook/sources.json')).toBe(true);
   });
 
-  it('detects EN rule parity drift in verifyRepository (R8)', () => {
-    const enDriftRepo = createTempRepoCopy();
+  it('detects EN rule parity drift in verifyRepository (R8)', async () => {
+    const enDriftRepo = await createTempRepoCopy();
     const enPath = path.join(enDriftRepo, 'generated/rule-reference.en.md');
     fs.writeFileSync(
       enPath,
@@ -444,8 +451,8 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     );
   });
 
-  it('detects tampered README.md and README_EN.md chapter statistics in verifyRepository (R8)', () => {
-    const statsRepo = createTempRepoCopy();
+  it('detects tampered README.md and README_EN.md chapter statistics in verifyRepository (R8)', async () => {
+    const statsRepo = await createTempRepoCopy();
     const zhReadme = path.join(statsRepo, 'README.md');
     const zhOrig = fs.readFileSync(zhReadme, 'utf8');
     const zhTampered = zhOrig.includes('其余 **12** 个计划章节')
@@ -469,8 +476,8 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     expect(statsRes.errors.some((e) => e.includes('[Stats] README_EN.md'))).toBe(true);
   });
 
-  it('detects stale Explorer, card and artifact counts even with a correct summary', () => {
-    const dir = createTempRepoCopy();
+  it('detects stale Explorer, card and artifact counts even with a correct summary', async () => {
+    const dir = await createTempRepoCopy();
     const mutate = (file: string, before: RegExp, after: string) => {
       const target = path.join(dir, file);
       const original = fs.readFileSync(target, 'utf8');
@@ -487,8 +494,8 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     }
   });
 
-  it('detects stale engines.node and LICENSE mismatch in verifyRepository (R8 / Apache-2.0)', () => {
-    const metaRepo = createTempRepoCopy();
+  it('detects stale engines.node and LICENSE mismatch in verifyRepository (R8 / Apache-2.0)', async () => {
+    const metaRepo = await createTempRepoCopy();
     const pkgPath = path.join(metaRepo, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
       license: string;
@@ -915,7 +922,7 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     }
   });
 
-  it('refuses verify:rules, generate, and check:generated on whitespace-only ruleKey without modifying any derived files on disk (P1-R4 D1)', () => {
+  it('refuses verify:rules, generate, and check:generated on whitespace-only ruleKey without modifying any derived files on disk (P1-R4 D1)', async () => {
     const collectDerivedSnapshot = (dir: string): Map<string, string> => {
       const snapshot = new Map<string, string>();
       const hashFile = (rel: string) => {
@@ -942,7 +949,7 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     };
 
     for (const blankLiteral of ["'  '", "'\u3000\u3000'"]) {
-      const tmpRepo = createTempRepoCopy();
+      const tmpRepo = await createTempRepoCopy();
       fs.symlinkSync(
         path.join(repoRoot, 'node_modules'),
         path.join(tmpRepo, 'node_modules'),
@@ -982,8 +989,8 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     }
   }, 20_000);
 
-  it('rejects post-validation in-memory tampering of scope.hosts, scope.phases, and scope.languages (blank-only and illegal enum) without writing disk artifacts (Phase A)', () => {
-    const tmpRepo = createTempRepoCopy();
+  it('rejects post-validation in-memory tampering of scope.hosts, scope.phases, and scope.languages (blank-only and illegal enum) without writing disk artifacts (Phase A)', async () => {
+    const tmpRepo = await createTempRepoCopy();
     const baseValid = validateHandbook(tmpRepo, { checkFileRefs: true });
     expect(baseValid.valid).toBe(true);
     const baseData = baseValid.data;
@@ -1099,7 +1106,7 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
 
 describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production config & fixture verification regressions', () => {
   // 子进程真跑 verify:fixtures：150 份夹具 + 155 个生产目标，慢机器上要 25s 以上，超时给 60s。
-  it('passes verify:fixtures in fresh subprocess under normal env (without TSESTREE_SINGLE_RUN) (A)', () => {
+  it('passes verify:fixtures in fresh subprocess under normal env (without TSESTREE_SINGLE_RUN) (A)', async () => {
     const handbook = validateHandbook(repoRoot);
     expect(handbook.valid).toBe(true);
     const expectedProdTargets = handbook.data!.rules.reduce(
@@ -1114,7 +1121,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
         ),
       0
     );
-    const cleanRepo = createTempRepoCopy();
+    const cleanRepo = await createTempRepoCopy();
     const normalProc = runFixtureVerifierSubprocess(cleanRepo, { CI: undefined });
     expect(normalProc.status).toBe(0);
     expect(normalProc.stdout).toContain(
@@ -1124,7 +1131,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(normalProc.stdout).toContain('probeHits=2');
   }, 60_000);
 
-  it('passes verify:fixtures in fresh subprocess under CI=true (without TSESTREE_SINGLE_RUN) (A)', () => {
+  it('passes verify:fixtures in fresh subprocess under CI=true (without TSESTREE_SINGLE_RUN) (A)', async () => {
     const handbook = validateHandbook(repoRoot);
     expect(handbook.valid).toBe(true);
     const expectedProdTargets = handbook.data!.rules.reduce(
@@ -1139,7 +1146,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
         ),
       0
     );
-    const cleanRepo = createTempRepoCopy();
+    const cleanRepo = await createTempRepoCopy();
     const ciProc = runFixtureVerifierSubprocess(cleanRepo, { CI: 'true' });
     expect(ciProc.status).toBe(0);
     expect(ciProc.stdout).toContain(`Verified ${expectedProdTargets} production target path(s)`);
@@ -1147,8 +1154,8 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(ciProc.stdout).toContain('probeHits=2');
   }, 60_000);
 
-  it('fails in isolated subprocess under normal env when production app TS rule is disabled while fixtures stay enabled (A / C)', () => {
-    const tsOffRepo = createTempRepoCopy();
+  it('fails in isolated subprocess under normal env when production app TS rule is disabled while fixtures stay enabled (A / C)', async () => {
+    const tsOffRepo = await createTempRepoCopy();
     const eslintPath = path.join(tsOffRepo, 'eslint.config.mjs');
     const eslintOrig = fs.readFileSync(eslintPath, 'utf8');
     const tsOffContent = eslintOrig.replace(
@@ -1166,9 +1173,9 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(tsOffProc.stderr).toContain('severity 2');
   }, 60_000);
 
-  it('fails in isolated subprocess under CI=true when production app TS rule is disabled (A)', () => {
+  it('fails in isolated subprocess under CI=true when production app TS rule is disabled (A)', async () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
-    const tsOffRepo = createTempRepoCopy();
+    const tsOffRepo = await createTempRepoCopy();
     const tsOffContent = eslintOrig.replace(
       /(name: 'lingxiao\/ts-app-typechecked'[\s\S]*?'@typescript-eslint\/no-floating-promises': \[\s*)'error',/,
       "$1'off',"
@@ -1180,9 +1187,9 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(tsOffProc.stderr).toContain('[scope=app-ts]');
   }, 60_000);
 
-  it('fails in isolated subprocess under CI=true when TS type info is lost (A)', () => {
+  it('fails in isolated subprocess under CI=true when TS type info is lost (A)', async () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
-    const noTypeRepo = createTempRepoCopy();
+    const noTypeRepo = await createTempRepoCopy();
     const noTypeContent = eslintOrig.replace(
       /(name: 'lingxiao\/ts-app-typechecked'[\s\S]*?)project: \['\.\/tsconfig\.app\.json'\],/,
       '$1'
@@ -1196,9 +1203,9 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(noTypeProc.stderr).toContain('missing TypeScript project/projectService');
   }, 60_000);
 
-  it('fails in isolated subprocess under CI=true when ignoreVoid is flipped to true (A)', () => {
+  it('fails in isolated subprocess under CI=true when ignoreVoid is flipped to true (A)', async () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
-    const ignoreVoidRepo = createTempRepoCopy();
+    const ignoreVoidRepo = await createTempRepoCopy();
     fs.writeFileSync(
       path.join(ignoreVoidRepo, 'eslint.config.mjs'),
       eslintOrig.replace(/ignoreVoid: false/g, 'ignoreVoid: true'),
@@ -1210,8 +1217,8 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(ignoreVoidProc.stderr).toContain('ignoreVoid');
   }, 60_000);
 
-  it('fails verify:fixtures when default stylelint.config.mjs ignores fixtures/lint/compliant/** (B)', () => {
-    const cssIgnoreRepo = createTempRepoCopy();
+  it('fails verify:fixtures when default stylelint.config.mjs ignores fixtures/lint/compliant/** (B)', async () => {
+    const cssIgnoreRepo = await createTempRepoCopy();
     const stylelintPath = path.join(cssIgnoreRepo, 'stylelint.config.mjs');
     const stylelintOrig = fs.readFileSync(stylelintPath, 'utf8');
     const mutated = stylelintOrig.replace(
@@ -1227,13 +1234,13 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(failProc.stderr).toContain('ignored by default stylelint.config.mjs');
   }, 60_000);
 
-  it('fails verify:fixtures when FE-TS-001 drops app-ts targets while disabling app TS rule (C)', () => {
+  it('fails verify:fixtures when FE-TS-001 drops app-ts targets while disabling app TS rule (C)', async () => {
     const tsRuleOrig = fs.readFileSync(
       path.join(repoRoot, 'handbook/rules/ts/FE-TS-001.md'),
       'utf8'
     );
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
-    const dropAppRepo = createTempRepoCopy();
+    const dropAppRepo = await createTempRepoCopy();
     const eslintMut = eslintOrig.replace(
       /(name: 'lingxiao\/ts-app-typechecked'[\s\S]*?'@typescript-eslint\/no-floating-promises': \[\s*)'error',/,
       "$1'off',"
@@ -1252,12 +1259,12 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(dropAppProc.stderr).toContain('scope "app-ts"');
   }, 60_000);
 
-  it('fails verify:fixtures when FE-TS-001 drops unit-test-ts targets (C)', () => {
+  it('fails verify:fixtures when FE-TS-001 drops unit-test-ts targets (C)', async () => {
     const tsRuleOrig = fs.readFileSync(
       path.join(repoRoot, 'handbook/rules/ts/FE-TS-001.md'),
       'utf8'
     );
-    const dropTestRepo = createTempRepoCopy();
+    const dropTestRepo = await createTempRepoCopy();
     const tsRuleNoTest = tsRuleOrig.replace(
       '      targetPaths:\n        - examples/rule-explorer/src/main.ts\n        - examples/rule-explorer/src/controller.ts\n        - tests/unit/async-controller.test.ts',
       '      targetPaths:\n        - examples/rule-explorer/src/main.ts\n        - examples/rule-explorer/src/controller.ts'
@@ -1273,7 +1280,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(dropTestProc.stderr).toContain('scope "unit-test-ts"');
   }, 60_000);
 
-  it('fails verify:fixtures when FE-TS-001 drops required targetScopes (C)', () => {
+  it('fails verify:fixtures when FE-TS-001 drops required targetScopes (C)', async () => {
     const tsRuleOrig = fs.readFileSync(
       path.join(repoRoot, 'handbook/rules/ts/FE-TS-001.md'),
       'utf8'
@@ -1282,7 +1289,7 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
       '      targetPaths:\n        - examples/rule-explorer/src/main.ts\n        - examples/rule-explorer/src/controller.ts\n        - tests/unit/async-controller.test.ts',
       '      targetPaths:\n        - tests/unit/async-controller.test.ts'
     );
-    const dropScopeTooRepo = createTempRepoCopy();
+    const dropScopeTooRepo = await createTempRepoCopy();
     const tsRuleNoAppScope = tsRuleNoApp.replace(
       '      targetScopes:\n        - app-ts\n        - unit-test-ts',
       '      targetScopes:\n        - unit-test-ts'
@@ -1298,9 +1305,9 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(dropScopeProc.stderr).toContain('must declare required scope "app-ts"');
   }, 60_000);
 
-  it('fails in isolated subprocess when production JS/MJS rule is disabled', () => {
+  it('fails in isolated subprocess when production JS/MJS rule is disabled', async () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
-    const jsOffRepo = createTempRepoCopy();
+    const jsOffRepo = await createTempRepoCopy();
     const jsOffContent = eslintOrig.replace(
       /name: 'lingxiao\/js-node-scripts-and-configs'[\s\S]*?'no-unsafe-finally': 'error'/,
       (segment) => segment.replace("'no-unsafe-finally': 'error'", "'no-unsafe-finally': 'off'")
@@ -1314,8 +1321,8 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(jsOffProc.stderr).toContain('severity 2');
   }, 60_000);
 
-  it('fails in isolated subprocess when production CSS rule is downgraded to warning', () => {
-    const cssWarnRepo = createTempRepoCopy();
+  it('fails in isolated subprocess when production CSS rule is downgraded to warning', async () => {
+    const cssWarnRepo = await createTempRepoCopy();
     const stylelintPath = path.join(cssWarnRepo, 'stylelint.config.mjs');
     const stylelintOrig = fs.readFileSync(stylelintPath, 'utf8');
     fs.writeFileSync(
@@ -1331,9 +1338,9 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
     expect(cssWarnProc.stderr).toContain('severity "error"');
   }, 60_000);
 
-  it('fails in isolated subprocess when critical option ignoreVoid is flipped to true', () => {
+  it('fails in isolated subprocess when critical option ignoreVoid is flipped to true', async () => {
     const eslintOrig = fs.readFileSync(path.join(repoRoot, 'eslint.config.mjs'), 'utf8');
-    const ignoreVoidRepo = createTempRepoCopy();
+    const ignoreVoidRepo = await createTempRepoCopy();
     fs.writeFileSync(
       path.join(ignoreVoidRepo, 'eslint.config.mjs'),
       eslintOrig.replace(/ignoreVoid: false/g, 'ignoreVoid: true'),
@@ -1685,8 +1692,8 @@ describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production 
 });
 
 describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfile parity, and no-git fallback', () => {
-  it('passes verifyRepository and checkReleaseReadiness on a clean copy built strictly from Git-visible files (R1)', () => {
-    const gitFixture = createTempRepoCopy();
+  it('passes verifyRepository and checkReleaseReadiness on a clean copy built strictly from Git-visible files (R1)', async () => {
+    const gitFixture = await createTempRepoCopy();
     expect(spawnSync('git', ['init', '-q'], { cwd: gitFixture }).status).toBe(0);
     const gitOut = spawnSync(
       'git',
@@ -1706,36 +1713,44 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
 
     const cleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mfg-git-visible-'));
     tempDirs.push(cleanDir);
+    // ls-files lists individual files. Avoid a recursive copy and directory lookup per file.
+    for (const parent of new Set(visibleFiles.map((rel) => path.dirname(rel)))) {
+      fs.mkdirSync(path.join(cleanDir, parent), { recursive: true });
+    }
     for (const rel of visibleFiles) {
-      const src = path.join(gitFixture, rel);
-      const dst = path.join(cleanDir, rel);
-      fs.mkdirSync(path.dirname(dst), { recursive: true });
-      fs.cpSync(src, dst, { recursive: true });
+      fs.copyFileSync(path.join(gitFixture, rel), path.join(cleanDir, rel));
     }
 
     const repoRes = verifyRepository(cleanDir);
     expect(repoRes.errors).toEqual([]);
     expect(repoRes.passed).toBe(true);
+    expect(repoRes.usedGit).toBe(false);
 
     const releaseRes = checkReleaseReadiness(cleanDir);
     expect(releaseRes.errors).toEqual([]);
     expect(releaseRes.passed).toBe(true);
+    expect(releaseRes.usedGit).toBe(false);
   });
 
-  it('rejects a restored retired page and a missing offline workflow in both delivery checks', () => {
-    const copy = createTempRepoCopy();
+  it('rejects a restored retired page and a missing offline workflow in both delivery checks', async () => {
+    const copy = await createTempRepoCopy();
     const oldPage = path.join(copy, 'site/editors.md');
     fs.writeFileSync(oldPage, '# Obsolete page\n');
     const workflow = 'skills/modern-frontend-guidelines/workflows.md';
     fs.unlinkSync(path.join(copy, workflow));
-    for (const result of [verifyRepository(copy), checkReleaseReadiness(copy)]) {
+    const repo = verifyRepository(copy);
+    const release = checkReleaseReadiness(copy);
+    for (const result of [repo, release]) {
       expect(result.errors).toContain('[Deliverable] Retired file present: site/editors.md');
       expect(result.errors).toContain(`[Deliverable] Missing required file: ${workflow}`);
     }
+    expect(release.errors).toContain(
+      '[Skill] [BrokenLink] SKILL.md links to missing internal target: "./workflows.md"'
+    );
   });
 
-  it('rejects missing or blank Cursor instructions and unknown AI rule IDs in both gates (R1)', () => {
-    const tmpRepo = createTempRepoCopy();
+  it('rejects missing or blank Cursor instructions and unknown AI rule IDs in both gates (R1)', async () => {
+    const tmpRepo = await createTempRepoCopy();
 
     // 1. 缺失中文 Cursor 模板
     const zhCursor = path.join(tmpRepo, 'ai/.cursor/rules/lingxiao-frontend.mdc');
@@ -1791,8 +1806,8 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
     fs.writeFileSync(claudePath, claudeOrig, 'utf8');
   }, 15_000);
 
-  it('rejects missing and tampered subproject lockfiles in both gates (R1)', () => {
-    const tmpRepo = createTempRepoCopy();
+  it('rejects missing and tampered subproject lockfiles in both gates (R1)', async () => {
+    const tmpRepo = await createTempRepoCopy();
     // 子项目锁文件缺失（examples/angular/package-lock.json）
     const ngLockPath = path.join(tmpRepo, 'examples/angular/package-lock.json');
     const ngLockOrig = fs.readFileSync(ngLockPath, 'utf8');
@@ -1857,8 +1872,8 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
     fs.writeFileSync(ngLockPath, ngLockOrig, 'utf8');
   }, 15_000);
 
-  it('rejects ignored Cursor templates and accepts the restored Git-visible copy in both gates (R1)', () => {
-    const tmpRepo = createTempRepoCopy();
+  it('rejects ignored Cursor templates and accepts the restored Git-visible copy in both gates (R1)', async () => {
+    const tmpRepo = await createTempRepoCopy();
     // 真实 git 仓库中模板被 .gitignore 隐藏时，verifyRepository 与 checkReleaseReadiness 均报 [Git] 错误
     const initRes = spawnSync('git', ['init', '-q'], { cwd: tmpRepo, encoding: 'utf8' });
     expect(initRes.status).toBe(0);
@@ -1880,8 +1895,8 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
     expect(checkReleaseReadiness(tmpRepo).passed).toBe(true);
   }, 15_000);
 
-  it('ignores framework build outputs in no-git fallback scan without skipping real source/doc encoding defects (R10-C)', () => {
-    const noGitDir = createTempRepoCopy();
+  it('ignores framework build outputs in no-git fallback scan without skipping real source/doc encoding defects (R10-C)', async () => {
+    const noGitDir = await createTempRepoCopy();
     expect(fs.existsSync(path.join(noGitDir, '.git'))).toBe(false);
 
     // 模拟构建后产物（CRLF、无末尾换行、压缩 .br 二进制）
@@ -1939,8 +1954,8 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
 });
 
 describe('R2 delivery and CLI regression', () => {
-  it('rejects invalid generator arguments before writes and keeps --check read-only', () => {
-    const dir = createTempRepoCopy();
+  it('rejects invalid generator arguments before writes and keeps --check read-only', async () => {
+    const dir = await createTempRepoCopy();
     fs.symlinkSync(path.join(repoRoot, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
     const data = validateHandbook(dir).data;
     const files = [...buildExpectedArtifacts(data).keys()];
@@ -1993,8 +2008,8 @@ describe('R2 delivery and CLI regression', () => {
     'site/.vitepress/config.mts',
     'fixtures/lint/manifest.json',
     'eslint.config.mjs'
-  ])('rejects a hidden deliverable in both gates: %s', (rel) => {
-    const dir = createTempRepoCopy();
+  ])('rejects a hidden deliverable in both gates: %s', async (rel) => {
+    const dir = await createTempRepoCopy();
     expect(spawnSync('git', ['init', '-q'], { cwd: dir }).status).toBe(0);
     if (rel === 'scripts/new-deliverable.mjs')
       fs.writeFileSync(path.join(dir, rel), 'export {};\n');
@@ -2006,8 +2021,8 @@ describe('R2 delivery and CLI regression', () => {
     }
   });
 
-  it('fails both CLI gates on a broken Git checkout without falling back to archive mode', () => {
-    const dir = createTempRepoCopy();
+  it('fails both CLI gates on a broken Git checkout without falling back to archive mode', async () => {
+    const dir = await createTempRepoCopy();
     expect(spawnSync('git', ['init', '-q'], { cwd: dir }).status).toBe(0);
     fs.symlinkSync(path.join(repoRoot, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
     for (const script of ['verify-repo', 'check-release-readiness']) {
@@ -2032,8 +2047,8 @@ describe('R2 current source statistics', () => {
     ['site/en/index.md', 0]
   ];
   const claimPattern = /\d+ (?:条来源登记（[^）]+）|registered sources \([^)]+\))/g;
-  it.each(positions)('checks every field at %s occurrence %i', (rel, position) => {
-    const dir = createTempRepoCopy();
+  it.each(positions)('checks every field at %s occurrence %i', async (rel, position) => {
+    const dir = await createTempRepoCopy();
     const { data } = validateHandbook(dir);
     if (!data) throw new Error('Expected a valid handbook fixture');
     const sources = data.sourcesRegistry.sources;
@@ -2072,8 +2087,8 @@ describe('R2 current source statistics', () => {
       expect(result.errors.some((e) => e.includes(`[Stats] ${rel}`))).toBe(true);
     }
   });
-  it('accepts a changed external verification status only after synchronizing current claims and generated files', () => {
-    const dir = createTempRepoCopy();
+  it('accepts a changed external verification status only after synchronizing current claims and generated files', async () => {
+    const dir = await createTempRepoCopy();
     const file = path.join(dir, 'handbook/sources.json');
     const registry = JSON.parse(fs.readFileSync(file, 'utf8')) as {
       sources: { verificationStatus: string; type: string }[];
@@ -2088,6 +2103,8 @@ describe('R2 current source statistics', () => {
     writeGeneratedArtifacts(dir, buildExpectedArtifacts(validation.data));
     const paths = new Set(positions.map(([rel]) => rel));
     for (const result of [verifyRepository(dir), checkReleaseReadiness(dir)]) {
+      expect(result.passed).toBe(false);
+      expect(result.errors).toHaveLength(paths.size);
       for (const rel of paths)
         expect(result.errors.some((e) => e.includes(`[Stats] ${rel}`))).toBe(true);
     }

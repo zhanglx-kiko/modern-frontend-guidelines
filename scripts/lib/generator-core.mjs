@@ -1744,9 +1744,14 @@ export function writeGeneratedArtifacts(rootDir, expectedFiles) {
     }
   }
 
+  const createdDirs = new Set();
   for (const [relPath, content] of expectedFiles.entries()) {
     const absPath = path.join(rootDir, relPath);
-    fs.mkdirSync(path.dirname(absPath), { recursive: true });
+    const dir = path.dirname(absPath);
+    if (!createdDirs.has(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+      createdDirs.add(dir);
+    }
     fs.writeFileSync(absPath, content, { encoding: 'utf8' });
   }
 }
@@ -1759,7 +1764,11 @@ export function checkGeneratedArtifacts(rootDir, expectedFiles) {
 
   for (const [relPath, expectedContent] of expectedFiles.entries()) {
     const absPath = path.join(rootDir, relPath);
-    if (!fs.existsSync(absPath)) {
+    let actualBuf;
+    try {
+      actualBuf = fs.readFileSync(absPath);
+    } catch (error) {
+      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
       issues.push({
         type: 'missing',
         file: relPath,
@@ -1767,7 +1776,6 @@ export function checkGeneratedArtifacts(rootDir, expectedFiles) {
       });
       continue;
     }
-    const actualBuf = fs.readFileSync(absPath);
     if (
       actualBuf.length >= 3 &&
       actualBuf[0] === 0xef &&

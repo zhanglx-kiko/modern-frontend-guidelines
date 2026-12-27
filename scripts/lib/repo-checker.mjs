@@ -652,7 +652,7 @@ export function verifyRepository(rootDir) {
 
   for (const relPath of files) {
     const fullPath = path.join(rootDir, relPath);
-    if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) continue;
+    if (!fs.statSync(fullPath, { throwIfNoEntry: false })?.isFile()) continue;
     const ext = path.extname(relPath).toLowerCase();
     if (BINARY_EXTS.has(ext)) continue;
 
@@ -1023,11 +1023,12 @@ export function verifyRepository(rootDir) {
         }
         const [relPart, hashPart] = rawUrl.split('#');
         const targetAbs = path.resolve(baseDir, decodeURIComponent(relPart));
-        if (!fs.existsSync(targetAbs)) {
+        const target = fs.statSync(targetAbs, { throwIfNoEntry: false });
+        if (!target) {
           fail(`[Links] ${relMd}:${idx + 1} missing target path: ${rawUrl}`);
           continue;
         }
-        if (hashPart && fs.statSync(targetAbs).isFile() && targetAbs.endsWith('.md')) {
+        if (hashPart && target.isFile() && targetAbs.endsWith('.md')) {
           const targetSlugs = collectMarkdownSlugs(targetAbs, slugCache);
           const anchor = decodeURIComponent(hashPart);
           if (!targetSlugs.has(anchor)) {

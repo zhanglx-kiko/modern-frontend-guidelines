@@ -467,6 +467,8 @@ export function validateSkillRouteTable(skillText, seenInSlices) {
 function checkInternalLinksInSkillDir(skillDir, errors) {
   const canonicalRoot = path.resolve(skillDir);
   const mdFiles = listMarkdownFiles(canonicalRoot, canonicalRoot);
+  // Many cards point to the same index. Only reuse successful checks within this isolated copy.
+  const existingTargets = new Set();
   const linkRe = /(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
   for (const file of mdFiles) {
@@ -492,8 +494,11 @@ function checkInternalLinksInSkillDir(skillDir, errors) {
         );
         continue;
       }
-      if (!fs.existsSync(resolved)) {
+      if (existingTargets.has(resolved)) continue;
+      if (!fs.statSync(resolved, { throwIfNoEntry: false })) {
         errors.push(`[BrokenLink] ${file.rel} links to missing internal target: "${rawTarget}"`);
+      } else {
+        existingTargets.add(resolved);
       }
     }
   }
