@@ -36,5 +36,5 @@ features:
 ## Language & Scope Notice
 
 - The **authoritative normative specification** (full clauses, rationales, positive/negative code examples, and exception conditions) is maintained in **Simplified Chinese** under [the 20-chapter Chinese manual](../guide/overview).
-- The **English documentation** provides project orientation, adoption guidance, and a complete generated [Rule Quick Reference](./rule-reference) covering all **138 active rules** with direct anchor links to each normative Chinese section.
+- Read the [full English text](https://github.com/zhanglx-kiko/modern-frontend-guidelines/blob/main/generated/handbook.en.md) for examples, exceptions and verification steps. The [Rule Quick Reference](./rule-reference) links all **138 active rules** to the corresponding Chinese sections.
 - Licensed under **Apache License 2.0** (current development version: `1.0.0`, unreleased).

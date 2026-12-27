@@ -469,6 +469,24 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     expect(statsRes.errors.some((e) => e.includes('[Stats] README_EN.md'))).toBe(true);
   });
 
+  it('detects stale Explorer, card and artifact counts even with a correct summary', () => {
+    const dir = createTempRepoCopy();
+    const mutate = (file: string, before: RegExp, after: string) => {
+      const target = path.join(dir, file);
+      const original = fs.readFileSync(target, 'utf8');
+      const changed = original.replace(before, after);
+      expect(changed).not.toBe(original);
+      fs.writeFileSync(target, changed);
+    };
+    mutate('README_EN.md', /loads all \d+ rules/, 'loads all 128 rules');
+    mutate('README.md', /\d+ 张单条规则卡/, '999 张单条规则卡');
+    mutate('README.md', /派生产物（\d+ 份）/, '派生产物（999 份）');
+    const { errors } = verifyRepository(dir);
+    for (const claim of ['128 rules', '999 张单条规则卡', '999 份']) {
+      expect(errors).toContainEqual(expect.stringContaining('[Stats] ' + claim));
+    }
+  });
+
   it('detects stale engines.node and LICENSE mismatch in verifyRepository (R8 / Apache-2.0)', () => {
     const metaRepo = createTempRepoCopy();
     const pkgPath = path.join(metaRepo, 'package.json');

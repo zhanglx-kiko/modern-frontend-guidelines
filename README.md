@@ -13,7 +13,7 @@
 
 ## 从手头任务开始
 
-直接打开[中文手册](./现代前端开发手册（凌霄版）.md)或[英文速查](./generated/rule-reference.en.md)，按规则编号检索。阅读、审核和复制文本指引均无需安装工具。离线可单独保存中文手册，保留场景跳转时请同时保留仓库目录结构。
+直接打开[中文手册](./现代前端开发手册（凌霄版）.md)、[英文全文](./generated/handbook.en.md)或[英文速查](./generated/rule-reference.en.md)，按规则编号检索。阅读、审核和复制文本指引均无需安装工具。离线可单独保存中文手册，保留场景跳转时请同时保留仓库目录结构。
 
 - **做页面**。从[场景指南](./site/scenarios.md)选择任务。例如列表换条件后显示旧结果，查 `FE-ASYNC-001`，先让后发请求返回，再让先发请求失败，检查列表、错误和加载状态。
 - **准备交付或独立审核**。使用场景页末尾的开发清单和审核清单，对照[运行样板](./site/examples.md)区分实测与待验证项。
@@ -26,7 +26,7 @@
 
 1. **结构化唯一事实源（SSoT）**：全部 **20** 个章节、22 个受控领域、**138** 条正式规则与 185 条来源登记（外部 184 条，已核验 184 条，内部 LX 1 条）均维护在 `handbook/`，受 `schemas/*.schema.json`（Ajv 8.20.0）与 `scripts/lib/rule-validator.mjs` 严格校验。
 2. **138 条正式生效规则**：覆盖 **74 条【强制】**、**56 条【推荐】**、**8 条【参考】**，贯穿通用编程、HTML/DOM、CSS 现代布局、JavaScript、TypeScript、组件数据流、React 19、Vue 3.5、Angular 22、Svelte 5、Next.js/Nuxt/SvelteKit SSR、API 契约与异步竞态、UI/无障碍、兼容与性能、安全编码、Node 工程环境、架构治理、自动化测试、AI 协同编码与可执行门禁。
-3. **确定性派生产物与只读零漂移校验**：`npm run generate` 从 `handbook/` 一键生成 317 份确定性产物，包括根目录完整中文手册、`generated/`（规则字典、英文速查、门禁映射、Explorer 索引与 138 份详情 JSON）、Skill 的 10 份章节切片、1 份字典、138 张单条规则卡与机器路由 JSON，以及 `site/guide/` 和 `site/en/rule-reference.md`；`npm run check:generated` 以只读模式检查零漂移、零缺失、零多余文件。
+3. **确定性派生产物与只读零漂移校验**：`npm run generate` 从 `handbook/` 一键生成 317 份确定性产物，包括根目录完整中文手册、`generated/`（规则字典、英文全文、英文速查、门禁映射、Explorer 索引与 138 份详情 JSON）、Skill 的 10 份章节切片、1 份字典、138 张单条规则卡与机器路由 JSON，以及 `site/guide/` 和 `site/en/rule-reference.md`；`npm run check:generated` 以只读模式检查零漂移、零缺失、零多余文件。
 4. **真实静态检查器与正反例内存探针**：集成 ESLint 10.17、typescript-eslint 8.76（真实类型感知、`ignoreVoid: false`）、Stylelint 18.2、Prettier 3.10、`eslint-plugin-react-hooks` 7.1 与 `eslint-plugin-vue` 10.13，直接映射 **36 条正式规则（54 个检查器键，含 Angular/Svelte 子项目键）**，在普通环境与 `CI=true` 环境下通过 **150 份静态夹具（75 份正例、75 份反例）** 与生产路径内存探针逐项实测。
 5. **原生 TypeScript `Rule Explorer` 样板**：位于 [`examples/rule-explorer/`](./examples/rule-explorer/)，同源加载全部 138 条真实派生规则，支持 20 章下拉筛选、等级/中英文/紧凑编号检索、URL 查询恢复与历史前进后退、非法 URL 降级、复制编号与直达链接、Unicode 码点契约校验、单调令牌防竞态与 `320px`/`1280px` 键盘焦点恢复。
 6. **四大主流框架样板与分层渲染验证**：采用独立锁文件隔离依赖（见 [框架兼容性矩阵](./docs/framework-compatibility.md)），提供 [`examples/react-next/`](./examples/react-next/README.md)（React 19.3 + Next.js 16.5）、[`examples/vue-nuxt/`](./examples/vue-nuxt/README.md)（Vue 3.5 + Nuxt 4.7）、[`examples/angular/`](./examples/angular/README.md)（Angular 22.3 + `angular-eslint` 22.8）与 [`examples/svelte-kit/`](./examples/svelte-kit/README.md)（Svelte 5.61 + SvelteKit 3.5）。React/Next 与 Vue/Nuxt 的静态检查由根仓 ESLint 覆盖，Angular 和 SvelteKit 另有各自 lint。并发 SSR 隔离仅适用于 Next、Nuxt 与 SvelteKit，Angular 只做构建后的 CSR 静态预览，四套样板都执行类型检查、单测、构建和 Chromium 验收。
@@ -40,6 +40,7 @@
 | 文档 / 产物                                                                                                                                                 | 说明                                                                                                                              |
 | :---------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
 | [现代前端开发手册（凌霄版）.md](./%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md) | 完整中文手册（由 `handbook/` 自动生成，含全部 20 章 138 条正式规则与 185 条来源登记（外部 184 条，已核验 184 条，内部 LX 1 条）） |
+| [generated/handbook.en.md](./generated/handbook.en.md)                                                                                                      | 英文全文，含每条规则的正反例、例外和核验范围                                                                                      |
 | [generated/rule-reference.en.md](./generated/rule-reference.en.md)                                                                                          | 英文规则速查索引（人工编写英文摘要生成，**非完整英文翻译**）                                                                      |
 | [generated/gate-matrix.md](./generated/gate-matrix.md)                                                                                                      | 138 条正式规则的自动化检查器与人工评审覆盖边界映射表                                                                              |
 | [generated/rules.json](./generated/rules.json)                                                                                                              | 机器可读全量规则字典 JSON                                                                                                         |

@@ -771,6 +771,7 @@ export function verifyRepository(rootDir) {
     ['CONTRIBUTING.md', new RegExp(`(?:^|[^0-9.])v?${escapedVersion}(?:$|[^0-9.])`)],
     ['ai/AGENTS.md', new RegExp(`(?:^|[^0-9.])v?${escapedVersion}(?:$|[^0-9.])`)],
     ['现代前端开发手册（凌霄版）.md', new RegExp(`v${escapedVersion}`)],
+    ['generated/handbook.en.md', new RegExp(`v${escapedVersion}`)],
     ['generated/rule-reference.en.md', new RegExp(`v${escapedVersion}`)],
     ['generated/gate-matrix.md', new RegExp(`v${escapedVersion}`)]
   ];
@@ -793,6 +794,37 @@ export function verifyRepository(rootDir) {
   const levelCounts = { 强制: 0, 推荐: 0, 参考: 0 };
   for (const r of validation.data.rules) {
     levelCounts[r.metadata.level] += 1;
+  }
+
+  // Secondary counts can drift independently from the summary at the top.
+  // Only inspect current descriptions, never snapshots in the changelog or evaluation log.
+  for (const rel of [
+    'README.md',
+    'README_EN.md',
+    'site/index.md',
+    'site/en/index.md',
+    'docs/architecture-and-decisions.md'
+  ]) {
+    const file = path.join(rootDir, rel);
+    if (!fs.existsSync(file)) continue;
+    const text = fs.readFileSync(file, 'utf8').replaceAll('**', '');
+    for (const [pattern, expected] of [
+      [
+        /(\d+)\s*(?:张单条规则卡|份详情 JSON|条真实派生规则|条正式生效规则|single-rule cards)/gi,
+        totalRules
+      ],
+      [
+        /(?<=全部 |章节 |章 |all )(\d+)\s*(?:条正式规则|(?:active |formal |real generated )?rules\b)/gi,
+        totalRules
+      ],
+      [/(\d+)\s*(?:份确定性产物|deterministic artifacts)/gi, expectedFiles.size],
+      [/(?<=派生产物（)(\d+)\s*份(?=）)/g, expectedFiles.size]
+    ]) {
+      for (const [claim, count] of text.matchAll(pattern)) {
+        if (Number(count) !== expected)
+          fail('[Stats] ' + claim + ' in ' + rel + ' should use ' + expected);
+      }
+    }
   }
 
   const readmeZhPath = path.join(rootDir, 'README.md');
