@@ -117,7 +117,7 @@ keywords:
 
 ## 正例
 
-本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，保存已用键对应的请求正文以阻止同键换载荷。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
+本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期，过期清理），以阻止同键换载荷且不长期保留正文。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
 
 ```ts
 export type TimeoutStage = 'headers' | 'body';
@@ -153,7 +153,7 @@ export async function fetchAndReadTextWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
-  fetchImpl: FetchLike = globalThis.fetch
+  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args)
 ): Promise<{ readonly response: Response; readonly rawText: string }> {
   const controller = new AbortController();
   const externalSignal = init.signal;
@@ -208,9 +208,11 @@ export type OrderSubmissionResult =
       readonly status: 'outcome-uncertain';
       readonly cause: 'caller-abort';
       readonly reason: unknown;
-      readonly safeToRetryWithSameKey: false;
+      // 与其他未确认分支同一口径：仅服务端真幂等且同键同载荷时才为 true，不因取消而硬编码 false
+      readonly safeToRetryWithSameKey: boolean;
       readonly message: string;
     }
+  | { readonly status: 'request-error'; readonly message: string }
   | { readonly status: 'aborted'; readonly reason: unknown; readonly message: string };
 
 export interface OrderSubmitOptions {
@@ -218,6 +220,8 @@ export interface OrderSubmitOptions {
   readonly fetchImpl?: FetchLike;
   /** 仅当服务端明确契约化实现了真幂等存储校验时才可设为 true，绝不能仅凭请求头存在推断 */
   readonly serverIdempotencyGuaranteed?: boolean;
+  /** 意图登记保留期，须不超过服务端幂等承诺有效期；过期即清理，只存载荷摘要不存正文 */
+  readonly intentTtlMs?: number;
 }
 
 export interface OrderSubmitCallOptions {
@@ -236,9 +240,24 @@ export function createOrderSubmitter(
   ) => Promise<OrderSubmissionResult>;
 } {
   const timeoutMs = options.timeoutMs ?? 10_000;
-  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
-  const intents = new Map<string, string>();
+  const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
+  const intents = new Map<string, { readonly digest: string; readonly expiresAt: number }>();
+  const digestOf = (body: string): string => {
+    // 示例用长度+FNV 摘要避免长期保留请求正文；生产环境应换为抗碰撞摘要（如 SHA-256）
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < body.length; i += 1) {
+      hash ^= body.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return `${body.length}:${(hash >>> 0).toString(16)}`;
+  };
+  const pruneIntents = (now: number): void => {
+    for (const [key, entry] of intents) {
+      if (entry.expiresAt <= now) intents.delete(key);
+    }
+  };
   let inFlight = false;
 
   return {
@@ -262,25 +281,36 @@ export function createOrderSubmitter(
       const trimmedKey = callOptions.idempotencyKey?.trim() ?? '';
       const safeToRetryWithSameKey = serverIdempotencyGuaranteed && trimmedKey.length >= 8;
 
+      // 分阶段（协同 FE-API-001）：序列化与请求头构造在发出请求之前完成，
+      // 其抛错（循环引用、BigInt、非法头值）是 request-error，请求未发出，绝不能判为 network 未确认
+      let body: string;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      try {
+        body = JSON.stringify(payload);
+        if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;
+        new Headers(headers); // 校验头值合法性，非法在此抛错而非进入网络 catch
+      } catch {
+        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };
+      }
+
+      pruneIntents(Date.now());
+      if (trimmedKey.length > 0) {
+        const existing = intents.get(trimmedKey);
+        if (existing && existing.digest !== digestOf(body)) {
+          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
+        }
+        intents.set(trimmedKey, { digest: digestOf(body), expiresAt: Date.now() + intentTtlMs });
+      }
+
       inFlight = true;
       try {
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        const body = JSON.stringify(payload);
-        if (trimmedKey.length > 0) {
-          if (intents.has(trimmedKey) && intents.get(trimmedKey) !== body) {
-            return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
-          }
-          intents.set(trimmedKey, body);
-          headers['Idempotency-Key'] = trimmedKey;
-        }
-
         const { response, rawText } = await fetchAndReadTextWithTimeout(
           submitUrl,
           {
             method: 'POST',
             headers,
             body,
-            redirect: 'error',
+            redirect: 'error', // 示例契约：写接口不跟随重定向；通用项目按接口契约决定，勿照抄为通则
             signal: externalSignal
           },
           timeoutMs,
@@ -308,6 +338,21 @@ export function createOrderSubmitter(
             httpStatus: response.status,
             safeToRetryWithSameKey,
             message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+          };
+        }
+
+        // 解析回执前先核媒体类型（协同 FE-API-001）：非 JSON 响应即使状态码吻合也不能当回执解析
+        const mediaType = (response.headers.get('content-type') ?? '')
+          .split(';', 1)[0]
+          ?.trim()
+          .toLowerCase();
+        if (mediaType !== 'application/json' && !mediaType?.endsWith('+json')) {
+          return {
+            status: 'outcome-uncertain',
+            reason: 'unexpected-response',
+            httpStatus: response.status,
+            safeToRetryWithSameKey,
+            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
           };
         }
 
@@ -371,8 +416,10 @@ export function createOrderSubmitter(
             status: 'outcome-uncertain',
             cause: 'caller-abort',
             reason: externalSignal.reason,
-            safeToRetryWithSameKey: false,
-            message: '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'
+            safeToRetryWithSameKey,
+            message: safeToRetryWithSameKey
+              ? '已停止等待，订单提交结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
+              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'
           };
         }
         if (error instanceof TimeoutError) {

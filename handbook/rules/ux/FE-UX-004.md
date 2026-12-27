@@ -25,7 +25,7 @@ scope:
 sources:
   - key: mdn-beforeunload
     basis: MDN 说明离开提示依赖用户交互，浏览器控制提示文字，移动端事件可能不触发。
-    boundary: 不承诺关闭页面时可靠保存，也不要求所有页面常驻监听。
+    boundary: 不承诺关闭页面时可靠保存，也不要求所有页面常驻监听。登记表将该事件标为 Limited availability 与其实际广泛支持不符（未在线核验、存疑），定稿前须复核该标注。
   - key: lx-engineering-policy
     basis: 以最近确认的编辑快照决定是否需要保护，统一处理取消和离开。
     boundary: 敏感字段、自动保存、离线持久化与恢复期限必须服从业务和安全约束。
@@ -80,16 +80,31 @@ keywords:
 
 ## 正例
 
-以下是单个备注字段的应用内离开判断。示例按原文精确比较，只允许一次保存，成功时更新基线而不回写输入框。浏览器整页离开另行处理。
+以下是单个备注字段的应用内离开判断。示例按接口等价语义比较：服务端规范化（如 trim）后，若输入框仍是提交时的值则回写规范化结果，避免精确比较立刻判脏。只允许一次保存。
 
 ```js
 let confirmed = original.note;
 function shouldBlockLeave() {
   return saving || note.value !== confirmed;
 }
-function afterSave(accepted) {
+function afterSave(submitted, accepted) {
   confirmed = accepted.note;
+  // 服务端做了 trim 等规范化且用户未再编辑时回写输入框；
+  // 保存途中又改过的值不覆盖，仍按未保存修改处理。
+  if (note.value === submitted) note.value = accepted.note;
   updateLeaveGuard(shouldBlockLeave());
+}
+// beforeunload 最小写法：仅确有丢失风险时注册，提示文字由浏览器控制
+function updateLeaveGuard(block) {
+  if (block) {
+    window.addEventListener('beforeunload', preventLeave);
+  } else {
+    window.removeEventListener('beforeunload', preventLeave);
+  }
+}
+function preventLeave(event) {
+  event.preventDefault();
+  event.returnValue = '';
 }
 ```
 

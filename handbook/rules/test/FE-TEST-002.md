@@ -124,11 +124,12 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   const detailResp = page.waitForResponse(
     (res) => res.url().endsWith('/rules/FE-HTML-001.json') && res.status() === 200
   );
-  await page.locator('button.rule-card-btn[data-rule-id="FE-HTML-001"]').click();
+  // 合规：按角色与可见文本定位，不用 CSS 类名/id（data-* 仅在无语义锚点时作最后手段并注明）
+  await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
-  await expect(page.locator('#detail-status')).toContainText('已加载 FE-HTML-001');
-  await expect(page.locator('#detail-rule-title')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001');
+  await expect(page.getByRole('heading', { name: /FE-HTML-001/ })).toBeVisible();
 });
 ```
 
@@ -142,7 +143,8 @@ interface StrictRoute {
 export async function fulfillStrictRoute(
   route: StrictRoute,
   buildPayload: () => { status: number; body: string },
-  hasObservedClientAbort: () => boolean
+  // 必须与本次请求绑定：调用方按 request 对象登记 requestfailed 观测，禁止全局布尔标记串到其他请求
+  observedAbortForThisRequest: () => boolean
 ): Promise<'fulfilled' | 'aborted-by-client'> {
   // 载荷构造或夹具读取失败直接向外传播，绝不吞掉
   const payload = buildPayload();
@@ -151,7 +153,8 @@ export async function fulfillStrictRoute(
     return 'fulfilled';
   } catch (error) {
     const errText = route.request().failure()?.errorText ?? '';
-    if (hasObservedClientAbort() || errText.includes('ERR_ABORTED')) {
+    // 合规：同一请求的双证据同时成立才归类为客户端中止；任一单独成立都向上抛
+    if (observedAbortForThisRequest() && errText.includes('ERR_ABORTED')) {
       return 'aborted-by-client';
     }
     throw error;
@@ -184,6 +187,7 @@ test('fake integration check', async ({ page }) => {
 ## 例外与不适用条件
 
 - 当自动化测试环境出于安全或计费限制无法直连真实第三方外部服务（如银行支付网关、短信供应商）时，可在边界层接入符合真实接口 Schema 的契约替身，但必须明确声明该范围不属于真实外部联调验证。
+- 真实后端要求分级：核心读取/写入主流程至少一条走真实同源 HTTP 或真实测试后端；其余流程可用受控契约替身，但须在用例与报告中明示替身边界，不得把替身结果表述为真实联调结论。
 - 路由回调禁止吞掉测试自身异常以及禁止用纯截图替代行为断言**不设例外**。
 
 ## 检查方式与覆盖边界

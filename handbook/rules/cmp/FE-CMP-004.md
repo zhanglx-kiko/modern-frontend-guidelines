@@ -36,7 +36,7 @@ verification:
   methods:
     - manual
   coverage: manual-only
-  coverageSummary: 本例只处理一条刷新通知，调用方保存已发现的冲突，直至明确解决。本仓未自动验证业务表单生命周期。
+  coverageSummary: 本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以内容比较为准。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。
   checkers: []
   fixtures: []
   tests: []
@@ -87,12 +87,25 @@ keywords:
 type Entry = { id: string; version: number; name: string };
 type Draft = Entry & { dirty: boolean };
 
-export function onRefresh(draft: Draft, next: Entry) {
-  if (draft.id !== next.id || next.version <= draft.version) {
-    return { draft, conflict: false };
-  }
-  if (draft.dirty) return { draft, conflict: true };
-  return { draft: { ...next, dirty: false }, conflict: false };
+export type RefreshOutcome =
+  | { readonly kind: 'switch-required'; readonly draft: Draft; readonly next: Entry }
+  | { readonly kind: 'stale'; readonly draft: Draft }
+  | { readonly kind: 'conflict'; readonly draft: Draft; readonly next: Entry }
+  | { readonly kind: 'adopted'; readonly draft: Draft };
+
+export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
+  // 切换到另一条记录：返回显式信号，调用方必须先决定保存/暂存/放弃，
+  // 禁止静默返回旧草稿让界面继续显示上一条记录
+  if (draft.id !== next.id) return { kind: 'switch-required', draft, next };
+  if (next.version <= draft.version) return { kind: 'stale', draft };
+  // 后台新版内容与草稿相同则不报冲突；dirty 是保守标记（改回原值仍为真），以内容比较兜底
+  if (draft.dirty && draft.name !== next.name) return { kind: 'conflict', draft, next };
+  return { kind: 'adopted', draft: { ...next, dirty: false } };
+}
+
+// 冲突解决动作示例：保留草稿内容、把基准推进到新版，提交时仍带新版 version 做乐观锁校验
+export function keepDraftOnConflict(draft: Draft, next: Entry): Draft {
+  return { ...draft, version: next.version, dirty: draft.name !== next.name };
 }
 ```
 
@@ -113,4 +126,4 @@ function overwriteDraft(draft: { name: string; dirty: boolean }, refreshedName: 
 
 编辑甲的版本 3 并输入新名称，再推送版本 4。检查名称和基准版本 3 都保留，同时提示冲突。未修改的对照组应显示版本 4。
 
-本例只处理一条刷新通知，调用方保存已发现的冲突，直至明确解决。本仓未自动验证业务表单生命周期。
+本例只处理一条刷新通知：冲突状态包含在返回类型中（kind 为 conflict 并携带新版），调用方保存该结果直至用户明确选择保留草稿或采用新版；dirty 为保守标记，是否报冲突以内容比较为准。版本冲突机制为凌霄版工程约定，React 来源只支撑受控/非受控区分。本仓未自动验证业务表单生命周期。

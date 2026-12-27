@@ -35,6 +35,9 @@ sources:
   - key: webdev-core-web-vitals
     basis: 'web.dev Core Web Vitals 官方文档定义了三项核心用户体验指标：LCP（最大内容绘制，良好 <= 2.5s）、INP（下次绘制交互延迟，良好 <= 200ms，已正式取代旧指标 FID）与 CLS（累积布局偏移，良好 <= 0.1），并明确了真实用户现场数据（RUM / p75）与实验室测量（Lighthouse 等）的职责差异。'
     boundary: 'Core Web Vitals 是业界广泛采用的官方用户体验度量基准，而非 W3C 强制标准；实验室单次跑分不能反映真实用户的网络波动、低端设备性能以及完整页面生命周期交互（尤其是 INP）。'
+  - key: webdev-lcp
+    basis: 'LCP 优化专项：资源发现与优先级决定 LCP 元素渲染时机，fetchpriority 用于纠正发现过晚或优先级被低估。'
+    boundary: 'INP 近最差值口径以 Core Web Vitals 文档为准，本仓无 INP 专项来源登记。'
   - key: lx-engineering-policy
     basis: '凌霄版将本条定为【参考】级实践，强调先量化再优化、优先解决真实瓶颈，杜绝脱离测量数据的盲目微优化或将本地高分当作线上性能承诺。'
     boundary: '作为【参考】级条款，不得默认设为阻塞所有前端仓库合并的僵化跑分门禁；团队应结合业务形态设定切合实际的监控与预算。'
@@ -87,14 +90,14 @@ keywords:
 
 1. **围绕 Core Web Vitals 建立结构化体验视角**：
    - **加载体验（LCP，Largest Contentful Paint）**：关注视口内最大可见内容元素渲染完成时间（官方良好阈值 `<= 2.5s`）；
-   - **交互响应（INP，Interaction to Next Paint）**：关注用户整个页面停留周期内点击、轻触与按键交互到下一帧视觉绘制完成的延迟（官方良好阈值 `<= 200ms`；**`INP` 已正式取代历史指标 `FID`**，不再以仅测首次输入的 `FID` 作为交互响应主指标）；
+   - **交互响应（INP，Interaction to Next Paint）**：关注用户整个页面停留周期内点击、轻触与按键交互到下一帧视觉绘制完成的延迟，取近最差值（交互较多时剔除少量离群最差值，而非简单取最大值；官方良好阈值 `<= 200ms`；**`INP` 已正式取代历史指标 `FID`**，不再以仅测首次输入的 `FID` 作为交互响应主指标）；
    - **视觉稳定性（CLS，Cumulative Layout Shift）**：取意外布局偏移得分最高的会话窗口。相邻偏移间隔小于 1 秒，窗口最长 5 秒（官方良好阈值 `<= 0.1`）。
 2. **严格区分现场数据（RUM）与实验室测量（Lab）**：
    - **真实用户现场数据（Field Data / RUM）**采集自真实用户的设备、网络与完整交互路径，按移动端、桌面端分别以第 75 百分位（`p75`）评估，是衡量线上真实体验的最终依据；
    - **实验室测量（Lab Data，如 Lighthouse、Chrome DevTools Performance 限速模拟）**运行在固定受控环境，适合在开发和回归阶段复现并剖析瓶颈，但受模拟脚本覆盖有限影响，无法完整反映真实多步交互下的 `INP` 与真实用户长尾网络表现；
    - 严禁把开发机上的一次 Lighthouse 高分等同于线上用户体验达标。
 3. **按量化瓶颈优先优化渲染与资源加载**：
-   - **优化 LCP**：确保首屏核心图片与关键样式可尽早发现，**不要给首屏 LCP 主图添加 `loading="lazy"`**，按需使用 `fetchpriority="high"` 与精简阻塞渲染脚本；
+   - **优化 LCP**：确保首屏核心图片与关键样式可尽早发现，**不要给首屏 LCP 主图添加 `loading="lazy"`**，当实测发现 LCP 图发现过晚或优先级被低估时使用 `fetchpriority="high"`（与 `FE-PERF-004` 同一判据），并精简阻塞渲染脚本；
    - **优化 CLS**：为图片、视频、图表占位容器及异步加载卡片显式声明 `width` / `height` 或 CSS `aspect-ratio`，避免异步内容在已有文本上方无预留空间地突然插入；
    - **优化 INP**：拆解交互回调中的同步长任务、减少单次输入引发的同步强制回流（layout thrashing）和大面积无效重渲染，让关键视觉反馈尽早进入下一帧绘制。
 
@@ -115,7 +118,6 @@ keywords:
   alt="现代前端工程架构总览图"
   width="1200"
   height="630"
-  decoding="async"
   fetchpriority="high"
 />
 
@@ -136,30 +138,36 @@ keywords:
  */
 export function scheduleDeferredWork<T>(
   items: readonly T[],
-  batchSize: number,
   processItem: (item: T) => void,
-  signal: AbortSignal
+  signal: AbortSignal,
+  budgetMs = 8
 ): void {
   let index = 0;
 
   const runChunk = (): void => {
     if (signal.aborted) return;
-    const end = Math.min(index + batchSize, items.length);
-    for (; index < end; index += 1) {
+    // 按时间预算切分而非条数：单条再慢也只超出一项，不会因 batchSize 过大形成长任务
+    const deadline = performance.now() + budgetMs;
+    while (index < items.length && performance.now() < deadline) {
       const current = items[index];
+      index += 1;
       if (current !== undefined) {
         processItem(current);
       }
     }
-    if (index < items.length) {
+    if (index < items.length && !signal.aborted) {
       globalThis.setTimeout(runChunk, 0);
     }
   };
 
+  // 双 rAF：单个 rAF 回调在绘制前执行，同步跑首批恰恰推迟这一帧；
+  // 等第二帧回调时上一帧状态已绘制，再开始分片（或用 scheduler.yield/setTimeout 让出，见 FE-PERF-005）
   globalThis.requestAnimationFrame(() => {
-    if (!signal.aborted) {
-      runChunk();
-    }
+    globalThis.requestAnimationFrame(() => {
+      if (!signal.aborted) {
+        runChunk();
+      }
+    });
   });
 }
 ```

@@ -28,7 +28,7 @@ sources:
     basis: HTML 定义 dir 属性和 auto 的文本方向判定，可显式设置已知的书写方向。
     boundary: 语言与方向应分别确定，不能靠页面语言猜每个用户名称的书写方向。
   - key: w3c-wcag22
-    basis: 3.1.1 与 3.1.2 规定默认语言和局部语言的可编程判定要求及例外。
+    basis: 本条仅引用 3.1.1 与 3.1.2（默认语言和局部语言的可编程判定及例外）；登记表 section 中其余准则不构成本条依据。
     boundary: 语言标签不能代替翻译校审或主题对比度检查。
   - key: lx-engineering-policy
     basis: 用完整消息和真实极端内容走查交互，切换环境时保留仍然有效的状态。
@@ -85,11 +85,23 @@ keywords:
 
 ```html
 <p lang="zh-Hans" dir="ltr">
-  收款方 <bdi dir="auto">شركة الميناء</bdi>，编号 <bdi dir="ltr">A-019</bdi>
+  收款方 <bdi lang="ar" dir="rtl">شركة الميناء</bdi>，编号 <bdi dir="ltr">A-019</bdi>
 </p>
 ```
 
 ```js
+// 消息目录示例：完整消息带复数形式与具名占位符，不拼接碎片
+const messages = {
+  'zh-Hans': {
+    'orders.selected': '已选 {count} 笔订单（{store}）'
+  },
+  en: {
+    'orders.selected': {
+      one: '{count} order selected ({store})',
+      other: '{count} orders selected ({store})'
+    }
+  }
+};
 // 由消息目录按语言选择语序、复数形式和占位符。
 summary.textContent = t('orders.selected', { count: selected.size, store: store.name });
 ```

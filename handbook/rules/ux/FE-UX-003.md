@@ -24,7 +24,7 @@ scope:
     - 审批页、工作台、详情页与具有多个操作区域的编辑页
 sources:
   - key: w3c-wcag22
-    basis: WCAG 2.2 的 2.4.6 要求已有标题和标签描述主题或用途。
+    basis: 本条仅引用 WCAG 2.2 的 2.4.6（标题和标签描述主题或用途）；登记表 section 中其余准则不构成本条依据。
     boundary: 该准则不指定每页按钮数量、颜色、圆角或卡片样式。
   - key: lx-engineering-policy
     basis: 以当前任务、对象、条件和操作结果决定信息顺序。
@@ -84,12 +84,14 @@ keywords:
 <form action="/orders/A17" method="post" aria-labelledby="review">
   <h2 id="review">订单 A17 · 待提交</h2>
   <p>提交后进入财务复核，复核期间不能修改明细。</p>
-  <button type="submit" name="intent" value="draft" formnovalidate>保存草稿</button>
+  <!-- 主提交在前：字段内按 Enter 的隐式提交触发第一个 submit 按钮，
+       故默认动作是提交复核而非保存草稿；若产品要默认存草稿，须交换顺序并明示 -->
   <button type="submit" name="intent" value="review">提交复核</button>
+  <button type="submit" name="intent" value="draft" formnovalidate>保存草稿</button>
 </form>
 ```
 
-按钮归属于同一表单。服务端按意图区分草稿与送审，分别校验允许缺失的字段和操作权限。涉及送审确认时需另核对默认提交行为。
+按钮归属于同一表单。服务端按意图区分草稿与送审，分别校验允许缺失的字段和操作权限。默认提交行为已由按钮顺序决定（Enter 触发提交复核），变更顺序即变更默认动作，须同步评审。给 `form` 加 `aria-labelledby` 会使其成为 landmark 地标，多表单页须评估地标数量，避免地标泛滥。
 
 ## 反例
 

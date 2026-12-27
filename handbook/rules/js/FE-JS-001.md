@@ -71,10 +71,10 @@ verification:
     - 理解 ESLint 10.17.0 对内嵌 try/catch 中 throw 的保守拦截行为，避免在 finally 内编写复杂嵌套异常流
 exceptions:
   allowed: false
-  summary: '会导致非正常完成记录逃出 finally 块的 return、throw 及外层 break/continue 不允许例外；仅作用于 finally 内部局部作用域的嵌套函数 return 或内部循环正常结束的 break/continue 不会改变外层 finally 完成类型，不违反本条核心要求。'
+  summary: '会导致非正常完成记录逃出 finally 块的 return、throw 及外层 break/continue 不设例外（allowed=false）；以下 conditions 不是豁免，而是本就不改变外层 finally 完成类型的合法局部控制流。'
   conditions:
-    - '在 finally 块内定义独立回调或内部函数时，该函数体自身的 return 不影响外层 finally 的完成记录，属于合法用法且 ESLint 放行'
-    - '在 finally 块内部编写局部循环或 switch 时，仅作用于该内部循环/switch 的无标签 break/continue（或指向 finally 内部标签的跳转）在运行期不会逃出 finally，且 ESLint 10.17.0 放行'
+    - '非豁免情形：在 finally 块内定义独立回调或内部函数时，该函数体自身的 return 不影响外层 finally 的完成记录，属于合法用法且 ESLint 放行'
+    - '非豁免情形：在 finally 块内部编写局部循环或 switch 时，仅作用于该内部循环/switch 的无标签 break/continue（或指向 finally 内部标签的跳转）在运行期不会逃出 finally，且 ESLint 10.17.0 放行'
   approvalAndVerification: '逃出 finally 的控制流跳转不允许豁免；清理逻辑须保持简洁无外泄异常，并通过 ESLint 与单元测试验证原始返回值及异常完整传播。'
 relatedRules:
   - FE-TS-001
@@ -106,6 +106,7 @@ keywords:
    - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；
    - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；
    - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。
+4. 清理逻辑一律抽离为独立的无外泄异常函数再由 `finally` 调用，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。
 
 ## 原因与典型错误后果
 
@@ -121,6 +122,17 @@ keywords:
 ## 正例
 
 ```js
+// 独立受保护的清理函数：内部容错、无外泄异常。本例 onCleanup 为同步观察器；
+// 若清理为异步，调用方须改为 async 边界并 await 本函数（其内部已接住拒绝），
+// 不得在同步 finally 中启动后不等待。
+function notifyCleanupSafely(onCleanup, result) {
+  try {
+    onCleanup(`cleaned:${result}`);
+  } catch {
+    console.warn('规则清理记录失败'); // 只记录失败类别，保留原始结果或异常
+  }
+}
+
 export function parseRuleTag(rawInput, onCleanup) {
   let result = 'UNKNOWN';
   try {
@@ -131,22 +143,8 @@ export function parseRuleTag(rawInput, onCleanup) {
     result = trimmed.toUpperCase();
     return result;
   } finally {
-    // 合规 1：内部辅助函数自身的 return 不影响外层 finally 完成记录
-    const formatCleanupNote = (tag) => `cleaned:${tag}`;
-
-    // 合规 2：finally 内部循环的局部 break 在内部消费，不逃出 finally（ESLint 10.17.0 放行）
-    for (const step of ['flush', 'done']) {
-      if (step === 'done') {
-        break;
-      }
-    }
-
-    try {
-      onCleanup(formatCleanupNote(result)); // 同步观察器
-    } catch {
-      // 只记录失败类别，保留原始解析结果或异常
-      console.warn('规则清理记录失败');
-    }
+    // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流
+    notifyCleanupSafely(onCleanup, result);
   }
 }
 ```

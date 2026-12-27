@@ -49,6 +49,7 @@ exceptions:
     - 仅提交时读取或明确只读，不需要逐键同步。
   approvalAndVerification: 给出回填、编辑和重置的顺序，按用户最后一次有效编辑验收。
 relatedRules:
+  - FE-CMP-004
   - FE-REACT-004
   - FE-CMP-002
   - FE-ASYNC-001
@@ -68,7 +69,7 @@ keywords:
 
 ## 正文规定
 
-决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖。
+决定谁保存当前值。可编辑的受控文本框从首帧提供字符串 `value`，复选框提供布尔 `checked`，在 `onChange` 内同步接收 DOM 的新值。封装组件要把值和变更回调交给同一个拥有者。异步回填到达前若允许编辑，应按字段判断是否仍可覆盖（草稿冲突处理见 `FE-CMP-004`）。其他控件同理：`select`/`textarea` 用字符串 `value`，单选组用 `checked` 表达选中项；`file` 输入不可受控（浏览器不允许程序设置其值），只能读 `files` 并用 `key` 重置。逐键同步回写时父级不得在输入法组字期间变换值（如强制大写、去空格），否则会打断中文组字；变换应放到失焦或提交时。
 
 把标准化、远端查重和慢列表更新从逐键回写中拆开。需要降低渲染优先级时，可让慢子树消费 `useDeferredValue` 的结果，配合能跳过重复渲染的组件边界。涉及请求次数和时序时另做去抖与过期保护。
 
@@ -78,7 +79,7 @@ keywords:
 
 ## 正例
 
-父级把关键字初始化为 `''`、缺货开关初始化为 `false`，将对应状态更新函数直接传给筛选栏。
+父级把关键字初始化为 `''`、缺货开关初始化为 `false`，将对应状态更新函数直接传给筛选栏。`useDeferredValue` 与 `SlowResultList`（已用 `memo` 包裹的慢子树）由父级模块导入/定义，此处为节选。
 
 ```tsx
 type Filters = {
@@ -89,6 +90,9 @@ type Filters = {
 };
 
 function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
+  // 耗时结果单独更新：输入框读同步的 query，慢列表读延迟值，逐键输入不被慢渲染阻塞
+  const deferredQuery = useDeferredValue(query);
+  const isStale = deferredQuery !== query;
   return (
     <>
       <label>
@@ -99,6 +103,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
         <input type="checkbox" checked={missing} onChange={(e) => setMissing(e.target.checked)} />
         只看缺货
       </label>
+      <SlowResultList query={deferredQuery} missing={missing} aria-busy={isStale} />
     </>
   );
 }

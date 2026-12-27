@@ -129,12 +129,15 @@ keywords:
    - **主动取消（保留 `AbortSignal` 原始 `reason`）**：按 WHATWG Fetch `#dom-global-fetch` 步骤，在 `new Request(...)` 之后、发包之前及 `fetch()`/`response.text()` 异常分支检查 `signal.aborted`，原样上抛 `signal.reason`（支持 `AbortSignal.abort(new Error('...'))`、字符串等任意自定义 reason 以及默认 `AbortError`），**禁止将自定义 abort reason 误报为网络故障或请求构造错误**；
    - **请求发送与传输失败（`network`）**：`new Request(url, init)` 成功且未中止的前提下，`fetch(request)` 仍以非中止异常拒绝时（断网、DNS 失败、TLS 握手失败、连接重置、CORS 或 CSP 阻断），统一归类为 `network`。依据 WHATWG Fetch 规范，平台故意对上述故障返回不透明 `TypeError`，JS 无法可靠细分具体传输子因，不得通过匹配引擎英文消息文本伪造细分归类；
    - **HTTP 非预期状态（`http`）**：不得将所有非 `200` 一概视为错误（如 `201`、`204` 依契约判定）；但对要求返回 JSON 响应体的接口，必须显式校验 `response.ok`（`200–299`）并拒绝 `204`、`205`、`304` 等 _null body status_；
-   - **媒体类型不合约（`invalid-contract`）**：状态通过后、读体前检查 `Content-Type`。Rule Explorer 的 `index.json` 与 `rules/<id>.json` 只接受 `application/json`，可带一个 `charset=utf-8` 参数（值可加双引号，大小写不敏感）。缺头、其他类型或额外参数均拒绝，即使字节恰好是合法 JSON 也不能展示或缓存。两个读取入口用 `cache: 'no-store'` 绕过浏览器 HTTP 缓存，让重试能取回修正后的响应。这是样板的端点约定，其他接口应按各自契约判定。
+   - **媒体类型不合约（`invalid-contract`）**：状态通过后、读体前按接口契约检查 `Content-Type`：契约声明的媒体类型（含 `+json` 后缀类型）与参数白名单须逐项核对，缺头或不合约即拒绝，即使字节恰好是合法 JSON 也不能展示或缓存。参数是否允许、允许哪些值由各接口契约决定，不是通用通则。
    - **响应体读取失败（`body-read`）**：收到预期 HTTP 响应后，单独执行 `await response.text()` 读取响应体；若流中断或 body 不可用抛出非中止异常，归类为 `body-read`，**不得将其误报为“非法 JSON”**；
    - **JSON 语法错误（`invalid-json`）**：响应体完整读出后单独执行 `JSON.parse(rawText)`，解析失败归类为 `invalid-json`；
    - **数据结构与业务不变量不符（`invalid-contract`）**：先视为 `unknown`，经分层的运行期解析器校验后再进入状态层：
-     - **JSON Schema 契约层**（`json-schema-draft-07-validation`、`ajv-json-schema-minlength`、`ajv-ucs2length-source`）：完整覆盖 `schemas/rule-detail.schema.json` 与 `schemas/rule-index.schema.json` 的全部必填字段、正则/枚举、`additionalProperties: false` 与 `minLength`；其中 `minLength` 必须按 **Unicode 码点**计数（遵循 JSON Schema Draft-07 §6.3.2，并与仓库锁定的 Ajv 8.20.0 默认 `ucs2length` 精确对齐），**禁止使用 JavaScript `String.length`（UTF-16 码元计数）代替 Schema 字符长度**，也不按字素簇合并，不静默做 Unicode 归一化或删改原始文本；
-     - **凌霄版额外业务约束层**（`lx-engineering-policy`，并在源文档校验 `scripts/lib/rule-validator.mjs`、生成器 `scripts/lib/generator-core.mjs` 与运行时 `examples/rule-explorer/src/contracts.ts` 三端同步执行）：拒绝纯空白字符串（含 ASCII 空白、全角空格 `U+3000` 等，覆盖 `verification.checkers[].ruleKey` 等标识与文本字段）且要求带长度阈值字段 `trim()` 后的有效内容仍达到至少对应阈值个 Unicode 码点（例如 `titleZh`/`titleEn` 至少 4、`summaryEn` 至少 12、`chapterTitleZh`/`domainNameZh` 至少 2、`sections.*` 至少 10），同时校验索引 ID 唯一性、`compactId`/`detailPath` 规范对齐、非负整数 `levelCounts` 实际分布对齐，以及详情 `payload.id === expectedRuleId`。
+     - **契约层**：用接口的正式契约（JSON Schema 或等效运行期解析器）完整校验必填字段、类型、正则/枚举与是否允许额外字段；长度约束的计数口径（码点/码元/字素簇）必须与契约定义一致并写明，**禁止用与契约口径不同的计数方式代替**，不静默做 Unicode 归一化或删改原始文本；
+     - **业务不变量层**：在契约层之上校验跨字段关系（如返回标识与请求目标一致、集合内标识唯一、汇总数与明细对齐、纯空白不算有效内容），这类约束属于各产品自己的业务规则，须在契约或代码中显式登记，不得冒充通用标准。
+
+   > **样板专属约束（Rule Explorer，仅本仓样板适用，不是通用强制条款）**：`index.json` 与 `rules/<id>.json` 只接受 `application/json`，可带一个 `charset=utf-8` 参数（值可加双引号，大小写不敏感），缺头、其他类型或额外参数均拒绝；两个读取入口用 `cache: 'no-store'`。契约文件为 `schemas/rule-detail.schema.json` 与 `schemas/rule-index.schema.json`（`additionalProperties: false`）；`minLength` 按 Unicode 码点计数（JSON Schema Draft-07 §6.3.2，与本仓锁定 Ajv 8.20.0 默认 `ucs2length` 对齐），禁止用 `String.length` 代替。额外业务约束：拒绝纯空白字符串（含 `U+3000`），带长度阈值字段 `trim()` 后仍须达到阈值个码点（共 16 个字段位置，如 `titleZh`/`titleEn` 至少 4、`summaryEn` 至少 12），并校验索引 ID 唯一、`compactId`/`detailPath` 对齐、`levelCounts` 分布对齐与 `payload.id === expectedRuleId`；该约束在源文档校验、生成器与运行时解析器三端同步执行。下游项目只应借鉴分层方法，不得把上述文件名、正则与阈值当作通用要求。
+
 2. **禁止仅用 TypeScript 的 `as` 类型断言替代运行时校验**；任何正式 JSON Schema 判为无效的数据**不得**由运行期解析器接受，也不得为了迁就宽松解析器而削弱正式 Schema；同时任何违反额外非空白业务约束的源数据必须在生成阶段即被拒绝，确保合法生成产物在运行时与浏览器中均可稳定加载。
 
 ## 原因与典型错误后果
@@ -149,19 +152,13 @@ keywords:
 
 ## 正例
 
-下例改编自本仓 `examples/rule-explorer/src/loader.ts`，将超时控制简化到调用层，假定传入的传输实现遵守取消信号。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
+下例改编自本仓 `examples/rule-explorer/src/loader.ts`（样板实现，依赖仓内 `parseRuleDetailDocument`，不可直接移植；可移植的最小解析器形态见代码块末尾 `parseMinimalDetail`）。超时用竞速停等实现（与 `FE-API-002` 同一口径）：即使传输层忽略取消信号，调用方也会在截止时间停止等待，但底层请求可能仍在继续，写操作的结果未确认判定仍按 `FE-API-002`。取消判定统一以 `signal.aborted`/`signal.reason` 为准，不以错误名为 `AbortError` 单独判定——非本信号产生的 `AbortError` 不得冒充本次取消。索引和详情都在调用 `fetchJsonChecked` 时指定 `cache: 'no-store'`，下方以详情为例。样板实际在加载器内控制总超时并区分等头和读体。示例直接调用 `examples/rule-explorer/src/contracts.ts` 的生产详情解析器 `parseRuleDetailDocument`（按 Unicode 码点执行 Schema `minLength` 与凌霄版非空白业务约束；`tests/unit/contracts.test.ts` 会从生成的本规则 JSON 直接提取并编译执行本段正例，验证其阶段错误分类与 **11 个详情字段位置** 的边界行为与生产 `fetchRuleDetailChecked` 一致；其余 **5 个索引字段位置** 与索引业务不变量由同测试文件直接调用生产 `parseRuleIndexDocument` 独立覆盖，生产详情与索引解析器合计覆盖全部 16 个长度阈值字段位置）：
 
 ```ts
 import { RULE_ID_RE, parseRuleDetailDocument } from './contracts.js';
 import { RuleDataError, type RuleDetailDocument } from './types.js';
 
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
-
-export function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException
-    ? error.name === 'AbortError'
-    : error instanceof Error && error.name === 'AbortError';
-}
 
 function getAbortReason(signal: AbortSignal, fallbackCause?: unknown): unknown {
   if (signal.reason !== undefined) {
@@ -207,9 +204,7 @@ export async function fetchJsonChecked(
     if (signal.aborted) {
       throw getAbortReason(signal, cause);
     }
-    if (isAbortError(cause)) {
-      throw cause;
-    }
+    // 非本信号产生的 AbortError 不在此冒充取消，按传输失败归类
     if (cause instanceof RuleDataError) {
       throw cause;
     }
@@ -260,9 +255,6 @@ export async function fetchJsonChecked(
     if (signal.aborted) {
       throw getAbortReason(signal, cause);
     }
-    if (isAbortError(cause)) {
-      throw cause;
-    }
     throw new RuleDataError(
       'body-read',
       targetId
@@ -299,25 +291,48 @@ export async function fetchRuleDetailChecked(
   }
   // 调用层为整个 JSON 请求设限，读取及解析结束后再释放资源。
   const controller = new AbortController();
-  const cancel = () => controller.abort(signal?.reason);
   if (signal?.aborted) throw signal.reason;
+  // 竞速停等（与 FE-API-002 一致）：传输层忽略取消信号时调用方仍按时停止等待
+  let stop!: (reason: unknown) => void;
+  const stopped = new Promise<never>((_resolve, reject) => {
+    stop = (reason) => {
+      reject(reason);
+      controller.abort(reason);
+    };
+  });
+  const cancel = () => stop(signal?.reason);
   signal?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(
-    () => controller.abort(new DOMException('详情加载超时', 'TimeoutError')),
-    8_000
-  );
+  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000);
   try {
-    const payload = await fetchJsonChecked(
-      fetchImpl,
-      url,
-      { signal: controller.signal, cache: 'no-store' },
-      expectedRuleId
-    );
+    const payload = await Promise.race([
+      fetchJsonChecked(
+        fetchImpl,
+        url,
+        { signal: controller.signal, cache: 'no-store' },
+        expectedRuleId
+      ),
+      stopped
+    ]);
     return parseRuleDetailDocument(payload, expectedRuleId);
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', cancel);
   }
+}
+
+// 可移植的最小解析器形态：不依赖本仓 Schema 文件，unknown 进、校验后出
+export function parseMinimalDetail(
+  payload: unknown,
+  expectedId: string
+): { readonly id: string; readonly title: string } {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    throw new Error('详情响应不是对象');
+  }
+  const record = payload as Record<string, unknown>;
+  if (record.id !== expectedId || typeof record.title !== 'string' || !record.title.trim()) {
+    throw new Error('详情响应字段无效或编号不匹配');
+  }
+  return { id: expectedId, title: record.title };
 }
 ```
 

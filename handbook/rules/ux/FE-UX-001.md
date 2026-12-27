@@ -120,17 +120,24 @@ function renderDetailErrorPanel(
 
   container.hidden = false;
   const message = document.createElement('p');
-  message.textContent = `加载规则详情失败：${state.detailError.message}`;
+  // 只用向用户公开的文案（与 FE-UX-002/FE-UX-008 的 publicMessage 口径一致），不拼接原始错误信息
+  message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;
 
   const retryBtn = document.createElement('button');
   retryBtn.type = 'button';
   retryBtn.textContent = '重试加载当前规则';
   retryBtn.addEventListener('click', () => {
-    // 目标标题使用 tabindex="-1"。只在原控件即将消失且仍持有焦点时接续。
-    if (document.activeElement === retryBtn) detailHeading.focus();
-    controller.retrySelectedRule().catch((error: unknown) => {
-      onUnexpectedError(error, 'retry-detail');
-    });
+    // 重试期间焦点留在重试按钮：请求未完成、错误区未消失前不移焦，
+    // 再次失败时恢复入口仍可达；仅在错误区实际消失（重试成功）且焦点
+    // 仍在即将移除的重试按钮上时，才接续到 tabindex="-1" 的详情标题。
+    controller
+      .retrySelectedRule()
+      .then(() => {
+        if (document.activeElement === retryBtn) detailHeading.focus();
+      })
+      .catch((error: unknown) => {
+        onUnexpectedError(error, 'retry-detail');
+      });
   });
 
   container.replaceChildren(message, retryBtn);
@@ -150,6 +157,8 @@ function renderEmptyFilterResult(
   resetBtn.textContent = '清空筛选并恢复列表';
   resetBtn.addEventListener('click', () => {
     controller.clearFilters();
+    // 仅因用户刚激活此按钮、且该按钮随空结果区消失，才把焦点接续到搜索框；
+    // 程序化清空筛选不得无条件抢占焦点（见 FE-A11Y-001）。
     searchInput.focus();
   });
 

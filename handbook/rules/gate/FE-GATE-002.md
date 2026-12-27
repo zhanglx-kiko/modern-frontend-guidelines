@@ -53,9 +53,9 @@ verification:
     - '核对修复门禁报错时未通过关闭规则、将 error 降级为 warn、扩大忽略路径或删减断言来绕过检查'
 exceptions:
   allowed: false
-  summary: '质量门禁防伪与真实非零退出码红线不允许例外；禁止通过关闭规则、降级为警告、扩大忽略范围或吞退出码制造假通过。'
+  summary: '质量门禁防伪与真实非零退出码红线不设例外（allowed=false）；以下 conditions 不是豁免，而是夹具目录的合规安置方式。禁止通过关闭规则、降级为警告、扩大忽略范围或吞退出码制造假通过。'
   conditions:
-    - '教学反例夹具目录（如 fixtures/lint/violations/**）允许在日常 lint 命令中排除以避免污染正常开发反馈，但必须由专项防伪校验命令（如 verify:fixtures）强制执行并断言精确命中目标违规诊断'
+    - '非豁免的合规安置：教学反例夹具目录（如 fixtures/lint/violations/**）允许在日常 lint 命令中排除以避免污染正常开发反馈，但必须由专项防伪校验命令（如 verify:fixtures）强制执行并断言精确命中目标违规诊断'
   approvalAndVerification: '通过 npm run verify:fixtures 与 tests/unit/handbook-validation.test.ts 的负向篡改子进程回归验证门禁遇错必返非零退出码，并在每次调整工具配置或 CI 脚本时人工复核配置文件差异。'
 relatedRules:
   - FE-GATE-003
@@ -109,7 +109,13 @@ keywords:
 // 正例：生产路径有效配置核验 + 正反例精确诊断断言 + 遇错必返真实非零退出码
 import { ESLint } from 'eslint';
 
-export async function runAntiFalsificationGate(targetProdFile, violationFixtureFile) {
+export async function runAntiFalsificationGate(
+  targetProdFile,
+  compliantFixtureFile,
+  violationFixtureFile,
+  expected
+) {
+  // expected 由夹具登记表给出：{ ruleId, severity, count, lines, requiredOptions }，禁止只断言命中数大于零
   const eslint = new ESLint({ overrideConfigFile: 'eslint.config.mjs' });
   const failures = [];
 
@@ -118,22 +124,53 @@ export async function runAntiFalsificationGate(targetProdFile, violationFixtureF
     failures.push(`Production path unexpectedly ignored: ${targetProdFile}`);
   } else {
     const config = await eslint.calculateConfigForFile(targetProdFile);
-    const ruleEntry = config?.rules?.['no-unsafe-finally'];
+    const ruleEntry = config?.rules?.[expected.ruleId];
     const severity = Array.isArray(ruleEntry) ? ruleEntry[0] : ruleEntry;
     if (severity !== 2 && severity !== 'error') {
       failures.push(
-        `Expected no-unsafe-finally to be error on ${targetProdFile}, got ${String(severity)}`
+        `Expected ${expected.ruleId} to be error on ${targetProdFile}, got ${String(severity)}`
+      );
+    }
+    // 必需选项探针：有效配置中的选项必须与登记值精确相等，未被后续配置块覆盖
+    const effectiveOptions = Array.isArray(ruleEntry) ? ruleEntry.slice(1) : [];
+    if (JSON.stringify(effectiveOptions) !== JSON.stringify(expected.requiredOptions)) {
+      failures.push(
+        `Expected ${expected.ruleId} options ${JSON.stringify(expected.requiredOptions)} on ${targetProdFile}, got ${JSON.stringify(effectiveOptions)}`
       );
     }
   }
 
-  // 2. 验证反例夹具精确命中目标规则键且无意外诊断
-  const results = await eslint.lintFiles([violationFixtureFile]);
-  const messages = results.flatMap((r) => r.messages);
-  const matched = messages.filter((m) => m.ruleId === 'no-unsafe-finally' && m.severity === 2);
-  const unexpected = messages.filter((m) => m.ruleId !== 'no-unsafe-finally');
-  if (matched.length === 0 || unexpected.length > 0) {
-    failures.push(`Violation fixture diagnostic mismatch on ${violationFixtureFile}`);
+  // 2. 合规正例夹具必须零诊断，且不得因被忽略而看似零诊断
+  if (await eslint.isPathIgnored(compliantFixtureFile)) {
+    failures.push(`Compliant fixture unexpectedly ignored: ${compliantFixtureFile}`);
+  } else {
+    const okResults = await eslint.lintFiles([compliantFixtureFile]);
+    const okMessages = okResults.flatMap((r) => r.messages);
+    if (okMessages.length !== 0) {
+      failures.push(
+        `Compliant fixture must have zero diagnostics, got ${JSON.stringify(okMessages)}`
+      );
+    }
+  }
+
+  // 3. 反例夹具精确断言：规则键、级别、命中次数与行号全部相等，且无解析错误/意外诊断。
+  //    夹具被 ignores 排除时 lintFiles 返回空结果或带 ignored 标记，必须判失败而非放行。
+  if (await eslint.isPathIgnored(violationFixtureFile)) {
+    failures.push(`Violation fixture unexpectedly ignored: ${violationFixtureFile}`);
+  } else {
+    const results = await eslint.lintFiles([violationFixtureFile]);
+    const messages = results.flatMap((r) => r.messages);
+    const actual = messages.map((m) => ({ ruleId: m.ruleId, severity: m.severity, line: m.line }));
+    const wanted = expected.lines.map((line) => ({
+      ruleId: expected.ruleId,
+      severity: expected.severity,
+      line
+    }));
+    if (actual.length !== expected.count || JSON.stringify(actual) !== JSON.stringify(wanted)) {
+      failures.push(
+        `Violation fixture diagnostic mismatch on ${violationFixtureFile}: expected ${JSON.stringify(wanted)}, got ${JSON.stringify(actual)}`
+      );
+    }
   }
 
   if (failures.length > 0) {

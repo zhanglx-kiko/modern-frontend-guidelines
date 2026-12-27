@@ -50,6 +50,7 @@ exceptions:
     - 若后端禁止 null 或不区分空串与缺失，应调整类型和界面选项，不能擅自引入第三种编码。
   approvalAndVerification: 审查字段映射表、网络载荷和回读值。
 relatedRules:
+  - FE-TS-002
   - FE-GEN-001
   - FE-API-001
   - FE-CMP-004
@@ -92,7 +93,13 @@ export function notePatch(edit: Edit): Patch {
       return { note: null };
     case 'set':
       return { note: edit.value }; // 空串表示不显示备注
+    default:
+      return assertNever(edit); // 与 FE-TS-002 穷尽性口径一致，非法 kind 不得静默返回 undefined
   }
+}
+
+function assertNever(value: never): never {
+  throw new Error(`未知的编辑意图: ${JSON.stringify(value)}`);
 }
 ```
 

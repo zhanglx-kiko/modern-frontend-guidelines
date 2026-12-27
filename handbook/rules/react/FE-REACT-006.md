@@ -80,13 +80,19 @@ import { memo } from 'react';
 type RowProps = { id: string; selected: boolean; open: (id: string) => void };
 function Row({ id, selected, open }: RowProps) {
   return (
-    <button type="button" aria-current={selected} onClick={() => open(id)}>
+    // aria-current 只在选中时传 "true"，未选不渲染该属性，避免 aria-current="false" 的含糊语义
+    <button type="button" aria-current={selected ? 'true' : undefined} onClick={() => open(id)}>
       查看订单 {id}
     </button>
   );
 }
 
 const OrderRow = memo(Row);
+
+// 父级须传稳定回调，否则 memo 形同虚设：open 用 useCallback 固定，或传已稳定的处理函数，
+// 禁止在渲染中内联箭头函数逐行新建。节选：
+// const open = useCallback((id: string) => navigate(id), [navigate]);
+// rows.map((row) => <OrderRow key={row.id} id={row.id} selected={row.id === selectedId} open={open} />)
 ```
 
 ## 反例
@@ -97,7 +103,7 @@ const OrderRow = memo(Row, (a, b) => a.id === b.id && a.selected === b.selected)
 
 ## 例外与不适用条件
 
-回调确实改变时，允许行重新渲染。若团队使用了能自动优化的编译器，先检查实际结果，再决定是否还需要手动缓存。
+回调确实改变时，允许行重新渲染。若团队使用了 React Compiler 自动优化，先检查实际编译结果，再决定是否还需要手动 `memo`（本仓未登记 React Compiler 来源，此为工程提示）。
 
 ## 检查方式与覆盖边界
 

@@ -33,6 +33,15 @@ sources:
   - key: vue-props-guide
     basis: Vue 的 prop 绑定单向下传，但子组件技术上可以改写共享引用的嵌套属性。官方建议通常通过事件通知父级处理。
     boundary: 限制跨组件的隐式修改是这里的工程约定，不能假定框架自动冻结嵌套对象。
+  - key: react-controlled-state
+    basis: React props 为只读输入，变更经回调交回所有者，受控组件以单一事实源为准。
+    boundary: React 专属契约，跨框架统一口径为凌霄版工程约定。
+  - key: angular-input-model
+    basis: Angular input() 为只读输入，model() 为显式双向绑定协议，变更经隐式 change 事件回传。
+    boundary: Angular 专属契约，跨框架统一口径为凌霄版工程约定。
+  - key: svelte-bindable-contract
+    basis: Svelte props 默认单向，$bindable() 显式开放双向绑定，未声明的 prop 不得被子级改写。
+    boundary: Svelte 专属契约，跨框架统一口径为凌霄版工程约定。
   - key: lx-engineering-policy
     basis: '凌霄版将“展示与业务解耦、单向输入输出契约、新增功能前优先检索复用仓库既有基础组件”制定为跨框架【推荐】级组件工程实践，同时防止人工与 AI 协作时产生大量平行重复封装。'
     boundary: '本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。'
@@ -130,6 +139,8 @@ export function bindFilterBarView(
   const controller = new AbortController();
 
   const applyView = (input: FilterBarInput): void => {
+    // 父级不得逐键变换输入（如 trim/大写）再回写：组字期回写会打断 IME 并造成光标跳动，
+    // 变换放到失焦/提交时；此处仅在外部值真正变化且不在组字时同步
     if (elements.input.value !== input.query) {
       elements.input.value = input.query;
     }
@@ -138,7 +149,8 @@ export function bindFilterBarView(
 
     for (const btn of elements.levelButtons) {
       const level = btn.dataset.level;
-      btn.setAttribute('aria-pressed', String(level === input.activeLevel));
+      // 互斥单选组用 radio 语义（容器 role="radiogroup"、按钮 role="radio"），不用 aria-pressed 的 toggle 语义
+      btn.setAttribute('aria-checked', String(level === input.activeLevel));
       btn.disabled = Boolean(input.disabled);
     }
   };

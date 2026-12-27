@@ -27,8 +27,8 @@ scope:
     - 可逆的收藏、重命名和列表局部状态变更
 sources:
   - key: react-optimistic-view
-    basis: React 支持从给定基础状态和临时更新派生乐观视图。
-    boundary: 客户端状态变化不能证明服务端写入或回滚。
+    basis: React useOptimistic 支持在 Action 期间从基础状态叠加临时更新派生乐观视图，Action 结束后自动回退，仅作概念参照。
+    boundary: 本条正例是自维护的 settle 状态机（待确认意图可跨 Action 保留并标记待核对），不是 useOptimistic 的实现；客户端状态变化不能证明服务端写入或回滚。
   - key: lx-engineering-policy
     basis: 使用操作标识分离拒绝、确认和未知结果，按对象恢复。
     boundary: 服务端版本与幂等协议须由具体项目提供。
@@ -71,7 +71,7 @@ keywords:
 
 需要即时反馈且错误可恢复时，可以将待确认意图叠加到权威快照上。明确显示等待状态。确认时采用服务端回执，明确拒绝时只撤回对应操作。缺少决定性结果时标记待核对，查证前不要自行宣告失败或重复写入。
 
-同一对象的操作可串行处理。确需并发时，要约定顺序和冲突处理，基于新的确认快照重新应用仍有效的意图。不能用较早请求的整份列表备份覆盖当前状态。
+同一对象的操作可串行处理。确需并发时，要约定顺序和冲突处理，基于新的确认快照重新应用仍有效的意图：最小判定规则是——意图的目标字段未被新确认值改动、且意图仍基于当前确认版本时可重应用；目标字段已被他人改动或版本已推进则停下让用户确认，不得自动重放。不能用较早请求的整份列表备份覆盖当前状态。
 
 ## 原因与典型错误后果
 
@@ -81,13 +81,23 @@ keywords:
 
 ```ts
 // 同一行只有一个未决操作，调用方已核对行标识。
-type Row = { name: string; pending?: { op: string; name: string; unknown: boolean } };
+// confirmedName 固化前提：它始终是服务端已确认值，乐观值只存在于 pending 中
+type Row = {
+  confirmedName: string;
+  pending?: { op: string; name: string; unknown: boolean };
+};
 type Result = { state: 'confirmed'; name: string } | { state: 'denied' | 'unknown' };
+
+// 乐观显示 = 确认值叠加待确认意图；界面读这个派生值，不直接读 confirmedName
+export function displayName(row: Row): string {
+  return row.pending ? row.pending.name : row.confirmedName;
+}
 
 export function settle(row: Row, op: string, result: Result): Row {
   if (!row.pending || row.pending.op !== op) return row;
-  if (result.state === 'confirmed') return { name: result.name };
-  if (result.state === 'denied') return { name: row.name };
+  if (result.state === 'confirmed') return { confirmedName: result.name };
+  // 明确拒绝只撤回本操作，显示自动回到确认值，不动其他已确认写入
+  if (result.state === 'denied') return { confirmedName: row.confirmedName };
   return { ...row, pending: { ...row.pending, unknown: true } };
 }
 ```

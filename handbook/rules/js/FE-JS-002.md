@@ -115,6 +115,8 @@ keywords:
 
 ## 正文规定
 
+本条含三部分：严格相等、Promise 并发组合、禁止静默吞错，评审须逐项核对。
+
 1. **默认使用严格相等（`===` / `!==`），杜绝隐式类型转换比较**：
    - 常规值比较必须使用 `===` 与 `!==`，禁止依赖 `==` / `!=` 触发字符串、布尔与数字之间的隐式类型转换；
    - **普通业务值判空**。排除带 `[[IsHTMLDDA]]` 内部槽的对象后，`value == null` 等价于 `value === null || value === undefined`。判非空的 `value != null` 等价于 `value !== null && value !== undefined`。对可能包含浏览器 `document.all` 的输入，必须使用严格双判。
@@ -122,7 +124,7 @@ keywords:
 2. **按业务语义显式选择 `Promise` 并发组合并正确处理拒绝**：
    - 当多个独立异步任务**全部成功才构成有效结果**时，使用 `Promise.all`，并注意单项失败后 `Promise.all` 会立即拒绝，若其余在途请求不应继续消耗资源或产生副作用，应通过共享 `AbortController` 主动取消；
    - 当多个独立异步任务**允许部分成功、部分降级**时，使用 `Promise.allSettled`，并且**必须显式检查每一项的 `status === 'rejected'` 分支**（记录原因、上报指标或向界面输出可感知的局部降级信息）；
-   - 禁止在构建 `Promise` 数组之前提前创建未被立即挂载错误处理器的孤立 `Promise`（防止前置同步抛错导致未处理拒绝逃逸）。
+   - 禁止预创建孤立 Promise：任务启动前不提前创建 Promise 再攒数组；启动函数同步抛错须转为拒绝（如用 `async` 回调包裹），或在同一 tick 内为已启动的 Promise 挂载拒绝处理器/交给组合器，避免拒绝无人处理。
 3. **禁止静默吞错**：
    - 严禁编写空的 `catch {}`、`.catch(() => {})` 或无日志无反馈地 `.catch(() => null)` 掩盖异常；
    - 任何被局部捕获的异常必须满足三者之一：向上重新抛出（可包装上下文 `cause`）、进入明确可观测的界面错误/降级恢复态，或写入受控错误上报并附带说明为何可安全降级。
@@ -173,6 +175,20 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   }
 
   return loadedPanels;
+}
+
+// 合规三：全部成功才有效时用 Promise.all，任一失败经共享 AbortController 取消其余在途请求
+export async function loadOrderTotal(fetchPart, partIds) {
+  const controller = new AbortController();
+  try {
+    const parts = await Promise.all(
+      partIds.map(async (id) => fetchPart(id, { signal: controller.signal }))
+    );
+    return parts.reduce((sum, part) => sum + part.amountCents, 0);
+  } catch (error) {
+    controller.abort(); // 取消其余在途请求，避免继续消耗资源或产生副作用
+    throw error;
+  }
 }
 ```
 

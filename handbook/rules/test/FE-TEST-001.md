@@ -26,7 +26,7 @@ scope:
     - 消除依赖固定 sleep 等待的脆弱异步测试
 sources:
   - key: vitest-testing-async
-    basis: 'Vitest 5.1.2 异步测试指南（Testing Asynchronous Code）支持直接断言异步 Promise 流程与可控数据加载器替身，可在毫秒级纯内存单测中精确验证异步状态转换。'
+    basis: 'Vitest 异步测试指南（Testing Asynchronous Code）只支撑直接 await Promise 并断言异步结果这一基础做法；可控 Promise（Deferred）编排顺序是凌霄版工程实践，不由该指南背书。'
     boundary: 'Vitest 不强制单一异步控制手法；本条提供的 createDeferred 辅助函数是具体可选实现参考，并非唯一正确方式。'
   - key: playwright-network
     basis: 'Playwright Network 文档支持通过 page.route() 拦截并手动控制真实浏览器网络响应放行时机，并配合 requestfailed 与 waitForResponse 观察客户端真实请求结果。'
@@ -87,7 +87,7 @@ keywords:
    - **真正连通可控加载器与生产控制器**：将每次调用创建的 `deferred.promise` 作为加载器返回值注入真实的生产状态控制器（如 `RuleExplorerController`），调用真实生产方法（如 `controller.selectRule(...)`），不得在测试中重写一份演示版控制器；
    - **显式观察顺序与中间态**：断言 A、B 的请求发出顺序；释放 B 并等待 B 结算后断言中间态；再释放迟到的 A 并等待 A 完全结算后，断言完成顺序与最终状态仍归属 B；
    - **按层级权衡实现方式**：纯状态/数据层优先用可控 Promise 验证无法取消或取消过晚的迟到响应；定时器/防抖逻辑优先用假时钟；真实浏览器交互与真实 HTTP 链路结合 Playwright `page.route()` 与 `waitForResponse` / `requestfailed` 验证。
-3. 本条为**【参考】**级实践指南：可控 Promise 是一种经本仓验证清晰、零抖动的具体实现，**不得将其强制规定为所有项目的唯一异步测试手段**；但对 `FE-ASYNC-001` 的验收必须提供确定性的时序发生证明。
+3. 本条为**【参考】**级实践指南：可控 Promise 是一种经本仓验证清晰、零抖动的具体实现，**不得将其强制规定为所有项目的唯一异步测试手段**；确定性时序证明的强制力来自 `FE-ASYNC-001` 的验收要求，本条只提供实现方法，不单独施加强制。
 
 ## 原因与典型错误后果
 
@@ -99,7 +99,7 @@ keywords:
 
 ## 正例
 
-以下直接对应本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法，省略了从 `generated/explorer/` 读取真实 JSON 夹具的辅助函数 `loadRealIndex` / `loadRealDetail`）：
+以下节选自本仓实际运行通过的 `tests/unit/deferred.ts` 与 `tests/unit/async-controller.test.ts`（调用生产控制器 `examples/rule-explorer/src/controller.ts` 的 `selectRule` 方法）：6 项时序验证中此处只展示乱序 1 项，其余见仓内测试文件；夹具由 `loadRealIndex` / `loadRealDetail` 从 `generated/explorer/` 读取真实 JSON，此处以调用形式标明来源，片段不可脱离仓内夹具独立运行。
 
 ```ts
 import { RuleExplorerController } from '../../examples/rule-explorer/src/controller.js';
@@ -133,6 +133,9 @@ function createControllableLoader(indexDoc: RuleIndexDocument) {
 }
 
 // 2. 在测试中确定性编排：A 先发 -> B 后发 -> B 先成功 -> A 迟到成功 -> 断言发出顺序、完成顺序与最终状态
+const indexDoc = loadRealIndex();
+const detailA = loadRealDetail('FE-HTML-001');
+const detailB = loadRealDetail('FE-CSS-001');
 const { loader, requests } = createControllableLoader(indexDoc);
 const controller = new RuleExplorerController(loader);
 await controller.initialize();

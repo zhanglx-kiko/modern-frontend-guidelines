@@ -106,7 +106,7 @@ keywords:
    - 将该 `Promise` `return` 给上层调用者，由上层负责统一处理；
    - 在同步回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 处理拒绝。`.then(onFulfilled, onRejected)` 的第二个参数只处理上游拒绝，不能接住同一次调用中 `onFulfilled` 抛出的错误。还需处理返回的新 Promise。
 2. **禁止裸调用返回 `Promise` 的函数而不处理其结果**，也**禁止仅使用 `void someAsyncTask()` 丢弃 Promise**。
-3. 本仓受检 TypeScript 项目的 ESLint 配置必须接入真实的 TypeScript 类型信息，并将 `@typescript-eslint/no-floating-promises` 的 `ignoreVoid` 选项显式设为 `false`。
+3. 本仓受检 TypeScript 项目的 ESLint 配置必须接入真实的 TypeScript 类型信息，并将 `@typescript-eslint/no-floating-promises` 的 `ignoreVoid` 与 `ignoreIIFE` 选项均显式设为 `false`（异步 IIFE 同样须处理拒绝，不得靠 IIFE 形态绕过）。
 
 ## 原因与典型错误后果
 
@@ -131,9 +131,21 @@ export function triggerRuleLoadInEvent(
   id: string,
   onError: (reason: unknown) => void
 ): void {
-  // 约定 loadDetail 为异步函数，onError 是不会抛错的同步处理器
-  loadDetail(id).catch((error: unknown) => {
-    onError(error);
+  // async 封装统一接住 loadDetail 同步抛错与异步拒绝；
+  // onError 抛错也须在此接住，不得产生新的未处理拒绝。
+  const run = async (): Promise<void> => {
+    try {
+      await loadDetail(id);
+    } catch (error) {
+      try {
+        onError(error);
+      } catch {
+        // 错误处理器自身失败：记录到受控诊断通道，不得再抛
+      }
+    }
+  };
+  run().catch(() => {
+    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝
   });
 }
 

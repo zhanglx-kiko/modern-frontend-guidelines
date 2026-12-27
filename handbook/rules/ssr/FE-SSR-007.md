@@ -84,9 +84,9 @@ keywords:
 
 先核对写入的业务回执，列出会变化的详情、筛选结果、总数与汇总。按各自的数据读取方式刷新，验证更新后的版本。已确认保存但读回失败时提示“已保存，列表刷新失败”，提供只读重试。写入结果未知时先查证，不能以刷新动作本身判定写入成功。
 
-- Next.js App Router 的 `revalidatePath` 由服务端调用。其他路径复用同一数据时，另行核对共享标签。Route Handler 标记路径并不代表浏览器已经取到新值。
+- Next.js App Router 的 `revalidatePath` 只能在 Server Action 或 Route Handler 中调用，禁止写进 Server Component 渲染期间（会报错）；动态路由段须传第二个参数 `type`（`'page'` 或 `'layout'`）才能命中。其他路径复用同一数据时，另行核对共享标签（`revalidateTag`）。Route Handler 标记路径并不代表浏览器已经取到新值：服务端失效解决“下次读取取新值”，当前浏览器已打开页面的即时更新靠 `router.refresh()` 或客户端数据失效，两者分工不要混淆。
 - Nuxt 优先刷新已取得的异步数据实例，需要跨组件刷新时用与读取端一致的键。不要对每个局部变更都全站重取。
-- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效。确认默认表单增强是否已经刷新，避免重复执行。
+- SvelteKit 使用自定义读取器时，可在 `load` 中登记依赖，客户端使同一标识失效；`invalidate` 来自 `$app/navigation`，只能在客户端调用，服务端模块误引会报错，须把调用点放在浏览器事件/回调中并标注边界。确认默认表单增强是否已经刷新，避免重复执行。
 
 ## 原因与典型错误后果
 
@@ -103,13 +103,15 @@ import { readQueue } from './queue.server';
 
 export const load: PageServerLoad = async ({ depends, locals }) => {
   depends('orders:queue');
-  return { queue: await readQueue(locals) };
+  // 只传最小身份字段，不整包传 locals（协同 FE-SSR-001/004）
+  return { queue: await readQueue({ tenantId: locals.tenantId, userId: locals.userId }) };
 };
 ```
 
 浏览器在收到审批成功回执后触发刷新。调用方还需核对页面的加载结果与回执版本，失败时只重试读取。
 
 ```ts
+// 仅客户端调用（浏览器事件回调中）；服务端模块禁止导入 $app/navigation
 import { invalidate } from '$app/navigation';
 
 export function refreshQueue() {
@@ -119,10 +121,12 @@ export function refreshQueue() {
 
 ## 反例
 
-当前页只声明队列依赖，刷新详情标识不会命中队列。
+当前页只声明了 `depends('orders:queue')`，刷新详情标识不会命中队列，列表仍是旧数据：
 
 ```ts
+// 违规：失效标识与 load 中 depends 登记的标识不一致，队列不会重跑
 await invalidate('orders:detail');
+// 合规对照：await invalidate('orders:queue');
 ```
 
 ## 例外与不适用条件

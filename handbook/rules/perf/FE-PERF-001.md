@@ -31,6 +31,12 @@ sources:
   - key: webdev-baseline
     basis: 'Web Platform Baseline 定义了主流核心浏览器引擎（Chrome、Edge、Firefox、Safari）跨引擎支持状态：Newly Available 表示全部核心引擎最新稳定版已支持，Widely Available 表示进入全引擎支持后已稳定普及超过 30 个月，可用于客观评估 Web 平台特性的通用可用性。'
     boundary: 'Baseline 反映跨主流核心引擎的通用普及阶段，不能代替项目真实用户设备分布核查（如受控内网旧内核或嵌入式 WebView），且构建配置中的语法 target 并不等同于运行时 polyfill 覆盖或真机实测结果。'
+  - key: whatwg-dom-abortsignal
+    basis: 'AbortSignal.timeout 的可用性须运行时探测，不支持时以 AbortController 加定时器回退。'
+    boundary: '探测写法与回退策略为凌霄版工程要求。'
+  - key: w3c-css-viewports
+    basis: 'dvh 等动态视口单位须以 vh 回退声明打底，旧引擎忽略不认识的声明而保留回退值。'
+    boundary: '回退顺序与 @supports 探测范围为凌霄版工程要求。'
   - key: lx-engineering-policy
     basis: '凌霄版要求工程团队区分“编译/打包语法目标”“运行时 Web API 与 CSS 支持”及“实机浏览器验证结论”，禁止仅凭 build 通过就对外宣称多浏览器兼容。'
     boundary: '本条为【推荐】级兼容治理实践；具体采用的 Baseline 年份或浏览器版本下限由各项目依据受众数据明确登记。'
@@ -54,6 +60,7 @@ exceptions:
     - '纯视觉装饰性 CSS 增强在不支持的浏览器中被自然忽略且不影响内容可读性与交互完成时，无需为旧引擎注入重型 JS polyfill'
   approvalAndVerification: '在项目架构文档或发布说明中记录受控宿主版本范围及降级表现，并在目标引擎中实测主流程可用。'
 relatedRules:
+  - FE-AGT-001
   - FE-CSS-001
   - FE-ENG-002
 keywords:
@@ -80,9 +87,9 @@ keywords:
    - 默认优先采用处于 **Baseline Widely Available** 阶段的 Web 平台特性；若业务需要引入 **Newly Available** 或部分引擎尚未普及的特性，必须先核对目标受众占比并提供可控回退方案。
 2. **使用特性探测与渐进增强，避免 User-Agent 嗅探**：
    - CSS 层优先利用“先写基础回退声明、再写增强声明”的连续不同值回退（参见 `FE-CSS-001`）或 `@supports (...)` 条件规则实现渐进增强；
-   - JavaScript/TypeScript 层应通过运行时特性探测（如 `typeof AbortSignal?.timeout === 'function'`、`'IntersectionObserver' in window`）决定是否启用新 API，严禁靠正则解析 `navigator.userAgent` 猜测引擎能力。
+   - JavaScript/TypeScript 层应通过运行时特性探测（如 `typeof AbortSignal?.timeout === 'function'`、`'IntersectionObserver' in window`）决定是否启用新 API，严禁靠正则解析 `navigator.userAgent` 猜测引擎能力。例外仅限无探测手段的引擎 bug 规避与纯统计场景：须登记 bug 的引擎/版本范围、为何无法探测、以及何时移除该分支；统计用途不得反过来决定功能可用性。
 3. **严禁将构建语法目标等同于运行期兼容与实机结论**：
-   - `tsconfig.json` 的 `target` 与 Vite/esbuild/Babel 的 `build.target` 主要控制语法降级，**不会自动为旧浏览器补齐缺失的运行时 Web API 或 CSS 特性**；
+   - `tsconfig.json` 的 `target` 与 Vite/esbuild/Babel 的 `build.target` 默认只控制语法降级，**不会自动补齐缺失的运行时 Web API 或 CSS 特性**；Babel preset-env `useBuiltIns`/core-js、Vite legacy 插件等确实能注入 polyfill，但须显式配置并逐项核对覆盖了哪些 API，未配置就不得假设已补齐；
    - 打包构建成功仅说明语法符合构建工具目标，严禁据此宣称已兼容目标列表中所有浏览器版本，必须与实际在对应引擎完成的测试范围严格区分。
 4. **避免为极少数旧环境向全量用户下发重型垫片**：
    - 当某增强特性可通过轻量降级满足核心功能时，优先采用渐进增强而非无条件打包庞大的全局 polyfill，防止拖慢现代浏览器首屏解析与执行性能。
@@ -112,9 +119,15 @@ keywords:
   gap: 1rem;
 }
 
+/* @supports 只证明该声明可解析；要启用容器查询，须把查询条件一并写进探测 */
 @supports (container-type: inline-size) {
   .card-shell {
     container-type: inline-size;
+  }
+  @container (min-width: 30rem) {
+    .card-shell .card-title {
+      font-size: 1.25rem;
+    }
   }
 }
 ```

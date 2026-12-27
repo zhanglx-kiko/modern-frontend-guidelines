@@ -129,7 +129,7 @@ keywords:
 
 - **独立保留的结果要分键。** 服务端与水合端对同一目标使用相同的确定性键。需要同时保留或分别复用的详情、对比栏和分页结果，键要区分全部影响结果的公开参数，例如编号、语言和页码。`useFetch` 的自动键已满足时无需重复声明。禁止用时间戳、随机数或凭据拼键。
 - **单一列表只保留当前结果时可用固定键。** 监听每个影响结果的参数，变化后按最新值刷新。核对目标版本的内置 `watch` 是否满足刷新和取消要求，也可在统一的参数变更入口调用已有实例的 `refresh()`。只在首次加载且载荷匹配当前查询时复用缓存。确认参数变更、手动刷新和重试会执行最新查询。选用一个参数刷新入口。加载中、失败或响应乱序时都不能把旧结果当作当前结果。
-- **同键表示愿意共享状态。** `data`、`error`、`status` 等会共享。统一 `handler`、`deep`、`transform`、`pick`、`getCachedData`、`default` 以及所用版本支持的 `middleware`。本仓按 4.7.1 的开发态检查也统一 `serialize`。不同的 `watch` 或 `immediate` 不能隔离数据。
+- **同键表示愿意共享状态。** `data`、`error`、`status` 等会共享。同键调用须统一处理器及影响结果的选项（如 `deep`、`transform`、`pick`、`getCachedData`、`default`）；`middleware`、`serialize` 等选项是否参与同键一致性检查随版本而异，须按所用版本文档核对，不得凭清单假定。不同的 `watch` 或 `immediate` 不能隔离数据。
 - **保留必要的公开数据。** 服务端先校验权限，再用处理器、`pick` 或 `transform` 裁剪合法响应。浏览器端 `useRequestHeaders()` 返回空对象。如果查询依赖请求头推导出的公开展示标识，可用按请求隔离的 `useState()` 传递清洗后的值。禁止下发原始请求头、Cookie 或私有令牌。
 - **区分发起写入和刷新读取。** 用户提交走已有写入服务或 `$fetch`。刷新可调用先前创建的 `refresh` 或 `execute`，不要在点击回调中临时创建依赖组件初始化上下文的组合式函数实例。
 
@@ -204,7 +204,7 @@ const {
 
 若该页还支持收藏，在点击回调中调用项目已有的写入方法，由其通过 `$fetch` 发送请求，并按 `FE-API-002` 区分业务成功、失败和结果未知。详情的刷新只承担读取，不能重放写操作。
 
-下例只保留一份当前列表，继续使用 Nuxt 4.2.0 起的 API。4.2.0 默认允许监听刷新读到同键的预渲染载荷，可能直接返回旧结果和 success。4.7.1 默认在水合之外只为首次加载读取静态载荷。示例显式约束两个版本都只复用匹配参数的首次载荷，并保留 SSR 水合复用。`page` 和 `filter` 是响应式引用，`readPage` 是会传递取消信号并校验响应的项目读取函数。每次读取都取当时的值。用一个 Vue 监听器在参数变化时调用已有实例的 `refresh()`，新读取可取消进行中的旧读取。用户主动刷新和失败重试也调用该方法。`visiblePage` 只向视图提供与当前查询相符的成功结果。
+下例只保留一份当前列表，继续使用 Nuxt 4.2.0 起的 API。4.2.0 默认允许监听刷新读到同键的预渲染载荷，可能直接返回旧结果和 success。4.7.1 默认在水合之外只为首次加载读取静态载荷。示例显式约束两个版本都只复用匹配参数的首次载荷，并保留 SSR 水合复用。`page` 和 `filter` 是响应式引用，`readPage` 是会传递取消信号并校验响应的项目读取函数（以下为节选，`page`/`filter`/`readPage`/`watch`/`computed` 的声明与导入省略，不可独立编译）。`refresh()` 返回的 Promise 拒绝时由实例的 `error`/`status` 状态呈现，调用方不得再叠加未处理的拒绝；需要感知失败时读 `error` 状态而非 catch 后吞掉。每次读取都取当时的值。用一个 Vue 监听器在参数变化时调用已有实例的 `refresh()`，新读取可取消进行中的旧读取。用户主动刷新和失败重试也调用该方法。`visiblePage` 只向视图提供与当前查询相符的成功结果。
 
 ```ts
 type CatalogPage = Awaited<ReturnType<typeof readPage>>;
@@ -218,7 +218,8 @@ const { data, status, error, refresh } = await useAsyncData(
     getCachedData(key, nuxtApp, { cause }): CatalogPage | undefined {
       if (cause !== 'initial') return undefined;
       const entries = nuxtApp.isHydrating ? nuxtApp.payload.data : nuxtApp.static.data;
-      // 这里复用本应用已校验并序列化的 readPage 结果。
+      // 这里复用本应用已校验并序列化的 readPage 结果；复用载荷必须已通过契约校验（FE-API-001），
+      // 未校验的外部载荷须在此复验结构后再返回，不能只核对 page/filter 就复用。
       const cached = entries[key] as CatalogPage | undefined;
       if (cached?.page === page.value && cached.filter === filter.value) return cached;
       return undefined;

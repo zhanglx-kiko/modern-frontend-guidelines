@@ -3,7 +3,7 @@ layout: home
 title: Modern Frontend Guidelines (Lingxiao Edition)
 hero:
   name: Modern Frontend Guidelines
-  text: Lingxiao Edition · v0.1.0
+  text: Lingxiao Edition · v1.0.0
   tagline: Find a rule, review a change, or give an AI agent a task. Start with the user action and check the outcome.
   actions:
     - theme: brand
@@ -37,4 +37,4 @@ features:
 
 - The **authoritative normative specification** (full clauses, rationales, positive/negative code examples, and exception conditions) is maintained in **Simplified Chinese** under [the 20-chapter Chinese manual](../guide/overview).
 - The **English documentation** provides project orientation, adoption guidance, and a complete generated [Rule Quick Reference](./rule-reference) covering all **122 active rules** with direct anchor links to each normative Chinese section.
-- Licensed under **Apache License 2.0** (current development version: `0.1.0`, unreleased).
+- Licensed under **Apache License 2.0** (current development version: `1.0.0`, unreleased).

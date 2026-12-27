@@ -33,9 +33,6 @@ scope:
     - SvelteKit 服务端 load（+page.server.ts / +layout.server.ts）与通用 load 数据隔离
     - Svelte 5 组件树内使用 Context（setContext / getContext）管理请求级响应式状态及路由复用同步
 sources:
-  - key: sveltekit-form-actions
-    basis: 'SvelteKit 支持通过原生 POST 调用命名 action，也支持自定义提交监听并用 $app/forms 的 deserialize 还原结果。'
-    boundary: '本仓仅校验清单。身份、清单和状态的核对及取消、超时策略由应用负责，浏览器收藏不代表服务端持久化。'
   - key: sveltekit-state-management
     basis: 'SvelteKit 官方 State Management 指南严禁在服务端共享模块变量中保存用户或请求状态，要求通过纯 load 函数返回按请求隔离的数据，并通过 Svelte Context 在组件树共享页面响应式状态，同时提醒页面在同路由导航复用时组件状态会被保留。'
     boundary: '本条聚焦 SvelteKit SSR/多请求服务端隔离与页面状态传递；纯客户端交互态与临时 UI 状态仍须遵循 Svelte 5 Runes 原则（见 FE-SVELTE-001）。'
@@ -69,11 +66,11 @@ verification:
     - '核对 SvelteKit 3 路由与工具模块是否采用有效相对路径或已在 package.json 配置的 #lib 映射，未残留已移除的 $lib 默认导入'
     - '核对通过 setContext 注入的页面状态在同路由复用（如 URL 查询参数或 viewer 变化）时是否通过响应式 getter 或显式重置策略跟随新 data 更新，避免 state_referenced_locally 导致旧数据残留'
 exceptions:
-  allowed: true
-  summary: '服务端模块顶层严禁保存任何用户态或请求态，不设豁免；仅与用户身份完全无关的只读常量或明确只在纯浏览器端执行（browser 守卫或客户端事件后）的本地交互状态不构成服务端串号。'
+  allowed: false
+  summary: '服务端模块顶层严禁保存任何用户态或请求态，不设豁免（allowed=false）；以下 conditions 不是豁免，而是本就不属于服务端用户态的情形。'
   conditions:
-    - '纯只读静态配置常量或无用户维度的公共只读元数据可驻留模块顶层'
-    - '仅在浏览器客户端挂载后（如 $effect 或用户点击事件内）读取与修改、且绝不在 SSR 渲染和 load 阶段触碰的纯浏览器交互辅助状态，仍建议优先以 Context 封装以提高多实例测试隔离度'
+    - '非豁免情形：纯只读静态配置常量或无用户维度的公共只读元数据可驻留模块顶层'
+    - '非豁免情形：仅在浏览器客户端挂载后（如 $effect 或用户点击事件内）读取与修改、且绝不在 SSR 渲染和 load 阶段触碰的纯浏览器交互辅助状态，仍建议优先以 Context 封装以提高多实例测试隔离度'
   approvalAndVerification: '任何涉及身份会话与页面上下文共享的路由须通过并发多账号 SSR 集成测试，验证同时渲染不同会话页面时返回 HTML 与水合数据完全隔离。'
 relatedRules:
   - FE-SSR-001
@@ -102,7 +99,7 @@ keywords:
 
 1. **按请求读取。** 页面需要数据库、私有服务或 `locals` 中的身份信息时，将读取保留在服务端。例如在 `+page.server.ts` 或 `+layout.server.ts` 的 `load` 中调用已授权的服务，只返回页面需要的可序列化字段。避免在 `load` 中写全局状态。服务端端点或其他服务端数据入口同样要隔离请求。
 2. **按组件树共享。** 层级较浅可直接传入页面数据。需要多层共享可写状态时，在组件同步初始化期间为当前渲染树创建实例，使用 `setContext` 注入，后代用 `getContext` 读取。组件可能在同路由导航时复用，向容器传递 `() => data.viewer` 等 getter，让读取跟随当前页面数据。
-3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，可使用页面 `snapshot`，先核对敏感性和用户边界。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
+3. **决定哪些状态值得保留。** 可分享的筛选、排序与分页放在 URL 中。短期草稿如需随后退恢复，先核对敏感性和用户边界再决定存放位置（URL、组件状态或框架的页面快照机制），不得默认落入模块级变量。本例只保留本批数据内的临时筛选，收到新数据对象后重新使用页面初值。
 4. **核对导入路径。** SvelteKit 3.x 不再默认提供 `$lib`。未另配别名时继续导入会触发 `module_removed_lib`。可使用相对路径，或确认 `package.json` 已含 `"imports": { "#lib/*": "./src/lib/*" }` 后使用 `#lib/*`。脚手架可代为配置，不能假定所有项目都有映射。
 
 ## 原因与典型错误后果
@@ -119,20 +116,24 @@ keywords:
 
 ```ts
 // src/routes/rules/+page.server.ts — 纯服务端 load，基于 event.locals 按请求隔离并做 DTO 裁剪
+import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { listVisibleRules } from '../../lib/server/rules-service';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
+  // 鉴权失败显式报错：禁止 session 为空时静默回退到 'public' 等默认租户掩盖鉴权失效。
+  // 仅当业务明确允许匿名公开租户时，才在此写显式匿名分支并注明依据。
+  if (!locals.session) {
+    error(401, '未登录或会话已失效');
+  }
   const keyword = url.searchParams.get('q')?.trim() ?? '';
   const rules = await listVisibleRules({
-    tenantId: locals.session?.tenantId ?? 'public',
+    tenantId: locals.session.tenantId,
     keyword
   });
 
   return {
-    viewer: locals.session
-      ? { id: locals.session.userId, displayName: locals.session.displayName }
-      : null,
+    viewer: { id: locals.session.userId, displayName: locals.session.displayName },
     initialKeyword: keyword,
     rules: rules.map((item) => ({
       id: item.id,
@@ -260,6 +261,7 @@ import { unsafeCurrentUser } from '../../lib/unsafe-session.svelte';
 // 违规二：在通用 load 函数中写入模块级共享可变对象，高并发下必然发生跨用户数据串号
 export async function load({ fetch }: { fetch: typeof globalThis.fetch }) {
   const res = await fetch('/api/me');
+  // 违规三（附带）：未校验响应即 as 断言，违反 FE-API-001；本反例焦点是模块级共享状态
   const me = (await res.json()) as { id: string; email: string };
   unsafeCurrentUser.id = me.id;
   unsafeCurrentUser.email = me.email;

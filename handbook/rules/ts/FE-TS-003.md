@@ -40,7 +40,7 @@ verification:
   methods:
     - manual
   coverage: manual-only
-  coverageSummary: 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。
+  coverageSummary: 本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。标 manual-only 的原因：本条允许有可核对前提的断言，未启用 no-non-null-assertion 全面禁用；若项目改为全面禁用非空断言，须同步把 coverage 改为 partial 并登记检查器。
   checkers: []
   fixtures: []
   tests: []
@@ -72,7 +72,7 @@ keywords:
 
 ## 正文规定
 
-声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓应用开启三项，不能由 `strict` 单独推断第三项。
+声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），以该文件为配置证据；仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。
 
 对可能缺失的值先分支，必要时校验实际节点类型。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。
 
@@ -88,6 +88,16 @@ export function disableRetry(root: ParentNode) {
   if (!(node instanceof HTMLButtonElement)) throw new Error('缺少重试按钮');
   node.disabled = true;
 }
+
+// 索引读取：noUncheckedIndexedAccess 下结果含 undefined，须先分支
+export function firstTotal(rows: readonly { totalCents: number }[]): number {
+  const first = rows[0];
+  if (first === undefined) throw new Error('缺少首行');
+  return first.totalCents;
+}
+export function labelFor(labels: Record<string, string>, key: string): string {
+  return labels[key] ?? key; // 未声明键读取为 undefined，给显式回退
+}
 ```
 
 ## 反例
@@ -95,6 +105,9 @@ export function disableRetry(root: ParentNode) {
 ```ts
 export function disableRetry(root: ParentNode) {
   root.querySelector<HTMLButtonElement>('[data-retry]')!.disabled = true;
+}
+export function firstTotal(rows: readonly { totalCents: number }[]): number {
+  return rows[0]!.totalCents; // 空数组时运行期抛错，类型却声称必有值
 }
 ```
 

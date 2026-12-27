@@ -45,7 +45,7 @@ exceptions:
   summary: 短列表不必虚拟化，示例的 8 ms 只是试验起点。
   conditions:
     - 若单行本身很慢，行间让步仍无法切开单次计算
-  approvalAndVerification: 复核样本规模、冷暖缓存、焦点是否随回收行丢失及过期提交次数。
+  approvalAndVerification: 例外须经评审确认性能取舍，样本与测量条件随交付报告留存。
 relatedRules:
   - FE-PERF-002
   - FE-ASYNC-001
@@ -66,9 +66,9 @@ keywords:
 
 ## 正文规定
 
-用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。
+用性能时间线拆开网络等待、脚本解析执行、数据处理、布局和绘制。重计算可分片让出主线程或评估 Worker 的传输成本：Worker 适合可结构化克隆或可转移对象（ArrayBuffer 等）的大块计算，频繁小消息与大对象克隆的序列化开销可能超过收益，须实测。连续 `await Promise.resolve()` 只排微任务，不能保证给输入和绘制留出机会。切片预算（如 8ms）是帧预算内给输入与绘制留余量的工程取值，与 50ms 长任务诊断线不是同一概念：单片远小于 50ms 仍可能因连续占用而拖慢交互。
 
-如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
+如果瓶颈是 DOM 数量，先试分页。虚拟列表按业务 ID 保存选择和焦点，核验行高变化、键盘到达与读屏体验；虚拟列表须用 `aria-setsize`/`aria-posinset` 告知读屏总行数与位置，并接受页内查找（Ctrl+F）找不到未渲染行的取舍，必要时提供站内搜索替代。若首包含很少使用的导出器，可按操作动态导入，保留加载失败后的恢复入口。
 
 ## 原因与典型错误后果
 
@@ -77,8 +77,15 @@ keywords:
 ## 正例
 
 ```js
-// yieldToHost 由宿主适配层提供，需真正进入下一任务。
-async function buildPreview(rows, isCurrent, yieldToHost, formatRow, show) {
+// yieldToHost 参考实现：优先 scheduler.yield（须先探测，见 FE-PERF-001），回退 setTimeout 进入下一任务
+function yieldToHost() {
+  if (typeof globalThis.scheduler?.yield === 'function') {
+    return globalThis.scheduler.yield();
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+async function buildPreview(rows, isCurrent, formatRow, show, onError) {
   const result = [];
   let start = performance.now();
   for (const row of rows) {
@@ -89,7 +96,13 @@ async function buildPreview(rows, isCurrent, yieldToHost, formatRow, show) {
       start = performance.now();
     }
   }
-  if (isCurrent()) show(result);
+  if (isCurrent()) {
+    try {
+      show(result);
+    } catch (error) {
+      onError(error); // 展示失败须有出口，不得变成未处理拒绝
+    }
+  }
 }
 ```
 

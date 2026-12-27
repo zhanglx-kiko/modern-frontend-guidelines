@@ -46,6 +46,7 @@ verification:
   manualReviewPoints:
     - '核对组件函数体与自定义 Hook 顶层是否对 props、state 数组或对象调用 sort/reverse/splice/push 或直接属性赋值'
     - '核对渲染期间是否存在网络请求、DOM 读写、document.title 变更、定时器注册或模块级可变变量自增等外部副作用'
+    - '核对渲染期间是否调用 Date.now()/Math.random() 等非确定输入决定输出（幂等要求），此类值应由 props 传入或在事件/Effect 中取得'
     - '核对是否在渲染期间读取或写入 ref.current 作为界面输出依据，导致并发中断重启或 StrictMode 双重渲染时输出不一致'
     - '核对开发环境下开启 <StrictMode> 时，同一批输入渲染两次是否得到完全一致的界面输出与状态'
 exceptions:
@@ -87,7 +88,7 @@ keywords:
    - 禁止直接修改当前 `state` 对象或嵌套字段后再传给 `setState`，必须构造新的不可变引用；
    - 禁止在 JSX 元素创建后继续修改其 `props` 对象，也不得修改已传递给自定义 Hook 的外部对象参数。
 3. **禁止在渲染期间执行外部副作用**：不得在组件函数体或自定义 Hook 顶层直接发起网络请求、修改真实 DOM、`document.title`、写入 `localStorage`、注册定时器或修改模块级可变变量。用户触发的写入放到事件处理器，持续同步外部系统时使用带适当清理的 Effect。由框架管理的服务端只读加载遵循 `FE-SSR-002`，不要把服务端读取误迁到客户端 Effect。
-4. **禁止在渲染期间以 `ref.current` 驱动渲染输出**：`ref` 是脱离 React 渲染数据流的逃生舱，渲染函数体不得读取或改写会影响 JSX 输出的 `ref.current` 值。
+4. **禁止在渲染期间以 `ref.current` 驱动渲染输出**：`ref` 是脱离 React 渲染数据流的逃生舱，渲染函数体不得读取或改写会影响 JSX 输出的 `ref.current` 值；唯一例外是惰性初始化的判空读（`if (ref.current === null)` 后赋一次昂贵纯对象，且不影响本次渲染输出，见例外）。
 
 ## 原因与典型错误后果
 
@@ -185,7 +186,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   renderCountRef.current += 1;
 
   // 违规四：在渲染期间直接修改外部 DOM 属性（副作用应移入 useEffect）
-  document.title = `规则总数：${items.length}`;
+  document.title = `规则总数：${items.length}`; // SSR 下 document 不存在，会直接抛错，不只是副作用
 
   function handleSelectBroken(ruleId: string): void {
     // 违规五：原地修改现有 state 数组并传入同一引用，React 会跳过重渲染

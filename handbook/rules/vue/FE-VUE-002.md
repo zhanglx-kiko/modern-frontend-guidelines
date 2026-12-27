@@ -95,7 +95,7 @@ keywords:
    - **官方语义与凌霄版约束界定**：Vue 官方说明 `onCleanup` 参数绑定在侦听器实例上，不受 `onWatcherCleanup` 的同步上下文技术限制；但**凌霄版工程规约要求 `onCleanup` 同样必须在第一个 `await` 之前同步注册**，否则当侦听器在首次 `await` 挂起期间重跑或卸载时，清理函数尚未登记将导致旧请求无法中止。
 3. **在全部异步提交点守卫过期状态，并对外部响应执行运行期校验**：
    - 仅在 `await fetch(...)` 之后检查 `active` 是不够的——若旧请求 A 已收到响应头并进入 `await res.json()` 挂起阶段，期间用户切换至 B 且 B 率先完成，随后 A 的 `res.json()` 完成时若未再次检查 `active`，旧数据仍会覆盖当前选中 B；
-   - **必须在每次 `await` 之后（含响应头与响应体读取/解析完成后的提交点）、`catch` 分支与 `finally` 分支均校验 `active`**，且以 `unknown` 接收 JSON 载荷并通过运行期类型守卫核验字段类型与 `parsed.id === nextId`（协同遵守 `FE-ASYNC-001`、`FE-API-001` 与 `FE-TS-002`），严禁直接 `as RuleDetail`。
+   - **必须在每次 `await` 之后（含响应头与响应体读取/解析完成后的提交点）与 `catch` 分支校验 `active`；`finally` 中的状态写入（如关闭 `loading`）同样须校验 `active`，而 `clearTimeout` 等幂等资源释放可无条件执行**，且以 `unknown` 接收 JSON 载荷并通过运行期类型守卫核验字段类型与 `parsed.id === nextId`（协同遵守 `FE-ASYNC-001`、`FE-API-001` 与 `FE-TS-002`），严禁直接 `as RuleDetail`。
 
 4. **目标不变也要有截止时间**。普通 JSON 请求从发起到读完响应体共用一个截止时间。超时中止请求并提示可重试，切换目标和卸载则只清理资源。以下两个独立模块均可调用 `retry()` 重试当前目标，示例的 8 秒是工程取值。
 5. **分别核对侦听器和每次请求的寿命**。在 `setup()` 或 `<script setup>` 同步阶段创建侦听器，数据未就绪时用条件控制回调。普通定时器回调里另建的侦听器不会自动绑定原组件。确需延迟创建时，销毁逻辑要能取消尚未执行的创建任务，并对已经创建的侦听器调用其返回的停止函数。单次请求的清理回调只负责本次执行持有的资源。
@@ -143,7 +143,8 @@ export function parseRuleDetail(payload: unknown, expectedId: string): RuleDetai
 
 export function useRuleDetailVue35(
   ruleId: Ref<string | null>,
-  fetchImpl: typeof globalThis.fetch = globalThis.fetch,
+  // 默认值必须包装调用：裸取 globalThis.fetch 后以普通函数调用，在浏览器中可能因 this 脱离 window 抛 Illegal invocation
+  fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
   const attempt = ref(0);
@@ -250,7 +251,8 @@ export function parseRuleDetailCompat(payload: unknown, expectedId: string): Rul
 
 export function useRuleDetailCompat(
   ruleId: Ref<string | null>,
-  fetchImpl: typeof globalThis.fetch = globalThis.fetch,
+  // 默认值必须包装调用：裸取 globalThis.fetch 后以普通函数调用，在浏览器中可能因 this 脱离 window 抛 Illegal invocation
+  fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
   const attempt = ref(0);
@@ -333,6 +335,13 @@ export function useRuleDetailCompat(
 
 ```ts
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
+
+// 违规零：延迟创建侦听器且丢弃停止函数，组件卸载后旧侦听器仍会被共享 ID 触发
+export function scheduleUnsafeWatch(sharedId: Ref<string>, loadDetail: (id: string) => void) {
+  setTimeout(() => {
+    watch(sharedId, loadDetail); // 返回的停止函数被丢弃，无人能停掉它
+  }, 1000);
+}
 
 export function useUnsafeRuleDetail(ruleId: Ref<string>) {
   const detail = ref<unknown>(null);

@@ -41,7 +41,7 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - 审查构建标识、公开文件、缓存更新和符号化权限。
+    - 逐项核对公开清单与私有映射清单、构建标识对应关系、旧缓存与直接访问结果、sourcesContent 是否夹带源码
 exceptions:
   allowed: true
   summary: 公开源码项目可以明确允许发布映射。
@@ -69,7 +69,7 @@ keywords:
 
 记录执行命令、模式、变量来自构建还是运行环境及其消费者。解析布尔、数字与枚举，必需值缺失或非法时明确失败。切换服务器环境不会改写已经内联的客户端常量。同包跨环境部署时检查运行时公开配置的加载顺序、缓存和版本。
 
-按分发策略分别列出页面、分块、静态资源和 Source Map。私有映射与实际构建标识对应，留在受控符号化通道，核对公开清单、旧缓存及直接访问结果。禁止以删掉引用注释作为保密依据。
+按分发策略分别列出页面、分块、静态资源和 Source Map。私有映射与实际构建标识对应，留在受控符号化通道，核对公开清单、旧缓存及直接访问结果。禁止以删掉引用注释作为保密依据；另核对映射的 `sourcesContent` 是否夹带未获准分发的源码原文。
 
 ## 原因与典型错误后果
 
@@ -78,6 +78,7 @@ keywords:
 ## 正例
 
 ```ts
+// 本例开关为必需项：缺失或非法即失败。可选开关应另给显式默认值分支，不得共用此函数静默兜底。
 function parseFeature(value: string | undefined): boolean {
   if (value === 'true') return true;
   if (value === 'false') return false;

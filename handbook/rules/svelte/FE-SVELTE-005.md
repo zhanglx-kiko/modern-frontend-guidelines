@@ -28,7 +28,7 @@ scope:
 sources:
   - key: svelte-state-raw
     basis: $state.raw 不为普通数据创建深层响应式代理，更新容器需重新赋值。
-    boundary: 优化是否值得取决于数据与更新方式，raw 不会冻结对象。
+    boundary: 优化是否值得取决于数据与更新方式，raw 不会冻结对象。组件导出函数经 bind:this 调用的用法来源登记尚无对应条目，补登记前按本条说明的调用方式使用，不得误作模块导出。
 verification:
   methods:
     - manual
@@ -83,6 +83,8 @@ keywords:
 
 <p>共 {count} 行</p>
 ```
+
+`export function replaceBatch` 是组件实例方法、不是模块导出：父级以 `bind:this` 取得实例后调用，如 `let board; <BatchBoard bind:this={board} />` 后 `board.replaceBatch(next)`。不需要父级命令式调用时，优先用回调/属性传新批次，避免引入未讲解的导出机制。
 
 ## 反例
 

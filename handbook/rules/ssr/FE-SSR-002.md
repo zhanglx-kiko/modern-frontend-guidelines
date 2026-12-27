@@ -37,7 +37,7 @@ sources:
     basis: "Next.js 16 官方 App Router Server and Client Components 文档明确规定 app/ 下的 layout 与 page 默认为 Server Components，仅在需要交互状态/浏览器 API 的最小边界文件顶部声明 'use client'，且跨边界 props 必须可序列化并避免暴露服务端敏感信息。"
     boundary: "本条严格限定于 Next.js App Router（app/ 目录），不适用于 Pages Router（pages/ 目录）；Pages Router 不存在 React Server Components 与 'use client' 模块边界语义。"
   - key: lx-engineering-policy
-    basis: '凌霄版强制要求 Server -> Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫，防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。'
+    basis: '凌霄版强制要求 Server -> Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫（该包为 Next.js 官方推荐的构建期守卫，本仓未单独登记其来源），防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。'
     boundary: '属于 Next.js App Router 安全与性能工程基线；静态分析无法替代对 RSC Payload 明文内容的抽样审计。'
 verification:
   methods:
@@ -85,19 +85,19 @@ keywords:
 1. **严格区分 App Router 与 Pages Router 适用范围**：本规则**仅适用于 Next.js App Router（`app/` 目录）**；Next.js Pages Router（`pages/` 目录）不存在 React Server Components 与 `'use client'` 指令边界，不得将本条机械套用到 Pages Router。
 2. **默认保持 Server Components，将 `'use client'` 下沉至最小交互叶节点**：
    - App Router 中的 `layout.tsx`、`page.tsx` 及不依赖浏览器状态/事件监听的展示型组件，**必须**默认作为 Server Components，不向浏览器下发组件自身逻辑与纯服务端依赖；
-   - 仅当组件确实需要使用 `useState`/`useEffect`/浏览器 DOM 事件或浏览器专属 API 时，才在最小粒度的交互叶组件文件首行声明 `'use client'`；
+   - 仅当组件确实需要客户端能力时，才在最小粒度的交互叶组件文件首行声明 `'use client'`；触发情形包括但不限于 `useState`/`useEffect`/`useRef`、Context 消费、事件处理函数、浏览器专属 API、仅客户端第三方库、`useSearchParams` 等客户端钩子，此清单不是穷举；
    - **禁止**在根 `layout.tsx` 或整页 `page.tsx` 顶部随意标注 `'use client'` 把整棵静态渲染树连同数据格式化库全部拉入客户端 bundle。
 3. **通过插槽组合（Composition）而非在客户端模块反向导入服务端组件**：
    - Client Component **不得**直接 `import` Server Component 模块（该导入会迫使被导入模块纳入客户端图或在依赖服务端 API 时构建报错）；
    - 当交互外壳（如侧边栏折叠器、对话框或 Context Provider）需要包裹服务端内容时，必须通过 `children` 或命名 ReactNode props 由外层 Server Component 组装传入。
 4. **严格守卫 Server -> Client 跨网络边界 Props 与服务端专属模块**：
-   - 传给 Client Component 的 props **必须可序列化**（遵循 React Flight 序列化边界，不得传递带方法的类实例、数据库连接、闭包回调（Server Actions 除外））；
+   - 传给 Client Component 的 props **必须可序列化**（遵循 React Flight 序列化边界，不得传递带方法的类实例、数据库连接、闭包回调）；允许的例外：`children`/ReactNode 插槽（由服务端组装传入，不算普通 prop 序列化）与 Server Actions；`Date`/`Map`/`Set` 等类型是否可传按 React Flight 官方可序列化清单核对，不得凭 JSON 直觉判断；
    - 跨边界传递业务实体前**必须执行最小字段投影（DTO 裁剪）**，严禁把完整数据库记录（含 `passwordHash`、内部 `apiSecret`、风控标记或非公开审计字段）整包传给 Client Component；
-   - 访问环境变量密钥、数据库或内部鉴权的模块顶部应显式引入 `import 'server-only'`，在构建期阻断客户端模块误导入。
+   - 访问环境变量密钥、数据库或内部鉴权的数据模块（如 `rules-repo`）顶部应显式引入 `import 'server-only'`，在构建期阻断客户端模块误导入；不要把 `server-only` 放在 page 组件里充数。
 
 ## 原因与典型错误后果
 
-在 Next.js App Router 中，`'use client'` 定义的是**网络与打包模块边界**：一旦在高层布局或整页顶部声明 `'use client'`，该文件及其静态 `import` 的全部子组件和依赖库都会被打包下载并水合到浏览器，导致客户端 JS 体积急剧膨胀、TBT/INP 指标劣化。
+在 Next.js App Router 中，`'use client'` 定义的是**网络与打包模块边界**：一旦在高层布局或整页顶部声明 `'use client'`，该文件及其静态 `import` 子树中的全部子组件和依赖库都会被打包下载并水合到浏览器（经 `children` 插槽传入的服务端子树不在此列），导致客户端 JS 体积急剧膨胀、TBT/INP 指标劣化。
 
 更严重的是安全风险：Server Component 传递给 Client Component 的所有 props 都会被序列化进页面 HTML / RSC Payload 明文下发给浏览器。即使 Client Component 的 JSX 里只渲染了 `user.displayName`，只要父级把整条 `dbUser` 对象作为 prop 传了下去，对象中携带的敏感字段也会完整暴露在网络响应源码中，构成严重的信息泄露缺陷（关联 `FE-SEC-002`）。
 
@@ -105,7 +105,6 @@ keywords:
 
 ```tsx
 // app/rules/page.tsx — Server Component（无 'use client'）
-import 'server-only';
 import { RuleFilterBar } from './rule-filter-bar';
 import { getRuleRecordsFromDb } from '@/server/rules-repo';
 

@@ -9,7 +9,7 @@ description: English quick-reference index of all 122 active rules across 20 cha
 
 Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). Search by full ID (`FE-ASYNC-001`) or compact ID (`feasync001`).
 
-> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in `handbook/rules/` (**v0.1.0**, unreleased baseline). It is **not** a word-for-word translation of the full manual. Click any rule ID in the summary table or jump to its exact English rule anchor below to open the full normative Chinese clause.
+> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in `handbook/rules/` (**v1.0.0**, unreleased baseline). It is **not** a word-for-word translation of the full manual. Click any rule ID in the summary table or jump to its exact English rule anchor below to open the full normative Chinese clause.
 
 - **Active Rules**: **122** total (**67 Mandatory**, **47 Recommended**, **8 Reference**)
 - **Chapters**: **20** chapters implemented (Ch01–Ch20) · **Sources**: **170** registered (**169** external + **1** internal `LX` policy)
@@ -107,7 +107,7 @@ Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). S
 | [`FE-UX-008`](../guide/ch13#fe-ux-008) | Recommended | Ch13 | `UX` | Tie feedback to a task and a verified outcome. Distinguish first use from empty filters and temporary failures, then provide an action that can actually help. | Hosts: browser · Phases: authoring/client-runtime/test · Lang: javascript/typescript/html | unit + manual (Partial (with tests / review)) |
 | [`FE-PERF-001`](../guide/ch14#fe-perf-001) | Recommended | Ch14 | `PERF` | Evaluate Web platform APIs and CSS features against Web Platform Baseline and project browser baselines, apply capability detection and progressive enhancement for newer features, and never equate build syntax targets with real-browser runtime compatibility. | Hosts: browser · Phases: authoring/build/client-runtime/delivery · Lang: html/css/javascript/typescript | manual (Manual review only) |
 | [`FE-PERF-002`](../guide/ch14#fe-perf-002) | Reference | Ch14 | `PERF` | Use Core Web Vitals (LCP, INP—which replaced FID—and CLS) as structured UX performance metrics, strictly distinguish real-user field data (RUM) from Lighthouse/lab runs, and optimize measured rendering and resource bottlenecks instead of guessing. | Hosts: browser · Phases: authoring/build/ssr/client-runtime/delivery · Lang: html/css/javascript/typescript | manual (Manual review only) |
-| [`FE-PERF-003`](../guide/ch14#fe-perf-003) | Mandatory | Ch14 | `PERF` | Require every global or cross-node event listener, timer, Web Observer, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. | Hosts: browser/universal · Phases: authoring/client-runtime/test · Lang: typescript/javascript · Ver: ES2022+ | manual (Manual review only) |
+| [`FE-PERF-003`](../guide/ch14#fe-perf-003) | Mandatory | Ch14 | `PERF` | Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope. | Hosts: browser/universal · Phases: authoring/client-runtime/test · Lang: typescript/javascript · Ver: ES2022+ | manual (Manual review only) |
 | [`FE-PERF-004`](../guide/ch14#fe-perf-004) | Recommended | Ch14 | `PERF` | Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load. | Hosts: browser · Phases: authoring/client-runtime · Lang: html/css/javascript/typescript | manual (Manual review only) |
 | [`FE-PERF-005`](../guide/ch14#fe-perf-005) | Reference | Ch14 | `PERF` | Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows. | Hosts: browser · Phases: authoring/client-runtime · Lang: html/css/javascript/typescript | manual (Manual review only) |
 | [`FE-SEC-001`](../guide/ch15#fe-sec-001) | Mandatory | Ch15 | `SEC` | Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML. | Hosts: browser/universal · Phases: authoring/ssr/hydration/client-runtime · Lang: html/javascript/typescript | manual (Manual review only) |
@@ -117,7 +117,7 @@ Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). S
 | [`FE-SEC-005`](../guide/ch15#fe-sec-005) | Mandatory | Ch15 | `SEC` | Treat type hints as untrusted, check access on each read and isolate active content from the application origin. | Hosts: browser/node/universal · Phases: authoring/client-runtime/ssr/delivery · Lang: any | manual (Manual review only) |
 | [`FE-SEC-006`](../guide/ch15#fe-sec-006) | Recommended | Ch15 | `SEC` | Review vendor code, data flows and failure behavior before loading it in a privileged page. | Hosts: browser/node/universal · Phases: authoring/client-runtime/ssr/delivery · Lang: any | manual (Manual review only) |
 | [`FE-ENG-001`](../guide/ch16#fe-eng-001) | Mandatory | Ch16 | `ENG` | Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, and forbid --force or --legacy-peer-deps to mask incompatibilities. | Hosts: node/universal · Phases: build/test/delivery · Lang: any | manual (Manual review only) |
-| [`FE-ENG-002`](../guide/ch16#fe-eng-002) | Recommended | Ch16 | `ENG` | Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, keep server secrets out of public client build env vars, and evaluate necessity, license, and maintenance health before adding dependencies. | Hosts: browser/node/universal · Phases: authoring/build/delivery · Lang: typescript/javascript/css/any | manual (Manual review only) |
+| [`FE-ENG-002`](../guide/ch16#fe-eng-002) | Recommended | Ch16 | `ENG` | Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, and keep server secrets out of public client build env vars. Dependency evaluation is governed by FE-ENG-003. | Hosts: browser/node/universal · Phases: authoring/build/delivery · Lang: typescript/javascript/css/any | manual (Manual review only) |
 | [`FE-ENG-003`](../guide/ch16#fe-eng-003) | Recommended | Ch16 | `ENG` | Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile. | Hosts: node · Phases: authoring/build/test/delivery · Lang: any | manual (Manual review only) |
 | [`FE-ENG-004`](../guide/ch16#fe-eng-004) | Mandatory | Ch16 | `ENG` | Build with explicit modes, parse public settings and inspect served files as well as source map references. | Hosts: node · Phases: authoring/build/test/delivery · Lang: any | manual (Manual review only) |
 | [`FE-ARCH-001`](../guide/ch17#fe-arch-001) | Recommended | Ch17 | `ARCH` | Organize frontend code along clear domain and architectural layers with unidirectional dependencies and narrow public entry points, forbidding cross-module deep internal imports and circular dependency cycles. | Hosts: browser/node/universal · Phases: authoring/build · Lang: typescript/javascript · Ver: ES2022+ / TypeScript 6.0 | manual (Manual review only) |
@@ -454,7 +454,7 @@ Check the effective configuration and source list. Verify values at runtime befo
 Build a patch by intent. Do not collapse an omitted field, a deliberate null and an empty string into one fallback.
 
 - **ID**: `FE-TS-004` (`fets004`) · **Level**: Recommended · **Chapter**: Ch05 (TypeScript Type System and Engineering Practices) · **Domain**: `TS`
-- **Related rules**: [FE-GEN-001](#fe-gen-001), [FE-API-001](#fe-api-001), [FE-CMP-004](#fe-cmp-004)
+- **Related rules**: [FE-TS-002](#fe-ts-002), [FE-GEN-001](#fe-gen-001), [FE-API-001](#fe-api-001), [FE-CMP-004](#fe-cmp-004)
 - **Scope**: Hosts: browser/node/worker/universal · Phases: authoring/ssr/client-runtime/test · Lang: typescript · Ver: TypeScript 6.0.3
 - **Verification**: manual (Manual review only)
 - **Keywords**: optional property · partial update · exactOptionalPropertyTypes · omitted field · null vs undefined
@@ -498,7 +498,7 @@ Design components around a single clear responsibility with explicit unidirectio
 Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
 
 - **ID**: `FE-CMP-003` (`fecmp003`) · **Level**: Mandatory · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-HTML-002](#fe-html-002), [FE-API-002](#fe-api-002)
+- **Related rules**: [FE-REACT-004](#fe-react-004), [FE-CMP-001](#fe-cmp-001), [FE-HTML-002](#fe-html-002), [FE-API-002](#fe-api-002)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: stable key · row identity · bulk selection · selection drift · virtual list
@@ -520,7 +520,7 @@ Choose an owner for each field. Initialize a draft once per editing session and 
 Include identity, filters, sorting and pagination in cache identity. Invalidate affected lists and summaries after writes and guard in-flight refreshes.
 
 - **ID**: `FE-CMP-005` (`fecmp005`) · **Level**: Recommended · **Chapter**: Ch06 (Component Design, State Management, and Data Flow) · **Domain**: `CMP`
-- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-ASYNC-001](#fe-async-001), [FE-SSR-001](#fe-ssr-001)
+- **Related rules**: [FE-CMP-006](#fe-cmp-006), [FE-CMP-001](#fe-cmp-001), [FE-ASYNC-001](#fe-async-001), [FE-SSR-001](#fe-ssr-001)
 - **Scope**: Hosts: browser/universal · Phases: authoring/ssr/client-runtime/test · Lang: javascript/typescript · Ver: ES2022+ / TypeScript 6.0
 - **Verification**: manual (Manual review only)
 - **Keywords**: cache invalidation · query key · refetch · stale count · account switch
@@ -564,7 +564,7 @@ Call traditional React Hooks only at the top level of React function components 
 Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record, declare all reactive dependencies and clean up pending work.
 
 - **ID**: `FE-REACT-003` (`fereact003`) · **Level**: Recommended · **Chapter**: Ch07 (React Specific Guidelines) · **Domain**: `REACT`
-- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-ASYNC-001](#fe-async-001), [FE-PERF-003](#fe-perf-003), [FE-REACT-001](#fe-react-001), [FE-SSR-001](#fe-ssr-001)
+- **Related rules**: [FE-CMP-005](#fe-cmp-005), [FE-CMP-001](#fe-cmp-001), [FE-ASYNC-001](#fe-async-001), [FE-PERF-003](#fe-perf-003), [FE-REACT-001](#fe-react-001), [FE-SSR-001](#fe-ssr-001)
 - **Scope**: Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: eslint-plugin-react-hooks `react-hooks/exhaustive-deps` (Partial (with tests / review))
 - **Keywords**: useEffect · external system sync · exhaustive deps · effect cleanup · derived state · abort controller
@@ -575,7 +575,7 @@ Use effects for external synchronization, derive values during render and submit
 Keep component types stable and key editable rows by persistent IDs. Decide what survives removal before resetting a subtree.
 
 - **ID**: `FE-REACT-004` (`fereact004`) · **Level**: Mandatory · **Chapter**: Ch07 (React Specific Guidelines) · **Domain**: `REACT`
-- **Related rules**: [FE-CMP-001](#fe-cmp-001), [FE-REACT-003](#fe-react-003), [FE-UX-002](#fe-ux-002)
+- **Related rules**: [FE-CMP-003](#fe-cmp-003), [FE-CMP-004](#fe-cmp-004), [FE-CMP-001](#fe-cmp-001), [FE-REACT-003](#fe-react-003), [FE-UX-002](#fe-ux-002)
 - **Scope**: Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: manual (Manual review only)
 - **Keywords**: react row identity · preserve draft · key reset · nested component
@@ -586,7 +586,7 @@ Keep component types stable and key editable rows by persistent IDs. Decide what
 Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
 
 - **ID**: `FE-REACT-005` (`fereact005`) · **Level**: Mandatory · **Chapter**: Ch07 (React Specific Guidelines) · **Domain**: `REACT`
-- **Related rules**: [FE-REACT-004](#fe-react-004), [FE-CMP-002](#fe-cmp-002), [FE-ASYNC-001](#fe-async-001)
+- **Related rules**: [FE-CMP-004](#fe-cmp-004), [FE-REACT-004](#fe-react-004), [FE-CMP-002](#fe-cmp-002), [FE-ASYNC-001](#fe-async-001)
 - **Scope**: Hosts: browser/universal · Phases: authoring/client-runtime · Lang: typescript/javascript · Ver: TypeScript 6.0 / ES2022+
 - **Verification**: manual (Manual review only)
 - **Keywords**: controlled input · uncontrolled input · caret jump · checked · useDeferredValue
@@ -1125,7 +1125,7 @@ Tie feedback to a task and a verified outcome. Distinguish first use from empty 
 Evaluate Web platform APIs and CSS features against Web Platform Baseline and project browser baselines, apply capability detection and progressive enhancement for newer features, and never equate build syntax targets with real-browser runtime compatibility.
 
 - **ID**: `FE-PERF-001` (`feperf001`) · **Level**: Recommended · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
-- **Related rules**: [FE-CSS-001](#fe-css-001), [FE-ENG-002](#fe-eng-002)
+- **Related rules**: [FE-AGT-001](#fe-agt-001), [FE-CSS-001](#fe-css-001), [FE-ENG-002](#fe-eng-002)
 - **Scope**: Hosts: browser · Phases: authoring/build/client-runtime/delivery · Lang: html/css/javascript/typescript
 - **Verification**: manual (Manual review only)
 - **Keywords**: web baseline · browser compatibility · progressive enhancement · feature detection · build target · widely available
@@ -1144,7 +1144,7 @@ Use Core Web Vitals (LCP, INP—which replaced FID—and CLS) as structured UX p
 
 ### FE-PERF-003 — Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit {#fe-perf-003}
 
-Require every global or cross-node event listener, timer, Web Observer, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks.
+Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 
 - **ID**: `FE-PERF-003` (`feperf003`) · **Level**: Mandatory · **Chapter**: Ch14 (Browser Compatibility, Performance, Resources, and Memory) · **Domain**: `PERF`
 - **Related rules**: [FE-API-008](#fe-api-008), [FE-ASYNC-001](#fe-async-001), [FE-REACT-003](#fe-react-003), [FE-VUE-002](#fe-vue-002), [FE-ANG-002](#fe-ang-002), [FE-SVELTE-002](#fe-svelte-002)
@@ -1191,7 +1191,7 @@ Default to textContent or auto-escaped template bindings for untrusted data, for
 Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data, keep private secrets strictly server-side, protect external target="_blank" links with rel="noopener noreferrer", and redact Authorization/Cookie credentials from client logs.
 
 - **ID**: `FE-SEC-002` (`fesec002`) · **Level**: Mandatory · **Chapter**: Ch15 (Frontend Secure Coding) · **Domain**: `SEC`
-- **Related rules**: [FE-SEC-003](#fe-sec-003), [FE-SEC-004](#fe-sec-004), [FE-SEC-001](#fe-sec-001), [FE-SSR-001](#fe-ssr-001), [FE-SSR-002](#fe-ssr-002), [FE-ENG-002](#fe-eng-002)
+- **Related rules**: [FE-SEC-003](#fe-sec-003), [FE-SEC-004](#fe-sec-004), [FE-SEC-001](#fe-sec-001), [FE-SEC-005](#fe-sec-005), [FE-SSR-001](#fe-ssr-001), [FE-SSR-002](#fe-ssr-002), [FE-ENG-002](#fe-eng-002)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/build/ssr/client-runtime/delivery · Lang: typescript/javascript/html
 - **Verification**: manual (Manual review only)
 - **Keywords**: frontend secrets · public env vars · bundle exposure · noopener noreferrer · log redaction · credential boundary · frontend security
@@ -1224,7 +1224,7 @@ Keep session identifiers out of local storage and verify cross-site defenses ind
 Treat type hints as untrusted, check access on each read and isolate active content from the application origin.
 
 - **ID**: `FE-SEC-005` (`fesec005`) · **Level**: Mandatory · **Chapter**: Ch15 (Frontend Secure Coding) · **Domain**: `SEC`
-- **Related rules**: [FE-API-007](#fe-api-007), [FE-API-008](#fe-api-008), [FE-SEC-001](#fe-sec-001)
+- **Related rules**: [FE-API-007](#fe-api-007), [FE-API-008](#fe-api-008), [FE-SEC-001](#fe-sec-001), [FE-SEC-002](#fe-sec-002), [FE-PERF-003](#fe-perf-003)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/client-runtime/ssr/delivery · Lang: any
 - **Verification**: manual (Manual review only)
 - **Keywords**: file preview · attachment · content type · upload security
@@ -1252,12 +1252,12 @@ Declare explicit supported Node.js LTS and package manager compatibility ranges,
 - **Keywords**: node lts · lockfile · npm ci · reproducible build · package manager · no legacy peer deps
 - **Authoritative Clause**: [Read full Chinese specification, examples & exceptions for FE-ENG-001 →](../guide/ch16#fe-eng-001)
 
-### FE-ENG-002 — Separate build targets, runtime capabilities, and env boundaries while governing third-party dependencies {#fe-eng-002}
+### FE-ENG-002 — Separate build targets, runtime capabilities, and env boundaries {#fe-eng-002}
 
-Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, keep server secrets out of public client build env vars, and evaluate necessity, license, and maintenance health before adding dependencies.
+Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline, and keep server secrets out of public client build env vars. Dependency evaluation is governed by FE-ENG-003.
 
 - **ID**: `FE-ENG-002` (`feeng002`) · **Level**: Recommended · **Chapter**: Ch16 (Node.js Frontend Environment, Package Management, Build, and Dependencies) · **Domain**: `ENG`
-- **Related rules**: [FE-ENG-001](#fe-eng-001), [FE-PERF-001](#fe-perf-001), [FE-SEC-002](#fe-sec-002)
+- **Related rules**: [FE-ENG-001](#fe-eng-001), [FE-ENG-003](#fe-eng-003), [FE-PERF-001](#fe-perf-001), [FE-SEC-002](#fe-sec-002)
 - **Scope**: Hosts: browser/node/universal · Phases: authoring/build/delivery · Lang: typescript/javascript/css/any
 - **Verification**: manual (Manual review only)
 - **Keywords**: build target · runtime capability · web platform baseline · env variable boundary · dependency governance · license compliance
@@ -1268,7 +1268,7 @@ Distinguish syntax compilation targets from runtime polyfills and real-browser t
 Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile.
 
 - **ID**: `FE-ENG-003` (`feeng003`) · **Level**: Recommended · **Chapter**: Ch16 (Node.js Frontend Environment, Package Management, Build, and Dependencies) · **Domain**: `ENG`
-- **Related rules**: [FE-ENG-001](#fe-eng-001), [FE-SEC-006](#fe-sec-006), [FE-ARCH-001](#fe-arch-001)
+- **Related rules**: [FE-ENG-001](#fe-eng-001), [FE-ENG-002](#fe-eng-002), [FE-SEC-006](#fe-sec-006), [FE-ARCH-001](#fe-arch-001)
 - **Scope**: Hosts: node · Phases: authoring/build/test/delivery · Lang: any
 - **Verification**: manual (Manual review only)
 - **Keywords**: dependency review · license · peer dependencies · upgrade

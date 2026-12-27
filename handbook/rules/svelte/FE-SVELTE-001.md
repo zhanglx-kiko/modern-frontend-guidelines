@@ -61,7 +61,7 @@ exceptions:
   summary: '存量未迁移的 Svelte 4 组件允许在过渡期整文件维持旧模式，但严禁在同一组件内混用 Runes 与旧版语法，也严禁在 $derived 中执行状态写入。'
   conditions:
     - '尚未安排重构的存量 Svelte 4 组件在未开启全局 compilerOptions.runes: true 时可整文件保持 export let 与 $: 旧语法，直至按组件粒度完整迁移为 Runes'
-    - '当某个派生值需要在局部被临时覆写且在上游依赖变更时自动重新计算时，Svelte 5.25+ 允许在外部事件中对可写 $derived 重新赋值，但 $derived 自身的计算表达式仍必须纯净无副作用'
+    - '当某个派生值需要在局部被临时覆写且在上游依赖变更时自动重新计算时，部分 Svelte 5 版本允许在外部事件中对可写 $derived 重新赋值（具体小版本未在线核验，启用前须核对项目锁定版本），但 $derived 自身的计算表达式仍必须纯净无副作用'
   approvalAndVerification: '存量旧模式组件的保留范围须在仓库迁移清单中登记；已迁移组件须通过 svelte-check 与组件行为测试验证无 state_unsafe_mutation 报错。'
 relatedRules:
   - FE-CMP-001
@@ -91,7 +91,7 @@ keywords:
    - `$derived` 与 `$derived.by` 内部**严禁**修改任何其他 `$state` 变量（Svelte 5 运行期会主动抛出 `state_unsafe_mutation` 错误）、发起异步请求、修改 DOM 或原地变更上游数组/对象（如 `items.sort()`）；
    - 需要排序、反转或分组时，必须先基于副本（如 `[...items].sort(...)`）计算并返回新派生值。
 3. **严格区分 Runes 模式与旧版模式边界，禁止混用**：
-   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置（Svelte 独立工程的 `svelte.config.js` 或 SvelteKit 3 的 `vite.config.ts`）开启 `compilerOptions: { runes: true }`，该组件即进入 **Runes 模式**；
+   - 在 Svelte 5 中，一旦组件使用了任意 Rune（`$state`、`$derived`、`$props`、`$effect` 等）或在工程配置开启 `compilerOptions: { runes: true }`（配置位置以项目锁定版本的官方文档为准，常见为 `svelte.config.js` 或 Vite 插件选项；SvelteKit 版本与配置位置未在线核验前不得写死照抄），该组件即进入 **Runes 模式**；
    - **严禁**在同一组件内混用 Runes 与 Svelte 4 旧版语法（`export let`、`$: ...` 反应式语句、`$$props`、`$$restProps`）。`createEventDispatcher` 在 Svelte 5 已弃用，凌霄版新组件使用回调属性。这项选择与编译器禁止 `$:` 的性质不同。
    - 对存量 Svelte 4 组件执行渐进迁移时，必须以**单组件完整迁移**为最小交付单位，禁止半迁移混写。
 

@@ -33,7 +33,7 @@ sources:
     boundary: 该规则不保证非标准输入一致。
   - key: ecma-intl-time-zone
     basis: Intl.DateTimeFormat 默认使用宿主时区，timeZone 可显式指定。
-    boundary: 格式化无法决定业务日归属。
+    boundary: 格式化无法决定业务日归属。登记版本为 ECMA-402 2027 draft，与本仓其余 2026 口径不一致且未在线核验，1.0 定稿前须统一版本口径后才可作定稿依据。
 verification:
   methods:
     - manual
@@ -83,7 +83,26 @@ keywords:
 ## 正例
 
 ```js
-export const birthday = '2026-01-01'; // 已验证的日历值，直接绑定到日期控件
+// 日历日期先校验再绑定：格式与真实日历日都合法才接受
+export function parseCalendarDate(text) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('日期须为 YYYY-MM-DD');
+  const [y, m, d] = text.split('-').map(Number);
+  const probe = new Date(Date.UTC(y, m - 1, d));
+  if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
+    throw new RangeError('不是真实日历日');
+  }
+  return text;
+}
+export const birthday = parseCalendarDate('2026-01-01'); // 校验后直接绑定到日期控件
+
+// 带时区未来预约：保留当地钟表时间 + 约定时区，不预先折算成固定偏移瞬间
+export const appointment = {
+  localDateTime: '2026-03-08T02:30:00',
+  timeZone: 'America/New_York'
+};
+// 履约前校验：该时刻在当地夏令时跳变中不存在（02:00→03:00），
+// 须拒绝或请用户确认改期；重复时刻（秋季回拨）须让用户选定偏移，
+// 不得静默按某一偏移折算。校验实现由时区库/服务端完成并留测试样本。
 const localDay = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai',
   dateStyle: 'long'

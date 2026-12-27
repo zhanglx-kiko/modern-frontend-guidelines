@@ -26,7 +26,7 @@ scope:
 sources:
   - key: whatwg-event-loop
     basis: 微任务检查点处理队列直到清空，渲染另有调度条件。
-    boundary: 不能由一次 await 推断页面已绘制。
+    boundary: 不能由一次 await 推断页面已绘制。scheduler.yield/MessageChannel/setTimeout/rAF 的选择口径为本条 LX 约定，来源登记尚无对应条目，补登记前不得冒充其原文。
   - key: ecma-promise-combinators
     basis: Promise.allSettled 汇集各项状态。
     boundary: 并发上限取决于任务何时启动。
@@ -68,7 +68,7 @@ keywords:
 
 对大批量任务，根据服务容量和实测资源开销限制同时启动数。保存待执行函数或输入，轮到时再调用。已启动全部请求后再分组等待，无法降低启动峰值。
 
-需要响应输入时，将重计算移到合适的 Worker，或按预算分成多个任务。`await Promise.resolve()` 仍可连续占用同一个微任务检查点。分批请求与让出主线程解决不同问题，不能根据其中一个推断另一个已解决。
+需要响应输入时，将重计算移到合适的 Worker，或按时间预算分成多个任务并在片间真正让出主线程。`await Promise.resolve()` 不是让出：微任务检查点会持续清空队列，连续微任务可推迟渲染与输入处理。合规让出手段按语义选择并先做可用性探测：`scheduler.yield()`（可用时优先，续跑保持任务优先级语义）；`setTimeout(0)` 让出到宏任务（有嵌套钳制延迟）；`MessageChannel` 让出到宏任务且无钳制，但需管理端口生命周期；`requestAnimationFrame` 只保证在下一次绘制前回调，回调内同步重活仍会推迟该帧绘制，不能当作让出。分批请求（并发上限）与让出主线程（单任务切片）解决不同问题，不能根据其中一个推断另一个已解决。
 
 ## 原因与典型错误后果
 
@@ -88,6 +88,30 @@ export async function previews(ids, limit, load) {
     outcomes.forEach((outcome, j) => results.push({ id: batch[j], outcome }));
   }
   return results;
+}
+
+// 让出主线程：探测 scheduler.yield，不可用时退到 MessageChannel 宏任务
+export function yieldToHost() {
+  if (typeof globalThis.scheduler?.yield === 'function') {
+    return globalThis.scheduler.yield();
+  }
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => resolve();
+    channel.port2.postMessage(null);
+  });
+}
+
+// 按时间预算切片处理同步重活，片间让出，输入与绘制得以插队
+export async function processInSlices(items, processOne, budgetMs = 8) {
+  let sliceStart = performance.now();
+  for (const item of items) {
+    processOne(item);
+    if (performance.now() - sliceStart >= budgetMs) {
+      await yieldToHost();
+      sliceStart = performance.now();
+    }
+  }
 }
 ```
 

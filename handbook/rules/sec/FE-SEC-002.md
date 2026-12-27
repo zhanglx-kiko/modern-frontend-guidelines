@@ -39,9 +39,18 @@ sources:
   - key: lx-engineering-policy
     basis: '凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、新窗口外链显式标注 rel="noopener noreferrer"、前端日志与遥测强制脱敏 Authorization/Cookie 等凭据”确立为强制安全红线。'
     boundary: '属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。'
+  - key: vite-env
+    basis: Vite 以 VITE_ 前缀向客户端暴露环境变量，暴露即公开。
+    boundary: 只支撑 Vite 前缀口径，其他框架前缀见各自来源。
+  - key: nextjs-environment-variables
+    basis: Next.js 以 NEXT_PUBLIC_ 前缀把变量打包进浏览器产物。
+    boundary: 只支撑 Next.js 前缀口径，运行时服务端变量不得以此方式下发。
+  - key: sveltekit-public-env
+    basis: SvelteKit 的 PUBLIC_ 变量为公开变量，可进入客户端。
+    boundary: 只支撑 SvelteKit 前缀口径，私有变量须走服务端模块。
   - key: whatwg-fetch-standard
-    basis: 'WHATWG Fetch 标准明确浏览器发起网络请求时的请求头、请求体与凭据模式均在客户端用户代理侧构造和传输，因此任何发送自浏览器的静态密钥头均对客户端完全可见。'
-    boundary: 'Fetch 标准定义的是客户端网络传输协议语义，不提供在浏览器构建产物中隐藏私有密钥或阻止终端用户查看出站请求头的能力。'
+    basis: '本条仅借 Fetch 说明浏览器侧构造并发送的请求头对客户端可见：任何发送自浏览器的静态密钥头均对客户端完全可见。'
+    boundary: 'Fetch 标准不提供隐藏私有密钥的能力；登记表 section 其余锚点不构成本条依据。'
 verification:
   methods:
     - manual
@@ -66,6 +75,7 @@ relatedRules:
   - FE-SEC-003
   - FE-SEC-004
   - FE-SEC-001
+  - FE-SEC-005
   - FE-SSR-001
   - FE-SSR-002
   - FE-ENG-002
@@ -99,10 +109,10 @@ keywords:
 3. **守住外部链接新窗口边界**：
    - 现代 HTML 链接的 `_blank` 在通常情况下已有隐式 `noopener` 行为。为明确旧宿主策略并控制来源传递，本手册采用更严格的显式约定。
    - 所有使用 `target="_blank"` 打开外部站点的 `<a>` 链接，必须显式声明 `rel="noopener noreferrer"`；
-   - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样必须显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。
+   - 使用 `window.open(url, '_blank', 'noopener,noreferrer')` 打开外部地址时同样必须显式传入 `noopener,noreferrer`，既防止旧宿主环境下外站通过 `window.opener` 操纵来源页，也避免通过 `Referer` 泄露当前页面路径或查询参数中的潜在敏感信息。注意带 `noopener` 时 `window.open` 返回 `null`、调用方拿不到新窗口句柄，不得据此判断打开失败或再写 `opener` 协作逻辑。
 4. **前端日志、错误上报与诊断输出强制脱敏**：
    - 浏览器控制台日志、全局异常监控遥测、网络拦截器诊断日志及测试导出产物，**严禁输出或上报 `Authorization`、`Cookie`、`Set-Cookie`、`Proxy-Authorization`、私有 API Key、密码、一次性令牌原文及含凭据的完整 URL 查询串**；
-   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。
+   - 诊断输出仅保留脱敏后的字段名、来源位置或状态码摘要（例如将敏感请求头统一替换为 `'[REDACTED]'`）。分面执行：浏览器面中 `Cookie`/`Set-Cookie` 本为禁读/禁写头，脱敏重点是 `Authorization`、API Key 与含凭据的 URL；服务端/BFF 日志面则须同时脱敏 `Cookie`、`Set-Cookie` 与上游凭据，不得把服务端日志原样转发到客户端遥测。
 
 **故障证据也有数据边界。** 表单失败只记录允许的错误码、字段名和可公开的追踪标识。直接复制请求体、带签名的下载地址、整条异常或预览截图，可能把输入内容带入工单和持久日志。
 
@@ -120,7 +130,12 @@ keywords:
 
 ```ts
 // 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力
-const PUBLIC_API_PREFIX = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+// 前缀只允许站内路径：拒绝绝对/协议相对地址，避免 credentials:'same-origin' 预期被静默改变
+if (!rawPrefix.startsWith('/') || rawPrefix.startsWith('//')) {
+  throw new Error('VITE_PUBLIC_API_PREFIX 必须为站内路径');
+}
+const PUBLIC_API_PREFIX = rawPrefix;
 
 export async function createCheckoutSession(orderId: string): Promise<Response> {
   return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {

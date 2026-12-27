@@ -73,7 +73,7 @@ keywords:
 
 - 标识按契约保持原值，包括前导零和大小写。超出安全整数范围的 ID 与服务端约定用文本等无损表示，禁止把已经舍入的数字转成字符串补救。
 - 金额明确币种和小数位，分开显示格式与提交值。使用最小单位整数时，先确认范围安全。日期要区分日历日、带偏移的时刻与业务时区。
-- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。
+- 部分更新要约定缺字段、`null`、空串、`0` 和 `false` 的差别（缺字段与 `null` 的语义以接口契约本身为准；PATCH 背景可参考 RFC 5789 与 JSON Merge Patch RFC 7396，但不替代契约约定）。枚举新增值可以显示“状态待识别”，但依赖该状态的审批动作须等语义确认后再开放。
 
 ## 原因与典型错误后果
 
@@ -88,6 +88,18 @@ type NoteEdit = { kind: 'keep' } | { kind: 'clear' } | { kind: 'replace'; text: 
 function toPatch(id: string, note: NoteEdit) {
   if (note.kind === 'keep') return { id };
   return { id, note: note.kind === 'clear' ? null : note.text };
+}
+
+// 金额用最小单位整数提交（分），显示格式与提交值分开；零是有效值，不得用 || 回退
+function toAmountPatch(id: string, amountCents: number) {
+  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围');
+  return { id, amountCents };
+}
+
+// 未知枚举只显示待识别，不开放依赖该状态的动作
+const KNOWN_STATES = new Set(['open', 'paid', 'closed']);
+function canApprove(state: string): boolean {
+  return KNOWN_STATES.has(state) && state === 'open';
 }
 ```
 

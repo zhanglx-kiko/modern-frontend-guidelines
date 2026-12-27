@@ -28,8 +28,8 @@ scope:
     - 表单内清空、取消、筛选切换与展开等非提交操作
 sources:
   - key: whatwg-html-button
-    basis: 'WHATWG HTML 4.10.6 规定 <button> 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、未设置 command 与 commandfor 且父节点不是 <select> 时，该按钮被判定为 submit button。'
-    boundary: '标准并未禁止省略 type，也并非所有缺失 type 的 <button> 永远都是提交按钮（例如无表单归属、设置了 command/commandfor 或作为 <select> 子节点时不会触发表单提交）；在业务表单中显式声明 type 属于防误提交的工程强制规约。'
+    basis: 'WHATWG HTML 4.10.6 规定 <button> 的 type 属性缺省值与非法值均进入 Auto 状态；当 type 为 Auto、command 与 commandfor 两者均未设置（任一存在即不满足此项）且父节点不是 <select> 时，该按钮被判定为 submit button；作为 <select> 首个元素子节点时另为 inert（惰性），内容模型也只允许按钮出现在该位置。'
+    boundary: '标准并未禁止省略 type，也并非所有缺失 type 的 <button> 永远都是提交按钮（例如无表单归属、设置了 command 与 commandfor 中任一项、或父节点为 <select> 时，Auto 状态不判定为 submit button）；在业务表单中显式声明 type 属于防误提交的工程强制规约。'
   - key: whatwg-html-implicit-submission
     basis: 'WHATWG HTML 4.10.22.2 定义表单默认提交按钮为文档树顺序中第一个归属于该表单（form owner）的 submit button，并规定了用户代理支持隐式提交时的触发条件、默认按钮禁用边界及无默认按钮时的单文本框隐式提交条件。'
     boundary: '隐式提交依赖用户代理支持、控件类型及默认按钮可用性，不能绝对宣称在任意表单输入框按 Enter 永远会激活第一个按钮。'
@@ -55,8 +55,8 @@ exceptions:
   summary: '仅当按钮明确不具备表单归属或使用标准 command/commandfor 声明式命令机制且不用于表单提交时，可按标准语义豁免，但仍建议保持显式表达。'
   conditions:
     - '按钮既不在任何 <form> 后代树内，也未通过 form 属性关联表单，且组件不会嵌入表单容器'
-    - '按钮显式使用 WHATWG HTML 定义的 command / commandfor 属性绑定目标元素（此时 Auto 状态不判定为 submit button）'
-    - '按钮作为定制 <select> 元素的首个子元素用于展示选中内容（标准定义为惰性按钮，不作为提交按钮）'
+    - '按钮显式使用 WHATWG HTML 定义的 command 与 commandfor 中任一属性（两者均缺失才可能判定为 submit button，任一存在时 Auto 状态不判定为 submit button；实际调用目标仍须按 commandfor 指向同树元素等规范要求编写）'
+    - '按钮父节点为定制 <select>（Auto 状态不判定为 submit button）；仅当它同时是 <select> 的首个元素子节点时才为 inert 且符合内容模型，非首位放置属内容模型违规，不得借本例外放行'
   approvalAndVerification: '采用例外时需在组件注释或评审记录中说明按钮不会与表单关联；涉及表单内操作时须通过浏览器交互测试验证点击与键盘激活均不触发意外 submit 事件。'
 relatedRules:
   - FE-A11Y-001
@@ -91,9 +91,9 @@ keywords:
 根据 WHATWG HTML 标准（4.10.6 The `button` element），`<button>` 的 `type` 属性缺失或取值非法时，其默认状态为 **`Auto`**。当按钮满足以下条件时，浏览器将其视为 **submit button**：
 
 - `type` 处于 `Submit Button` 状态；或
-- `type` 处于 `Auto` 状态、同时未声明 `command` 与 `commandfor` 内容属性、且父节点不是 `<select>`。
+- `type` 处于 `Auto` 状态、`command` 与 `commandfor` 内容属性**两者均未声明**（任一存在即不满足此项）、且父节点不是 `<select>`。
 
-需要注意的是，**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command`/`commandfor` 属性或位于 `<select>` 内，其在 `Auto` 状态下也不属于提交按钮。
+需要注意的是，**不能笼统宣称“所有缺失 `type` 的 `<button>` 永远都是 `submit`”**：如果按钮不在表单内且未关联 `form` 属性，激活它不会提交任何表单；如果按钮使用了标准 `command` 与 `commandfor` 中任一属性，或父节点为 `<select>`，其在 `Auto` 状态下也不属于提交按钮；其中仅作为 `<select>` 首个元素子节点时才是 inert（惰性），内容模型也只允许该位置，非首位放置本身违规。
 
 然而在普通业务表单中，一旦开发者在 `<form>` 内忘记为“清空”“取消”“重试”或“筛选切换”按钮写 `type="button"`，这些按钮会落入 `Auto` -> `submit button` 路径，导致以下典型后果：
 
@@ -136,8 +136,8 @@ keywords:
 ## 例外与不适用条件
 
 - 独立于任何 `<form>` 之外且未设置 `form` 属性的工具栏按钮，点击不会触发表单提交，但为了防止后续重构将其移入 `<form>` 时引入隐患，仍推荐显式写明 `type="button"`。
-- 明确使用 WHATWG HTML `command` / `commandfor` 属性调用目标弹窗或弹层的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写。
-- 作为定制 `<select>` 首个元素子节点的 `<button>` 受标准特殊规则约束，不适用本条普通表单提交约束。
+- 明确使用 WHATWG HTML `command` 与 `commandfor` 中任一属性的按钮，标准规定其 `Auto` 状态不作为提交按钮，可按该属性组合的原生语义编写（调用目标仍须满足 `commandfor` 等规范要求）。
+- 父节点为定制 `<select>` 的 `<button>` 在 `Auto` 状态下不判定为提交按钮；仅首个元素子节点为 inert 且符合内容模型，非首位放置属内容模型违规，不能借此例外放行。
 
 ## 检查方式与覆盖边界
 

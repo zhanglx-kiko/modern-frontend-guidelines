@@ -31,7 +31,7 @@ sources:
     basis: 'WHATWG HTML Living Standard 4.10.4（The label element）定义 <label> 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。'
     boundary: 'HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 <div>/<span> 拼装伪控件替代。'
   - key: w3c-wcag22
-    basis: 'W3C WCAG 2.2（2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value 等准则）要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。'
+    basis: '本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。'
     boundary: '采用原生语义标签与关联 <label> 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。'
 verification:
   methods:

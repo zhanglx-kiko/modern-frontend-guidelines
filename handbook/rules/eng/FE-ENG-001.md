@@ -37,7 +37,7 @@ verification:
   methods:
     - manual
   coverage: manual-only
-  coverageSummary: 'Node 版本范围是否与全部核心工具链支持矩阵取交集、仓库是否仅维护单一权威锁文件以及 CI 脚本是否绕过锁文件或滥用强装参数，需结合 package.json、锁文件列表、CI 工作流与依赖解析日志进行人工审查。'
+  coverageSummary: 'Node 版本范围是否与全部核心工具链支持矩阵取交集需人工审查；锁文件唯一性与强装参数本可自动 grep，应在下游 CI 以脚本断言，但本仓未登记对应 checker，故本条不标 partial、仍为 manual-only。'
   checkers: []
   fixtures: []
   tests: []
@@ -77,11 +77,11 @@ keywords:
 ## 正文规定
 
 1. **锁定受支持的 Node.js LTS 与包管理器兼容范围**：
-   - 必须在 `package.json` 的 `engines.node`（并可配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 范围，且该范围须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
+   - 必须在 `package.json` 的 `engines.node` 与 `engines.npm`（或所选包管理器的等效约束，并配合 `.nvmrc`、`packageManager` 字段）中显式声明受支持的 **Node.js LTS** 与包管理器范围；`packageManager` 只是声明，CI 须启用 Corepack 并校验实际运行的包管理器版本与声明一致，且该范围须落在项目核心工具链（构建器、测试运行器、Lint 与类型检查器）声明的 `engines` 真实交集内；
    - 禁止使用无主版本上限的宽泛范围（如 `>=20.0.0` 或 `>=24.15.0`），防止工具链不支持的运行时或未来破坏性主版本被默认放行。
 2. **提交并维护单一权威锁文件**：
    - 每个独立安装的工程根目录必须且只能提交一份与所选包管理器匹配的权威锁文件（`package-lock.json`、`pnpm-lock.yaml`、`yarn.lock` 或 `bun.lock` 之一）；
-   - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`（面向外部发布且不承载应用构建的纯库包仅在遵循特定策略时另行评估）。
+   - 禁止在同一目录混存多种锁文件，禁止将锁文件加入 `.gitignore`。面向外部发布的纯库包同样提交锁文件供自身 CI 可复现验证，对外兼容范围由 `engines` 并集表达，不得以纯库为由不提交锁文件。
 3. **通过干净安装命令保障可复现构建**：
    - CI/CD 流水线、发布构建以及跨机器复现环境必须使用严格遵循锁文件且不改写锁文件的干净安装命令（如 `npm ci`、`pnpm install --frozen-lockfile`、`yarn install --immutable`）；
    - 当 `package.json` 与锁文件不同步时，必须让安装步骤直接报错并修复，而不是在 CI 中静默重新解析依赖树。
@@ -101,7 +101,7 @@ keywords:
 
 ## 正例
 
-下列片段分别展示清单和安装作业。完整项目还需定义 `verify` 脚本。`packageManager` 是声明，流水线应另核实际运行的 npm 版本和 Node 路径。
+下列片段分别展示清单和安装作业。完整项目还需定义 `verify` 脚本。`packageManager` 是声明，流水线已启用 Corepack 并校验实际 npm 版本与声明一致。
 
 ```json
 {
@@ -110,7 +110,8 @@ keywords:
   "type": "module",
   "packageManager": "npm@11.21.3",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^24.15.0",
+    "npm": "^11.21.3"
   },
   "devDependencies": {
     "eslint": "10.17.0",
@@ -133,6 +134,10 @@ jobs:
         with:
           node-version: '24.24.0'
           cache: npm
+      - name: Enable Corepack and verify actual package manager version
+        run: |
+          corepack enable
+          test "$(npm --version)" = "11.21.3"
       - name: Clean install strictly from package-lock.json
         run: npm ci
       - name: Run full verification gate

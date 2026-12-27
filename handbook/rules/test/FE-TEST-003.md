@@ -45,7 +45,7 @@ exceptions:
   summary: 纯计算改动可以只用单测证明。
   conditions:
     - 涉及实际布局、焦点或网络集成时，缺少运行环境要明示未验证部分
-  approvalAndVerification: 逐个核实断言能观察到哪种错误，补查真实设备和辅助技术空白。
+  approvalAndVerification: 例外须经评审确认分层取舍，并在交付报告中披露未覆盖的设备与辅助技术范围。
 relatedRules:
   - FE-TEST-002
   - FE-A11Y-001

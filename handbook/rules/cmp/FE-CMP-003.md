@@ -36,7 +36,7 @@ verification:
   methods:
     - manual
   coverage: manual-only
-  coverageSummary: 本例只演示可见选中项的计算，不能据此推断框架实例、跨页选择和后端授权均已验证。
+  coverageSummary: 本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。jsx-key/no-array-index-key 类 lint 可静态拦截一部分无键/下标键写法，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。
   checkers: []
   fixtures: []
   tests: []
@@ -49,6 +49,7 @@ exceptions:
     - 一旦允许插入、重排、编辑或选择，重新评估键的稳定性和业务标识。
   approvalAndVerification: 用同名记录、重排及分页核验目标身份。
 relatedRules:
+  - FE-REACT-004
   - FE-CMP-001
   - FE-HTML-002
   - FE-API-002
@@ -81,12 +82,22 @@ keywords:
 ## 正例
 
 ```js
-// 已校验同一租户中的唯一业务编号。此操作明确只处理可见选中行。
-export function selectedVisibleIds(rows, selectedIds) {
-  return rows.filter((row) => selectedIds.has(row.id)).map((row) => row.id);
+// 选中集合用带租户作用域的复合键，跨租户同号不会串；此操作明确只处理可见选中行
+export function scopedKey(tenantId, id) {
+  return `${tenantId}:${id}`;
 }
-const selected = new Set(['B']);
-selectedVisibleIds([{ id: 'B' }, { id: 'A' }], selected); // ['B']
+export function selectedVisibleIds(tenantId, rows, selectedKeys) {
+  return rows.filter((row) => selectedKeys.has(scopedKey(tenantId, row.id))).map((row) => row.id);
+}
+const selected = new Set([scopedKey('t1', 'B')]);
+selectedVisibleIds('t1', [{ id: 'B' }, { id: 'A' }], selected); // ['B']
+```
+
+渲染键与业务标识同源（框架写法见 `FE-REACT-004`）：
+
+```tsx
+// 合规：key 用稳定业务标识，不用下标；行内草稿状态随业务对象走
+rows.map((row) => <RowEditor key={row.id} row={row} />);
 ```
 
 ## 反例
@@ -105,4 +116,4 @@ const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // 误指向 A
 
 在 A、B 中选 B 并填写草稿，倒序后检查草稿和选中仍属于 B。筛掉 B 后本页目标为空，恢复筛选后按约定处理原选择。
 
-本例只演示可见选中项的计算，不能据此推断框架实例、跨页选择和后端授权均已验证。
+本例只演示可见选中项的计算与渲染键取法，不能据此推断框架实例、跨页选择和后端授权均已验证。jsx-key/no-array-index-key 类 lint 可静态拦截一部分无键/下标键写法，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。

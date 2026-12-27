@@ -5,7 +5,7 @@ description: Adopt Modern Frontend Guidelines (Lingxiao Edition) in downstream p
 
 # Getting Started
 
-_Modern Frontend Guidelines (Lingxiao Edition)_ (`v0.1.0`, Apache-2.0) is designed for progressive adoption across frontend teams and AI coding agents.
+_Modern Frontend Guidelines (Lingxiao Edition)_ (`v1.0.0`, Apache-2.0) is designed for progressive adoption across frontend teams and AI coding agents.
 
 No installation is required to read or adopt the text. Pick a [scenario](./scenarios#search), open its rule, then record results with the [development](./scenarios#development) or [review checklist](./scenarios#review). Search for `FE-ASYNC-001` or `feasync001`. Offline, search the root Chinese manual by full ID. Maintainers can run `npm run docs:pdf` after setup to produce a local copy under `target/pdf/`. See `docs/print.md` for checks.
 

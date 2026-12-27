@@ -81,12 +81,29 @@ keywords:
 ## 正例
 
 ```js
+// host 限定为 window 类对象（具备 innerWidth 与 resize 事件）；
+// 元素尺寸监听应改用 ResizeObserver，不得把元素当 host 传入。
 export function watchViewport(host, update) {
   const controller = new AbortController();
   host.addEventListener('resize', () => update(host.innerWidth), {
     signal: controller.signal
   });
   return () => controller.abort();
+}
+
+// 多资源初始化：后一步失败时逆序释放已取得的部分，不留半初始化状态
+export function startSessionResources(openSocket, startTimer) {
+  const disposers = [];
+  try {
+    disposers.push(openSocket());
+    disposers.push(startTimer());
+  } catch (error) {
+    for (const dispose of disposers.reverse()) dispose();
+    throw error;
+  }
+  return () => {
+    for (const dispose of disposers.reverse()) dispose();
+  };
 }
 ```
 

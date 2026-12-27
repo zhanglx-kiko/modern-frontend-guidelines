@@ -47,9 +47,9 @@ verification:
     - '核对工具基础预设附带启用的常规卫生规则未与正式手册映射条款混算入自动覆盖统计'
 exceptions:
   allowed: false
-  summary: '自动化检查器映射的唯一事实源原则与覆盖程度如实标注不允许例外；允许条款因客观技术限制声明为 manual-only 或 partial，但严禁虚标覆盖度或维护脱节的平行映射表。'
+  summary: '自动化检查器映射的唯一事实源原则与覆盖程度如实标注不设例外（allowed=false）；以下 conditions 不是豁免，而是唯一合规的如实标注方式。严禁虚标覆盖度或维护脱节的平行映射表。'
   conditions:
-    - '允许尚无静态检查器或只能靠运行期测试与人工审查验证的强制条款如实标注为 manual-only 或 partial，但不得为追求“全自动覆盖率”而虚标静态映射或凑数声明无效检查器'
+    - '非豁免的合规标注：允许尚无静态检查器或只能靠运行期测试与人工审查验证的强制条款如实标注为 manual-only 或 partial，但不得为追求“全自动覆盖率”而虚标静态映射或凑数声明无效检查器'
   approvalAndVerification: '通过 npm run verify:rules、npm run check:generated 与 tests/unit/handbook-validation.test.ts 持续检验事实源结构与派生产物零漂移，并由评审者复核 coverageSummary 与工具真实检测边界的一致性。'
 relatedRules:
   - FE-GATE-002
@@ -102,7 +102,7 @@ verification:
     - unit
     - manual
   coverage: partial
-  coverageSummary: 'typescript-eslint 静态拦截未处理的浮动 Promise（含 void 场景），但无法判断业务回调中的空 catch 是否合理或异步错误是否已向用户提供可恢复反馈，因此如实标为 partial 并配套人工评审点。'
+  coverageSummary: 'typescript-eslint 静态拦截未处理的浮动 Promise（含 void 场景），但无法判断业务回调中的空 catch 是否合理或异步错误是否已向用户提供可恢复反馈，因此如实标为 partial 并配套人工评审点。targetPaths 仅列两个文件是路径受限的示例登记，实际作用域以 targetScopes 为准，路径受限本身须在 coverageSummary 中交代，不得让读者误以为已覆盖全部 app-ts。'
   checkers:
     - tool: typescript-eslint
       ruleKey: '@typescript-eslint/no-floating-promises'
@@ -130,15 +130,29 @@ export interface DerivedCheckerMapping {
   readonly ruleId: string;
   readonly tool: string;
   readonly ruleKey: string;
+  readonly configRef: string;
+  readonly severity: string;
+  readonly requireTypeInfo?: boolean;
+  readonly targetScopes: readonly string[];
+  readonly targetPaths?: readonly string[];
   readonly coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
 }
 
+// 派生时保留全部关键字段，禁止丢弃 configRef/severity/targetScopes 后再靠下游猜测
 export function extractCheckerMappings(
   rules: readonly {
     id: string;
     verification: {
       coverage: 'full-for-scoped-condition' | 'partial' | 'manual-only';
-      checkers: readonly { tool: string; ruleKey: string }[];
+      checkers: readonly {
+        tool: string;
+        ruleKey: string;
+        configRef: string;
+        severity: string;
+        requireTypeInfo?: boolean;
+        targetScopes: readonly string[];
+        targetPaths?: readonly string[];
+      }[];
     };
   }[]
 ): DerivedCheckerMapping[] {
@@ -147,6 +161,11 @@ export function extractCheckerMappings(
       ruleId: rule.id,
       tool: chk.tool,
       ruleKey: chk.ruleKey,
+      configRef: chk.configRef,
+      severity: chk.severity,
+      requireTypeInfo: chk.requireTypeInfo,
+      targetScopes: chk.targetScopes,
+      targetPaths: chk.targetPaths,
       coverage: rule.verification.coverage
     }))
   );
@@ -193,3 +212,4 @@ const HARDCODED_GATE_RULES = [
 
 - **单元测试与源校验（`unit`）**：`tests/unit/handbook-validation.test.ts` 与 `scripts/lib/rule-validator.mjs` 强制检查 `static` 方法必须绑定非空 `checkers` 与 `fixtures`、`manual-only` 禁止声明 `checkers`、非全覆盖规则必须提供 `manualReviewPoints`，并校验派生矩阵与字典零漂移。
 - **人工评审边界（`manual`）**：自动化结构校验无法判断某条规则是否把应为 `partial` 的静态工具误标为 `full-for-scoped-condition`，该语义准确性必须通过代码评审把关。
+- **本条自身覆盖说明**：本条与 `FE-GATE-002` 标 `partial` 且 `checkers` 为空是合规的——其自动化证据来自单元测试（结构校验与负向篡改回归）而非静态检查器，`methods` 因此不含 `static`；`partial` 指仍有人工评审面，不是映射缺失。

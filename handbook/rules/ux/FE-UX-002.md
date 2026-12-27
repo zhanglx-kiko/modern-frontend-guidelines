@@ -34,7 +34,7 @@ sources:
     basis: 'WAI Understanding SC 4.1.3 界定了状态消息的适用场景：在不引发上下文切换的前提下向用户传达提交等待态、提交结果或校验错误，需通过 role="status"、role="alert" 或等效 ARIA 语义使辅助技术可编程识别。'
     boundary: 'Understanding 文档属于 WCAG 2.2 的非规范性理解指导而非独立标准；具体实现可结合字段级 aria-describedby、表单错误摘要与状态区组合完成，且不能替代真实辅助技术测试。'
   - key: w3c-wcag22
-    basis: '3.3.1、3.3.2 与 3.3.3 分别约束错误识别、标签或说明和已知纠正建议。'
+    basis: '本条仅引用 3.3.1、3.3.2 与 3.3.3（错误识别、标签或说明、已知纠正建议）；登记表 section 中其余准则不构成本条依据。'
     boundary: '安全或目的可能受损时，纠正建议存在例外。校验时机与处理结果未知的策略按业务风险确定。'
   - key: w3c-wai-form-notifications
     basis: 'WAI 表单通知教程示范字段与错误描述的关联、首个错误定位、输入时与失焦后的反馈。'

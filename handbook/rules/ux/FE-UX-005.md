@@ -92,7 +92,7 @@ keywords:
   </caption>
   <thead>
     <tr>
-      <th scope="col">选择</th>
+      <th scope="col"><input type="checkbox" id="select-page" aria-label="选择本页全部订单" /></th>
       <th scope="col" aria-sort="descending"><button type="button">订单号</button></th>
     </tr>
   </thead>
@@ -116,13 +116,26 @@ function mountSelection(table, output) {
   const body = table.tBodies[0];
   const header = table.querySelector('[aria-sort]');
   const boxes = () => [...body.querySelectorAll('input')];
+  const selectPage = table.querySelector('#select-page');
+  selectPage.onchange = () => {
+    for (const box of boxes()) {
+      if (selectPage.checked) selected.add(box.value);
+      else selected.delete(box.value);
+    }
+    sync();
+  };
   function sync() {
     const ids = [];
     for (const box of boxes()) {
       box.checked = selected.has(box.value);
       if (box.checked) ids.push(box.value);
     }
-    output.textContent = ids.length ? '本页已选 ' + ids.join('、') : '本页未选择';
+    // 全选框混合态：部分选中时 indeterminate，且不冒充全选
+    selectPage.checked = ids.length > 0 && ids.length === boxes().length;
+    selectPage.indeterminate = ids.length > 0 && ids.length < boxes().length;
+    const text = ids.length ? '本页已选 ' + ids.join('、') : '本页未选择';
+    // 状态文本未变化时不重写 role="status"，避免重复播报（见 FE-A11Y-002）
+    if (output.textContent !== text) output.textContent = text;
   }
   body.onchange = ({ target }) => {
     if (target.checked) selected.add(target.value);
@@ -132,8 +145,20 @@ function mountSelection(table, output) {
   header.querySelector('button').onclick = () => {
     const asc = header.getAttribute('aria-sort') === 'descending';
     const rows = [...body.rows];
-    rows.sort((a, b) => a.cells[1].textContent.localeCompare(b.cells[1].textContent));
+    // ID 排序须用业务比较器：localeCompare 默认会把 A2 排在 A17 之后，
+    // 含数字的标识至少启用 numeric 排序，真实规则以业务定义为准
+    rows.sort((a, b) =>
+      a.cells[1].textContent.localeCompare(b.cells[1].textContent, undefined, {
+        numeric: true
+      })
+    );
+    // 程序化重排前记录焦点所在行，移动节点后恢复，避免焦点丢失
+    const focusedValue =
+      document.activeElement instanceof HTMLInputElement ? document.activeElement.value : null;
     body.append(...(asc ? rows : rows.reverse()));
+    if (focusedValue !== null) {
+      body.querySelector(`input[value="${focusedValue}"]`)?.focus();
+    }
     header.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
     sync();
   };

@@ -72,7 +72,7 @@ keywords:
 
 遇到 `401`，先按认证挑战与业务契约决定能否续期。允许续期时，同一会话的并发失败共享一次进行中的刷新，给刷新设置截止时间，刷新接口本身不得进入同一重试流程。失败时结束所有等待，集中引导登录。续期成功只对仍属原会话、契约允许且尚未重放的请求进行有界恢复。
 
-`403` 表示服务端理解但拒绝履行。给出可行的返回路径或经确认的申请入口，禁止用相同凭据不停重试。切换账号、角色范围或租户时立即撤销旧会话的显示和重放资格，刷新结果本身也要重新核对会话。敏感页面按安全策略撤下已无权展示的内容。
+`403` 表示服务端理解但拒绝履行。给出可行的返回路径或经确认的申请入口，禁止用相同凭据不停重试。例外：契约明确标识为 CSRF 令牌过期、step-up 重新认证等情形时，按契约走重新认证/刷新令牌流程，而不是当作最终拒绝；无明确标识时不得自行猜测。切换账号、角色范围或租户时立即撤销旧会话的显示和重放资格，刷新结果本身也要重新核对会话。敏感页面按安全策略撤下已无权展示的内容。
 
 不得把网络断开、跨域阻断或隐藏资源存在性的 `404` 一律当作登录失效。写操作转 `FE-API-002` 核对结果，不能在换号后代替前一用户重发。
 
@@ -85,10 +85,19 @@ keywords:
 下例只做恢复分流。每次登录或切换授权范围都会创建新的会话对象。调用方在共享刷新完成和最终提交结果前再核对一次对象身份。
 
 ```ts
-function recovery(status: number, sameSession: boolean, canRenew: boolean, replayed: boolean) {
+// canRenew 必须由 WWW-Authenticate 挑战与业务契约共同判定，不得只凭状态码猜测
+// operation 区分读/写：写操作默认不自动重放，续期后按 FE-API-002 核对结果再决定
+function recovery(
+  status: number,
+  sameSession: boolean,
+  canRenew: boolean,
+  replayed: boolean,
+  operation: 'read' | 'write'
+) {
   if (!sameSession) return 'discard';
   if (status === 403) return 'denied';
   if (status !== 401) return 'other';
+  if (operation === 'write') return canRenew ? 'renew-then-reconcile' : 'sign-in';
   return canRenew && !replayed ? 'join-refresh' : 'sign-in';
 }
 ```

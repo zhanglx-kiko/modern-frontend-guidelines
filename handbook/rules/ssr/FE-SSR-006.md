@@ -74,22 +74,36 @@ keywords:
 
 在 Next.js 16 App Router 服务端页面中，等待 `params` 和 `searchParams` 后再取值。明确单值、重复值、空串和越界时的处理。将解析后的目标同时用于查询、页码和选中状态，不能用路由参数代替资源授权。
 
-慢路由可在相应段提供 `loading.tsx`。把返回入口留在共享布局。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。
+慢路由可在相应段提供 `loading.tsx`：同段 `layout.tsx` 在 loading 边界之外、等待期间保持可见，嵌套段的 layout 在边界之内、会随等待被替换；把返回入口留在共享布局（边界外）才能在等待期间可用。等待新目标时不要把旧记录的操作按钮当作新记录的操作。针对失败提供重试或返回，和正常空结果分开处理。
 
 ## 原因与典型错误后果
 
-生成代码常把旧版同步读法带到新工程，或假定 `searchParams` 一定含有 `.get()`。另一个常见问题是接受 `parseInt('2x')`，造成界面页码与服务端过滤条件不一致。
+生成代码常把旧版同步读法带到新工程，或假定服务端 `searchParams` 含有 `.get()`——服务端解析结果是普通对象（重复项为数组），只有客户端 `useSearchParams()` 返回的 `URLSearchParams` 才有 `.get()`，两者类型不要混用。另一个常见问题是接受 `parseInt('2x')`，造成界面页码与服务端过滤条件不一致。
 
 ## 正例
 
-此界面约定页码只能出现一次，范围为 1 到 9999，缺省值为 1。`Orders` 在服务端依当前会话查询。
+此界面约定页码只能出现一次，范围为 1 到 9999，缺省值为 1。`Orders` 在服务端依当前会话查询。非法参数的响应状态策略由产品约定并保持一致：本例返回普通段落（HTTP 200）提示并给返回入口；若产品约定非法目标应为 404，则改用 `notFound()`，不要同一站点两种口径混用。
 
 ```tsx
 import Orders from './orders';
 
 type Query = Record<string, string | string[] | undefined>;
 
-export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
+export default async function Page({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Query>;
+}) {
+  const { id } = await params; // 路由段参数同样是 Promise，等待后校验再查询
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+    return (
+      <p>
+        目标无效，<a href="/orders">返回列表</a>
+      </p>
+    );
+  }
   const { page = '1' } = await searchParams;
   if (typeof page !== 'string' || !/^[1-9][0-9]{0,3}$/.test(page)) {
     return (
@@ -98,7 +112,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       </p>
     );
   }
-  return <Orders page={Number(page)} />;
+  return <Orders id={id} page={Number(page)} />;
 }
 ```
 

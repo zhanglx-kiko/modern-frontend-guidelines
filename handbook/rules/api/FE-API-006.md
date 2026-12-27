@@ -80,18 +80,28 @@ keywords:
 
 ## 正例
 
-下例只处理已校验类型、状态枚举和任务归属的回执，`ids` 为本次不重复的项标识。重复回执一律转人工或服务端核对。
+下例只处理已校验类型、状态枚举和任务归属的回执（`status` 枚举校验在调用前完成，函数内不再重复校验，接入时须保证该前置成立）。`operationIds` 为本次不重复的操作标识（同一实体多次出现时每项独立标识，禁止传实体 ID 导致 Map 塌缩）。重复回执一律转人工或服务端核对；无关标识标记契约异常并保留其余对账结果，不整批丢弃。
 
 ```js
-function reconcile(ids, receipts) {
-  const result = new Map(ids.map((id) => [id, 'unknown']));
+function reconcile(operationIds, receipts) {
+  const result = new Map(operationIds.map((id) => [id, 'unknown']));
   const seen = new Set();
+  const contractAnomalies = [];
   for (const { id, status } of receipts) {
-    if (!result.has(id)) throw new Error('回执包含本批次之外的记录，请核对任务');
+    if (!result.has(id)) {
+      // 无关标识：标记契约异常并保留其余对账结果，已确认成功项仍可呈现
+      contractAnomalies.push(id);
+      continue;
+    }
     result.set(id, seen.has(id) ? 'unknown' : status);
     seen.add(id);
   }
-  return result;
+  // 汇总对账：各项计数之和必须等于原提交数
+  const counts = {};
+  for (const status of result.values()) counts[status] = (counts[status] ?? 0) + 1;
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致');
+  return { result, counts, contractAnomalies };
 }
 ```
 

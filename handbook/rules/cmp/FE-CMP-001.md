@@ -89,14 +89,14 @@ keywords:
 ## 正文规定
 
 1. **坚持单一权威状态源（Single Source of Truth）**：组件或状态模块只应存储**最小化、彼此正交的规范源状态**（例如原始列表 `items`、检索词 `query`、筛选等级 `level`、当前选中标识 `selectedId`）。
-2. **凡可由现有状态或外部输入计算得到的数据，必须实时派生，禁止维护冗余副本状态**：
-   - 筛选后的列表（`filteredItems`）、命中条数（`matchedCount`）、汇总金额（`totalPrice`）、是否全选（`isAllSelected`）、表单是否可提交（`canSubmit`）以及由 `selectedId` 对应的当前条目对象（`selectedItem`），均必须由源状态实时派生；
+2. **凡可由现有状态或外部输入计算得到的数据，必须在读取时派生、不维护冗余副本状态**（Vue/Angular `computed` 为惰性求值，读取时才重算，不要理解成立即重算）：
+   - 筛选后的列表（`filteredItems`）、命中条数（`matchedCount`）、汇总金额（`totalPrice`）、是否全选（`isAllSelected`）、表单是否可提交（`canSubmit`）以及由 `selectedId` 对应的当前条目对象（`selectedItem`），均必须由源状态派生；
    - **禁止**把同一业务对象同时存放在列表数组与 `selectedItem` 两个独立可变状态中，也**禁止**利用 `useEffect`、`watch`、`effect()` 或 `$effect` 监听源状态变化后再手动 `setState` 同步一份派生副本。
 3. **跨框架统一映射落地**：
    - **React 19**：在组件渲染体中直接计算（仅在实测存在高计算开销时以 `useMemo` 纯记忆化），对应专项条款见 `FE-REACT-003`；
    - **Vue 3.5+**：使用纯净无副作用的 `computed()`，对应专项条款见 `FE-VUE-001`；
    - **Angular 22**：使用惰性记忆化的 `computed()` Signal，对应专项条款见 `FE-ANG-001`；
-   - **Svelte 5**：使用纯声明式 `$derived` / `$derived.by`，对应专项条款见 `FE-SVELTE-001`；
+   - **Svelte 5**：使用纯声明式 `$derived` / `$derived.by`，对应专项条款见 `FE-SVELTE-001`；`$derived` 可被临时覆写的写法不属于本条推荐路径，覆写即重新引入副本同步问题；
    - **原生 TypeScript / 通用 Store**：通过纯选择器函数（selector）按需从权威状态快照派生视图模型。
 
 **先确认派生所需的数据是否齐全。** 本地拥有全部订单时可由筛选结果求条数。服务端只返回当前页时，`rows.length` 只能表示本页条数。查询总数、权限判定和结算价等要保留权威结果及其适用条件，不能从局部数据猜测。
@@ -151,6 +151,8 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
     );
   });
 
+  // 选中详情从全量 rules 派生：被筛选掉后详情仍保留，是否保留由产品定义；
+  // 若产品要求筛掉即清空本页目标，按 FE-CMP-003 的口径在筛选变化时清 selectedRuleId
   const selectedRule =
     state.selectedRuleId === null
       ? null

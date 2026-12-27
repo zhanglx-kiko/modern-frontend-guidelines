@@ -34,7 +34,7 @@ sources:
     basis: 'Vue 3.5+ 官方 Computed Properties 指南明确规定 computed getter 必须纯净无副作用，不得在其中发起异步请求、操作 DOM 或修改其他响应式状态，也不应原地修改依赖数组。'
     boundary: '本条属于 Vue 响应式系统与单文件组件设计契约，不冒充 ECMAScript 语言标准。'
   - key: vue-style-guide
-    basis: Vue 以四级优先级组织风格建议，允许团队按具体场景取舍。
+    basis: Vue 风格指南以四级优先级组织建议，其中单向数据流属最高优先级（Essential）类别；本条只借其优先级分级说明取舍顺序。
     boundary: 不把风格等级映射为运行时约束。当前契约以下列 Props 与组件模型文档为准。
   - key: vue-props-guide
     basis: Props 单向下行，子级仍可能通过共享引用修改对象内部字段。
@@ -92,7 +92,7 @@ verification:
     - '核对可写 computed（含 get/set）是否仅修改其明确归属的源状态，不存在跨模块隐蔽联动写入'
 exceptions:
   allowed: true
-  summary: '允许使用带显式 set 的可写 computed 代理归属明确的本地/模型状态，以及使用 Vue 3.5+ defineModel() 简化标准受控双向绑定，但不得借此绕过单向所有权。'
+  summary: '允许使用带显式 set 的可写 computed 代理归属明确的本地/模型状态，以及使用 defineModel()（Vue 3.4+ 可用，本章样板以 3.5.x 为准）简化标准受控双向绑定，但不得借此绕过单向所有权。'
   conditions:
     - '表单输入类封装组件可使用 defineModel<T>()，其编译产物仍为只读 prop 搭配 update:modelValue 事件，属于合规单向契约语法糖'
     - '子组件需要编辑父级传入的草稿对象时，须先在本地建立显式副本（或按字段拆分局部 ref），提交时通过 emit 回传新对象，而非直接修改 props 嵌套引用'
@@ -240,7 +240,7 @@ function clearFilterBroken(): void {
 ## 例外与不适用条件
 
 - **可写计算属性（Writable Computed）**：在需要将一个受控模型值拆分为格式化视图与反序列化写入时（例如逗号分隔标签输入），允许使用 `computed({ get, set })`，但 `get` 仍须保持纯函数，`set` 仅允许通过 `emit` 或明确归属的状态源更新。
-- **`defineModel()` 宏**：在 Vue 3.5+ 中使用 `defineModel()` 声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、`update:*` 事件上行的协议。
+- **`defineModel()` 宏**：`defineModel()` 自 Vue 3.4+ 可用（本章样板以 3.5.x 为准），使用它 声明受控双向绑定不属于违反单向数据流，因为底层依然遵循 `props` 下行、`update:*` 事件上行的协议。
 - **性能敏感的本地临时集合**：在 `computed` 内部新创建的局部 `Map`/`Set`/数组上做组装操作属于局部纯计算，不受禁止原地变更的限制。
 
 ## 检查方式与覆盖边界

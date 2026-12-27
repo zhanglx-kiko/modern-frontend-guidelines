@@ -1,8 +1,8 @@
 ---
 id: FE-PERF-003
-titleZh: 事件监听器、定时器、Observer 与在途请求必须在卸载或作用域结束时对称释放
+titleZh: 长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放
 titleEn: Symmetrically dispose event listeners, timers, observers, and in-flight requests on unmount or scope exit
-summaryEn: Require every global or cross-node event listener, timer, Web Observer, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks.
+summaryEn: Require every long-lived event listener, timer, Web Observer, object URL, long-lived subscription, and in-flight request to have an idempotent teardown path (such as AbortController or explicit cleanup) when a component unmounts or scope exits, preventing memory leaks and zombie callbacks. Short-lived local timers that cannot outlive their scope are out of scope.
 level: 强制
 chapter: '14'
 domain: PERF
@@ -49,6 +49,7 @@ verification:
     - '核查所有 setInterval、长延时 setTimeout、requestAnimationFrame、ResizeObserver、IntersectionObserver、MutationObserver 及 WebSocket/EventSource 是否存在明确且幂等的清理逻辑'
     - '核查组件卸载或控制器 dispose() 时是否中止在途 fetch 请求，并阻断迟到回调继续修改已销毁状态或已脱离文档树的 DOM'
     - '核查重复挂载或往返切换路由（含开发期严格模式二次执行）不会叠加产生多份重复监听器与重复轮询定时器'
+    - '核查对象 URL 是否指定了最后一个消费者，预览替换/清空/销毁时在解除引用后才 revokeObjectURL'
 exceptions:
   allowed: true
   summary: '仅当资源明确与应用整个文档生命周期完全一致且具备防重复注册幂等保护时，可随页面整体卸载交由宿主回收。'
@@ -87,10 +88,10 @@ keywords:
 凡注册在长生命周期宿主对象（如 `window`、`document`、全局事件总线、定时调度器或网络层）上的资源，**在组件卸载、面板关闭、路由离开或控制器作用域结束时必须对称释放**：
 
 1. **事件监听器对称解绑**：
-   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；
+   - 在 `window`、`document` 或共享 `EventTarget` 上调用 `addEventListener` 时，优先传入共享 `AbortController` 的 `{ signal }` 选项以便一次性集中解绑，或保留稳定函数引用并在清理阶段调用参数一致的 `removeEventListener`；注意旧引擎可能忽略 `signal` 选项而静默失效，基线未覆盖时须先探测（见 `FE-PERF-001`）或用 `removeEventListener` 兜底；
    - 严禁向长生命周期目标注册无法解绑的内联匿名监听器。
 2. **定时器与动画帧显式取消**：
-   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；
+   - 所有 `setInterval`、跨视图存活的 `setTimeout` 与 `requestAnimationFrame` 必须保存句柄（短命局部定时器——作用域结束前必然触发且不持有跨视图引用——不在本条范围）并在销毁时调用 `clearInterval`、`clearTimeout`、`cancelAnimationFrame`；
    - 递归式 `setTimeout` 或帧循环在回调入口必须检查销毁/中止标记，防止清理调用后再次续排下一次任务。
 3. **Observer 与长连接彻底断开**：
    - `ResizeObserver`、`IntersectionObserver`、`MutationObserver` 与 `PerformanceObserver` 在销毁时必须调用 `disconnect()`；
@@ -122,6 +123,7 @@ export interface LiveMonitorOptions {
   pollIntervalMs: number;
   onResize: (width: number) => void;
   onData: (payload: unknown) => void;
+  onError: (error: unknown) => void;
 }
 
 /**
@@ -132,17 +134,23 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
   const { signal } = lifecycle;
   let disposed = false;
 
+  // 请求代次守卫（FE-ASYNC-001）：轮询重叠时只允许最新一轮写回，旧响应不得覆盖新数据
+  let generation = 0;
   const refresh = async (): Promise<void> => {
     if (signal.aborted) return;
+    const mine = ++generation;
     try {
       const response = await fetch(options.endpoint, { signal });
-      if (!response.ok || signal.aborted) return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload: unknown = await response.json();
-      if (!signal.aborted) {
+      if (!signal.aborted && mine === generation) {
         options.onData(payload);
       }
-    } catch {
-      if (signal.aborted) return;
+    } catch (error) {
+      // 非中止错误必须有出口，禁止吞掉后让界面停在旧数据且无提示
+      if (!signal.aborted && mine === generation) {
+        options.onError(error);
+      }
     }
   };
 

@@ -101,7 +101,7 @@ keywords:
 
 ## 正例
 
-下面的守卫只管理请求代次和界面状态。传入的 `fetcher` 若读取普通 JSON，须按 `FE-API-002` 在请求层设置覆盖等头和读体的截止时间，并转发守卫传入的取消信号。即便目标不变也应能超时退出，再次调用 `load` 可重试。
+下面的守卫只管理请求代次和界面状态。传入的 `fetcher` 若读取普通 JSON，须按 `FE-API-001` 在请求层设置覆盖等头和读体的截止时间（总截止做法另见 FE-API-002），并转发守卫传入的取消信号。即便目标不变也应能超时退出，再次调用 `load` 可重试。加载期间保留的旧 `data` 须配合 `loading` 呈现遮蔽/标注，或以 `dataToken` 标明其代次，界面不得把旧结果当当前结果展示。
 
 ```ts
 export class LatestDetailGuard<T> {
@@ -109,6 +109,7 @@ export class LatestDetailGuard<T> {
   private controller: AbortController | null = null;
   public loading = false;
   public data: T | null = null;
+  public dataToken = 0; // data 所属代次，界面据此判断旧数据是否仍属当前查询
   public error: string | null = null;
 
   public async load(fetcher: (signal: AbortSignal) => Promise<T>): Promise<void> {
@@ -125,6 +126,7 @@ export class LatestDetailGuard<T> {
       const nextData = await fetcher(controller.signal);
       if (token !== this.activeToken) return;
       this.data = nextData;
+      this.dataToken = token;
       this.error = null;
     } catch (err) {
       if (token !== this.activeToken) return;
@@ -144,6 +146,7 @@ export class LatestDetailGuard<T> {
     this.controller = null;
     this.loading = false;
     this.data = null;
+    this.dataToken = this.activeToken;
     this.error = null;
   }
 }
@@ -185,6 +188,6 @@ export class UnsafeDetailLoader<T> {
 
 先查 A，再查 B，最后再查 A。让最早的 A 在最后一次 A 解析期间失败，再交换成迟到成功。新 A 的加载指示须保持到它自己结束，列表和总数只能来自新 A。
 
-- **确定性单元测试（`unit`）**：`tests/unit/async-controller.test.ts` 直接测试生产控制器 `examples/rule-explorer/src/controller.ts`，使用可控 Promise 构造无法取消/取消过晚条件下的全部 6 个场景（A 先发 B 后发 B 先成 A 后成、A 随后失败、A 先结束不关 B 加载态、清空后 A 迟到、失败保留上下文并重试、A-B-A 连续切换）。
+- **确定性单元测试（`unit`）**：`tests/unit/async-controller.test.ts` 直接测试生产控制器 `examples/rule-explorer/src/controller.ts`，使用可控 Promise 构造无法取消/取消过晚条件下与正文 1–6 逐项对应的场景（1 过期成功不覆盖、2 过期失败不覆盖新成功、3 过期收尾不关新加载态、4 清空后不回填、5 A-B-A 代次区分、6 仅取消不守卫仍须拦截）。
 - **真实浏览器测试（`browser`）**：`tests/e2e/rule-explorer.async.spec.ts` 通过 Playwright 网络拦截显式控制请求到达与放行顺序，在真实 Chromium 中验证最终展示内容、加载态与清空态。
 - **人工评审边界（`manual`）**：静态工具无法自动识别某次异步请求是否属于单视图最新结果语义，需在评审时核对并发业务语义与所有状态写回点。

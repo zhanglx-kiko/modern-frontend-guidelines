@@ -46,7 +46,7 @@ exceptions:
   summary: 排障时允许定向选择。
   conditions:
     - 若交付条件明确只要求该子集，仍须说明范围，不推断其他浏览器和环境
-  approvalAndVerification: 比对候选、实际产物、执行范围及首轮失败处置。
+  approvalAndVerification: 例外须经评审确认证据绑定方式，候选与产物标识随交付记录留存。
 relatedRules:
   - FE-GATE-001
   - FE-GATE-002

@@ -84,12 +84,28 @@ keywords:
 此接口约定缺少 `next` 或其值为 `null` 时结束，否则为非空令牌。输入已按 `FE-API-001` 解析。明确传递允许的查询字段可以避免把旧位置混回去。
 
 ```ts
-type Filter = { state: 'open' | 'paid'; order: 'newest' | 'oldest' };
-function firstPage({ state, order }: Filter) {
-  return { state, order };
+// 筛选、排序、页大小与可见范围共同组成一次查询；本例无可见范围维度时须注明，
+// 有则一并入 Filter。改页大小能否沿用游标按契约决定（见例外），默认视为新查询。
+type Filter = {
+  state: 'open' | 'paid';
+  order: 'newest' | 'oldest';
+  pageSize: number;
+};
+function firstPage({ state, order, pageSize }: Filter) {
+  return { state, order, pageSize };
 }
+const seenCursors = new Set<string>();
 function continuePage(query: Filter, page: { next?: string | null }) {
   if (page.next == null) return null;
+  // 空串/空白令牌不是有效游标，按契约异常处理，不得原样传回
+  if (page.next.trim().length === 0) {
+    throw new Error('分页令牌为空，响应不符合契约');
+  }
+  // 重复令牌停载并报告异常，防止自动加载死循环（调用层若已负责，须在此注明）
+  if (seenCursors.has(page.next)) {
+    throw new Error('分页令牌重复，已停止自动加载');
+  }
+  seenCursors.add(page.next);
   return { ...firstPage(query), cursor: page.next };
 }
 ```

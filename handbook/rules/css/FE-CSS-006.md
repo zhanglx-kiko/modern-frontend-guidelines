@@ -28,7 +28,7 @@ sources:
     basis: 媒体特性可以查询偏好的配色和减少动态效果的要求。
     boundary: 偏好查询不自动完成主题设计。
   - key: w3c-wcag22
-    basis: 1.4.1 和 2.4.7 分别约束只靠颜色表达信息和可见焦点。
+    basis: 本条仅引用 1.4.1（不只靠颜色表达信息）与 2.4.7（可见焦点），非文本对比另按 1.4.11 核对；登记表 section 中其余准则不构成本条依据。
     boundary: 这些要求不限定品牌颜色和动画时长。
 verification:
   methods:
@@ -82,6 +82,8 @@ keywords:
 .toggle {
   color: var(--color-text-primary);
   background: var(--color-surface);
+  /* 预置与选中态同宽边框，切换只改样式/颜色，避免布局位移 */
+  border: 4px solid transparent;
 }
 .toggle:enabled:hover {
   text-decoration: underline;
@@ -95,7 +97,11 @@ keywords:
   border-width: 4px;
 }
 .toggle:disabled {
+  /* 禁用态同时给文字与背景区别，不只改边框样式或透明度 */
+  color: var(--color-text-disabled);
+  background: var(--color-surface-disabled);
   border-style: dashed;
+  cursor: not-allowed;
 }
 @media (prefers-reduced-motion: no-preference) {
   .toggle {

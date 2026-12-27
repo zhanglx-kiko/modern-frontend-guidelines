@@ -38,7 +38,7 @@ sources:
     basis: 'Nuxt 4 数据获取文档说明通用渲染须依赖服务端序列化 Payload 保持服务端首屏与客户端首次水合数据一致，避免两端产出分叉。'
     boundary: '用于佐证 SSR Payload 与客户端首屏水合一致性的跨框架要求；Nuxt 专属组合式 API 规范另见 FE-SSR-003。'
   - key: lx-engineering-policy
-    basis: '凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线。'
+    basis: '凌霄版将“零跨请求模块态串号”与“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。'
     boundary: '适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。'
 verification:
   methods:
@@ -49,7 +49,7 @@ verification:
   fixtures: []
   tests: []
   manualReviewPoints:
-    - '核对所有在服务端执行的模块（含工具模块、状态 Store、API 客户端封装）顶层是否定义可变 let 变量、单例 Store 或按用户键入的无隔离缓存'
+    - '核对所有在服务端执行的模块（含工具模块、状态 Store、API 客户端封装）顶层是否定义可变 let 变量、单例 Store 或无隔离缓存；公共缓存须逐项核对上限、TTL 与键不含用户维度'
     - '核对组件首屏同步渲染路径中是否直接调用 Date.now()、Math.random() 或未显式固定 locale 与 timeZone 的日期/数字格式化方法'
     - '核对首屏渲染分支是否以 typeof window !== undefined、window.innerWidth 或 localStorage 读取直接改变初始 DOM 结构或文本，导致水合错配'
     - '核对开发态与生产预发环境控制台是否出现任何 Hydration mismatch 警告，且并发模拟两个不同身份账号同时请求同一 SSR 路由时响应互不串扰'
@@ -58,6 +58,7 @@ exceptions:
   summary: '允许在服务端模块顶层缓存与用户完全无关的只读静态配置或带显式上限与 TTL 的公共无用户态缓存；禁止任何形式的用户态或请求态共享可变全局变量。'
   conditions:
     - '与所有用户完全一致的只读常量（如编译期静态词典、固定只读正则、公共连接池实例）允许驻留在模块顶层'
+    - '公共无用户态缓存仅当同时满足三项才允许：有显式条目上限、有 TTL 过期、缓存键不含任何用户/租户/权限维度；任一不满足即按无隔离缓存禁止'
     - '确实依赖浏览器环境才能确定的视觉增强（如本机相对时间、本地存储主题、实时视口宽度）须在服务端输出确定性占位，待客户端挂载完成（effect/onMounted）后再渐进更新'
   approvalAndVerification: '任何服务端进程内公共缓存均须经安全与架构评审确认零用户维度数据混入，并通过并发多账号集成测试与真实浏览器无水合告警检查验证。'
 relatedRules:
@@ -87,7 +88,7 @@ keywords:
 1. **严禁在服务端模块顶层存放请求级或用户级可变状态**：
    - 在 Node.js 进程或复用 Isolate 的边缘运行时（Edge Worker）中，ES 模块顶层变量在同一实例处理的多个并发 HTTP 请求间共享；
    - **严禁**将当前登录用户、会话 Token、请求头、租户 ID、表单上下文或共享单例 Store 写入模块级 `let` 变量或全局对象；
-   - 任何随请求或用户变化的状态**必须**通过每请求新建的隔离实例（工厂函数、元框架请求级 `load`/上下文、或受控 `AsyncLocalStorage`）传递，并在请求结束时随作用域自动释放。
+   - 任何随请求或用户变化的状态**必须**通过每请求新建的隔离实例（工厂函数、元框架请求级 `load`/上下文、或受控 `AsyncLocalStorage`，仅在运行时支持 `node:async_hooks` 时可用，边缘运行时未必支持，须先确认）传递，并在请求结束时随作用域自动释放。
 2. **保证 SSR 首屏 HTML 与客户端首次水合（Hydration）渲染输出完全一致**：
    - **禁止**在首屏同步渲染逻辑中直接依赖非确定性表达式，包括 `Math.random()`、`Date.now()`、未传入固定 `locale` 与 `timeZone` 的 `toLocaleString()` / `toLocaleDateString()`；
    - **禁止**在首屏同步渲染分支中依据 `typeof window !== 'undefined'`、`window.innerWidth`、`navigator.language` 或 `localStorage` 输出与服务端不一致的标签结构、文本内容或属性。
@@ -114,7 +115,7 @@ export interface RequestSession {
 
 export interface RequestScopedStore {
   readonly session: RequestSession;
-  readonly notices: string[];
+  readonly notices: readonly string[];
   addNotice: (message: string) => void;
 }
 

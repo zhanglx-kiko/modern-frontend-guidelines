@@ -46,6 +46,8 @@ exceptions:
     - 列表位置固定，没有插入、重排或删除，也没有行内编辑。
   approvalAndVerification: 评审时说明列表不变量，用插入行测试复核适用条件。
 relatedRules:
+  - FE-CMP-003
+  - FE-CMP-004
   - FE-CMP-001
   - FE-REACT-003
   - FE-UX-002
@@ -90,13 +92,22 @@ function Note({ sku }: { sku: string }) {
 }
 
 export function PriceNotes({ skus }: { skus: readonly string[] }) {
-  return skus.map((sku) => <Note key={sku} sku={sku} />);
+  // 列表容器语义由本组件提供（或注明由调用方提供），不要只返回裸数组
+  return (
+    <ul>
+      {skus.map((sku) => (
+        <li key={sku}>
+          <Note sku={sku} />
+        </li>
+      ))}
+    </ul>
+  );
 }
 ```
 
 ## 反例
 
-相同的行组件按下标复用。向首行之前插入新商品后，旧备注仍留在第一个位置。
+相同的行组件按下标复用（`Note` 定义承接正例）。向首行之前插入新商品后，旧备注仍留在第一个位置。
 
 ```tsx
 function PriceNotes({ skus }: { skus: readonly string[] }) {
@@ -110,4 +121,4 @@ function PriceNotes({ skus }: { skus: readonly string[] }) {
 
 ## 检查方式与覆盖边界
 
-在 A 行输入“待核价”，在其前插入 B，再倒序。检查 A 仍显示这句话，B 为空。改变父组件的无关设置，核对输入节点没有被替换。再过滤掉 A 后恢复，按业务事先约定判断应清空还是找回。这些操作需在业务组件验证。
+在 A 行输入“待核价”，在其前插入 B，再倒序。检查 A 仍显示这句话，B 为空。改变父组件的无关设置，核对输入节点没有被替换。再过滤掉 A 后恢复，按业务事先约定判断应清空还是找回（草稿上提与版本化处理见 `FE-CMP-004`，列表身份口径见 `FE-CMP-003`）。这些操作需在业务组件验证。`react/jsx-key`、`react/no-array-index-key` 类 lint 可静态拦截一部分无键/下标键，但本仓尚未为本条登记 checker 与成对夹具，故覆盖仍如实标 manual-only，登记后改 partial。

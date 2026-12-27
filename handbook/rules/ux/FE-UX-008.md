@@ -89,18 +89,29 @@ keywords:
 
 ## 正例
 
-以下示例只决定只读列表的状态提示。按 `FE-API-003` 验证响应后，`next` 为非空续查令牌，结束时为 `null` 或缺省。`firstPage` 表示本次请求从查询起点开始。仅当首个请求已到末尾且没有记录，才据此判断整个查询无结果。实际恢复按钮由页面权限与错误分类决定。
+以下示例只决定只读列表的状态提示。`next` 是适配后契约：AIP-158 原生以空 `next_page_token` 表示结束，经 FE-API-003 的适配层校验后，`next` 为非空续查令牌、结束时为 `null` 或缺省，正例不直接消费原生空串令牌。`firstPage` 表示本次请求从查询起点开始。仅当首个请求已到末尾且没有记录，才据此判断整个查询无结果。实际恢复按钮由页面权限与错误分类决定。
+
+```html
+<p role="status" id="list-status"></p>
+<button type="button" id="list-retry" hidden>重试查询</button>
+```
 
 ```js
 function describeList(state) {
   if (state.kind === 'idle') return '请选择账期';
   if (state.kind === 'loading') return '正在查询账单…';
   if (state.kind === 'error') return state.publicMessage;
-  if (state.kind !== 'loaded') throw new Error('未知的列表状态');
+  if (state.kind !== 'loaded') return '状态暂时无法确认，请重试'; // 未知状态降级提示并上报，不抛错崩溃渲染
   if (state.rows.length) return '本页显示 ' + state.rows.length + ' 笔';
   if (state.next != null) return '本页暂无账单，可继续加载';
   if (!state.firstPage) return '本页没有更多账单';
   return state.filtered ? '当前条件没有匹配的账单' : '本账期还没有账单';
+}
+
+// 最小挂载：文案进 role="status" 状态区，失败时同时给出恢复动作
+function renderListStatus(output, retryButton, state) {
+  output.textContent = describeList(state);
+  retryButton.hidden = state.kind !== 'error';
 }
 ```
 
