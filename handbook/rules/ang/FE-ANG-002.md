@@ -39,7 +39,7 @@ sources:
     basis: 'Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript >=6.0.0 <6.1.0 与 RxJS ^6.5.3 || ^7.4.0。'
     boundary: '本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。'
   - key: lx-engineering-policy
-    basis: '凌霄版要求开启模板严格类型检查（strictTemplates: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。'
+    basis: '凌霄版要求优先 inject() 声明依赖、开启模板严格类型检查（strictTemplates: true 与 strictInjectionParameters: true），并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先与 strictTemplates/strictInjectionParameters 强制开启为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。'
     boundary: '适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。'
 verification:
   methods:
@@ -56,7 +56,7 @@ verification:
     - '核对所有手动 .subscribe() 是否绑定 takeUntilDestroyed()（或在非注入上下文中显式传入 this.destroyRef），且无未释放的长生命周期订阅'
     - '核对 DOM 事件监听、ResizeObserver、setInterval 及第三方实例是否通过 inject(DestroyRef).onDestroy(...) 对称释放'
     - '核对 tsconfig.json 的 angularCompilerOptions 是否显式开启 strictTemplates: true 与 strictInjectionParameters: true，未降级关闭'
-    - '核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0）'
+    - '核对 Angular 22.x 工程的 package.json engines 与开发依赖是否符合官方兼容矩阵（Node ^22.22.3 || ^24.15.0 || ^26.0.0，TypeScript >=6.0.0 <6.1.0，RxJS ^6.5.3 || ^7.4.0）'
 exceptions:
   allowed: true
   summary: '单次发出后立即 complete 的有限流（如 HttpClient 单次请求）虽不会永久泄漏内存，但在路由切换或表单重复触发导致过期回调风险时仍应取消订阅。'
@@ -92,9 +92,9 @@ keywords:
    - 确需手动调用 `.subscribe()` 时，**必须**通过 `@angular/core/rxjs-interop` 的 `takeUntilDestroyed()` 绑定组件/指令/服务销毁周期；
    - **严格区分注入上下文**：在字段初始化器或 `constructor` 等注入上下文内可直接调用无参 `takeUntilDestroyed()`；若在 `ngOnInit`、事件回调或异步回调等**非注入上下文**中订阅，**必须**预先在类字段中通过 `private readonly destroyRef = inject(DestroyRef)` 获取句柄，并显式传入 `takeUntilDestroyed(this.destroyRef)`；
    - 对于非 RxJS 资源（`ResizeObserver`、原生 `addEventListener`、`setInterval`、第三方实例），必须通过 `this.destroyRef.onDestroy(() => { ... })` 注册对称清理函数（协同遵守 `FE-PERF-003`）。
-2. **优先使用 `inject()` 声明依赖**：在组件、指令、守卫与服务中优先通过 `inject()` 函数在注入上下文中获取依赖，保持泛型类型完整推导并减少继承链构造器样板。
-3. **强制开启严格模板类型检查**：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。
-4. **遵守 Angular 22.x 官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0` 与 TypeScript `>=6.0.0 <6.1.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。
+2. **优先使用 `inject()` 声明依赖**（LX 工程约定，见来源边界）：在组件、指令、守卫与服务中优先通过 `inject()` 函数在注入上下文中获取依赖，保持泛型类型完整推导并减少继承链构造器样板。
+3. **强制开启严格模板类型检查**（LX 工程约定，见来源边界）：`tsconfig.json` 中的 `angularCompilerOptions` 必须开启 `strictTemplates: true` 与 `strictInjectionParameters: true`（同时配合 TypeScript `strict: true`），禁止为了迁就旧模板报错而关闭严格模板检查。`strictInputAccessModifiers` 为可选加严，不在本条强制范围内，示例中出现时须注明可选。
+4. **遵守 Angular 22.x 官方工具链兼容矩阵**：采用 Angular `22.x` 的工程必须将运行环境与编译器版本锁定在官方支持范围内——Node.js `^22.22.3 || ^24.15.0 || ^26.0.0`、TypeScript `>=6.0.0 <6.1.0` 与 RxJS `^6.5.3 || ^7.4.0`，避免因不兼容编译器版本导致隐蔽元数据生成或增量编译错误。矩阵数值以来源登记的官方 Version compatibility 页为准，升级主版本时重新核对，不得照搬到其他主版本。
 5. **按资源实际寿命选作用域**。页面离开就应停止的工作要绑定该组件的 `DestroyRef`。根服务自身的销毁时机通常晚于页面退出。对只允许一个实例的轮询，还要在启动入口检查已有订阅，按业务需要允许提前停止。
 
 ## 原因与典型错误后果
@@ -175,7 +175,7 @@ export class MetricsTickerComponent {
 }
 ```
 
-配合 `tsconfig.json` 中的严格 Angular 编译基线：
+配合 `tsconfig.json` 中的严格 Angular 编译基线（其中 `strictInputAccessModifiers` 为可选加严，非本条强制项）：
 
 ```json
 {

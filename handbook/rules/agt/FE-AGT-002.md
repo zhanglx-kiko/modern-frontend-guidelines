@@ -23,7 +23,7 @@ scope:
     - 通过项目 AGENTS.md 与 Agent Skill 引导改动前环境核对（Step-0）
 sources:
   - key: agentskills-specification
-    basis: 'Agent Skills 开放规范通过结构化 SKILL.md 元数据与 references/ 渐进披露机制引导智能体按需读取真实工作区上下文，强调先读取目标环境事实而非凭预训练印象盲目套模板。'
+    basis: 'Agent Skills 开放规范只支撑 SKILL.md 元数据与 references/ 渐进披露的文件组织方式；Step-0 环境核对的强制要求是凌霄版工程治理决策（见下一来源），不由该规范背书。'
     boundary: 'Agent Skills 规范定义技能目录与渐进披露结构，不规定具体前端框架或样式方案；编码前强制核查包管理器、框架版本、既有组件与设计变量并禁止引入平行体系属于凌霄版治理要求。'
   - key: lx-engineering-policy
     basis: '凌霄版 AI 协同强制条款（Step-0 环境核对）：在动笔编写或修改前端代码前核实目标工程真实配置与设计系统，是防止错套技术栈、破坏锁文件与拼凑平行样式体系的首要防线。'
@@ -81,7 +81,7 @@ AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**�
    - 先读取目标根目录及子工程的 `package.json`、实际锁文件（`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` / `bun.lock`）以及 `engines` / `.nvmrc` / `packageManager`；
    - 严格沿用项目既定包管理器与脚本命令，**未经项目所有者明确批准不得新增第三方依赖、升级主版本或替换锁文件**。
 2. **核对框架主版本、编译配置与渲染边界**：
-   - 读取 `tsconfig*.json`、构建配置、Lint 配置与真实入口源码，明确项目所处框架及版本（如原生 TypeScript、React 19、Vue 3.5、Angular 22、Svelte 5、Next.js App Router、Nuxt 4、SvelteKit）、渲染模式（CSR / SSR / SSG）及浏览器基线；
+   - 读取 `tsconfig*.json`、构建配置、Lint 配置与真实入口源码，明确项目所处框架及版本（例如原生 TypeScript、React、Vue、Angular、Svelte、Next.js App Router、Nuxt、SvelteKit；具体版本一律以目标仓库锁定文件为准，此处不列版本号以免过期误导）、渲染模式（CSR / SSR / SSG）及浏览器基线；
    - 信息缺失时按保守兼容方式处理，禁止擅自假设目标环境为最高版本，亦不得在旧版或异构项目中套用不兼容的 API。
 3. **盘点并复用既有组件库、请求封装与设计变量**：
    - 改动 UI 或新增功能前，先检索仓库既有基础组件、表单控件、状态/API 封装与 CSS 自定义属性（design tokens）；
@@ -90,7 +90,7 @@ AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**�
 5. **守住工作区与指令文件边界**：
    - 优先阅读目标仓库的 `AGENTS.md` 与已配置的 Agent Skill 约束；改动前检查现有工作区差异，不覆盖或清理他人未提交代码。
 
-**未投用项目只维护当前基线。** 仅当用户明确确认尚未正式投用、原有数据可舍弃且无需支持旧版本时启用。未确认时遵守已有支持承诺。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。
+**未投用项目只维护当前基线（与 Step-0 分开的触发式约定）。** 启用前必须走确认流程：向项目所有者逐项确认尚未正式投用、原有数据可舍弃、无需支持旧版本，并记录确认结论；任一项未确认或答复含糊时不启用，遵守已有支持承诺与渐进演进（见 `FE-ARCH-002`）。误触发会删掉仍需保留的兼容与迁移路径，代价高，禁止凭“看起来还没上线”自行启用。正式投用、数据须保留或新增外部承诺时重新确认支持和保护范围。在确认前保护数据，不自行增加兼容。
 
 - 直接修订当前需求、契约、模型、配置、初始化定义和种子，允许破坏性调整。一次更新所有受控调用方。删除只为旧版保留的入口、接口、字段、别名、配置、协议与解析、探测、兼容分支、双读双写、桥接、回退及运行时补结构逻辑。
 - 删除跨版本升级、迁移、回填、补录、接管、转换、旧数据校正及恢复旧结构的脚本、参数、命令、依赖和入口。同步清理各端、数据库、SDK、生成代码、示例、测试、夹具、模拟数据、模板、部署、CI、质量检查、打包和交付物。删除旧样本与跨版专项验收，禁止用改名、注释、空壳、废弃标记、开关或归档保留旧实现。
@@ -124,7 +124,8 @@ AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，�
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm, 0.75rem);
-  padding: var(--space-md, 1rem);
+  padding: var(--space-md);
+  /* 不带硬编码回退值：token 缺失应暴露为问题，而不是被回退色掩盖 */
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);

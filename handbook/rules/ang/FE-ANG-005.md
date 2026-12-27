@@ -27,7 +27,7 @@ scope:
 sources:
   - key: angular-http-observable
     basis: HttpClient 的请求 Observable 在订阅时发出，解除订阅可中止在途操作。类型参数不验证响应。
-    boundary: 取消客户端等待不能证明服务端写操作未执行。
+    boundary: 取消客户端等待不能证明服务端写操作未执行。本条不使用 HttpClient 的 timeout 选项（其引入版本未在条文中交代、未在线核验），截止时间统一用 RxJS timeout() 操作符实现。
   - key: rx-switch-map
     basis: switchMap 收到新值后取消上一个内部订阅，只转发最新内部流。
     boundary: 仅适用于旧结果可丢弃的查询。
@@ -83,9 +83,16 @@ keywords:
 
 ## 正例
 
-字段放在组件注入上下文中。`parseRows` 对 `unknown` 做运行时校验，失败时抛错。`SearchState` 区分空闲、加载、失败和已加载，已加载的空数组表示没有匹配。
+字段放在组件注入上下文中（片段：imports 省略，`HttpClient`/`inject`/`signal`/`Subject` 与 RxJS 操作符按项目实际导入）。`parseRows` 对 `unknown` 做运行时校验，失败时抛错。`SearchState` 区分空闲、加载、失败和已加载，已加载的空数组表示没有匹配。`startWith(loading)` 使加载态在去抖等待期间即显示，这是本例的有意行为；若产品要求去抖后再显示加载，须把 `startWith` 移到延迟之后并同步检查方式。
 
 ```ts
+type SearchState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  | { kind: 'ready'; rows: readonly unknown[] };
+declare function parseRows(raw: unknown): readonly unknown[];
+
 private readonly http = inject(HttpClient);
 private readonly terms = new Subject<string>();
 readonly state = signal<SearchState>({ kind: 'idle' });
@@ -96,7 +103,9 @@ constructor() {
       const q = text.trim();
       if (!q) return of({ kind: 'idle' } as const);
       return timer(200).pipe(
-        switchMap(() => this.http.get<unknown>('/api/stock', { params: { q }, timeout: 8000 })),
+        switchMap(() =>
+          this.http.get<unknown>('/api/stock', { params: { q } }).pipe(timeout(8000))
+        ),
         map((raw) => ({ kind: 'ready', rows: parseRows(raw) } as const)),
         catchError(() => of({ kind: 'error' } as const)),
         startWith({ kind: 'loading' } as const)

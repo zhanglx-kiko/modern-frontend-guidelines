@@ -26,7 +26,7 @@ scope:
     - 订单明细中多行属于同一商品，允许重排、复制与服务端回填
 sources:
   - key: angular-for-track
-    basis: '@for 使用 track 对应数据与视图。当前 Angular 可在对象引用不变而跟踪字段改变时复用视图。'
+    basis: '@for 使用 track 对应数据与视图，track 表达式决定行身份。不要依赖改 track 字段来重建视图：对象引用不变而跟踪字段改变时的复用行为未在线核验原文，不作为本条断言。'
     boundary: 用稳定的行级标识和显式重置约定是应用设计。不要把 @for 的行为套到旧 *ngFor。
 verification:
   methods:
@@ -69,7 +69,7 @@ keywords:
 
 ## 原因与典型错误后果
 
-重复的键会使多行对应同一身份。按对象引用跟踪时，接口重新构造整批记录又可能导致整表重建。Angular 的 `@for` 还可能在对象引用不变时复用行视图，导致依赖构造器清空的校验错误残留。
+重复的键会使多行对应同一身份。按对象引用跟踪时，接口重新构造整批记录又可能导致整表重建。若指望改跟踪字段或构造器重跑来清空草稿，行视图被复用时校验错误与旧草稿可能残留，因此重置必须显式处理（见正例）。
 
 ## 正例
 
@@ -81,6 +81,21 @@ keywords:
 } @empty {
 <p>尚未添加明细</p>
 }
+```
+
+编辑器按输入身份显式重置草稿与校验，不靠 track 字段变化或构造器重跑：
+
+```ts
+// app-quantity 内部（片段）：line 身份变化时草稿回到新行值、校验清空
+readonly line = input.required<Line>();
+readonly draft = linkedSignal({
+  source: this.line,
+  computation: (line) => line.quantity
+});
+readonly error = linkedSignal({
+  source: this.line,
+  computation: () => null as string | null
+});
 ```
 
 ## 反例

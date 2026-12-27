@@ -112,6 +112,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   Injectable,
   input,
   linkedSignal,
@@ -150,8 +151,10 @@ export class RuleFilterStore {
   `
 })
 export class RuleBoardComponent {
+  private readonly store = inject(RuleFilterStore);
   public readonly rules = input.required<readonly RuleEntry[]>();
-  public readonly keyword = signal('');
+  // 只读视图来自 store，组件内不另维护公开可写 keyword；写入走 store.setKeyword()
+  public readonly keyword = this.store.keyword;
 
   // 合规一：纯 computed() 惰性派生，不原地修改输入数组，无外部副作用
   public readonly filteredRules = computed<readonly RuleEntry[]>(() => {
@@ -235,4 +238,4 @@ export class UnsafeRuleBoardComponent {
 ## 检查方式与覆盖边界
 
 - **当前校验状态（`manual-only`）**：`examples/angular/` 已运行独立 Angular 编译和 `angular-eslint`，其中的纯筛选和实际界面不等于本条正例的自动覆盖。单独验证选择第二行后刷新，若该行仍在，应保留选择。再删除该行，应选择首行，清空列表后为 `null`。
-- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，避免依赖 `allowSignalWrites` 兼容历史坏味道；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。
+- **下游工程补充手段与覆盖边界**：下游 Angular 22 工程应结合组件单元测试验证 `computed()` 纯度、`linkedSignal()` 重置行为与 `effect()` 调用次数，不得依赖旧版 `allowSignalWrites` 兼容选项（Angular 22 不应使用、可能已移除，未在线核验前不要按此选项写代码）；静态分析难以发现通过间接服务方法在 `effect()` 内部触发的跨模块信号写入，仍须依靠架构评审与单测兜底。

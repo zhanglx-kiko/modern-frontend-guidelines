@@ -123,7 +123,7 @@ AI 界面生成最常见的质量陷阱是“第一眼好看，上手即崩”�
 <form id="tasks">
   <label for="term">任务名称</label>
   <input id="term" type="search" />
-  <button type="submit">查询</button>
+  <button type="submit" id="submit">查询</button>
   <button type="button" id="reset" hidden>清空筛选</button>
   <button type="button" id="retry" hidden>重试查询</button>
 </form>
@@ -138,19 +138,27 @@ function mountSearch(search) {
   const reset = document.querySelector('#reset');
   const retry = document.querySelector('#retry');
   const notice = document.querySelector('#notice');
+  const submit = document.querySelector('#submit');
   const list = document.querySelector('#matches');
   const lifetime = new AbortController();
   const options = { signal: lifetime.signal };
   let generation = 0;
   let active;
 
+  let inFlightQuery = null;
   async function run() {
+    const query = input.value.trim();
+    // 在途锁（同意图防重）：同一查询在途时重复提交/双击直接忽略，只发一次；
+    // 查询词已变化则新意图取代旧请求（abort + 代次守卫），不被锁挡住。
+    // 代次守卫只防迟到写回，不防重复发送，故两者都要。
+    if (inFlightQuery === query) return;
+    inFlightQuery = query;
+    submit.setAttribute('aria-busy', 'true');
     const mine = ++generation;
     active?.abort();
     active = new AbortController();
-    const query = input.value.trim();
     if (reset === document.activeElement || retry === document.activeElement) input.focus();
-    reset.hidden = retry.hidden = true;
+    retry.hidden = true;
     list.replaceChildren();
     notice.textContent = '正在查询…';
     try {
@@ -169,8 +177,16 @@ function mountSearch(search) {
           : '暂无任务';
     } catch {
       if (mine !== generation) return;
+      // 可恢复的查询失败用 role="status" 礼貌播报并保留重试入口；
+      // 阻断性失败（如提交被拒且无恢复路径）才用 role="alert"，按紧急程度区分
       notice.textContent = '查询失败，已保留输入，请重试';
       retry.hidden = false;
+      reset.hidden = !query; // 失败态保留清空筛选的恢复路径，不藏 reset
+    } finally {
+      if (mine === generation) {
+        inFlightQuery = null;
+        submit.removeAttribute('aria-busy');
+      }
     }
   }
 
