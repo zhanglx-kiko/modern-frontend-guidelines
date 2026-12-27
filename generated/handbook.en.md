@@ -55,7 +55,7 @@ export interface NormalizedSearchOptions {
 }
 
 export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOptions {
-  // Compliant point 1: fall back only when missing, preserving legitimate 0, false, and the empty string ""
+  // Compliant 1: fall back only when missing, preserving legitimate 0, false, and the empty string ""
   // Search parameters can afford this leniency: a wrong value falls back like a missing one.
   // Do not copy this for pricing-like fields, where a wrong value should fail loudly.
   const rawPage = input.pageIndex ?? 0;
@@ -67,7 +67,7 @@ export function normalizeSearchOptions(input: SearchOptions): NormalizedSearchOp
   const enableHighlight = input.enableHighlight ?? true;
   const emptyPlaceholder = input.emptyPlaceholder ?? 'No results yet';
 
-  // Compliant point 2: when blank strings must explicitly fall back to the default title, keeping || states that clearly
+  // Compliant 2: when blank strings must fall back to the default title, keeping || says exactly that
   const trimmedTitle = (input.displayTitle ?? '').trim();
   const displayTitle = trimmedTitle || 'Default search view';
 
@@ -99,7 +99,7 @@ export function normalizeOptionsUnsafe(input: BadOptions, savedNote: string) {
     enableHighlight: input.enableHighlight || true,
     // Violation 3: a note the user deliberately cleared ("") is overwritten by the old note
     customNote: input.customNote || savedNote,
-    // Violation 4: mechanically changing an empty-string-filtering || to ??, so "" can no longer fall back to the default title
+    // Violation 4: mechanically replacing an empty-string-filtering || with ?? means "" can no longer fall back to the default title
     label: (input.customNote ?? '').trim() ?? 'No note'
   };
 }
@@ -165,16 +165,16 @@ export type ValidationOutcome =
 
 export function validateAttachmentCandidate(candidate: UploadCandidate | null): ValidationOutcome {
   if (candidate === null) {
-    return { ok: false, reason: '请先选择待上传文件' };
+    return { ok: false, reason: '请先选择待上传文件' }; // reason kept verbatim: "Please select a file to upload first"
   }
 
   if (candidate.isVirusScanPending) {
-    return { ok: false, reason: '文件安全扫描尚未完成，请稍后提交' };
+    return { ok: false, reason: '文件安全扫描尚未完成，请稍后提交' }; // kept verbatim: "The file security scan has not finished yet; please submit later"
   }
 
-  // Checking a MIME allowlist alone cannot replace server-side magic-number validation; here it only gives fast pre-submit feedback
+  // A MIME allowlist check alone is no substitute for server-side magic-number validation; here it only gives fast feedback before submit
   if (!ALLOWED_MIME_TYPES.has(candidate.mimeType)) {
-    return { ok: false, reason: `不支持的文件类型：${candidate.mimeType}` };
+    return { ok: false, reason: `不支持的文件类型：${candidate.mimeType}` }; // kept verbatim: "Unsupported file type: …"
   }
 
   if (
@@ -182,7 +182,7 @@ export function validateAttachmentCandidate(candidate: UploadCandidate | null): 
     candidate.sizeBytes <= 0 ||
     candidate.sizeBytes > MAX_ATTACHMENT_BYTES
   ) {
-    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MiB' };
+    return { ok: false, reason: '文件大小须大于 0 且不超过 5 MiB' }; // kept verbatim: "File size must be greater than 0 and at most 5 MiB"
   }
 
   return { ok: true };
@@ -255,7 +255,7 @@ export function canReserve(remaining: number, amount: number) {
   );
 }
 
-// The caller already limits concurrency per FE-API-002; reserve settles only on confirmed success.
+// The caller already limits concurrency per FE-API-002; the reservation takes effect only once success is confirmed.
 export async function reserveAndRefresh(
   reserve: () => Promise<string>,
   reload: () => Promise<void>
@@ -265,7 +265,7 @@ export async function reserveAndRefresh(
     await reload();
     return { receipt, stale: false };
   } catch (error) {
-    // Show the receipt and offer "Refresh list"; keep the failure reason for reporting
+    // Show the receipt and offer "Refresh list"; keep the failure reason for reporting — do not swallow it
     return { receipt, stale: true, refreshError: error };
   }
 }
@@ -318,7 +318,7 @@ function withinLimit(bytes: number, limit: number) {
 }
 export const fitsAvatar = (bytes: number) => withinLimit(bytes, avatarLimitBytes);
 export const fitsReport = (bytes: number) => withinLimit(bytes, reportLimitBytes);
-// Report preview and sending share the one fitsReport check; neither copies the limit
+// Report preview and sending share the same fitsReport check; neither duplicates the limit
 export const reportEntryPoints = { preview: fitsReport, send: fitsReport };
 ```
 
@@ -367,7 +367,7 @@ type Access =
   | { state: 'ready'; id: string; canDelete: boolean };
 
 export function deleteAction(id: string, access: Access) {
-  if (access.id !== id) return 'stale'; // Another object's conclusion: re-fetch, do not report loading
+  if (access.id !== id) return 'stale'; // That conclusion belongs to another object and is stale: re-fetch; do not report it as loading
   if (access.state === 'error') return 'retry';
   if (access.state === 'loading') return 'loading';
   return access.canDelete ? 'confirm' : 'denied';
@@ -430,7 +430,7 @@ In an ordinary business form, however, once a developer forgets to write `type="
   <label for="rule-query">Search rules</label>
   <input id="rule-query" name="query" type="search" />
 
-  <!-- The main submit action explicitly declares submit -->
+  <!-- The primary submit button declares type="submit" explicitly -->
   <button type="submit">Search</button>
 
   <!-- Clearing and filter toggles are non-submit actions and must declare type="button" -->
@@ -509,7 +509,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 <form id="member-filter-form" novalidate>
   <div class="field-group">
     <label for="member-keyword">Member name or email</label>
-    <!-- A filter keyword is not a sign-in field; keep autofill from dropping an account into it -->
+    <!-- A filter keyword is not a sign-in field: turn autofill off so the browser does not fill account details into it -->
     <input
       id="member-keyword"
       name="keyword"
@@ -542,7 +542,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
       </svg>
     </button>
 
-    <!-- Visible text starts the name, the repeated row adds the object, and the decorative icon is not read out -->
+    <!-- The visible text starts the accessible name; repeated rows add the object to tell them apart, and the decorative icon is not read out -->
     <button type="button" aria-label="Download invoice for order A17">
       <span aria-hidden="true">↓</span> Download
     </button>
@@ -557,7 +557,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
 
 ```html
 <div class="bad-filter-form">
-  <!-- Violation 1: placeholder alone as the label, with no associated <label>; the meaning disappears once text is entered -->
+  <!-- Violation 1: placeholder alone as the label, with no associated <label>; once text is entered, nothing labels the field -->
   <input type="text" placeholder="Enter a member name or email" />
 
   <!-- Violation 2: bare div/span with click handlers impersonating buttons and navigation; not Tab-focusable and without button/link semantics -->
@@ -567,7 +567,7 @@ Native `<button>`, `<a href>`, and `<label>` come with a complete interaction pr
   <!-- Violation 3: visible text and accessible name diverge, so voice control cannot match what is seen -->
   <button type="button" aria-label="Get attachment">Download</button>
 
-  <!-- Violation 4: an icon-only button with no accessible name, and <a href="#"> misused as a reset action -->
+  <!-- Violation 4: the icon-only control has no accessible name, and <a href="#"> is misused as a reset action -->
   <a href="#" onclick="resetFilter(); return false;">
     <svg width="16" height="16" viewBox="0 0 16 16"></svg>
   </a>
@@ -607,6 +607,7 @@ If every card carries its own top-level heading, readers can hardly tell from th
 
 ```html
 <main>
+  <!-- Text kept verbatim from the Chinese original: "Order A17" / "Payment history" / "First payment" / "200 yuan received" / "Delivery address" / "To be confirmed" -->
   <h1>订单 A17</h1>
   <section>
     <h2>付款记录</h2>
@@ -624,6 +625,7 @@ If every card carries its own top-level heading, readers can hardly tell from th
 
 ```html
 <main>
+  <!-- Text kept verbatim, as above: "Order A17" / "Payment history" / "First payment" / "Delivery address" -->
   <div class="title">订单 A17</div>
   <h4>付款记录</h4>
   <h1>首次付款</h1>
@@ -668,7 +670,7 @@ Calling a download icon a "blue arrow" does not explain what happens on activati
 <video controls src="/training.mp4">
   <track kind="captions" src="/training.zh.vtt" srclang="zh" label="Simplified Chinese" default />
 </video>
-<!-- The text version covers the on-screen steps captions cannot convey -->
+<!-- The transcript includes the on-screen steps, supplying visual information captions alone cannot convey -->
 <p><a href="/training-transcript">Training video transcript (including on-screen steps)</a></p>
 ```
 
@@ -677,7 +679,7 @@ Calling a download icon a "blue arrow" does not explain what happens on activati
 ```html
 <a href="/report/7"><img src="/icons/report.svg" alt="" /></a>
 <img src="/charts/q3.svg" alt="q3.svg" />
-<!-- This clip contains spoken instructions with no synchronized captions -->
+<!-- This clip is a walkthrough, but it has no synchronized captions -->
 <video controls src="/training.mp4"></video>
 ```
 
@@ -730,7 +732,7 @@ This example handles only the favorite button in a direct child row of `#reports
     if (!(event.target instanceof Element)) return;
     const action = event.target.closest('button[data-action="favorite"]');
     const row = action?.closest('li');
-    if (!row || row.parentElement !== reports) return; // Direct child rows of #reports only
+    if (!row || row.parentElement !== reports) return; // Accept only direct child rows of #reports
     const pressed = action.getAttribute('aria-pressed') !== 'true';
     action.setAttribute('aria-pressed', String(pressed));
     action.querySelector('[data-status]').hidden = !pressed;
@@ -797,13 +799,13 @@ Validating only on the button's `click` misses submission paths that bypass that
 <button type="submit" name="action" value="lookup" form="lookup">Look up</button>
 <script>
   document.getElementById('lookup').addEventListener('submit', (event) => {
-    // Tell actions apart by submitter; on implicit submission it may be the default button or null
+    // Distinguish actions via event.submitter; on implicit submission it may be the default button or null
     const action = event.submitter?.value ?? 'lookup';
     // When assembling the request by hand, pass the submitter to FormData so its name/value is included;
     // on older engines without that parameter, append it yourself: body.append(submitter.name, submitter.value)
     const body = new FormData(event.currentTarget, event.submitter ?? undefined);
     void action;
-    void body; // Take over navigation here, or let the native submit proceed
+    void body; // Take over navigation here, or let the native submit proceed — pick one
   });
 </script>
 ```
@@ -853,7 +855,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
 ### Positive example
 
 ```css
-/* No duplicate declarations; responsibilities are clear */
+/* No duplicate declarations; each one has a single job */
 .rule-card {
   display: grid;
   gap: 0.5rem;
@@ -861,7 +863,7 @@ The CSS cascading specification (CSS Cascading and Inheritance Level 5) permits 
   border: 1px solid #d0d7de;
 }
 
-/* Compliant fallback: consecutive, adjacent, and different values; old engines ignore dvh and keep vh */
+/* Compliant fallback: back-to-back declarations with different values; old engines ignore dvh and keep vh */
 .rule-viewport-shell {
   min-height: 100vh;
   min-height: 100dvh;
@@ -922,7 +924,7 @@ According to W3C CSS Cascading and Inheritance Level 5, a shorthand property doe
 ### Positive example
 
 ```css
-/* Compliant: shorthand first to set the baseline, longhand after for precise adjustment, no silent override */
+/* Compliant: shorthand first to set the baseline, longhand after to fine-tune — nothing silently overridden */
 .rule-detail-card {
   padding: 1rem;
   padding-inline-start: 1.25rem;
@@ -996,7 +998,7 @@ Express theme and design tokens via semantic CSS custom properties (--*) and sco
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Dark mode gets its own base palette too; semantic tokens only map to it */
+    /* Dark mode gets its own base palette too; semantic tokens only map to it — never hard-code hex in the semantic layer */
     --palette-neutral-950: #0d1117;
     --palette-neutral-900-dark: #161b22;
     --palette-neutral-100-dark: #e6edf3;
@@ -1021,7 +1023,7 @@ Express theme and design tokens via semantic CSS custom properties (--*) and sco
   background-color: var(--color-surface-muted);
 }
 
-/* Focus styling only when the card is itself a link; do not add tabindex to a plain container to fake it */
+/* Focus styling only when the card itself is a link; don't bolt tabindex onto a plain container to fake focusability */
 a.rule-card:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
@@ -1031,14 +1033,14 @@ a.rule-card:focus-visible {
 ### Negative example
 
 ```css
-/* Violation 1: component styles hard-code scattered color values; a dark theme can only be fixed file by file */
+/* Violation 1: hard-coded color values scattered through component styles; a dark theme means hunting them down file by file */
 .rule-card {
   background-color: #ffffff;
   color: #1f2328;
   border: 1px solid #d0d7de;
 }
 
-/* Violation 2: local business styles directly override a global bare tag, polluting unrelated page components */
+/* Violation 2: a local business style overrides a global bare element selector, leaking into unrelated components */
 button {
   padding: 12px;
   border-radius: 4px;
@@ -1047,7 +1049,7 @@ button {
 
 ### Exceptions and non-applicability
 
-- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope direct-child typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting (deep-selector governance is covered by `FE-CSS-008`).
+- The selector exception for `.prose` typography areas is registered in `FE-CSS-008` and not repeated here; this rule covers tokens and scoping only.
 - Global base styles (reset, typography baseline) may live in a clearly named global layer maintained uniformly; that is not scope leakage. Business component styles must not use it to rewrite bare elements.
 
 ### Verification and coverage boundaries
@@ -1146,7 +1148,7 @@ The table body and the toolbar are at levels 1 and 2 respectively. Even if a men
 /* DOM: .report > .report__toolbar + .report__body + .report__overlay, three siblings.
    The overlay and toolbar sit outside the scroll area. Compute coordinates from the
    trigger and write them to top/left (or use anchor positioning); the inset below
-   only shows the stacking relationship, it is not a top-left corner to ship. */
+   only illustrates the stacking relationship — it is not a position to ship as-is. */
 .report__body {
   position: relative;
   z-index: 1;
@@ -1216,7 +1218,7 @@ An operation that appears only under `:hover` is hard to discover on a touch scr
 .toggle {
   color: var(--color-text-primary, #1f2328);
   background: var(--color-surface, #ffffff);
-  /* Pre-set a border the same width as the selected state; switching changes only style/color, avoiding layout shift */
+  /* Reserve the selected state's border width up front; switching then changes only style/color, with no layout shift */
   border: 4px solid transparent;
 }
 .toggle:enabled:hover {
@@ -1231,7 +1233,7 @@ An operation that appears only under `:hover` is hard to discover on a touch scr
   border-width: 4px;
 }
 .toggle:disabled {
-  /* The disabled state distinguishes both text and background, not just border style or opacity */
+  /* Disabled state: change text and background, not just border style or opacity */
   color: var(--color-text-disabled, #6e7781);
   background: var(--color-surface-disabled, #eaeef2);
   border-style: dashed;
@@ -1362,7 +1364,7 @@ Under W3C CSS Cascading and Inheritance Level 5, `!important` and high-specifici
 ### Positive example
 
 ```css
-/* Cascade layers order the cascade; flat class selectors stay low-specificity and easy to override */
+/* @layer fixes the cascade order; flat class selectors keep specificity low and overrides easy */
 @layer base, components, utilities;
 
 @layer components {
@@ -1382,7 +1384,7 @@ Under W3C CSS Cascading and Inheritance Level 5, `!important` and high-specifici
 ### Negative example
 
 ```css
-/* Violation 1: an #id plus a 5-level DOM structural chain selector, extremely high specificity and tightly coupled to the HTML structure */
+/* Violation 1: an #id chained through five levels of DOM structure — sky-high specificity, welded to the markup */
 #rule-explorer-root .layout-body > aside > ul > li > button span {
   color: #1f2328 !important;
   background-color: #ffffff !important;
@@ -1399,6 +1401,7 @@ button {
 
 - Accessibility fallback styles (such as turning off non-essential long animation under `@media (prefers-reduced-motion: reduce)`, or the `.sr-only` class) and standard state-hiding utility classes (such as `[hidden]:not([hidden="until-found" i]) { display: none !important; }`) may use `!important` carefully with a short intent comment. Excluding `until-found` in the selector is not optional: it relies on the UA's `content-visibility: hidden` so in-page find can still locate the content, and an author-layer `display: none !important` would destroy that capability.
 - If a third-party legacy UI library whose source cannot be modified outputs inline `style` attributes directly, `!important` may be used locally in a separately named third-party override file, with the target package and version noted in a comment.
+- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope direct-child typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting — body tags cannot each carry a class, so this is a narrow opening for them, not a licence for deep selectors.
 - If `@layer` is used to organize the global cascade order, first confirm target-engine support against the project's browser compatibility baseline, so whole style blocks are not lost in older supported browsers.
 
 ### Verification and coverage boundaries
@@ -1439,15 +1442,15 @@ Under ECMA-262, 17th edition (`14.15.3 Runtime Semantics: Evaluation`), when the
 ### Positive example
 
 ```js
-// Independent, guarded cleanup function: fault-tolerant inside, no exception escapes.
+// Standalone, guarded cleanup function: it contains its own failures, and no exception escapes.
 // onCleanup may be synchronous or return a Promise; rejections are caught here.
 // To wait until cleanup actually finishes, await this function at an async boundary;
-// a synchronous boundary only guarantees it cannot override the original result.
+// a synchronous boundary only guarantees it cannot override the original result; it cannot wait for cleanup to finish.
 async function notifyCleanupSafely(onCleanup, result) {
   try {
     await onCleanup(`cleaned:${result}`);
   } catch {
-    console.warn('Cleanup reporting failed'); // Placeholder: use controlled reporting in a real project
+    console.warn('Cleanup reporting failed'); // Placeholder: replace with controlled reporting in a real project, preserving the original result or exception
   }
 }
 
@@ -1463,7 +1466,8 @@ export function parseRuleTag(rawInput, onCleanup) {
   } finally {
     // Cleanup lives in its own guarded function: no nested try/catch, no control flow in finally.
     // This synchronous boundary explicitly does not wait for cleanup to finish (it may
-    // complete after the return), but its rejection is already caught inside the function.
+    // complete after the return), but its rejection is already caught inside the function,
+    // so it cannot become an unhandled rejection.
     void notifyCleanupSafely(onCleanup, result);
   }
 }
@@ -1533,7 +1537,7 @@ export async function loadPanels(fetchPanel, panelIds, reportFailure) {
   try {
     return await Promise.all(panelIds.map(async (id) => fetchPanel(id)));
   } catch (error) {
-    // Report under control, then rethrow: the caller enters an error state and
+    // Report through the controlled channel, then rethrow: the caller enters an error state and
     // the failure signal is not lost
     reportFailure({ action: 'loadPanels', error });
     throw error;
@@ -1542,7 +1546,7 @@ export async function loadPanels(fetchPanel, panelIds, reportFailure) {
 
 export async function loadOptionalBadge(fetchBadge, reportFailure) {
   // A non-critical side task may degrade, but must leave a trace and return a
-  // perceptible degraded result
+  // user-visible degraded result
   return fetchBadge().catch((error) => {
     reportFailure({ action: 'loadOptionalBadge', error });
     return { degraded: true, count: null };
@@ -1555,7 +1559,7 @@ export async function loadOptionalBadge(fetchBadge, reportFailure) {
 ```js
 export async function loadPanelsUnsafe(fetchPanel, panelIds) {
   try {
-    // Violation 1: a single interface failure is silently swallowed with
+    // Violation 1: one failed request is silently swallowed with
     // .catch(() => null), losing the failure signal entirely
     const results = await Promise.all(panelIds.map((id) => fetchPanel(id).catch(() => null)));
     return results.filter((item) => item !== null);
@@ -1639,7 +1643,7 @@ If every item starts a download inside `map`, resources are already occupied sim
 ### Positive example
 
 ```js
-// Simple grouping. The caller presents successes and errors by id; a slow item holds up its group.
+// Simple batching. The caller renders successes and errors keyed by id; a slow item holds up its batch.
 export async function previews(ids, limit, load) {
   if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('limit');
   const queue = [...ids];
@@ -1657,7 +1661,7 @@ export async function previews(ids, limit, load) {
 
 ```js
 export async function previews(ids, load) {
-  const pending = ids.map((id) => load(id)); // All already started
+  const pending = ids.map((id) => load(id)); // Everything has already started
   for (const task of pending) {
     await task; // After an earlier item fails, other rejections may still go unhandled
   }
@@ -1715,7 +1719,7 @@ export function lineTotalCents(priceCents, quantity) {
 export function toLine(orderId, yuan) {
   return { id: Number(orderId), cents: Math.trunc(yuan * 100) };
 }
-// '9007199254740993' collapses into the previous ID, and 0.29 yuan may end up as only 28 cents.
+// '9007199254740993' becomes indistinguishable from the previous ID, and 0.29 yuan may end up as only 28 cents.
 ```
 
 ### Exceptions and non-applicability
@@ -1747,11 +1751,11 @@ Once the same `2026-01-01` is parsed as UTC midnight, it displays as the previou
 ### Positive example
 
 ```js
-// Validate a calendar date before binding it: accept only if both the format and the actual calendar day are valid
+// Validate a calendar date before binding it: accept it only if the format is right and it is a real calendar date
 export function parseCalendarDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw new TypeError('Date must be YYYY-MM-DD');
   const [y, m, d] = text.split('-').map(Number);
-  // Not Date.UTC(y, ...): years 0-99 would be mapped to 1900-1999
+  // Avoid Date.UTC(y, ...): years 0-99 would be mapped to 1900-1999
   const probe = new Date(0);
   probe.setUTCFullYear(y, m - 1, d);
   if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) {
@@ -1759,15 +1763,15 @@ export function parseCalendarDate(text) {
   }
   return text;
 }
-export const birthday = parseCalendarDate('2026-01-01'); // Bind directly to the date control after validation
+export const birthday = parseCalendarDate('2026-01-01'); // Validated, then bound directly to the date control
 
 // Future appointment with a time zone: keep the local wall-clock time plus the agreed zone; do not pre-convert to a fixed-offset instant
 export const appointment = {
   localDateTime: '2026-03-08T03:30:00', // A valid time, after the daylight-saving jump
   timeZone: 'America/New_York'
 };
-// Validate before fulfillment: a nonexistent time (such as 02:30 that day, skipped by the
-// 02:00→03:00 jump) must be rejected or rescheduled with the user; for a repeated time
+// Check before the booking is honored: a nonexistent time (such as 02:30 that day, skipped by the
+// 02:00→03:00 jump) must be rejected, or the user asked to pick another time; for a repeated time
 // (autumn fall-back) the user must choose the offset. Never silently convert using one offset.
 // validateZonedTime is injected from a time-zone library / the server and returns
 // 'exists' / 'nonexistent' / 'ambiguous'.
@@ -1833,8 +1837,8 @@ export function watchViewport(host, update) {
 }
 
 // Multi-resource initialization: if a later step fails, release what was already acquired
-// in reverse order, leaving no half-initialized state. The disposer is idempotent:
-// calling it again releases nothing twice, and one throwing dispose skips none of the rest.
+// in reverse order, leaving no half-initialized state. The release function is idempotent:
+// repeated calls release only once, and one throwing dispose does not skip the rest.
 export function startSessionResources(openSocket, startTimer) {
   const disposers = [];
   let released = false;
@@ -1858,7 +1862,7 @@ export function startSessionResources(openSocket, startTimer) {
     try {
       release();
     } catch (releaseError) {
-      console.error('Rollback release failed', releaseError); // Placeholder: controlled reporting; keep the original error
+      console.error('Rollback release failed', releaseError); // Placeholder: replace with controlled reporting; do not mask the original error
     }
     throw error;
   }
@@ -1906,7 +1910,7 @@ Use strict equality by default. Ordinary nullish checks exclude document.all fro
 
 ```js
 export function classifyPanelIds(panelIds) {
-  // eqeqeq smart permits the explicit null check value == null; all ordinary comparisons use === / !==
+  // The smart eqeqeq option permits the explicit null check value == null; every other comparison uses === / !==
   if (panelIds == null || panelIds.length === 0) {
     return 'empty';
   }
@@ -1943,7 +1947,7 @@ export function classifyPanelIdsUnsafe(panelIds, statusCode) {
 
 **Level**: Mandatory · **Domain**: JS
 
-Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable.
+Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable. Never pass an async executor to new Promise.
 
 ### Requirements
 
@@ -1951,6 +1955,7 @@ Handle concurrent Promise failures explicitly: Promise.all when every result is 
    - When multiple independent async tasks **must all succeed to form a valid result**, use `Promise.all`, and note that after a single item fails, `Promise.all` rejects immediately; if the remaining in-flight requests should not keep consuming resources or producing side effects, cancel them proactively through a shared `AbortController`;
    - When multiple independent async tasks **allow partial success and partial degradation**, use `Promise.allSettled`, and **explicitly check every item's `status === 'rejected'` branch** (record the reason, report metrics, or output perceptible local degradation information to the UI);
    - Starting work and attaching rejection handling must happen in the same tick: do not start a batch of Promises and only gather them up to await later. Building the tasks array and handing it straight to a combinator in the same tick, as in the example, is fine. A synchronous throw from a start function must be converted into a rejection (for example by wrapping it in an `async` callback), so no rejection goes unhandled.
+   - **Never write `new Promise(async (resolve, reject) => { ... })`**: an error thrown inside an `async` executor has nobody to catch it, and the outer Promise may never settle. If the logic is async, write an `async` function and return it; if you truly need an executor, keep it a plain function and wire the inner Promise's rejection through to `reject`.
 
 **Choose the combinator by what results are still needed after a failure.** When both the order and the exchange rate are indispensable, `Promise.all` may be used, and no total price is shown after any rejection. Independent inventory and reviews may use `allSettled` to show success and failure separately. Putting two writes into `all` provides no transactional guarantee; after the first fails, the second may still complete.
 
@@ -1963,7 +1968,7 @@ Handle concurrent Promise failures explicitly: Promise.all when every result is 
 
 ```js
 export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure) {
-  // Use an independent id snapshot. The async callback also converts synchronous
+  // Take an independent snapshot of the ids. The async callback also converts synchronous
   // throws during task creation into rejections.
   const ids = [...panelIds];
   const tasks = ids.map(async (panelId) => {
@@ -1989,7 +1994,7 @@ export async function loadDashboardPanels(fetchPanel, panelIds, onPartialFailure
   }
 
   if (failures.length > 0) {
-    // onPartialFailure is contracted not to throw: reporting handles its own
+    // By contract, onPartialFailure must not throw: reporting handles its own
     // failures so a throwing callback does not discard already loaded panels
     onPartialFailure(failures);
   }
@@ -2007,7 +2012,7 @@ export async function loadOrderTotal(fetchPart, partIds) {
     );
     return parts.reduce((sum, part) => sum + part.amountCents, 0);
   } catch (error) {
-    controller.abort(); // Cancel remaining in-flight requests to stop resource use and side effects
+    controller.abort(); // Cancel the remaining in-flight requests so they stop consuming resources or causing side effects
     throw error;
   }
 }
@@ -2067,7 +2072,7 @@ export async function refreshRuleAndReturn(
   loadDetail: (id: string) => Promise<string>,
   id: string
 ): Promise<string> {
-  // Valid approach 1: await and propagate to the upper boundary
+  // Valid approach 1: await it and let failures propagate to the caller's boundary
   const detail = await loadDetail(id);
   return detail;
 }
@@ -2091,8 +2096,8 @@ export function triggerRuleLoadInEvent(
     }
   };
   run().catch(() => {
-    // run already absorbs every failure internally; this is only a last line of defense against unhandled rejections;
-    // do not copy this empty-catch shape to a chain tail that has not absorbed everything — that only swallows errors
+    // run already handles every failure internally; this is only a last line of defense against unhandled rejections;
+    // do not copy this empty-catch shape onto a chain whose failures are not all handled — that only swallows errors
   });
 }
 
@@ -2100,7 +2105,7 @@ export function forwardRuleLoad(
   loadDetail: (id: string) => Promise<string>,
   id: string
 ): Promise<string> {
-  // Valid approach 3: return directly for the caller to handle
+  // Valid approach 3: return it and let the caller handle failures
   return loadDetail(id);
 }
 ```
@@ -2112,7 +2117,7 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
   // Violation 1: a floating Promise, neither awaited/returned nor given error handling
   loadDetail(id);
 
-  // Violation 2: discarding with void alone cannot capture runtime rejections (ignoreVoid: false rejects this pattern)
+  // Violation 2: discarding with void alone leaves runtime rejections unhandled (ignoreVoid: false rejects this pattern)
   void loadDetail(id);
 }
 ```
@@ -2151,7 +2156,7 @@ Type untrusted external or dynamic payloads as unknown, model mutually exclusive
 ### Rationale and typical failure consequences
 
 - **The contagious blindness of `any`**: unlike the safe top type `unknown`, `any` simultaneously turns off bidirectional type checking of both inputs and outputs, and silently spreads to downstream modules along function return values and destructuring assignments, turning field renames, null references, and parameter misordering that could have been exposed at compile time into online `TypeError: Cannot read properties of undefined`.
-- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: '超时'`, and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
+- **Fragile multi-boolean state bundles**: if state is modeled with `{ isLoading: boolean; error?: string; data?: Rule }`, the type system permits the contradictory combination of `isLoading: true`, `error: '超时'` ("timeout"), and `data: oldRule` simultaneously, and the rendering layer can only guess the state through layers of defensive `if`s; with a discriminated union instead, illegal states are unconstructible at the type level.
 - **Pseudo-safe type assertions**: merely changing `const data: any = JSON.parse(raw)` to `const data = JSON.parse(raw) as UserProfile` may escape `no-explicit-any`, but missing external fields will still crash at runtime.
 
 ### Positive example
@@ -2229,7 +2234,7 @@ export function handleSyncMessageBad(payload: any): string {
   return payload.reason.trim();
 }
 
-// Violation 2: an unvalidated `as` assertion posing as an any substitute; once erased at compile time it crashes on malformed input at runtime just the same
+// Violation 2: an unvalidated `as` assertion masquerading as a safer `any`; once erased at compile time it crashes on malformed input at runtime just the same
 export function parseSyncMessageFakeSafe(raw: string): { kind: 'rule-updated'; ruleId: string } {
   return JSON.parse(raw) as { kind: 'rule-updated'; ruleId: string };
 }
@@ -2322,7 +2327,7 @@ Build a patch by intent. Do not collapse an omitted field, a deliberate null and
 
 First agree what a missing key, `null`, and `""` each mean in the request body. Construct the update object from explicit intent, instead of scattering whole-form default values into the request. Using `Partial` to describe all optional fields cannot automatically restrict which fields may be modified.
 
-When explicit assignment of `undefined` to an optional property must be rejected, evaluate separately enabling `exactOptionalPropertyTypes` and check whether the type explicitly includes it. This repository's root application configuration does not enable this option, but the downstream base `downstream/tsconfig.base.json` already does for downstream projects to `extends` — the handbook's recommended posture is to enable it with that base; the construction function below does not depend on the switch and holds with it on.
+When explicit assignment of `undefined` to an optional property must be rejected, enable `exactOptionalPropertyTypes` and check whether the type explicitly includes it. This repository's root configuration, fixture configuration, framework examples, and the downstream base `downstream/tsconfig.base.json` all enable this option — the handbook's recommended posture is to enable it with that base; the construction function below does not depend on the switch and holds with it on.
 
 ### Rationale and typical failure consequences
 
@@ -2356,7 +2361,7 @@ function assertNever(value: never): never {
 
 ```ts
 export function notePatch(value?: string) {
-  return { note: value || null }; // Both untouched and deliberately cleared become "restore the template"
+  return { note: value || null }; // Untouched and deliberately cleared both collapse into "restore the template default"
 }
 ```
 
@@ -2397,7 +2402,7 @@ export const amount = row?.totalCents; // number | undefined
 
 // Legitimate generic: the return type is inferred from the caller-supplied parser,
 // which validates at runtime — unlike the negative decode<T>(payload): T, T has a
-// real source and failure has a branch
+// real source and failure is handled explicitly
 export function decodeWith<T>(payload: unknown, parse: (value: unknown) => T): T {
   return parse(payload);
 }
@@ -2471,7 +2476,7 @@ Once copies of the same business fact are stored in multiple places, the system 
 export interface RuleSummary {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考';
+  readonly level: '强制' | '推荐' | '参考'; // kept verbatim: "mandatory" | "recommended" | "reference"
 }
 
 // Source-of-truth state holds only the minimal orthogonal set: all rules, search term, level filter, currently selected ID
@@ -2489,7 +2494,7 @@ export interface ExplorerDerivedView {
   readonly selectedRule: RuleSummary | null;
 }
 
-// Derived live by pure functions (the same applies in a React render body, Vue/Angular computed, and Svelte $derived)
+// Derived on the fly by pure functions (same idea in a React render body, Vue/Angular computed, Svelte $derived)
 export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDerivedView {
   const normalizedQuery = state.query.trim().toLowerCase();
 
@@ -2527,7 +2532,7 @@ export function deriveExplorerView(state: ExplorerCanonicalState): ExplorerDeriv
 ### Negative example
 
 ```ts
-// Violation: storing computable filteredRules and matchedCount, plus the whole selectedRule object, as parallel mutable copies
+// Violation: filteredRules and matchedCount — both computable — plus the whole selectedRule object, all stored as parallel mutable copies
 export class RedundantExplorerStore {
   rules: RuleSummary[] = [];
   query = '';
@@ -2594,7 +2599,7 @@ Before adding a component, prefer reusing existing base components and avoid par
 ```ts
 export interface FilterBarInput {
   readonly query: string;
-  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';
+  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
   readonly disabled?: boolean;
 }
 
@@ -2604,9 +2609,9 @@ export interface FilterBarEvents {
   readonly onReset: () => void;
 }
 
-// Compliant: the base presentational component only receives read-only input and emits clearly-named callbacks; it sends no requests and mutates no input in place.
+// Compliant: the base presentational component takes read-only input and emits clearly named callbacks; it fires no requests and never mutates its inputs.
 // The caller provides the levelGroup container and buttons with data-level; this component supplies
-// the roles and keyboard model — writing aria-checked alone does not make the markup valid.
+// the roles and keyboard model — aria-checked on its own doesn't make the pattern work.
 export function bindFilterBarView(
   elements: {
     readonly input: HTMLInputElement;
@@ -2729,7 +2734,7 @@ export interface MutableFilterState {
   results: unknown[];
 }
 
-// Violation 1: a basic filter control mutates the parent's mutable state object in place, breaking one-way data flow
+// Violation 1: a plain filter control mutates the parent's state object in place, breaking one-way data flow
 // Violation 2: coupling network requests directly inside a presentational control makes the component unreusable and hard to test in isolation
 export function mountCoupledFilterBarBad(
   inputEl: HTMLInputElement,
@@ -2792,7 +2797,7 @@ selectedVisibleIds('t1', [{ id: 'B' }, { id: 'A' }], selected); // ['B']
 The render key and the business identifier share the same source (for the framework syntax, see `FE-REACT-004`):
 
 ```tsx
-// Compliant: key uses the tenant-scoped stable business identifier — not the index, not the bare id
+// Compliant: key on the tenant-scoped stable business ID — not the index, not the bare id
 // (identical IDs from several tenants in one list would clash); in-row draft state follows the business
 // object. Bare row.id is acceptable only when the list is already tenant-isolated; note that premise in code
 rows.map((row) => <RowEditor key={scopedKey(row.tenantId, row.id)} row={row} />);
@@ -2803,7 +2808,7 @@ rows.map((row) => <RowEditor key={scopedKey(row.tenantId, row.id)} row={row} />)
 ```js
 const checkedIndexes = new Set([1]); // Initial order: A, B
 const sorted = [{ id: 'B' }, { id: 'A' }];
-const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // Wrongly points at A
+const targets = sorted.filter((_, i) => checkedIndexes.has(i)); // now points at A — wrong row
 ```
 
 ### Exceptions and non-applicability
@@ -2847,7 +2852,7 @@ export type RefreshOutcome =
   | { readonly kind: 'adopted'; readonly draft: Draft };
 
 export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
-  // Switching to another record: return an explicit signal; the caller must first decide to save / stash / discard,
+  // Switching to another record: return an explicit signal and make the caller choose first — save, stash, or discard —
   // and must never silently return the old draft and leave the UI showing the previous record
   if (draft.id !== next.id) return { kind: 'switch-required', draft, next };
   if (next.version < draft.version) return { kind: 'stale', draft };
@@ -2869,7 +2874,7 @@ export function onRefresh(draft: Draft, next: Entry): RefreshOutcome {
 export function keepDraftOnConflict(draft: Draft, next: Entry): Draft {
   if (draft.id !== next.id || next.version <= draft.version) {
     throw new Error(
-      `Conflict-resolution arguments do not match: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}`
+      `冲突解决参数不匹配: draft=${draft.id}@${draft.version} next=${next.id}@${next.version}` // kept verbatim: "Conflict-resolution arguments do not match: …"
     );
   }
   return { ...draft, version: next.version, baseName: next.name, dirty: draft.name !== next.name };
@@ -2914,7 +2919,7 @@ Updating only the current row looks correct, but after the item is moved to "arc
 ### Positive example
 
 ```ts
-// textKey is the form in which search text enters the key: the original text for non-sensitive searches, a digest when it may be sensitive — the caller decides by sensitivity;
+// textKey is how the search text enters the key: verbatim when it isn't sensitive, as a digest when it might be — the caller decides;
 // do not default to writing the original text into a key that reaches logs and persistent caches
 type Query = { textKey: string; sort: string; size: number; cursor: string | null };
 
@@ -2950,7 +2955,7 @@ export const isCurrentScope = (responseScope: string, currentScope: string): boo
 
 ```ts
 export function pageKey(page: number) {
-  return ['reports', page]; // Different users, queries, and sort orders share the same result
+  return ['reports', page]; // every user, query, and sort order shares one cached result
 }
 ```
 
@@ -2984,7 +2989,7 @@ Items A and B are renamed at the same time; B succeeds first and A is then rejec
 
 ```ts
 // Each row has only one pending operation, and the caller has already verified the row identity.
-// Fixed premise for confirmedName: it is always the server-confirmed value; the optimistic value exists only in `pending`
+// Invariant for confirmedName: it always holds the server-confirmed value; the optimistic value lives only in `pending`
 type Row = {
   confirmedName: string;
   pending?: { op: string; name: string; unknown: boolean };
@@ -2992,7 +2997,7 @@ type Row = {
 type Result = { state: 'confirmed'; name: string } | { state: 'denied' | 'unknown' };
 
 // Optimistic display = confirmed value overlaid with the pending intent; the UI reads this derived value, not confirmedName directly.
-// `unknown` must be exposed to the UI as a being-verified mark; returning only the name would present an unknown result as confirmed
+// `unknown` must reach the UI as a "still verifying" state; returning just the name would dress an unknown outcome up as confirmed
 export function displayState(row: Row): { name: string; pending: boolean; unknown: boolean } {
   return {
     name: row.pending ? row.pending.name : row.confirmedName,
@@ -3001,7 +3006,7 @@ export function displayState(row: Row): { name: string; pending: boolean; unknow
   };
 }
 
-// Settling a receipt returns a discriminated outcome: a late or crossed receipt whose op does not match is explicitly marked ignored for diagnosis, not silently dropped
+// Settling a receipt returns a discriminated outcome: a late or mismatched receipt (wrong op) is explicitly marked ignored for diagnosis, not silently dropped
 export type SettleOutcome =
   | { readonly kind: 'applied'; readonly row: Row }
   | { readonly kind: 'ignored'; readonly row: Row; readonly reason: 'no-pending' | 'op-mismatch' };
@@ -3019,7 +3024,7 @@ export function settle(row: Row, op: string, result: Result): SettleOutcome {
   return { kind: 'applied', row: { ...row, pending: { ...row.pending, unknown: true } } };
 }
 
-// Minimal rule for reapplying under concurrency: only when the target field was not changed by the new confirmed value and the intent is still based on the current confirmed version
+// When may a pending intent be reapplied after a concurrent update? Only if the new confirmed value didn't touch the target field and the intent is still based on the current confirmed version
 export function canReapply(
   intent: { readonly targetField: string; readonly baseVersion: number },
   current: { readonly version: number; readonly changedFields: ReadonlySet<string> }
@@ -3099,14 +3104,14 @@ export type Transition =
       readonly reason: 'op-mismatch' | 'stale-version';
     };
 
-// On 409/412: check the op and version monotonicity first, then become a conflict and ask
+// On 409/412: check the op and that the version advanced first, then enter the conflict state and wait for the user to choose
 export function onConflict(
   state: Extract<FieldState, { kind: 'pending' }>,
   op: string,
   server: { value: string; version: number }
 ): Transition {
   if (op !== state.op) return { kind: 'ignored', state, reason: 'op-mismatch' };
-  // A stale conflict arriving out of order (version not advanced) must not produce a lower-version conflict, or take-theirs would move the version backwards
+  // An out-of-order stale conflict (version not advanced) must not create a lower-version conflict state, or take-theirs would roll the version back
   if (server.version <= state.version) return { kind: 'ignored', state, reason: 'stale-version' };
   // They changed it to the same value as mine: there is no conflict; confirm directly and keep the draft
   if (server.value === state.mine) {
@@ -3149,13 +3154,15 @@ export function resolveConflict(
   nextOp: string
 ): ResolveOutcome {
   if (choice === 'take-theirs') {
+    // Taking theirs: if the draft still sits on my submitted value, reset it to
+    // theirs; a draft that has since diverged from mine is new typing — keep it
     return {
       kind: 'applied',
       state: {
         kind: 'confirmed',
         value: state.theirs,
         version: state.serverVersion,
-        draft: state.draft
+        draft: state.draft === state.mine ? state.theirs : state.draft
       }
     };
   }
@@ -3218,7 +3225,7 @@ function onSaveError(
 ) {
   state.rows = state.snapshotBeforeEdit;
   state.draftInput.value = '';
-  showToast('Save failed');
+  showToast('保存失败'); // kept verbatim: "Save failed"
 }
 ```
 
@@ -3281,10 +3288,10 @@ interface RuleListProps {
 export function RuleList({ items, activeCategory }: RuleListProps) {
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
 
-  // Valid: sort an immutable copy; do not modify the original props.items array
+  // Valid: sort a copy; never mutate the original props.items array
   const sortedItems = [...items].sort((a, b) => a.priority - b.priority);
 
-  // Valid: local mutation modifies only a local Map newly created in this render
+  // Valid: this local mutation touches only a Map created fresh in this render
   const badgeById = new Map<string, string>();
   for (const item of sortedItems) {
     badgeById.set(item.id, `${activeCategory}:${item.priority}`);
@@ -3339,7 +3346,7 @@ export function ImpureRuleList({ items }: { items: MutableRule[] }) {
   // Violation 1: mutating props.items in place corrupts the caller's data and produces unpredictable ordering under concurrency/StrictMode
   items.sort((a, b) => a.priority - b.priority);
 
-  // Violation 2: modifying a module-level variable during render and using it as display output breaks render idempotence
+  // Violation 2: modifying a module-level variable during render and rendering it breaks render idempotency
   renderSequence += 1;
 
   // Violation 3: reading/writing ref.current during render as part of the UI output
@@ -3435,8 +3442,8 @@ export function RulePreviewCard({ enabled, detailPromise }: RulePreviewCardProps
   }
 
   // Valid (official React 19 exception): use(Context) and use(Promise) may be called after an early-return condition
-  // Premise: still inside a React function component, and detailPromise is cached by the parent / passed from the server and protected by Suspense;
-  // when enabled is false this component does not consume detailPromise, so its rejection must be caught by the parent's cache layer
+  // Provided that: this is still inside a React function component, detailPromise is cached by the parent or passed from the server, and a Suspense boundary covers it;
+  // when enabled is false this component does not consume detailPromise, so the parent's cache layer must handle its rejection
   const { compact } = use(DensityContext);
   const detail = use(detailPromise);
 
@@ -3469,7 +3476,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
     return <p>No rule selected</p>;
   }
 
-  // Violation 1: calling a traditional Hook after an early return breaks the Hook list order when ruleId goes from empty to non-empty
+  // Violation 1: calling a traditional Hook after an early return breaks Hook call order when ruleId goes from empty to non-empty
   const [pinned, setPinned] = useState(false);
 
   // Violation 2: mistakenly treating traditional useContext as React 19 use() and putting it in a conditional branch
@@ -3483,7 +3490,7 @@ export function BrokenRulePanel({ ruleId, tags }: BrokenPanelProps) {
   }
 
   function handleInspect(): void {
-    // Violation 4: calling React 19 use() in an event handler; use() is likewise allowed only during component or custom-Hook rendering
+    // Violation 4: calling React 19 use() in an event handler; use() is likewise allowed only while rendering a component or custom Hook
     const currentTheme = use(ThemeContext);
     setPinned(currentTheme === 'dark');
   }
@@ -3566,12 +3573,12 @@ export function RuleDetailPanel({ ruleId, filterKeyword, items }: RuleDetailPane
   // Neither SSR nor the first hydration frame outputs a guessed width; measure only after mounting.
   const [viewportWidth, setViewportWidth] = useState<number>();
 
-  // Compliant point 1: compute the derived list directly during render, without a redundant useEffect + setState
+  // Compliant 1: compute the derived list directly during render, without a redundant useEffect + setState
   const visibleItems = items.filter((item) =>
     item.title.toLowerCase().includes(filterKeyword.trim().toLowerCase())
   );
 
-  // Compliant point 2: synchronize the external browser resize event, with honest dependencies and a symmetric cleanup function returned
+  // Compliant 2: sync with the browser's external resize event; the dependency list is honest and cleanup mirrors setup
   useEffect(() => {
     function handleResize(): void {
       setViewportWidth(window.innerWidth);
@@ -3597,7 +3604,7 @@ function Detail({ ruleId }: { ruleId: string }) {
   const [result, setResult] = useState<Result>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
-  // Compliant point 3: synchronize an external network resource, fully declaring the target ruleId and retry count attempt, combining AbortController with a local cancelled flag
+  // Compliant 3: sync with an external network resource; declare the target ruleId and retry count attempt in full, and combine AbortController with a local cancelled flag
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
@@ -3678,7 +3685,7 @@ export function BadEffectPanel({
     setVisibleItems(items.filter((item) => item.includes(filterKeyword)));
   }, [items, filterKeyword]);
 
-  // Violation 2: a user action detours through state and is executed by an Effect;
+  // Violation 2: a user action is routed through state for an Effect to execute;
   // non-submit paths such as restoring a draft may also trigger saving by mistake
   useEffect(() => {
     if (saveRequested) onSave();
@@ -3740,7 +3747,7 @@ function Note({ sku }: { sku: string }) {
 }
 
 export function PriceNotes({ skus }: { skus: readonly string[] }) {
-  // This component provides the list-container semantics (or note that the caller provides them); do not return a bare array alone
+  // This component provides the list-container semantics (or note that the caller provides them); do not return just a bare array
   return (
     <ul>
       {skus.map((sku) => (
@@ -3809,7 +3816,7 @@ function StockFilters({ query, setQuery, missing, setMissing }: Filters) {
     <>
       <label>
         Product name
-        {/* Pass keystrokes through untransformed; normalization such as trim happens on blur, never as a write-back during composition */}
+        {/* Pass each keystroke through unchanged; normalization such as trim happens on blur — never write a transformed value back during IME composition */}
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -3882,8 +3889,8 @@ function Row({ id, selected, open }: RowProps) {
 
 const OrderRow = memo(Row);
 
-// The parent passes a stable callback so memo means something: pin `open` with useCallback (it changes only when navigate does);
-// avoid creating a new inline arrow callback per row during render — this rule is reference-level, a measured trade-off rather than a hard ban
+// The parent passes a stable callback so memo can actually help: keep `open` stable with useCallback (it changes only when navigate does);
+// avoid creating a new inline arrow callback per row during render — this rule is reference-level, a trade-off to decide from measurements, not a hard ban
 export function OrderList({
   rows,
   selectedId,
@@ -3949,8 +3956,8 @@ function Detail({ ruleId }: { ruleId: string }) {
   const [result, setResult] = useState<Result>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
-  // Synchronize an external network resource, declaring the target ruleId and the
-  // retry count attempt in full, with symmetric cleanup via AbortController and a
+  // Sync with an external network resource; declare the target ruleId and retry
+  // count attempt in full, and clean up symmetrically via AbortController plus a
   // local cancelled flag
   useEffect(() => {
     const controller = new AbortController();
@@ -4000,6 +4007,7 @@ function Detail({ ruleId }: { ruleId: string }) {
 Extracting non-reactive logic into an Effect Event (React 19.2+; `createConnection` / `showToast` are excerpted external-system and notification functions): `theme` is read at its latest value only when the connection succeeds and stays out of dependencies, so switching themes does not reconnect; `roomId` is a reactive dependency, and changing it cleans up and reconnects.
 
 ```tsx
+// createConnection / showToast are stand-ins for external dependencies; swap in the real implementations
 import { useEffect, useEffectEvent } from 'react';
 
 function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
@@ -4012,7 +4020,7 @@ function ChatRoom({ roomId, theme }: { roomId: string; theme: string }) {
     connection.on('connected', () => onConnected());
     connection.connect();
     return () => connection.disconnect();
-  }, [roomId]); // onConnected is not listed: an Effect Event is non-reactive, and listing it would be wrong
+  }, [roomId]); // onConnected stays out of the deps: an Effect Event is non-reactive, and listing it would be wrong
 
   return <p>{roomId}</p>;
 }
@@ -4035,7 +4043,7 @@ export function BadEffectPanel({ ruleId }: { ruleId: string }) {
     const timer = window.setInterval(() => {
       console.info('heartbeat', ruleId);
     }, 5000);
-    // Violation: clearInterval(timer) is never returned; the timer leaks forever after unmount
+    // Violation: clearInterval(timer) is never returned, so the timer leaks indefinitely after unmount
     void timer;
   }, []);
 
@@ -4046,11 +4054,12 @@ export function BadEffectPanel({ ruleId }: { ruleId: string }) {
 ### Exceptions and non-applicability
 
 - **Layout synchronization scenarios**: when DOM layout dimensions must be read synchronously before browser paint to avoid visual jumps (such as measuring Tooltip positioning), `useLayoutEffect` may be used, but exhaustive dependencies and cleanup are still required; note that `useLayoutEffect` does not run during SSR, React warns when it is rendered on the server, and the first hydrated frame may jump in layout, so give the server first frame an acceptable placeholder (hydration determinism is covered by `FE-SSR-008`).
+- **Dedicated custom Hook encapsulation**: Effects that talk to an external imperative library or data layer may be gathered into a dedicated custom Hook, with components consuming only its return value. Encapsulation just moves the code; exhaustive dependencies and symmetric cleanup still apply inside the Hook — wrapping an Effect must not hide the obligation.
 - **Mature request-library alternative**: if a business project adopts TanStack Query, SWR, or meta-framework server data loading, prefer the framework layer's caching and cancellation mechanisms instead of hand-writing network-fetching `useEffect`s; hand-written Effects remain subject to this rule.
 
 ### Verification and coverage boundaries
 
-- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'warn'`, verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`. `warn` means CI does not block: this repository relies on review to clear warnings, and downstream projects that want dependency completeness as a hard gate should raise it to `error` — `warn` does not mean ignorable.
+- **Static check (`static`)**: this repository's `eslint.config.mjs` enables `eslint-plugin-react-hooks` 7.1.1 `react-hooks/exhaustive-deps: 'error'`, verified through positive/negative `.tsx` fixtures in `fixtures/lint/` and a production-path probe on `examples/react-next/src/components/RuleChecklistClient.tsx`. `error` means a missing dependency blocks CI, matching this rule's mandatory level; if it ever looks like a false positive, refactor the code instead of suppressing it with `eslint-disable`.
 - **Real-browser sample and manual-review boundary (`browser` / `manual`)**: `scripts/verify-examples.mjs` runs the React 19 sample in real Chromium; static rules cannot verify whether async cleanup correctly defends against out-of-order write-back, so unit/browser timing tests and manual review are still required (no duplicate listeners across StrictMode mount-cleanup-remount, no stale overwrite on rapid parameter switches).
 
 # Chapter 08 · Vue Specific Guidelines
@@ -4109,7 +4118,7 @@ const sortedFilteredRules = computed<readonly RuleItem[]>(() => {
     .sort((a, b) => a.priority - b.priority);
 });
 
-// The parent must not transform each keystroke and write it back after update:keyword (write-back during composition breaks the IME); transform on blur/submit
+// The parent must not transform each keystroke and write it back after update:keyword (write-back during composition breaks the IME); defer the transformation to blur/submit
 function handleKeywordInput(event: Event): void {
   if (event.target instanceof HTMLInputElement) {
     emit('update:keyword', event.target.value);
@@ -4155,7 +4164,7 @@ const props = defineProps<{
 const lastCount = ref(0);
 
 const brokenSortedRules = computed(() => {
-  // Violation 1: sorting props.rules in place directly pollutes the parent's reactive array
+  // Violation 1: sorting props.rules in place mutates the parent's reactive array
   const sorted = props.rules.sort((a, b) => a.priority - b.priority);
 
   // Violation 2: modifying external reactive state inside a computed getter, creating hidden side effects
@@ -4172,7 +4181,7 @@ function clearFilterBroken(): void {
 
 <template>
   <div>
-    <!-- Violation 4: v-model bound directly to a nested props field, implicitly tampering with parent state -->
+    <!-- Violation 4: v-model bound directly to a nested props field, implicitly mutating parent state behind its back -->
     <input v-model="props.filter.keyword" type="search" />
     <button type="button" @click="clearFilterBroken">Clear ({{ lastCount }} items)</button>
     <p>{{ brokenSortedRules.length }}</p>
@@ -4254,7 +4263,7 @@ export function parseRuleDetail(payload: unknown, expectedId: string): RuleDetai
 
 export function useRuleDetailVue35(
   ruleId: Ref<string | null>,
-  // The default must be wrapped when called: taking globalThis.fetch bare and calling it as a plain function can throw Illegal invocation in the browser because `this` detaches from window
+  // Wrap the default fetch: calling a bare globalThis.fetch as a plain function can throw Illegal invocation in the browser, because `this` is detached from window
   fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
@@ -4362,7 +4371,7 @@ export function parseRuleDetailCompat(payload: unknown, expectedId: string): Rul
 
 export function useRuleDetailCompat(
   ruleId: Ref<string | null>,
-  // The default must be wrapped when called: taking globalThis.fetch bare and calling it as a plain function can throw Illegal invocation in the browser because `this` detaches from window
+  // Wrap the default fetch: calling a bare globalThis.fetch as a plain function can throw Illegal invocation in the browser, because `this` is detached from window
   fetchImpl: typeof globalThis.fetch = (...args) => globalThis.fetch(...args),
   timeoutMs = 8_000
 ) {
@@ -4392,7 +4401,7 @@ export function useRuleDetailCompat(
         loading.value = false;
       }, timeoutMs);
 
-      // Compliant (Lingxiao-edition engineering requirement): register onCleanup synchronously before the first await, so switching away while suspended does not leak cleanup
+      // Compliant (Lingxiao-edition engineering requirement): register onCleanup synchronously before the first await, so cleanup is not missed if the user switches away while suspended
       onCleanup(() => {
         active = false;
         clearTimeout(timer);
@@ -4412,7 +4421,7 @@ export function useRuleDetailCompat(
           throw new Error(`HTTP ${res.status}`);
         }
         const raw: unknown = await res.json();
-        // Compliant: after await res.json(), check `active` again and run a runtime guard over the unknown value
+        // Compliant: after await res.json(), check `active` again and validate the unknown response body at runtime
         if (!active) return;
         detail.value = parseRuleDetailCompat(raw, nextId);
       } catch (err: unknown) {
@@ -4447,7 +4456,7 @@ Creating `watch(sharedId, loadDetail)` inside `setTimeout` and discarding the st
 ```ts
 import { onWatcherCleanup, ref, watch, type Ref } from 'vue';
 
-// Violation 0: creating the watcher late and discarding its stop function, so the old watcher still fires on the shared ID after the component unmounts
+// Violation 0: creating the watcher late and discarding its stop function, so the old watcher is still triggered by the shared ID after the component unmounts
 export function scheduleUnsafeWatch(sharedId: Ref<string>, loadDetail: (id: string) => void) {
   setTimeout(() => {
     watch(sharedId, loadDetail); // The returned stop function is discarded; nothing can stop it
@@ -4475,7 +4484,7 @@ export function useUnsafeRuleDetail(ruleId: Ref<string>) {
       // Violation 2: no validity re-check after res.json(), and no runtime field/ID validation of the response body
       detail.value = await res.json();
     } finally {
-      // Violation 3: unconditionally turning off loading, so an old request finishing first prematurely closes the new request's loading indicator
+      // Violation 3: unconditionally turning off loading, so an old request finishing first turns off the new request's loading indicator too early
       loading.value = false;
     }
   });
@@ -4655,26 +4664,26 @@ onActivated(() => {
   };
   measure();
   window.addEventListener('resize', measure, { signal: events.signal });
-  // The async batch carries its generation: a result arriving after deactivation is checked at the commit point, and the old batch does not write back
+  // The async batch carries its generation: a result arriving after deactivation is checked at the commit point, and a stale batch never writes its result back
   props
     .loadWidth()
     .then((loaded) => {
       if (current === generation) width.value = loaded;
     })
     .catch(() => {
-      // A failed refresh keeps the current width; error presentation is the caller's agreement, not a silent state change here
+      // A failed refresh keeps the current width; how the error is surfaced is up to the caller; do not silently change state here
     });
 });
 
 onDeactivated(() => {
-  generation += 1; // invalidate the in-flight batch; reactivation must not accept its late result just because the page is active again
+  generation += 1; // Invalidate the in-flight batch; reactivation must not accept its late result just because the page is active again
   events?.abort();
   events = undefined;
 });
 </script>
 
 <template>
-  <p>Viewport width {{ width ?? 'measuring' }}</p>
+  <p>Viewport width {{ width ?? 'not measured yet' }}</p>
 </template>
 ```
 
@@ -4757,7 +4766,7 @@ import {
 export interface RuleEntry {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考';
+  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
 }
 
 @Injectable({ providedIn: 'root' })
@@ -4765,7 +4774,7 @@ export class RuleFilterStore {
   private readonly _keyword = signal('');
   private readonly _level = signal<'all' | RuleEntry['level']>('all');
 
-  // Compliant: externally expose only a read-only view; write entry points converge into semantic methods
+  // Compliant: only a read-only view faces out; all writes go through semantic methods
   public readonly keyword = this._keyword.asReadonly();
   public readonly level = this._level.asReadonly();
 
@@ -4778,6 +4787,7 @@ export class RuleFilterStore {
   }
 }
 
+// Template text kept verbatim: "Matching rules: N, currently selected: …" ('无' = "none")
 @Component({
   selector: 'app-rule-board',
   template: `
@@ -4787,16 +4797,16 @@ export class RuleFilterStore {
 export class RuleBoardComponent {
   private readonly store = inject(RuleFilterStore);
   public readonly rules = input.required<readonly RuleEntry[]>();
-  // The read-only view comes from the store; the component does not maintain another public writable keyword; writes go through store.setKeyword()
+  // The read-only view comes from the store; the component keeps no second, publicly writable copy of keyword — writes go through store.setKeyword()
   public readonly keyword = this.store.keyword;
 
-  // Compliance 1: pure computed() lazy derivation, without mutating the input array in place and with no external side effects
+  // Compliant 1: a pure, lazily evaluated computed() — no in-place mutation of the input array, no side effects
   public readonly filteredRules = computed<readonly RuleEntry[]>(() => {
     const query = this.keyword().trim().toLowerCase();
     return this.rules().filter((rule) => rule.title.toLowerCase().includes(query));
   });
 
-  // Compliance 2: when resetting as filteredRules changes but local override is allowed, use linkedSignal rather than effect writing state
+  // Compliant 2: reset when filteredRules changes yet allow local override — use linkedSignal, not state writes from an effect
   public readonly selectedRuleId = linkedSignal<readonly RuleEntry[], string | null>({
     source: this.filteredRules,
     computation: (list, previous) => {
@@ -4809,7 +4819,7 @@ export class RuleBoardComponent {
   });
 
   public constructor() {
-    // In the browser, notify external listeners of the public match count; cancel unsent notifications on destroy or input change
+    // In the browser, publish the match count to outside listeners; cancel any pending notification on destroy or input change
     effect((onCleanup) => {
       if (typeof window === 'undefined') return;
       const count = this.filteredRules().length;
@@ -4904,6 +4914,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, interval, type Subscription } from 'rxjs';
 import { throttleTime } from 'rxjs/operators';
 
+// Template text kept verbatim: "Container width: Npx" / "Heartbeat count: N" / "Stop polling" / "Start polling"
 @Component({
   selector: 'app-metrics-ticker',
   template: `
@@ -4925,7 +4936,7 @@ export class MetricsTickerComponent {
   protected readonly polling = signal<Subscription | null>(null);
 
   public constructor() {
-    // Compliance 1: calling no-argument takeUntilDestroyed() directly in an injection context
+    // Compliant 1: call takeUntilDestroyed() with no argument, directly in an injection context
     if (typeof window !== 'undefined') {
       fromEvent(window, 'resize')
         .pipe(throttleTime(150), takeUntilDestroyed())
@@ -4934,7 +4945,7 @@ export class MetricsTickerComponent {
         });
     }
 
-    // Compliance 2: non-RxJS external observers are precisely released via DestroyRef.onDestroy
+    // Compliant 2: release non-RxJS observers explicitly via DestroyRef.onDestroy
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver((entries) => {
         const entry = entries[0];
@@ -4951,7 +4962,7 @@ export class MetricsTickerComponent {
 
   public startPolling(): void {
     if (this.polling() || this.destroyRef.destroyed) return;
-    // Compliance 3: the event method is outside an injection context, so explicitly pass the pre-injected this.destroyRef
+    // Compliant 3: this event handler runs outside an injection context, so pass the pre-injected this.destroyRef explicitly
     const subscription = interval(5000)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.ticks.update((count) => count + 1));
@@ -4982,14 +4993,14 @@ export class LeakingTickerComponent implements OnInit {
   public readonly ticks = signal(0);
 
   public ngOnInit(): void {
-    // Violation 1: no cancellation logic bound; after component destruction the interval subscription leaks permanently and keeps triggering callbacks
+    // Violation 1: nothing cancels it — after the component is destroyed the interval subscription leaks for good and keeps firing
     interval(1000).subscribe((count) => {
       this.ticks.set(count);
     });
   }
 
   public startBroken(): void {
-    // Violation 2: calling no-argument takeUntilDestroyed() in a non-injection context (an ordinary event method), throwing NG0203 at runtime
+    // Violation 2: no-argument takeUntilDestroyed() outside an injection context (a plain event handler) throws NG0203 at runtime
     interval(2000)
       .pipe(takeUntilDestroyed())
       .subscribe((count) => {
@@ -5036,13 +5047,14 @@ Duplicate keys make multiple rows correspond to the same identity. When tracking
 <app-quantity [line]="line" (changed)="edit(line.lineKey, $event)" />
 } @empty {
 <p>尚未添加明细</p>
+<!-- kept verbatim: "No line items added yet" -->
 }
 ```
 
 The editor explicitly resets the draft and validation by row identity (`lineKey`), without relying on track-field changes or constructor re-runs, and without keying on object reference — a new object with the same key keeps the draft:
 
 ```ts
-// Inside app-quantity (fragment): when lineKey changes, the draft returns to the new row's value and validation is cleared
+// Inside app-quantity (fragment): a lineKey change resets the draft to the new row's value and clears validation
 readonly line = input.required<Line>();
 // Keyed by lineKey: a new object with the same key does not reset; only a real row change
 // restores the new row's value and clears validation. The computation reads the current
@@ -5096,6 +5108,7 @@ The following control only changes the draft quantity. The parent wires it up wi
 ```ts
 import { Component, model, output } from '@angular/core';
 
+// Template text kept verbatim: "Add one" / "N to reserve" / "Confirm reservation"
 @Component({
   selector: 'app-count',
   template: `
@@ -5161,7 +5174,7 @@ declare function parseRows(raw: unknown): readonly unknown[];
 private readonly http = inject(HttpClient);
 private readonly terms = new Subject<string>();
 private readonly writableState = signal<SearchState>({ kind: 'idle' });
-readonly state = this.writableState.asReadonly(); // read-only outward; write access does not leak (with FE-ANG-001)
+readonly state = this.writableState.asReadonly(); // read-only to the outside; write access stays private (see FE-ANG-001)
 
 constructor() {
   this.terms.pipe(
@@ -5317,7 +5330,7 @@ Mixing the two modes or breaking `$derived` purity leads to:
 
   const normalizedKeyword = $derived(keyword.trim().toLowerCase());
 
-  // Compliant: $derived.by stays pure and side-effect-free, sorting an immutable copy
+  // Compliant: $derived.by stays pure and side-effect-free, sorting a copy, without mutating the input
   const visibleRules = $derived.by(() => {
     const filtered = rules.filter((item) =>
       item.title.toLowerCase().includes(normalizedKeyword)
@@ -5329,6 +5342,7 @@ Mixing the two modes or breaking `$derived` purity leads to:
 </script>
 
 <section>
+  <!-- UI text kept verbatim: 筛选规则 "Filter rules"; 排序 "Sort": 升序 "ascending" / 降序 "descending", "N in total" -->
   <label>筛选规则<input type="search" bind:value={keyword} /></label>
   <button type="button" onclick={() => (sortAsc = !sortAsc)}>
     排序：{sortAsc ? '升序' : '降序'}（共 {visibleRules.length} 条）
@@ -5438,10 +5452,10 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
   let containerEl = $state<HTMLElement | null>(null);
   let containerWidth = $state(0);
 
-  // Compliant point 1: pure derivation uses $derived directly, never $effect
+  // Compliant 1: derive purely with $derived, never inside $effect
   const totalCount = $derived(items.length);
 
-  // Compliant point 2: synchronize the external ResizeObserver and return a symmetric teardown cleanup function
+  // Compliant 2: wire up the external ResizeObserver and return the matching teardown
   $effect(() => {
     if (!containerEl || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
@@ -5457,10 +5471,10 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
     };
   });
 
-  // Compliant point 3: read the ruleId dependency at the top of the synchronous body and return a cleanup function using AbortController + a cancelled flag
+  // Compliant 3: read the ruleId dependency at the top of the synchronous body and return a cleanup function using AbortController + a cancelled flag
   $effect(() => {
     const targetId = ruleId;
-    void attempt; // Subscribe to the retry count synchronously, so it can reload even when the target is unchanged
+    void attempt; // Read attempt synchronously to subscribe to it, so a retry reloads even when the target is unchanged
     const controller = new AbortController();
     let cancelled = false;
     const timer = setTimeout(() => controller.abort(), 8_000);
@@ -5480,12 +5494,12 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
         const raw: unknown = await res.json();
         if (cancelled) return;
         if (!isRuleDetail(raw, targetId)) {
-          throw new Error('规则详情返回结构无效或与目标编号不匹配');
+          throw new Error('规则详情返回结构无效或与目标编号不匹配'); // "Rule-detail response is malformed or its ID does not match"
         }
         detail = raw;
       } catch {
         if (cancelled) return;
-        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败';
+        errorMessage = controller.signal.aborted ? '加载超时' : '详情加载失败'; // "Loading timed out" / "Failed to load the detail"
       } finally {
         clearTimeout(timer);
         if (!cancelled) {
@@ -5503,6 +5517,7 @@ Below is a client on-demand-loaded detail area. Show "loading" before the first 
 </script>
 
 <section bind:this={containerEl} data-width={containerWidth}>
+  <!-- UI text kept verbatim: 列表总数 "Total items"; 正在加载详情 "Loading detail"; 重新加载 "Reload" -->
   <p>列表总数：{totalCount}</p>
   <p role="status">{loading ? '正在加载详情' : errorMessage ?? detail?.title}</p>
   <!-- aria-disabled, not disabled: keep button focus while loading; the click handler blocks re-entry -->
@@ -5640,6 +5655,7 @@ The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName}
   let { value = $bindable(), oncancel }: Props = $props();
 </script>
 
+<!-- UI text kept verbatim: 收货人 "Recipient"; 取消修改 "Cancel changes" -->
 <label>收货人<input bind:value /></label>
 <button type="button" onclick={oncancel}>取消修改</button>
 ```
@@ -5651,6 +5667,7 @@ The parent passes `<NameField bind:value={draftName} oncancel={restoreSavedName}
   let { saved }: { saved: { name: string } } = $props();
 </script>
 
+<!-- 收货人 "Recipient" -->
 <label>收货人<input bind:value={saved.name} /></label>
 ```
 
@@ -5689,6 +5706,7 @@ Executing `push` on a raw container of ordinary data may already change the unde
   }
 </script>
 
+<!-- 共 {count} 行 "{count} rows in total" -->
 <p>共 {count} 行</p>
 ```
 
@@ -5702,6 +5720,7 @@ Executing `push` on a raw container of ordinary data may already change the unde
   const count = $derived(rows.length);
 </script>
 
+<!-- 增加一行 "Add a row"; 共 {count} 行 "{count} rows in total" -->
 <button type="button" onclick={() => rows.push('A')}>增加一行</button>
 <p>共 {count} 行</p>
 ```
@@ -5769,7 +5788,7 @@ export function createRequestScopedStore(session: RequestSession): RequestScoped
 ### Negative example
 
 ```ts
-// Violation: mutable per-user/per-request state at the top level of a server module inevitably leaks data across users under concurrent requests
+// Violation: mutable per-user/per-request state at the top level of a server module: concurrent requests inevitably serve one user another's data
 let activeSessionUser: { id: string; email: string } | null = null;
 
 export async function renderProfileUnsafe(
@@ -5779,7 +5798,7 @@ export async function renderProfileUnsafe(
   activeSessionUser = await loadUser(userId);
   // If further async steps follow here, concurrent request B overwrites activeSessionUser
   await Promise.resolve();
-  return `<p>当前用户：${activeSessionUser.email}</p>`;
+  return `<p>当前用户：${activeSessionUser.email}</p>`; // "Current user: …"
 }
 ```
 
@@ -5831,13 +5850,13 @@ import { getRuleRecordsFromDb } from '@/server/rules-repo';
 export interface PublicRuleCardDto {
   readonly id: string;
   readonly title: string;
-  readonly level: '强制' | '推荐' | '参考';
+  readonly level: '强制' | '推荐' | '参考'; // level values kept verbatim: "mandatory" | "recommended" | "reference"
 }
 
 export default async function RulesPage() {
   const rawRecords = await getRuleRecordsFromDb();
 
-  // Compliant point 1: apply a minimal DTO projection before crossing the boundary, stripping internal audit fields and non-serializable instances
+  // Compliant 1: apply a minimal DTO projection before crossing the boundary, stripping internal audit fields and non-serializable instances
   const publicRules: readonly PublicRuleCardDto[] = rawRecords.map((record) => ({
     id: record.id,
     title: record.title,
@@ -5846,8 +5865,9 @@ export default async function RulesPage() {
 
   return (
     <main>
+      {/* UI text kept verbatim: 规则目录 "Rule catalog"; the paragraph below reads "N public rules in total (this paragraph is server-rendered only)" */}
       <h1>规则目录</h1>
-      {/* Compliant point 2: make only the interactive leaf a Client Component, keeping the server-rendered static explanation via the children slot */}
+      {/* Compliant 2: make only the interactive leaf a Client Component, keeping the server-rendered static explanation via the children slot */}
       <RuleFilterBar initialRules={publicRules}>
         <p>共收录 {publicRules.length} 条公开正式规则（本段仅在服务端渲染）。</p>
       </RuleFilterBar>
@@ -5876,6 +5896,7 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
 
   return (
     <section>
+      {/* aria-label below: 筛选规则 "Filter rules" */}
       <input
         type="search"
         value={keyword}
@@ -5898,7 +5919,7 @@ export function RuleFilterBar({ initialRules, children }: RuleFilterBarProps) {
 ### Negative example
 
 ```tsx
-// Violation 1: blindly declaring 'use client' at the top of the whole page, giving up Server Components and pulling server-dependency risk into the client
+// Violation 1: blindly declaring 'use client' at the top of the whole page, giving up Server Components and dragging server-only dependencies into the client bundle
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -5927,7 +5948,7 @@ interface DbUserRecord {
 }
 
 export function BadServerBoundary({ dbUser }: { dbUser: DbUserRecord }) {
-  // passwordHash and internalAuditNote are serialized in plain text into the RSC payload, and the formatAudit function triggers a serialization error
+  // passwordHash and internalAuditNote are serialized as plain text into the RSC payload, and the formatAudit function triggers a serialization error
   return <UserBadgeClient user={dbUser} onAudit={dbUser.formatAudit} />;
 }
 ```
@@ -5989,7 +6010,7 @@ const {
   () => `rule-detail-${ruleId.value}`,
   async (_app, { signal }) => {
     const id = ruleId.value;
-    if (!id) throw new Error('编号无效');
+    if (!id) throw new Error('编号无效'); // "Invalid ID"
     const raw: unknown = await $fetch(`/api/rules/${id}`, { signal, retry: 0 });
     if (
       typeof raw !== 'object' ||
@@ -6003,7 +6024,7 @@ const {
       !('summary' in raw) ||
       typeof raw.summary !== 'string'
     ) {
-      throw new Error('详情与目标不匹配或字段无效');
+      throw new Error('详情与目标不匹配或字段无效'); // "Detail does not match the target, or fields are invalid"
     }
     return { id, title: raw.title, summary: raw.summary };
   },
@@ -6013,6 +6034,7 @@ const {
 
 <template>
   <article>
+    <!-- UI text kept verbatim: "Invalid ID; return to the rule catalog" / "Loading rule…" / "Failed to load the detail; please retry"; button: 重试 "Retry" / 刷新 "Refresh" -->
     <p v-if="!ruleId" role="alert">编号无效，请返回规则目录。</p>
     <p v-else-if="status === 'pending'" role="status">正在加载规则…</p>
     <p v-else-if="error || !rule || rule.id !== ruleId" role="alert">详情加载失败，请重试。</p>
@@ -6072,10 +6094,10 @@ import { ref } from 'vue';
 
 const route = useRoute();
 
-// Violation 1: calling $fetch bare at the top level of a universal-rendering setup — once on the server and again during browser hydration (double fetching)
+// Violation 1: a bare $fetch call at the top level of a universal-rendering setup — once on the server and again during browser hydration (double fetching)
 const rule = await $fetch<{ id: string; title: string }>(`/api/rules/${String(route.params.id)}`);
 
-// Violation 2: when the same component is reused, neither changing the key nor watching/refreshing; after routing to B it may still show A's related items.
+// Violation 2: when the same component is reused, the key never changes and nothing watches or refreshes, so after routing to B it may still show A's related items.
 const { data: related } = await useAsyncData('related-rules', () =>
   $fetch(`/api/rules/${String(route.params.id)}/related`)
 );
@@ -6094,6 +6116,7 @@ async function handleSubmitBad(): Promise<void> {
   <section>
     <h1>{{ rule.title }}</h1>
     <p>{{ related }}</p>
+    <!-- 收藏 "Bookmark" -->
     <button type="button" :disabled="submitting" @click="handleSubmitBad">收藏</button>
   </section>
 </template>
@@ -6150,16 +6173,16 @@ In single-person self-testing on a development machine, a developer writes `expo
 The following three code fragments use explicit relative paths and pass `svelte-check` (zero warnings) and `vite build` directly in a minimal project pinned to `@sveltejs/kit@3.5.2` + `svelte@5.61.1` (with the `App.Locals` declaration in `src/app.d.ts` and an illustrative server query module `src/lib/server/rules-service.ts`). Import-alias configuration is covered by `FE-ENG-003`.
 
 ```ts
-// src/routes/rules/+page.server.ts — server-only load, isolated per request via event.locals with DTO trimming
+// src/routes/rules/+page.server.ts — server-only load, isolated per request via event.locals with DTO projection
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { listVisibleRules } from '../../lib/server/rules-service';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   // Fail explicitly on authentication failure: never silently fall back to a default tenant such as 'public' when the session is empty, masking the auth failure.
-  // Only when the business explicitly allows an anonymous public tenant, write an explicit anonymous branch here and state the basis.
+  // Only when the business explicitly allows an anonymous public tenant, write an explicit anonymous branch here and document why.
   if (!locals.session) {
-    error(401, '未登录或会话已失效');
+    error(401, '未登录或会话已失效'); // "Not signed in, or the session has expired"
   }
   const keyword = url.searchParams.get('q')?.trim() ?? '';
   const rules = await listVisibleRules({
@@ -6192,7 +6215,7 @@ export class RuleWorkspaceState {
   private readonly getInitialKeyword: () => string;
   private readonly getViewer: () => ViewerSummary;
   private readonly getPage: () => object;
-  // Isolated by the identity of this page's data; replace wholesale only, never turning the page object into a deep proxy.
+  // Keyed to this page data's identity and replaced wholesale only; the page object is never wrapped in a deep proxy.
   private draftOverride = $state.raw<{ readonly page: object; readonly value: string } | null>(
     null
   );
@@ -6256,7 +6279,7 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 
   let { data }: PageProps = $props();
 
-  // Compliant: each SSR request and client mount creates its own Context instance; getters respond live to same-route data updates
+  // Compliant: each SSR request and client mount creates its own Context instance; getters stay live across same-route data updates
   const workspace = createRuleWorkspaceContext(
     () => data.initialKeyword,
     () => data.viewer,
@@ -6271,7 +6294,8 @@ export function useRuleWorkspaceContext(): RuleWorkspaceState {
 </script>
 
 <section>
-  <p>Current user: {workspace.viewer.displayName}</p>
+  <!-- UI text kept verbatim: "Current user: …" / "Filter within the loaded results" / "Restore the route's default filters" / "Matching results: N" -->
+  <p>当前用户：{workspace.viewer.displayName}</p>
   <label>在已载入结果中筛选<input type="search" bind:value={workspace.keyword} /></label>
   <button type="button" onclick={() => workspace.resetDraft()}>恢复路由默认筛选</button>
   <p>匹配结果：{visibleRules.length} 条</p>
@@ -6406,6 +6430,7 @@ export default async function Page({
   if (!/^[A-Za-z0-9_-]+$/.test(id)) {
     return (
       <p>
+        {/* "Invalid target, back to the list" */}
         目标无效，<a href="/orders">返回列表</a>
       </p>
     );
@@ -6414,6 +6439,7 @@ export default async function Page({
   if (typeof page !== 'string' || !/^[1-9][0-9]{0,3}$/.test(page)) {
     return (
       <p>
+        {/* "Invalid page number, back to the first page" */}
         页码无效，<a href="/orders">返回第一页</a>
       </p>
     );
@@ -6467,7 +6493,7 @@ import { readQueue } from './queue.server';
 
 export const load: PageServerLoad = async ({ depends, locals }) => {
   depends('orders:queue');
-  // Pass only the minimal identity fields, never the whole locals object (with FE-SSR-001/004)
+  // Pass only the minimal identity fields, never the whole locals object (see FE-SSR-001/004)
   return { queue: await readQueue({ tenantId: locals.tenantId, userId: locals.userId }) };
 };
 ```
@@ -6488,7 +6514,7 @@ export function refreshQueue() {
 The current page declares only `depends('orders:queue')`; refreshing the detail identifier does not hit the queue, and the list stays on old data:
 
 ```ts
-// Violation: the invalidation identifier does not match the one registered with depends in load, so the queue never re-runs
+// Violation: the invalidation identifier does not match the one registered with depends in load, so the queue load never re-runs
 await invalidate('orders:detail');
 // Compliant counterpart: await invalidate('orders:queue');
 ```
@@ -6539,7 +6565,7 @@ export function formatInitialDate(isoTimestamp: string, locale: string, timeZone
   }).format(new Date(isoTimestamp));
 }
 
-// Compliant 2: the first screen returns a deterministic initial state, and
+// Compliant 2: the initial render returns a deterministic state, and
 // browser-only viewport reads are deferred to the client mount callback
 export function resolveInitialViewportLabel(): string {
   return 'standard';
@@ -6556,7 +6582,7 @@ export function readBrowserViewportLabelOnMount(): 'compact' | 'standard' {
 ### Negative example
 
 ```ts
-// Violation: first-screen synchronous rendering depends on host local time zone,
+// Violation: synchronous first-screen rendering depends on the host's local time zone,
 // random numbers, and browser-only APIs, inevitably causing a Hydration Mismatch
 export function renderGreetingUnsafe(updatedAtIso: string): string {
   const randomNonce = Math.floor(Math.random() * 1000);
@@ -6650,7 +6676,7 @@ export async function fetchJsonChecked(
       'request-error',
       targetId
         ? `构造规则 ${targetId} 详情请求失败：请求地址、方法、头或参数非法`
-        : '构造规则索引请求失败：请求地址、方法、头或参数非法',
+        : '构造规则索引请求失败：请求地址、方法、头或参数非法', // kept verbatim: "Failed to build the rule-<id>-detail / rule-index request: invalid URL, method, headers, or parameters"
       { targetId, cause }
     );
   }
@@ -6677,7 +6703,7 @@ export async function fetchJsonChecked(
       'network',
       targetId
         ? `请求发送或传输失败，无法获取规则 ${targetId} 详情`
-        : '请求发送或传输失败，无法获取规则索引',
+        : '请求发送或传输失败，无法获取规则索引', // kept verbatim: "Send/transport failed; could not fetch the rule <id> detail / rule index"
       { targetId, cause }
     );
   }
@@ -6693,7 +6719,7 @@ export async function fetchJsonChecked(
       'http',
       targetId
         ? `规则 ${targetId} 详情请求返回非预期 HTTP 状态 ${response.status}`
-        : `规则索引请求返回非预期 HTTP 状态 ${response.status}`,
+        : `规则索引请求返回非预期 HTTP 状态 ${response.status}`, // kept verbatim: "Rule <id> detail / rule index request returned unexpected HTTP status …"
       { httpStatus: response.status, targetId }
     );
   }
@@ -6706,8 +6732,9 @@ export async function fetchJsonChecked(
   ) {
     // Abandon the unread stream; a cleanup failure must not mask the original contract error.
     response.body?.cancel().catch(() => undefined);
-    const target = targetId ? `规则 ${targetId} 详情` : '规则索引';
+    const target = targetId ? `规则 ${targetId} 详情` : '规则索引'; // kept verbatim: "rule <id> detail" / "rule index"
     throw new RuleDataError('invalid-contract', `${target}的 Content-Type 缺失或不符合 JSON 契约`, {
+      // kept verbatim: "<target>'s Content-Type is missing or violates the JSON contract"
       targetId
     });
   }
@@ -6724,12 +6751,12 @@ export async function fetchJsonChecked(
       'body-read',
       targetId
         ? `读取规则 ${targetId} 详情响应体失败（连接中断或响应流异常）`
-        : '读取规则索引响应体失败（连接中断或响应流异常）',
+        : '读取规则索引响应体失败（连接中断或响应流异常）', // kept verbatim: "Failed to read the rule <id> detail / rule index response body (connection dropped or stream error)"
       { targetId, cause }
     );
   }
 
-  // Stage 6: Parse the JSON syntax
+  // Stage 6: Parse the JSON
   try {
     return JSON.parse(rawText) as unknown;
   } catch (cause) {
@@ -6737,7 +6764,7 @@ export async function fetchJsonChecked(
       'invalid-json',
       targetId
         ? `规则 ${targetId} 详情响应不是合法的 JSON 格式`
-        : '规则索引响应不是合法的 JSON 格式',
+        : '规则索引响应不是合法的 JSON 格式', // kept verbatim: "The rule <id> detail / rule index response is not valid JSON"
       { targetId, cause }
     );
   }
@@ -6751,13 +6778,14 @@ export async function fetchRuleDetailChecked(
 ): Promise<RuleDetailDocument> {
   if (!RULE_ID_RE.test(expectedRuleId)) {
     throw new RuleDataError('request-error', `请求的规则编号格式非法：${expectedRuleId}`, {
+      // kept verbatim: "Malformed rule ID requested: …"
       targetId: expectedRuleId
     });
   }
-  // The calling layer bounds the whole JSON request and releases resources only after reading and parsing finish.
+  // The caller puts one deadline around the whole JSON request and releases resources only once reading and parsing are done.
   const controller = new AbortController();
   if (signal?.aborted) throw signal.reason;
-  // Race to stop waiting (consistent with FE-API-002): the caller still stops waiting on time even if the transport ignores the cancellation signal
+  // Stop waiting on time, by racing (as in FE-API-002): the caller gives up on schedule even if the transport ignores the abort signal
   let stop!: (reason: unknown) => void;
   const stopped = new Promise<never>((_resolve, reject) => {
     stop = (reason) => {
@@ -6767,7 +6795,7 @@ export async function fetchRuleDetailChecked(
   });
   const cancel = () => stop(signal?.reason);
   signal?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000);
+  const timer = setTimeout(() => stop(new DOMException('详情加载超时', 'TimeoutError')), 8_000); // message kept verbatim: "Detail load timed out"
   try {
     const payload = await Promise.race([
       fetchJsonChecked(
@@ -6791,11 +6819,11 @@ export function parseMinimalDetail(
   expectedId: string
 ): { readonly id: string; readonly title: string } {
   if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-    throw new Error('详情响应不是对象');
+    throw new Error('详情响应不是对象'); // kept verbatim: "Detail response is not an object"
   }
   const record = payload as Record<string, unknown>;
   if (record.id !== expectedId || typeof record.title !== 'string' || !record.title.trim()) {
-    throw new Error('详情响应字段无效或编号不匹配');
+    throw new Error('详情响应字段无效或编号不匹配'); // kept verbatim: "Detail response has invalid fields or a mismatched ID"
   }
   return { id: expectedId, title: record.title };
 }
@@ -6878,7 +6906,7 @@ export class TimeoutError extends Error {
     super(
       stage === 'headers'
         ? `请求等待响应头超过 ${timeoutMs}ms 未返回`
-        : `读取响应体超过 ${timeoutMs}ms 未完成`
+        : `读取响应体超过 ${timeoutMs}ms 未完成` // kept verbatim: "No response headers within …ms" / "Response body not fully read within …ms"
     );
     this.name = 'TimeoutError';
     this.timeoutMs = timeoutMs;
@@ -6909,7 +6937,7 @@ export async function fetchAndReadTextWithTimeout(
   readonly headersRejected: boolean;
 }> {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    throw new RangeError('timeoutMs must be a positive finite number of milliseconds');
+    throw new RangeError('timeoutMs 须为正的有限毫秒数'); // kept verbatim: "timeoutMs must be a positive, finite number of milliseconds"
   }
   const controller = new AbortController();
   const externalSignal = init.signal;
@@ -6932,7 +6960,7 @@ export async function fetchAndReadTextWithTimeout(
       fetchImpl(url, { ...init, signal: controller.signal }),
       stopped
     ]);
-    // Header contract (e.g. media type) is checked before reading the body (with FE-API-001); a mismatch is not read
+    // Check the header contract (e.g. media type) before reading the body (see FE-API-001); on mismatch, don't read the body at all
     if (acceptHeaders && !acceptHeaders(response)) {
       response.body?.cancel().catch(() => undefined);
       return { response, rawText: '', headersRejected: true };
@@ -6969,7 +6997,7 @@ export type OrderSubmissionResult =
       readonly status: 'outcome-uncertain';
       readonly cause: 'caller-abort';
       readonly reason: unknown;
-      // Same rule as the other unconfirmed branches: true only when the server is truly idempotent with the same key and payload; never hard-code false just because of cancellation
+      // Same rule as the other unconfirmed branches: true only if the server is genuinely idempotent for the same key + payload — never hard-code false just because the caller cancelled
       readonly safeToRetryWithSameKey: boolean;
       readonly message: string;
     }
@@ -7005,13 +7033,13 @@ export function createOrderSubmitter(
   // NaN so the expiry check is never true (the tombstone neither expires nor blocks),
   // and a NaN timeout is treated by setTimeout as 0 and fires immediately
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    throw new RangeError('timeoutMs must be a positive finite number of milliseconds');
+    throw new RangeError('timeoutMs 须为正的有限毫秒数'); // kept verbatim: "timeoutMs must be a positive, finite number of milliseconds"
   }
   const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;
   const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;
   if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {
-    throw new RangeError('intentTtlMs must be a positive finite number of milliseconds');
+    throw new RangeError('intentTtlMs 须为正的有限毫秒数'); // kept verbatim: "intentTtlMs must be a positive, finite number of milliseconds"
   }
   const intents = new Map<
     string,
@@ -7033,9 +7061,9 @@ export function createOrderSubmitter(
     isInFlight: () => inFlight,
 
     async submit(payload, callOptions = {}): Promise<OrderSubmissionResult> {
-      // Compliant point 1: lock synchronously before the first await, blocking rapid double-clicks, repeated Enter presses, and programmatic re-entry
+      // Compliant 1: lock synchronously before the first await, blocking rapid double-clicks, repeated Enter presses, and programmatic re-entry
       if (inFlight) {
-        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' };
+        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' }; // message kept verbatim: "Order is already being submitted; please don't click again"
       }
 
       inFlight = true; // Set before serialization, so a re-entrant payload toJSON cannot bypass the guard
@@ -7045,14 +7073,14 @@ export function createOrderSubmitter(
         return {
           status: 'aborted',
           reason: externalSignal.reason,
-          message: '提交已在发起前取消'
+          message: '提交已在发起前取消' // kept verbatim: "Submission was cancelled before it was sent"
         };
       }
 
       const trimmedKey = callOptions.idempotencyKey?.trim() ?? '';
 
       // Staged (with FE-API-001): serialization and header construction finish before the request is sent;
-      // errors thrown there (circular references, BigInt, invalid header values) are request-error — the request was never sent and must never be judged an unconfirmed network outcome
+      // errors thrown there (circular references, BigInt, invalid header values) are request-error — nothing was sent, so never treat them as an unconfirmed network outcome
       let body: string;
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       try {
@@ -7061,7 +7089,7 @@ export function createOrderSubmitter(
         new Request(submitUrl, { method: 'POST', headers, body }); // Pre-check URL and headers together: an invalid URL throws here as request-error, never reaching the network catch (Node requires an absolute URL)
       } catch {
         inFlight = false;
-        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };
+        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' }; // kept verbatim: "Could not build the request; nothing was sent — please fix the submission"
       }
 
       const now = Date.now();
@@ -7070,14 +7098,14 @@ export function createOrderSubmitter(
         const existing = intents.get(trimmedKey);
         if (existing && existing.digest !== digestOf(body)) {
           inFlight = false;
-          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };
+          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' }; // kept verbatim: "Submission content changed; use a new key for the new intent"
         }
         if (existing && existing.expiresAt <= now) {
           // The server idempotency commitment may have lapsed: resending the same key could be treated as a new intent and stored twice; reconcile first, then use a new key
           inFlight = false;
           return {
             status: 'intent-conflict',
-            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
+            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交' // kept verbatim: "Idempotency intent expired; check the order records first, then resubmit under a new key"
           };
         }
         if (!existing) {
@@ -7105,7 +7133,7 @@ export function createOrderSubmitter(
           timeoutMs,
           fetchImpl,
           (res) => {
-            // Unagreed statuses (5xx, other 4xx/2xx) never have their body read: reading
+            // Statuses outside the contract (5xx, other 4xx/2xx) never get their body read: reading
             // first would let a slow/hanging 500 body misreport as timeout or disconnect.
             // Agreed statuses get the media-type check before the body read (with FE-API-001)
             if (res.status !== 201 && res.status !== 422) return false;
@@ -7117,7 +7145,7 @@ export function createOrderSubmitter(
           }
         );
 
-        // Compliant point 2: 5xx (including 503) and unagreed non-success statuses are never classified as "definitely not executed"
+        // Compliant 2: 5xx (including 503) and other non-contract statuses are never classified as "definitely not executed"
         if (response.status >= 500) {
           return {
             status: 'outcome-uncertain',
@@ -7126,18 +7154,18 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? `服务端暂不可用（HTTP ${response.status}），结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`
-              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交`
+              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交` // kept verbatim: "Server temporarily unavailable (HTTP …) / returned HTTP …; outcome unconfirmed — check the order records/list first; retry with the same key only if safe, never blindly resubmit"
           };
         }
 
-        // Compliant point 3: verify status code and receipt as a pair; 204 or another unexpected status must not be blindly treated as confirmed creation
+        // Compliant 3: verify status code and receipt as a pair; 204 or another unexpected status must not be blindly treated as confirmed creation
         if (response.status !== 201 && response.status !== 422) {
           return {
             status: 'outcome-uncertain',
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实` // kept verbatim: "Unexpected server response (HTTP …); cannot confirm the order-creation receipt — refresh the order list and check first"
           };
         }
 
@@ -7147,7 +7175,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'
+            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实' // kept verbatim: "Receipt media type is not JSON; cannot confirm whether the order was created — refresh and check first"
           };
         }
 
@@ -7157,7 +7185,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`
+            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实` // kept verbatim: "Unexpected server response (HTTP …); cannot confirm the order-creation receipt — refresh the order list and check first"
           };
         }
 
@@ -7170,7 +7198,7 @@ export function createOrderSubmitter(
             reason: 'unexpected-response',
             httpStatus: response.status,
             safeToRetryWithSameKey,
-            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实'
+            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实' // kept verbatim: "Response body is not valid JSON; cannot confirm whether the order was created — refresh and check first"
           };
         }
 
@@ -7203,7 +7231,7 @@ export function createOrderSubmitter(
           return {
             status: 'submitted',
             orderId: parsed.orderId,
-            message: `订单 ${parsed.orderId} 提交成功`
+            message: `订单 ${parsed.orderId} 提交成功` // kept verbatim: "Order … submitted successfully"
           };
         }
 
@@ -7212,10 +7240,10 @@ export function createOrderSubmitter(
           reason: 'unexpected-response',
           httpStatus: response.status,
           safeToRetryWithSameKey,
-          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'
+          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作' // kept verbatim: "Order receipt lacks a valid confirmation field; refresh the list and check before doing anything else"
         };
       } catch (error: unknown) {
-        // Compliant point 4: distinguish caller-initiated cancellation first and preserve its reason as-is
+        // Compliant 4: distinguish caller-initiated cancellation first and preserve its reason as-is
         if (externalSignal?.aborted) {
           return {
             status: 'outcome-uncertain',
@@ -7224,7 +7252,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? '已停止等待，订单提交结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
-              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'
+              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交' // kept verbatim: "Stopped waiting; submission outcome unconfirmed — check the order records first; retry with the same key only if safe, never just resubmit"
           };
         }
         if (error instanceof TimeoutError) {
@@ -7235,7 +7263,7 @@ export function createOrderSubmitter(
             safeToRetryWithSameKey,
             message: safeToRetryWithSameKey
               ? `${error.message}，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`
-              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单`
+              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单` // kept verbatim: "<error>, outcome unconfirmed — check the order records/list first before deciding whether to retry or reorder"
           };
         }
         // A dropped connection / transport failure is likewise an unconfirmed outcome; never classify it as a definite rejection
@@ -7245,10 +7273,10 @@ export function createOrderSubmitter(
           safeToRetryWithSameKey,
           message: safeToRetryWithSameKey
             ? '网络连接中断，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'
-            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交'
+            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交' // kept verbatim: "Connection dropped; outcome unconfirmed — check the order records/list first; retry with the same key only if safe, never blindly resubmit"
         };
       } finally {
-        // Compliant point 5: every exit path reliably unlocks, so a later legitimate new intent can still be submitted
+        // Compliant 5: every exit path reliably unlocks, so a later legitimate new intent can still be submitted
         inFlight = false;
       }
     }
@@ -7277,7 +7305,7 @@ export async function submitPaymentUnsafe(orderId: string, amount: number): Prom
       // Silently blind-retrying a non-idempotent write risks serious duplicate charges
     }
   }
-  throw new Error('支付失败');
+  throw new Error('支付失败'); // kept verbatim: "Payment failed"
 }
 ```
 
@@ -7319,7 +7347,7 @@ Sorted by time, several orders can land in the same second. Carrying the previou
 In this API, a missing `next`, or `next` being `null`, means the end; otherwise it is a non-empty token. Inputs have already been parsed per `FE-API-001`. Passing the allowed query fields explicitly keeps an old position from slipping back in. The seen-cursor set is created with the query: when conditions change, create a new pager and drop the old set; a token is registered only after its continuation request succeeds, so a failed request can retry with the same token; if the caller skips confirmation and continues from the next page directly, the pager registers the previous token itself so it cannot escape duplicate detection.
 
 ```ts
-// Filters, sorting, page size, and visible scope together form one query; if this example has no visible-scope dimension, say so,
+// Filters, sorting, page size, and visible scope together define one query; if an example has no visible-scope dimension, say so,
 // and if it does, include it in Filter. Whether changing page size may keep the cursor is decided by the contract (see exceptions); by default it is a new query.
 type Filter = {
   state: 'open' | 'paid';
@@ -7335,7 +7363,7 @@ function firstPage({ state, order, pageSize }: Filter) {
 // request with the same token does not block itself.
 function createPager(query: Filter) {
   if (!Number.isInteger(query.pageSize) || query.pageSize <= 0) {
-    throw new RangeError('pageSize must be a positive integer');
+    throw new RangeError('pageSize 须为正整数'); // kept verbatim: "pageSize must be a positive integer"
   }
   const seenCursors = new Set<string>();
   let pendingCursor: string | null = null;
@@ -7352,11 +7380,11 @@ function createPager(query: Filter) {
       }
       // An empty/whitespace token is not a valid cursor; treat it as a contract anomaly, do not pass it back as-is
       if (page.next.trim().length === 0) {
-        throw new Error('Empty pagination token; response violates the contract');
+        throw new Error('分页令牌为空，响应不符合契约'); // kept verbatim: "Empty pagination token; response violates the contract"
       }
-      // A token repeated within the same query stops loading and reports an anomaly, preventing an automatic-loading infinite loop
+      // A token that repeats within one query stops loading and reports an anomaly, instead of auto-loading forever
       if (seenCursors.has(page.next)) {
-        throw new Error('Repeated pagination token; automatic loading stopped');
+        throw new Error('分页令牌重复，已停止自动加载'); // kept verbatim: "Repeated pagination token; automatic loading stopped"
       }
       if (pendingCursor !== null && pendingCursor !== page.next) {
         // The caller moved on to the next page without confirmPage, so the previous
@@ -7424,13 +7452,13 @@ function toPatch(id: string, note: NoteEdit) {
   return { id, note: note.kind === 'clear' ? null : note.text };
 }
 
-// Money is submitted as integer minor units (cents), display format separate from submitted value; zero is a valid value, do not fall back with ||
+// Submit money as integer minor units (cents), kept separate from display formatting; zero is a real value — no || fallback
 function toAmountPatch(id: string, amountCents: number) {
-  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围');
+  if (!Number.isSafeInteger(amountCents)) throw new Error('金额超出安全整数范围'); // kept verbatim: "Amount is outside the safe-integer range"
   return { id, amountCents };
 }
 
-// An unknown enum is only shown as unrecognized; actions depending on that status are not opened
+// An unknown enum value is shown as unrecognized only; anything that depends on that status stays disabled
 const KNOWN_STATES = new Set(['open', 'paid', 'closed']);
 function canApprove(state: string): boolean {
   return KNOWN_STATES.has(state) && state === 'open';
@@ -7443,7 +7471,7 @@ function canApprove(state: string): boolean {
 const id = String(JSON.parse('{"id":9007199254740993}').id);
 // After binary double-precision parsing this yields "9007199254740992".
 const patch = { id, note: draft.note || '', amount: draft.amount || previous.amount };
-const canApprove = state !== 'closed'; // An unrecognized new status is also let through
+const canApprove = state !== 'closed'; // an unrecognized new status slips through too
 ```
 
 ### Exceptions and non-applicability
@@ -7477,10 +7505,10 @@ Multiple concurrent refreshes make single-use renewal credentials conflict with 
 The example below only handles the recovery branching. Every sign-in or authorization-scope switch creates a new session object. The caller checks object identity again before the shared refresh completes and before the final submission result.
 
 ```ts
-// canRenew must be judged jointly from the WWW-Authenticate challenge and the business contract; do not guess from the status code alone
-// reauthRequired honors only an explicit contract marker (expired CSRF token, step-up re-authentication); never guess without one
+// Decide canRenew from the WWW-Authenticate challenge together with the business contract — never guess from the status code alone
+// Set reauthRequired only on an explicit contract marker (expired CSRF token, step-up re-authentication); without one, don't guess
 // operation distinguishes reads/writes: writes are not auto-replayed by default; after renewal, reconcile per FE-API-002 before deciding
-// replayed bounds every recovery path: failing again after a replay/re-authentication goes to sign-in, not another renewal
+// replayed caps every recovery path: fail again after a replay/re-authentication and it's off to sign-in, not another renewal
 function recovery(
   status: number,
   sameSession: boolean,
@@ -7554,7 +7582,7 @@ function reconcile(operationIds, receipts) {
   const counts = {};
   for (const status of result.values()) counts[status] = (counts[status] ?? 0) + 1;
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致');
+  if (total !== operationIds.length) throw new Error('对账汇总与提交数不一致'); // kept verbatim: "Reconciliation total does not match the number submitted"
   return { result, counts, contractAnomalies };
 }
 ```
@@ -7562,7 +7590,7 @@ function reconcile(operationIds, receipts) {
 ### Negative example
 
 ```js
-// Receipt order differs from the list, and a missing receipt is treated as failure, which may cause duplicate approval.
+// Receipts come back in a different order than the list, and a missing receipt counts as failure — an invitation to approve twice.
 const retry = visibleRows.filter((row, i) => !results[i]?.success);
 await approveAgain(retry);
 ```
@@ -7603,14 +7631,14 @@ let receipt;
 try {
   receipt = await upload(data, attempt.signal);
 } catch (error) {
-  // Timeout/disconnection but the server may have accepted it: outcome unconfirmed; verify by task ID/attempt identifier, do not directly judge failure or blindly re-upload
+  // Timed out or disconnected, yet the server may have accepted it: outcome unconfirmed — verify by task/attempt ID; don't call it a failure or blindly re-upload
   // Reconciliation failing must not mask the original error: swallow its failure, keep the unconfirmed state, verify again later
   try {
     if (attempts.get(rowId) === attempt) {
       showUncertain(rowId, attempt.id);
       await reconcileUploadByAttempt(attempt.id);
     } else {
-      // Superseded by a newer attempt: a detached remote object may remain and must still be verified and reclaimed
+      // Superseded by a newer attempt: an orphaned remote object may be left behind and still has to be checked and cleaned up
       await reconcileDetachedAttempt(attempt.id);
     }
   } catch {
@@ -7633,10 +7661,10 @@ const body = new FormData();
 body.append('attachment', file);
 await fetch('/attachments', {
   method: 'POST',
-  headers: { 'Content-Type': 'multipart/form-data' }, // Missing the actual boundary
+  headers: { 'Content-Type': 'multipart/form-data' }, // no actual boundary parameter
   body
 });
-rows[file.name].state = 'ready'; // Shows success even on HTTP failure or while still awaiting scanning
+rows[file.name].state = 'ready'; // marked ready even on HTTP failure or while the scan is still pending
 ```
 
 ### Exceptions and non-applicability
@@ -7668,6 +7696,7 @@ A gateway redirects an expired session to the sign-in page, finally returning `2
 The example shows an authorized small plain-text report. The server limits size, and the contract is `200 text/plain` with non-empty bytes. The caller calls `clear()` first when starting a new query and uses the request layer to control timeout, redirects, and cancellation. Only the latest request's response is passed to `show`; on failure an error is shown, and on unmount `clear()` is called. Replacement strategy: in this example `show` calls `clear()` first, then validates, so on validation failure the old entry point has already been withdrawn; if the product requires keeping the old entry point, validate the new response before replacing, and state this in the contract. When the contract requires checking the `Content-Disposition` file name and checksum, validate those too before publishing the entry point. This example provides no general preview capability.
 
 ```html
+<!-- Link text kept verbatim: "Download report" -->
 <a id="report" download="report.txt" hidden>下载报表</a>
 ```
 
@@ -7687,11 +7716,11 @@ function bindReport(link) {
     const mine = revision;
     const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
     if (response.status !== 200 || type !== 'text/plain') {
-      throw new Error('报表响应不符合约定');
+      throw new Error('报表响应不符合约定'); // kept verbatim: "Report response does not match the contract"
     }
     const file = await response.blob();
     if (mine !== revision) return false;
-    if (!file.size) throw new Error('报表内容为空');
+    if (!file.size) throw new Error('报表内容为空'); // kept verbatim: "Report is empty"
     current = URL.createObjectURL(file);
     link.href = current;
     link.hidden = false;
@@ -7796,7 +7825,7 @@ async function flushOutbox(deps: {
   remaining: number; // entries still queued after this flush; 0 when drained
 }> {
   const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);
-  const blocked = new Set<string>(); // aggregates whose head is unconfirmed; later entries must not overtake
+  const blocked = new Set<string>(); // aggregates with an earlier entry still unconfirmed; later entries must not overtake it
   let remaining = 0;
   let retryLater = false;
   for (let i = 0; i < entries.length; i += 1) {
@@ -7832,11 +7861,11 @@ async function flushOutbox(deps: {
         continue;
       }
       if (verdict === 'undecided') {
-        blocked.add(entry.aggregateId); // reconcile again next time; don't guess, and don't let later entries overtake
+        blocked.add(entry.aggregateId); // leave it for the next reconciliation; don't guess, and don't let later entries overtake
         remaining += 1;
         continue;
       }
-      // 'absent' with an idempotency contract in place: resend under the same opId
+      // 'absent' with an idempotency contract in place: back to queued, resent under the same opId
       entry.state = 'queued';
     }
     if (entry.attempts >= deps.maxAttempts) {
@@ -7909,7 +7938,7 @@ window.addEventListener('online', async () => {
     // no operation ID, no reconciliation: a lost receipt means a duplicate record
     await fetch('/api/inspections', { method: 'POST', body: JSON.stringify(item) });
   }
-  showToast('All saved'); // nobody checked whether anything actually landed
+  showToast('全部保存成功'); // "All saved" — yet nobody checked whether anything actually landed
 });
 ```
 
@@ -7984,7 +8013,7 @@ export class LatestDetailGuard<T> {
       this.error = null;
     } catch (err) {
       if (token !== this.activeToken) return;
-      this.error = err instanceof Error ? err.message : '加载失败';
+      this.error = err instanceof Error ? err.message : '加载失败'; // fallback kept verbatim: "Load failed"
     } finally {
       // End the loading state only if this request is still the latest valid one
       if (token === this.activeToken) {
@@ -8000,7 +8029,7 @@ export class LatestDetailGuard<T> {
     this.controller = null;
     this.loading = false;
     this.data = null;
-    this.dataToken = 0; // data cleared; reset the generation marker too, so it cannot be misread as current-generation data
+    this.dataToken = this.activeToken;
     this.error = null;
   }
 }
@@ -8020,14 +8049,14 @@ export class UnsafeDetailLoader<T> {
     this.loading = true;
     try {
       const nextData = await fetcher();
-      // Violation 1: no request-generation check, so a late old A overwrites B; checking only id === selectedId cannot defend against A->B->A either
+      // Violation 1: no generation check, so a late A overwrites B; id === selectedId alone doesn't protect against A->B->A either
       this.data = nextData;
       this.error = null;
     } catch {
       // Violation 2: an old request's failure overwrites the current new success view
-      this.error = '加载失败';
+      this.error = '加载失败'; // kept verbatim: "Load failed"
     } finally {
-      // Violation 3: an old request finishing first prematurely closes the loading state of the request still in flight
+      // Violation 3: the old request finishing first switches off the loading state while the current one is still in flight
       this.loading = false;
     }
   }
@@ -8082,10 +8111,10 @@ Common violation consequences include:
 ### Positive example
 
 ```html
-<!-- List items use a native button, which inherently supports Tab focus and Enter/Space activation semantics -->
+<!-- List items use a native <button>: Tab-focusable and Enter/Space-activated out of the box -->
 <ul class="rule-list">
   <li>
-    <!-- Use aria-current to express the current item when selected for detail viewing; aria-pressed is toggle semantics, do not mix them -->
+    <!-- Mark the item being viewed with aria-current; aria-pressed means a toggle button — don't mix the two -->
     <button type="button" class="rule-card-btn" data-rule-id="FE-HTML-001" aria-current="true">
       <span class="rule-id-code">FE-HTML-001</span>
       <span class="rule-card-title-zh"
@@ -8146,7 +8175,7 @@ On Cancel or `Escape`, the native close flow restores focus. After confirming re
 The dialog only covers the page with a translucent backdrop, Tab can still trigger the underlying "Approve" action, and on close it unconditionally calls `focus()` on an already deleted button. Even if the mouse flow is complete, keyboard users lose their place.
 
 ```html
-<!-- Violation: using a non-interactive div with a click binding; it is neither Tab-focusable nor has native keyboard activation or role semantics -->
+<!-- Violation: a click handler on a non-interactive div — not Tab-focusable, no keyboard activation, no role -->
 <div class="rule-row" onclick="openRule('FE-HTML-001')">
   FE-HTML-001 Buttons in ordinary business forms must declare their type
 </div>
@@ -8207,13 +8236,13 @@ Common failure consequences include:
 ### Positive example
 
 ```html
-<!-- Result counts and filter feedback: polite announcement, without stealing focus from the search box -->
+<!-- Result counts and filter feedback: announced politely, without stealing focus from the search box -->
 <!-- role="status"/"alert" already imply aria-live and aria-atomic="true"; do not restate them -->
 <p id="results-status" role="status">Showing 11 formal rules (11 total).</p>
 
-<!-- Distinguish loading feedback and error notices by urgency -->
+<!-- Loading feedback and errors get different urgency -->
 <div id="detail-status" role="status"></div>
-<!-- The error container is a permanently mounted empty live region: when unhiding and writing text happen in the same frame, some screen readers may not announce it,
+<!-- The error container is an empty live region that stays mounted from the start: unhiding it and writing text in the same frame can go unannounced by some screen readers,
      so do not start it hidden; if it must be hidden, unhide first and write the text on the next frame -->
 <div id="detail-error-banner" role="alert"></div>
 ```
@@ -8225,7 +8254,7 @@ Common failure consequences include:
 <div class="hint-text">No matching rules</div>
 <div class="error-red-text">Request failed; please retry</div>
 
-<!-- Violation 2: stuffing the entire long detail content into an assertive region, with a redundantly nested role="status" -->
+<!-- Violation 2: the whole long detail body stuffed into an assertive region, with a redundant nested role="status" -->
 <section aria-live="assertive">
   <div role="status">Loading...</div>
   <article><!-- Long rule body and code examples --></article>
@@ -8313,7 +8342,7 @@ Common violation consequences include:
 ```
 
 ```css
-/* Violation: fixed pixel width and no wrapping inevitably cause whole-page horizontal overflow at 320px */
+/* Violation: fixed pixel widths and no wrapping guarantee whole-page horizontal overflow at 320px */
 .workspace-grid {
   display: flex;
   width: 960px;
@@ -8484,7 +8513,7 @@ Command menu example (the trigger reports the expanded state, items use a roving
 ### Negative example
 
 ```html
-<!-- The user needs to select a delivery value; below there are only two non-focusable commands and no selected value. -->
+<!-- The user has to pick a delivery option, but below there are only two non-focusable commands and nothing holds the chosen value. -->
 <div role="menu" aria-label="Delivery method">
   <div role="menuitem">Store pickup</div>
   <div role="menuitem">Courier</div>
@@ -8582,7 +8611,7 @@ The following shows only a two-item, fixed, manually activated horizontal group.
 ### Negative example
 
 ```js
-// The appearance changed, but assistive technologies still consider the old item selected, and buttons in the old panel can still receive focus.
+// It looks switched, but assistive tech still sees the old tab as selected, and buttons in the old panel are still focusable.
 tab.onclick = () => {
   tab.classList.add('selected');
   oldPanel.style.opacity = '0';
@@ -8626,13 +8655,13 @@ A red dot alone meaning rejection is indistinguishable from approval once color 
 <!-- Contrast sampling example (measured computed values; must be re-measured against the project's actual color values):
      Light-theme body text #1a1a1a / background #ffffff = 17.4:1; secondary text #595959 / #ffffff = 7.0:1
      Dark-theme body text #ffffff / background #1a1a1a = 17.4:1; secondary text #a3a3a3 / #1a1a1a = 6.9:1
-     All exceed 4.5:1 for ordinary text. Contrast can be measured automatically by a checker; humans only judge whether text references and state distinctions are correct. -->
+     All exceed 4.5:1 for ordinary text. Contrast can be measured automatically by a checker; humans only judge whether the state distinction itself is right. -->
 ```
 
 ### Negative example
 
 ```html
-<!-- Only a red dot of the same shape indicates rejection, and the text does not give the result either. -->
+<!-- Rejection is shown only by a red dot — same shape as the pass mark — and the text never states the result. -->
 <p>Review result <span style="color: red">●</span></p>
 ```
 
@@ -8693,7 +8722,7 @@ The following provides focusable reordering entry points. The actions bind to th
 ### Negative example
 
 ```css
-/* This assumes adjacent standalone operations can only be clicked on tightly packed 14px squares, with no equivalent entry point. */
+/* Assumes each adjacent action can only be hit on its own tightly packed 14px square, with no larger equivalent target. */
 .row-actions {
   display: flex;
   gap: 0;
@@ -8715,7 +8744,7 @@ The following provides focusable reordering entry points. The actions bind to th
 ```
 
 ```html
-<!-- Violating structure: fixed bottom bar + non-scrollable container; after the soft keyboard appears the submit button is pressed under the bottom bar and cannot be scrolled to -->
+<!-- Violating structure: fixed bottom bar + non-scrollable container; once the soft keyboard opens, the submit button sits under the bottom bar and can't be scrolled into reach -->
 <div class="edit-screen">
   <form>
     <label>Note <textarea></textarea></label>
@@ -8777,8 +8806,8 @@ This is an always-non-modal, single-instance sidebar. The button stays in the do
   }
   toggle.onclick = () => setExpanded(details.hidden);
   details.querySelector('#close').onclick = () => setExpanded(false);
-  // Move the Escape listener up to the common ancestor: it collapses whether focus is on the trigger button or inside the sidebar;
-  // when an inner component (such as a combobox) consumes it first with preventDefault, the drawer does not close by mistake
+  // Attach the Escape listener to the common ancestor of trigger and sidebar, so it collapses from either place;
+  // if an inner component (e.g. a combobox) consumes it first via preventDefault, the drawer stays open
   drawer.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if (details.hidden) return;
@@ -8792,7 +8821,7 @@ This is an always-non-modal, single-instance sidebar. The button stays in the do
 ### Negative example
 
 ```html
-<!-- Declares modal but the background is still operable. After moving off-screen, inner buttons are still reachable by Tab. -->
+<!-- Declared modal, yet the background still works; slid off-screen, its buttons are still reachable by Tab. -->
 <div role="dialog" aria-modal="true" style="transform: translateX(100%)">
   <button type="button">Apply filters</button>
 </div>
@@ -8827,7 +8856,7 @@ For users sensitive to vestibular motion or prone to motion sickness, large tran
 ### Positive example
 
 ```css
-/* Ordinary smooth transitions only when reduced motion is off, with explicit reduce degradation */
+/* Smooth transitions only when reduced motion is off, with an explicit reduced-motion fallback */
 html {
   scroll-behavior: smooth;
 }
@@ -8859,7 +8888,7 @@ export function scrollTargetIntoView(target: HTMLElement): void {
 
   target.scrollIntoView({
     // Note: 'auto' obeys CSS scroll-behavior, so with global smooth it still scrolls
-    // smoothly; instant switching uses 'instant', paired with the CSS reduce degradation above
+    // smoothly; use 'instant' for an immediate jump, paired with the CSS reduced-motion fallback above
     behavior: prefersReducedMotion ? 'instant' : 'smooth',
     block: 'nearest'
   });
@@ -8869,7 +8898,7 @@ export function scrollTargetIntoView(target: HTMLElement): void {
 ### Negative example
 
 ```css
-/* Violation: continuous large translation animation that does not respond to prefers-reduced-motion: reduce */
+/* Violation: large, continuous movement that ignores prefers-reduced-motion: reduce */
 .hero-banner {
   animation: slide-bounce 2.4s ease-in-out infinite;
 }
@@ -8887,7 +8916,7 @@ export function scrollTargetIntoView(target: HTMLElement): void {
 
 ### Exceptions and non-applicability
 
-- Enabling `prefers-reduced-motion: reduce` does not mean disabling all visual feedback: non-translating, non-flashing status text, focus outlines, and static loading indicators should remain clearly visible.
+- Enabling `prefers-reduced-motion: reduce` does not mean disabling all visual feedback: non-translating, non-flashing status text, focus outlines, and static loading indicators should remain clearly visible. A minimal opacity fade may stay too (such as the near-instant `opacity` transition in the example), but do not use that opening to smuggle translation or scaling back in.
 
 ### Verification and coverage boundaries
 
@@ -8938,7 +8967,7 @@ interface RuleExplorerController {
   clearFilters(): void;
 }
 
-// 1. Detail-load failure branch: keep state.query, state.levelFilter, and state.selectedRuleId, and provide a keyboard-triggerable retry button
+// 1. Detail-load failure branch: keep state.query, state.levelFilter, and state.selectedRuleId, and provide a keyboard-operable retry button
 function renderDetailErrorPanel(
   container: HTMLElement,
   state: ExplorerState,
@@ -8961,7 +8990,7 @@ function renderDetailErrorPanel(
   retryBtn.type = 'button';
   retryBtn.textContent = 'Retry loading this rule';
   retryBtn.addEventListener('click', () => {
-    // Focus intent: hand focus over only if the user did not move it during the
+    // Focus intent: move focus only if the user did not move it during the
     // retry. If they deliberately moved focus or clicked elsewhere while waiting,
     // the intent is cancelled and completion must not steal it back (FE-A11Y-001).
     let focusIntent = true;
@@ -8975,12 +9004,12 @@ function renderDetailErrorPanel(
       .then(() => {
         if (!focusIntent) return;
         if (controller.getState().detailError === null) {
-          // Retry succeeded and the error area is gone: hand over to the
+          // Retry succeeded and the error area is gone: move focus to the
           // detail heading with tabindex="-1".
           detailHeading.focus();
         } else {
           // Retry failed again: the error area re-rendered and the old button
-          // was removed, so hand focus to the new retry button instead of
+          // was removed, so move focus to the new retry button instead of
           // letting it fall back to body with the removed button.
           const nextRetry = container.querySelector('button');
           if (nextRetry instanceof HTMLButtonElement) nextRetry.focus();
@@ -8994,10 +9023,11 @@ function renderDetailErrorPanel(
         document.removeEventListener('pointerdown', cancelIntent);
       });
   });
+
   container.replaceChildren(message, retryBtn);
 }
 
-// 2. Handle the empty-result branch separately: show it only when the index is healthy and filteredRules is empty, with a reset-filters entry point
+// 2. Handle the empty-result branch separately: show it only when the index is healthy and filteredRules is empty, with a way to reset the filters
 function renderEmptyFilterResult(
   container: HTMLElement,
   controller: RuleExplorerController,
@@ -9011,8 +9041,8 @@ function renderEmptyFilterResult(
   resetBtn.textContent = 'Clear filters and restore the list';
   resetBtn.addEventListener('click', () => {
     controller.clearFilters();
-    // Hand focus to the search box only because the user just activated this button and it disappears with the empty-result area;
-    // programmatically clearing filters must not unconditionally seize focus (see FE-A11Y-001).
+    // Move focus to the search box only because the user just activated this button and it disappears with the empty-result area;
+    // programmatically clearing filters must not steal focus unconditionally (see FE-A11Y-001).
     searchInput.focus();
   });
 
@@ -9128,7 +9158,7 @@ function bindInviteForm(form, sendInvite) {
     event.preventDefault();
     if (busy || !canSend) return;
     if (!email.validity.valid) {
-      // Say empty and malformed separately, so the user knows which it is
+      // Report empty and malformed as distinct errors, so the user knows which one it is
       describe(
         email.value.trim() === ''
           ? 'Work email is required; please enter it'
@@ -9314,13 +9344,13 @@ note.addEventListener('input', () => updateLeaveGuard(shouldBlockLeave()));
 async function onSave() {
   if (saving) return;
   saving = true;
-  updateLeaveGuard(true); // leaving mid-save risks loss too
+  updateLeaveGuard(true); // leaving mid-save risks losing the edit too
   const submitted = note.value;
   try {
     afterSave(submitted, await saveNote(submitted));
   } finally {
     saving = false;
-    updateLeaveGuard(shouldBlockLeave()); // failed save with edits left: guard stays on
+    updateLeaveGuard(shouldBlockLeave()); // Save failed and edits remain: the guard stays registered
   }
 }
 // Minimal beforeunload pattern: register only when there is a real risk of loss;
@@ -9334,7 +9364,7 @@ function updateLeaveGuard(block) {
   }
 }
 function preventLeave(event) {
-  event.preventDefault(); // modern browsers show the prompt because of preventDefault
+  event.preventDefault(); // in modern browsers, preventDefault is what triggers the prompt
   event.returnValue = 'unsaved'; // legacy triggering needs a non-empty truthy value; '' does not trigger, and the browser still controls the text
 }
 ```
@@ -9425,7 +9455,7 @@ function mountSelection(table, output) {
       box.checked = selected.has(box.value);
       if (box.checked) ids.push(box.value);
     }
-    // Select-all checkbox mixed state: indeterminate when partially selected, never impersonating select-all
+    // Select-all checkbox mixed state: indeterminate when partially selected, without claiming everything is selected
     selectPage.checked = ids.length > 0 && ids.length === boxes().length;
     selectPage.indeterminate = ids.length > 0 && ids.length < boxes().length;
     const text = ids.length
@@ -9443,7 +9473,7 @@ function mountSelection(table, output) {
     const asc = header.getAttribute('aria-sort') === 'descending';
     const rows = [...body.rows];
     // ID sorting needs a business comparator: localeCompare by default puts A2 after A17;
-    // identifiers containing digits need at least numeric sorting, with the real rule defined by the business
+    // identifiers containing digits need at least numeric sorting; the actual ordering rule is a business decision
     rows.sort((a, b) =>
       a.cells[1].textContent.localeCompare(b.cells[1].textContent, undefined, {
         numeric: true
@@ -9527,7 +9557,7 @@ This fragment only illustrates the confirmation content. Actual modal interactio
 ### Negative example
 
 ```js
-// Reporting success before the delete request completes, with undo changing only local data.
+// Success is reported before the delete request completes, and undo only changes local data.
 startDeletion(row.id);
 removeFromView(row);
 toast('Deleted', { undo: () => insertIntoView(row) });
@@ -9560,6 +9590,7 @@ Two suppliers differ only in the branch name at the end. On a narrow screen both
 ### Positive example
 
 ```html
+<!-- 收款方 "Payee" …，编号 "ID" … -->
 <p lang="zh-Hans" dir="ltr">
   收款方 <bdi lang="ar" dir="rtl">شركة الميناء</bdi>，编号 <bdi dir="ltr">A-019</bdi>
 </p>
@@ -9594,9 +9625,9 @@ summary.textContent = t(
   document.documentElement.lang
 );
 
-// Theme switching only changes the root marker and never rebuilds the form:
+// Theme switching only changes an attribute on the root element; it never rebuilds the form:
 // focus, selection, and unsubmitted values stay exactly as they were.
-// Language switching likewise re-renders only copy nodes, not the inputs.
+// Language switching likewise re-renders only the text, not the inputs themselves.
 function switchTheme(theme) {
   document.documentElement.dataset.theme = theme;
 }
@@ -9649,11 +9680,11 @@ The example below only decides the status prompt for a read-only list. `next` is
 function describeList(state, reportUnknown = () => {}) {
   if (state.kind === 'idle') return 'Choose a billing period';
   if (state.kind === 'loading') return 'Loading bills…';
-  // Fall back when publicMessage is missing or empty; never show undefined
+  // Fall back when publicMessage is missing or empty; never show the user `undefined`
   if (state.kind === 'error')
     return state.publicMessage?.trim() ? state.publicMessage : 'Loading failed; please retry';
   if (state.kind !== 'loaded') {
-    reportUnknown(state.kind); // degraded notice plus reporting (caller injects and dedupes); never throw while rendering
+    reportUnknown(state.kind); // show a fallback message and report it (injected by the caller, deduplicated); never throw while rendering
     return 'Status cannot be confirmed right now; please retry';
   }
   if (state.rows.length) return 'Showing ' + state.rows.length + ' on this page';
@@ -9662,7 +9693,7 @@ function describeList(state, reportUnknown = () => {}) {
   return state.filtered ? 'No bills match the current filters' : 'No bills yet this period';
 }
 
-// Minimal mounting: copy goes into the role="status" region, and failure also offers a recovery action
+// Minimal mounting: the message goes into the role="status" region, and failure also offers a recovery action
 function renderListStatus(output, retryButton, state, reportUnknown) {
   output.textContent = describeList(state, reportUnknown);
   retryButton.hidden = state.kind !== 'error';
@@ -9711,7 +9742,7 @@ A user scrolls to order 80 in a list, opens the detail to check one thing, goes 
 // SPA-managed restoration: save the document scroll position per entry, restore after render
 const positions = new Map<string, number>();
 
-export function installScrollRestoration(entryKey: () => string) {
+export function installScrollRestoration(entryKey: () => string, showRestoreEntry: () => void) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let current = entryKey();
 
@@ -9728,12 +9759,19 @@ export function installScrollRestoration(entryKey: () => string) {
       if (target) target.scrollIntoView();
       else window.scrollTo(0, 0);
     },
-    // Call after back/forward renders: restore once tall enough, else stay at the top
+    // Call after back/forward renders: restore only once the content is tall
+    // enough; if it is not, stay at the top and surface a reachable entry point
+    // (such as "back to where you were") instead of clamping halfway or retrying
     enterRestored() {
       current = entryKey();
       const y = positions.get(current) ?? 0;
       const max = document.documentElement.scrollHeight - innerHeight;
-      window.scrollTo(0, Math.min(y, Math.max(max, 0)));
+      if (max < y) {
+        window.scrollTo(0, 0);
+        showRestoreEntry();
+        return;
+      }
+      window.scrollTo(0, y);
     }
   };
 }
@@ -9742,11 +9780,11 @@ export function installScrollRestoration(entryKey: () => string) {
 ### Negative example
 
 ```ts
-// Violation 1: automatic restoration off, nothing restored — back always lands at the top
+// Violation 1: automatic restoration is off and nothing replaces it, so going back always lands at the top
 history.scrollRestoration = 'manual';
 
 // Violation 2: positions keyed by URL overwrite each other on repeat visits, and the
-// restore runs before data arrives, so insufficient height clamps it to the top
+// restoring before the data arrives lets the browser clamp the scroll position to the top
 const byUrl = new Map<string, number>();
 addEventListener('popstate', () => window.scrollTo(0, byUrl.get(location.href) ?? 0));
 ```
@@ -9807,8 +9845,8 @@ Common violation consequences include:
 }
 
 /* @supports only proves the container-type declaration parses; it is a proxy
-   probe. Engines supporting the property usually shipped @container in the
-   same batch, but this does not prove the query condition itself evaluates.
+   probe. Engines that support the property usually support @container too,
+   but this does not prove the query condition itself can be evaluated.
    If a target engine supports only one of the two, test that version or probe
    in JS instead; without support, the .card-grid base layout above still works. */
 @supports (container-type: inline-size) {
@@ -9830,7 +9868,7 @@ export interface TimeoutSignalHandle {
 }
 
 /**
- * Runtime feature detection: prefer native AbortSignal.timeout, falling back smoothly to AbortController + setTimeout when unsupported.
+ * Runtime feature detection: prefer native AbortSignal.timeout, falling back gracefully to AbortController + setTimeout when unsupported.
  */
 export function createTimeoutSignal(timeoutMs: number): TimeoutSignalHandle {
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
@@ -9922,7 +9960,7 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
   fetchpriority="high"
 />
 
-<!-- Below-the-fold image: keep explicit dimensions as a placeholder and use native lazy loading to save above-the-fold bandwidth -->
+<!-- Below-the-fold image: keep explicit dimensions to reserve space, and use native lazy loading to save above-the-fold bandwidth -->
 <img
   src="/assets/workflow-diagram.webp"
   alt="Diagram of the quality-gate workflow"
@@ -9935,7 +9973,7 @@ Blind "micro-optimization" divorced from measurement (for example, hand-writing 
 
 ```ts
 /**
- * Break up non-urgent bulk work after filtering a large list, letting the current interaction state paint in the next frame first and reducing the INP impact of long main-thread blocking.
+ * Break up non-urgent bulk work after filtering a large list: let the current interaction state paint on the next frame first, and reduce how much long main-thread tasks hurt INP.
  */
 export function scheduleDeferredWork<T>(
   items: readonly T[],
@@ -9949,8 +9987,8 @@ export function scheduleDeferredWork<T>(
   const runChunk = (): void => {
     if (signal.aborted) return;
     try {
-      // Slice by time budget, not item count: one slow item overshoots by at
-      // most itself, instead of a large batchSize forming a long task.
+      // Slice by time budget, not item count: even a slow item overshoots the
+      // budget by at most that one item, unlike a large batchSize forming a long task.
       const deadline = performance.now() + budgetMs;
       while (index < items.length && performance.now() < deadline) {
         const current = items[index];
@@ -9960,7 +9998,7 @@ export function scheduleDeferredWork<T>(
         }
       }
     } catch (error) {
-      onError(error); // a throwing item needs an exit and stops later slices
+      onError(error); // a throwing item must surface via onError and stop later slices, not vanish silently or become an unhandled error
       return;
     }
     if (index < items.length && !signal.aborted) {
@@ -10000,7 +10038,7 @@ export function scheduleDeferredWork<T>(
 ```
 
 ```ts
-// Violation: expensive reflow and dense computation run synchronously in a click interaction, blocking the main thread and visibly stalling the next frame's paint (worse INP)
+// Violation: costly layout work and heavy computation run synchronously in a click handler, blocking the main thread and visibly stalling the next frame's paint (worse INP)
 export function handleUnsafeFilterClick(rows: readonly HTMLElement[], keyword: string): number {
   let visibleCount = 0;
   for (const row of rows) {
@@ -10076,14 +10114,14 @@ export interface LiveMonitorOptions {
 }
 
 /**
- * Centrally manages event listeners, ResizeObserver, polling timers, and in-flight requests, returning an idempotent dispose cleanup function.
+ * Owns the event listeners, ResizeObserver, polling timer, and in-flight requests in one place, and returns an idempotent dispose function.
  */
 export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
   const lifecycle = new AbortController();
   const { signal } = lifecycle;
   let disposed = false;
 
-  // Generation guard (FE-ASYNC-001): only the latest round may write back.
+  // Generation guard (FE-ASYNC-001): only the latest round may write back; a stale response must not overwrite newer data.
   // In-flight guard: skip a poll while the previous round is still out, so
   // slow responses do not stack requests (the next timer tick retries).
   let generation = 0;
@@ -10100,7 +10138,7 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
         options.onData(payload);
       }
     } catch (error) {
-      // Non-abort errors must have an outlet; never swallow one and leave the UI on stale data with no notice
+      // Non-abort errors must surface somewhere; never swallow one and leave the UI on stale data with no notice
       if (!signal.aborted && mine === generation) {
         options.onError(error);
       }
@@ -10142,7 +10180,7 @@ export function mountLiveMonitor(options: LiveMonitorOptions): () => void {
 ### Negative example
 
 ```ts
-// Violation: anonymous global listeners, ResizeObserver, setInterval, and in-flight fetch all lack a cleanup outlet; repeated mounting accumulates leaks
+// Violation: anonymous global listeners, ResizeObserver, setInterval, and in-flight fetch have no cleanup path; repeated mounting accumulates leaks
 export function mountLeakyMonitor(target: HTMLElement, endpoint: string): void {
   window.addEventListener('resize', () => {
     target.dataset.viewport = String(window.innerWidth);
@@ -10204,7 +10242,7 @@ If the main image is only assigned after script runs, its download queues behind
   height="480"
   alt="Inner dividers of a woven bamboo basket"
 />
-<!-- Below is a detail image below the fold -->
+<!-- Next, a below-the-fold detail image -->
 <img loading="lazy" src="/handle.webp" width="360" height="240" alt="Handle stitching" />
 ```
 
@@ -10245,7 +10283,7 @@ After moving a computation into a microtask, the main thread may still process a
 ### Positive example
 
 ```js
-// yieldToHost reference implementation: prefer scheduler.yield (probe first; see FE-PERF-001), falling back to setTimeout to enter the next task
+// yieldToHost reference implementation: prefer scheduler.yield (probe first; see FE-PERF-001), or fall back to setTimeout, which defers to the next task
 function yieldToHost() {
   if (typeof globalThis.scheduler?.yield === 'function') {
     return globalThis.scheduler.yield();
@@ -10267,7 +10305,7 @@ async function buildPreview(rows, isCurrent, formatRow, show, onError) {
     }
     if (isCurrent()) show(result);
   } catch (error) {
-    // Errors from formatRow and show both need an exit, never an unhandled
+    // Errors from formatRow and show must both surface, never become an unhandled
     // rejection (same rule as FE-PERF-006).
     if (isCurrent()) onError(error);
   }
@@ -10338,7 +10376,7 @@ function scheduleIdle(work) {
   return setTimeout(() => work({ didTimeout: true, timeRemaining: () => 0 }), 0);
 }
 
-// budgetMs is a starting point to tune on target devices. isCurrent comes
+// budgetMs is only a starting point for experiments; tune it from measurements on target devices. isCurrent comes
 // from the caller and turns false when the query changes or the component
 // unmounts; stale slices stop instead of committing. If the caller omits
 // isCurrent, treat the task as always current instead of throwing in the check.
@@ -10347,8 +10385,8 @@ async function filterRows(rows, match, { budgetMs = 8, isCurrent, show, onError 
   const result = [];
   try {
     // Yield once before the first slice: the pressed state or loading
-    // indicator the caller just painted can only reach the screen once the
-    // main thread lets go; running the first slice synchronously would
+    // indicator the caller just rendered can only reach the screen once the
+    // main thread yields; running the first slice synchronously would
     // block that feedback behind it.
     await yieldToMain();
     if (!current()) return;
@@ -10365,7 +10403,8 @@ async function filterRows(rows, match, { budgetMs = 8, isCurrent, show, onError 
     if (current()) show(result);
   } catch (error) {
     // Errors from a stale task are not reported via onError, so an old
-    // query's failure cannot overwrite the new view; log separately if needed.
+    // query's failure cannot overwrite the new view; record them separately
+    // here if telemetry needs them.
     if (current()) onError(error);
   }
 }
@@ -10379,14 +10418,14 @@ The caller paints feedback before starting the heavy work: update the pressed st
 async function filterRows(rows, match, show) {
   const result = [];
   for (const row of rows) {
-    await Promise.resolve(); // microtasks don't yield; input still queues behind everything
+    await Promise.resolve(); // Microtasks don't yield the main thread; input still queues behind them
     if (match(row)) result.push(row);
   }
   show(result);
 }
 
 async function refresh(rows, match, show) {
-  await scheduler.yield(); // no feature detection: scheduler doesn't exist in Safari, this throws
+  await scheduler.yield(); // No feature detection: scheduler doesn't exist in Safari, so this throws
   show(rows.filter(match));
 }
 ```
@@ -10450,7 +10489,7 @@ export interface CommentItem {
 
 const ALLOWED_LINK_PROTOCOLS = new Set(['https:', 'http:']);
 
-// Reject non-public targets (private, loopback, link-local) by default. This only judges the literal hostname:
+// Reject non-public targets (private, loopback, link-local) by default. This looks only at the literal hostname:
 // a public name resolving to a private address (DNS rebinding) is invisible to the client; if the server will fetch the address, it must re-validate after resolution.
 function isNonPublicHost(hostname: string): boolean {
   const host = hostname
@@ -10489,7 +10528,7 @@ function isNonPublicHost(hostname: string): boolean {
     if (host === '::' || host === '::1' || host.startsWith('2001:db8:') || host === '2001:db8::') {
       return true;
     }
-    // Forms embedding an IPv4 address are judged by the embedded address: v4-mapped
+    // For forms embedding an IPv4 address, extract the embedded address and judge that: v4-mapped
     // ::ffff:a.b.c.d, v4-compatible ::a.b.c.d (normalized, e.g. ::7f00:1), NAT64
     // 64:ff9b::/96 and 64:ff9b:1::/48, and 6to4 2002::/16 (embedded in groups 2-3)
     const embedded =
@@ -10500,7 +10539,7 @@ function isNonPublicHost(hostname: string): boolean {
       const lo = parseInt(embedded[2] ?? '0', 16);
       return isNonPublicHost(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
     }
-    if (host.startsWith('64:ff9b:')) return true; // single trailing group means embedded 0.x.x.x
+    if (host.startsWith('64:ff9b:')) return true; // with only one group left, the embedded address must be in 0.x.x.x
     const sixToFour = host.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})(?::|$)/);
     if (sixToFour) {
       const hi = parseInt(sixToFour[1] ?? '0', 16);
@@ -10518,9 +10557,9 @@ function isNonPublicHost(hostname: string): boolean {
 }
 
 /**
- * Explicit protocol-allowlist validation: public off-site homepages in comments may use https:/http:,
+ * Explicit protocol-allowlist check: a commenter's public external homepage may use https:/http:,
  * but non-public targets (private/loopback and the like) are rejected by default (a deployment that
- * truly needs intranet homepages must register that separately and change the criteria; never just
+ * truly needs intranet homepages must register that separately and change the check accordingly; never just
  * delete the check and allow everything). Login redirects are separately restricted per FE-SEC-003;
  * unknown or untrusted protocols and addresses containing userinfo are rejected.
  */
@@ -10542,7 +10581,7 @@ export function normalizeSafeExternalUrl(rawUrl: string): string | null {
 }
 
 /**
- * Default plain-text channel: assemble the view with DOM node APIs and textContent; never write untrusted text into innerHTML.
+ * Plain text by default: build the view with DOM node APIs and textContent; never write untrusted text into innerHTML.
  */
 export function renderCommentCard(item: CommentItem): HTMLElement {
   const article = document.createElement('article');
@@ -10580,13 +10619,13 @@ export interface AllowlistSanitizerConfig {
 /**
  * The sanitizer configuration is registered and reviewed together with the wrapper: changing it
  * needs a security review and retesting of the rejection samples (non-allowlisted tags, inline
- * event attributes, dangerous protocols). Exposing only sanitize(string) with invisible
- * configuration does not count as compliant.
+ * event attributes, dangerous protocols). Exposing only sanitize(string) while keeping the
+ * configuration out of sight is not compliant.
  */
 export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
   allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
   allowedAttributes: { a: ['href', 'title'] },
-  // Rich-text links may include mailto:; profile links go through
+  // Rich-text links may include mailto:; comment homepage links go through
   // normalizeSafeExternalUrl, which does not allow it
   allowedProtocols: ['https:', 'http:', 'mailto:']
 };
@@ -10597,7 +10636,7 @@ export interface AllowlistHtmlSanitizer {
 }
 
 /**
- * The single encapsulation entry for controlled rich text: the injected sanitizer must be built by
+ * The sole entry point for controlled rich text: the injected sanitizer must be built by
  * the central module from RICH_TEXT_SANITIZER_CONFIG using an audited DOM-level sanitizer library;
  * if the configuration is not the registered one, refuse to render, so a caller cannot quietly
  * swap in a looser configuration and bypass review.
@@ -10612,8 +10651,8 @@ export function renderSanitizedRichFragment(
   }
   const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
   // Re-parsing through template only suits ordinary flow-content contexts: if the mount point is
-  // a foreign context such as title/textarea/svg/math, do not reuse this result; sanitize again
-  // for the final context and retest (the mXSS surface). When the sanitizer can return DOM nodes
+  // a different context such as title/textarea/svg/math, do not reuse this result; sanitize again
+  // for the final context and retest (the mXSS risk). When the sanitizer can return DOM nodes
   // or TrustedHTML directly, prefer that and skip string re-parsing.
   const template = document.createElement('template');
   template.innerHTML = cleanHtml;
@@ -10684,13 +10723,13 @@ Front-end code runs in end-user browsers outside the developer's physical contro
 This demonstrates only same-origin transport and public-configuration reading. The API prefix comes from controlled deployment, and the server validates origin, session, and object permissions per `FE-SEC-004`. Callers handle duplicate prevention, deadlines, and unknown results per `FE-API-002`.
 
 ```ts
-// 1. The client reads only explicitly public, non-sensitive configuration and calls backend capabilities that need private secrets through same-origin BFF routes
+// 1. The client reads only explicitly public, non-sensitive configuration, and reaches backend services that need private secrets through same-origin BFF routes
 const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
-// The prefix may only be a registered in-site API base: parse it against the current origin first,
-// then validate. Bypass shapes — backslash (/\host), protocol-relative (//host), embedded
-// tab/newline — all resolve to a foreign origin, and path traversal (/api/../admin) no longer
-// resolves to a registered base; reject them all so the credentials:'same-origin' expectation
-// cannot be silently changed.
+// The prefix may only be a registered same-site API base: parse it against the current origin first,
+// then validate. Bypass forms — backslash (/\host), protocol-relative (//host), embedded
+// tab/newline — all resolve cross-origin, and path traversal (/api/../admin) no longer
+// resolves to a registered base; reject them all so credentials:'same-origin' cannot be
+// silently undermined.
 const REGISTERED_API_BASES = new Set(['/api']);
 function normalizeApiBase(raw: string): string {
   let parsed: URL;
@@ -10725,7 +10764,7 @@ export async function createCheckoutSession(orderId: string): Promise<Response> 
 ```
 
 ```ts
-// 2. Clearly isolate client-public configuration: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
+// 2. Keep client-public configuration clearly separate: fail explicitly when required config is missing; never hard-code private keys or sensitive defaults
 export interface PublicRuntimeConfig {
   readonly apiBaseUrl: string;
   readonly appEnv: 'development' | 'staging' | 'production';
@@ -10872,12 +10911,12 @@ Even if the browser does not let scripts read the response, the write may still 
 ### Positive example
 
 ```text
-Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<idle-limit-seconds> (fictional example; absolute expiry is judged server-side)
+Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<idle-limit-seconds> (fictional example; absolute expiry is enforced server-side)
 Cancel appointment R7
 Browser → same-origin POST carrying the session cookie and the anti-forgery token bound to that session (request header)
 Server → validate the session, token binding, Origin/Sec-Fetch-Site, R7 ownership, and current cancellable state
-Missing/mismatched token, origin signal mismatch, or object outside the authorized scope → reject; appointment and notifications both stay unchanged
-Cross-origin read → exact trusted origins only + Allow-Credentials + Vary: Origin; a passed preflight still requires per-request authorization
+Missing/mismatched token, origin signals that do not match, or object outside the authorized scope → reject; appointment and notifications both stay unchanged
+Cross-origin read → only the exact trusted origin + Allow-Credentials + Vary: Origin; a passed preflight still requires per-request authorization
 ```
 
 ### Negative example
@@ -10885,7 +10924,7 @@ Cross-origin read → exact trusted origins only + Allow-Credentials + Vary: Ori
 ```text
 Storing the session identifier and role in localStorage long-term after login
 Page hides the cancel button → API performs the cancellation based solely on the passed-in role
-The frontend cannot read the cross-origin receipt → directly concludes the cancellation was not executed
+The frontend cannot read the cross-origin receipt → concludes outright that the cancellation was not executed
 ```
 
 ### Exceptions and non-applicability
@@ -10928,14 +10967,14 @@ After an attachment is replaced, old check results may be applied to new bytes. 
 Attachment D version 3 → pending inspection (quarantined storage); show progress only
 Version 3 passes → authorized users get that version's static preview: server sets Content-Type + nosniff + CSP sandbox
 Original download → re-authorize + Content-Disposition: attachment; the short-lived URL is bound to principal/version/purpose and revocable
-Replaced by version 4 → back to pending inspection; a late version-3 receipt does not unlock the preview, and old short-lived URLs expire
+Replaced by version 4 → back to pending inspection; a late version-3 result does not unlock the preview, and old short-lived URLs are invalidated
 ```
 
 ### Negative example
 
 ```text
-File picker allows images only → upload completion is treated as trusted
-Reusing a filename that hit the previous check → embedding the original directly in the app page
+File picker allows images only → a completed upload is treated as proof the file is trusted
+Reusing a filename that matched the previous check → embedding the original directly in the app page
 ```
 
 ### Exceptions and non-applicability
@@ -10970,9 +11009,10 @@ Passing the order object as-is to an analytics service sends later-added fields 
 
 ```js
 function recordCheckout(consent, track, itemCount) {
-  // Consent must carry a validity window: ungranted, withdrawn, missing-expiresAt, or expired
-  // authorization must never be reported. Note that with expiresAt missing,
-  // undefined <= Date.now() is false, so an expiry comparison alone would let it through.
+  // Consent must carry an expiry: consent that was never granted, was withdrawn, lacks
+  // expiresAt, or has expired must not be sent. Note that with expiresAt missing,
+  // undefined <= Date.now() is false, so an expiry comparison alone would let
+  // consent with no expiry through.
   if (
     consent?.granted !== true ||
     !Number.isFinite(consent.expiresAt) ||
@@ -11043,12 +11083,12 @@ If images, fonts, or API calls come from other origins, add the narrowest source
 
 ```html
 <!-- Report-only in a meta element does nothing: no blocking, no reports,
-     while the team believes it's observing -->
+     while the team thinks it is monitoring -->
 <meta http-equiv="Content-Security-Policy-Report-Only" content="default-src 'self'" />
 ```
 
 ```http
-# Enforced cold, then loosened with unsafe-inline and a wildcard to stop the noise.
+# Enforced without a trial run, then loosened with unsafe-inline and a wildcard source to silence violations.
 # This policy defends nothing.
 Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval'
 ```
@@ -11083,15 +11123,15 @@ An external-site link that omits `rel="noopener noreferrer"` can leak business c
 ### Positive example
 
 ```html
-<!-- Links opening external sites in a new window explicitly declare rel="noopener noreferrer" -->
+<!-- Links that open external sites in a new window state rel="noopener noreferrer" explicitly -->
 <a href="https://example.org/security-reference" target="_blank" rel="noopener noreferrer">
   View external security documentation
 </a>
 ```
 
 ```ts
-// window.open likewise passes the feature string explicitly; with noopener it
-// returns null, which must not be judged as failure
+// window.open likewise passes its features argument explicitly; with noopener
+// it returns null, and that must not be treated as failure
 export function openExternalReference(url: string): void {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
@@ -11100,7 +11140,7 @@ export function openExternalReference(url: string): void {
 ### Negative example
 
 ```html
-<!-- Violation: an external new-window link without an explicit rel="noopener noreferrer" -->
+<!-- Violation: an external link opens a new window without stating rel="noopener noreferrer" explicitly -->
 <a href="https://partner.example/report" target="_blank">Open the partner page</a>
 ```
 
@@ -11111,8 +11151,8 @@ export function openExternalReference(url: string): void {
 
 ### Verification and coverage boundaries
 
-- **Static check slice (`static`, `partial`)**: `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately) is blocked by selectors, with paired fixtures in `fixtures/lint/`; elements with `{...spread}` pass.
-- **Manual-review boundary (`manual`)**: `window.open` feature strings, dynamically assembled `rel` values, and `origin` validation for same-origin collaboration exemptions cannot be checked and need review. This repository's checker blocks at `error`, stricter than this rule's Recommended level.
+- **Static check slice (`static`, `partial`, `warn`)**: a literal `target="_blank"` missing `noopener`/`noreferrer` (each missing part reported separately) is flagged at `warn` by the local rule `lingxiao/no-blank-without-rel`, and Vue templates are checked by `vue/no-template-target-blank` (also `warn`), with paired fixtures in `fixtures/lint/`; elements with `{...spread}` and dynamic `rel` values pass. `warn` does not block CI, matching this rule's Recommended level; hits are confirmed in review.
+- **Manual-review boundary (`manual`)**: `window.open` feature strings, dynamically assembled `rel` values, and `origin` validation for same-origin collaboration exemptions cannot be checked and need review.
 
 ## FE-SEC-009 · Never emit credential material in frontend logs, error reports, or diagnostics {#fe-sec-009}
 
@@ -11126,7 +11166,7 @@ The Node side of this rule covers only BFF/server-route code shipped with the fr
 
 1. **Mandatory redaction in front-end logs, error reporting, and diagnostic output**:
    - Browser console logs, global exception-monitoring telemetry, network-interceptor diagnostic logs, and test export artifacts **must never output or report `Authorization`, `Cookie`, `Set-Cookie`, `Proxy-Authorization`, private API Keys, passwords, one-time token plaintext, or full URL query strings containing credentials**;
-   - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). Split by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
+   - Diagnostic output keeps only redacted field names, source locations, or status-code summaries (for example, replacing sensitive request headers with `'[REDACTED]'` in every case). If you really need the header shape for debugging, use an allowlist: only explicitly allowed header names keep their values, everything else becomes `[REDACTED]` — a blocklist sooner or later misses credential headers nobody listed, like `x-api-key` or `x-auth-token`. Split by surface: on the browser surface, `Cookie`/`Set-Cookie` are already forbidden read/write headers, so redaction focuses on `Authorization`, API Keys, and credential-bearing URLs; on the server/BFF log surface, `Cookie`, `Set-Cookie`, and upstream credentials must also be redacted, and server logs must not be forwarded as-is to client telemetry.
 
 **Failure evidence also has data boundaries.** For form failures, record only allowed error codes, field names, and publicly shareable trace identifiers. Directly copying request bodies, signed download addresses, whole exceptions, or preview screenshots may carry input content into tickets and persistent logs.
 
@@ -11137,17 +11177,20 @@ When wrapping request error reporting, serializing the whole `Request` / `header
 ### Positive example
 
 ```ts
-// Log only permitted actions and status codes; do not copy request headers, raw errors, or response bodies.
+// Record only allowed actions and status codes; do not copy request headers, raw errors, or response bodies.
 export function checkoutDiagnostic(response: Response) {
   return { action: 'createCheckout', status: response.status };
 }
 
-// When the header shape is needed for debugging, redact item by item before output.
-const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'set-cookie', 'proxy-authorization']);
+// When you need the header structure for debugging, use an allowlist: only
+// explicitly allowed headers keep their values, everything else is [REDACTED].
+// A blocklist sooner or later misses credential headers like x-api-key or
+// x-auth-token that nobody thought to list; an allowlist cannot.
+const ALLOWED_HEADERS = new Set(['content-type', 'accept', 'cache-control']);
 export function redactedHeaders(headers: Headers): Record<string, string> {
   const out: Record<string, string> = {};
   headers.forEach((value, name) => {
-    out[name] = SENSITIVE_HEADERS.has(name.toLowerCase()) ? '[REDACTED]' : value;
+    out[name] = ALLOWED_HEADERS.has(name.toLowerCase()) ? value : '[REDACTED]';
   });
   return out;
 }
@@ -11186,7 +11229,7 @@ Declare explicit supported Node.js LTS and package manager compatibility ranges,
 ### Requirements
 
 1. **Pin the supported Node.js LTS and package-manager compatibility range**:
-   - The supported **Node.js LTS** and package-manager range must be explicitly declared in `engines.node` and `engines.npm` in `package.json` (or the chosen package manager's equivalent constraint, together with `.nvmrc` and the `packageManager` field); `packageManager` is only a declaration, so CI must verify that the package-manager version actually running matches the declaration: pnpm/yarn may enable Corepack to fetch the declared version; npm's Corepack shim is not enabled by default and `corepack enable` does nothing for npm, so npm projects must pin the Node version (npm ships with Node, e.g. via setup-node) and verify `npm --version` against the declaration — Corepack must not be presented as the way to pin npm. That range must also fall within the real intersection of the `engines` declared by the project's core toolchain (builder, test runner, lint, and type checker);
+   - The supported **Node.js LTS** and package-manager range must be explicitly declared in `engines.node` and `engines.npm` in `package.json` (or the chosen package manager's equivalent constraint, together with `.nvmrc` and the `packageManager` field); `packageManager` is only a declaration, so CI must verify that the package-manager version actually running matches the declaration: pnpm/yarn may enable Corepack to fetch the declared version, but note Corepack only ships with Node up to before 25 (`<25.0.0`) — from Node 25 on it is no longer bundled, so pnpm/yarn projects on 25+ must install Corepack manually first (for example `npm install -g corepack` in CI) before `corepack enable`, or pin and verify the package-manager version some other way; do not assume it is there out of the box; npm's Corepack shim is not enabled by default and `corepack enable` does nothing for npm, so npm projects must pin the Node version (npm ships with Node, e.g. via setup-node) and verify `npm --version` against the declaration — Corepack must not be presented as the way to pin npm. That range must also fall within the real intersection of the `engines` declared by the project's core toolchain (builder, test runner, lint, and type checker);
    - Broad ranges without an upper major-version bound (such as `>=20.0.0` or `>=24.15.0`) are prohibited, so an unsupported runtime or a future breaking major version does not slip through by default; this prohibition also applies to `engines.npm` (and equivalent package-manager constraints) — `"npm": ">=11.0.0"` without an upper bound does not comply, write a bounded range such as `"npm": "^11.0.0"`.
 2. **Commit and maintain a single authoritative lockfile**:
    - Each independently installed project root must commit exactly one authoritative lockfile matching the chosen package manager (one of `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `bun.lock`);
@@ -11245,7 +11288,7 @@ jobs:
         with:
           node-version: '24.24.0'
           cache: npm
-      # npm does not go through Corepack (its shim is off by default): the Node version pinned above brings npm, then verify the actual version
+      # npm is not managed through Corepack (its shim is disabled by default): it ships with the Node version pinned above, so verify the actual version
       - name: Verify actual npm version matches packageManager declaration
         run: test "$(npm --version)" = "11.21.3"
       - name: Clean install strictly from package-lock.json
@@ -11271,7 +11314,7 @@ jobs:
 ```
 
 ```bash
-# Violation: committing both package-lock.json and pnpm-lock.yaml in the same root, and bypassing the conflict in CI with npm install and --legacy-peer-deps
+# Violation: both package-lock.json and pnpm-lock.yaml are committed at the same root, and CI sidesteps the conflict with npm install --legacy-peer-deps
 git ls-files "*lock*"
 # package-lock.json
 # pnpm-lock.yaml
@@ -11319,7 +11362,7 @@ Distinguish syntax compilation targets from runtime polyfills and real-browser t
 ### Positive example
 
 ```ts
-// Runtime feature detection: do not rely on build.target to guess that a browser necessarily has a runtime API
+// Runtime feature detection: never infer from build.target that a browser must provide a given runtime API
 export async function copyShareLink(url: string): Promise<'copied' | 'manual-fallback'> {
   const writeText =
     typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function'
@@ -11347,7 +11390,7 @@ export async function copyShareLink(url: string): Promise<'copied' | 'manual-fal
 ### Negative example
 
 ```ts
-// Violation: assuming a modern build.target guarantees the corresponding runtime APIs exist, and calling them with no capability detection
+// Violation: assuming a modern build.target guarantees the runtime APIs exist, and calling them without any feature detection
 export async function copyWithoutDetection(text: string): Promise<void> {
   await navigator.clipboard.writeText(text);
 }
@@ -11390,7 +11433,7 @@ Candidate and source: <package@version / official repository>; alternative: reus
 License: <license>; transitive-dependency licenses <list>; obligations when distributing with the artifact <conclusion>
 Maintenance and security: latest release <date>, security-advisory response <record>, install scripts <present/absent and contents>
 Impact: <n> new transitive dependencies, incremental bundle size <KB>, peer dependencies <range>, lockfile diff <link>
-Trial: zero, negative, and varying-decimal-place comparisons pass; clean install with zero conflicts
+Trial (fill in only on the branch that introduces/upgrades it): zero, negative, and different-decimal-place comparisons pass; clean install with zero conflicts
 Decision: keep the existing dependency. If an offline-rate need arises, evaluate the data source and license separately
 Exit: rollback method and the recoverable known-good combination <notes>
 ```
@@ -11432,7 +11475,7 @@ The string `false` is truthy in a condition. A payment entry point that appears 
 ### Positive example
 
 ```ts
-// The flag in this example is required: missing or invalid means failure. Optional flags need their own explicit-default branch and must not share this function as a silent fallback.
+// The flag in this example is required: missing or invalid means failure. Optional flags need their own explicit-default branch; do not reuse this function as a silent fallback for them.
 function parseFeature(value: string | undefined): boolean {
   if (value === 'true') return true;
   if (value === 'false') return false;
@@ -11489,7 +11532,7 @@ Organize frontend code along clear domain and architectural layers with unidirec
 ### Positive example
 
 ```ts
-// 1. Low-level shared contract: src/shared/contracts/money.ts (no dependency on upper-layer business code),
+// 1. Shared contract at the bottom layer: src/shared/contracts/money.ts (depends on no business code above it),
 //    re-exported explicitly through the shared contracts' public entry src/shared/contracts/index.ts; consumers do not import money.ts directly
 export interface MoneyAmount {
   readonly currency: 'CNY' | 'USD';
@@ -11519,7 +11562,7 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
 // Violation 2: creates a circular dependency — orders/internal/summary.ts separately has
 //   import { buildPayableAmount } from '../../checkout/checkout-service.js';
-// which together with this file's imports forms an orders <-> checkout two-way edge (only this file's side is shown here)
+// which, together with this file's imports, makes the dependency bidirectional: orders <-> checkout (only this file's side is shown)
 import { formatCheckoutBanner } from '../checkout/checkout-service.js';
 
 export function inspectOrderTotal(orderId: string): string {
@@ -11604,7 +11647,7 @@ commerce-platform/
   apps/
     storefront/
     merchant-portal/
-  legacy-admin/          # Isolated separately, excluded from the root workspaces; the whole directory retires once migration completes
+  legacy-admin/          # Kept isolated, outside the root workspaces; deleted wholesale once migration finishes
     package.json
     package-lock.json
 ```
@@ -11792,7 +11835,7 @@ function createControllableLoader(indexDoc: RuleIndexDocument) {
   return { loader, requests };
 }
 
-// 2. Choreograph deterministically in the test: A sent first -> B sent later -> B succeeds first -> A succeeds late -> assert send order, completion order, and terminal state
+// 2. Drive the sequence deterministically: A sent first -> B sent later -> B succeeds first -> A succeeds late -> assert send order, completion order, and terminal state
 const indexDoc = loadRealIndex();
 const detailA = loadRealDetail('FE-HTML-001');
 const detailB = loadRealDetail('FE-CSS-001');
@@ -11804,16 +11847,16 @@ const events: string[] = [];
 const runA = controller.selectRule('FE-HTML-001').finally(() => events.push('A-settled'));
 const runB = controller.selectRule('FE-CSS-001').finally(() => events.push('B-settled'));
 
-// Confirm the send order and that the AbortController optimization has fired
+// Confirm the send order and that the abort was signalled
 expect(requests.map((r) => r.ruleId)).toEqual(['FE-HTML-001', 'FE-CSS-001']);
 expect(requests[0]?.signal?.aborted).toBe(true);
 
-// Release B first and wait for B to settle
+// Resolve B first and wait for it to settle
 requests[1]?.deferred.resolve(detailB);
 await runB;
 expect(controller.getState().detail?.id).toBe('FE-CSS-001');
 
-// Then release the late A, wait for A to fully settle, and assert B is not overwritten
+// Then resolve the late A, wait for it to fully settle, and assert B was not overwritten
 requests[0]?.deferred.resolve(detailA);
 await runA;
 expect(events).toEqual(['B-settled', 'A-settled']);
@@ -11826,7 +11869,7 @@ expect(controller.getState().detailLoading).toBe(false);
 ### Negative example
 
 ```ts
-// Counterexample: relying on fixed-time waits to guess at reordering, without proving A settles after B, let alone waiting for A to actually finish
+// Counterexample: guessing the interleaving with fixed waits, without proving A settles after B, let alone waiting for A to actually finish
 test('fragile race test', async () => {
   void controller.selectRule('FE-HTML-001'); // Internally assumed to return in 80ms
   void controller.selectRule('FE-CSS-001'); // Internally assumed to return in 20ms
@@ -11898,13 +11941,13 @@ test('loads real rule detail via same-origin HTTP and updates visible heading', 
   await page.getByRole('button', { name: /FE-HTML-001/ }).click();
   await detailResp;
 
-  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001');
+  await expect(page.getByRole('status')).toContainText('已加载 FE-HTML-001'); // "Loaded FE-HTML-001"
   await expect(page.getByRole('heading', { name: /FE-HTML-001/ })).toBeVisible();
 });
 ```
 
 ```ts
-// 2. Route interception without swallowing errors: judge an abort only on observed real client ERR_ABORTED evidence; every other error must be thrown
+// 2. Route interception without swallowing errors: treat a failure as a client abort only on observed ERR_ABORTED evidence from the real client; every other error must be thrown
 interface StrictRoute {
   request(): { failure(): { errorText: string } | null };
   fulfill(data: { status: number; body: string }): Promise<void>;
@@ -11913,21 +11956,21 @@ interface StrictRoute {
 export async function fulfillStrictRoute(
   route: StrictRoute,
   buildPayload: () => { status: number; body: string },
-  // Must bind to this request: the caller registers requestfailed observations per request object and provides a function
+  // This must be bound to the individual request: the caller registers requestfailed observations per request object and provides a function
   // that waits for the evidence (e.g. this repository tracker's waitForAbortEvidence(request, 1500)); a global boolean flag must not leak across requests
   waitForAbortEvidence: () => Promise<boolean>
 ): Promise<'fulfilled' | 'aborted-by-client'> {
-  // Payload-construction or fixture-read failures propagate straight out; never swallow them
+  // Payload-construction and fixture-read failures propagate as-is; never swallow them
   const payload = buildPayload();
   try {
     await route.fulfill(payload);
     return 'fulfilled';
   } catch (error) {
     // Compliant: first wait asynchronously for the same request's requestfailed evidence (with a timeout, e.g. 1500ms), then judge;
-    // checking synchronously once races — evidence not yet arrived misclassifies a real client abort as a test error and rethrows it
+    // a single synchronous check races: if the evidence has not arrived yet, it misclassifies a real client abort as a test error and rethrows it
     const observedAbort = await waitForAbortEvidence();
     const errText = route.request().failure()?.errorText ?? '';
-    // Classify as a client abort only when both pieces of evidence for the same request hold together; either one alone is rethrown
+    // Classify as a client abort only when both pieces of evidence for the same request hold; if only one holds, rethrow
     if (observedAbort && errText.includes('ERR_ABORTED')) {
       return 'aborted-by-client';
     }
@@ -11939,7 +11982,7 @@ export async function fulfillStrictRoute(
 ### Negative example
 
 ```ts
-// Violation 1: fully mocking the API, fixed sleeps, and only static screenshots, yet claiming end-to-end integration is verified
+// Violation 1: fully mocking the API, sleeping for fixed durations, and taking only static screenshots, yet claiming end-to-end integration is verified
 test('fake integration check', async ({ page }) => {
   await page.route('**/api/**', async (route) => {
     try {
@@ -11994,9 +12037,9 @@ Asserting only that an array's length is unchanged cannot discover that after so
 ```text
 Sample: two customers with the same name, C7 and C9; select only C9
 Unit test → after sorting and paging, the submitted set is still [C9]
-Component → the header's mixed selection state changes with checking
+Component → the header's mixed selection state updates as rows are checked
 Integration → the request carries C9 and per-item rejections are visible
-Browser → at 320px, enter the confirmation dialog by keyboard, cycle in reverse, cancel, and return focus to the original row
+Browser → at 320px, enter the confirmation dialog by keyboard, tab backwards through it, cancel, and return focus to the original row
 ```
 
 ### Negative example
@@ -12077,8 +12120,8 @@ Merely filling twice and then waiting for the final result may mean the first re
 ### Positive example
 
 ```ts
-// Test-design excerpt (not directly runnable): `search` is the search-box locator and `sent` is the recording array of a synchronous dispatch probe at the request layer;
-// network receipts are controlled separately. The clock must be installed before opening the page and before the app creates timers;
+// Test-design excerpt (not directly runnable): `search` is the search-box locator and `sent` is the array a request-layer probe pushes to synchronously on dispatch;
+// network responses are controlled separately. The clock must be installed before opening the page and before the app creates timers;
 // after install, time keeps flowing and is not paused, so pauseAt a fixed moment after goto and only then fill,
 // or the real time between fill and runFor crosses the 300ms debounce deadline and the empty-set assertion fails intermittently:
 //   await page.clock.install({ time: new Date('2026-12-27T10:00:00+08:00') });
@@ -12086,12 +12129,12 @@ Merely filling twice and then waiting for the final result may mean the first re
 //   await page.clock.pauseAt(new Date('2026-12-27T10:02:00+08:00'));
 // The debounce timer starts only after fill fires the input event; once paused, fill itself does not advance the clock, which is what makes the 299ms assertion hold,
 // and timing restarts from each fill (the second fill resets the debounce window).
-const search = page.getByLabel('搜索');
+const search = page.getByLabel('搜索'); // label kept verbatim: "Search"
 const sent: string[] = []; // The probe pushes the query term synchronously when the request is actually sent
-await search.fill('甲');
+await search.fill('甲'); // query term "A"
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
-await search.fill('乙');
+await search.fill('乙'); // query term "B"
 await page.clock.runFor(299);
 expect(sent).toEqual([]);
 await page.clock.runFor(1);
@@ -12101,8 +12144,8 @@ expect(sent).toEqual(['乙']);
 ### Negative example
 
 ```ts
-await search.fill('甲');
-await search.fill('乙');
+await search.fill('甲'); // query term "A"
+await search.fill('乙'); // query term "B"
 await page.waitForTimeout(1000);
 expect(await results.count()).toBeGreaterThan(0);
 ```
@@ -12147,7 +12190,7 @@ test('order confirmation page on desktop viewport', async ({ page }) => {
   // Pin time and data first; only then does the page have a definite look.
   await page.clock.setFixedTime(new Date('2026-12-27T10:00:00+08:00'));
   await page.route('**/api/orders/42', (route) =>
-    route.fulfill({ json: { id: 42, total: '128.00', status: 'pending' } })
+    route.fulfill({ json: { id: 42, total: '128.00', status: 'awaiting payment' } })
   );
   await page.goto('/orders/42/confirm');
 
@@ -12156,7 +12199,7 @@ test('order confirmation page on desktop viewport', async ({ page }) => {
   // heading becomes the baseline. A blank page must never get that chance either.
   await expect(page.getByRole('heading', { name: 'Confirm order' })).toBeVisible();
   await expect(page.getByText('128.00')).toBeVisible();
-  await expect(page.getByText('pending')).toBeVisible();
+  await expect(page.getByText('awaiting payment')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page).toHaveScreenshot('order-confirm-desktop.png', {
@@ -12330,14 +12373,14 @@ If an AI agent skips the environment check and generates code directly from a "c
 ```
 
 ```css
-/* Positive example: directly reuse the project's existing semantic design variables, keeping visuals, focus outline, and theme consistent */
+/* Positive example: reuse the project's existing semantic design tokens, so visuals, focus outline, and theme stay consistent */
 .rule-reset-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   padding: var(--space-md);
-  /* No hard-coded fallback value: a missing token should surface as a problem rather than being masked by a fallback color */
+  /* No hard-coded fallback: a missing token should fail visibly, not be papered over by a fallback color */
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -12348,9 +12391,9 @@ If an AI agent skips the environment check and generates code directly from a "c
 ### Negative example
 
 ```ts
-// Violation: without checking that the target project is native TS + an existing CSS variable system, arbitrarily introducing new dependencies, hard-coding a parallel palette, and bypassing the project's existing wrappers
-import axios from 'axios'; // The original repository does not use axios, yet a dependency is added unilaterally
-import 'bootstrap/dist/css/bootstrap.min.css'; // Introducing a second style library conflicting with the original design system
+// Violation: never checked that the target project is plain TS with an existing CSS-variable system — brings in new dependencies, hard-codes a parallel palette, and bypasses the project's own wrappers
+import axios from 'axios'; // the repo doesn't use axios; added anyway, unasked
+import 'bootstrap/dist/css/bootstrap.min.css'; // a second CSS library that fights the existing design system
 
 export async function loadRules(): Promise<unknown> {
   const res = await axios.get('/index.json');
@@ -12358,7 +12401,7 @@ export async function loadRules(): Promise<unknown> {
 }
 
 export function renderCard(title: string): string {
-  // Hard-coding parallel color values and fonts, ignoring the original theme CSS variables and existing button components
+  // Hard-coded parallel colors and fonts, ignoring the theme variables and the existing button component
   return `<div style="background:#1e293b;color:#f8fafc;padding:19px;border-radius:14px">${title}</div>`;
 }
 ```
@@ -12418,6 +12461,7 @@ The most common quality trap in AI interface generation is "looks good at first 
 A single read-only task search demonstrates the five states. When calling `mountSearch`, pass a query function that returns validated responses, sets a timeout, and rejects on failure, returning an array of title strings. The timeout is the injected function's caller contract: the component sets no timeout of its own, so a query that never settles holds the in-flight lock forever and leaves the UI in its loading state — the integrator must guarantee timeout rejection and must not pass in a request with no timeout. The component reuses the input and status area in place, and calls the returned cleanup function when the page unmounts. See `FE-API-002` for write receipts and duplicate prevention.
 
 ```html
+<!-- Visible text kept verbatim from the Chinese original: "Task name" / "Search" / "Clear filters" / "Retry search" -->
 <form id="tasks">
   <label for="term">任务名称</label>
   <input id="term" type="search" />
@@ -12446,9 +12490,9 @@ function mountSearch(search) {
   let inFlightQuery = null;
   async function run() {
     const query = input.value.trim();
-    // In-flight lock (same-intent duplicate prevention): repeated submission/double-click of the same query while in flight is ignored directly, sending only once;
-    // if the query term has changed, the new intent supersedes the old request (abort + generation guard) and is not blocked by the lock.
-    // The generation guard only prevents late write-back, not duplicate sending, so both are needed.
+    // In-flight lock (dedupe for the same intent): re-submitting or double-clicking the same query while it runs is ignored — it goes out once.
+    // A changed query term is a new intent: it supersedes the old request (abort + generation guard) and is not blocked by the lock.
+    // The generation guard only stops late write-backs, not duplicate sends, so both are needed.
     if (inFlightQuery === query) return;
     inFlightQuery = query;
     submit.setAttribute('aria-busy', 'true');
@@ -12458,7 +12502,7 @@ function mountSearch(search) {
     if (reset === document.activeElement || retry === document.activeElement) input.focus();
     retry.hidden = true;
     list.replaceChildren();
-    notice.textContent = '正在查询…';
+    notice.textContent = '正在查询…'; // kept verbatim: "Searching…"
     try {
       const titles = await search(query, active.signal);
       if (mine !== generation) return;
@@ -12472,14 +12516,14 @@ function mountSearch(search) {
         ? `找到 ${titles.length} 项`
         : query
           ? '没有匹配的任务'
-          : '暂无任务';
+          : '暂无任务'; // kept verbatim: "Found N item(s)" / "No matching tasks" / "No tasks yet"
     } catch {
       if (mine !== generation) return;
-      // A recoverable query failure uses role="status" for polite announcement and retains the retry entry point;
-      // only blocking failures (such as a rejected submission with no recovery path) use role="alert", distinguished by urgency
-      notice.textContent = '查询失败，已保留输入，请重试';
+      // A recoverable query failure is announced politely via role="status" and keeps a way to retry;
+      // reserve role="alert" for blocking failures (e.g. a rejected submission with no way back) — match the role to the urgency
+      notice.textContent = '查询失败，已保留输入，请重试'; // kept verbatim: "Search failed; your input is kept — please retry"
       retry.hidden = false;
-      reset.hidden = !query; // The failure state retains the clear-filter recovery path; do not hide reset
+      reset.hidden = !query; // keep the clear-filter escape hatch in the failure state; don't hide reset
     } finally {
       if (mine === generation) {
         inFlightQuery = null;
@@ -12519,15 +12563,16 @@ When checking, let an early request ignore cancellation and arrive late, then cr
 ### Negative example
 
 ```html
-<!-- Violation 1: piling up information-free decorative slogans; violation 2: using a div instead of a button, not keyboard-focusable -->
+<!-- Violation 1: decorative slogans that say nothing; violation 2: a div standing in for a button, not keyboard-focusable -->
+<!-- Text kept verbatim: badge "AI-powered · blazing-fast workspace"; "Start an unprecedented journey of efficient collaboration and effortlessly command every spark of inspiration and data!" -->
 <section class="hero-card">
   <span class="badge">AI 智能赋能 · 极速丝滑工作台</span>
   <p>在这里开启前所未有的高效协作之旅，轻松掌控每一份灵感与数据！</p>
 
-  <!-- Violation 3: fake save, initiating no request and ignoring failure to directly report success -->
+  <!-- Violation 3: fake save — no request is sent, failures are ignored, success is reported anyway (text kept verbatim: "Saved!" / "Save changes") -->
   <div class="fake-btn" onclick="alert('保存成功！')">保存更改</div>
 
-  <!-- Violation 4: actionless dead button; clicking has no actual business behavior -->
+  <!-- Violation 4: dead button — clicking it does nothing (label kept verbatim: "Export report") -->
   <button onclick="console.log('TODO: export')">导出报表</button>
 </section>
 ```
@@ -12762,7 +12807,13 @@ Derive automated linter and quality-gate checker mappings directly from the auth
 ### Positive example
 
 ```yaml
-# Illustration of an honest coverage declaration in the single source of truth for rules (handbook/rules/<domain>/<ID>.md)
+# Example of an honest coverage declaration from the rules' single source of truth (handbook/rules/<domain>/<ID>.md)
+# coverageSummary below is kept verbatim from the Chinese original; it says typescript-eslint statically catches
+# unhandled floating Promises (including void cases) but cannot tell whether an empty catch in a business
+# callback is justified or whether an async error gives the user a recoverable path, so coverage is honestly
+# marked partial with manual review points; listing only two files in targetPaths is a path-limited example
+# registration, the real scope follows targetScopes, and that limitation must be stated in coverageSummary so
+# readers do not assume all of app-ts is covered.
 verification:
   methods:
     - static
@@ -12809,7 +12860,7 @@ export interface DerivedCheckerMapping {
 }
 
 // Preserve every key field when deriving; never drop configRef/optionsSummary/severity/targetScopes/fixtures and leave downstream code to guess —
-// without optionsSummary, downstream code cannot know the required options and cannot connect to FE-GATE-002's options probe
+// without optionsSummary, downstream code cannot know the required options or line up with FE-GATE-002's options probe
 export function extractCheckerMappings(
   rules: readonly {
     id: string;
@@ -12922,7 +12973,7 @@ A false quality gate that "has failed but shows a green light" is more destructi
 ### Positive example
 
 ```js
-// Positive example: verify the effective config on production paths + assert exact diagnostics for positive/negative fixtures + always return a real non-zero exit code on error
+// Compliant example: verify the effective config on production paths, assert exact diagnostics for positive/negative fixtures, and exit non-zero on any failure
 // Layout in this example: the everyday lint config excludes fixtures/lint/violations/**, and the dedicated check uses the
 // includeViolations variant of the same config (createEslintConfig exported by this repository's eslint.config.mjs) for violation fixtures;
 // projects not using this layout may lint violation fixtures with the everyday config directly and drop the "everyday config must ignore" part below.
@@ -12940,7 +12991,7 @@ export async function runAntiFalsificationGate(
 ) {
   // `expected` comes from the fixture registry: { ruleId, severity, count, lines, requiredOptions }; never assert only that the hit count is greater than zero.
   // severity must be registered as the number 2 (messages.severity is numeric; registering 'error' always fails the exact comparison),
-  // and requiredOptions must be registered in the effective config's full form (including defaults the tool normalizes in); a partial registration false-alarms.
+  // and requiredOptions must be registered in the effective config's full form (including defaults the tool normalizes in); registering only part of it causes false failures.
   const prodEslint = new ESLint({
     overrideConfigFile: true,
     overrideConfig: createEslintConfig()
@@ -13039,7 +13090,7 @@ export async function runAntiFalsificationGate(
 ```
 
 ```js
-// Violation: adding production source directories to ignores or downgrading a mandatory rule to warn to get a green CI
+// Violation: adding production source directories to ignores, or downgrading a mandatory rule to warn, just to make CI pass
 export default [
   {
     ignores: ['dist/**', 'examples/**', 'src/**']
@@ -13087,7 +13138,7 @@ A command exiting with zero may have run only one project. Turning green after a
 
 ```text
 Candidate contains uncommitted form changes; use this build
-Run the Chromium form cases selectively: first run fails, retry succeeds
+Run the targeted Chromium form cases: first run fails, retry succeeds
 Conclusion: flakiness detected; keep the first-failure branch; the remaining projects were not run
 Re-check: restore the missing rejection assertion, replay the late receipt, then re-run the affected entry points
 ```
@@ -13096,7 +13147,7 @@ Re-check: restore the missing rejection assertion, replay the late receipt, then
 
 ```text
 Select only the passing cases and delete the operation-count assertion
-Reuse the previous static bundle; the list shows the cases were discovered
+Reuse the previous static bundle; the listing merely shows the cases were discovered
 Conclusion: full end-to-end and production release pass
 ```
 
