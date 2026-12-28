@@ -1,9 +1,9 @@
 // 下游配置包：复制本目录文件到业务项目根目录，按框架删减不需要的段（React/Vue/Angular/Svelte）。
 // 版本基线与手册一致：eslint 10.17 / typescript-eslint 8.76 / eslint-plugin-react-hooks 7.1 /
 // eslint-plugin-vue 10.13 / angular-eslint 22.8 / eslint-plugin-svelte 3.24。
-// 规则映射与根仓 eslint.config.mjs 同口径，覆盖 36 条正式规则（54 个检查器键，含子项目键）：
+// 完整配置包覆盖 36 条正式规则，含子项目在内的 70 条检查器登记按 ruleKey 去重后共 54 个键。
 // FE-JS-001/002/005/006/008/009、FE-TS-001/002/003、FE-GEN-001（warn）、
-// FE-REACT-001/002/003（warn）/005/007、FE-VUE-001、FE-CMP-003（下标 key 为 warn）、
+// FE-REACT-001/002/003（warn）/005/007、FE-VUE-001、FE-VUE-003、FE-CMP-003（下标 key 为 warn）、
 // FE-HTML-001/002/004/005、FE-A11Y-001、FE-SEC-001/002/004/008（warn）、FE-API-002、
 // FE-AGT-003、FE-TEST-002、FE-PERF-003、FE-SVELTE-003；FE-CSS-001/002/008（warn）在
 // stylelint.config.mjs，FE-ENG-001 用同目录脚本查：node check-engines-lockfile.mjs .

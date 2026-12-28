@@ -44,4 +44,4 @@ With images turned off, locate the report link and read each month's data. Play 
 
 This repository contains no playable media or caption tracks; the example paths must be replaced with real assets, and checking attributes cannot prove that semantics or timing are correct.
 
-- **Static-check slice (`static`, `partial`)**: a JSX `img` missing `alt` is blocked by a selector (`alt=""` for decorative images is allowed), with paired fixtures in `fixtures/lint/`; whether the `alt` text is right, video captions, and Vue template `img` cannot be checked and still need review.
+- **Static checks (`static`, `partial`)** flag missing `alt` attributes on `img` elements in JSX (`no-restricted-syntax`), Vue templates (`vue/no-restricted-syntax`) and Angular templates (`@angular-eslint/template/alt-text`). Decorative images can use `alt=""`. The JSX selector allows spread attributes, and the Vue selector accepts `:alt` and object bindings with `v-bind`. See the paired examples in `fixtures/lint/`. Reviewers still need to assess the quality of the alternative text, verify video captions and check images in Svelte templates.

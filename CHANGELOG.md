@@ -26,7 +26,7 @@
 - **英文全文。**138 条规则都有英文版（`generated/handbook.en.md`），和中文逐条对应；两边对不上时以中文为准。
 - **给 AI 用的入口。**138 张单条规则卡、按任务信号找规则的路由和 `lookup` 查询、框架基座映射、T0–T3 任务分级与硬触发、卡片标「必读正文」时提取正文的办法，都在离线 Skill 里，不联网也能用。
 - **给人读的和能直接上的。**按角色分的阅读路线、图示和存量项目渐进采用的走法在 `docs/reading-and-adoption.md`；想先把检查跑起来的项目，可以直接拿 `downstream/` 的检查器配置包。
-- **检查器覆盖扩围。**静态检查从 25 条规则、18 个检查器键扩到 36 条、54 个键（含 Angular/Svelte 子项目键登记），正反例夹具从 59 份补到 150 份；新增类型感知键（misused-promises、await-thenable、only-throw-error、switch 穷尽等）、React 纯度五键、Vue 模板键与一批选择器切片，warn 级（prefer-nullish、下标 key、no-unsafe-*、CSS 特异度等）不拦 CI、靠评审确认。下游配置包同步镜像，并补齐 Angular/Svelte 段。
+- **检查器覆盖扩围。**静态检查从 25 条规则、18 个检查器键扩到 36 条、54 个键（含 Angular/Svelte 子项目键，按 `ruleKey` 去重），正反例夹具从 59 份补到 150 份；新增类型感知键（misused-promises、await-thenable、only-throw-error、switch 穷尽等）、React 纯度五键、Vue 模板键与一批选择器切片，warn 级（prefer-nullish、下标 key、no-unsafe-*、CSS 特异度等）不拦 CI、靠评审确认。下游配置包同步镜像，并补齐 Angular/Svelte 段。
 - **派生文件不用手改。**完整手册、规则字典、门禁矩阵、Explorer 数据、Skill 切片和站点章节页都由 `handbook/` 里的源文件生成；改完源头重新生成，检查脚本会把对不上的地方报出来。
 - 新增直接读取手册代码的 Chromium 测试，覆盖邀请表单、排序后选择、选项卡键盘操作和实际文件下载。
 

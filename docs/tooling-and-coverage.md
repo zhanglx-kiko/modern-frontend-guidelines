@@ -39,7 +39,7 @@
 ## 2. 工具职责分离与正式规则映射边界
 
 1. **格式归 Prettier，质量归 ESLint / Stylelint**：Prettier 独占排版职责，`eslint.config.mjs` 末尾加载 `eslint-config-prettier`，Stylelint 18 不启用纯排版规则，消除保存循环与冲突。
-2. **已映射正式手册条款（36 条正式规则，其中【强制】31 条、【推荐】5 条；54 个检查器键；150 份夹具，其中正例 75 份、反例 75 份；155 个生产目标路径）**。全部是切片覆盖：查得住的那一小块查死，剩下的照旧靠评审和测试，每条的漏检面写在手册 `coverageSummary` 里，不冒充整条已覆盖。`warn` 级切片不拦 CI、靠评审确认，下游硬门禁可升 `error`。
+2. **静态检查覆盖 36 条正式规则（31 条【强制】、5 条【推荐】），涉及 54 个检查器键、150 份夹具（正反例各 75 份）和 155 个生产目标路径。** 汇总各规则的 `verification.checkers` 共得 70 条登记，按 `ruleKey` 完整值跨规则去重。同一键只计一次，其中 16 条规则共用 `no-restricted-syntax`，`FE-CMP-003` 和 `FE-VUE-003` 共用 `vue/require-v-for-key`。检查器只能覆盖每条规则的一部分，具体边界见 `coverageSummary`，其余部分靠评审和测试确认。`warn` 级诊断不拦 CI，需人工评审，下游项目可升为 `error`。
    - `FE-JS-001` -> ESLint `no-unsafe-finally`（`error`）；`FE-JS-008` -> `eqeqeq`（`['error', 'smart']`，按语法豁免 `null`、`typeof` 和同类型字面量比较，无法排除装箱值转换，`document.all` 要用严格双判）；`FE-JS-005` -> `no-loss-of-precision`（`error`）；`FE-JS-009` -> `no-async-promise-executor`（`error`）
    - `FE-JS-002` -> ESLint `no-empty`（`allowEmptyCatch: false` 显式写死）与 `.catch(() => {})` / `.catch(() => null)` 选择器查静默吞错（同开 Vue script 段）；`@typescript-eslint/only-throw-error`（`error`，只开应用源码，测试块 `off`）
    - `FE-TS-001` -> typescript-eslint 类型感知三键：`no-floating-promises`（`error`, `ignoreVoid: false`, `ignoreIIFE: false`）、`no-misused-promises`（`error` 默认配置）、`await-thenable`（`error`）；react-tsx/vue-sfc 块无类型信息不在射程

@@ -886,11 +886,48 @@ export function verifyRepository(rootDir) {
         : new RegExp(
             `仅在\\s*${implementedChapters}\\s*个章节[\\s\\S]{0,80}${totalRules}\\s*条正式条款，其余\\s*${plannedChapters}\\s*个章节`
           );
-    if (!roadmapPattern.test(roadmap)) {
+    if (!roadmapPattern.test(roadmap.split(/^## /m, 1)[0])) {
       fail(
         `[Stats] docs/roadmap.md chapter/rule statistics do not match handbook registry (expected implemented=${implementedChapters}, planned=${plannedChapters}, totalRules=${totalRules})`
       );
     }
+    // Reconcile the current table only. History may legitimately repeat IDs and old counts.
+    const overview =
+      roadmap.split(/^## 二十章当前规则总览[ \t]*\r?$/m)[1]?.split(/^## /m, 1)[0] ?? '';
+    const expected = new Map(
+      chapters.filter((ch) => ch.status === 'implemented').map((ch) => [ch.code, []])
+    );
+    for (const { metadata } of validation.data.rules) {
+      expected.get(metadata.chapter)?.push('`' + metadata.id + '`【' + metadata.level + '】');
+    }
+    const prefix = '[Stats] docs/roadmap.md current rule overview';
+    for (const line of overview.split(/\r?\n/)) {
+      if (!/^\|\s*\d+\s*\|/.test(line)) continue;
+      const cells = line.split('|').map((cell) => cell.trim());
+      const chapter = cells[1];
+      const entries = expected.get(chapter);
+      if (!entries) {
+        fail(`${prefix}: unknown or duplicate chapter ${chapter}`);
+        continue;
+      }
+      expected.delete(chapter);
+      const listed = (cells[6] ?? '')
+        .split('、')
+        .map((entry) => entry.trim())
+        .sort();
+      entries.sort();
+      if (
+        cells.length !== 8 ||
+        cells[5] !== String(entries.length) ||
+        listed.length !== entries.length ||
+        listed.some((entry, index) => entry !== entries[index])
+      ) {
+        fail(
+          `${prefix}: chapter ${chapter} count, IDs or levels differ from the handbook (expected ${entries.length}, listed ${listed.length})`
+        );
+      }
+    }
+    for (const chapter of expected.keys()) fail(`${prefix}: missing chapter ${chapter}`);
   }
 
   // 6. 中文正式规则与英文速查表 1:1 严格对账

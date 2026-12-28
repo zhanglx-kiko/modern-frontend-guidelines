@@ -1954,7 +1954,7 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
 });
 
 describe('R2 delivery and CLI regression', () => {
-  it('rejects invalid generator arguments before writes and keeps --check read-only', async () => {
+  async function prepareDriftedGenerator() {
     const dir = await createTempRepoCopy();
     fs.symlinkSync(path.join(repoRoot, 'node_modules'), path.join(dir, 'node_modules'), 'junction');
     const data = validateHandbook(dir).data;
@@ -1975,6 +1975,11 @@ describe('R2 delivery and CLI regression', () => {
         cwd: dir,
         encoding: 'utf8'
       });
+    return { run, digest, clean, drift };
+  }
+
+  it('rejects invalid generator arguments before writes', async () => {
+    const { run, digest, drift } = await prepareDriftedGenerator();
     for (const args of [
       ['--chek'],
       [''],
@@ -1988,6 +1993,10 @@ describe('R2 delivery and CLI regression', () => {
       expect(res.stderr).toContain('Usage:');
       expect(digest()).toEqual(drift);
     }
+  });
+
+  it('keeps --check read-only and repairs drift only on explicit generation', async () => {
+    const { run, digest, clean, drift } = await prepareDriftedGenerator();
     const check = run('--check');
     expect(check.status).toBe(1);
     expect(check.stderr).toContain('[drifted]');
@@ -2086,6 +2095,22 @@ describe('R2 current source statistics', () => {
       expect(result.passed).toBe(false);
       expect(result.errors.some((e) => e.includes(`[Stats] ${rel}`))).toBe(true);
     }
+  });
+  it.each([
+    ['missing rule', '、`FE-AGT-007`【强制】', ''],
+    ['wrong level', '`FE-AGT-007`【强制】', '`FE-AGT-007`【推荐】'],
+    ['duplicate chapter', '| 19 ', '| 07 ']
+  ])('rejects a %s in the roadmap overview with a correct headline', async (_, before, after) => {
+    const dir = await createTempRepoCopy();
+    const file = path.join(dir, 'docs/roadmap.md');
+    const roadmap = fs.readFileSync(file, 'utf8');
+    expect(roadmap).toContain(before);
+    fs.writeFileSync(file, roadmap.replace(before, after));
+    const result = verifyRepository(dir);
+    expect(result.passed).toBe(false);
+    expect(result.errors.some((error: string) => error.includes('current rule overview'))).toBe(
+      true
+    );
   });
   it('accepts a changed external verification status only after synchronizing current claims and generated files', async () => {
     const dir = await createTempRepoCopy();
