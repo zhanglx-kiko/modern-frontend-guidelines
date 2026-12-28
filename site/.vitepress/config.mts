@@ -142,7 +142,7 @@ export default defineConfig({
           next: '下一页'
         },
         footer: {
-          message: `以 Apache License 2.0 协议开源（v${siteMeta.handbookVersion}，尚未正式发布）`,
+          message: `以 Apache License 2.0 协议开源（v${siteMeta.handbookVersion}）`,
           copyright: 'Modern Frontend Guidelines (Lingxiao Edition)'
         }
       }
@@ -186,7 +186,7 @@ export default defineConfig({
           }
         ],
         footer: {
-          message: `Licensed under Apache License 2.0 (v${siteMeta.handbookVersion}, not yet formally released)`,
+          message: `Licensed under Apache License 2.0 (v${siteMeta.handbookVersion})`,
           copyright: 'Modern Frontend Guidelines (Lingxiao Edition)'
         }
       }

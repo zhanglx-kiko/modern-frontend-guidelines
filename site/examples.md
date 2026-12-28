@@ -31,10 +31,13 @@ description: 原生 TypeScript Rule Explorer 与 React/Next.js、Vue/Nuxt、Angu
 # 1. 从仓库根目录顺序安装全部 6 套隔离依赖
 npm run ci:all
 
-# 2. 依次验收全部四大框架样板（构建、类型/检查、真实服务或静态预览与 Playwright Chromium 行为断言）
+# 2. 首次运行或 Playwright 版本变化后安装匹配的 Chromium
+npx playwright install chromium
+
+# 3. 依次验收全部四大框架样板（构建、类型/检查、真实服务或静态预览与 Playwright Chromium 行为断言）
 npm run verify:examples
 
-# 3. 也可单独验证指定框架样板（如 --only=vue-nuxt / --only=svelte-kit）
+# 4. 也可单独验证指定框架样板（如 --only=vue-nuxt / --only=svelte-kit）
 node ./scripts/verify-examples.mjs --only=vue-nuxt
 ```
 

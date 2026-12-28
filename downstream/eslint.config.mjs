@@ -1,4 +1,4 @@
-// 下游配置包：复制本目录文件到业务项目根目录，按框架删减不需要的段（React/Vue/Angular/Svelte）。
+// 下游配置包：按 README 合并到业务项目，删去不用的框架段和对应 import。
 // 版本基线与手册一致：eslint 10.17 / typescript-eslint 8.76 / eslint-plugin-react-hooks 7.1 /
 // eslint-plugin-vue 10.13 / angular-eslint 22.8 / eslint-plugin-svelte 3.24。
 // 完整配置包覆盖 36 条正式规则，含子项目在内的 70 条检查器登记按 ruleKey 去重后共 54 个键。
@@ -168,12 +168,6 @@ const restrictedSyntaxSelectors = [
     message:
       'FE-HTML-002: div/span 不得挂 onClick 充当按钮（键盘与读屏不可达）；改用 <button type="button"> 或 <a href>。'
   },
-  // FE-REACT-005 受控 value 无 onChange 又无 readOnly：输入被锁死，多半是漏接回写
-  {
-    selector:
-      "JSXOpeningElement[name.name=/^(input|textarea|select)$/]:has(JSXAttribute[name.name='value']):not(:has(JSXAttribute[name.name='onChange'])):not(:has(JSXAttribute[name.name='readOnly'])):not(:has(JSXAttribute[name.name='type'][value.value=/^(hidden|submit|button|reset|checkbox|radio|file)$/])):not(:has(JSXSpreadAttribute))",
-    message: 'FE-REACT-005: 受控 value 必须配 onChange 同步回写；确属只读展示请显式 readOnly。'
-  },
   // FE-API-002 写请求（POST/PUT/PATCH/DELETE 字面量 method）选项里没有 signal：
   // 超时与取消无从落地。spread 选项放行（signal 可能在展开对象里），GET 不查。
   {
@@ -293,6 +287,12 @@ const appOnlyTypeAwareRules = {
   '@typescript-eslint/no-unsafe-return': 'warn'
 };
 
+const testFiles = [
+  '**/*.{test,spec}.{js,mjs,ts,tsx}',
+  '**/tests/**/*.{js,mjs,ts,tsx}',
+  '**/test/**/*.{js,mjs,ts,tsx}'
+];
+
 export default [
   {
     ignores: [
@@ -349,11 +349,7 @@ export default [
     // 测试代码不开 FE-TS-003 / FE-PERF-003 / 双重断言 / eval 族 / 只开应用源码的类型感知组：
     // 非空断言与 any 扩散多是夹具前提，e2e 注入观测监听也常见，开了只会刷屏。
     // 其余切片（含 .only、misused-promises、prefer-nullish warn）照常。
-    files: [
-      '**/*.{test,spec}.{js,mjs,ts,tsx}',
-      '**/tests/**/*.{js,mjs,ts,tsx}',
-      '**/test/**/*.{js,mjs,ts,tsx}'
-    ],
+    files: testFiles,
     plugins: { '@typescript-eslint': tseslint.plugin, lingxiao: lingxiaoPlugin },
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
@@ -367,21 +363,43 @@ export default [
       ...testSliceRules
     }
   },
-  {
-    files: ['**/*.tsx'],
-    plugins: { 'react-hooks': reactHooks },
-    rules: {
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'error',
-      // FE-REACT-001 渲染纯度族 / FE-REACT-003 派生状态进 Effect（warn）
-      'react-hooks/purity': 'error',
-      'react-hooks/immutability': 'error',
-      'react-hooks/globals': 'error',
-      'react-hooks/set-state-in-render': 'error',
-      'react-hooks/static-components': 'error',
-      'react-hooks/no-deriving-state-in-effects': 'warn'
-    }
-  },
+  // React 段：不用 React 时连同顶部 reactHooks import 一起删。混合项目请收窄 reactPattern。
+  // 同名规则会整体覆盖，按应用和测试各自的选择器列表追加 React 专属检查。
+  ...['**/*.tsx'].flatMap((reactPattern) => [
+    {
+      files: [reactPattern],
+      plugins: { 'react-hooks': reactHooks },
+      rules: {
+        'react-hooks/rules-of-hooks': 'error',
+        'react-hooks/exhaustive-deps': 'error',
+        // FE-REACT-001 渲染纯度族 / FE-REACT-003 派生状态进 Effect（warn）
+        'react-hooks/purity': 'error',
+        'react-hooks/immutability': 'error',
+        'react-hooks/globals': 'error',
+        'react-hooks/set-state-in-render': 'error',
+        'react-hooks/static-components': 'error',
+        'react-hooks/no-deriving-state-in-effects': 'warn'
+      }
+    },
+    ...[
+      { files: [reactPattern], rules: sliceRules },
+      { files: testFiles.map((pattern) => [reactPattern, pattern]), rules: testSliceRules }
+    ].map(({ files, rules }) => ({
+      files,
+      rules: {
+        'no-restricted-syntax': [
+          ...rules['no-restricted-syntax'],
+          {
+            selector:
+              "JSXOpeningElement[name.name=/^(input|textarea|select)$/]:has(JSXAttribute[name.name='value']):not(:has(JSXAttribute[name.name='onChange'])):not(:has(JSXAttribute[name.name='readOnly'])):not(:has(JSXAttribute[name.name='type'][value.value=/^(hidden|submit|button|reset|checkbox|radio|file)$/])):not(:has(JSXSpreadAttribute))",
+            message:
+              'FE-REACT-005: 受控 value 必须配 onChange 同步回写；确属只读展示请显式 readOnly。'
+          }
+        ]
+      }
+    }))
+  ]),
+  // Vue 段：不用 Vue 时连同顶部 vue 和 vueParser import 一起删。
   {
     files: ['**/*.vue'],
     languageOptions: {

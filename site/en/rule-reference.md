@@ -9,7 +9,7 @@ description: English quick-reference index of all 138 active rules across 20 cha
 
 Start with [scenarios and checklists](./scenarios) or [AI task prompts](./ai). Search by full ID (`FE-ASYNC-001`) or compact ID (`feasync001`).
 
-> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in `handbook/rules/` (**v1.0.0**, unreleased baseline). The full English text of every rule is generated into `generated/handbook.en.md` in the repository. The Chinese text remains authoritative if the two ever disagree.
+> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in `handbook/rules/` (**v1.0.0**). The full English text of every rule is generated into `generated/handbook.en.md` in the repository. The Chinese text remains authoritative if the two ever disagree.
 
 - **Active Rules**: **138** total (**74 Mandatory**, **56 Recommended**, **8 Reference**)
 - **Chapters**: **20** chapters implemented (Ch01–Ch20) · **Sources**: **185** registered (**184** external + **1** internal `LX` policy)

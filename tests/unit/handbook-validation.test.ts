@@ -86,6 +86,7 @@ async function createTempRepoCopy(): Promise<string> {
     'examples',
     'tests',
     'ai',
+    'downstream',
     'docs',
     'skills',
     'site',
@@ -1732,17 +1733,20 @@ describe('R1 & R10-C formal deliverable visibility, AI template guards, 6-lockfi
     expect(releaseRes.usedGit).toBe(false);
   });
 
-  it('rejects a restored retired page and a missing offline workflow in both delivery checks', async () => {
+  it('rejects a retired page, missing offline workflow and missing downstream rule in both delivery checks', async () => {
     const copy = await createTempRepoCopy();
     const oldPage = path.join(copy, 'site/editors.md');
     fs.writeFileSync(oldPage, '# Obsolete page\n');
     const workflow = 'skills/modern-frontend-guidelines/workflows.md';
     fs.unlinkSync(path.join(copy, workflow));
+    const downstreamRule = 'downstream/eslint-rules/no-index-key.mjs';
+    fs.unlinkSync(path.join(copy, downstreamRule));
     const repo = verifyRepository(copy);
     const release = checkReleaseReadiness(copy);
     for (const result of [repo, release]) {
       expect(result.errors).toContain('[Deliverable] Retired file present: site/editors.md');
       expect(result.errors).toContain(`[Deliverable] Missing required file: ${workflow}`);
+      expect(result.errors).toContain(`[Deliverable] Missing required file: ${downstreamRule}`);
     }
     expect(release.errors).toContain(
       '[Skill] [BrokenLink] SKILL.md links to missing internal target: "./workflows.md"'

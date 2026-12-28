@@ -5,9 +5,9 @@
 **面向前端研发工程师、工程质量治理团队与 AI Coding Agent 的可执行现代前端开发规约。**
 
 - **英文名称**：Modern Frontend Guidelines
-- **当前版本与状态**：`1.0.0`（二十章首版完整工程基线，**尚未正式发布**）
+- **首个正式版** [`v1.0.0`](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.0) · 2026-12-28
 - **仓库地址**：https://github.com/zhanglx-kiko/modern-frontend-guidelines
-- **许可证**：[Apache License 2.0](./LICENSE)（项目所有者已确认采用 Apache-2.0，与同系列 Java 手册保持一致；当前仍为未正式发布的开发基线，许可确认不代表授权正式发布，详见 [架构设计决策说明](./docs/architecture-and-decisions.md#2-开源许可证与发布边界)）
+- **许可证** [Apache License 2.0](./LICENSE) · [发布边界](./docs/architecture-and-decisions.md#2-开源许可证与发布边界)
 
 ---
 
@@ -18,9 +18,10 @@
 - **做页面**。从[场景指南](./site/scenarios.md)选择任务。例如列表换条件后显示旧结果，查 `FE-ASYNC-001`，先让后发请求返回，再让先发请求失败，检查列表、错误和加载状态。
 - **准备交付或独立审核**。使用场景页末尾的开发清单和审核清单，对照[运行样板](./site/examples.md)区分实测与待验证项。
 - **交给 AI**。从[九类任务提示词](./skills/modern-frontend-guidelines/workflows.md)选一段，填入技术栈、授权范围和验收条件。可选[常驻模板](./ai/README.md)或完整离线 Skill。
-- **打印**。已有 PDF 可直接阅读。从仓库生成请看[本地导出说明](./docs/print.md)。
+- **接入已有项目**。从上方版本页下载源码，按[接入指南](./docs/reading-and-adoption.md)选取[下游检查器配置](./downstream/README.md)。先合并到试用分支，保留项目现有的配置与锁文件。
+- **打印**。按[本地导出说明](./docs/print.md)生成带目录和书签的中文 PDF。
 
-## 首版完整能力总览（v1.0.0 未发布基线）
+## 首版完整能力总览（v1.0.0）
 
 本仓库已围绕“唯一事实源 -> 确定性派生 -> 真实静态与浏览器门禁 -> 主流框架样板与分层渲染验证 -> 文档站与离线 Skill”建立完整可验证的链路：
 
@@ -49,11 +50,11 @@
 | [docs/framework-compatibility.md](./docs/framework-compatibility.md)                                                                                        | 根仓与五个隔离子项目的框架、工具链与浏览器实测兼容矩阵                                                                            |
 | [docs/architecture-and-decisions.md](./docs/architecture-and-decisions.md)                                                                                  | 核心技术决策（ADR-01..07）与 Apache-2.0 许可及发布边界                                                                            |
 | [docs/roadmap.md](./docs/roadmap.md)                                                                                                                        | 二十章首版完成明细与后续演进方向                                                                                                  |
-| [docs/release-checklist.md](./docs/release-checklist.md)                                                                                                    | 本地只读发布准备检查清单（当前尚未授权发布）                                                                                      |
+| [docs/release-checklist.md](./docs/release-checklist.md)                                                                                                    | 发布前验证流程与授权范围                                                                                                          |
 | [ai/README.md](./ai/README.md) · [ai/AGENTS.md](./ai/AGENTS.md)                                                                                             | 下游前端业务项目多 AI 工具规则模板（与维护本仓的根 [`AGENTS.md`](./AGENTS.md) 严格分离）                                          |
 | [阅读路线、图示与渐进采用](./docs/reading-and-adoption.md)                                                                                                  | 按角色限时阅读、六个主题图示与存量项目渐进采用路径                                                                                |
 | [场景指南与清单](./site/scenarios.md)                                                                                                                       | 从 12 类任务查找规则、失败恢复与验收步骤                                                                                          |
-| [CHANGELOG.md](./CHANGELOG.md) · [CONTRIBUTING.md](./CONTRIBUTING.md)                                                                                       | 未发布基线变更记录与贡献指南                                                                                                      |
+| [CHANGELOG.md](./CHANGELOG.md) · [CONTRIBUTING.md](./CONTRIBUTING.md)                                                                                       | 版本记录与贡献指南                                                                                                                |
 
 ---
 
@@ -115,7 +116,7 @@ npm run verify:all               # 串行执行 verify -> docs:build -> verify:d
 
 1. **静态映射与工具基础规则区分**：根仓与子项目静态配置直接映射 **36 条正式手册规则（70 条检查器登记按 `ruleKey` 去重后共 54 个规则键）**，逐条清单与漏检面见 [`generated/gate-matrix.md`](./generated/gate-matrix.md)；Angular（`angular-eslint`）与 Svelte（`eslint-plugin-svelte`）在各自样板工程中独立运行、键已登记进手册并由 `verify:fixtures` 用子项目自身配置真跑夹具；warn 级切片（`FE-GEN-001`、`FE-REACT-003`、`FE-SEC-008`、下标 key、`no-unsafe-*`、`FE-CSS-008`）不拦 CI、靠评审确认；其余工具推荐规则仅作基础卫生检查，不计入正式手册 138 条规则数。
 2. **浏览器与无障碍实测范围**：构建目标参考 Chrome 111 / Edge 111 / Firefox 114 / Safari 16.4，但当前自动化 E2E **仅在 Playwright Chromium（1280px 与 320px CSS 视口）上实测**，尚未在真实 Firefox / Safari、真实移动设备或真实读屏器（NVDA / VoiceOver / JAWS）上测试。
-3. **远端与发布**。本地命令无法证明远端 GitHub Actions 执行结果。当前开发版本尚未正式发布。
+3. **远端与发布**。请按发布标签对应的提交核对 [GitHub Actions 验证记录](https://github.com/zhanglx-kiko/modern-frontend-guidelines/actions/workflows/verify.yml)。手册通过 GitHub Release 分发，仓库及样板均保留 `private: true`。
 
 ---
 

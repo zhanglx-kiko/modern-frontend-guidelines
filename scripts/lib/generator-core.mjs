@@ -319,11 +319,8 @@ function renderFullChineseHandbook(details, indexRecord, data) {
   lines.push('# 现代前端开发手册（凌霄版）');
   lines.push('');
   lines.push(`- **英文名称**：Modern Frontend Guidelines`);
-  const editionPhaseText =
-    plannedChapters.length === 0
-      ? '二十章首版完整基线，尚未正式发布'
-      : '阶段工程基线，尚未正式发布';
-  lines.push(`- **当前开发版本**：v${data.handbookVersion}（${editionPhaseText}）`);
+  const editionPhaseText = plannedChapters.length === 0 ? '二十章首版' : '阶段工程基线';
+  lines.push(`- **手册版本**：v${data.handbookVersion}（${editionPhaseText}）`);
   lines.push(
     `- **正式规则统计**：共 **${indexRecord.totalRules}** 条生效规则（【强制】${indexRecord.levelCounts['强制']} 条、【推荐】${indexRecord.levelCounts['推荐']} 条、【参考】${indexRecord.levelCounts['参考']} 条）`
   );
@@ -547,7 +544,7 @@ function renderEnglishRuleReference(details, indexRecord, data) {
   );
   lines.push('');
   lines.push(
-    `> **Notice**: This document is an **English quick-reference summary index** generated from the authoritative Chinese rule sources in \`handbook/rules/\` (**Modern Frontend Guidelines, Lingxiao Edition v${data.handbookVersion}**, unreleased baseline). For the full English text of every rule, see [\`generated/handbook.en.md\`](./handbook.en.md). The Chinese text remains authoritative if the two ever disagree; the Chinese manual is [\`现代前端开发手册（凌霄版）.md\`](../%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md).`
+    `> **Notice**: This document is an **English quick-reference summary index** generated from the authoritative Chinese rule sources in \`handbook/rules/\` (**Modern Frontend Guidelines, Lingxiao Edition v${data.handbookVersion}**). For the full English text of every rule, see [\`generated/handbook.en.md\`](./handbook.en.md). The Chinese text remains authoritative if the two ever disagree; the Chinese manual is [\`现代前端开发手册（凌霄版）.md\`](../%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md).`
   );
   lines.push('');
   lines.push(
@@ -1222,7 +1219,7 @@ function renderSiteOverview(details, indexRecord, data) {
   );
   lines.push('');
   lines.push(
-    `《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines \`v${data.handbookVersion}\`，尚未正式发布）以 \`handbook/\` 为唯一规则事实源，当前共收录 **${indexRecord.totalRules}** 条生效规则（**【强制】${indexRecord.levelCounts['强制']} 条**、**【推荐】${indexRecord.levelCounts['推荐']} 条**、**【参考】${indexRecord.levelCounts['参考']} 条**），覆盖全部 **${data.chaptersRegistry.chapters.length}** 个正式章节与 **${sourceStats.total}** 条来源登记（含 **${sourceStats.external}** 条外部资料登记与 **${sourceStats.internalLx}** 条凌霄版自主工程决策 \`LX\`）。`
+    `《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines \`v${data.handbookVersion}\`）以 \`handbook/\` 为唯一规则事实源，当前共收录 **${indexRecord.totalRules}** 条生效规则（**【强制】${indexRecord.levelCounts['强制']} 条**、**【推荐】${indexRecord.levelCounts['推荐']} 条**、**【参考】${indexRecord.levelCounts['参考']} 条**），覆盖全部 **${data.chaptersRegistry.chapters.length}** 个正式章节与 **${sourceStats.total}** 条来源登记（含 **${sourceStats.external}** 条外部资料登记与 **${sourceStats.internalLx}** 条凌霄版自主工程决策 \`LX\`）。`
   );
   lines.push('');
   lines.push('## 三级约束与冲突裁决');
@@ -1450,7 +1447,7 @@ function renderSiteEnglishRuleReference(details, indexRecord, keywordsByRuleId, 
   );
   lines.push('');
   lines.push(
-    `> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in \`handbook/rules/\` (**v${data.handbookVersion}**, unreleased baseline). The full English text of every rule is generated into \`generated/handbook.en.md\` in the repository. The Chinese text remains authoritative if the two ever disagree.`
+    `> **Scope Note**: This page is an **English quick-reference index** generated directly from the authoritative Chinese rule sources in \`handbook/rules/\` (**v${data.handbookVersion}**). The full English text of every rule is generated into \`generated/handbook.en.md\` in the repository. The Chinese text remains authoritative if the two ever disagree.`
   );
   lines.push('');
   lines.push(

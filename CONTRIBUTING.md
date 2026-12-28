@@ -1,6 +1,6 @@
 # 参与贡献与仓库维护指南
 
-欢迎参与《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，当前开发版本 `1.0.0`，尚未正式发布）的规则共建、工具验证与样板完善。
+欢迎参与《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，手册版本 `1.0.0`）的规则共建、工具验证与样板完善。
 
 本仓库维护规则见根目录 [`AGENTS.md`](./AGENTS.md)；规范体系与作用域细则见 [`docs/rule-authoring-and-governance.md`](./docs/rule-authoring-and-governance.md)。
 
