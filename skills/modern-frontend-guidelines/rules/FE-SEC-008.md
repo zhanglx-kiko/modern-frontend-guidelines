@@ -8,7 +8,7 @@
 
 **场景信号** 外部链接新窗口打开（target="_blank"）与 window.open 外链调用
 
-**摘录未收全** 以上内容只是执行要求摘录。判断偏离、例外或适用边界时，请打开[FE-SEC-008 原条款](../references/08-perf-security.md#fe-sec-008)，不要仅凭本卡摘录作出结论。
+**摘录未收全** 判断偏离、例外或适用边界时，请打开[FE-SEC-008 原条款](../references/08-perf-security.md#fe-sec-008)，不要仅凭本卡摘录作出结论。
 
 ## 验证方法
 
@@ -20,4 +20,4 @@
 
 **关联规则** [FE-SEC-002](./FE-SEC-002.md)、[FE-SEC-009](./FE-SEC-009.md)、[FE-HTML-005](./FE-HTML-005.md)
 
-按手册自动生成。涉及例外、未列条件或证据时，只查[FE-SEC-008 原条款](../references/08-perf-security.md#fe-sec-008)，读到下一条规则前停止。
+按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

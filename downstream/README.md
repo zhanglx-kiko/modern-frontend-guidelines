@@ -6,7 +6,7 @@
 
 以下示例使用 Node.js `^24.15.0`、npm 11 和 Vue 3.5。先核对现有版本。已有兼容依赖可复用，使用其他包管理器的项目沿用原工具与锁文件。若有 peer 依赖冲突，先解决版本约束再安装。
 
-1. 在业务包根目录安装缺少的开发依赖。下面列出手册验证过的一组版本。
+1. 在业务包根目录安装缺少的开发依赖。下面列出手册验证过的一组版本，执行前从命令中删去已有且兼容的包，避免改写现有版本约束。
 
    ```bash
    npm install --save-dev --save-exact eslint@10.17.0 @eslint/js@10.0.1 globals@17.15.0 typescript@6.0.3 typescript-eslint@8.76.0 eslint-plugin-vue@10.13.0 vue-eslint-parser@10.5.1
@@ -22,7 +22,7 @@
    npx eslint -c eslint.handbook.mjs src/App.vue src/main.ts
    ```
 
-   核对 Vue 规则已加载。用临时样例检查缺少 `alt` 的图片会报 `FE-HTML-004`，装饰图加上 `alt=""` 后该诊断消失。显式 `any` 应触发 `@typescript-eslint/no-explicit-any`。忽略文件提示、解析错误或路径未命中都需要先排查。
+   核对 Vue 规则已加载。在临时 `.vue` 模板中写 `<img src="/art.png">`，应收到 `vue/no-restricted-syntax` 的错误，消息含 `FE-HTML-004`。装饰图加上 `alt=""` 后该诊断消失。在纳入项目的 `.ts` 文件中写 `export type Sample = any`，应收到 `@typescript-eslint/no-explicit-any` 的错误。忽略文件提示、解析错误或路径未命中都需要先排查。
 
 6. 模板中多项检查默认是 `error`。先记录存量，再把选定的配置合并到原 ESLint 配置。后面的同名规则可能覆盖前面的选项，尤其要核对 `no-restricted-syntax` 的选择器。用合并后的常规命令重跑正反例和已有门禁。只对新增检查安排观察期，保留原有错误级别。若需撤回，回退这次独立接入的配置与依赖变更，按恢复后的锁文件重新安装并复验原有门禁。
 
@@ -37,6 +37,6 @@
 
 完整配置包覆盖 36 条正式规则（按 `ruleKey` 去重后共 54 个检查器键，与根仓同口径，均为切片覆盖，漏检面见手册各条 `coverageSummary`）：FE-JS-001、FE-JS-002、FE-JS-005、FE-JS-006、FE-JS-008、FE-JS-009、FE-TS-001、FE-TS-002、FE-TS-003、FE-GEN-001、FE-REACT-001、FE-REACT-002、FE-REACT-003、FE-REACT-005、FE-REACT-007、FE-VUE-001、FE-VUE-003、FE-CMP-003、FE-CSS-001、FE-CSS-002、FE-CSS-008、FE-HTML-001、FE-HTML-002、FE-HTML-004、FE-HTML-005、FE-A11Y-001、FE-SEC-001、FE-SEC-002、FE-SEC-004、FE-SEC-008、FE-API-002、FE-AGT-003、FE-TEST-002、FE-PERF-003、FE-SVELTE-003、FE-ENG-001。
 
-对匹配测试段的 JS、MJS、TS 和 TSX 文件，以下检查关闭。FE-TS-003、FE-PERF-003、双重断言选择器、eval 族、only-throw-error、switch-exhaustiveness-check、no-unsafe-\*。
+匹配测试段的 JS、MJS、TS 和 TSX 文件关闭 FE-TS-003、FE-PERF-003、双重断言选择器、eval 族、only-throw-error、switch-exhaustiveness-check、no-unsafe-\*。
 
 默认以警告提示的检查包括 FE-GEN-001、FE-REACT-003、FE-SEC-008、FE-CMP-003 下标 key、FE-TS-002 的 no-unsafe-\*、FE-CSS-008。裁剪后按真实命中范围验收，未覆盖的行为依靠评审和测试。

@@ -1087,9 +1087,7 @@ function renderSkillRuleCard(detail, data) {
     !/^(?: {0,3}(?:#|>|\x60{3,}|~{3,}))|^\*\*开发、审核与验收。/mu.test(body);
   const needsBody = mandatory && !complete;
   const incompleteExcerptNotice =
-    !mandatory && !complete
-      ? '**摘录未收全** 以上内容只是执行要求摘录。判断偏离、例外或适用边界时，请打开'
-      : '';
+    !mandatory && !complete ? '**摘录未收全** 判断偏离、例外或适用边界时，请打开' : '';
   const link =
     '[' + detail.id + ' 原条款](../references/' + slice.file + '#' + detail.id.toLowerCase() + ')';
   const reason = /^\s*(?:[-*]|\d+\.)\s+/mu.test(body) ? '原条款另有列表要求' : '本卡未收全正文';
@@ -1137,7 +1135,7 @@ function renderSkillRuleCard(detail, data) {
     '',
     `**关联规则** ${detail.relatedRules.map((id) => `[${id}](./${id}.md)`).join('、') || '无'}`,
     '',
-    needsBody
+    !complete
       ? '按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。'
       : '按手册自动生成。涉及例外、未列条件或证据时，只查' + link + '，读到下一条规则前停止。',
     ''

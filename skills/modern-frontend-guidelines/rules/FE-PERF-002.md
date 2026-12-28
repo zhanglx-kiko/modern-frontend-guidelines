@@ -8,7 +8,7 @@
 
 **场景信号** 首屏核心内容加载（LCP）、交互响应延迟（INP）与视觉布局稳定性（CLS）评估；线上 RUM 指标监控、本地实验室诊断与资源加载优先级优化
 
-**摘录未收全** 以上内容只是执行要求摘录。判断偏离、例外或适用边界时，请打开[FE-PERF-002 原条款](../references/08-perf-security.md#fe-perf-002)，不要仅凭本卡摘录作出结论。
+**摘录未收全** 判断偏离、例外或适用边界时，请打开[FE-PERF-002 原条款](../references/08-perf-security.md#fe-perf-002)，不要仅凭本卡摘录作出结论。
 
 ## 验证方法
 
@@ -22,4 +22,4 @@
 
 **关联规则** [FE-PERF-004](./FE-PERF-004.md)、[FE-PERF-005](./FE-PERF-005.md)、[FE-PERF-001](./FE-PERF-001.md)、[FE-PERF-003](./FE-PERF-003.md)、[FE-PERF-006](./FE-PERF-006.md)
 
-按手册自动生成。涉及例外、未列条件或证据时，只查[FE-PERF-002 原条款](../references/08-perf-security.md#fe-perf-002)，读到下一条规则前停止。
+按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。

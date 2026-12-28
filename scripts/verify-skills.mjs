@@ -305,8 +305,8 @@ export function validateRuleCard(text, meta, version, file) {
     errors.push(`[RuleCards] ${id} incomplete excerpt must warn against relying on the card alone`);
   }
   const refs = [...text.matchAll(/\]\((\.\.\/references\/[^)]+)\)/g)].map((match) => match[1]);
-  if (!refs.length || refs.some((ref) => ref !== `../references/${file}#${id.toLowerCase()}`))
-    errors.push(`[RuleCards] ${id} must target its exact chapter and anchor`);
+  if (refs.length !== 1 || refs[0] !== `../references/${file}#${id.toLowerCase()}`)
+    errors.push(`[RuleCards] ${id} must target its exact chapter and anchor once`);
   return errors;
 }
 

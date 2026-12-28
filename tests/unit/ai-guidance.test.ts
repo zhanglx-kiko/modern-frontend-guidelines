@@ -193,6 +193,19 @@ describe('impact and mandatory rule coverage', () => {
     expect(incompleteReference).toContain('**摘录未收全**');
   });
 
+  it('keeps one source link per card and extracts incomplete recommendations and references', () => {
+    for (const { metadata, sections } of rules) {
+      const { id, level } = metadata;
+      const text = card(id);
+      expect(text.match(/\]\(\.\.\/references\/[^)]+\)/g), id).toEqual([
+        `](../references/${skillSlices.get(id)}#${id.toLowerCase()})`
+      ]);
+      if (level !== '强制' && text.includes('**摘录未收全**')) {
+        expect(spec(id).trim(), id).toBe(sections.specification.trim());
+      }
+    }
+  }, 15000);
+
   it('covers every mandatory specification inline or requires its exact bounded extraction', () => {
     for (const { metadata, sections } of rules) {
       if (metadata.level !== '强制') continue;

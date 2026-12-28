@@ -8,7 +8,7 @@
 
 **场景信号** 中大型前端应用的目录分层与业务领域模块组织；共享基础包与业务特性模块的公共导出契约治理
 
-**摘录未收全** 以上内容只是执行要求摘录。判断偏离、例外或适用边界时，请打开[FE-ARCH-001 原条款](../references/09-engineering-architecture.md#fe-arch-001)，不要仅凭本卡摘录作出结论。
+**摘录未收全** 判断偏离、例外或适用边界时，请打开[FE-ARCH-001 原条款](../references/09-engineering-architecture.md#fe-arch-001)，不要仅凭本卡摘录作出结论。
 
 ## 验证方法
 
@@ -22,4 +22,4 @@
 
 **关联规则** [FE-CMP-002](./FE-CMP-002.md)、[FE-ARCH-002](./FE-ARCH-002.md)、[FE-GEN-002](./FE-GEN-002.md)
 
-按手册自动生成。涉及例外、未列条件或证据时，只查[FE-ARCH-001 原条款](../references/09-engineering-architecture.md#fe-arch-001)，读到下一条规则前停止。
+按手册自动生成。例外或证据只查同一条款，读到下一条规则前停止。
