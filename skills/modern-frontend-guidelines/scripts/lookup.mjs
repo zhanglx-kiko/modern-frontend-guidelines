@@ -44,11 +44,15 @@ function readSpecification(id) {
 
 // Chinese text often touches an API or framework name without a space. ASCII
 // identifiers still need both boundaries (e.g. "any" must not match "company").
-function containsSignal(text, signal) {
+function containsSignal(text, signal, allowVersion = false) {
   if (!signal) return false;
   for (let i = text.indexOf(signal); i >= 0; i = text.indexOf(signal, i + 1)) {
-    const end = i + signal.length;
     if (/^[a-z0-9]/.test(signal) && /[a-z0-9]/.test(text[i - 1] ?? '')) continue;
+    let end = i + signal.length;
+    // Only framework aliases accept an attached major version (Vue3, React18).
+    if (allowVersion) {
+      while (/[0-9]/.test(text[end] ?? '')) end++;
+    }
     if (/[a-z0-9]$/.test(signal) && /[a-z0-9]/.test(text[end] ?? '')) continue;
     return true;
   }
@@ -65,7 +69,18 @@ function matchesAcrossGap(clauses, keyword) {
     for (const clause of clauses) {
       for (let i = clause.indexOf(left); i >= 0; i = clause.indexOf(left, i + 1)) {
         const after = i + left.length;
-        if (clause.slice(after, after + 12 + right.length).includes(right)) return true;
+        const gap = clause.slice(after, after + 12 + right.length).indexOf(right);
+        if (gap < 0) continue;
+        // A list name may contain a qualifier (返回商品列表). Don't bridge
+        // another destination or action (返回首页再查看列表).
+        if (
+          /^(?:返回|退回)列表/u.test(keyword) &&
+          /首页|主页|页面|查看|看一下|看看|浏览|打开|点击|进入|然后|再去/u.test(
+            clause.slice(after, after + gap)
+          )
+        )
+          continue;
+        return true;
       }
     }
   }
@@ -119,7 +134,7 @@ if (process.argv[2] === '--spec') {
       .filter((aliases) =>
         aliases.some((alias) => {
           const normalizedAlias = alias.replace(/[._/-]+/g, ' ').replace(/\s+/g, ' ');
-          return containsSignal(queryText, normalizedAlias);
+          return containsSignal(queryText, normalizedAlias, true);
         })
       )
       .map((aliases) => aliases[0])
@@ -127,6 +142,35 @@ if (process.argv[2] === '--spec') {
   const allowedFrameworks = new Set(
     [...explicitFrameworks].flatMap((framework) => frameworkFamily.get(framework) ?? [framework])
   );
+  // A bare versioned name should find the same family as its alias. Keep
+  // version labels on the cards and avoid adding a ranking term to mixed queries.
+  if (terms.length === 1 && explicitFrameworks.size === 1) {
+    const alias = rawQuery.replace(/\d+(?:\.\d+)*$/u, '');
+    if (frameworkAliases.some((aliases) => aliases.includes(alias))) terms[0] = alias;
+  }
+  // Ambiguous words can reach both direct scoring and sentence fallback.
+  // A standalone search still works as a short signal.
+  const ignored = new Set();
+  if (
+    /加载|分页|翻页|下一页|触底|更多|恢复|位置|顶部|返回|退回/u.test(rawQuery) &&
+    !/卡顿|滚动卡|很卡|特别卡|慢|延迟|[掉丢]帧|帧率|不流畅|不跟手|性能|优化|阻塞|耗时|长任务/u.test(
+      rawQuery
+    )
+  ) {
+    ignored.add('列表滚动');
+  }
+  if (
+    !allowedFrameworks.has('vue') &&
+    !/watch\s*\(|监听|侦听|变化|变更|回调/u.test(rawQuery) &&
+    /(?<![a-z0-9])watch\s*(?:(?:这个|那个|一段|一个|教学|培训|the|a)\s*)?(?:视频|影片|电影|直播|课程|videos?\b|movies?\b)/u.test(
+      rawQuery
+    )
+  ) {
+    ignored.add('watch');
+    // The article in “watch a video” would otherwise match unrelated titles.
+    ignored.add('a');
+    ignored.add('the');
+  }
   // Generic nouns match many rules, so a lone generic hit is weak evidence:
   // cap its score instead of letting an exact generic keyword (图片/overflow/翻页)
   // outrank a rule that matches the specific context term (alt/浮层/游标).
@@ -158,6 +202,7 @@ if (process.argv[2] === '--spec') {
       s.toLowerCase()
     );
     const scores = terms.map((t) => {
+      if (ignored.has(t)) return 0;
       if (sentenceLike && t.length === 1 && /\p{Script=Han}/u.test(t)) return 0;
       const partialWords = t === 'next' ? words.filter((word) => !word.includes('next')) : words;
       // ASCII terms must match on a word boundary so short generic terms
@@ -224,7 +269,7 @@ if (process.argv[2] === '--spec') {
     for (const word of new Set(
       [...literals, ...keywordsZh, ...keywordsEn].map((s) => s.toLowerCase())
     )) {
-      if (word.length < 2) continue;
+      if (word.length < 2 || ignored.has(word)) continue;
       const exact = containsSignal(rawQuery, word);
       if (!exact && !(longClause && matchesAcrossGap(terms, word))) continue;
       const weight = genericTerms.has(word) && !literals.includes(word) ? 0.25 : 1;

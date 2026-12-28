@@ -89,6 +89,58 @@ for (const [name, cases] of Object.entries(sets)) {
   });
 }
 
+describe('ambiguous navigation, scrolling and watch signals', () => {
+  it.each([
+    '返回首页看一下列表',
+    '列表滚动加载更多',
+    'watch 视频教程',
+    '从详情返回首页再查看列表',
+    '列表滚动 加载更多',
+    '列表滚动时自动加载下一页',
+    '我想 watch 一段视频教程',
+    'watch video tutorial',
+    'watch a video'
+  ])('leaves unrelated requests unmatched: %s', (query) => {
+    expect(lookup(query)).toEqual([]);
+  });
+
+  it.each([
+    ['返回订单列表后又回到顶部', 'FE-UX-009'],
+    ['从详情返回商品列表又跳到第一行', 'FE-UX-009'],
+    ['从详情返回商品列表又回到最上面', 'FE-UX-009'],
+    ['返回商品列表，保留上次浏览位置', 'FE-UX-009'],
+    ['返回商品列表后总是跳到开头', 'FE-UX-009'],
+    ['列表滚动时掉帧', 'FE-PERF-005'],
+    ['列表滚动时明显丢帧', 'FE-PERF-005'],
+    ['列表滚动时不跟手', 'FE-PERF-005'],
+    ['列表滚动加载更多时明显丢帧', 'FE-PERF-005'],
+    ['列表滚动优化', 'FE-PERF-005'],
+    ['watch', 'FE-VUE-002'],
+    ['watch 用户变化', 'FE-VUE-002'],
+    ['watch 视频地址变化', 'FE-VUE-002'],
+    ['Vue3 watch 视频教程', 'FE-VUE-002'],
+    ['Vue3 watch', 'FE-VUE-002'],
+    ['列表滚动加载更多时输入延迟', 'FE-PERF-005'],
+    ['列表滚动', 'FE-PERF-005'],
+    ['watch 视频教程，登录过期', 'FE-API-005']
+  ])('keeps relevant requests: %s', (query, expected) => {
+    expect(lookup(query)[0]).toBe(expected);
+  });
+});
+
+it('filters competing frameworks only for a complete framework name and version', () => {
+  expect(lookup('computed')).toContain('FE-ANG-001');
+  expect(lookup('Vue3')).toContain('FE-VUE-001');
+  expect(lookup('React18')).toContain('FE-REACT-002');
+  const vue = lookup('Vue3 computed');
+  expect(vue).toContain('FE-VUE-001');
+  expect(vue).toContain('FE-CMP-001');
+  expect(vue).not.toContain('FE-ANG-001');
+  expect(lookup('React18 watch')).toEqual([]);
+  expect(lookup('React18beta watch')).toContain('FE-VUE-002');
+  expect(lookup('preReact18 watch')).toContain('FE-VUE-002');
+});
+
 it('keeps identifier boundaries inside prose and respects framework scope next to Han text', () => {
   for (const query of [
     '更新companyName字段的中文注释',

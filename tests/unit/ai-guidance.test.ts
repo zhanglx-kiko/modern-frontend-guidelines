@@ -283,6 +283,10 @@ describe('standalone instructions and task prompts', () => {
     expect(lookupTerms('Next.js', 'useEffect')).not.toContain('rules/FE-VUE-002.md');
     expect(lookupTerms('Nuxt', 'watch')).toContain('rules/FE-VUE-002.md');
     expect(lookupTerms('Nuxt', 'watch')).not.toContain('rules/FE-REACT-002.md');
+    expect(lookupTerms('Vue3', 'watch')).toContain('rules/FE-VUE-002.md');
+    expect(lookupTerms('Vue3', 'watch')).not.toContain('rules/FE-ANG-');
+    expect(lookupTerms('React18', 'useEffect')).toContain('rules/FE-REACT-002.md');
+    expect(lookupTerms('React18', 'useEffect')).not.toContain('rules/FE-VUE-002.md');
     expect(lookupTerms('SvelteKit', 'fetch')).toContain('rules/FE-SSR-004.md');
     expect(lookupTerms('SvelteKit', 'fetch')).not.toContain('rules/FE-SSR-003.md');
     expect(lookupTerms('SvelteKit', '$state')).toContain('rules/FE-SVELTE-001.md');
