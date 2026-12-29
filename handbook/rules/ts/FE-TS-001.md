@@ -7,7 +7,7 @@ level: 强制
 chapter: '05'
 domain: TS
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -161,25 +161,19 @@ export async function refreshRuleAndReturn(
 export function triggerRuleLoadInEvent(
   loadDetail: (id: string) => Promise<void>,
   id: string,
-  onError: (reason: unknown) => void
+  onError: (reason: unknown) => void,
+  reportUnexpectedFailure: (reason: unknown) => void
 ): void {
   // async 封装统一接住 loadDetail 同步抛错与异步拒绝；
-  // onError 抛错也须在此接住，不得产生新的未处理拒绝。
+  // onError 若抛错，会交给保证不再抛错的受控上报器。
   const run = async (): Promise<void> => {
     try {
       await loadDetail(id);
     } catch (error) {
-      try {
-        onError(error);
-      } catch {
-        // 错误处理器自身失败：记录到受控诊断通道，不得再抛
-      }
+      onError(error);
     }
   };
-  run().catch(() => {
-    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝；
-    // 不得把这个空 catch 形态复制到未全消化的链尾，那样只是吞错
-  });
+  run().catch(reportUnexpectedFailure);
 }
 
 export function forwardRuleLoad(

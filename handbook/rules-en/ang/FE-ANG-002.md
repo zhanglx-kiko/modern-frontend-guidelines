@@ -124,7 +124,7 @@ export class LeakingTickerComponent implements OnInit {
 
 - **Declarative APIs with automatically managed subscriptions**: `AsyncPipe` in templates and `toSignal()` in an injection context already bind destroy cleanup internally, so there is no need to manually nest `takeUntilDestroyed()` again.
 - **Finite one-shot request streams**: an `HttpClient` single request automatically `complete`s after the response returns, but if there is a risk of callbacks still updating state or producing side effects after early component destruction, combining with `takeUntilDestroyed(this.destroyRef)` or `switchMap` to abort unfinished requests is still recommended.
-- **Strict templates and the version matrix**: the `strictTemplates` baseline is covered by `FE-ANG-006` and the Angular 22.x toolchain compatibility matrix by `FE-ENG-001`; this rule does not repeat them.
+- **Strict templates and the version matrix**: the baseline is covered by `FE-ANG-006` and the Angular 22.x toolchain compatibility matrix by `FE-ENG-001`; this rule does not repeat them.
 
 ## Verification and coverage boundaries
 

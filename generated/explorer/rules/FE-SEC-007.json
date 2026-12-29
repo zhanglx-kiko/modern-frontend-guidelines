@@ -46,7 +46,7 @@
     "allowed": true,
     "summary": "正在遭受利用中的注入攻击时可跳过完整观察期直接强制，但须接受功能破坏并保留回退。",
     "conditions": [
-      "无法控制响应头的静态托管只能用 meta 交付强制策略时，须明示 frame-ancestors、report-uri 与报告模式不可用，保护范围小于响应头方案",
+      "无法控制响应头的静态托管只能用 meta 交付强制策略时，须明示 frame-ancestors、sandbox、report-uri 与报告模式不可用；meta 中的 report-to 仍依赖响应头 Reporting-Endpoints 声明端点，缺少该响应头时无法送达报告，保护范围小于响应头方案",
       "紧急止血直接强制时，仍须同时开启报告收集并在事后补做违规分类与策略收紧"
     ],
     "approvalAndVerification": "切换强制须有人确认观察覆盖面与未决违规清单，回退路径须在发布前实际演练而非仅写在文档里。"

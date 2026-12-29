@@ -318,8 +318,10 @@ export function bindFilterBarView(
       else if (event.key === 'End') next = enabled.length - 1;
       else return;
       event.preventDefault();
-      enabled[next].focus();
-      selectButton(enabled[next]);
+      const nextButton = enabled[next];
+      if (!nextButton) return;
+      nextButton.focus();
+      selectButton(nextButton);
     },
     { signal }
   );

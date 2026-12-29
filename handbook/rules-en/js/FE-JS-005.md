@@ -44,4 +44,4 @@ Approximate values may be used for display-only trend charts. Estimates should b
 
 Check that 29 cents times 3 gives 87 cents, and that the maximum safe integer times 2 is rejected. Round-trip adjacent large identifiers once and confirm the strings match digit by digit.
 
-This repository has not verified any payment implementation; the example covers only integer multiplication within a single currency.
+The `no-loss-of-precision` static check flags numeric literals that lose precision when converted to JavaScript `Number`; it does not reject every literal above `Number.MAX_SAFE_INTEGER`. Positive/negative fixtures are under `fixtures/lint/`. This repository has not verified any payment implementation. The example covers only integer multiplication within a single currency, and monetary policies still require review.

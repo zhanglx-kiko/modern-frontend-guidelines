@@ -7,7 +7,7 @@ level: 强制
 chapter: '19'
 domain: AGT
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - universal
@@ -108,7 +108,7 @@ AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，�
 
 - **包管理器与锁文件**：根目录存在 `package-lock.json` 与 `engines.node: "^24.15.0"` -> 仅使用 `npm`，不新增依赖。
 - **技术栈与渲染模式**：读取 `package.json` 与 `examples/rule-explorer/src/main.ts`，确认为无框架 TypeScript 6.0 strict + Vite 8 客户端应用。
-- **既有设计变量与控件**：读取 `examples/rule-explorer/src/styles.css`，复用既有 `--color-surface`、`--color-border`、`--color-accent` 与 `.secondary-btn` 样式，不新建平行变量体系。
+- **既有设计变量与控件**：读取 `examples/rule-explorer/src/styles.css`，复用既有 `--bg-surface`、`--border-hairline`、`--accent-primary`、`--text-primary` 与 `.btn-secondary` 样式；间距沿用该文件中的 `gap: 0.5rem`、`padding: 0.45rem 0.875rem` 等直接声明，不新建平行变量体系。
 ```
 
 ```css
@@ -117,13 +117,13 @@ AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，�
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: 0.5rem;
+  padding: 0.45rem 0.875rem;
   /* 不带硬编码回退值：token 缺失应暴露为问题，而不是被回退色掩盖 */
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  color: var(--color-text);
+  color: var(--text-primary);
 }
 ```
 

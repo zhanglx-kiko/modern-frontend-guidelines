@@ -30,25 +30,19 @@ export async function refreshRuleAndReturn(
 export function triggerRuleLoadInEvent(
   loadDetail: (id: string) => Promise<void>,
   id: string,
-  onError: (reason: unknown) => void
+  onError: (reason: unknown) => void,
+  reportUnexpectedFailure: (reason: unknown) => void
 ): void {
   // The async wrapper catches both loadDetail's synchronous throws and asynchronous rejections;
-  // an error thrown by onError must also be caught here and must not produce a new unhandled rejection.
+  // if onError throws, the rejection is sent to a controlled reporter required not to throw again.
   const run = async (): Promise<void> => {
     try {
       await loadDetail(id);
     } catch (error) {
-      try {
-        onError(error);
-      } catch {
-        // The error handler itself failed: log to the controlled diagnostics channel; do not throw again
-      }
+      onError(error);
     }
   };
-  run().catch(() => {
-    // run already handles every failure internally; this is only a last line of defense against unhandled rejections;
-    // do not copy this empty-catch shape onto a chain whose failures are not all handled — that only swallows errors
-  });
+  run().catch(reportUnexpectedFailure);
 }
 
 export function forwardRuleLoad(
@@ -81,5 +75,5 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 
 Separately make the request reject, the success callback throw, and error reporting fail. Check which errors enter the recovery UI and which segment still produces a new rejection. Passing `ignoreVoid: false` alone cannot prove the whole chain is safe.
 
-- **Type-aware static checking (`static` + `type`)**: `eslint.config.mjs` provides real TS type information respectively for application source (`tsconfig.app.json`), tests and configuration (`tsconfig.node.json`), and verification fixtures (`tsconfig.fixtures.json`), enabling `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`. `scripts/verify-fixtures.mjs` doubly confirms through `calculateConfigForFile` and diagnostic verification that the rule truly takes effect.
-- **Coverage boundary (`manual`)**: the checker covers less than this rule requires; the following three shapes pass lint and need manual review: (1) `.then(a, b)` / `.catch(h)` already counts as handled, so a downstream rejection from the handler itself throwing is not caught by lint; (2) passing a Promise into a void context, as in `el.addEventListener('click', async () => {...})`, belongs to `no-misused-promises`, which this repository's `eslint.config.mjs` does not enable; (3) the react-tsx and vue-sfc ESLint blocks have no type-information project and do not enable `no-floating-promises`, so floating Promises in the React/Vue samples are outside this rule's checker. Static checking also cannot judge whether the inside of `.catch(...)` truly feeds errors back to the user or recovers state (for example, an empty callback `.catch(() => {})` or a catch containing only comments can pass lint yet silently swallow unexpected rendering or runtime faults); behavior tests and manual review have to catch what it misses.
+- **Type-aware static checking (`static` + `type`)**: `eslint.config.mjs` provides real TS type information respectively for application source (`tsconfig.app.json`), tests and configuration (`tsconfig.node.json`), and verification fixtures (`tsconfig.fixtures.json`), enabling `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`, `@typescript-eslint/no-misused-promises: 'error'`, and `@typescript-eslint/await-thenable: 'error'`. `scripts/verify-fixtures.mjs` doubly confirms through `calculateConfigForFile` and diagnostic verification that the configured rules truly take effect.
+- **Coverage boundary (`manual`)**: the checker covers less than this rule requires; the following shapes pass lint and need manual review: (1) `.then(a, b)` / `.catch(h)` already counts as handled, so a downstream rejection from the handler itself throwing is not caught by lint; (2) the `react-tsx` and `vue-sfc` ESLint blocks have no type-information project and do not enable `@typescript-eslint/no-floating-promises`, `@typescript-eslint/no-misused-promises`, or `@typescript-eslint/await-thenable`, so these three checks do not cover Promise handling in the React/Vue samples. Static checking also cannot judge whether the inside of `.catch(...)` truly feeds errors back to the user or recovers state (for example, an empty callback `.catch(() => {})` or a catch containing only comments can pass lint yet silently swallow unexpected rendering or runtime faults); behavior tests and manual review have to catch what it misses.

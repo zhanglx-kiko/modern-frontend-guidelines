@@ -1042,7 +1042,8 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ```ts
 // 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力
-const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX;
+if (!rawPrefix) throw new Error('VITE_PUBLIC_API_PREFIX 缺失');
 // 前缀只允许登记过的站内 API 基址：先按当前源解析再校验。反斜杠（/\host）、协议相对
 // （//host）、内嵌 tab/换行等绕过形态解析后都会暴露为异源，路径穿越（/api/../admin）
 // 解析后不再是登记基址，一律拒绝，避免 credentials:'same-origin' 预期被静默改变。
@@ -1279,7 +1280,7 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 
 在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。
 
-选择器静态拦截令牌类键名写入 `localStorage`，正反例夹具在 `fixtures/lint/`；键名不带敏感词的令牌存储查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。
+选择器只静态检查直接 `localStorage.setItem(...)` 调用的字符串字面量首参数是否包含 `token`、`jwt` 或 `session`，正反例夹具在 `fixtures/lint/`。动态键、`window.localStorage.setItem`、直接属性写入以及不含这些字样的键名均查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。
 
 #### 依据与边界
 

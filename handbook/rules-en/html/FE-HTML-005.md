@@ -41,7 +41,7 @@ This example handles only the favorite button in a direct child row of `#reports
 
 ## Negative example
 
-Matching only `button[aria-pressed]` also picks up other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The button below also directly embeds a link.
+Matching only `button[aria-pressed]` also picks up other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The link below also directly embeds a button.
 
 ```html
 <a href="/report/7">

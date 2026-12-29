@@ -145,7 +145,7 @@ keywords:
 ## 反例
 
 ```css
-/* 违规一：使用 #id 与 5 层 DOM 结构链式选择器，特异度极高且严重耦合 HTML 结构 */
+/* 违规一：使用 #id 与 7 个复合选择器、6 层组合关系构成的 DOM 链式选择器，特异度极高且严重耦合 HTML 结构 */
 #rule-explorer-root .layout-body > aside > ul > li > button span {
   color: #1f2328 !important;
   background-color: #ffffff !important;
@@ -162,7 +162,7 @@ button {
 
 - 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden="until-found" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。
 - 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
-- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。
+- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许在受控父级类下限定后代排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。
 - 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
 
 ## 检查方式与覆盖边界

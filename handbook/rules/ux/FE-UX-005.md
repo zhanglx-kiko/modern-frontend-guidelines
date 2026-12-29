@@ -7,7 +7,7 @@ level: 强制
 chapter: '13'
 domain: UX
 status: active
-introducedIn: 0.1.0
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser

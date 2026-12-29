@@ -142,7 +142,7 @@ npm install --legacy-peer-deps
 
 - OFFICIAL · Node.js · Releases（2026-12-27）。核对发布表中实际维护阶段和支持期限。 从 Node 27 起发布节奏调整，不能永久用奇偶性推断 LTS。
 - OFFICIAL · npm CLI Documentation — npm ci（2026-12-27）。npm CLI 11 官方文档明确定义 npm ci 严格依据 package-lock.json 执行干净安装，不改写锁文件并在 package.json 与锁文件不一致时直接失败退出，是 CI 与团队环境可复现安装的官方机制。 npm ci 文档仅界定 npm 包管理器的干净安装命令行为（pnpm 对应 --frozen-lockfile、Yarn 对应 --immutable）；锁定受支持 Node LTS 交集范围以及禁止使用 --force 与 --legacy-peer-deps 掩盖依赖冲突属于凌霄版工程治理要求。
-- OFFICIAL · Node.js Documentation — Corepack（2026-12-27）。Node.js Corepack 文档说明 corepack enable 为 pnpm/yarn 设置代理并按 packageManager 声明取用版本；npm 的 shim 默认不启用，packageManager 写 npm 时实际仍用全局 npm。 只支撑 Corepack 代理与 npm shim 的行为口径；npm 项目靠锁定 Node 版本并校验 npm --version 的做法属于凌霄版工程治理要求。
+- OFFICIAL · Node.js Documentation — Corepack（2026-12-29）。Node.js Corepack 文档说明 corepack enable 为 pnpm/yarn 设置代理并按 packageManager 声明取用版本；npm 的 shim 默认不启用，packageManager 写 npm 时实际仍用全局 npm。 只支撑 Corepack 代理与 npm shim 的行为口径；npm 项目靠锁定 Node 版本并校验 npm --version 的做法属于凌霄版工程治理要求。
 - FRAMEWORK · Angular Official Docs — Version Compatibility（2026-12-27）。Angular 官方 Version compatibility 矩阵（2026-12-16 核验）明确 Angular 22.x.x 要求 Node ^22.22.3 || ^24.15.0 || ^26.0.0、TypeScript &gt;=6.0.0 &lt;6.1.0 与 RxJS ^6.5.3 || ^7.4.0。 本条版本矩阵仅适用于 Angular 22.x；不同 Angular 主版本对应的 Node/TypeScript/RxJS 区间须以对应版本官方 Version compatibility 文档为准，不可硬编码照搬到其他主版本。其他框架同理查各自官方兼容矩阵。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版工程环境强制治理条款：显式收敛 Node.js LTS 与包管理器兼容范围、保持单一权威锁文件并从根源解决 peerDependencies 冲突，可避免本地与 CI 解析出不同依赖树或运行时隐性崩溃。 本条约束依赖安装可复现性与版本矩阵一致性，不强迫下游业务项目统一使用某一款包管理器或单一固定 Node 主版本，但要求所选版本处于受支持 LTS 且与核心工具链存在真实交集。
 
@@ -434,14 +434,15 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 // 以下反例文件为 src/modules/checkout/checkout-service.ts
 // 违规 1：结账模块穿透至订单模块私有内部文件，直接耦合未承诺稳定的缓存实现
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
-// 违规 2：形成循环依赖——orders/internal/summary.ts 中另有
+// 违规 2：checkout 再反向依赖 orders 公共入口；orders/internal/summary.ts 中另有
 //   import { buildPayableAmount } from '../../checkout/checkout-service.js';
 // 与本文件的导入构成 orders <-> checkout 双向边（此处只展示本文件一侧）
-import { formatCheckoutBanner } from '../checkout/checkout-service.js';
+import { calculateOrderSummary, type OrderDraft } from '../orders/index.js';
 
 export function inspectOrderTotal(orderId: string): string {
-  const cached = __rawOrderCache.get(orderId);
-  return formatCheckoutBanner(cached?.amount ?? 0);
+  const cachedDraft: OrderDraft | undefined = __rawOrderCache.get(orderId);
+  if (!cachedDraft) return '订单不可用';
+  return String(calculateOrderSummary(cachedDraft).total);
 }
 ```
 

@@ -2,7 +2,7 @@
 
 Before claiming strict type checking covers an entry point, confirm that the file is within the scope of the actual `tsc -p` project or framework checker. Check the inherited `strict` and `strictNullChecks`, and separately check `noUncheckedIndexedAccess`. This repository's root `tsconfig.json` already declares `strict: true` and `noUncheckedIndexedAccess: true` (`strictNullChecks` is included in the `strict` family), but its `include` does not cover the react-next / vue-nuxt samples, so it cannot serve as configuration evidence for them; each sample stands on its own `tsconfig` (react-next, for example, already carries `strict` and `noUncheckedIndexedAccess`). The third item still cannot be inferred from `strict` alone, and checking should take the final options and file list output by `tsc -p <project> --showConfig` as authoritative.
 
-Branch first on values that may be missing, and validate the actual node type when necessary. Using `!`, `as`, or a query method's generic parameter in place of existence and shape checks is forbidden. When the current node is needed after an asynchronous boundary, re-query it or check its mount ownership.
+Branch first on values that may be missing, and validate the actual node type when necessary. Before using an external string to look up a property on an ordinary object, check that it is an own property first; keys such as `toString` and `constructor` otherwise resolve to prototype members, and a nullish fallback does not prevent that. Using `!`, `as`, or a query method's generic parameter in place of existence and shape checks is forbidden. When the current node is needed after an asynchronous boundary, re-query it or check its mount ownership.
 
 ## Rationale and typical failure consequences
 
@@ -28,7 +28,8 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 export function labelFor(labels: Record<string, string>, key: string): string {
   // Check own properties first: for 'toString'/'constructor', labels[key] reads a prototype
   // function that ?? cannot catch
-  return Object.hasOwn(labels, key) ? labels[key]! : key;
+  const label = Object.hasOwn(labels, key) ? labels[key] : undefined;
+  return label ?? key;
 }
 ```
 
@@ -55,4 +56,4 @@ Use `tsc -p tsconfig.app.json --showConfig` to check the target files and option
 
 This repository's type gate covers the files specified by configuration and does not validate all templates and assertion preconditions.
 
-- **Static checks (`static`, `partial`)**: `@typescript-eslint/no-non-null-assertion` is enabled only for application source (rule-explorer, react-next, and fixtures) and explicitly off for tests — non-null assertions in `tests/` are mostly fixture preconditions and would only flood the output; the vue-sfc block does not enable it, so `!` inside `.vue` files is not caught and relies on review. A genuinely checkable precondition is registered with a reasoned `eslint-disable`. `as` assertions and `tsconfig` coverage cannot be checked; paired fixtures are in `fixtures/lint/`.
+- **Static checks (`static`, `partial`)**: `@typescript-eslint/no-non-null-assertion` is enabled for application source (rule-explorer and react-next), Vue script blocks, and fixtures, and is explicitly off for tests — non-null assertions in `tests/` are mostly fixture preconditions and would only flood the output. A genuinely checkable precondition is registered with a reasoned `eslint-disable`. `as` assertions and `tsconfig` coverage cannot be checked; paired fixtures are in `fixtures/lint/`.

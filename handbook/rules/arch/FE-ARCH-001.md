@@ -7,7 +7,7 @@ level: 推荐
 chapter: '17'
 domain: ARCH
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -124,14 +124,15 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 // 以下反例文件为 src/modules/checkout/checkout-service.ts
 // 违规 1：结账模块穿透至订单模块私有内部文件，直接耦合未承诺稳定的缓存实现
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
-// 违规 2：形成循环依赖——orders/internal/summary.ts 中另有
+// 违规 2：checkout 再反向依赖 orders 公共入口；orders/internal/summary.ts 中另有
 //   import { buildPayableAmount } from '../../checkout/checkout-service.js';
 // 与本文件的导入构成 orders <-> checkout 双向边（此处只展示本文件一侧）
-import { formatCheckoutBanner } from '../checkout/checkout-service.js';
+import { calculateOrderSummary, type OrderDraft } from '../orders/index.js';
 
 export function inspectOrderTotal(orderId: string): string {
-  const cached = __rawOrderCache.get(orderId);
-  return formatCheckoutBanner(cached?.amount ?? 0);
+  const cachedDraft: OrderDraft | undefined = __rawOrderCache.get(orderId);
+  if (!cachedDraft) return '订单不可用';
+  return String(calculateOrderSummary(cachedDraft).total);
 }
 ```
 

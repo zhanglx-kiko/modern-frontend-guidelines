@@ -7,7 +7,7 @@ level: 强制
 chapter: '15'
 domain: SEC
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -134,7 +134,8 @@ keywords:
 
 ```ts
 // 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力
-const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX;
+if (!rawPrefix) throw new Error('VITE_PUBLIC_API_PREFIX 缺失');
 // 前缀只允许登记过的站内 API 基址：先按当前源解析再校验。反斜杠（/\host）、协议相对
 // （//host）、内嵌 tab/换行等绕过形态解析后都会暴露为异源，路径穿越（/api/../admin）
 // 解析后不再是登记基址，一律拒绝，避免 credentials:'same-origin' 预期被静默改变。

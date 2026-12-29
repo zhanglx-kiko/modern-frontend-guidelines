@@ -7,7 +7,7 @@ level: 推荐
 chapter: '13'
 domain: UX
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -139,7 +139,7 @@ function renderDetailErrorPanel(
 
   container.hidden = false;
   const message = document.createElement('p');
-  // 只用向用户公开的文案（与 FE-UX-002/FE-UX-008 的 publicMessage 口径一致），不拼接原始错误信息
+  // 只用向用户公开的文案（遵循 FE-UX-008 的公开文案字段约定），不拼接原始错误信息
   message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;
 
   const retryBtn = document.createElement('button');

@@ -7,7 +7,7 @@ level: 推荐
 chapter: '06'
 domain: CMP
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -221,8 +221,10 @@ export function bindFilterBarView(
       else if (event.key === 'End') next = enabled.length - 1;
       else return;
       event.preventDefault();
-      enabled[next].focus();
-      selectButton(enabled[next]);
+      const nextButton = enabled[next];
+      if (!nextButton) return;
+      nextButton.focus();
+      selectButton(nextButton);
     },
     { signal }
   );

@@ -7,7 +7,7 @@ level: 强制
 chapter: '02'
 domain: HTML
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -138,7 +138,7 @@ keywords:
 
 ## 反例
 
-只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的按钮还直接嵌入了链接。
+只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的链接还直接嵌入了按钮。
 
 ```html
 <a href="/report/7">

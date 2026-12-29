@@ -19,7 +19,8 @@ This demonstrates only same-origin transport and public-configuration reading. T
 
 ```ts
 // 1. The client reads only explicitly public, non-sensitive configuration, and reaches backend services that need private secrets through same-origin BFF routes
-const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX;
+if (!rawPrefix) throw new Error('VITE_PUBLIC_API_PREFIX 缺失');
 // The prefix may only be a registered same-site API base: parse it against the current origin first,
 // then validate. Bypass forms — backslash (/\host), protocol-relative (//host), embedded
 // tab/newline — all resolve cross-origin, and path traversal (/api/../admin) no longer

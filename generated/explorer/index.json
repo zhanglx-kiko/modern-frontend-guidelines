@@ -3094,10 +3094,9 @@
       "domainNameZh": "无障碍可访问性",
       "status": "active",
       "verificationMethods": [
-        "browser",
         "manual"
       ],
-      "coverage": "partial",
+      "coverage": "manual-only",
       "keywordsZh": [
         "减少动效",
         "prefers-reduced-motion",

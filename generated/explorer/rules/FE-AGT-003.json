@@ -11,7 +11,7 @@
   "domain": "AGT",
   "domainNameZh": "AI 智能体协同",
   "status": "active",
-  "introducedIn": "0.1.0",
+  "introducedIn": "1.0.0",
   "scope": {
     "hosts": [
       "browser"
@@ -99,9 +99,9 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-29",
       "basis": "W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。",
       "boundary": "WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的五态齐全、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。"
     },

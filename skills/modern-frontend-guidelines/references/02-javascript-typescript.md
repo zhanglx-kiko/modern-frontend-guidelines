@@ -36,7 +36,7 @@
 #### 正文规定
 
 1. `finally` 代码块仅用于执行收尾与资源清理（例如关闭句柄、清除计时器、记录收尾状态），**严禁在 `finally` 块中编写会导致非正常完成记录逃出 `finally` 的控制流语句**（包括直接 `return`、直接向外传播的 `throw`、以及跳出外层循环或外层标签的 `break` / `continue`）。
-2. 返回值在 `try`/`catch` 里算好、到 `try...finally` 之后再统一 `return`；不要在 `try` 或 `catch` 里直接 `return` 绕过收尾，也不要让需要向上传播的异常被 `finally` 中的跳转或清理函数抛错静默覆盖。
+2. 返回值在 `try`/`catch` 里算好、到 `try...finally` 之后再统一 `return`。`finally` 仍会在 `try` 或 `catch` 中的 `return` 生效前执行，因此直接 `return` 不会跳过收尾；统一出口是为了让分支更清楚，并避免 `finally` 中的控制流或清理函数抛错覆盖返回值或向上传播的异常。
 3. 须清晰区分 **ECMAScript 运行期语义**、**团队工程禁令** 与 **ESLint 10.17.0 工具行为**：
    - `finally` 内定义的嵌套函数、箭头函数或类方法内部的 `return`，仅作用于该子函数自身，合法且 ESLint 放行；
    - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；
@@ -77,13 +77,13 @@ export function parseRuleTag(rawInput, onCleanup) {
       throw new Error('Rule tag must not be empty');
     }
     result = trimmed.toUpperCase();
-    return result;
   } finally {
     // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流。
     // 这里是同步边界，明示不等清理完成（它可能在返回后才结束），
     // 但拒绝已被函数内部接住，不会变成未处理拒绝。
     void notifyCleanupSafely(onCleanup, result);
   }
+  return result;
 }
 ```
 
@@ -393,7 +393,7 @@ export function toLine(orderId, yuan) {
 
 检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。
 
-`no-loss-of-precision` 静态拦截超出安全整数范围的数字字面量，正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。
+`no-loss-of-precision` 静态拦截转换为 JavaScript `Number` 时会丢失精度的数字字面量，不会把所有超过 `Number.MAX_SAFE_INTEGER` 的字面量一概判为有损；正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。
 
 #### 依据与边界
 
@@ -808,25 +808,19 @@ export async function refreshRuleAndReturn(
 export function triggerRuleLoadInEvent(
   loadDetail: (id: string) => Promise<void>,
   id: string,
-  onError: (reason: unknown) => void
+  onError: (reason: unknown) => void,
+  reportUnexpectedFailure: (reason: unknown) => void
 ): void {
   // async 封装统一接住 loadDetail 同步抛错与异步拒绝；
-  // onError 抛错也须在此接住，不得产生新的未处理拒绝。
+  // onError 若抛错，会交给保证不再抛错的受控上报器。
   const run = async (): Promise<void> => {
     try {
       await loadDetail(id);
     } catch (error) {
-      try {
-        onError(error);
-      } catch {
-        // 错误处理器自身失败：记录到受控诊断通道，不得再抛
-      }
+      onError(error);
     }
   };
-  run().catch(() => {
-    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝；
-    // 不得把这个空 catch 形态复制到未全消化的链尾，那样只是吞错
-  });
+  run().catch(reportUnexpectedFailure);
 }
 
 export function forwardRuleLoad(
@@ -1051,7 +1045,8 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
   // 先判自有属性：key 为 'toString'/'constructor' 时 labels[key] 会读到原型上的函数，?? 拦不住
-  return Object.hasOwn(labels, key) ? labels[key]! : key;
+  const label = Object.hasOwn(labels, key) ? labels[key] : undefined;
+  return label ?? key;
 }
 ```
 

@@ -233,7 +233,7 @@ const sliceRules = {
   'no-eval': 'error',
   'no-implied-eval': 'error',
   'no-new-func': 'error',
-  // FE-JS-005 超出安全整数的字面量在解析期就已丢精度
+  // FE-JS-005 拦截转换为 Number 时确实会丢失精度的数字字面量
   'no-loss-of-precision': 'error',
   // FE-JS-009 async executor 的拒绝无人接收，new Promise 永不 settle
   'no-async-promise-executor': 'error'

@@ -220,7 +220,7 @@ async function flushOutbox(deps: {
         await deps.save(entry);
         blocked.add(entry.aggregateId); // 只堵本聚合，其他对象继续
         remaining += 1;
-        retryLater = true;
+        if (entry.state === 'queued') retryLater = true;
         break;
       case 'unknown':
         entry.state = 'unknown';

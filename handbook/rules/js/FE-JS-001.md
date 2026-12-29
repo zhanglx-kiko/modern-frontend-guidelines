@@ -7,7 +7,7 @@ level: 强制
 chapter: '04'
 domain: JS
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -100,7 +100,7 @@ keywords:
 ## 正文规定
 
 1. `finally` 代码块仅用于执行收尾与资源清理（例如关闭句柄、清除计时器、记录收尾状态），**严禁在 `finally` 块中编写会导致非正常完成记录逃出 `finally` 的控制流语句**（包括直接 `return`、直接向外传播的 `throw`、以及跳出外层循环或外层标签的 `break` / `continue`）。
-2. 返回值在 `try`/`catch` 里算好、到 `try...finally` 之后再统一 `return`；不要在 `try` 或 `catch` 里直接 `return` 绕过收尾，也不要让需要向上传播的异常被 `finally` 中的跳转或清理函数抛错静默覆盖。
+2. 返回值在 `try`/`catch` 里算好、到 `try...finally` 之后再统一 `return`。`finally` 仍会在 `try` 或 `catch` 中的 `return` 生效前执行，因此直接 `return` 不会跳过收尾；统一出口是为了让分支更清楚，并避免 `finally` 中的控制流或清理函数抛错覆盖返回值或向上传播的异常。
 3. 须清晰区分 **ECMAScript 运行期语义**、**团队工程禁令** 与 **ESLint 10.17.0 工具行为**：
    - `finally` 内定义的嵌套函数、箭头函数或类方法内部的 `return`，仅作用于该子函数自身，合法且 ESLint 放行；
    - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；
@@ -141,13 +141,13 @@ export function parseRuleTag(rawInput, onCleanup) {
       throw new Error('Rule tag must not be empty');
     }
     result = trimmed.toUpperCase();
-    return result;
   } finally {
     // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流。
     // 这里是同步边界，明示不等清理完成（它可能在返回后才结束），
     // 但拒绝已被函数内部接住，不会变成未处理拒绝。
     void notifyCleanupSafely(onCleanup, result);
   }
+  return result;
 }
 ```
 

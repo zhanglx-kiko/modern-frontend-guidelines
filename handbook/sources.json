@@ -214,11 +214,11 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-29",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 WCAG 2.2 成功准则：2.1.1 要求内容的全部相关功能均可通过键盘操作（仅豁免底层依赖连续运动路径的功能），2.1.2 禁止键盘陷阱，2.4.7 要求可见焦点，4.1.3 要求状态消息可编程判定；明确区分标准范围与本仓抽样自动化 E2E 的有限验收边界。 按各条原有等级、适用条件与例外核对名称、色彩、对比度、焦点遮挡、拖动替代、目标尺寸、语言和输入帮助。具体业务布局和确认流程由项目确定。"
+      "adoptionNotes": "采用 WCAG 2.2 成功准则：2.1.1 要求内容的全部相关功能均可通过键盘操作（仅豁免底层依赖连续运动路径的功能），2.1.2 禁止键盘陷阱，2.3.3（AAA）允许关闭交互触发的运动动画（除非必要），2.4.7 要求可见焦点，4.1.3 要求状态消息可编程判定；明确区分标准范围与本仓抽样自动化 E2E 的有限验收边界。 按各条原有等级、适用条件与例外核对名称、色彩、对比度、焦点遮挡、拖动替代、目标尺寸、语言和输入帮助。具体业务布局和确认流程由项目确定。"
     },
     {
       "key": "w3c-aria-apg-button",
@@ -2017,10 +2017,10 @@
       "key": "node-corepack",
       "type": "OFFICIAL",
       "name": "Node.js Documentation — Corepack",
-      "url": "https://nodejs.org/api/corepack.html",
-      "section": "Enabling the feature / How does Corepack interact with npm? / How to Install（跳转后仓库 README）",
+      "url": "https://github.com/nodejs/corepack",
+      "section": "How to Install / corepack enable [... name] (GitHub repository README; the Node.js API URL redirects here)",
       "appliesToVersion": "Node.js 24.x（Corepack 随 Node 分发至 <25.0.0）",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-29",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。登记 URL https://nodejs.org/api/corepack.html 现跳转到 github.com/nodejs/corepack 仓库（2026-12-27 fetch 确认）；Corepack 只随 Node 分发到 25 之前（14.19.0 至 <25.0.0），Node 25 起不再自带，须手动安装（如 npm install -g corepack）后才能 corepack enable。"
     },

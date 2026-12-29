@@ -7,7 +7,7 @@ level: 参考
 chapter: '14'
 domain: PERF
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser

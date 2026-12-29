@@ -53,7 +53,7 @@ function renderDetailErrorPanel(
 
   container.hidden = false;
   const message = document.createElement('p');
-  // Use only user-facing copy (consistent with the publicMessage rule in FE-UX-002/FE-UX-008); do not concatenate raw error information
+  // Use only user-facing copy (following the public-copy field guidance in FE-UX-008); do not concatenate raw error information
   message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;
 
   const retryBtn = document.createElement('button');

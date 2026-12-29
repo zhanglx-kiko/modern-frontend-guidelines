@@ -42,4 +42,4 @@ Public read-only pages without a login state need not generate session tokens. A
 
 In an isolated service, compare three cases — legitimate write, missing anti-forgery proof, and exceeding object permissions — checking business records and notification counts. Add a cross-origin read sample and record the browser read result separately.
 
-Server policy and actual data must be verified; this repository's page tests cannot prove session security.
+The static selector checks only string-literal first arguments to direct `localStorage.setItem(...)` calls for key names containing `token`, `jwt`, or `session`, with positive/negative fixtures under `fixtures/lint/`. Dynamic keys, `window.localStorage.setItem`, direct property writes, and keys without those terms are not detected. Server policy and actual data must be verified. This repository's page tests cannot prove session security.

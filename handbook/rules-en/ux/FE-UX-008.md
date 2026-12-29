@@ -41,7 +41,7 @@ function describeList(state, reportUnknown = () => {}) {
 // Minimal mounting: the message goes into the role="status" region, and failure also offers a recovery action
 function renderListStatus(output, retryButton, state, reportUnknown) {
   output.textContent = describeList(state, reportUnknown);
-  retryButton.hidden = state.kind !== 'error';
+  retryButton.hidden = state.kind !== 'error' && ['idle', 'loading', 'loaded'].includes(state.kind);
 }
 ```
 

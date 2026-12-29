@@ -1,7 +1,7 @@
 ## Requirements
 
 1. A `finally` block is used only for wrap-up and resource cleanup (for example, closing handles, clearing timers, and recording wrap-up state). **Control flow statements that would cause an abrupt completion record to escape `finally` must never be written in a `finally` block** (including a direct `return`, a directly outward-propagating `throw`, and a `break` / `continue` that jumps out of an outer loop or to an outer label).
-2. Compute the return value inside `try`/`catch`, then `return` it once after the `try...finally` statement; do not `return` directly from `try` or `catch` to skip the wrap-up, and do not let an exception that must propagate upward be silently overridden by a jump in `finally` or by a cleanup function throwing.
+2. Compute the return value inside `try`/`catch`, then `return` it once after the `try...finally` statement. `finally` still runs before a `return` from `try` or `catch` takes effect, so a direct `return` does not skip the wrap-up; a single exit makes the branches clearer and avoids allowing control flow or a cleanup function throwing in `finally` to override the return value or an exception that must propagate upward.
 3. Clearly distinguish **ECMAScript runtime semantics**, the **team engineering prohibition**, and **ESLint 10.17.0 tool behavior**:
    - A `return` inside a nested function, arrow function, or class method defined in `finally` acts only on that sub-function itself; it is legal and ESLint allows it;
    - A `break` / `continue` in a loop or `switch` inside `finally` that only terminates that inner structure (without targeting an outer label) is consumed internally at runtime and does not change the `normal` completion type of `finally`; ESLint 10.17.0 also allows it;
@@ -43,7 +43,6 @@ export function parseRuleTag(rawInput, onCleanup) {
       throw new Error('Rule tag must not be empty');
     }
     result = trimmed.toUpperCase();
-    return result;
   } finally {
     // Cleanup lives in its own guarded function: no nested try/catch, no control flow in finally.
     // This synchronous boundary explicitly does not wait for cleanup to finish (it may
@@ -51,6 +50,7 @@ export function parseRuleTag(rawInput, onCleanup) {
     // so it cannot become an unhandled rejection.
     void notifyCleanupSafely(onCleanup, result);
   }
+  return result;
 }
 ```
 

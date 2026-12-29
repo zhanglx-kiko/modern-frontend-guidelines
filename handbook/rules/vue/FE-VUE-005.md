@@ -7,7 +7,7 @@ level: 推荐
 chapter: '08'
 domain: VUE
 status: active
-introducedIn: 0.1.0
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser

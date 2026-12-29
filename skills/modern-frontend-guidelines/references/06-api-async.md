@@ -451,7 +451,7 @@ export interface OrderSubmitOptions {
   readonly fetchImpl?: FetchLike;
   /** 仅当服务端明确契约化实现了真幂等存储校验时才可设为 true，绝不能仅凭请求头存在推断 */
   readonly serverIdempotencyGuaranteed?: boolean;
-  /** 意图登记保留期，须不超过服务端幂等承诺有效期；过期即清理，只存载荷摘要不存正文 */
+  /** 意图重试有效期从首次登记起算，须不超过服务端幂等承诺有效期；过期记录在提交器（表单）生命周期内作为墓碑保留并阻断同键复用，须先核实后使用新键；只存载荷摘要不存正文 */
   readonly intentTtlMs?: number;
 }
 
@@ -1449,7 +1449,7 @@ async function flushOutbox(deps: {
         await deps.save(entry);
         blocked.add(entry.aggregateId); // 只堵本聚合，其他对象继续
         remaining += 1;
-        retryLater = true;
+        if (entry.state === 'queued') retryLater = true;
         break;
       case 'unknown':
         entry.state = 'unknown';

@@ -144,7 +144,7 @@ async function flushOutbox(deps: {
         await deps.save(entry);
         blocked.add(entry.aggregateId); // blocks only this aggregate; other objects continue
         remaining += 1;
-        retryLater = true;
+        if (entry.state === 'queued') retryLater = true;
         break;
       case 'unknown':
         entry.state = 'unknown';

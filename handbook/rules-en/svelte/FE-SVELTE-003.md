@@ -40,4 +40,4 @@ Repeated placeholder elements without local state may use an unkeyed loop. When 
 
 ## Verification and coverage boundaries
 
-Edit A's note, reorder, then replace it with a new object with the same ID, then switch preview from A to B. Check the note still belongs to A, the row did not remount, and the old previewer released once. If only the attachment name changes, the previewer should not be recreated. Record instances and resources in the actual component.
+Edit A's note, reorder, then replace it with a new object with the same ID, then switch preview from A to B. Check the note still belongs to A, the row did not remount, and the old previewer released once. If only the attachment name changes, the previewer should not be recreated. Record instances and resources in the actual component. The Svelte subproject statically checks missing `each` keys with `svelte/require-each-key`, with positive/negative fixtures under `fixtures/lint/`.

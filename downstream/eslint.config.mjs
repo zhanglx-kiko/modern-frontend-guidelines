@@ -278,7 +278,16 @@ const typeAwarePromiseRules = {
 // 测试里 throw 字符串、switch 不穷尽、any 扩散多是夹具前提，开了只会刷屏）。
 // FE-JS-002 only-throw-error、FE-TS-002 switch 穷尽与 no-unsafe-*（warn）。
 const appOnlyTypeAwareRules = {
-  '@typescript-eslint/only-throw-error': 'error',
+  '@typescript-eslint/only-throw-error': [
+    'error',
+    {
+      // TanStack Router intentionally throws these values to control route navigation.
+      allow: [
+        { from: 'package', package: '@tanstack/router-core', name: 'Redirect' },
+        { from: 'package', package: '@tanstack/router-core', name: 'NotFoundError' }
+      ]
+    }
+  ],
   '@typescript-eslint/switch-exhaustiveness-check': 'error',
   '@typescript-eslint/no-unsafe-assignment': 'warn',
   '@typescript-eslint/no-unsafe-call': 'warn',
@@ -291,6 +300,12 @@ const testFiles = [
   '**/*.{test,spec}.{js,mjs,ts,tsx}',
   '**/tests/**/*.{js,mjs,ts,tsx}',
   '**/test/**/*.{js,mjs,ts,tsx}'
+];
+
+const nodeFiles = [
+  '**/scripts/**/*.{js,mjs,cjs}',
+  '**/*config.{js,mjs,cjs}',
+  '**/*.config.{js,mjs,cjs}'
 ];
 
 export default [
@@ -314,6 +329,11 @@ export default [
     },
     plugins: { lingxiao: lingxiaoPlugin },
     rules: { ...js.configs.recommended.rules, ...handbookRules, ...sliceRules }
+  },
+  {
+    // Node globals belong to scripts and tool configuration, not browser application modules.
+    files: nodeFiles,
+    languageOptions: { globals: { ...globals.node } }
   },
   ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['**/*.{ts,tsx}'] })),
   {

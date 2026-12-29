@@ -39,5 +39,5 @@
   - `examples/angular/`（Angular 22.3.3 + angular-eslint 22.8.0）
   - `examples/svelte-kit/`（Svelte 5.61.1 + SvelteKit 3.5.2 + `@sveltejs/adapter-node` 6.0.7）
 - **双语文档站与站内搜索（`site/`）**：基于 VitePress 1.6.4 与自定义中英/规则编号/工具键 MiniSearch 分词器，支持 GitHub Pages 子路径 `/modern-frontend-guidelines/`、稳定的 `#fe-xxx-nnn` 规则锚点、320px 移动端导航抽屉，并用 Chromium 实测过。
-- **离线 Agent Skill 与多 AI 模板**：`skills/modern-frontend-guidelines/` 完全自包含（有仓库外临时目录的离线断链检验 `npm run verify:skills`）；`ai/` 下有面向 Codex、Antigravity、Claude Code、Cursor、GitHub Copilot、JetBrains Junie 的模板与反例。
+- **离线 Agent Skill 与多 AI 模板**：`skills/modern-frontend-guidelines/` 完全自包含（有仓库外临时目录的离线断链检验 `npm run verify:skills`）；`ai/` 下有面向 Codex、Antigravity、Claude Code、Cursor、GitHub Copilot、JetBrains Junie 的模板与使用说明。
 - **治理文档**：Apache License 2.0 正式许可文本、本地只读发布准备检查脚本与验证专用 GitHub Actions 工作流。

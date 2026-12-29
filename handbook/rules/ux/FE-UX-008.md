@@ -7,7 +7,7 @@ level: 推荐
 chapter: '13'
 domain: UX
 status: active
-introducedIn: 0.1.0
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -117,7 +117,7 @@ function describeList(state, reportUnknown = () => {}) {
 // 最小挂载：文案进 role="status" 状态区，失败时同时给出恢复动作
 function renderListStatus(output, retryButton, state, reportUnknown) {
   output.textContent = describeList(state, reportUnknown);
-  retryButton.hidden = state.kind !== 'error';
+  retryButton.hidden = state.kind !== 'error' && ['idle', 'loading', 'loaded'].includes(state.kind);
 }
 ```
 

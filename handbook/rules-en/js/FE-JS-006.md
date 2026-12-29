@@ -67,4 +67,4 @@ The default time zone may be used when the product requires display in device lo
 
 Set the client time zone to UTC and to Los Angeles respectively; the birthday should always be January 1, and the Shanghai business day in the example should also be January 1, 2026.
 
-This repository has not run an actual appointment flow across time zones; the runtime environment and the business time zone need to be controlled and checked separately.
+The static selector blocks `new Date` calls with date-only string literals and has positive/negative fixtures under `fixtures/lint/`. This repository has not run an actual appointment flow across time zones. The runtime environment and the business time zone need to be controlled and checked separately.

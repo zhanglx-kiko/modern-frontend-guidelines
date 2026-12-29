@@ -11,7 +11,7 @@
   "domain": "ENG",
   "domainNameZh": "工程环境与构建",
   "status": "active",
-  "introducedIn": "0.1.0",
+  "introducedIn": "1.0.0",
   "scope": {
     "hosts": [
       "node",
@@ -117,10 +117,10 @@
       "key": "node-corepack",
       "type": "OFFICIAL",
       "name": "Node.js Documentation — Corepack",
-      "url": "https://nodejs.org/api/corepack.html",
-      "section": "Enabling the feature / How does Corepack interact with npm? / How to Install（跳转后仓库 README）",
+      "url": "https://github.com/nodejs/corepack",
+      "section": "How to Install / corepack enable [... name] (GitHub repository README; the Node.js API URL redirects here)",
       "appliesToVersion": "Node.js 24.x（Corepack 随 Node 分发至 <25.0.0）",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-29",
       "basis": "Node.js Corepack 文档说明 corepack enable 为 pnpm/yarn 设置代理并按 packageManager 声明取用版本；npm 的 shim 默认不启用，packageManager 写 npm 时实际仍用全局 npm。",
       "boundary": "只支撑 Corepack 代理与 npm shim 的行为口径；npm 项目靠锁定 Node 版本并校验 npm --version 的做法属于凌霄版工程治理要求。"
     },

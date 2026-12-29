@@ -7,7 +7,7 @@ level: 强制
 chapter: '15'
 domain: SEC
 status: active
-introducedIn: 0.1.0
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -45,12 +45,12 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '选择器拦截令牌类键名（token/jwt/session 字样）写入 localStorage，覆盖 JS/TS/TSX/Vue script 与夹具；键名不带敏感词的令牌存储、Cookie 属性、CSRF 与 CORS 策略必须核验服务端配置和实际数据，本仓页面测试不能证明会话安全。'
+  coverageSummary: '选择器仅检查直接 localStorage.setItem 调用的字符串字面量键名是否含 token/jwt/session，覆盖 JS/TS/TSX/Vue script 与夹具；动态键、window.localStorage.setItem、直接属性写入及不含这些敏感词的令牌存储未被检查。Cookie 属性、CSRF 与 CORS 策略必须核验服务端配置和实际数据，本仓页面测试不能证明会话安全。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
       configRef: eslint.config.mjs
-      optionsSummary: "'error' 选择器切片（localStorage.setItem 令牌类键名；诊断消息带规则 ID）"
+      optionsSummary: "'error' 选择器切片（直接 localStorage.setItem 的字符串字面量键名含 token/jwt/session；诊断消息带规则 ID）"
       severity: error
       requireTypeInfo: false
       targetScopes:
@@ -143,4 +143,4 @@ Set-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max
 
 在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。
 
-选择器静态拦截令牌类键名写入 `localStorage`，正反例夹具在 `fixtures/lint/`；键名不带敏感词的令牌存储查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。
+选择器只静态检查直接 `localStorage.setItem(...)` 调用的字符串字面量首参数是否包含 `token`、`jwt` 或 `session`，正反例夹具在 `fixtures/lint/`。动态键、`window.localStorage.setItem`、直接属性写入以及不含这些字样的键名均查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。

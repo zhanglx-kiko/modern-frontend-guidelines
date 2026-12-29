@@ -7,7 +7,7 @@ level: 强制
 chapter: '05'
 domain: TS
 status: active
-introducedIn: 0.1.0
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -121,7 +121,8 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 }
 export function labelFor(labels: Record<string, string>, key: string): string {
   // 先判自有属性：key 为 'toString'/'constructor' 时 labels[key] 会读到原型上的函数，?? 拦不住
-  return Object.hasOwn(labels, key) ? labels[key]! : key;
+  const label = Object.hasOwn(labels, key) ? labels[key] : undefined;
+  return label ?? key;
 }
 ```
 

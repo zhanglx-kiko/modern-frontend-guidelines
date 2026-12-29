@@ -90,7 +90,7 @@ button {
 
 ## Verification and coverage boundaries
 
-Place the button on an ordinary page and in a dialog, and switch themes in each. If the focus ring coincides with the background in one place, the reuse has missed a state. Corner-radius size by itself does not constitute an accessibility conclusion.
+Place the button on an ordinary page and in a dialog, and switch themes in each. If a high-specificity selector overrides the color on only one page, the focus ring may coincide with the background there, showing that the shared style missed a state. Corner-radius size by itself does not constitute an accessibility conclusion.
 
 - **Manual review only (`manual-only`)**: a general linter cannot judge whether token naming has genuine semantic layering or whether scope boundaries are clear; manual review is required.
 - **Verification recommendation**: in code review, focus on checking the scope boundaries of new style files and the consistency of custom-property references, and measure component style behavior in different themes/high-contrast modes.

@@ -200,3 +200,25 @@
 | mdn-scheduler-yield | https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield | 200 | 2026-12-27 | 有效 | 页面标题「Scheduler: yield() method - Web APIs \| MDN」，正文能对上登记关键词（mdn, scheduler, yield, method, yielding, main）。（核验中途新登记的，第三轮全量复查时查的） | FE-PERF-006 |
 | mdn-background-sync | https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API | 200 | 2026-12-27 | 有效 | 页面标题「Background Synchronization API - Web APIs \| MDN」，正文能对上登记关键词（mdn, background, synchronization, syncmanager, registration, sync）。（核验中途新登记的，第三轮全量复查时查的） | FE-API-009 |
 | playwright-visual-comparisons | https://github.com/microsoft/playwright/blob/main/docs/src/test-snapshots-js.md | 200 | 2026-12-27 | 有效 | 页面标题「playwright/docs/src/test-snapshots-js.md at main · microsoft/playwright · GitHub」，正文能对上登记关键词（playwright, visual, comparisons, tohavescreenshot, same-environment, warning）。（核验中途新登记的，第三轮全量复查时查的） | FE-TEST-006 |
+
+## 后续补充核验（2026-12-29）
+
+原表记录了当时的 174 条来源。随后登记的 11 条来源已补到下表；当前 `handbook/sources.json` 共 185 条，其中 184 条为外部来源、1 条为内部工程决策。下表中的 HTTP 结果来自 `scripts/verify-sources-online.mjs` 的 `checkSourceUrl` 定向复核，只证明 URL 请求结果，不替代章节内容审读。
+
+| 来源键                         | 登记 URL                                                                                   | 结果                                                                | 关联规则     |
+| :----------------------------- | :----------------------------------------------------------------------------------------- | :------------------------------------------------------------------ | :----------- |
+| w3c-css-position-3             | https://www.w3.org/TR/css-position/                                                        | HTTP 200                                                            | FE-CSS-005   |
+| react-use-effect-event         | https://react.dev/reference/react/useEffectEvent                                           | HTTP 200                                                            | FE-REACT-007 |
+| react-activity                 | https://react.dev/reference/react/Activity                                                 | HTTP 200                                                            | FE-REACT-004 |
+| react-compiler                 | https://react.dev/learn/react-compiler/introduction                                        | HTTP 200                                                            | FE-REACT-006 |
+| whatwg-url                     | https://url.spec.whatwg.org/#concept-url-parser                                            | HTTP 200                                                            | FE-SEC-003   |
+| owasp-session-management       | https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html         | HTTP 200                                                            | FE-SEC-004   |
+| mdn-x-content-type-options     | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options | HTTP 200                                                            | FE-SEC-005   |
+| mdn-content-disposition        | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition    | HTTP 200                                                            | FE-SEC-005   |
+| w3c-aria-apg-disclosure        | https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/                                       | HTTP 200                                                            | FE-A11Y-008  |
+| node-corepack                  | https://github.com/nodejs/corepack                                                         | Browser page opened; Node `fetch` validator returned `fetch failed` | FE-ENG-001   |
+| mdn-history-scroll-restoration | https://developer.mozilla.org/en-US/docs/Web/API/History/scrollRestoration                 | HTTP 200                                                            | FE-UX-009    |
+
+The Node.js Corepack repository README was opened directly and its current `How to Install` and `corepack enable [... name]` sections were checked. The automated Node `fetch` failure is retained as an environment limitation rather than reported as an HTTP success.
+
+A full run of `npm run verify:sources:online` checked all 184 external entries. It returned HTTP 200 for 181 entries; Node `fetch` failed without an HTTP status for `ajv-ucs2length-source`, `agentskills-specification` and `node-corepack`. The Ajv and Agent Skills pages were opened in the browser and their registered content was present. This run does not claim a complete automated pass.

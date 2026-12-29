@@ -700,7 +700,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 #### 依据与边界
 
 - STANDARD · WHATWG HTML Living Standard — 4.10.4 The label element（2026-12-27）。WHATWG HTML Living Standard 4.10.4（The label element）定义 &lt;label&gt; 通过 for/id 显式关联或直接包裹表单控件，标签激活的具体效果取决于平台。 HTML 标准允许在无合适原生控件时使用 ARIA 扩展自定义元素语义，但普通点击动作与标准表单输入必须优先采用原生语义元素，不得以裸 &lt;div&gt;/&lt;span&gt; 拼装伪控件替代。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value、2.5.3 Label in Name，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-29）。本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value、2.5.3 Label in Name，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 &lt;label&gt; 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。 采用原生语义标签与关联 &lt;label&gt; 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。
 
 #### 人工评审要点
 
@@ -838,7 +838,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 - OFFICIAL · WAI — Images Tutorial（2026-12-27）。WAI 按信息、装饰、功能和复杂图像说明替代文本的选择。 同一图标在不同上下文中可有不同替代文本。
 - OFFICIAL · WAI — Making Audio and Video Media Accessible（2026-12-27）。字幕涵盖理解内容所需的语音和声音，视觉信息也可能需要描述。 指导材料不单独设定项目合规级别。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.4、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。 需核对预录、直播、纯音频等适用条件和例外。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-29）。本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.4、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。 需核对预录、直播、纯音频等适用条件和例外。
 
 #### 人工评审要点
 
@@ -897,7 +897,7 @@ export function mayDelete(access?: { canDelete?: boolean }) {
 
 #### 反例
 
-只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的按钮还直接嵌入了链接。
+只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的链接还直接嵌入了按钮。
 
 ```html
 <a href="/report/7">
@@ -1532,7 +1532,7 @@ button {
 #### 依据与边界
 
 - STANDARD · W3C Media Queries Level 5（2026-12-27）。媒体特性可以查询偏好的配色和减少动态效果的要求。 偏好查询不自动完成主题设计。
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。本条仅引用 1.4.1（不只靠颜色表达信息）与 2.4.7（可见焦点），非文本对比另按 1.4.11 核对；登记表 section 中其余准则不构成本条依据。 这些要求不限定品牌颜色和动画时长。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-29）。本条仅引用 1.4.1（不只靠颜色表达信息）与 2.4.7（可见焦点），非文本对比另按 1.4.11 核对；登记表 section 中其余准则不构成本条依据。 这些要求不限定品牌颜色和动画时长。
 
 #### 人工评审要点
 
@@ -1662,7 +1662,7 @@ button {
 #### 反例
 
 ```css
-/* 违规一：使用 #id 与 5 层 DOM 结构链式选择器，特异度极高且严重耦合 HTML 结构 */
+/* 违规一：使用 #id 与 7 个复合选择器、6 层组合关系构成的 DOM 链式选择器，特异度极高且严重耦合 HTML 结构 */
 #rule-explorer-root .layout-body > aside > ul > li > button span {
   color: #1f2328 !important;
   background-color: #ffffff !important;
@@ -1679,7 +1679,7 @@ button {
 
 - 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden="until-found" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。
 - 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。
-- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。
+- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许在受控父级类下限定后代排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。
 - 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。
 
 - **静态检查切片（`static`，`partial`，`warning`）**：Stylelint `declaration-no-important`、`selector-max-compound-selectors`（上限 3）、`selector-max-id`（禁 `#id`）以 `warning` 提醒，正反例夹具在 `fixtures/lint/`；warning 不拦 CI，合法豁免（如 `[hidden]` 兜底）须带理由 `stylelint-disable` 登记，覆盖是否合理仍靠评审判断。

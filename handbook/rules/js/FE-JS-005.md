@@ -7,7 +7,7 @@ level: 强制
 chapter: '04'
 domain: JS
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser
@@ -39,7 +39,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: 'no-loss-of-precision 拦截超出安全整数范围的数字字面量（解析期已丢精度），覆盖 JS/TS/TSX/Vue script 与夹具；金额精度策略、大编号字符串往返与后端精度协商仍靠评审与测试，本仓未验证支付实现。'
+  coverageSummary: 'no-loss-of-precision 拦截转换为 JavaScript Number 时会丢失精度的数字字面量，不按是否超过 Number.MAX_SAFE_INTEGER 一概判断；覆盖 JS/TS/TSX/Vue script 与夹具。金额精度策略、大编号字符串往返与后端精度协商仍靠评审与测试，本仓未验证支付实现。'
   checkers:
     - tool: ESLint
       ruleKey: no-loss-of-precision
@@ -144,4 +144,4 @@ export function toLine(orderId, yuan) {
 
 检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。
 
-`no-loss-of-precision` 静态拦截超出安全整数范围的数字字面量，正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。
+`no-loss-of-precision` 静态拦截转换为 JavaScript `Number` 时会丢失精度的数字字面量，不会把所有超过 `Number.MAX_SAFE_INTEGER` 的字面量一概判为有损；正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。

@@ -35,12 +35,12 @@
     ]
   },
   "sections": {
-    "specification": "1. **尊重 `prefers-reduced-motion` 用户偏好**：\n   - 凡包含位移、缩放、视差、持续旋转、弹性入场或 `scroll-behavior: smooth` 的 CSS 动效，应在 `@media (prefers-reduced-motion: reduce)` 中显式降级（关闭位移与平滑滚动、缩短或取消非必要过渡）；\n   - 由 JavaScript 触发的滚动或帧动画（如 `element.scrollIntoView`、`requestAnimationFrame` 动效），同样应先通过 `window.matchMedia('(prefers-reduced-motion: reduce)').matches` 检测用户偏好并回退为即时切换。JS 的 `behavior: 'instant'` 须与 CSS 侧 reduce 降级配套（如下例双保险），不要只靠单点：个别旧引擎曾把 `instant` 当 `auto` 处理，CSS 侧同步降级才能兜底。\n\n320px 重排与禁止阻断缩放见 `FE-A11Y-003`，与本条分别检验。",
+    "specification": "1. **尊重 `prefers-reduced-motion` 用户偏好**：\n   - 凡包含位移、缩放、视差、持续旋转、弹性入场或 `scroll-behavior: smooth` 的 CSS 动效，应在 `@media (prefers-reduced-motion: reduce)` 中显式降级（将非必要动效缩短或取消，并把平滑滚动改为即时滚动）；降级时保留元素必要的定位、可见性与交互状态，不要无条件覆盖用于定位或表达状态的 `transform`；\n   - 由 JavaScript 触发的滚动或帧动画（如 `element.scrollIntoView`、`requestAnimationFrame` 动效），同样应先通过 `window.matchMedia('(prefers-reduced-motion: reduce)').matches` 检测用户偏好并回退为即时切换。JS 的 `behavior: 'instant'` 须与 CSS 侧 reduce 降级配套（如下例双保险），不要只靠单点：个别旧引擎曾把 `instant` 当 `auto` 处理，CSS 侧同步降级才能兜底。\n\n320px 重排与禁止阻断缩放见 `FE-A11Y-003`，与本条分别检验。",
     "rationale": "对于前庭功能敏感或易晕动用户，未响应 `prefers-reduced-motion: reduce` 的大范围平移、缩放与视差动效会直接引发眩晕与不适。常见违规是页面顶部或抽屉面板写死长时位移动画与 `scroll-behavior: smooth`，用户即使已在操作系统中勾选“减少动态效果”，仍被迫承受剧烈滑动动画。",
-    "compliantExamples": "```css\n/* 常规平滑过渡仅在未开启减少动效时启用，并显式提供 reduce 降级 */\nhtml {\n  scroll-behavior: smooth;\n}\n\n.drawer-panel {\n  transition:\n    transform 200ms ease-out,\n    opacity 180ms ease-out;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  html {\n    scroll-behavior: auto;\n  }\n\n  .drawer-panel {\n    transition: opacity 0.01ms linear;\n    transform: none;\n  }\n}\n```\n\n```ts\nexport function scrollTargetIntoView(target: HTMLElement): void {\n  const prefersReducedMotion =\n    typeof window !== 'undefined' &&\n    typeof window.matchMedia === 'function' &&\n    window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n  target.scrollIntoView({\n    // 注意：'auto' 服从 CSS scroll-behavior，全局 smooth 时仍会平滑滚动；即时切换用 'instant'，并与上方 CSS reduce 降级配套\n    behavior: prefersReducedMotion ? 'instant' : 'smooth',\n    block: 'nearest'\n  });\n}\n```",
+    "compliantExamples": "```css\n/* 常规平滑过渡仅在未开启减少动效时启用，并显式提供 reduce 降级 */\nhtml {\n  scroll-behavior: smooth;\n}\n\n.drawer-panel {\n  transition:\n    transform 200ms ease-out,\n    opacity 180ms ease-out;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  html {\n    scroll-behavior: auto;\n  }\n\n  .drawer-panel {\n    transition-duration: 0.01ms;\n  }\n}\n```\n\n```ts\nexport function scrollTargetIntoView(target: HTMLElement): void {\n  const prefersReducedMotion =\n    typeof window !== 'undefined' &&\n    typeof window.matchMedia === 'function' &&\n    window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n  target.scrollIntoView({\n    // 注意：'auto' 服从 CSS scroll-behavior，全局 smooth 时仍会平滑滚动；即时切换用 'instant'，并与上方 CSS reduce 降级配套\n    behavior: prefersReducedMotion ? 'instant' : 'smooth',\n    block: 'nearest'\n  });\n}\n```",
     "nonCompliantExamples": "```css\n/* 违规：持续大幅位移动画未响应 prefers-reduced-motion: reduce */\n.hero-banner {\n  animation: slide-bounce 2.4s ease-in-out infinite;\n}\n\n@keyframes slide-bounce {\n  0%,\n  100% {\n    transform: translateY(0);\n  }\n  50% {\n    transform: translateY(-28px);\n  }\n}\n```",
     "exceptionsDetail": "- 开启 `prefers-reduced-motion: reduce` 并不意味着禁用一切视觉反馈：非位移、非闪烁的状态文案、焦点轮廓与静态加载指示应继续保持清晰可见。极简的不透明度渐变也可以留着（如正例里近乎即时的 `opacity` 过渡），但别借这个口子把位移、缩放塞回来。",
-    "verificationBoundary": "- **未覆盖边界与人工评审（`browser` / `manual`，`partial`）**：`Rule Explorer` 样板当前未引入位移动画，因此现有 E2E **未覆盖** `prefers-reduced-motion: reduce` 媒体查询降级实测；含动效的业务页面须另行补充 `reducedMotion: 'reduce'` 浏览器用例与人工走查。"
+    "verificationBoundary": "- **未覆盖边界与人工评审（`manual-only`）**：`Rule Explorer` 样板当前未引入位移动画，本仓没有覆盖 `prefers-reduced-motion: reduce` 降级行为的自动化测试；含动效的业务页面须补充 `reducedMotion: 'reduce'` 浏览器用例与人工走查。CSS 示例仅缩短过渡时间，保留 `transform` 所表达的定位和状态；对纯装饰性连续动画可在 reduce 条件下取消，对承担功能状态的动画则须用静态样式明确保留最终状态。"
   },
   "exceptions": {
     "allowed": true,
@@ -52,10 +52,9 @@
   },
   "verification": {
     "methods": [
-      "browser",
       "manual"
     ],
-    "coverage": "partial",
+    "coverage": "manual-only",
     "coverageSummary": "本仓样板未引入位移动画，prefers-reduced-motion 降级未被现有 E2E 覆盖；含动效的业务页面须补 reducedMotion: reduce 浏览器用例与人工走查。",
     "checkers": [],
     "fixtures": [],
@@ -77,6 +76,17 @@
       "boundary": "prefers-reduced-motion 是 CSS 媒体查询能力（及 JS matchMedia 接口），用于减少可能诱发前庭不适的非必要动效，并不要求移除必要的状态文字或进度反馈。"
     },
     {
+      "key": "w3c-wcag22",
+      "type": "STANDARD",
+      "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "appliesToVersion": "WCAG 2.2 W3C Recommendation",
+      "verifiedAt": "2026-12-29",
+      "basis": "WCAG 2.2 成功准则 2.3.3 Animation from Interactions（AAA）允许关闭交互触发的运动动画，除非动画对功能或信息传达不可或缺。",
+      "boundary": "本条还规定对 prefers-reduced-motion 系统偏好的响应，范围不等同于 SC 2.3.3 的全部符合性要求；SC 2.3.3 属于 AAA，不是 AA。"
+    },
+    {
       "key": "lx-engineering-policy",
       "type": "LX",
       "name": "现代前端开发手册（凌霄版）工程治理决策",
@@ -85,7 +95,7 @@
       "appliesToVersion": "1.0.0",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“CSS 与 JS 驱动动效都响应 prefers-reduced-motion，JS 即时切换与 CSS 降级配套”确立为推荐级无障碍要求。",
-      "boundary": "本条为【推荐】级；按 WCAG 2.2 AA 验收时相关准则另行判定，不因本条等级免除。"
+      "boundary": "本条为【推荐】级；工程规则等级与 WCAG 成功准则等级分别判定，不因本条等级替代适用的 WCAG 验收。"
     }
   ],
   "relatedRules": [

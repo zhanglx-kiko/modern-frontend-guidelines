@@ -33,7 +33,7 @@ If an AI agent skips the environment check and generates code directly from a "c
 
 - **Package manager and lockfile**: the root directory has `package-lock.json` and `engines.node: "^24.15.0"` -> use only `npm`, add no dependencies.
 - **Tech stack and rendering mode**: reading `package.json` and `examples/rule-explorer/src/main.ts` confirms a framework-free TypeScript 6.0 strict + Vite 8 client application.
-- **Existing design variables and controls**: reading `examples/rule-explorer/src/styles.css`, reuse the existing `--color-surface`, `--color-border`, `--color-accent`, and `.secondary-btn` styles; do not create a parallel variable system.
+- **Existing design variables and controls**: reading `examples/rule-explorer/src/styles.css`, reuse the existing `--bg-surface`, `--border-hairline`, `--accent-primary`, `--text-primary`, and `.btn-secondary` styles; follow the file's directly declared spacing values such as `gap: 0.5rem` and `padding: 0.45rem 0.875rem` instead of creating a parallel variable system.
 ```
 
 ```css
@@ -42,13 +42,13 @@ If an AI agent skips the environment check and generates code directly from a "c
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: 0.5rem;
+  padding: 0.45rem 0.875rem;
   /* No hard-coded fallback: a missing token should fail visibly, not be papered over by a fallback color */
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  color: var(--color-text);
+  color: var(--text-primary);
 }
 ```
 

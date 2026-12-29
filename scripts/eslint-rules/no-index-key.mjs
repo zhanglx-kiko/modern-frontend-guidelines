@@ -14,7 +14,17 @@ export default {
     }
   },
   create(context) {
-    const indexParamNames = [];
+    const mapIndexParameters = new WeakSet();
+    const { sourceCode } = context;
+
+    function resolveVariable(scope, name) {
+      for (let current = scope; current; current = current.upper) {
+        const variable = current.set.get(name);
+        if (variable) return variable;
+      }
+      return undefined;
+    }
+
     return {
       CallExpression(node) {
         const callee = node.callee;
@@ -25,18 +35,7 @@ export default {
           return;
         const indexParam = callback.params[1];
         if (!indexParam || indexParam.type !== 'Identifier') return;
-        indexParamNames.push(indexParam.name);
-      },
-      'CallExpression:exit'(node) {
-        const callee = node.callee;
-        if (callee.type !== 'MemberExpression' || callee.computed) return;
-        if (callee.property.name !== 'map') return;
-        const callback = node.arguments[0];
-        if (!callback || !['ArrowFunctionExpression', 'FunctionExpression'].includes(callback.type))
-          return;
-        const indexParam = callback.params[1];
-        if (!indexParam || indexParam.type !== 'Identifier') return;
-        indexParamNames.pop();
+        mapIndexParameters.add(indexParam);
       },
       JSXAttribute(node) {
         if (node.name.name !== 'key') return;
@@ -44,9 +43,9 @@ export default {
         if (!value || value.type !== 'JSXExpressionContainer') return;
         const expr = value.expression;
         if (expr.type !== 'Identifier') return;
-        if (indexParamNames.includes(expr.name)) {
-          context.report({ node, messageId: 'indexKey' });
-        }
+        const variable = resolveVariable(sourceCode.getScope(expr), expr.name);
+        if (!variable?.identifiers.some((identifier) => mapIndexParameters.has(identifier))) return;
+        context.report({ node, messageId: 'indexKey' });
       }
     };
   }

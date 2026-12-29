@@ -7,7 +7,7 @@ level: 强制
 chapter: '19'
 domain: AGT
 status: active
-introducedIn: '0.1.0'
+introducedIn: '1.0.0'
 scope:
   hosts:
     - browser

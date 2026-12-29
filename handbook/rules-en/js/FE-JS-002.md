@@ -57,5 +57,5 @@ export async function loadPanelsUnsafe(fetchPanel, panelIds) {
 
 ## Verification and coverage boundaries
 
-- **Static check (`static`, `partial`)**: empty `catch` blocks are flagged by the explicitly pinned `no-empty` (`allowEmptyCatch: false`), and `.catch(...)` swallowing is only caught in the `() => {}` and `() => null` forms, with positive/negative fixtures in `fixtures/lint/`; a comment-only empty `catch` passes, and `.catch(namedEmptyFunction)` is not caught.
+- **Static check (`static`, `partial`)**: explicitly pinned `no-empty` (`allowEmptyCatch: false`) flags empty `catch` blocks, and selectors flag `.catch(() => {})` and `.catch(() => null)`. Both checks are enabled for Vue `<script>` blocks and have positive/negative fixtures under `fixtures/lint/`. `@typescript-eslint/only-throw-error` is enabled for application source and fixtures, but disabled for tests. A comment-only empty `catch` passes, and `.catch(namedEmptyFunction)` is not caught.
 - **Behavior and manual review boundary (`unit` / `manual`)**: whether degradation is truly observable and the error state recoverable must be verified through async failure-branch unit tests and code review.

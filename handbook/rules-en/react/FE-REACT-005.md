@@ -72,4 +72,4 @@ A text box that only needs reading on submission may use `defaultValue` with for
 
 ## Verification and coverage boundaries
 
-After delayed backfill, type continuously, insert characters in the middle, clear, and toggle the checkbox with Space. Check caret position, parent value, and submission content, and that editing remains after releasing the old backfill. Filter results changing alone does not prove the controlled-input contract is correct.
+After delayed backfill, type continuously, insert characters in the middle, clear, and toggle the checkbox with Space. Check caret position, parent value, and submission content, and that editing remains after releasing the old backfill. Filter results changing alone does not prove the controlled-input contract is correct. A static selector flags controlled `value` on `input`, `textarea`, or `select` without `onChange` or `readOnly`, with positive/negative fixtures under `fixtures/lint/`. Elements with JSX spread attributes are excluded from this selector and still need review.

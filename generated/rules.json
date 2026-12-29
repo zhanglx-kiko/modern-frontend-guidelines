@@ -581,11 +581,11 @@
       "type": "STANDARD",
       "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
       "url": "https://www.w3.org/TR/WCAG22/",
-      "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+      "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
       "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-29",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用 WCAG 2.2 成功准则：2.1.1 要求内容的全部相关功能均可通过键盘操作（仅豁免底层依赖连续运动路径的功能），2.1.2 禁止键盘陷阱，2.4.7 要求可见焦点，4.1.3 要求状态消息可编程判定；明确区分标准范围与本仓抽样自动化 E2E 的有限验收边界。 按各条原有等级、适用条件与例外核对名称、色彩、对比度、焦点遮挡、拖动替代、目标尺寸、语言和输入帮助。具体业务布局和确认流程由项目确定。"
+      "adoptionNotes": "采用 WCAG 2.2 成功准则：2.1.1 要求内容的全部相关功能均可通过键盘操作（仅豁免底层依赖连续运动路径的功能），2.1.2 禁止键盘陷阱，2.3.3（AAA）允许关闭交互触发的运动动画（除非必要），2.4.7 要求可见焦点，4.1.3 要求状态消息可编程判定；明确区分标准范围与本仓抽样自动化 E2E 的有限验收边界。 按各条原有等级、适用条件与例外核对名称、色彩、对比度、焦点遮挡、拖动替代、目标尺寸、语言和输入帮助。具体业务布局和确认流程由项目确定。"
     },
     {
       "key": "w3c-aria-apg-button",
@@ -2384,10 +2384,10 @@
       "key": "node-corepack",
       "type": "OFFICIAL",
       "name": "Node.js Documentation — Corepack",
-      "url": "https://nodejs.org/api/corepack.html",
-      "section": "Enabling the feature / How does Corepack interact with npm? / How to Install（跳转后仓库 README）",
+      "url": "https://github.com/nodejs/corepack",
+      "section": "How to Install / corepack enable [... name] (GitHub repository README; the Node.js API URL redirects here)",
       "appliesToVersion": "Node.js 24.x（Corepack 随 Node 分发至 <25.0.0）",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-29",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。登记 URL https://nodejs.org/api/corepack.html 现跳转到 github.com/nodejs/corepack 仓库（2026-12-27 fetch 确认）；Corepack 只随 Node 分发到 25 之前（14.19.0 至 <25.0.0），Node 25 起不再自带，须手动安装（如 npm install -g corepack）后才能 corepack enable。"
     },
@@ -2417,7 +2417,7 @@
       "domain": "GEN",
       "domainNameZh": "通用编程",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -2548,7 +2548,7 @@
       "domain": "GEN",
       "domainNameZh": "通用编程",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -2651,7 +2651,7 @@
       "domain": "GEN",
       "domainNameZh": "通用编程",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -2748,7 +2748,7 @@
       "domain": "GEN",
       "domainNameZh": "通用编程",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -2845,7 +2845,7 @@
       "domain": "GEN",
       "domainNameZh": "通用编程",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -2942,7 +2942,7 @@
       "domain": "HTML",
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -3126,7 +3126,7 @@
       "domain": "HTML",
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -3245,9 +3245,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "本条仅引用 W3C WCAG 2.2 的 2.1.1 Keyboard、2.4.7 Focus Visible、4.1.2 Name, Role, Value、2.5.3 Label in Name，以及标签关联对应的 1.3.1 Info and Relationships、3.3.2 Labels or Instructions；登记表 section 中其余准则不构成本条依据。上述准则要求交互功能可完全通过键盘操作并具备可编程判定的名称与角色；为输入控件提供关联 <label> 且采用原生交互标签是满足键盘可用与辅助技术识别的最可靠基础路径。",
           "boundary": "采用原生语义标签与关联 <label> 是可访问性的必要基础，但不等同于通过完整 WCAG 2.2 或真实读屏器验收；复杂复合控件仍需额外遵循 WAI-ARIA APG 模式并做实测验证。"
         }
@@ -3274,7 +3274,7 @@
       "domain": "HTML",
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -3370,7 +3370,7 @@
       "domain": "HTML",
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -3510,9 +3510,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "本条仅引用 1.1.1 非文本内容与 1.2 时基媒体（按目标等级取 1.2.1、1.2.2、1.2.3、1.2.4、1.2.5 中适用者）；登记表 section 中其余准则不构成本条依据。",
           "boundary": "需核对预录、直播、纯音频等适用条件和例外。"
         }
@@ -3535,7 +3535,7 @@
       "domain": "HTML",
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -3563,7 +3563,7 @@
         "specification": "不得在链接中放独立按钮，或在按钮里嵌入其他交互控件。将标题链接和操作按钮并列。委托监听时从实际点击目标向上匹配业务动作，再核对所属行和列表。`aria-pressed` 表达状态，不能用来认定收藏动作。\n\n只有接管浏览器默认动作时才调用 `preventDefault()`，并确认事件可取消且监听器不是被动的。`stopPropagation()` 不会取消导航，也不会阻止同一轮中同一节点余下的监听器。",
         "rationale": "把整行包成链接再嵌入“收藏”按钮，事件处理即使恰好符合鼠标预期，内容模型仍不成立。若只检查 `event.target.dataset`，点击按钮文字和内部图标还可能得到不同结果。",
         "compliantExamples": "本例只处理 `#reports` 直接子行里的收藏按钮，按钮外面包一层容器也没关系。点击文字或图标都能找到按钮，回车与空格由原生按钮生成 `click`。焦点轮廓由浏览器绘制；“已收藏”状态文本带 `aria-hidden=\"true\"`，显现后也只给眼睛看，不进入按钮的可访问名称，名称前后不变，状态靠 `aria-pressed` 表达。\n\n```html\n<ul id=\"reports\">\n  <li>\n    <a href=\"/report/7\">七月报表</a>\n    <button type=\"button\" data-action=\"favorite\" aria-pressed=\"false\">\n      <span aria-hidden=\"true\">★</span>\n      <span>收藏</span>七月报表\n      <span aria-hidden=\"true\" data-status hidden>已收藏</span>\n    </button>\n  </li>\n</ul>\n<script>\n  const reports = document.getElementById('reports');\n  reports.addEventListener('click', (event) => {\n    if (!(event.target instanceof Element)) return;\n    const action = event.target.closest('button[data-action=\"favorite\"]');\n    const row = action?.closest('li');\n    if (!row || row.parentElement !== reports) return; // 只认 #reports 的直接子行\n    const pressed = action.getAttribute('aria-pressed') !== 'true';\n    action.setAttribute('aria-pressed', String(pressed));\n    action.querySelector('[data-status]').hidden = !pressed;\n  });\n</script>\n```",
-        "nonCompliantExamples": "只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的按钮还直接嵌入了链接。\n\n```html\n<a href=\"/report/7\">\n  七月报表\n  <button type=\"button\" onclick=\"event.stopPropagation()\">收藏</button>\n</a>\n<script>\n  // 违规委托一：只按 aria-pressed 匹配，会误收同行其他切换按钮\n  reports.addEventListener('click', (event) => {\n    const action = event.target.closest('button[aria-pressed]');\n    // 违规委托二：只看 closest('ul')，内层 ol 里的动作也会算到外层\n    if (action?.closest('ul') !== reports) return;\n  });\n</script>\n```",
+        "nonCompliantExamples": "只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的链接还直接嵌入了按钮。\n\n```html\n<a href=\"/report/7\">\n  七月报表\n  <button type=\"button\" onclick=\"event.stopPropagation()\">收藏</button>\n</a>\n<script>\n  // 违规委托一：只按 aria-pressed 匹配，会误收同行其他切换按钮\n  reports.addEventListener('click', (event) => {\n    const action = event.target.closest('button[aria-pressed]');\n    // 违规委托二：只看 closest('ul')，内层 ol 里的动作也会算到外层\n    if (action?.closest('ul') !== reports) return;\n  });\n</script>\n```",
         "exceptionsDetail": "链接可以包含非交互的图文。涉及 Shadow DOM 时，事件可能重新定向，应通过组件明确发出的事件或适当的事件路径核对归属。",
         "verificationBoundary": "`tests/e2e/business-examples.spec.ts` 在 Chromium 中点击文字、图标并分别按回车和空格，核对每次只切换一次、名称不变、状态可见且 URL 不变。内层 `ul`、`ol` 和同一行的其他动作可以正常冒泡，外层不处理。回车打开标题链接只导航一次。收藏仅在本地切换，服务端写入与跨组件事件需另验。\n\n- **静态检查切片（`static`，`partial`）**：JSX 里 `a`/`button` 内嵌 `button`/`a`/`input`/`select`/`textarea` 由选择器拦截，正反例夹具在 `fixtures/lint/`；事件传播与默认行为那半、跨组件嵌套查不到，仍靠浏览器测试与评审。"
       },
@@ -3684,7 +3684,7 @@
       "domain": "HTML",
       "domainNameZh": "HTML 与 DOM",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -3780,7 +3780,7 @@
       "domain": "CSS",
       "domainNameZh": "CSS 样式",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -3925,7 +3925,7 @@
       "domain": "CSS",
       "domainNameZh": "CSS 样式",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -4040,7 +4040,7 @@
       "domain": "CSS",
       "domainNameZh": "CSS 样式",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -4138,7 +4138,7 @@
       "domain": "CSS",
       "domainNameZh": "CSS 样式",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -4232,7 +4232,7 @@
       "domain": "CSS",
       "domainNameZh": "CSS 样式",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -4337,7 +4337,7 @@
       "domain": "CSS",
       "domainNameZh": "CSS 样式",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -4404,9 +4404,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "本条仅引用 1.4.1（不只靠颜色表达信息）与 2.4.7（可见焦点），非文本对比另按 1.4.11 核对；登记表 section 中其余准则不构成本条依据。",
           "boundary": "这些要求不限定品牌颜色和动画时长。"
         }
@@ -4432,7 +4432,7 @@
       "domain": "CSS",
       "domainNameZh": "CSS 样式",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -4551,8 +4551,8 @@
         "specification": "1. **用级联层排定层叠顺序**：\n   - `@layer` 排定级联优先级，不会缩小选择器的匹配范围。例如在 `@layer orders` 中写 `button { ... }` 仍会命中订单区外的按钮。把层名当作命名空间会污染其他页面；选择器作用域隔离见 `FE-CSS-003`。\n2. **避免滥用 `!important` 与高耦合深层选择器**：\n   - 不要靠添加 `!important` 掩盖自家样式表内部的选择器权重冲突；遇到样式覆盖失败时，应优先降低选择器特异度或理顺层叠顺序（而非不断加高权重）；\n   - 选择器优先用扁平语义类名（常规复合层级不超过 3 层），**避免使用 `#id` 选择器编写外观样式**，也避免书写依赖具体 DOM 嵌套路径的长链路选择器（如 `.page .sidebar div > ul li a span`）。",
         "rationale": "依照 W3C CSS Cascading and Inheritance Level 5，层叠裁决中 `!important` 与高特异度选择器会破坏“源码后写覆盖前写”的直觉预期：\n\n- **`!important` 军备竞赛**：一处为了图省事加入 `!important`，后续普通声明即使提高特异度也可能无法覆盖它。重要声明在级联层之间优先级反转，不能简单靠把覆盖规则移到最后一层解决；\n- **深层 DOM 耦合脆断**：形如 `#app .panel > div > ul > li > button` 的选择器将样式死死绑定在某一代 HTML 结构上，一旦为了无障碍或布局微调增删一层包裹 `<div>`，样式即刻大面积失效。",
         "compliantExamples": "```css\n/* 级联层排定顺序，扁平类选择器低特异度易于覆写 */\n@layer base, components, utilities;\n\n@layer components {\n  .rule-card {\n    padding: var(--space-md, 1rem);\n    border-radius: var(--radius-md, 0.5rem);\n    background-color: var(--color-surface);\n    color: var(--color-text-primary);\n  }\n\n  .rule-card--selected {\n    background-color: var(--color-surface-muted);\n  }\n}\n```",
-        "nonCompliantExamples": "```css\n/* 违规一：使用 #id 与 5 层 DOM 结构链式选择器，特异度极高且严重耦合 HTML 结构 */\n#rule-explorer-root .layout-body > aside > ul > li > button span {\n  color: #1f2328 !important;\n  background-color: #ffffff !important;\n}\n\n/* 违规二：直接覆盖全局裸标签并滥用 !important，污染无关页面组件 */\nbutton {\n  padding: 12px !important;\n  border-radius: 4px !important;\n}\n```",
-        "exceptionsDetail": "- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden=\"until-found\" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。\n- 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。\n- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许按受控父级类限定直接子元素排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。\n- 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。",
+        "nonCompliantExamples": "```css\n/* 违规一：使用 #id 与 7 个复合选择器、6 层组合关系构成的 DOM 链式选择器，特异度极高且严重耦合 HTML 结构 */\n#rule-explorer-root .layout-body > aside > ul > li > button span {\n  color: #1f2328 !important;\n  background-color: #ffffff !important;\n}\n\n/* 违规二：直接覆盖全局裸标签并滥用 !important，污染无关页面组件 */\nbutton {\n  padding: 12px !important;\n  border-radius: 4px !important;\n}\n```",
+        "exceptionsDetail": "- 无障碍兜底样式（如 `@media (prefers-reduced-motion: reduce)` 关闭非必要长动画、`.sr-only` 类）以及标准状态隐藏工具类（如 `[hidden]:not([hidden=\"until-found\" i]) { display: none !important; }`）允许审慎使用 `!important` 并配简短意图注释。选择器里排除 `until-found` 不能省：它靠 UA 的 `content-visibility: hidden` 让页内查找还能找到内容，作者层一条 `display: none !important` 会把这个能力打掉。\n- 无法修改源码的第三方遗留 UI 库若直接输出了内联 `style` 属性，允许在独立命名的第三方覆写文件内局部使用 `!important` 并在注释中标明目标包与版本。\n- 基础排版文章区域（如渲染 Markdown 正文的 `.prose` 容器）允许在受控父级类下限定后代排版标签（如 `.prose h3`、`.prose pre`），但不应写多层链式深嵌套——正文标签没法逐个加类，这是给它的口子，不是放开深层选择器。\n- 若使用 `@layer` 组织全局层叠顺序，需先按项目浏览器兼容基线确认目标引擎支持情况，避免在老旧受支持浏览器中丢失整段样式。",
         "verificationBoundary": "- **静态检查切片（`static`，`partial`，`warning`）**：Stylelint `declaration-no-important`、`selector-max-compound-selectors`（上限 3）、`selector-max-id`（禁 `#id`）以 `warning` 提醒，正反例夹具在 `fixtures/lint/`；warning 不拦 CI，合法豁免（如 `[hidden]` 兜底）须带理由 `stylelint-disable` 登记，覆盖是否合理仍靠评审判断。\n- **验证建议**：在代码评审中重点核查新增 `!important` 的豁免理由与选择器层级，并在不同主题/高对比度模式下实测组件样式表现。"
       },
       "exceptions": {
@@ -4678,7 +4678,7 @@
       "domain": "JS",
       "domainNameZh": "JavaScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -4706,9 +4706,9 @@
         ]
       },
       "sections": {
-        "specification": "1. `finally` 代码块仅用于执行收尾与资源清理（例如关闭句柄、清除计时器、记录收尾状态），**严禁在 `finally` 块中编写会导致非正常完成记录逃出 `finally` 的控制流语句**（包括直接 `return`、直接向外传播的 `throw`、以及跳出外层循环或外层标签的 `break` / `continue`）。\n2. 返回值在 `try`/`catch` 里算好、到 `try...finally` 之后再统一 `return`；不要在 `try` 或 `catch` 里直接 `return` 绕过收尾，也不要让需要向上传播的异常被 `finally` 中的跳转或清理函数抛错静默覆盖。\n3. 须清晰区分 **ECMAScript 运行期语义**、**团队工程禁令** 与 **ESLint 10.17.0 工具行为**：\n   - `finally` 内定义的嵌套函数、箭头函数或类方法内部的 `return`，仅作用于该子函数自身，合法且 ESLint 放行；\n   - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；\n   - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；\n   - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。\n4. 可能抛错的清理逻辑先抽成独立函数，在函数内部把异常接住、不往外抛，再由 `finally` 调用它，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）；`loading = false` 这类简单赋值直接写在 `finally` 里就行，不用为它单抽函数。清理错误要进受控上报（见 `FE-JS-002`），正例里的 `console.warn` 只是占位。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。",
+        "specification": "1. `finally` 代码块仅用于执行收尾与资源清理（例如关闭句柄、清除计时器、记录收尾状态），**严禁在 `finally` 块中编写会导致非正常完成记录逃出 `finally` 的控制流语句**（包括直接 `return`、直接向外传播的 `throw`、以及跳出外层循环或外层标签的 `break` / `continue`）。\n2. 返回值在 `try`/`catch` 里算好、到 `try...finally` 之后再统一 `return`。`finally` 仍会在 `try` 或 `catch` 中的 `return` 生效前执行，因此直接 `return` 不会跳过收尾；统一出口是为了让分支更清楚，并避免 `finally` 中的控制流或清理函数抛错覆盖返回值或向上传播的异常。\n3. 须清晰区分 **ECMAScript 运行期语义**、**团队工程禁令** 与 **ESLint 10.17.0 工具行为**：\n   - `finally` 内定义的嵌套函数、箭头函数或类方法内部的 `return`，仅作用于该子函数自身，合法且 ESLint 放行；\n   - `finally` 内部循环或 `switch` 中仅用于终止该内部结构的 `break` / `continue`（未指向外层标签），运行期在内部消费完毕不会改变 `finally` 的 `normal` 完成类型，ESLint 10.17.0 亦放行；\n   - `finally` 内嵌 `try { throw ... } catch { ... }` 虽然在运行期被局部捕获、不会逃出 `finally`，但 ESLint 10.17.0 的 `no-unsafe-finally` 仍会保守报错，工程上亦应将此类复杂清理逻辑抽离到独立受保护函数，而非堆叠在 `finally` 块内；\n   - `finally` 调用的外部清理函数若在运行期抛出未捕获异常，同样会覆盖 `try`/`catch` 原结果，而静态 lint 无法发现，须通过清理函数自身的异常防护与单元测试兜底。\n4. 可能抛错的清理逻辑先抽成独立函数，在函数内部把异常接住、不往外抛，再由 `finally` 调用它，正例不得在 `finally` 内嵌 `try/catch` 示范容错（与第 3 点口径一致，避免被照抄）；`loading = false` 这类简单赋值直接写在 `finally` 里就行，不用为它单抽函数。清理错误要进受控上报（见 `FE-JS-002`），正例里的 `console.warn` 只是占位。异步清理返回的 Promise 须在异步边界等待并接住拒绝（同步 `try/finally` 接不住稍后发生的拒绝），或在契约中明示不等待及其后果；不得让清理拒绝成为未处理拒绝或覆盖原结果。",
         "rationale": "根据 ECMA-262 第 17 版（`14.15.3 Runtime Semantics: Evaluation`），引擎求值 `try ... finally` 时，会先保存 `try`（或 `catch`）产生的完成记录 `B`，再求值 `finally` 产生完成记录 `F`。**只有当 `F.[[Type]]` 不是 `normal` 时（即非正常完成记录最终逃出了 `finally` 块），引擎才会丢弃 `B` 并改用 `F`**；若 `F.[[Type]]` 为 `normal`，引擎会恢复原始的 `B`。\n\n**在 `finally` 中写 `return` / `throw` 并非 ECMAScript 语法错误**，代码可正常解析和执行，因此缺陷极具隐蔽性：\n\n- `try` 中抛出的真实业务错误或网络异常被 `finally` 的 `return` 完全吞没，调用方误以为操作成功；\n- `try` 中计算出的有效返回值被 `finally` 的默认值或 `throw` 覆盖，导致静默返回错误数据或掩盖根因；\n- `finally` 中指向外层循环或标签的 `break` / `continue` 绕过原本挂起的异常抛出；\n- `finally` 调用的清理函数在运行期意外抛错，同样会以 `throw` 完成记录逃出 `finally` 覆盖 `try` 原异常。",
-        "compliantExamples": "```js\n// 独立受保护的清理函数：内部容错、无外泄异常。onCleanup 可以是同步的，\n// 也可以返回 Promise，拒绝在这里接住。要等清理真正做完，调用方须在\n// async 边界 await 本函数；同步边界只能保证它不覆盖原结果，等不到它完成。\nasync function notifyCleanupSafely(onCleanup, result) {\n  try {\n    await onCleanup(`cleaned:${result}`);\n  } catch {\n    console.warn('规则清理记录失败'); // 占位：项目里换成受控上报，保留原始结果或异常\n  }\n}\n\nexport function parseRuleTag(rawInput, onCleanup) {\n  let result = 'UNKNOWN';\n  try {\n    const trimmed = rawInput.trim();\n    if (!trimmed) {\n      throw new Error('Rule tag must not be empty');\n    }\n    result = trimmed.toUpperCase();\n    return result;\n  } finally {\n    // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流。\n    // 这里是同步边界，明示不等清理完成（它可能在返回后才结束），\n    // 但拒绝已被函数内部接住，不会变成未处理拒绝。\n    void notifyCleanupSafely(onCleanup, result);\n  }\n}\n```",
+        "compliantExamples": "```js\n// 独立受保护的清理函数：内部容错、无外泄异常。onCleanup 可以是同步的，\n// 也可以返回 Promise，拒绝在这里接住。要等清理真正做完，调用方须在\n// async 边界 await 本函数；同步边界只能保证它不覆盖原结果，等不到它完成。\nasync function notifyCleanupSafely(onCleanup, result) {\n  try {\n    await onCleanup(`cleaned:${result}`);\n  } catch {\n    console.warn('规则清理记录失败'); // 占位：项目里换成受控上报，保留原始结果或异常\n  }\n}\n\nexport function parseRuleTag(rawInput, onCleanup) {\n  let result = 'UNKNOWN';\n  try {\n    const trimmed = rawInput.trim();\n    if (!trimmed) {\n      throw new Error('Rule tag must not be empty');\n    }\n    result = trimmed.toUpperCase();\n  } finally {\n    // 清理抽离为独立受保护函数：finally 内不嵌 try/catch、不写控制流。\n    // 这里是同步边界，明示不等清理完成（它可能在返回后才结束），\n    // 但拒绝已被函数内部接住，不会变成未处理拒绝。\n    void notifyCleanupSafely(onCleanup, result);\n  }\n  return result;\n}\n```",
         "nonCompliantExamples": "```js\nexport function parseRuleTagUnsafe(rawInput) {\n  try {\n    if (!rawInput.trim()) {\n      throw new Error('Rule tag must not be empty');\n    }\n    return rawInput.trim().toUpperCase();\n  } finally {\n    // 违规一：直接 return 会产生逃出 finally 的 abrupt completion，吞掉 try 的 Error 并覆盖返回值\n    return 'FALLBACK';\n  }\n}\n\nexport function maskOriginalOutcomeWithThrow(rawInput) {\n  try {\n    return rawInput.trim().toUpperCase();\n  } finally {\n    // 违规二：直接向外传播的 throw 覆盖 try 原本正常的返回值或原始异常\n    throw new Error('Cleanup failure masked original outcome');\n  }\n}\n```",
         "exceptionsDetail": "- 会导致非正常完成记录逃出 `finally` 的 `return`、`throw` 与外层 `break` / `continue` **不设业务例外**。\n- `finally` 内声明的箭头函数、普通函数或类方法内部的 `return`，以及 `finally` 内部循环/`switch` 内的局部 `break`/`continue` 属于内部局部控制流，不会改变外层 `finally` 完成类型，不属于本条禁止对象。\n- 若清理逻辑确需内部容错，应封装为独立的无外泄异常辅助函数（在辅助函数体内完成 `try/catch`），避免在 `finally` 块中直接嵌套 `throw` 触发 ESLint 保守告警并降低可读性。",
         "verificationBoundary": "把观察器替换成一个直接抛错的函数，再换成返回拒绝 Promise 的函数。有效标签仍应返回大写，空标签仍应抛出原始校验错误，拒绝不成为未处理拒绝。要断言清理已完成，须在异步边界 await 清理函数，同步 `try` 等不到稍后发生的拒绝。\n\n- **静态检查（`static`）**：`eslint.config.mjs` 在 ESLint 10.17.0 中对 JS/MJS/TS 生产源码与夹具均启用 `no-unsafe-finally: 'error'`，由 `scripts/verify-fixtures.mjs` 核验默认生产路径探针与成对正反例夹具。\n- **行为与工具边界单元测试（`unit`）**：`tests/unit/rule-behaviors.test.ts` 在运行期实测证明 `finally` 直接 `return`/`throw` 与清理函数运行期抛错会覆盖原结果，并实测验证 ESLint 10.17.0 对内部循环 `break`（放行）、嵌套函数 `return`（放行）与内嵌 `try/catch` 局部 `throw`（保守报错）的真实行为差异。\n- **覆盖边界与人工评审（`manual`）**：由于静态 AST 规则无法阻止被调用的清理函数在运行期抛错，且对局部捕获的 `throw` 采取保守策略，本条覆盖程度准确标为 `partial`，清理函数的运行期异常防护仍需单元测试与人工评审兜底。"
@@ -4808,7 +4808,7 @@
       "domain": "JS",
       "domainNameZh": "JavaScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -4971,7 +4971,7 @@
       "domain": "JS",
       "domainNameZh": "JavaScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -5079,7 +5079,7 @@
       "domain": "JS",
       "domainNameZh": "JavaScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -5174,7 +5174,7 @@
       "domain": "JS",
       "domainNameZh": "JavaScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -5205,7 +5205,7 @@
         "compliantExamples": "```js\n// 同一币种，接口已将每笔单价表示为整数分。\nexport function lineTotalCents(priceCents, quantity) {\n  if (\n    !Number.isSafeInteger(priceCents) ||\n    priceCents < 0 ||\n    !Number.isSafeInteger(quantity) ||\n    quantity < 1\n  ) {\n    throw new RangeError('invalid line');\n  }\n  const total = priceCents * quantity;\n  if (!Number.isSafeInteger(total)) throw new RangeError('total out of range');\n  return total;\n}\n```",
         "nonCompliantExamples": "```js\nexport function toLine(orderId, yuan) {\n  return { id: Number(orderId), cents: Math.trunc(yuan * 100) };\n}\n// '9007199254740993' 与前一编号混同，0.29 元可能只剩 28 分。\n```",
         "exceptionsDetail": "近似值可用于纯展示的趋势图。估算值应有明确标识，结算、校验与提交仍以约定精度的权威结果为准。",
-        "verificationBoundary": "检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。\n\n`no-loss-of-precision` 静态拦截超出安全整数范围的数字字面量，正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。"
+        "verificationBoundary": "检查 29 分乘 3 得到 87 分，最大安全整数乘 2 被拒绝。让相邻大编号往返一次，确认字符串逐位一致。\n\n`no-loss-of-precision` 静态拦截转换为 JavaScript `Number` 时会丢失精度的数字字面量，不会把所有超过 `Number.MAX_SAFE_INTEGER` 的字面量一概判为有损；正反例夹具在 `fixtures/lint/`。本仓未验证任何支付实现，示例仅覆盖同币种整数乘法，金额策略仍靠评审。"
       },
       "exceptions": {
         "allowed": true,
@@ -5221,7 +5221,7 @@
           "manual"
         ],
         "coverage": "partial",
-        "coverageSummary": "no-loss-of-precision 拦截超出安全整数范围的数字字面量（解析期已丢精度），覆盖 JS/TS/TSX/Vue script 与夹具；金额精度策略、大编号字符串往返与后端精度协商仍靠评审与测试，本仓未验证支付实现。",
+        "coverageSummary": "no-loss-of-precision 拦截转换为 JavaScript Number 时会丢失精度的数字字面量，不按是否超过 Number.MAX_SAFE_INTEGER 一概判断；覆盖 JS/TS/TSX/Vue script 与夹具。金额精度策略、大编号字符串往返与后端精度协商仍靠评审与测试，本仓未验证支付实现。",
         "checkers": [
           {
             "tool": "ESLint",
@@ -5300,7 +5300,7 @@
       "domain": "JS",
       "domainNameZh": "JavaScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -5438,7 +5438,7 @@
       "domain": "JS",
       "domainNameZh": "JavaScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -5829,7 +5829,7 @@
       "domain": "TS",
       "domainNameZh": "TypeScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -5858,7 +5858,7 @@
       "sections": {
         "specification": "1. 在 TypeScript 代码中调用返回 `Promise` 的函数或表达式时，**必须明确处理其执行结果与拒绝路径**，包括以下合法方式之一：\n   - 在 `async` 函数中使用 `await` 等待并在适当边界捕获异常；\n   - 将该 `Promise` `return` 给上层调用者，由上层负责统一处理；\n   - 在同步回调边界（如 DOM 事件监听器）显式挂载 `.catch(onRejected)` 处理拒绝。`.then(onFulfilled, onRejected)` 的第二个参数只处理上游拒绝，不能接住同一次调用中 `onFulfilled` 抛出的错误。还需处理返回的新 Promise；\n   - 链式形态 `.then(onFulfilled).catch(onRejected)`，由链尾的 `.catch` 接住上游与 `onFulfilled` 两处拒绝（`onRejected` 自身抛错产生的下游拒绝仍须再处理）；\n   - 先用 `Promise.all([...])` / `Promise.allSettled([...])` 组合，再对组合结果按上面任一方式处理。\n2. **禁止裸调用返回 `Promise` 的函数而不处理其结果**，也**禁止仅使用 `void someAsyncTask()` 丢弃 Promise**。\n3. 本仓受检 TypeScript 项目的 ESLint 配置必须接入真实的 TypeScript 类型信息，并将 `@typescript-eslint/no-floating-promises` 的 `ignoreVoid` 与 `ignoreIIFE` 选项均显式设为 `false`（异步 IIFE 同样须处理拒绝，不得靠 IIFE 形态绕过）。",
         "rationale": "当一个 `Promise` 既没有 `await`、没有 `return`，也没有挂载拒绝处理器时，若其异步操作失败，可能成为宿主报告的未处理拒绝。\n\n许多团队习惯沿用 `typescript-eslint` 默认的 `ignoreVoid: true`，用 `void loadRuleDetail(id)` 消除告警。然而 `void` 运算符只是在语法层面求值并丢弃表达式结果，**完全不会附加任何拒绝处理逻辑**。一旦请求失败或解析报错，该拒绝仍然会逃逸为未处理异常，且界面可能永远卡在加载态或保持陈旧错误状态。",
-        "compliantExamples": "```ts\nexport async function refreshRuleAndReturn(\n  loadDetail: (id: string) => Promise<string>,\n  id: string\n): Promise<string> {\n  // 合法方式一：await 并传播给上层边界\n  const detail = await loadDetail(id);\n  return detail;\n}\n\nexport function triggerRuleLoadInEvent(\n  loadDetail: (id: string) => Promise<void>,\n  id: string,\n  onError: (reason: unknown) => void\n): void {\n  // async 封装统一接住 loadDetail 同步抛错与异步拒绝；\n  // onError 抛错也须在此接住，不得产生新的未处理拒绝。\n  const run = async (): Promise<void> => {\n    try {\n      await loadDetail(id);\n    } catch (error) {\n      try {\n        onError(error);\n      } catch {\n        // 错误处理器自身失败：记录到受控诊断通道，不得再抛\n      }\n    }\n  };\n  run().catch(() => {\n    // run 内部已消化全部失败，此处仅作最后防线，避免未处理拒绝；\n    // 不得把这个空 catch 形态复制到未全消化的链尾，那样只是吞错\n  });\n}\n\nexport function forwardRuleLoad(\n  loadDetail: (id: string) => Promise<string>,\n  id: string\n): Promise<string> {\n  // 合法方式三：直接返回给调用方处理\n  return loadDetail(id);\n}\n```",
+        "compliantExamples": "```ts\nexport async function refreshRuleAndReturn(\n  loadDetail: (id: string) => Promise<string>,\n  id: string\n): Promise<string> {\n  // 合法方式一：await 并传播给上层边界\n  const detail = await loadDetail(id);\n  return detail;\n}\n\nexport function triggerRuleLoadInEvent(\n  loadDetail: (id: string) => Promise<void>,\n  id: string,\n  onError: (reason: unknown) => void,\n  reportUnexpectedFailure: (reason: unknown) => void\n): void {\n  // async 封装统一接住 loadDetail 同步抛错与异步拒绝；\n  // onError 若抛错，会交给保证不再抛错的受控上报器。\n  const run = async (): Promise<void> => {\n    try {\n      await loadDetail(id);\n    } catch (error) {\n      onError(error);\n    }\n  };\n  run().catch(reportUnexpectedFailure);\n}\n\nexport function forwardRuleLoad(\n  loadDetail: (id: string) => Promise<string>,\n  id: string\n): Promise<string> {\n  // 合法方式三：直接返回给调用方处理\n  return loadDetail(id);\n}\n```",
         "nonCompliantExamples": "```ts\nexport function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id: string): void {\n  // 违规一：悬空 Promise，既未 await/return 也未挂载错误处理\n  loadDetail(id);\n\n  // 违规二：仅使用 void 丢弃，无法捕获运行期拒绝（ignoreVoid: false 将拦截此写法）\n  void loadDetail(id);\n}\n```",
         "exceptionsDetail": "- 本条不禁止“不阻塞当前同步回调的异步启动”，但要求必须在启动点或封装函数内部显式消化拒绝（例如 `task().catch(handleError)`），而不是裸调或裸 `void`。\n- 未接入类型服务的 JavaScript 文件无法运行 `@typescript-eslint/no-floating-promises`，需结合运行期 `unhandledrejection` 监控与代码评审把关。",
         "verificationBoundary": "分别让请求拒绝、成功回调抛错、错误上报失败。检查哪些错误进入恢复界面，哪一段还会产生新的拒绝。仅通过 `ignoreVoid: false` 不能证明整条链安全。\n\n- **类型感知静态检查（`static` + `type`）**：`eslint.config.mjs` 分别为应用源码（`tsconfig.app.json`）、测试与配置（`tsconfig.node.json`）及校验夹具（`tsconfig.fixtures.json`）提供真实 TS 类型信息，启用 `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`，并同开 `no-misused-promises`（默认配置，查把 Promise 交给 void 上下文）与 `await-thenable`（查 await 非 thenable）。`scripts/verify-fixtures.mjs` 通过 `calculateConfigForFile` 与诊断校验双重确认规则真实生效。\n- **覆盖边界（`manual`）**：checker 覆盖小于本条条款，以下两类 lint 放行、须人工核查：① `.then(a, b)` / `.catch(h)` 即被视为已处理，处理器自身抛错产生的下游拒绝 lint 不拦；② react-tsx 与 vue-sfc 两个 ESLint 块无类型信息 project、三键均未启用，React/Vue 样板里的悬空 Promise 不被本条 checker 覆盖。此外静态检查无法判断 `.catch(...)` 内部是否真正向用户反馈错误或恢复状态（例如空回调 `.catch(() => {})` 或仅含注释的 catch 虽能通过 lint 却会静默吞掉未预期渲染或运行期故障），必须由行为测试与人工评审兜底。"
@@ -6010,7 +6010,7 @@
       "domain": "TS",
       "domainNameZh": "TypeScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -6310,7 +6310,7 @@
       "domain": "TS",
       "domainNameZh": "TypeScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -6337,7 +6337,7 @@
       "sections": {
         "specification": "声称严格类型检查覆盖某个入口前，必须确认该文件在实际 `tsc -p` 项目或框架检查器范围内。检查继承后的 `strict` 和 `strictNullChecks`，另行核对 `noUncheckedIndexedAccess`。本仓根 `tsconfig.json` 已声明 `strict: true` 与 `noUncheckedIndexedAccess: true`（`strictNullChecks` 由 `strict` 族包含），但其 `include` 不含 react-next / vue-nuxt 样板，不能拿它当样板的配置证据；各样板以自身 `tsconfig` 为准（如 react-next 已自带 `strict` 与 `noUncheckedIndexedAccess`）。仍不能由 `strict` 单独推断第三项，核对时以 `tsc -p <项目> --showConfig` 输出的最终选项与文件清单为准。\n\n对可能缺失的值先分支，必要时校验实际节点类型。用外部字符串查普通对象前先判自有属性，`toString`、`constructor` 这类键会读到原型成员，空值回退拦不住。禁止用 `!`、`as` 或查询方法的泛型参数代替存在性和形状检查。异步边界后需要当前节点时，重新查询或核对挂载归属。",
         "rationale": "改版后“重试”从按钮变成链接，`querySelector<HTMLButtonElement>()!` 仍能编译。写入 `disabled` 也许只给链接加了一个普通属性，用户仍能激活它。",
-        "compliantExamples": "```ts\nexport function disableRetry(root: ParentNode) {\n  const node = root.querySelector('[data-retry]');\n  // 跨窗口（iframe）节点须用其所属窗口的构造器，当前窗口的 HTMLButtonElement 判断会为假\n  const view = node?.ownerDocument.defaultView;\n  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('缺少重试按钮');\n  node.disabled = true;\n}\n\n// 索引读取：noUncheckedIndexedAccess 下结果含 undefined，须先分支\nexport function firstTotal(rows: readonly { totalCents: number }[]): number {\n  const first = rows[0];\n  if (first === undefined) throw new Error('缺少首行');\n  return first.totalCents;\n}\nexport function labelFor(labels: Record<string, string>, key: string): string {\n  // 先判自有属性：key 为 'toString'/'constructor' 时 labels[key] 会读到原型上的函数，?? 拦不住\n  return Object.hasOwn(labels, key) ? labels[key]! : key;\n}\n```",
+        "compliantExamples": "```ts\nexport function disableRetry(root: ParentNode) {\n  const node = root.querySelector('[data-retry]');\n  // 跨窗口（iframe）节点须用其所属窗口的构造器，当前窗口的 HTMLButtonElement 判断会为假\n  const view = node?.ownerDocument.defaultView;\n  if (!view || !(node instanceof view.HTMLButtonElement)) throw new Error('缺少重试按钮');\n  node.disabled = true;\n}\n\n// 索引读取：noUncheckedIndexedAccess 下结果含 undefined，须先分支\nexport function firstTotal(rows: readonly { totalCents: number }[]): number {\n  const first = rows[0];\n  if (first === undefined) throw new Error('缺少首行');\n  return first.totalCents;\n}\nexport function labelFor(labels: Record<string, string>, key: string): string {\n  // 先判自有属性：key 为 'toString'/'constructor' 时 labels[key] 会读到原型上的函数，?? 拦不住\n  const label = Object.hasOwn(labels, key) ? labels[key] : undefined;\n  return label ?? key;\n}\n```",
         "nonCompliantExamples": "```ts\nexport function disableRetry(root: ParentNode) {\n  root.querySelector<HTMLButtonElement>('[data-retry]')!.disabled = true;\n}\nexport function firstTotal(rows: readonly { totalCents: number }[]): number {\n  return rows[0]!.totalCents; // 空数组时运行期抛错，类型却声称必有值\n}\n```",
         "exceptionsDetail": "同一文档中受模板严格保证的不变量可以集中处理。确实无法通过控制流表达时，给断言写明保证来源，并用模板变更测试证明前提。跨窗口节点需使用相应窗口的构造器。",
         "verificationBoundary": "用 `tsc -p tsconfig.app.json --showConfig` 核对目标文件和选项。分别放入按钮、链接、空容器，只有按钮可被禁用，另外两种须报告结构错误。\n\n本仓类型门禁覆盖配置指定文件，未校验所有模板和断言前提。\n\n- **静态检查（`static`，`partial`）**：`@typescript-eslint/no-non-null-assertion` 开应用源码（rule-explorer、react-next、Vue script 段与夹具），测试块明确关掉——`tests/` 里非空断言多是夹具前提，开了只会刷屏。确有可核对前提时带理由 `eslint-disable` 登记。`as` 断言、`tsconfig` 覆盖范围查不到，正反例夹具在 `fixtures/lint/`。"
@@ -6446,7 +6446,7 @@
       "domain": "TS",
       "domainNameZh": "TypeScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -6543,7 +6543,7 @@
       "domain": "TS",
       "domainNameZh": "TypeScript",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -6639,7 +6639,7 @@
       "domain": "CMP",
       "domainNameZh": "组件与状态",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -6775,7 +6775,7 @@
       "domain": "CMP",
       "domainNameZh": "组件与状态",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -6802,7 +6802,7 @@
       "sections": {
         "specification": "1. **保持组件单一职责与清晰分层**：\n   - 将**可复用展示/基础交互组件**（聚焦视觉结构、键盘无障碍与受控事件输出）与**业务容器/编排层**（负责数据请求、状态机协调、路由与权限判断）合理分离；\n   - 单个组件不应同时承担网络请求、复杂数据格式化、多路表单校验、全局状态写回与多区块 DOM 拼装，当组件职责膨胀时按独立业务单元或纯辅助函数拆分。\n2. **坚持单向数据流输入输出契约**：\n   - 数据自上而下通过只读输入（`props` / `input()` / 构造参数）传入，变更意图自下而上通过语义化回调或显式事件（`onFilterChange`、`emit('select', id)`）交回状态所有者处理；\n   - **禁止子组件直接修改父级传入的输入值或原地篡改其嵌套对象/数组字段**，确保状态变更路径唯一且可追踪。\n   - **IME 组字口径（与 `FE-REACT-005`、`FE-VUE-001` 一致）**：父级不得逐键变换输入（如 trim/大写）再回写，变换放到失焦或提交时；确需外部同步时，组件跟踪组字状态，组字期间不回写输入框，组字结束后再同步最新外部值。\n3. **设计公共 API 时先写两个调用点**。明确输入默认值、何时触发事件、载荷是否为快照、外部更新是否回发事件、禁用时哪些动作停止。互斥模式用带判别字段的输入类型表达，不靠多个相互矛盾的开关。\n\n新增组件前优先复用既有基础组件、避免平行封装，见主条 `FE-AGT-002`，本条不重复规定。",
         "rationale": "- **隐式反向修改破坏可预测性**：子组件直接执行 `props.filters.keyword = ''` 会绕过父级状态机、校验逻辑与日志钩子，导致相邻兄弟组件或派生计算出现偶发不同步，排障时根本找不到是谁改了数据；\n- **巨石组件难以测试与演进**：把 `fetch`、防抖、错误重试、权限判断和 500 行模板全部揉进一个组件后，单元测试被迫构造整套网络与全局环境，微小 UI 调整也可能牵动核心业务回归；",
-        "compliantExamples": "```ts\nexport interface FilterBarInput {\n  readonly query: string;\n  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';\n  readonly disabled?: boolean;\n}\n\nexport interface FilterBarEvents {\n  readonly onQueryChange: (nextQuery: string) => void;\n  readonly onLevelChange: (nextLevel: FilterBarInput['activeLevel']) => void;\n  readonly onReset: () => void;\n}\n\n// 合规：基础展示组件只接收只读输入并派发清晰语义回调，不直接发请求、不原地修改入参。\n// 调用方须提供 levelGroup 容器与带 data-level 的按钮；角色与键盘模型由本组件补齐，\n// 不能只写 aria-checked 就指望标记自己成立。\nexport function bindFilterBarView(\n  elements: {\n    readonly input: HTMLInputElement;\n    readonly resetButton: HTMLButtonElement;\n    readonly levelGroup: HTMLElement;\n    readonly levelButtons: readonly HTMLButtonElement[];\n  },\n  initialInput: FilterBarInput,\n  events: FilterBarEvents\n): { readonly update: (nextInput: FilterBarInput) => void; readonly dispose: () => void } {\n  const controller = new AbortController();\n  const { signal } = controller;\n  let latest = initialInput;\n  let composing = false;\n\n  const syncInput = (): void => {\n    // 组字期间不回写：父级逐键变换（trim/大写）或外部值变化都会打断 IME 并造成光标跳动，\n    // 变换放到失焦/提交时；组字结束后由 compositionend 用最新外部值同步一次\n    if (!composing && elements.input.value !== latest.query) {\n      elements.input.value = latest.query;\n    }\n  };\n\n  const applyView = (input: FilterBarInput): void => {\n    latest = input;\n    syncInput();\n    elements.input.disabled = Boolean(input.disabled);\n    elements.resetButton.disabled = Boolean(input.disabled);\n\n    for (const btn of elements.levelButtons) {\n      const checked = btn.dataset.level === input.activeLevel;\n      btn.setAttribute('aria-checked', String(checked));\n      // roving tabindex：组内只有一个 Tab 停靠点，方向键在组内移动\n      btn.tabIndex = checked ? 0 : -1;\n      btn.disabled = Boolean(input.disabled);\n    }\n  };\n\n  // 互斥单选组用 radio 语义，不用 aria-pressed 的 toggle 语义\n  elements.levelGroup.setAttribute('role', 'radiogroup');\n  for (const btn of elements.levelButtons) btn.setAttribute('role', 'radio');\n\n  elements.input.addEventListener(\n    'compositionstart',\n    () => {\n      composing = true;\n    },\n    { signal }\n  );\n  elements.input.addEventListener(\n    'compositionend',\n    () => {\n      composing = false;\n      syncInput();\n    },\n    { signal }\n  );\n  elements.input.addEventListener(\n    'input',\n    () => {\n      events.onQueryChange(elements.input.value);\n    },\n    { signal }\n  );\n  elements.resetButton.addEventListener(\n    'click',\n    () => {\n      events.onReset();\n    },\n    { signal }\n  );\n\n  const VALID_LEVELS: ReadonlySet<string> = new Set(['ALL', '强制', '推荐', '参考']);\n  const isValidLevel = (value: string | undefined): value is FilterBarInput['activeLevel'] =>\n    value !== undefined && VALID_LEVELS.has(value);\n\n  const selectButton = (btn: HTMLButtonElement): void => {\n    if (btn.disabled) return;\n    const nextLevel = btn.dataset.level;\n    if (isValidLevel(nextLevel)) events.onLevelChange(nextLevel);\n  };\n  for (const btn of elements.levelButtons) {\n    btn.addEventListener('click', () => selectButton(btn), { signal });\n  }\n\n  // radio 键盘模型：方向键移动并选中，Home/End 跳首尾；跳过禁用项\n  elements.levelGroup.addEventListener(\n    'keydown',\n    (event) => {\n      const enabled = elements.levelButtons.filter((btn) => !btn.disabled);\n      const current = enabled.indexOf(document.activeElement as HTMLButtonElement);\n      if (current < 0 || enabled.length === 0) return;\n      let next: number;\n      if (event.key === 'ArrowRight' || event.key === 'ArrowDown')\n        next = (current + 1) % enabled.length;\n      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')\n        next = (current - 1 + enabled.length) % enabled.length;\n      else if (event.key === 'Home') next = 0;\n      else if (event.key === 'End') next = enabled.length - 1;\n      else return;\n      event.preventDefault();\n      enabled[next].focus();\n      selectButton(enabled[next]);\n    },\n    { signal }\n  );\n\n  applyView(initialInput);\n  return { update: applyView, dispose: () => controller.abort() };\n}\n```",
+        "compliantExamples": "```ts\nexport interface FilterBarInput {\n  readonly query: string;\n  readonly activeLevel: 'ALL' | '强制' | '推荐' | '参考';\n  readonly disabled?: boolean;\n}\n\nexport interface FilterBarEvents {\n  readonly onQueryChange: (nextQuery: string) => void;\n  readonly onLevelChange: (nextLevel: FilterBarInput['activeLevel']) => void;\n  readonly onReset: () => void;\n}\n\n// 合规：基础展示组件只接收只读输入并派发清晰语义回调，不直接发请求、不原地修改入参。\n// 调用方须提供 levelGroup 容器与带 data-level 的按钮；角色与键盘模型由本组件补齐，\n// 不能只写 aria-checked 就指望标记自己成立。\nexport function bindFilterBarView(\n  elements: {\n    readonly input: HTMLInputElement;\n    readonly resetButton: HTMLButtonElement;\n    readonly levelGroup: HTMLElement;\n    readonly levelButtons: readonly HTMLButtonElement[];\n  },\n  initialInput: FilterBarInput,\n  events: FilterBarEvents\n): { readonly update: (nextInput: FilterBarInput) => void; readonly dispose: () => void } {\n  const controller = new AbortController();\n  const { signal } = controller;\n  let latest = initialInput;\n  let composing = false;\n\n  const syncInput = (): void => {\n    // 组字期间不回写：父级逐键变换（trim/大写）或外部值变化都会打断 IME 并造成光标跳动，\n    // 变换放到失焦/提交时；组字结束后由 compositionend 用最新外部值同步一次\n    if (!composing && elements.input.value !== latest.query) {\n      elements.input.value = latest.query;\n    }\n  };\n\n  const applyView = (input: FilterBarInput): void => {\n    latest = input;\n    syncInput();\n    elements.input.disabled = Boolean(input.disabled);\n    elements.resetButton.disabled = Boolean(input.disabled);\n\n    for (const btn of elements.levelButtons) {\n      const checked = btn.dataset.level === input.activeLevel;\n      btn.setAttribute('aria-checked', String(checked));\n      // roving tabindex：组内只有一个 Tab 停靠点，方向键在组内移动\n      btn.tabIndex = checked ? 0 : -1;\n      btn.disabled = Boolean(input.disabled);\n    }\n  };\n\n  // 互斥单选组用 radio 语义，不用 aria-pressed 的 toggle 语义\n  elements.levelGroup.setAttribute('role', 'radiogroup');\n  for (const btn of elements.levelButtons) btn.setAttribute('role', 'radio');\n\n  elements.input.addEventListener(\n    'compositionstart',\n    () => {\n      composing = true;\n    },\n    { signal }\n  );\n  elements.input.addEventListener(\n    'compositionend',\n    () => {\n      composing = false;\n      syncInput();\n    },\n    { signal }\n  );\n  elements.input.addEventListener(\n    'input',\n    () => {\n      events.onQueryChange(elements.input.value);\n    },\n    { signal }\n  );\n  elements.resetButton.addEventListener(\n    'click',\n    () => {\n      events.onReset();\n    },\n    { signal }\n  );\n\n  const VALID_LEVELS: ReadonlySet<string> = new Set(['ALL', '强制', '推荐', '参考']);\n  const isValidLevel = (value: string | undefined): value is FilterBarInput['activeLevel'] =>\n    value !== undefined && VALID_LEVELS.has(value);\n\n  const selectButton = (btn: HTMLButtonElement): void => {\n    if (btn.disabled) return;\n    const nextLevel = btn.dataset.level;\n    if (isValidLevel(nextLevel)) events.onLevelChange(nextLevel);\n  };\n  for (const btn of elements.levelButtons) {\n    btn.addEventListener('click', () => selectButton(btn), { signal });\n  }\n\n  // radio 键盘模型：方向键移动并选中，Home/End 跳首尾；跳过禁用项\n  elements.levelGroup.addEventListener(\n    'keydown',\n    (event) => {\n      const enabled = elements.levelButtons.filter((btn) => !btn.disabled);\n      const current = enabled.indexOf(document.activeElement as HTMLButtonElement);\n      if (current < 0 || enabled.length === 0) return;\n      let next: number;\n      if (event.key === 'ArrowRight' || event.key === 'ArrowDown')\n        next = (current + 1) % enabled.length;\n      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')\n        next = (current - 1 + enabled.length) % enabled.length;\n      else if (event.key === 'Home') next = 0;\n      else if (event.key === 'End') next = enabled.length - 1;\n      else return;\n      event.preventDefault();\n      const nextButton = enabled[next];\n      if (!nextButton) return;\n      nextButton.focus();\n      selectButton(nextButton);\n    },\n    { signal }\n  );\n\n  applyView(initialInput);\n  return { update: applyView, dispose: () => controller.abort() };\n}\n```",
         "nonCompliantExamples": "```ts\nexport interface MutableFilterState {\n  query: string;\n  activeLevel: string;\n  results: unknown[];\n}\n\n// 违规一：基础筛选控件原地篡改父级传入的可变状态对象，破坏单向数据流\n// 违规二：在展示控件内直接耦合网络请求，导致组件无法复用且难以隔离测试\nexport function mountCoupledFilterBarBad(\n  inputEl: HTMLInputElement,\n  parentState: MutableFilterState\n): void {\n  inputEl.addEventListener('input', () => {\n    parentState.query = inputEl.value;\n    void fetch(`/api/rules?q=${encodeURIComponent(parentState.query)}`)\n      .then((res) => res.json())\n      .then((data) => {\n        parentState.results = data as unknown[];\n      });\n  });\n}\n```",
         "exceptionsDetail": "- 在 Vue（`defineModel()` / `v-model`）、Angular（`model()`）或 Svelte（`$bindable()`）中使用框架官方受控双向绑定语法时，变更事件与状态所有权仍受框架显式协议约束，可按框架规范正常采用；但仍不得绕过协议直接原地修改父级对象深层字段。\n- 页面级简单视图若并无跨页复用需求、代码简短清晰，无需为了形式上的分层把 40 行代码强行拆成多层透明转发组件。",
         "verificationBoundary": "并排运行旧入口和新入口。取消应各自还焦，拒绝后保留当前对象并允许恢复。\n\n- **仅人工评审（`manual-only`）**：组件职责边界与数据流清晰度属于设计层评审议题，跨框架层面须通过人工代码评审把关（Vue 单文件组件中直接改写 `props` 的静态拦截规则见第 08 章专项条款 `FE-VUE-001`）。\n- **评审重点**：核查输入对象是否标注 `readonly` 防止原地修改，以及展示组件能否在不启动后端服务的前提下通过纯入参/事件回调完成验证。"
@@ -6912,7 +6912,7 @@
       "domain": "CMP",
       "domainNameZh": "组件与状态",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -7085,7 +7085,7 @@
       "domain": "CMP",
       "domainNameZh": "组件与状态",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -7183,7 +7183,7 @@
       "domain": "CMP",
       "domainNameZh": "组件与状态",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -7291,7 +7291,7 @@
       "domain": "CMP",
       "domainNameZh": "组件与状态",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -7504,7 +7504,7 @@
       "domain": "REACT",
       "domainNameZh": "React",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -7691,7 +7691,7 @@
       "domain": "REACT",
       "domainNameZh": "React",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -7832,7 +7832,7 @@
       "domain": "REACT",
       "domainNameZh": "React",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -7946,7 +7946,7 @@
       "domain": "REACT",
       "domainNameZh": "React",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -8048,7 +8048,7 @@
       "domain": "REACT",
       "domainNameZh": "React",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -8173,7 +8173,7 @@
       "domain": "REACT",
       "domainNameZh": "React",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -8410,7 +8410,7 @@
       "domain": "VUE",
       "domainNameZh": "Vue",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -8618,7 +8618,7 @@
       "domain": "VUE",
       "domainNameZh": "Vue",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -8750,7 +8750,7 @@
       "domain": "VUE",
       "domainNameZh": "Vue",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -8870,7 +8870,7 @@
       "domain": "VUE",
       "domainNameZh": "Vue",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -8958,7 +8958,7 @@
       "domain": "VUE",
       "domainNameZh": "Vue",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9056,7 +9056,7 @@
       "domain": "ANG",
       "domainNameZh": "Angular",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9183,7 +9183,7 @@
       "domain": "ANG",
       "domainNameZh": "Angular",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9303,7 +9303,7 @@
       "domain": "ANG",
       "domainNameZh": "Angular",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9390,7 +9390,7 @@
       "domain": "ANG",
       "domainNameZh": "Angular",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9476,7 +9476,7 @@
       "domain": "ANG",
       "domainNameZh": "Angular",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9685,7 +9685,7 @@
       "domain": "SVELTE",
       "domainNameZh": "Svelte",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9813,7 +9813,7 @@
       "domain": "SVELTE",
       "domainNameZh": "Svelte",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -9916,7 +9916,7 @@
       "domain": "SVELTE",
       "domainNameZh": "Svelte",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10035,7 +10035,7 @@
       "domain": "SVELTE",
       "domainNameZh": "Svelte",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10133,7 +10133,7 @@
       "domain": "SVELTE",
       "domainNameZh": "Svelte",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10220,7 +10220,7 @@
       "domain": "SSR",
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10331,7 +10331,7 @@
       "domain": "SSR",
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10444,7 +10444,7 @@
       "domain": "SSR",
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10482,7 +10482,7 @@
       "sections": {
         "specification": "在 Nuxt 4 通用渲染页面的 `setup` 中获取首屏数据时，用 `useFetch` 或 `useAsyncData` 将结果交给水合阶段复用。不要在两端都会执行的顶层裸调 `$fetch`。请求处理器应只读取数据，返回有意义且可序列化的值。无匹配记录可返回空列表，避免用 `undefined` 代表加载成功。\n\n- **独立保留的结果要分键。** 服务端与水合端对同一目标使用相同的确定性键。需要同时保留或分别复用的详情、对比栏和分页结果，键要区分全部影响结果的公开参数，例如编号、语言和页码。`useFetch` 的自动键已满足时无需重复声明。禁止用时间戳、随机数或凭据拼键。\n- **单一列表只保留当前结果时可用固定键。** 监听每个影响结果的参数，变化后按最新值刷新。核对目标版本的内置 `watch` 是否满足刷新和取消要求，也可在统一的参数变更入口调用已有实例的 `refresh()`。只在首次加载且载荷匹配当前查询时复用缓存。确认参数变更、手动刷新和重试会执行最新查询。选用一个参数刷新入口。加载中、失败或响应乱序时都不能把旧结果当作当前结果。\n- **同键表示愿意共享状态。** `data`、`error`、`status` 等会共享。同键调用须统一处理器及影响结果的选项（如 `deep`、`transform`、`pick`、`getCachedData`、`default`）；`middleware`、`serialize` 等选项是否参与同键一致性检查随版本而异，须按所用版本文档核对，不得凭清单假定。不同的 `watch` 或 `immediate` 不能隔离数据。\n- **保留必要的公开数据。** 服务端先校验权限，再用处理器、`pick` 或 `transform` 裁剪合法响应。浏览器端 `useRequestHeaders()` 返回空对象。如果查询依赖请求头推导出的公开展示标识，可用按请求隔离的 `useState()` 传递清洗后的值。禁止下发原始请求头、Cookie 或私有令牌。\n- **区分发起写入和刷新读取。** 用户提交走已有写入服务或 `$fetch`。刷新可调用先前创建的 `refresh` 或 `execute`，不要在点击回调中临时创建依赖组件初始化上下文的组合式函数实例。",
         "rationale": "裸调 `$fetch` 没有把结果交给水合阶段，浏览器可能再请求一次。如果两次数据不同，用户会看到首屏跳动。更隐蔽的是详情 A 与 B 共享静态键却没有声明刷新条件。此时地址已经变为 B，收藏按钮还可能指向 A。",
-        "compliantExamples": "**以下两个片段使用 Nuxt 4.2.0 起的 `useAsyncData` 签名**，处理器第二个参数提供 `signal`，选项支持 `timeout`。本仓锁定 4.7.1。服务端和浏览器都要支持 `AbortSignal.timeout`，否则由请求层设置定时中止并在结束时清理。8 秒是示例选值。\n\nNuxt 4.0、4.1 项目可用单参处理器，把读取交给支持超时和取消的请求层，目标变化时取消旧请求并丢弃迟到结果。也可核对所用版本的 `useFetch` 后采用它。4.1.3 的 `useFetch` 已有自己的超时控制，同版 `useAsyncData` 只传入 `nuxtApp`。不能给第二参补默认空对象来掩盖缺失的取消和超时保障。\n\n详情按公开编号分键。键随路由变化，无需再对编号添加一份 `watch`。仅当返回编号与当前目标一致时才显示详情。\n\n```vue\n<script setup lang=\"ts\">\nimport { computed } from 'vue';\n\nconst route = useRoute();\nconst ruleId = computed(() => {\n  const id = route.params.id;\n  return typeof id === 'string' && /^FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3}$/.test(id) ? id : '';\n});\n\nconst {\n  data: rule,\n  status,\n  error,\n  refresh\n} = await useAsyncData(\n  () => `rule-detail-${ruleId.value}`,\n  async (_app, { signal }) => {\n    const id = ruleId.value;\n    if (!id) throw new Error('编号无效');\n    const raw: unknown = await $fetch(`/api/rules/${id}`, { signal, retry: 0 });\n    if (\n      typeof raw !== 'object' ||\n      raw === null ||\n      Array.isArray(raw) ||\n      !('id' in raw) ||\n      raw.id !== id ||\n      !('title' in raw) ||\n      typeof raw.title !== 'string' ||\n      !raw.title.trim() ||\n      !('summary' in raw) ||\n      typeof raw.summary !== 'string'\n    ) {\n      throw new Error('详情与目标不匹配或字段无效');\n    }\n    return { id, title: raw.title, summary: raw.summary };\n  },\n  { timeout: 8_000 }\n);\n</script>\n\n<template>\n  <article>\n    <p v-if=\"!ruleId\" role=\"alert\">编号无效，请返回规则目录。</p>\n    <p v-else-if=\"status === 'pending'\" role=\"status\">正在加载规则…</p>\n    <p v-else-if=\"error || !rule || rule.id !== ruleId\" role=\"alert\">详情加载失败，请重试。</p>\n    <template v-else>\n      <h1>{{ rule.id }} · {{ rule.title }}</h1>\n      <p>{{ rule.summary }}</p>\n    </template>\n    <button v-if=\"ruleId\" type=\"button\" :disabled=\"status === 'pending'\" @click=\"refresh()\">\n      {{ error ? '重试' : '刷新' }}\n    </button>\n  </article>\n</template>\n```\n\n若该页还支持收藏，在点击回调中调用项目已有的写入方法，由其通过 `$fetch` 发送请求，并按 `FE-API-002` 区分业务成功、失败和结果未知。详情的刷新只承担读取，不能重放写操作。\n\n下例只保留一份当前列表，继续使用 Nuxt 4.2.0 起的 API。4.2.0 默认允许监听刷新读到同键的预渲染载荷，可能直接返回旧结果和 success。4.7.1 默认在水合之外只为首次加载读取静态载荷。示例显式约束两个版本都只复用匹配参数的首次载荷，并保留 SSR 水合复用。`page` 和 `filter` 是响应式引用，`readPage` 是会传递取消信号并校验响应的项目读取函数（以下为节选，`page`/`filter`/`readPage`/`watch`/`computed` 的声明与导入省略，不可独立编译）。`refresh()` 返回的 Promise 拒绝时由实例的 `error`/`status` 状态呈现，调用方不得再叠加未处理的拒绝；需要感知失败时读 `error` 状态而非 catch 后吞掉。每次读取都取当时的值。用一个 Vue 监听器在参数变化时调用已有实例的 `refresh()`，新读取可取消进行中的旧读取。用户主动刷新和失败重试也调用该方法。`visiblePage` 只向视图提供与当前查询相符的成功结果。\n\n```ts\ntype CatalogPage = Awaited<ReturnType<typeof readPage>>;\n\nconst { data, status, error, refresh } = await useAsyncData(\n  'catalog:current',\n  (_app, { signal }) => readPage(page.value, filter.value, signal),\n  {\n    timeout: 8_000,\n    dedupe: 'cancel',\n    getCachedData(key, nuxtApp, { cause }): CatalogPage | undefined {\n      if (cause !== 'initial') return undefined;\n      const entries = nuxtApp.isHydrating ? nuxtApp.payload.data : nuxtApp.static.data;\n      // 这里复用本应用已校验并序列化的 readPage 结果；复用载荷必须已通过契约校验（FE-API-001），\n      // 未校验的外部载荷须在此复验结构后再返回，不能只核对 page/filter 就复用。\n      const cached = entries[key] as CatalogPage | undefined;\n      if (cached?.page === page.value && cached.filter === filter.value) return cached;\n      return undefined;\n    }\n  }\n);\nwatch([page, filter], () => refresh());\n\nconst visiblePage = computed(() => {\n  const result = data.value;\n  return status.value === 'success' &&\n    result &&\n    result.page === page.value &&\n    result.filter === filter.value\n    ? result\n    : null;\n});\n```",
+        "compliantExamples": "**以下两个片段使用 Nuxt 4.2.0 起的 `useAsyncData` 签名**，处理器第二个参数提供 `signal`，选项支持 `timeout`。本仓锁定 4.7.1。服务端和浏览器都要支持 `AbortSignal.timeout`，否则由请求层设置定时中止并在结束时清理。8 秒是示例选值。\n\nNuxt 4.0、4.1 项目可用单参处理器，把读取交给支持超时和取消的请求层，目标变化时取消旧请求并丢弃迟到结果。也可核对所用版本的 `useFetch` 后采用它。4.1.3 的 `useFetch` 已有自己的超时控制，同版 `useAsyncData` 只传入 `nuxtApp`。不能给第二参补默认空对象来掩盖缺失的取消和超时保障。\n\n详情按公开编号分键。键随路由变化，无需再对编号添加一份 `watch`。仅当返回编号与当前目标一致时才显示详情。\n\n```vue\n<script setup lang=\"ts\">\nimport { computed } from 'vue';\n\nconst route = useRoute();\nconst ruleId = computed(() => {\n  const id = route.params.id;\n  return typeof id === 'string' && /^FE-[A-Z][A-Z0-9]{1,11}-[0-9]{3}$/.test(id) ? id : '';\n});\n\nconst {\n  data: rule,\n  status,\n  error,\n  refresh\n} = await useAsyncData(\n  () => `rule-detail-${ruleId.value}`,\n  async (_app, { signal }) => {\n    const id = ruleId.value;\n    if (!id) throw new Error('编号无效');\n    const raw: unknown = await $fetch(`/api/rules/${id}`, { signal, retry: 0 });\n    if (\n      typeof raw !== 'object' ||\n      raw === null ||\n      Array.isArray(raw) ||\n      !('id' in raw) ||\n      raw.id !== id ||\n      !('title' in raw) ||\n      typeof raw.title !== 'string' ||\n      !raw.title.trim() ||\n      !('summary' in raw) ||\n      typeof raw.summary !== 'string'\n    ) {\n      throw new Error('详情与目标不匹配或字段无效');\n    }\n    return { id, title: raw.title, summary: raw.summary };\n  },\n  { timeout: 8_000 }\n);\n</script>\n\n<template>\n  <article>\n    <p v-if=\"!ruleId\" role=\"alert\">编号无效，请返回规则目录。</p>\n    <p v-else-if=\"status === 'pending'\" role=\"status\">正在加载规则…</p>\n    <p v-else-if=\"error || !rule || rule.id !== ruleId\" role=\"alert\">详情加载失败，请重试。</p>\n    <template v-else>\n      <h1>{{ rule.id }} · {{ rule.title }}</h1>\n      <p>{{ rule.summary }}</p>\n    </template>\n    <button v-if=\"ruleId\" type=\"button\" :disabled=\"status === 'pending'\" @click=\"refresh()\">\n      {{ error ? '重试' : '刷新' }}\n    </button>\n  </article>\n</template>\n```\n\n若该页还支持收藏，在点击回调中调用项目已有的写入方法，由其通过 `$fetch` 发送请求，并按 `FE-API-002` 区分业务成功、失败和结果未知。详情的刷新只承担读取，不能重放写操作。\n\n下例只保留一份当前列表，继续使用 Nuxt 4.2.0 起的 API。4.2.0 默认允许监听刷新读到同键的预渲染载荷，可能直接返回旧结果和 success。4.7.1 默认在水合之外只为首次加载读取静态载荷。示例显式约束两个版本都只复用匹配参数的首次载荷，并保留 SSR 水合复用。`page` 和 `filter` 是响应式引用，`readPage` 是会传递取消信号并校验响应的项目读取函数（以下为节选，`page`/`filter`/`readPage`/`watch`/`computed` 的声明与导入省略，不可独立编译）。Nuxt 4.7.1 会在 `useAsyncData` 的执行链中捕获读取或转换失败，把错误写入实例的 `error` 并将 `status` 设为 `error`；`refresh()` 返回的 Promise 随后正常兑现。需要感知失败时读 `error` 状态，而不是给这个 Promise 再套一层拒绝处理。每次读取都取当时的值。用一个 Vue 监听器在参数变化时调用已有实例的 `refresh()`，新读取可取消进行中的旧读取。用户主动刷新和失败重试也调用该方法。`visiblePage` 只向视图提供与当前查询相符的成功结果。\n\n```ts\ntype CatalogPage = Awaited<ReturnType<typeof readPage>>;\n\nconst { data, status, error, refresh } = await useAsyncData(\n  'catalog:current',\n  (_app, { signal }) => readPage(page.value, filter.value, signal),\n  {\n    timeout: 8_000,\n    dedupe: 'cancel',\n    getCachedData(key, nuxtApp, { cause }): CatalogPage | undefined {\n      if (cause !== 'initial') return undefined;\n      const entries = nuxtApp.isHydrating ? nuxtApp.payload.data : nuxtApp.static.data;\n      // 这里复用本应用已校验并序列化的 readPage 结果；复用载荷必须已通过契约校验（FE-API-001），\n      // 未校验的外部载荷须在此复验结构后再返回，不能只核对 page/filter 就复用。\n      const cached = entries[key] as CatalogPage | undefined;\n      if (cached?.page === page.value && cached.filter === filter.value) return cached;\n      return undefined;\n    }\n  }\n);\nwatch([page, filter], () => refresh());\n\nconst visiblePage = computed(() => {\n  const result = data.value;\n  return status.value === 'success' &&\n    result &&\n    result.page === page.value &&\n    result.filter === filter.value\n    ? result\n    : null;\n});\n```",
         "nonCompliantExamples": "```vue\n<script setup lang=\"ts\">\nimport { ref } from 'vue';\n\nconst route = useRoute();\n\n// 违规一：通用渲染 setup 顶层裸调 $fetch，服务端执行一次、浏览器水合再重发一次（Double Fetching）\nconst rule = await $fetch<{ id: string; title: string }>(`/api/rules/${String(route.params.id)}`);\n\n// 违规二：同一组件复用时，既不变键也不监听或刷新。路由切到 B 后仍可能显示 A 的关联项。\nconst { data: related } = await useAsyncData('related-rules', () =>\n  $fetch(`/api/rules/${String(route.params.id)}/related`)\n);\n\nconst submitting = ref(false);\n\n// 违规三：在客户端点击事件中误调用组合式函数 useFetch，而非直接使用 $fetch\nasync function handleSubmitBad(): Promise<void> {\n  submitting.value = true;\n  await useFetch(`/api/rules/${rule.id}/bookmark`, { method: 'POST' });\n  submitting.value = false;\n}\n</script>\n\n<template>\n  <section>\n    <h1>{{ rule.title }}</h1>\n    <p>{{ related }}</p>\n    <button type=\"button\" :disabled=\"submitting\" @click=\"handleSubmitBad\">收藏</button>\n  </section>\n</template>\n```\n\n两个对比栏需要独立保留结果，却用同一键读取同一份可变选择。右栏切到 B 并刷新时，左栏原本显示的 A 也被 B 覆盖。即使处理器一致也会出错。应当让两栏分别按各自目标分键。\n\n```ts\nconst left = await useAsyncData('compare', readSelected);\nconst right = await useAsyncData('compare', readSelected);\nselectedId.value = 'B';\nawait right.refresh();\n// left.data 和 right.data 共享状态，不能继续独立显示 A、B。\n```",
         "exceptionsDetail": "- **客户端事件与纯服务端 Nitro 路由使用 `$fetch`**：点击提交、搜索防抖按钮触发或 `server/api/` 内服务间调用属于 `$fetch` 的标准适用场景，不受“必须使用 `useFetch`”约束。\n- **非首屏次要客户端数据**：明确不需要出现在首屏 SSR HTML 中的内容，可使用 `useFetch(..., { server: false, lazy: true })` 延迟到客户端加载，以缩短服务端 TTFB。\n- **纯 SPA 模式（`ssr: false`）**：关闭 SSR 后不涉及首屏 Payload 复用。使用共享状态时仍须区分独立目标和单一当前结果。固定键配合监听刷新可用于单列表。若运行环境提供缓存，仍须按当前查询限制首次复用，并确保后续刷新执行读取。",
         "verificationBoundary": "- `tests/unit/doc-examples.test.ts` 提取详情处理器，复现单参调用失败与双参信号转交，核对版本说明和键策略，并实际运行固定键正例的缓存回调。旧版行为按对应源码复现。\n- `scripts/verify-examples.mjs` 在 Vue 3.5.47 与 Nuxt 4.7.1 样板实测 `useFetch` 首屏水合零重复请求、请求头视角一致，以及响应头和读体超时后的重试。样板未覆盖所有业务键组合。\n- 下游应并排打开独立目标，刷新其中一个，确认另一个未被覆盖。单一列表分别改页码和筛选条件，再让旧响应迟到，确认只显示当前结果。结合网络请求计数排查封装内的重复读取。"
@@ -10678,7 +10678,7 @@
       "domain": "SSR",
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10818,7 +10818,7 @@
       "domain": "SSR",
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -10952,7 +10952,7 @@
       "domain": "SSR",
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -11058,7 +11058,7 @@
       "domain": "SSR",
       "domainNameZh": "服务端渲染与元框架",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -11293,7 +11293,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -11497,7 +11497,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -11525,7 +11525,7 @@
       "sections": {
         "specification": "1. **非幂等写操作必须具备同步防重入保护**：\n   - 对于创建订单、扣款支付、审批提交、发券、发表评论等非幂等写操作，必须在异步提交处理器**首个 `await` 之前**同步检查并置位逻辑层在途锁（如 `inFlight`），确保快速双击、连按 `Enter`/`Space` 或程序化重入不会在视图尚未重绘前发出多次并发请求；\n   - 界面层同步反馈提交中忙碌态（禁用触发按钮或设置 `aria-busy=\"true\"`），并在 `try ... finally` 中确保成功、拒绝、不确定结果、超时或取消后可靠解锁；\n   - **严禁仅因前端传了 `Idempotency-Key` 请求头就推断服务端已具备幂等能力**：只有当接口契约明确声明服务端已实现幂等存储校验（同键同载荷复用、同键异载荷拒绝）时，才允许对同一提交意图复用该键执行受控重试；修改业务载荷或开启新提交意图必须生成新键。\n2. **明确区分响应头超时、响应体读取超时与整次请求截止时间**：\n   - 由于 WHATWG Fetch 标准不提供默认应用层超时，常规 JSON 读/写接口必须通过 `AbortController` + 定时器（或兼容基线内的 `AbortSignal.timeout` 组合）设置显式超时上限；\n   - **禁止在 `fetch()` 返回响应头后立即提前解除超时定时器而放任 `response.text()` / `response.json()` 无限期挂起**：对常规短 JSON 接口应使用**覆盖整次请求与响应体读取**的总截止时间（或分别设置响应头超时与响应体读取超时），并在响应体读取完成后于 `finally` 统一清理定时器与外部 `AbortSignal` 监听；\n   - **保留调用方 `AbortSignal` 语义**：当外部 `signal` 中止时，必须原样保留 `signal.reason` 并明确归类为调用方取消，不得与超时、传输中断或业务拒绝混淆。\n3. **严格区分“契约确认成功”“确定性业务拒绝”与“提交结果未确认”**：\n   - **成功判定必须绑定具体接口契约**：不得机械把所有 `2xx`（例如契约要求 `201 Created` + 订单回执却返回 `204 No Content` 或畸形 JSON）直接当作业务已确认成功；\n   - **确定性拒绝**必须有契约保证未产生副作用，且状态码与回执一致。不能仅凭一组 `4xx` 推断未执行。示例仅接受 `422` 和完整库存不足回执作为明确拒绝。\n   - **结果未确认**包括矛盾回执（如 `201` 配 `accepted: false`）、未约定状态或结构、`5xx`、断连及超时。必须引导用户先核实订单记录，严禁盲重试。\n   - **取消等待不撤销业务写入**。调用前信号已中止则不发请求。调用传输层后停止等待，服务端可能已写入，必须保留原始 `reason` 并提示结果未确认。\n\n**区分按钮解锁和业务可重发。** 订单超时后允许回到可操作界面，但结果不明时先提供按业务流水查询的入口。若查询仍在处理，保留原意图与核对入口。只有服务端明确支持同一意图幂等重放时才按契约复用原键和原载荷。用户改了商品或数量后要重新确认。",
         "rationale": "- **把 `503` 或断连误报为“确定未提交”导致双重下单**：反代或网关在应用节点落库扣款后发生上游断开，浏览器收到 `503` 或网络错误；若前端将其归类为 `rejected` 并提示“提交失败，请重试”，用户再次点击将直接产生两笔订单或双重扣款；\n- **仅在 `fetch()` 阶段计时导致响应体慢读永久卡死**：服务端快速吐出 HTTP 200 响应头后响应体流卡住，若 `clearTimeout` 在 `await fetch()` 结束时就执行，应用将永远卡在 `await response.text()` 与忙碌态，迫使用户刷新重提；\n- **仅凭携带幂等键请求头就放行重试**：若后端接口并未真正持久化并比对 `Idempotency-Key`，前端盲目把“带了头”当作“已幂等”，重发请求同样会造成重复写入。",
-        "compliantExamples": "本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: \"OUT_OF_STOCK\", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。`timeoutMs`/`intentTtlMs` 传 `NaN`、`Infinity` 或非正数时构造即抛 `RangeError`，不让非法数值把过期判断和超时一起废掉。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。\n\n```ts\nexport type TimeoutStage = 'headers' | 'body';\n\nexport class TimeoutError extends Error {\n  public readonly timeoutMs: number;\n  public readonly stage: TimeoutStage;\n\n  public constructor(timeoutMs: number, stage: TimeoutStage) {\n    super(\n      stage === 'headers'\n        ? `请求等待响应头超过 ${timeoutMs}ms 未返回`\n        : `读取响应体超过 ${timeoutMs}ms 未完成`\n    );\n    this.name = 'TimeoutError';\n    this.timeoutMs = timeoutMs;\n    this.stage = stage;\n  }\n}\n\nexport type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;\n\nfunction isRecord(value: unknown): value is Record<string, unknown> {\n  return typeof value === 'object' && value !== null && !Array.isArray(value);\n}\n\n/**\n * 覆盖“等待响应头 + 读取完整响应体”的总超时封装：\n * - 完整保留外部 AbortSignal 的 aborted/reason 语义；\n * - 仅在响应体读取结束后于 finally 释放定时器与事件监听，防止响应体慢读逃逸超时保护。\n */\nexport async function fetchAndReadTextWithTimeout(\n  url: string,\n  init: RequestInit,\n  timeoutMs: number,\n  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args),\n  acceptHeaders?: (response: Response) => boolean\n): Promise<{\n  readonly response: Response;\n  readonly rawText: string;\n  readonly headersRejected: boolean;\n}> {\n  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {\n    throw new RangeError('timeoutMs 须为正的有限毫秒数');\n  }\n  const controller = new AbortController();\n  const externalSignal = init.signal;\n  let stage: TimeoutStage = 'headers';\n\n  if (externalSignal?.aborted) throw externalSignal.reason;\n  let stop!: (reason: unknown) => void;\n  const stopped = new Promise<never>((_resolve, reject) => {\n    stop = (reason) => {\n      reject(reason);\n      controller.abort(reason);\n    };\n  });\n  const onExternalAbort = (): void => stop(externalSignal?.reason);\n  externalSignal?.addEventListener('abort', onExternalAbort, { once: true });\n  const timerId = setTimeout(() => stop(new TimeoutError(timeoutMs, stage)), timeoutMs);\n\n  try {\n    const response = await Promise.race([\n      fetchImpl(url, { ...init, signal: controller.signal }),\n      stopped\n    ]);\n    // 媒体类型等响应头契约在读体前核对（协同 FE-API-001），不合约定不读体\n    if (acceptHeaders && !acceptHeaders(response)) {\n      response.body?.cancel().catch(() => undefined);\n      return { response, rawText: '', headersRejected: true };\n    }\n    stage = 'body';\n    const rawText = await Promise.race([response.text(), stopped]);\n    return { response, rawText, headersRejected: false };\n  } finally {\n    clearTimeout(timerId);\n    externalSignal?.removeEventListener('abort', onExternalAbort);\n  }\n}\n\nexport type OrderSubmissionResult =\n  | { readonly status: 'submitted'; readonly orderId: string; readonly message: string }\n  | { readonly status: 'intent-conflict'; readonly message: string }\n  | { readonly status: 'duplicate-blocked'; readonly message: string }\n  | {\n      readonly status: 'rejected';\n      readonly kind: 'business-rejected';\n      readonly httpStatus: number;\n      readonly code?: string;\n      readonly message: string;\n    }\n  | {\n      readonly status: 'outcome-uncertain';\n      readonly reason: 'timeout' | 'network' | 'server-http' | 'unexpected-response';\n      readonly stage?: TimeoutStage;\n      readonly httpStatus?: number;\n      readonly safeToRetryWithSameKey: boolean;\n      readonly message: string;\n    }\n  | {\n      readonly status: 'outcome-uncertain';\n      readonly cause: 'caller-abort';\n      readonly reason: unknown;\n      // 与其他未确认分支同一口径：仅服务端真幂等且同键同载荷时才为 true，不因取消而硬编码 false\n      readonly safeToRetryWithSameKey: boolean;\n      readonly message: string;\n    }\n  | { readonly status: 'request-error'; readonly message: string }\n  | { readonly status: 'aborted'; readonly reason: unknown; readonly message: string };\n\nexport interface OrderSubmitOptions {\n  readonly timeoutMs?: number;\n  readonly fetchImpl?: FetchLike;\n  /** 仅当服务端明确契约化实现了真幂等存储校验时才可设为 true，绝不能仅凭请求头存在推断 */\n  readonly serverIdempotencyGuaranteed?: boolean;\n  /** 意图登记保留期，须不超过服务端幂等承诺有效期；过期即清理，只存载荷摘要不存正文 */\n  readonly intentTtlMs?: number;\n}\n\nexport interface OrderSubmitCallOptions {\n  readonly idempotencyKey?: string;\n  readonly signal?: AbortSignal;\n}\n\nexport function createOrderSubmitter(\n  submitUrl: string,\n  options: OrderSubmitOptions = {}\n): {\n  readonly isInFlight: () => boolean;\n  readonly submit: (\n    payload: Record<string, unknown>,\n    callOptions?: OrderSubmitCallOptions\n  ) => Promise<OrderSubmissionResult>;\n} {\n  const timeoutMs = options.timeoutMs ?? 10_000;\n  // NaN/Infinity/非正数必须当场报错：NaN 的 TTL 会让 expiresAt 变成 NaN，\n  // 过期判断永远为假，墓碑既不过期也不阻断；NaN 超时会被 setTimeout 当 0 立即触发\n  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {\n    throw new RangeError('timeoutMs 须为正的有限毫秒数');\n  }\n  const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));\n  const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;\n  const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;\n  if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {\n    throw new RangeError('intentTtlMs 须为正的有限毫秒数');\n  }\n  const intents = new Map<\n    string,\n    { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }\n  >();\n  const digestOf = (body: string): string => {\n    // 示例用长度+FNV 摘要避免长期保留请求正文；生产环境应换为抗碰撞摘要（如 SHA-256）\n    let hash = 0x811c9dc5;\n    for (let i = 0; i < body.length; i += 1) {\n      hash ^= body.charCodeAt(i);\n      hash = Math.imul(hash, 0x01000193);\n    }\n    return `${body.length}:${(hash >>> 0).toString(16)}`;\n  };\n  // 意图记录随提交器（表单）生命周期保留：过期不删除，留作墓碑阻断同键复用\n  let inFlight = false;\n\n  return {\n    isInFlight: () => inFlight,\n\n    async submit(payload, callOptions = {}): Promise<OrderSubmissionResult> {\n      // 合规一：首个 await 之前同步加锁，拦截快速双击、连按 Enter 与程序化重入\n      if (inFlight) {\n        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' };\n      }\n\n      inFlight = true; // 序列化之前就置位，payload 的 toJSON 重入也绕不过防重\n      const externalSignal = callOptions.signal;\n      if (externalSignal?.aborted) {\n        inFlight = false;\n        return {\n          status: 'aborted',\n          reason: externalSignal.reason,\n          message: '提交已在发起前取消'\n        };\n      }\n\n      const trimmedKey = callOptions.idempotencyKey?.trim() ?? '';\n\n      // 分阶段（协同 FE-API-001）：序列化与请求头构造在发出请求之前完成，\n      // 其抛错（循环引用、BigInt、非法头值）是 request-error，请求未发出，绝不能判为 network 未确认\n      let body: string;\n      const headers: Record<string, string> = { 'Content-Type': 'application/json' };\n      try {\n        body = JSON.stringify(payload);\n        if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;\n        new Request(submitUrl, { method: 'POST', headers, body }); // URL 与头一并预检：非法 URL 在此抛错归 request-error，不进网络 catch（Node 须传绝对 URL）\n      } catch {\n        inFlight = false;\n        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };\n      }\n\n      const now = Date.now();\n      let intentExpiresAt = 0;\n      if (trimmedKey.length > 0) {\n        const existing = intents.get(trimmedKey);\n        if (existing && existing.digest !== digestOf(body)) {\n          inFlight = false;\n          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };\n        }\n        if (existing && existing.expiresAt <= now) {\n          // 服务端幂等承诺可能已过期：同键再发会被当新意图重复落库，必须先对账再换新键\n          inFlight = false;\n          return {\n            status: 'intent-conflict',\n            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'\n          };\n        }\n        if (!existing) {\n          // 过期时间以首次登记为准，重试不顺延——本地保留期不能靠重试无限续命\n          intents.set(trimmedKey, {\n            digest: digestOf(body),\n            firstSeenAt: now,\n            expiresAt: now + intentTtlMs\n          });\n        }\n        intentExpiresAt = intents.get(trimmedKey)!.expiresAt;\n      }\n      const safeToRetryWithSameKey =\n        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > now;\n      try {\n        const { response, rawText, headersRejected } = await fetchAndReadTextWithTimeout(\n          submitUrl,\n          {\n            method: 'POST',\n            headers,\n            body,\n            redirect: 'error', // 示例契约：写接口不跟随重定向；通用项目按接口契约决定，勿照抄为通则\n            signal: externalSignal\n          },\n          timeoutMs,\n          fetchImpl,\n          (res) => {\n            // 非约定回执状态（5xx、其他 4xx/2xx）不读响应体：先读体再分类会让\n            // 500 的慢读/挂起响应体把结果误报成超时或断连。约定状态在读体前核媒体类型（协同 FE-API-001）\n            if (res.status !== 201 && res.status !== 422) return false;\n            const mediaType = (res.headers.get('content-type') ?? '')\n              .split(';', 1)[0]\n              ?.trim()\n              .toLowerCase();\n            return mediaType === 'application/json' || mediaType?.endsWith('+json') === true;\n          }\n        );\n\n        // 合规二：5xx（含 503）及未约定非成功状态绝不归类为“确定未执行”\n        if (response.status >= 500) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'server-http',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: safeToRetryWithSameKey\n              ? `服务端暂不可用（HTTP ${response.status}），结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`\n              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交`\n          };\n        }\n\n        // 合规三：状态码和回执必须成对核验；204 或其他非预期状态不能盲目视作确认创建\n        if (response.status !== 201 && response.status !== 422) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`\n          };\n        }\n\n        if (headersRejected) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'\n          };\n        }\n\n        if (rawText.trim().length === 0) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`\n          };\n        }\n\n        let parsed: unknown;\n        try {\n          parsed = JSON.parse(rawText) as unknown;\n        } catch {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实'\n          };\n        }\n\n        if (\n          response.status === 422 &&\n          isRecord(parsed) &&\n          Object.keys(parsed).length === 3 &&\n          parsed.accepted === false &&\n          parsed.code === 'OUT_OF_STOCK' &&\n          typeof parsed.message === 'string' &&\n          parsed.message.trim().length > 0\n        ) {\n          return {\n            status: 'rejected',\n            kind: 'business-rejected',\n            httpStatus: response.status,\n            code: parsed.code,\n            message: parsed.message\n          };\n        }\n\n        if (\n          response.status === 201 &&\n          isRecord(parsed) &&\n          Object.keys(parsed).length === 2 &&\n          parsed.accepted === true &&\n          typeof parsed.orderId === 'string' &&\n          parsed.orderId.trim().length > 0\n        ) {\n          return {\n            status: 'submitted',\n            orderId: parsed.orderId,\n            message: `订单 ${parsed.orderId} 提交成功`\n          };\n        }\n\n        return {\n          status: 'outcome-uncertain',\n          reason: 'unexpected-response',\n          httpStatus: response.status,\n          safeToRetryWithSameKey,\n          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'\n        };\n      } catch (error: unknown) {\n        // 合规四：优先区分调用方主动取消并原样保留 reason\n        if (externalSignal?.aborted) {\n          return {\n            status: 'outcome-uncertain',\n            cause: 'caller-abort',\n            reason: externalSignal.reason,\n            safeToRetryWithSameKey,\n            message: safeToRetryWithSameKey\n              ? '已停止等待，订单提交结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'\n              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'\n          };\n        }\n        if (error instanceof TimeoutError) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'timeout',\n            stage: error.stage,\n            safeToRetryWithSameKey,\n            message: safeToRetryWithSameKey\n              ? `${error.message}，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`\n              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单`\n          };\n        }\n        // 连接断开/传输故障同样属于结果未确认，严禁归类为确定已拒绝\n        return {\n          status: 'outcome-uncertain',\n          reason: 'network',\n          safeToRetryWithSameKey,\n          message: safeToRetryWithSameKey\n            ? '网络连接中断，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'\n            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交'\n        };\n      } finally {\n        // 合规五：任何路径结束均可靠解锁，确保后续合法新意图可继续提交\n        inFlight = false;\n      }\n    }\n  };\n}\n```",
+        "compliantExamples": "本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: \"OUT_OF_STOCK\", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。`timeoutMs`/`intentTtlMs` 传 `NaN`、`Infinity` 或非正数时构造即抛 `RangeError`，不让非法数值把过期判断和超时一起废掉。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。\n\n```ts\nexport type TimeoutStage = 'headers' | 'body';\n\nexport class TimeoutError extends Error {\n  public readonly timeoutMs: number;\n  public readonly stage: TimeoutStage;\n\n  public constructor(timeoutMs: number, stage: TimeoutStage) {\n    super(\n      stage === 'headers'\n        ? `请求等待响应头超过 ${timeoutMs}ms 未返回`\n        : `读取响应体超过 ${timeoutMs}ms 未完成`\n    );\n    this.name = 'TimeoutError';\n    this.timeoutMs = timeoutMs;\n    this.stage = stage;\n  }\n}\n\nexport type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;\n\nfunction isRecord(value: unknown): value is Record<string, unknown> {\n  return typeof value === 'object' && value !== null && !Array.isArray(value);\n}\n\n/**\n * 覆盖“等待响应头 + 读取完整响应体”的总超时封装：\n * - 完整保留外部 AbortSignal 的 aborted/reason 语义；\n * - 仅在响应体读取结束后于 finally 释放定时器与事件监听，防止响应体慢读逃逸超时保护。\n */\nexport async function fetchAndReadTextWithTimeout(\n  url: string,\n  init: RequestInit,\n  timeoutMs: number,\n  fetchImpl: FetchLike = (...args) => globalThis.fetch(...args),\n  acceptHeaders?: (response: Response) => boolean\n): Promise<{\n  readonly response: Response;\n  readonly rawText: string;\n  readonly headersRejected: boolean;\n}> {\n  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {\n    throw new RangeError('timeoutMs 须为正的有限毫秒数');\n  }\n  const controller = new AbortController();\n  const externalSignal = init.signal;\n  let stage: TimeoutStage = 'headers';\n\n  if (externalSignal?.aborted) throw externalSignal.reason;\n  let stop!: (reason: unknown) => void;\n  const stopped = new Promise<never>((_resolve, reject) => {\n    stop = (reason) => {\n      reject(reason);\n      controller.abort(reason);\n    };\n  });\n  const onExternalAbort = (): void => stop(externalSignal?.reason);\n  externalSignal?.addEventListener('abort', onExternalAbort, { once: true });\n  const timerId = setTimeout(() => stop(new TimeoutError(timeoutMs, stage)), timeoutMs);\n\n  try {\n    const response = await Promise.race([\n      fetchImpl(url, { ...init, signal: controller.signal }),\n      stopped\n    ]);\n    // 媒体类型等响应头契约在读体前核对（协同 FE-API-001），不合约定不读体\n    if (acceptHeaders && !acceptHeaders(response)) {\n      response.body?.cancel().catch(() => undefined);\n      return { response, rawText: '', headersRejected: true };\n    }\n    stage = 'body';\n    const rawText = await Promise.race([response.text(), stopped]);\n    return { response, rawText, headersRejected: false };\n  } finally {\n    clearTimeout(timerId);\n    externalSignal?.removeEventListener('abort', onExternalAbort);\n  }\n}\n\nexport type OrderSubmissionResult =\n  | { readonly status: 'submitted'; readonly orderId: string; readonly message: string }\n  | { readonly status: 'intent-conflict'; readonly message: string }\n  | { readonly status: 'duplicate-blocked'; readonly message: string }\n  | {\n      readonly status: 'rejected';\n      readonly kind: 'business-rejected';\n      readonly httpStatus: number;\n      readonly code?: string;\n      readonly message: string;\n    }\n  | {\n      readonly status: 'outcome-uncertain';\n      readonly reason: 'timeout' | 'network' | 'server-http' | 'unexpected-response';\n      readonly stage?: TimeoutStage;\n      readonly httpStatus?: number;\n      readonly safeToRetryWithSameKey: boolean;\n      readonly message: string;\n    }\n  | {\n      readonly status: 'outcome-uncertain';\n      readonly cause: 'caller-abort';\n      readonly reason: unknown;\n      // 与其他未确认分支同一口径：仅服务端真幂等且同键同载荷时才为 true，不因取消而硬编码 false\n      readonly safeToRetryWithSameKey: boolean;\n      readonly message: string;\n    }\n  | { readonly status: 'request-error'; readonly message: string }\n  | { readonly status: 'aborted'; readonly reason: unknown; readonly message: string };\n\nexport interface OrderSubmitOptions {\n  readonly timeoutMs?: number;\n  readonly fetchImpl?: FetchLike;\n  /** 仅当服务端明确契约化实现了真幂等存储校验时才可设为 true，绝不能仅凭请求头存在推断 */\n  readonly serverIdempotencyGuaranteed?: boolean;\n  /** 意图重试有效期从首次登记起算，须不超过服务端幂等承诺有效期；过期记录在提交器（表单）生命周期内作为墓碑保留并阻断同键复用，须先核实后使用新键；只存载荷摘要不存正文 */\n  readonly intentTtlMs?: number;\n}\n\nexport interface OrderSubmitCallOptions {\n  readonly idempotencyKey?: string;\n  readonly signal?: AbortSignal;\n}\n\nexport function createOrderSubmitter(\n  submitUrl: string,\n  options: OrderSubmitOptions = {}\n): {\n  readonly isInFlight: () => boolean;\n  readonly submit: (\n    payload: Record<string, unknown>,\n    callOptions?: OrderSubmitCallOptions\n  ) => Promise<OrderSubmissionResult>;\n} {\n  const timeoutMs = options.timeoutMs ?? 10_000;\n  // NaN/Infinity/非正数必须当场报错：NaN 的 TTL 会让 expiresAt 变成 NaN，\n  // 过期判断永远为假，墓碑既不过期也不阻断；NaN 超时会被 setTimeout 当 0 立即触发\n  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {\n    throw new RangeError('timeoutMs 须为正的有限毫秒数');\n  }\n  const fetchImpl = options.fetchImpl ?? ((...args) => globalThis.fetch(...args));\n  const serverIdempotencyGuaranteed = options.serverIdempotencyGuaranteed === true;\n  const intentTtlMs = options.intentTtlMs ?? 10 * 60_000;\n  if (!Number.isFinite(intentTtlMs) || intentTtlMs <= 0) {\n    throw new RangeError('intentTtlMs 须为正的有限毫秒数');\n  }\n  const intents = new Map<\n    string,\n    { readonly digest: string; readonly firstSeenAt: number; readonly expiresAt: number }\n  >();\n  const digestOf = (body: string): string => {\n    // 示例用长度+FNV 摘要避免长期保留请求正文；生产环境应换为抗碰撞摘要（如 SHA-256）\n    let hash = 0x811c9dc5;\n    for (let i = 0; i < body.length; i += 1) {\n      hash ^= body.charCodeAt(i);\n      hash = Math.imul(hash, 0x01000193);\n    }\n    return `${body.length}:${(hash >>> 0).toString(16)}`;\n  };\n  // 意图记录随提交器（表单）生命周期保留：过期不删除，留作墓碑阻断同键复用\n  let inFlight = false;\n\n  return {\n    isInFlight: () => inFlight,\n\n    async submit(payload, callOptions = {}): Promise<OrderSubmissionResult> {\n      // 合规一：首个 await 之前同步加锁，拦截快速双击、连按 Enter 与程序化重入\n      if (inFlight) {\n        return { status: 'duplicate-blocked', message: '订单正在提交中，请勿重复点击' };\n      }\n\n      inFlight = true; // 序列化之前就置位，payload 的 toJSON 重入也绕不过防重\n      const externalSignal = callOptions.signal;\n      if (externalSignal?.aborted) {\n        inFlight = false;\n        return {\n          status: 'aborted',\n          reason: externalSignal.reason,\n          message: '提交已在发起前取消'\n        };\n      }\n\n      const trimmedKey = callOptions.idempotencyKey?.trim() ?? '';\n\n      // 分阶段（协同 FE-API-001）：序列化与请求头构造在发出请求之前完成，\n      // 其抛错（循环引用、BigInt、非法头值）是 request-error，请求未发出，绝不能判为 network 未确认\n      let body: string;\n      const headers: Record<string, string> = { 'Content-Type': 'application/json' };\n      try {\n        body = JSON.stringify(payload);\n        if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;\n        new Request(submitUrl, { method: 'POST', headers, body }); // URL 与头一并预检：非法 URL 在此抛错归 request-error，不进网络 catch（Node 须传绝对 URL）\n      } catch {\n        inFlight = false;\n        return { status: 'request-error', message: '请求构造失败，未发出请求，请修正提交内容' };\n      }\n\n      const now = Date.now();\n      let intentExpiresAt = 0;\n      if (trimmedKey.length > 0) {\n        const existing = intents.get(trimmedKey);\n        if (existing && existing.digest !== digestOf(body)) {\n          inFlight = false;\n          return { status: 'intent-conflict', message: '提交内容已变更，新意图请使用新键' };\n        }\n        if (existing && existing.expiresAt <= now) {\n          // 服务端幂等承诺可能已过期：同键再发会被当新意图重复落库，必须先对账再换新键\n          inFlight = false;\n          return {\n            status: 'intent-conflict',\n            message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'\n          };\n        }\n        if (!existing) {\n          // 过期时间以首次登记为准，重试不顺延——本地保留期不能靠重试无限续命\n          intents.set(trimmedKey, {\n            digest: digestOf(body),\n            firstSeenAt: now,\n            expiresAt: now + intentTtlMs\n          });\n        }\n        intentExpiresAt = intents.get(trimmedKey)!.expiresAt;\n      }\n      const safeToRetryWithSameKey =\n        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > now;\n      try {\n        const { response, rawText, headersRejected } = await fetchAndReadTextWithTimeout(\n          submitUrl,\n          {\n            method: 'POST',\n            headers,\n            body,\n            redirect: 'error', // 示例契约：写接口不跟随重定向；通用项目按接口契约决定，勿照抄为通则\n            signal: externalSignal\n          },\n          timeoutMs,\n          fetchImpl,\n          (res) => {\n            // 非约定回执状态（5xx、其他 4xx/2xx）不读响应体：先读体再分类会让\n            // 500 的慢读/挂起响应体把结果误报成超时或断连。约定状态在读体前核媒体类型（协同 FE-API-001）\n            if (res.status !== 201 && res.status !== 422) return false;\n            const mediaType = (res.headers.get('content-type') ?? '')\n              .split(';', 1)[0]\n              ?.trim()\n              .toLowerCase();\n            return mediaType === 'application/json' || mediaType?.endsWith('+json') === true;\n          }\n        );\n\n        // 合规二：5xx（含 503）及未约定非成功状态绝不归类为“确定未执行”\n        if (response.status >= 500) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'server-http',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: safeToRetryWithSameKey\n              ? `服务端暂不可用（HTTP ${response.status}），结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`\n              : `服务端返回 HTTP ${response.status}，提交结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交`\n          };\n        }\n\n        // 合规三：状态码和回执必须成对核验；204 或其他非预期状态不能盲目视作确认创建\n        if (response.status !== 201 && response.status !== 422) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`\n          };\n        }\n\n        if (headersRejected) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: '服务端回执媒体类型不是 JSON，无法确认订单创建结果，请先刷新核实'\n          };\n        }\n\n        if (rawText.trim().length === 0) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: `服务端返回非预期响应（HTTP ${response.status}），无法确认订单创建回执，请先刷新订单列表核实`\n          };\n        }\n\n        let parsed: unknown;\n        try {\n          parsed = JSON.parse(rawText) as unknown;\n        } catch {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'unexpected-response',\n            httpStatus: response.status,\n            safeToRetryWithSameKey,\n            message: '服务端响应体不是合法 JSON，无法确认订单创建结果，请先刷新核实'\n          };\n        }\n\n        if (\n          response.status === 422 &&\n          isRecord(parsed) &&\n          Object.keys(parsed).length === 3 &&\n          parsed.accepted === false &&\n          parsed.code === 'OUT_OF_STOCK' &&\n          typeof parsed.message === 'string' &&\n          parsed.message.trim().length > 0\n        ) {\n          return {\n            status: 'rejected',\n            kind: 'business-rejected',\n            httpStatus: response.status,\n            code: parsed.code,\n            message: parsed.message\n          };\n        }\n\n        if (\n          response.status === 201 &&\n          isRecord(parsed) &&\n          Object.keys(parsed).length === 2 &&\n          parsed.accepted === true &&\n          typeof parsed.orderId === 'string' &&\n          parsed.orderId.trim().length > 0\n        ) {\n          return {\n            status: 'submitted',\n            orderId: parsed.orderId,\n            message: `订单 ${parsed.orderId} 提交成功`\n          };\n        }\n\n        return {\n          status: 'outcome-uncertain',\n          reason: 'unexpected-response',\n          httpStatus: response.status,\n          safeToRetryWithSameKey,\n          message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'\n        };\n      } catch (error: unknown) {\n        // 合规四：优先区分调用方主动取消并原样保留 reason\n        if (externalSignal?.aborted) {\n          return {\n            status: 'outcome-uncertain',\n            cause: 'caller-abort',\n            reason: externalSignal.reason,\n            safeToRetryWithSameKey,\n            message: safeToRetryWithSameKey\n              ? '已停止等待，订单提交结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'\n              : '已停止等待，订单提交结果未确认，请先核实订单记录，切勿重复提交'\n          };\n        }\n        if (error instanceof TimeoutError) {\n          return {\n            status: 'outcome-uncertain',\n            reason: 'timeout',\n            stage: error.stage,\n            safeToRetryWithSameKey,\n            message: safeToRetryWithSameKey\n              ? `${error.message}，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试`\n              : `${error.message}，提交结果暂未确认，请刷新订单列表核实后再决定是否重新下单`\n          };\n        }\n        // 连接断开/传输故障同样属于结果未确认，严禁归类为确定已拒绝\n        return {\n          status: 'outcome-uncertain',\n          reason: 'network',\n          safeToRetryWithSameKey,\n          message: safeToRetryWithSameKey\n            ? '网络连接中断，结果未确认，请先核实订单记录，必要时沿用同一幂等键受控重试'\n            : '网络连接中断，服务端处理结果暂未确认，请先刷新订单列表核实，切勿盲目重复提交'\n        };\n      } finally {\n        // 合规五：任何路径结束均可靠解锁，确保后续合法新意图可继续提交\n        inFlight = false;\n      }\n    }\n  };\n}\n```",
         "nonCompliantExamples": "```ts\n// 违规一：无同步防重入锁，快速双击或连按 Enter 会发出多次并发 POST\n// 违规二：未设置响应头/响应体超时边界，慢网可能永久悬停\n// 违规三：将 503 与连接断开直接当作安全可重试失败并循环盲重试 3 次，极易造成重复扣款\nexport async function submitPaymentUnsafe(orderId: string, amount: number): Promise<Response> {\n  for (let attempt = 0; attempt < 3; attempt += 1) {\n    try {\n      const response = await fetch('/api/payments/charge', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify({ orderId, amount })\n      });\n      if (response.ok) {\n        return response;\n      }\n    } catch {\n      // 静默盲重试非幂等写请求，存在严重重复扣款风险\n    }\n  }\n  throw new Error('支付失败');\n}\n```",
         "exceptionsDetail": "- 服务端已明确契约化实现并校验 `Idempotency-Key`（同键同载荷复用结果、同键异载荷拒绝冲突）的写接口，在保证同一提交意图复用同一幂等键的前提下，允许按退避策略执行受控重试，但仍必须保留同步防重入保护与单次超时上限。\n- 长连接与大体积传输（SSE、WebSocket、文件分片上传、大文件流式下载）不应使用短固定总请求超时，而应拆分为首字节/响应头超时、单分片超时或心跳空闲超时，并向用户提供主动取消通道。\n- 纯只读幂等查询（如 `Rule Explorer` 与 Angular 样板的 `GET index.json`）不涉及非幂等重复写入资损风险，但常规读接口仍须设置显式超时边界与过期结果防护（参见 `FE-ASYNC-001`）。",
         "verificationBoundary": "让服务端完成写入后中断回执。检查页面没有宣布失败并诱导再买一次，恢复后查到原订单且权威记录只有一笔。仅统计点击次数无法证明服务端去重。\n\n- **自动化正例实测与样板校验（`partial`）**：\n  - `tests/unit/doc-examples.test.ts` 直接提取并执行本条正例，逐项验证 `201` 确认成功、`204` 非预期空响应、`422` 配合约定的库存拒绝回执、冲突回执与未约定 `4xx`、`503` 及不确定 `5xx`、连接断开、响应头超时、响应体慢读超时、本地 HTTP 服务先记录写入再于等头和读体阶段取消、发起前取消零请求、原始原因和监听清理、并发重复提交拦截、失败后解锁、具备/不具备服务端幂等契约时的 `safeToRetryWithSameKey` 区分以及后续新意图恢复；\n  - 本仓 `Rule Explorer`（`examples/rule-explorer/src/loader.ts`）与四大框架样板分别针对只读拉取超时、提交防重入锁定及表单/API 契约进行了对齐实现与真实 Chromium 验证。\n- **人工评审边界**：静态代码分析无法自动证实远端服务端接口是否真正实现了幂等存储与并发唯一约束，必须在跨端接口契约评审与联调测试中核实。"
@@ -11655,7 +11655,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -11748,7 +11748,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -11841,7 +11841,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -11935,7 +11935,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -12028,7 +12028,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -12134,7 +12134,7 @@
       "domain": "API",
       "domainNameZh": "网络与契约",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -12279,7 +12279,7 @@
       "sections": {
         "specification": "场景：巡检员在地下车库录了十条记录，信号时有时无。界面若每条都转圈报错，他会改用纸笔；若界面假装「已保存」而请求根本没发出去，数据丢了都不知道。离线队列要解决的是中间状态：先把写操作可靠地存下来，如实告诉用户还没同步，网络回来后逐项发、逐项核对。\n\n1. **先落盘，再谈发送；入队不等于已保存。** 可入队的写操作先写进持久存储（浏览器里通常是 IndexedDB），条目至少带：客户端生成的操作标识（同时作幂等键，用 `crypto.randomUUID()` 这类强唯一方式生成）、入队时的登录主体标识、载荷、它所基于的服务端版本、创建时间、单调递增的入队序号与当前状态。序号不能省：持久存储按主键取回的顺序不等于入队顺序，没有序号就无从保证同对象按序发送。写进内存数组不算入队——页面一关就没了。界面状态要诚实：待同步、同步中、冲突、失败分别呈现，「已保存到本机、待同步」和「已提交」是两句话，不能混着说。\n2. **入队资格先审，不是所有写都能排。** 前提是服务端有幂等契约（同键同载荷只生效一次，见 FE-API-002），并且能按操作标识查询这条到底生效没有，两个缺一不可：只有对账、没有幂等时，查到「未生效」与原请求迟到落库之间仍有竞态，重发照样可能重复。缺任何一个的接口，自动重发就是在赌会不会重复落库，只能保留草稿、等用户手动确认。支付、扣款这类不可逆操作不静默排队，离线时直接告诉用户现在提交不了。\n3. **触发发送的时机要多路，`navigator.onLine` 只能当提示。** 应用启动、收到 `online` 事件、页面重新可见、用户手动点「立即同步」，都应尝试冲刷队列。`onLine` 为真只说明连上了某个网络，不代表你的服务端可达（连着没外网的路由器它也报在线），所以它只能用来决定「值得试一次」，发送成功与否以请求结果为准。Background Sync 可以作为增强：注册 sync 后，Chromium 系浏览器会在网络恢复时唤醒 Service Worker 发送，哪怕页面已关。但它目前只有 Chromium 系支持，Firefox 和 Safari 没有，队列机制不能只靠它；且它只给信号不存数据，队列本体仍在 IndexedDB 里。\n4. **冲刷要防并发、防乱序、防无限重试。** 同一时刻只跑一个冲刷（多标签页时用 Web Locks 或等效互斥，避免两个页面同时发同一条）。同一业务对象上的操作按入队序号发，前一条未确认（失败、冲突、未决）时同对象的后一条不许越过它先发；不同对象之间可以并行，某个对象的暂时性失败只堵它自己这一组，不连带停住其他对象。失败分三类处置：网络错误或 5xx 这类暂时性失败，退避后重试，退避带上限和抖动，别在重连瞬间把积压全砸向服务端；明确的业务拒绝（如校验不通过）不要重试，把条目转成失败态让用户看见、能改、能删；409/412 这类冲突说明服务端版本已变，转冲突态按 FE-CMP-007 呈现，不自动覆盖。登录过期（401）时整队暂停，等重新登录；换了账号登录，旧账号的队列绝不能以新身份发出去（见 FE-API-005）。\n5. **结果未确认时先对账，再决定重不重发。** 最危险的时刻是请求发出去了、回执没回来：服务端可能已经落库。此时条目状态是「未确认」；发送途中页面被杀或刷新、条目以「发送中」残留在存储里的，同样按未确认处理——它正是回执可能已丢失的那一条，绝不能当新条目直接重发。重连后先按操作标识查询服务端：已生效就清队并更新本地状态；查无此条且服务端幂等契约成立，才用同一操作标识重发；查不到也无法确认的，保留条目并提示用户，不要换个新标识当新操作再发一遍——那正是重复记录的来源。",
         "rationale": "只在内存里攒一个数组、监听 `online` 事件后逐个重发 POST，是最常见的离线队列雏形，也是事故最多的：关页面全丢、多标签页重复发、回执丢失后重发产生两条一模一样的巡检记录，事后还查不清哪条是真的。把 `onLine` 当「已联网」的证明，则会在连着无外网 Wi-Fi 时把队列发个精光、条条失败，又把失败误报成业务拒绝。界面把入队说成「保存成功」更糟：用户放心离开，数据其实还躺在手机里，甚至已被清缓存带走。",
-        "compliantExamples": "条目状态机与冲刷骨架（存储与发送由调用方注入，示例只裁决分类与顺序）：\n\n```ts\ntype OutboxEntry = {\n  opId: string; // 客户端生成（crypto.randomUUID() 级唯一），同时作幂等键，重发不换\n  aggregateId: string;\n  ownerId: string; // 入队时的登录主体，冲刷时与当前身份逐项核对\n  payload: unknown;\n  baseVersion: number;\n  createdAt: number;\n  seq: number; // 单调递增入队序号；排序按 seq，不按 opId 主键序\n  state: 'queued' | 'sending' | 'unknown' | 'conflict' | 'failed';\n  attempts: number;\n};\n\ntype SendResult =\n  | { kind: 'confirmed' }\n  | { kind: 'rejected'; message: string } // 明确业务拒绝，不重试\n  | { kind: 'conflict' } // 409/412，转冲突呈现\n  | { kind: 'auth-expired' } // 401，整队暂停\n  | { kind: 'transient' } // 网络错误/5xx，退避重试\n  | { kind: 'unknown' }; // 回执丢失，先对账\n\n// reconcile(opId) 按操作标识查服务端：'applied' 已生效、'absent' 确认未生效、\n// 'undecided' 查不清。查不清时条目保持 unknown，绝不换新标识重发。\n// loadQueued 返回全部未清队条目（含 failed/conflict），本函数按 seq 排序、\n// 显式跳过终态；currentOwnerId 为当前登录主体，不符的条目一律不发。\n// send 抛错按回执丢失（unknown）处理，reconcile 抛错按查不清处理；\n// save/remove 抛错则向上抛——条目停在 sending，下次冲刷走对账恢复，不会盲发。\nasync function flushOutbox(deps: {\n  loadQueued: () => Promise<OutboxEntry[]>;\n  save: (entry: OutboxEntry) => Promise<void>;\n  remove: (opId: string) => Promise<void>;\n  send: (entry: OutboxEntry) => Promise<SendResult>;\n  reconcile: (opId: string) => Promise<'applied' | 'absent' | 'undecided'>;\n  currentOwnerId: string;\n  maxAttempts: number; // 契约定的尝试上限，至少为 1\n}): Promise<{\n  status: 'drained' | 'partial' | 'paused-auth' | 'retry-later';\n  remaining: number; // 本次冲刷后仍未清队的条目数，drained 时为 0\n}> {\n  const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);\n  const blocked = new Set<string>(); // 前一条未确认的聚合，后一条不许越过\n  let remaining = 0;\n  let retryLater = false;\n  for (let i = 0; i < entries.length; i += 1) {\n    const entry = entries[i]!;\n    if (blocked.has(entry.aggregateId)) {\n      remaining += 1;\n      continue;\n    }\n    if (entry.ownerId !== deps.currentOwnerId) {\n      blocked.add(entry.aggregateId); // 旧账号条目绝不以新身份发出\n      remaining += 1;\n      continue;\n    }\n    if (entry.state === 'failed' || entry.state === 'conflict') {\n      blocked.add(entry.aggregateId); // 终态等用户处置，不自动重发\n      remaining += 1;\n      continue;\n    }\n    if (entry.state === 'sending') {\n      // 上次发送途中崩溃/刷新残留：请求可能已落库，先转 unknown 对账\n      entry.state = 'unknown';\n      await deps.save(entry);\n    }\n    if (entry.state === 'unknown') {\n      let verdict: 'applied' | 'absent' | 'undecided';\n      try {\n        verdict = await deps.reconcile(entry.opId);\n      } catch {\n        verdict = 'undecided';\n      }\n      if (verdict === 'applied') {\n        await deps.remove(entry.opId);\n        continue;\n      }\n      if (verdict === 'undecided') {\n        blocked.add(entry.aggregateId); // 留待下次对账，不盲发，后条也不越过\n        remaining += 1;\n        continue;\n      }\n      // 'absent' 且服务端幂等契约成立：落回 queued，用同一 opId 重发\n      entry.state = 'queued';\n    }\n    if (entry.attempts >= deps.maxAttempts) {\n      entry.state = 'failed'; // 尝试耗尽，转失败态让用户看见，不无限重试\n      await deps.save(entry);\n      blocked.add(entry.aggregateId);\n      remaining += 1;\n      continue;\n    }\n    entry.state = 'sending';\n    entry.attempts += 1;\n    await deps.save(entry);\n    let result: SendResult;\n    try {\n      result = await deps.send(entry);\n    } catch {\n      result = { kind: 'unknown' }; // 发送抛错无法证明未落库，按未确认处理\n    }\n    switch (result.kind) {\n      case 'confirmed':\n        await deps.remove(entry.opId);\n        break;\n      case 'rejected':\n        entry.state = 'failed';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId);\n        remaining += 1;\n        break;\n      case 'conflict':\n        entry.state = 'conflict';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId);\n        remaining += 1;\n        break;\n      case 'auth-expired':\n        entry.state = 'queued';\n        await deps.save(entry);\n        // 身份问题影响全队：本条及其后未处理的都不发，等重新登录\n        return { status: 'paused-auth', remaining: remaining + (entries.length - i) };\n      case 'transient':\n        entry.state = entry.attempts >= deps.maxAttempts ? 'failed' : 'queued';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId); // 只堵本聚合，其他对象继续\n        remaining += 1;\n        retryLater = true;\n        break;\n      case 'unknown':\n        entry.state = 'unknown';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId);\n        remaining += 1;\n        break;\n    }\n  }\n  return {\n    status: remaining === 0 ? 'drained' : retryLater ? 'retry-later' : 'partial',\n    remaining\n  };\n}\n```\n\n调用方负责：入队时生成 opId、分配单调 seq、写入 ownerId 与 createdAt，先写 IndexedDB 再更新界面为待同步；启动、`online`、页面可见、手动同步时调用冲刷且保证单飞（多标签页用 Web Locks 互斥）；拿到 `retry-later` 后按带上限和抖动的退避定时再触发，不要立即连环重试，`partial` 时把未清队条数如实呈现，不要宣称同步完成；支持 Background Sync 时额外注册 sync 作为页面关闭后的兜底触发。",
+        "compliantExamples": "条目状态机与冲刷骨架（存储与发送由调用方注入，示例只裁决分类与顺序）：\n\n```ts\ntype OutboxEntry = {\n  opId: string; // 客户端生成（crypto.randomUUID() 级唯一），同时作幂等键，重发不换\n  aggregateId: string;\n  ownerId: string; // 入队时的登录主体，冲刷时与当前身份逐项核对\n  payload: unknown;\n  baseVersion: number;\n  createdAt: number;\n  seq: number; // 单调递增入队序号；排序按 seq，不按 opId 主键序\n  state: 'queued' | 'sending' | 'unknown' | 'conflict' | 'failed';\n  attempts: number;\n};\n\ntype SendResult =\n  | { kind: 'confirmed' }\n  | { kind: 'rejected'; message: string } // 明确业务拒绝，不重试\n  | { kind: 'conflict' } // 409/412，转冲突呈现\n  | { kind: 'auth-expired' } // 401，整队暂停\n  | { kind: 'transient' } // 网络错误/5xx，退避重试\n  | { kind: 'unknown' }; // 回执丢失，先对账\n\n// reconcile(opId) 按操作标识查服务端：'applied' 已生效、'absent' 确认未生效、\n// 'undecided' 查不清。查不清时条目保持 unknown，绝不换新标识重发。\n// loadQueued 返回全部未清队条目（含 failed/conflict），本函数按 seq 排序、\n// 显式跳过终态；currentOwnerId 为当前登录主体，不符的条目一律不发。\n// send 抛错按回执丢失（unknown）处理，reconcile 抛错按查不清处理；\n// save/remove 抛错则向上抛——条目停在 sending，下次冲刷走对账恢复，不会盲发。\nasync function flushOutbox(deps: {\n  loadQueued: () => Promise<OutboxEntry[]>;\n  save: (entry: OutboxEntry) => Promise<void>;\n  remove: (opId: string) => Promise<void>;\n  send: (entry: OutboxEntry) => Promise<SendResult>;\n  reconcile: (opId: string) => Promise<'applied' | 'absent' | 'undecided'>;\n  currentOwnerId: string;\n  maxAttempts: number; // 契约定的尝试上限，至少为 1\n}): Promise<{\n  status: 'drained' | 'partial' | 'paused-auth' | 'retry-later';\n  remaining: number; // 本次冲刷后仍未清队的条目数，drained 时为 0\n}> {\n  const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);\n  const blocked = new Set<string>(); // 前一条未确认的聚合，后一条不许越过\n  let remaining = 0;\n  let retryLater = false;\n  for (let i = 0; i < entries.length; i += 1) {\n    const entry = entries[i]!;\n    if (blocked.has(entry.aggregateId)) {\n      remaining += 1;\n      continue;\n    }\n    if (entry.ownerId !== deps.currentOwnerId) {\n      blocked.add(entry.aggregateId); // 旧账号条目绝不以新身份发出\n      remaining += 1;\n      continue;\n    }\n    if (entry.state === 'failed' || entry.state === 'conflict') {\n      blocked.add(entry.aggregateId); // 终态等用户处置，不自动重发\n      remaining += 1;\n      continue;\n    }\n    if (entry.state === 'sending') {\n      // 上次发送途中崩溃/刷新残留：请求可能已落库，先转 unknown 对账\n      entry.state = 'unknown';\n      await deps.save(entry);\n    }\n    if (entry.state === 'unknown') {\n      let verdict: 'applied' | 'absent' | 'undecided';\n      try {\n        verdict = await deps.reconcile(entry.opId);\n      } catch {\n        verdict = 'undecided';\n      }\n      if (verdict === 'applied') {\n        await deps.remove(entry.opId);\n        continue;\n      }\n      if (verdict === 'undecided') {\n        blocked.add(entry.aggregateId); // 留待下次对账，不盲发，后条也不越过\n        remaining += 1;\n        continue;\n      }\n      // 'absent' 且服务端幂等契约成立：落回 queued，用同一 opId 重发\n      entry.state = 'queued';\n    }\n    if (entry.attempts >= deps.maxAttempts) {\n      entry.state = 'failed'; // 尝试耗尽，转失败态让用户看见，不无限重试\n      await deps.save(entry);\n      blocked.add(entry.aggregateId);\n      remaining += 1;\n      continue;\n    }\n    entry.state = 'sending';\n    entry.attempts += 1;\n    await deps.save(entry);\n    let result: SendResult;\n    try {\n      result = await deps.send(entry);\n    } catch {\n      result = { kind: 'unknown' }; // 发送抛错无法证明未落库，按未确认处理\n    }\n    switch (result.kind) {\n      case 'confirmed':\n        await deps.remove(entry.opId);\n        break;\n      case 'rejected':\n        entry.state = 'failed';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId);\n        remaining += 1;\n        break;\n      case 'conflict':\n        entry.state = 'conflict';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId);\n        remaining += 1;\n        break;\n      case 'auth-expired':\n        entry.state = 'queued';\n        await deps.save(entry);\n        // 身份问题影响全队：本条及其后未处理的都不发，等重新登录\n        return { status: 'paused-auth', remaining: remaining + (entries.length - i) };\n      case 'transient':\n        entry.state = entry.attempts >= deps.maxAttempts ? 'failed' : 'queued';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId); // 只堵本聚合，其他对象继续\n        remaining += 1;\n        if (entry.state === 'queued') retryLater = true;\n        break;\n      case 'unknown':\n        entry.state = 'unknown';\n        await deps.save(entry);\n        blocked.add(entry.aggregateId);\n        remaining += 1;\n        break;\n    }\n  }\n  return {\n    status: remaining === 0 ? 'drained' : retryLater ? 'retry-later' : 'partial',\n    remaining\n  };\n}\n```\n\n调用方负责：入队时生成 opId、分配单调 seq、写入 ownerId 与 createdAt，先写 IndexedDB 再更新界面为待同步；启动、`online`、页面可见、手动同步时调用冲刷且保证单飞（多标签页用 Web Locks 互斥）；拿到 `retry-later` 后按带上限和抖动的退避定时再触发，不要立即连环重试，`partial` 时把未清队条数如实呈现，不要宣称同步完成；支持 Background Sync 时额外注册 sync 作为页面关闭后的兜底触发。",
         "nonCompliantExamples": "```js\nconst pending = []; // 只在内存里，关页面全丢\nwindow.addEventListener('online', async () => {\n  for (const item of pending.splice(0)) {\n    // 无操作标识、无对账：回执丢失过的请求重发就是重复落库\n    await fetch('/api/inspections', { method: 'POST', body: JSON.stringify(item) });\n  }\n  showToast('全部保存成功'); // 发没发成根本没核对\n});\n```",
         "exceptionsDetail": "支付、扣款、抢占库存这类不可逆或强实时写操作不静默排队，离线时明确告知无法提交并保留填写内容。服务端幂等契约与按操作标识对账查询缺任何一个的接口，不得入队自动重发。队列载荷含敏感信息时，保留期限、退出登录清理与存储保护按业务安全要求收紧，不能为了同步方便长期明文躺在本地。纯只读数据的离线缓存不适用本条。",
         "verificationBoundary": "断网录入几条后关掉页面重开：条目仍在、状态待同步、界面没宣称已保存。让服务端落库后故意断开回执，重连后应靠对账清队且服务端只有一条记录。队列发送中途让登录过期，整队暂停；换账号登录，旧条目不被发出。制造一条版本冲突，条目转冲突态而不是覆盖服务端新值。\n\n本仓无离线队列实现与服务端幂等契约，持久化、退避与对账的实际行为须在目标应用联调验收；Background Sync 的支持面以核验日 MDN 记载为准，未实测 Firefox/Safari。"
@@ -12365,7 +12365,7 @@
       "domain": "ASYNC",
       "domainNameZh": "异步并发与时序",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -12469,7 +12469,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -12562,9 +12562,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "WCAG 2.2 成功准则 2.1.1 Keyboard（A 级）要求内容的全部功能均可通过键盘接口操作（仅豁免底层依赖用户连续运动路径而非端点的功能）；2.1.2 No Keyboard Trap（A 级）禁止键盘陷阱；2.4.7 Focus Visible（AA 级）要求键盘焦点具备可见指示。",
           "boundary": "WCAG 2.1.1 覆盖全部相关功能。Rule Explorer 和弹窗正例的抽样测试无法证明整站符合 WCAG 2.2 AA。"
         },
@@ -12651,7 +12651,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -12716,9 +12716,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "WCAG 2.2 成功准则 4.1.3 Status Messages（AA 级）要求：使用标记语言实现的内容中，状态消息必须能通过角色或属性以编程方式确定，以便辅助技术在不接收焦点的情况下向用户呈现。",
           "boundary": "WCAG 4.1.3 规定的是可编程判定结果而非绑定某单一实现标签；开发者可按场景选用 role='status'、role='alert'、<output> 或 aria-live 等等效技术。"
         },
@@ -12768,7 +12768,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -12831,9 +12831,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "WCAG 2.2 正式推荐标准成功准则 1.4.4 Resize Text（AA 级）要求文本可放大至 200% 而不丢失内容或功能（禁止缩放的 viewport 声明违反此条），1.4.10 Reflow（AA 级）规定：垂直滚动内容在等效 320 CSS 像素宽度（水平滚动内容在 256 CSS 像素高度）下，不得丢失信息或功能，且不得要求用户同时在两个维度滚动。",
           "boundary": "SC 1.4.10 是 W3C 正式规范性条款，仅界定重排要求及本质二维布局豁免，不包含 CSS 动效媒体查询语法；本仓单页 320px 自动测试不等同于整站通过 WCAG 2.2 完整 AA 认证。"
         },
@@ -12895,7 +12895,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -12916,9 +12916,9 @@
         ]
       },
       "sections": {
-        "specification": "先区分“执行命令”“保存一个值”和“输入时找候选项”。三者即使都画成向下箭头，按键和提交时机也不同。\n\n- **命令菜单**。触发按钮有名称、`aria-haspopup=\"menu\"` 与 `aria-expanded`（真实展开状态，展开时为 `\"true\"`）；弹层用 `role=\"menu\"`、命令用 `role=\"menuitem\"`（可勾选命令用 `menuitemcheckbox`/`menuitemradio` 并同步 `aria-checked`）。按 APG 模式，用 Enter、空格或 ↓ 打开并进入首项（↑ 打开并进入末项），纵向菜单用上下键移动、Home/End 到首末项，Enter 执行，Escape 收起并返回触发点；Tab 收起菜单并把焦点移至下一个可聚焦控件，不要把 Tab 当逐项菜单导航。菜单项用 roving tabindex（全部 `tabindex=\"-1\"`，只靠方向键移动），整个菜单只占一个 Tab 停靠点；长菜单另加首字母定位（typeahead）。\n- **固定候选值**。优先使用带标签的原生 `select`，保留平台键盘和移动端选择行为。选择值与执行不可逆操作分开。\n- **可编辑建议（组合框）**。明确允许任意文本还是只能选列表项。语义清单缺一不可：输入框 `role=\"combobox\"` + `aria-expanded` + `aria-controls`（指向弹层 id）+ `aria-autocomplete`（`list`/`both`/`none` 按行为选）+ `aria-activedescendant`（指向当前活动选项 id，DOM 焦点留在输入框）；弹层 `role=\"listbox\"`，选项 `role=\"option\"` 并以 `aria-selected` 表达选中。`aria-selected` 的口径须声明并全组件统一：随活动项走（下例口径，与 `aria-activedescendant` 同步）或只标已提交值，二选一、不得混用，否则读屏读出的“已选”与实际提交值会对不上。上下键浏览，Enter 确认，Escape 分层收起（先关弹层，再按才清空或退出）。别拦截正常编辑、粘贴或输入法选词。过滤后先核对活动项仍存在。",
+        "specification": "先区分“执行命令”“保存一个值”和“输入时找候选项”。三者即使都画成向下箭头，按键和提交时机也不同。\n\n- **命令菜单**。触发按钮有名称、`aria-haspopup=\"menu\"` 与 `aria-expanded`（真实展开状态，展开时为 `\"true\"`）；弹层用 `role=\"menu\"`、命令用 `role=\"menuitem\"`（可勾选命令用 `menuitemcheckbox`/`menuitemradio` 并同步 `aria-checked`）。按 APG 模式，用 Enter、空格或 ↓ 打开并进入首项（↑ 打开并进入末项），纵向菜单用上下键移动、Home/End 到首末项，Enter 执行，Escape 收起并返回触发点；Tab 收起菜单并把焦点移至下一个可聚焦控件，不要把 Tab 当逐项菜单导航。菜单项从顺序 Tab 导航中移除，并由方向键处理器程序化移动焦点；下例所有菜单项均为 `tabindex=\"-1\"`，因此菜单项不会成为额外的顺序 Tab 停靠点。这种焦点管理不等同于 roving tabindex；长菜单另加首字母定位（typeahead）。\n- **固定候选值**。优先使用带标签的原生 `select`，保留平台键盘和移动端选择行为。选择值与执行不可逆操作分开。\n- **可编辑建议（组合框）**。明确允许任意文本还是只能选列表项。语义清单缺一不可：输入框 `role=\"combobox\"` + `aria-expanded` + `aria-controls`（指向弹层 id）+ `aria-autocomplete`（`list`/`both`/`none` 按行为选）+ `aria-activedescendant`（指向当前活动选项 id，DOM 焦点留在输入框）；弹层 `role=\"listbox\"`，选项 `role=\"option\"` 并以 `aria-selected` 表达选中。`aria-selected` 的口径须声明并全组件统一：随活动项走（下例口径，与 `aria-activedescendant` 同步）或只标已提交值，二选一、不得混用，否则读屏读出的“已选”与实际提交值会对不上。上下键浏览，Enter 确认，Escape 分层收起（先关弹层，再按才清空或退出）。别拦截正常编辑、粘贴或输入法选词。过滤后先核对活动项仍存在。",
         "rationale": "把城市选择做成一组菜单命令会丢掉当前值的含义。每按一次向下键就自动提交，用户仅想浏览候选项却不断发送请求。",
-        "compliantExamples": "配送方式只允许固定值，发票下载则直接提供独立命令。\n\n```html\n<label for=\"delivery\">配送方式</label>\n<select id=\"delivery\" name=\"delivery\">\n  <option value=\"pickup\">门店自取</option>\n  <option value=\"courier\">快递</option>\n</select>\n<a href=\"/invoices/latest.pdf\" download>下载最近一张发票</a>\n```\n\n可编辑组合框正例（焦点留在输入框，活动项用 `aria-activedescendant` 同步；`aria-selected` 随活动项走，已提交值以输入框/表单值为准）：\n\n```html\n<label for=\"city\">城市</label>\n<input\n  id=\"city\"\n  type=\"text\"\n  role=\"combobox\"\n  aria-expanded=\"true\"\n  aria-controls=\"city-listbox\"\n  aria-autocomplete=\"list\"\n  aria-activedescendant=\"city-opt-shanghai\"\n/>\n<ul id=\"city-listbox\" role=\"listbox\" aria-label=\"城市候选\">\n  <li id=\"city-opt-shanghai\" role=\"option\" aria-selected=\"true\">上海</li>\n  <li id=\"city-opt-beijing\" role=\"option\" aria-selected=\"false\">北京</li>\n</ul>\n<script>\n  const cityInput = document.querySelector('#city');\n  const cityListbox = document.querySelector('#city-listbox');\n  const cityOptions = [...cityListbox.querySelectorAll('[role=\"option\"]')];\n  let activeIndex = 0;\n  function setActive(index) {\n    activeIndex = (index + cityOptions.length) % cityOptions.length;\n    cityOptions.forEach((option, i) =>\n      option.setAttribute('aria-selected', String(i === activeIndex))\n    );\n    cityInput.setAttribute('aria-activedescendant', cityOptions[activeIndex].id);\n  }\n  function setCityOpen(open) {\n    cityListbox.hidden = !open;\n    cityInput.setAttribute('aria-expanded', String(open));\n    if (open) setActive(activeIndex);\n    else cityInput.removeAttribute('aria-activedescendant');\n  }\n  cityInput.addEventListener('keydown', (event) => {\n    if (event.isComposing) return; // 输入法选词不拦截\n    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault();\n      if (cityListbox.hidden) setCityOpen(true);\n      else setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));\n    } else if (event.key === 'Enter' && !cityListbox.hidden) {\n      event.preventDefault();\n      cityInput.value = cityOptions[activeIndex].textContent.trim();\n      setCityOpen(false);\n    } else if (event.key === 'Escape' && !cityListbox.hidden) {\n      // 先关弹层并标记已消费，外层抽屉只处理未被消费的 Escape（见 FE-A11Y-008）；\n      // 弹层已关闭时再按 Escape 才交给外层清空或退出。\n      event.preventDefault();\n      setCityOpen(false);\n    }\n  });\n  // 过滤重渲染选项后，先核对活动项仍存在，再用 setActive 修正 aria-activedescendant。\n</script>\n```\n\n命令菜单正例（触发器点名展开状态，菜单项 roving tabindex，键盘行为与正文一致）：\n\n```html\n<button type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" id=\"more-actions\">更多操作</button>\n<div role=\"menu\" aria-labelledby=\"more-actions\" id=\"more-actions-menu\" hidden>\n  <button type=\"button\" role=\"menuitem\" tabindex=\"-1\">导出</button>\n  <button type=\"button\" role=\"menuitem\" tabindex=\"-1\">归档</button>\n</div>\n<script>\n  const menuButton = document.querySelector('#more-actions');\n  const menu = document.querySelector('#more-actions-menu');\n  const menuItems = [...menu.querySelectorAll('[role=\"menuitem\"]')];\n  // 菜单项全部 tabindex=\"-1\"：整个菜单只有一个 Tab 停靠点（触发按钮），菜单内靠方向键移动\n  function setMenuOpen(open, focusIndex) {\n    menu.hidden = !open;\n    menuButton.setAttribute('aria-expanded', String(open));\n    if (open && focusIndex !== undefined) menuItems[focusIndex].focus();\n  }\n  // 点击与 Enter/空格（原生按钮激活）打开并进入首项；再点一次收起\n  menuButton.addEventListener('click', () => setMenuOpen(menu.hidden, 0));\n  menuButton.addEventListener('keydown', (event) => {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault();\n      setMenuOpen(true, event.key === 'ArrowDown' ? 0 : menuItems.length - 1);\n    }\n  });\n  menu.addEventListener('keydown', (event) => {\n    const index = menuItems.indexOf(document.activeElement);\n    if (event.key === 'Escape') {\n      event.preventDefault();\n      setMenuOpen(false);\n      menuButton.focus();\n    } else if (event.key === 'Tab') {\n      setMenuOpen(false); // 不 preventDefault：焦点按自然顺序离开菜单\n    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {\n      event.preventDefault();\n      const next =\n        event.key === 'Home'\n          ? 0\n          : event.key === 'End'\n            ? menuItems.length - 1\n            : (index + (event.key === 'ArrowDown' ? 1 : -1) + menuItems.length) % menuItems.length;\n      menuItems[next].focus();\n    }\n  });\n  menu.addEventListener('click', (event) => {\n    if (!event.target.closest('[role=\"menuitem\"]')) return;\n    setMenuOpen(false);\n    menuButton.focus(); // 执行命令后收起并还焦触发点；命令的业务处理另行绑定\n  });\n</script>\n```",
+        "compliantExamples": "配送方式只允许固定值，发票下载则直接提供独立命令。\n\n```html\n<label for=\"delivery\">配送方式</label>\n<select id=\"delivery\" name=\"delivery\">\n  <option value=\"pickup\">门店自取</option>\n  <option value=\"courier\">快递</option>\n</select>\n<a href=\"/invoices/latest.pdf\" download>下载最近一张发票</a>\n```\n\n可编辑组合框正例（焦点留在输入框，活动项用 `aria-activedescendant` 同步；`aria-selected` 随活动项走，已提交值以输入框/表单值为准）：\n\n```html\n<label for=\"city\">城市</label>\n<input\n  id=\"city\"\n  type=\"text\"\n  role=\"combobox\"\n  aria-expanded=\"true\"\n  aria-controls=\"city-listbox\"\n  aria-autocomplete=\"list\"\n  aria-activedescendant=\"city-opt-shanghai\"\n/>\n<ul id=\"city-listbox\" role=\"listbox\" aria-label=\"城市候选\">\n  <li id=\"city-opt-shanghai\" role=\"option\" aria-selected=\"true\">上海</li>\n  <li id=\"city-opt-beijing\" role=\"option\" aria-selected=\"false\">北京</li>\n</ul>\n<script>\n  const cityInput = document.querySelector('#city');\n  const cityListbox = document.querySelector('#city-listbox');\n  const cityOptions = [...cityListbox.querySelectorAll('[role=\"option\"]')];\n  let activeIndex = 0;\n  function setActive(index) {\n    activeIndex = (index + cityOptions.length) % cityOptions.length;\n    cityOptions.forEach((option, i) =>\n      option.setAttribute('aria-selected', String(i === activeIndex))\n    );\n    cityInput.setAttribute('aria-activedescendant', cityOptions[activeIndex].id);\n  }\n  function setCityOpen(open) {\n    cityListbox.hidden = !open;\n    cityInput.setAttribute('aria-expanded', String(open));\n    if (open) setActive(activeIndex);\n    else cityInput.removeAttribute('aria-activedescendant');\n  }\n  cityInput.addEventListener('keydown', (event) => {\n    if (event.isComposing) return; // 输入法选词不拦截\n    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault();\n      if (cityListbox.hidden) setCityOpen(true);\n      else setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));\n    } else if (event.key === 'Enter' && !cityListbox.hidden) {\n      event.preventDefault();\n      cityInput.value = cityOptions[activeIndex].textContent.trim();\n      setCityOpen(false);\n    } else if (event.key === 'Escape' && !cityListbox.hidden) {\n      // 先关弹层并标记已消费，外层抽屉只处理未被消费的 Escape（见 FE-A11Y-008）；\n      // 弹层已关闭时再按 Escape 才交给外层清空或退出。\n      event.preventDefault();\n      setCityOpen(false);\n    }\n  });\n  // 过滤重渲染选项后，先核对活动项仍存在，再用 setActive 修正 aria-activedescendant。\n</script>\n```\n\n命令菜单正例（触发器点名展开状态，菜单项由方向键处理器程序化移动焦点，键盘行为与正文一致）：\n\n```html\n<button type=\"button\" aria-haspopup=\"menu\" aria-expanded=\"false\" id=\"more-actions\">更多操作</button>\n<div role=\"menu\" aria-labelledby=\"more-actions\" id=\"more-actions-menu\" hidden>\n  <button type=\"button\" role=\"menuitem\" tabindex=\"-1\">导出</button>\n  <button type=\"button\" role=\"menuitem\" tabindex=\"-1\">归档</button>\n</div>\n<script>\n  const menuButton = document.querySelector('#more-actions');\n  const menu = document.querySelector('#more-actions-menu');\n  const menuItems = [...menu.querySelectorAll('[role=\"menuitem\"]')];\n  // 菜单项全部 tabindex=\"-1\"，从顺序 Tab 导航中移除；菜单内靠方向键处理器程序化移动焦点\n  function setMenuOpen(open, focusIndex) {\n    menu.hidden = !open;\n    menuButton.setAttribute('aria-expanded', String(open));\n    if (open && focusIndex !== undefined) menuItems[focusIndex].focus();\n  }\n  // 点击与 Enter/空格（原生按钮激活）打开并进入首项；再点一次收起\n  menuButton.addEventListener('click', () => setMenuOpen(menu.hidden, 0));\n  menuButton.addEventListener('keydown', (event) => {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault();\n      setMenuOpen(true, event.key === 'ArrowDown' ? 0 : menuItems.length - 1);\n    }\n  });\n  menu.addEventListener('keydown', (event) => {\n    const index = menuItems.indexOf(document.activeElement);\n    if (event.key === 'Escape') {\n      event.preventDefault();\n      setMenuOpen(false);\n      menuButton.focus();\n    } else if (event.key === 'Tab') {\n      menuButton.focus(); // 先把焦点移回触发按钮，再隐藏当前菜单项；不 preventDefault，让 Tab 按自然顺序继续移动\n      setMenuOpen(false);\n    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {\n      event.preventDefault();\n      const next =\n        event.key === 'Home'\n          ? 0\n          : event.key === 'End'\n            ? menuItems.length - 1\n            : (index + (event.key === 'ArrowDown' ? 1 : -1) + menuItems.length) % menuItems.length;\n      menuItems[next].focus();\n    }\n  });\n  menu.addEventListener('click', (event) => {\n    if (!event.target.closest('[role=\"menuitem\"]')) return;\n    setMenuOpen(false);\n    menuButton.focus(); // 执行命令后收起并还焦触发点；命令的业务处理另行绑定\n  });\n</script>\n```",
         "nonCompliantExamples": "```html\n<!-- 用户需要选择一个配送值，下面只有两个不可聚焦的命令，也没有选中值。 -->\n<div role=\"menu\" aria-label=\"配送方式\">\n  <div role=\"menuitem\">门店自取</div>\n  <div role=\"menuitem\">快递</div>\n</div>\n```",
         "exceptionsDetail": "普通导航可以用展开按钮和链接，不必引入菜单。若组合框弹出的是对话框，按对话框模式移动焦点，不能让 `aria-activedescendant` 指向任意弹层。",
         "verificationBoundary": "分别用键盘打开命令、浏览后取消、选择并提交表单，再用输入法快速改写查询。核对展开状态、当前值、活动项和请求次数，复查辅助技术实际读出的名称与选中信息。只看到下拉层出现不能据此判定通过。"
@@ -13010,7 +13010,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13121,7 +13121,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13176,9 +13176,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "1.4.1、1.4.3 和 1.4.11 分别约束不只靠颜色区分状态、文字对比与非文字对比；名称与状态暴露的 2.5.3、4.1.2 见 FE-HTML-002。",
           "boundary": "各准则适用范围及豁免分别判定，未规定统一配色。"
         },
@@ -13217,7 +13217,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13274,9 +13274,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "WCAG 2.2 AA 的 2.5.8 约束指针目标尺寸及例外，2.5.7 要求拖动具备单指针非拖动替代，2.4.11 约束键盘焦点不被作者内容完全遮住。",
           "boundary": "不能仅凭按钮小于某一尺寸判定，也不能把操作系统键盘本身归为作者创建的内容。"
         },
@@ -13311,7 +13311,7 @@
       "domain": "A11Y",
       "domainNameZh": "无障碍可访问性",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13461,12 +13461,12 @@
         ]
       },
       "sections": {
-        "specification": "1. **尊重 `prefers-reduced-motion` 用户偏好**：\n   - 凡包含位移、缩放、视差、持续旋转、弹性入场或 `scroll-behavior: smooth` 的 CSS 动效，应在 `@media (prefers-reduced-motion: reduce)` 中显式降级（关闭位移与平滑滚动、缩短或取消非必要过渡）；\n   - 由 JavaScript 触发的滚动或帧动画（如 `element.scrollIntoView`、`requestAnimationFrame` 动效），同样应先通过 `window.matchMedia('(prefers-reduced-motion: reduce)').matches` 检测用户偏好并回退为即时切换。JS 的 `behavior: 'instant'` 须与 CSS 侧 reduce 降级配套（如下例双保险），不要只靠单点：个别旧引擎曾把 `instant` 当 `auto` 处理，CSS 侧同步降级才能兜底。\n\n320px 重排与禁止阻断缩放见 `FE-A11Y-003`，与本条分别检验。",
+        "specification": "1. **尊重 `prefers-reduced-motion` 用户偏好**：\n   - 凡包含位移、缩放、视差、持续旋转、弹性入场或 `scroll-behavior: smooth` 的 CSS 动效，应在 `@media (prefers-reduced-motion: reduce)` 中显式降级（将非必要动效缩短或取消，并把平滑滚动改为即时滚动）；降级时保留元素必要的定位、可见性与交互状态，不要无条件覆盖用于定位或表达状态的 `transform`；\n   - 由 JavaScript 触发的滚动或帧动画（如 `element.scrollIntoView`、`requestAnimationFrame` 动效），同样应先通过 `window.matchMedia('(prefers-reduced-motion: reduce)').matches` 检测用户偏好并回退为即时切换。JS 的 `behavior: 'instant'` 须与 CSS 侧 reduce 降级配套（如下例双保险），不要只靠单点：个别旧引擎曾把 `instant` 当 `auto` 处理，CSS 侧同步降级才能兜底。\n\n320px 重排与禁止阻断缩放见 `FE-A11Y-003`，与本条分别检验。",
         "rationale": "对于前庭功能敏感或易晕动用户，未响应 `prefers-reduced-motion: reduce` 的大范围平移、缩放与视差动效会直接引发眩晕与不适。常见违规是页面顶部或抽屉面板写死长时位移动画与 `scroll-behavior: smooth`，用户即使已在操作系统中勾选“减少动态效果”，仍被迫承受剧烈滑动动画。",
-        "compliantExamples": "```css\n/* 常规平滑过渡仅在未开启减少动效时启用，并显式提供 reduce 降级 */\nhtml {\n  scroll-behavior: smooth;\n}\n\n.drawer-panel {\n  transition:\n    transform 200ms ease-out,\n    opacity 180ms ease-out;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  html {\n    scroll-behavior: auto;\n  }\n\n  .drawer-panel {\n    transition: opacity 0.01ms linear;\n    transform: none;\n  }\n}\n```\n\n```ts\nexport function scrollTargetIntoView(target: HTMLElement): void {\n  const prefersReducedMotion =\n    typeof window !== 'undefined' &&\n    typeof window.matchMedia === 'function' &&\n    window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n  target.scrollIntoView({\n    // 注意：'auto' 服从 CSS scroll-behavior，全局 smooth 时仍会平滑滚动；即时切换用 'instant'，并与上方 CSS reduce 降级配套\n    behavior: prefersReducedMotion ? 'instant' : 'smooth',\n    block: 'nearest'\n  });\n}\n```",
+        "compliantExamples": "```css\n/* 常规平滑过渡仅在未开启减少动效时启用，并显式提供 reduce 降级 */\nhtml {\n  scroll-behavior: smooth;\n}\n\n.drawer-panel {\n  transition:\n    transform 200ms ease-out,\n    opacity 180ms ease-out;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  html {\n    scroll-behavior: auto;\n  }\n\n  .drawer-panel {\n    transition-duration: 0.01ms;\n  }\n}\n```\n\n```ts\nexport function scrollTargetIntoView(target: HTMLElement): void {\n  const prefersReducedMotion =\n    typeof window !== 'undefined' &&\n    typeof window.matchMedia === 'function' &&\n    window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n  target.scrollIntoView({\n    // 注意：'auto' 服从 CSS scroll-behavior，全局 smooth 时仍会平滑滚动；即时切换用 'instant'，并与上方 CSS reduce 降级配套\n    behavior: prefersReducedMotion ? 'instant' : 'smooth',\n    block: 'nearest'\n  });\n}\n```",
         "nonCompliantExamples": "```css\n/* 违规：持续大幅位移动画未响应 prefers-reduced-motion: reduce */\n.hero-banner {\n  animation: slide-bounce 2.4s ease-in-out infinite;\n}\n\n@keyframes slide-bounce {\n  0%,\n  100% {\n    transform: translateY(0);\n  }\n  50% {\n    transform: translateY(-28px);\n  }\n}\n```",
         "exceptionsDetail": "- 开启 `prefers-reduced-motion: reduce` 并不意味着禁用一切视觉反馈：非位移、非闪烁的状态文案、焦点轮廓与静态加载指示应继续保持清晰可见。极简的不透明度渐变也可以留着（如正例里近乎即时的 `opacity` 过渡），但别借这个口子把位移、缩放塞回来。",
-        "verificationBoundary": "- **未覆盖边界与人工评审（`browser` / `manual`，`partial`）**：`Rule Explorer` 样板当前未引入位移动画，因此现有 E2E **未覆盖** `prefers-reduced-motion: reduce` 媒体查询降级实测；含动效的业务页面须另行补充 `reducedMotion: 'reduce'` 浏览器用例与人工走查。"
+        "verificationBoundary": "- **未覆盖边界与人工评审（`manual-only`）**：`Rule Explorer` 样板当前未引入位移动画，本仓没有覆盖 `prefers-reduced-motion: reduce` 降级行为的自动化测试；含动效的业务页面须补充 `reducedMotion: 'reduce'` 浏览器用例与人工走查。CSS 示例仅缩短过渡时间，保留 `transform` 所表达的定位和状态；对纯装饰性连续动画可在 reduce 条件下取消，对承担功能状态的动画则须用静态样式明确保留最终状态。"
       },
       "exceptions": {
         "allowed": true,
@@ -13478,10 +13478,9 @@
       },
       "verification": {
         "methods": [
-          "browser",
           "manual"
         ],
-        "coverage": "partial",
+        "coverage": "manual-only",
         "coverageSummary": "本仓样板未引入位移动画，prefers-reduced-motion 降级未被现有 E2E 覆盖；含动效的业务页面须补 reducedMotion: reduce 浏览器用例与人工走查。",
         "checkers": [],
         "fixtures": [],
@@ -13503,6 +13502,17 @@
           "boundary": "prefers-reduced-motion 是 CSS 媒体查询能力（及 JS matchMedia 接口），用于减少可能诱发前庭不适的非必要动效，并不要求移除必要的状态文字或进度反馈。"
         },
         {
+          "key": "w3c-wcag22",
+          "type": "STANDARD",
+          "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
+          "url": "https://www.w3.org/TR/WCAG22/",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "appliesToVersion": "WCAG 2.2 W3C Recommendation",
+          "verifiedAt": "2026-12-29",
+          "basis": "WCAG 2.2 成功准则 2.3.3 Animation from Interactions（AAA）允许关闭交互触发的运动动画，除非动画对功能或信息传达不可或缺。",
+          "boundary": "本条还规定对 prefers-reduced-motion 系统偏好的响应，范围不等同于 SC 2.3.3 的全部符合性要求；SC 2.3.3 属于 AAA，不是 AA。"
+        },
+        {
           "key": "lx-engineering-policy",
           "type": "LX",
           "name": "现代前端开发手册（凌霄版）工程治理决策",
@@ -13511,7 +13521,7 @@
           "appliesToVersion": "1.0.0",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“CSS 与 JS 驱动动效都响应 prefers-reduced-motion，JS 即时切换与 CSS 降级配套”确立为推荐级无障碍要求。",
-          "boundary": "本条为【推荐】级；按 WCAG 2.2 AA 验收时相关准则另行判定，不因本条等级免除。"
+          "boundary": "本条为【推荐】级；工程规则等级与 WCAG 成功准则等级分别判定，不因本条等级替代适用的 WCAG 验收。"
         }
       ],
       "relatedRules": [
@@ -13534,7 +13544,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13559,7 +13569,7 @@
       "sections": {
         "specification": "1. 当页面在加载索引、详情或提交可重试操作时发生**可恢复错误**（如网络中断、超时、临时 HTTP `500` / `503`）：\n   - **保留当前必要上下文**：保留用户已输入的关键词、激活的筛选条件以及正在尝试查看的目标标识，不因一次加载失败而整页重置或丢弃用户输入；\n   - **提供清晰的恢复入口**：在错误提示区域直接提供可点击且支持键盘操作的“重试”按钮（并声明 `type=\"button\"`），无需用户刷新整个浏览器页面；\n   - **重试成功后彻底消除错误态**：恢复成功后必须清除错误提示与错误样式，展示最新有效内容。\n2. **明确区分“没有匹配结果”与“请求失败”**：\n   - 无匹配结果时，告知用户当前条件没有命中条目，并提供“清空筛选条件”等调整入口；\n   - 请求失败时，明确说明发生了加载错误（区分网络/HTTP/响应体/数据异常的简明原因），并提供“重试”入口；不得在请求失败时误报“暂无数据”。\n\n**先分清初次失败和刷新失败。** 同一权限及查询下刷新失败，若允许沿用旧数据，明确标出上次成功时间、失败提示和重试入口。查询或身份已变时，撤下不再适用的结果，尤其不能沿用上一账号的数据。",
         "rationale": "前端页面若把所有异常都处理成“清空全部状态并显示暂无数据”，或报错后把用户刚输入的查询词与筛选条件全部抹掉，会带来明显体验与认知障碍：\n\n- 用户误以为目标规则或业务数据真的不存在，而非服务暂时不可用；\n- 网络短暂抖动后用户被迫反复重新输入筛选条件或手工刷新整页；\n- 重试成功后旧的红色错误条依然残留在界面上，导致用户无法判断当前数据是否可信。",
-        "compliantExamples": "下例是目标形态，简化了 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 的恢复逻辑，省略错误容器复用及样式处理。注意字段名与现样板不同：现样板 `ExplorerErrorState` 只有 `message`，且其来源包含原始 `error.message`，公开性未由类型保证；接入本例前须先在适配层产出只含公开文案的 `publicMessage` 并同步类型，不能照抄字段名指望直接编译通过。重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`：\n\n```ts\n// 本例自带最小类型，字段与现样板对齐时在适配层转换（见上文说明）\ninterface ExplorerState {\n  query: string;\n  levelFilter: string;\n  selectedRuleId: string | null;\n  detailError: { publicMessage?: string } | null;\n}\ninterface RuleExplorerController {\n  retrySelectedRule(): Promise<void>;\n  getState(): ExplorerState;\n  clearFilters(): void;\n}\n\n// 1. 详情加载失败分支：保留 state.query、state.levelFilter 与 state.selectedRuleId，提供可键盘触发的重试按钮\nfunction renderDetailErrorPanel(\n  container: HTMLElement,\n  state: ExplorerState,\n  controller: RuleExplorerController,\n  detailHeading: HTMLElement,\n  onUnexpectedError: (error: unknown, context: string) => void\n): void {\n  if (state.detailError === null) {\n    container.hidden = true;\n    container.replaceChildren();\n    return;\n  }\n\n  container.hidden = false;\n  const message = document.createElement('p');\n  // 只用向用户公开的文案（与 FE-UX-002/FE-UX-008 的 publicMessage 口径一致），不拼接原始错误信息\n  message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;\n\n  const retryBtn = document.createElement('button');\n  retryBtn.type = 'button';\n  retryBtn.textContent = '重试加载当前规则';\n  retryBtn.addEventListener('click', () => {\n    // 焦点意图：重试期间用户没把焦点移走才接续。等待中用户主动移焦或点到别处，\n    // 意图取消，异步完成时不得抢回（见 FE-A11Y-001）。\n    let focusIntent = true;\n    const cancelIntent = (event: Event): void => {\n      if (event.target !== retryBtn) focusIntent = false;\n    };\n    document.addEventListener('focusin', cancelIntent);\n    document.addEventListener('pointerdown', cancelIntent);\n    controller\n      .retrySelectedRule()\n      .then(() => {\n        if (!focusIntent) return;\n        if (controller.getState().detailError === null) {\n          // 重试成功、错误区消失：接续到 tabindex=\"-1\" 的详情标题\n          detailHeading.focus();\n        } else {\n          // 重试再失败：错误区已重渲染、旧按钮被移除，把焦点接续到新重试按钮，\n          // 不要让焦点随被移除的按钮落回 body。\n          const nextRetry = container.querySelector('button');\n          if (nextRetry instanceof HTMLButtonElement) nextRetry.focus();\n        }\n      })\n      .catch((error: unknown) => {\n        onUnexpectedError(error, 'retry-detail');\n      })\n      .finally(() => {\n        document.removeEventListener('focusin', cancelIntent);\n        document.removeEventListener('pointerdown', cancelIntent);\n      });\n  });\n\n  container.replaceChildren(message, retryBtn);\n}\n\n// 2. 空结果分支独立处理：仅当索引正常且 filteredRules 为空时展示，提供重置筛选入口\nfunction renderEmptyFilterResult(\n  container: HTMLElement,\n  controller: RuleExplorerController,\n  searchInput: HTMLInputElement\n): void {\n  const hint = document.createElement('p');\n  hint.textContent = '未找到符合当前检索与筛选条件的规则';\n\n  const resetBtn = document.createElement('button');\n  resetBtn.type = 'button';\n  resetBtn.textContent = '清空筛选并恢复列表';\n  resetBtn.addEventListener('click', () => {\n    controller.clearFilters();\n    // 仅因用户刚激活此按钮、且该按钮随空结果区消失，才把焦点接续到搜索框；\n    // 程序化清空筛选不得无条件抢占焦点（见 FE-A11Y-001）。\n    searchInput.focus();\n  });\n\n  container.replaceChildren(hint, resetBtn);\n}\n```",
+        "compliantExamples": "下例是目标形态，简化了 `examples/rule-explorer/src/view.ts` 与 `examples/rule-explorer/src/controller.ts` 的恢复逻辑，省略错误容器复用及样式处理。注意字段名与现样板不同：现样板 `ExplorerErrorState` 只有 `message`，且其来源包含原始 `error.message`，公开性未由类型保证；接入本例前须先在适配层产出只含公开文案的 `publicMessage` 并同步类型，不能照抄字段名指望直接编译通过。重试真实调用 `controller.retrySelectedRule()`，并对未预期拒绝挂载实际兜底处理；完整运行验证见 `tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts`：\n\n```ts\n// 本例自带最小类型，字段与现样板对齐时在适配层转换（见上文说明）\ninterface ExplorerState {\n  query: string;\n  levelFilter: string;\n  selectedRuleId: string | null;\n  detailError: { publicMessage?: string } | null;\n}\ninterface RuleExplorerController {\n  retrySelectedRule(): Promise<void>;\n  getState(): ExplorerState;\n  clearFilters(): void;\n}\n\n// 1. 详情加载失败分支：保留 state.query、state.levelFilter 与 state.selectedRuleId，提供可键盘触发的重试按钮\nfunction renderDetailErrorPanel(\n  container: HTMLElement,\n  state: ExplorerState,\n  controller: RuleExplorerController,\n  detailHeading: HTMLElement,\n  onUnexpectedError: (error: unknown, context: string) => void\n): void {\n  if (state.detailError === null) {\n    container.hidden = true;\n    container.replaceChildren();\n    return;\n  }\n\n  container.hidden = false;\n  const message = document.createElement('p');\n  // 只用向用户公开的文案（遵循 FE-UX-008 的公开文案字段约定），不拼接原始错误信息\n  message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;\n\n  const retryBtn = document.createElement('button');\n  retryBtn.type = 'button';\n  retryBtn.textContent = '重试加载当前规则';\n  retryBtn.addEventListener('click', () => {\n    // 焦点意图：重试期间用户没把焦点移走才接续。等待中用户主动移焦或点到别处，\n    // 意图取消，异步完成时不得抢回（见 FE-A11Y-001）。\n    let focusIntent = true;\n    const cancelIntent = (event: Event): void => {\n      if (event.target !== retryBtn) focusIntent = false;\n    };\n    document.addEventListener('focusin', cancelIntent);\n    document.addEventListener('pointerdown', cancelIntent);\n    controller\n      .retrySelectedRule()\n      .then(() => {\n        if (!focusIntent) return;\n        if (controller.getState().detailError === null) {\n          // 重试成功、错误区消失：接续到 tabindex=\"-1\" 的详情标题\n          detailHeading.focus();\n        } else {\n          // 重试再失败：错误区已重渲染、旧按钮被移除，把焦点接续到新重试按钮，\n          // 不要让焦点随被移除的按钮落回 body。\n          const nextRetry = container.querySelector('button');\n          if (nextRetry instanceof HTMLButtonElement) nextRetry.focus();\n        }\n      })\n      .catch((error: unknown) => {\n        onUnexpectedError(error, 'retry-detail');\n      })\n      .finally(() => {\n        document.removeEventListener('focusin', cancelIntent);\n        document.removeEventListener('pointerdown', cancelIntent);\n      });\n  });\n\n  container.replaceChildren(message, retryBtn);\n}\n\n// 2. 空结果分支独立处理：仅当索引正常且 filteredRules 为空时展示，提供重置筛选入口\nfunction renderEmptyFilterResult(\n  container: HTMLElement,\n  controller: RuleExplorerController,\n  searchInput: HTMLInputElement\n): void {\n  const hint = document.createElement('p');\n  hint.textContent = '未找到符合当前检索与筛选条件的规则';\n\n  const resetBtn = document.createElement('button');\n  resetBtn.type = 'button';\n  resetBtn.textContent = '清空筛选并恢复列表';\n  resetBtn.addEventListener('click', () => {\n    controller.clearFilters();\n    // 仅因用户刚激活此按钮、且该按钮随空结果区消失，才把焦点接续到搜索框；\n    // 程序化清空筛选不得无条件抢占焦点（见 FE-A11Y-001）。\n    searchInput.focus();\n  });\n\n  container.replaceChildren(hint, resetBtn);\n}\n```",
         "nonCompliantExamples": "```ts\n// 违规：详情加载失败时清空搜索框与已选状态，并把故障伪装成“无结果”\ncatch {\n  state.query = '';\n  state.levelFilter = 'ALL';\n  state.selectedRuleId = null;\n  state.rules = [];\n  renderMessage('暂无符合条件的规则');\n}\n```",
         "exceptionsDetail": "- 认证挑战（`401`）与拒绝访问（`403`）分流处理，见 `FE-API-005`。`404` 可能是资源未找到或服务端不愿披露，不能断言永久删除。`410` 表示资源已不再可用且情况很可能是永久性的。按权限和契约选择返回列表等路径。\n- 未具备幂等键保障的资金/提交类写接口，发生超时或未知响应时不应提供一键盲重试，需先核查操作结果。\n- 密码、短信验证码、私钥等敏感输入字段按安全约束在校验失败后可主动清空，不应为了保留上下文而明文残留或写入本地存储。",
         "verificationBoundary": "从已有数据刷新到失败，再重试得到合法空数组。确认旧行、旧总数与错误一起清除，输入仍在，用户能重置条件。若等待时移走焦点，恢复完成后留在用户选择的位置。\n\n- **单元测试与浏览器测试（`unit` + `browser`）**：`tests/unit/async-controller.test.ts` 与 `tests/e2e/rule-explorer.async.spec.ts` 注入失败响应，验证搜索词、筛选条件与选中规则未丢失、点击或键盘触发重试会真实重发请求、重试成功后错误态被清除；`tests/e2e/rule-explorer.real.spec.ts` 验证空结果与错误状态文案及恢复入口清晰区分。\n- **人工评审边界（`manual`）**：静态工具无法判断某类接口错误是否适宜重试或某字段是否敏感，需在需求与代码评审中逐项确认。"
@@ -13645,7 +13655,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13733,9 +13743,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "本条仅引用 3.3.1、3.3.2 与 3.3.3（错误识别、标签或说明、已知纠正建议）；登记表 section 中其余准则不构成本条依据。",
           "boundary": "安全或目的可能受损时，纠正建议存在例外。校验时机与处理结果未知的策略按业务风险确定。"
         },
@@ -13785,7 +13795,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13841,9 +13851,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "本条仅引用 WCAG 2.2 的 2.4.6（标题和标签描述主题或用途）；登记表 section 中其余准则不构成本条依据。",
           "boundary": "该准则不指定每页按钮数量、颜色、圆角或卡片样式。"
         },
@@ -13879,7 +13889,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -13973,7 +13983,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -14070,7 +14080,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -14126,9 +14136,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "本条仅引用 WCAG 2.2 3.3.4（法律承诺、金融交易、指定数据修改或删除、测试答案提交须满足可逆、检查或确认之一）；撤销时限另按 2.2.1 Timing Adjustable 核对。登记表 section 中其余准则不构成本条依据。",
           "boundary": "不要求所有按钮都弹确认框，也不意味着确认后就无需服务端权限校验。"
         },
@@ -14175,7 +14185,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -14243,9 +14253,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "本条仅引用 3.1.1 与 3.1.2（默认语言和局部语言的可编程判定及例外）；登记表 section 中其余准则不构成本条依据。",
           "boundary": "语言标签不能代替翻译校审或主题对比度检查。"
         },
@@ -14281,7 +14291,7 @@
       "domain": "UX",
       "domainNameZh": "交互与错误恢复",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -14305,7 +14315,7 @@
       "sections": {
         "specification": "从当前任务和已确认的事实决定反馈。用户第一次进入、等待返回、收到有效结果、结果为空、加载失败与重试恢复可能都显示零行，但允许的下一步不同。\n\n- 尚未发起查询时，提示必要条件。首次无记录时只向有权限的用户提供可用的新建或导入入口。筛选无结果时保留条件并提供调整或清空。\n- 等待期间让用户知道哪个区域在更新，保留无关操作。进度不可测时不要虚构百分比。局部失败只影响相应区域，必要的失败信息保持可见直到用户采取措施或恢复。\n- 成功时让用户找到新增记录、变更字段或可用文件。后台任务刚受理时提供查看进度的路径，禁止宣告已经完成。恢复后清除过期错误、忙碌状态和失效操作，不抢回用户已经移走的焦点。",
         "rationale": "筛选后服务器拒绝访问，页面却展示空列表和“新建第一条”。这既会误导用户重复创建，也可能暴露本就不应提供的入口。",
-        "compliantExamples": "以下示例只决定只读列表的状态提示。`next` 是适配后契约：AIP-158 原生以空 `next_page_token` 表示结束，经 FE-API-003 的适配层校验后，`next` 为非空续查令牌、结束时为 `null` 或缺省，正例不直接消费原生空串令牌。`firstPage` 表示本次请求从查询起点开始。仅当首个请求已到末尾且没有记录，才据此判断整个查询无结果。实际恢复按钮由页面权限与错误分类决定。\n\n```html\n<p role=\"status\" id=\"list-status\"></p>\n<button type=\"button\" id=\"list-retry\" hidden>重试查询</button>\n```\n\n```js\nfunction describeList(state, reportUnknown = () => {}) {\n  if (state.kind === 'idle') return '请选择账期';\n  if (state.kind === 'loading') return '正在查询账单…';\n  // publicMessage 缺失或为空时给兜底文案，不要把 undefined 显示给用户\n  if (state.kind === 'error')\n    return state.publicMessage?.trim() ? state.publicMessage : '加载失败，请重试查询';\n  if (state.kind !== 'loaded') {\n    reportUnknown(state.kind); // 未知状态降级提示并上报（调用方注入并去重），不抛错崩溃渲染\n    return '状态暂时无法确认，请重试';\n  }\n  if (state.rows.length) return '本页显示 ' + state.rows.length + ' 笔';\n  if (state.next != null) return '本页暂无账单，可继续加载';\n  if (!state.firstPage) return '本页没有更多账单';\n  return state.filtered ? '当前条件没有匹配的账单' : '本账期还没有账单';\n}\n\n// 最小挂载：文案进 role=\"status\" 状态区，失败时同时给出恢复动作\nfunction renderListStatus(output, retryButton, state, reportUnknown) {\n  output.textContent = describeList(state, reportUnknown);\n  retryButton.hidden = state.kind !== 'error';\n}\n```",
+        "compliantExamples": "以下示例只决定只读列表的状态提示。`next` 是适配后契约：AIP-158 原生以空 `next_page_token` 表示结束，经 FE-API-003 的适配层校验后，`next` 为非空续查令牌、结束时为 `null` 或缺省，正例不直接消费原生空串令牌。`firstPage` 表示本次请求从查询起点开始。仅当首个请求已到末尾且没有记录，才据此判断整个查询无结果。实际恢复按钮由页面权限与错误分类决定。\n\n```html\n<p role=\"status\" id=\"list-status\"></p>\n<button type=\"button\" id=\"list-retry\" hidden>重试查询</button>\n```\n\n```js\nfunction describeList(state, reportUnknown = () => {}) {\n  if (state.kind === 'idle') return '请选择账期';\n  if (state.kind === 'loading') return '正在查询账单…';\n  // publicMessage 缺失或为空时给兜底文案，不要把 undefined 显示给用户\n  if (state.kind === 'error')\n    return state.publicMessage?.trim() ? state.publicMessage : '加载失败，请重试查询';\n  if (state.kind !== 'loaded') {\n    reportUnknown(state.kind); // 未知状态降级提示并上报（调用方注入并去重），不抛错崩溃渲染\n    return '状态暂时无法确认，请重试';\n  }\n  if (state.rows.length) return '本页显示 ' + state.rows.length + ' 笔';\n  if (state.next != null) return '本页暂无账单，可继续加载';\n  if (!state.firstPage) return '本页没有更多账单';\n  return state.filtered ? '当前条件没有匹配的账单' : '本账期还没有账单';\n}\n\n// 最小挂载：文案进 role=\"status\" 状态区，失败时同时给出恢复动作\nfunction renderListStatus(output, retryButton, state, reportUnknown) {\n  output.textContent = describeList(state, reportUnknown);\n  retryButton.hidden = state.kind !== 'error' && ['idle', 'loading', 'loaded'].includes(state.kind);\n}\n```",
         "nonCompliantExamples": "```js\nconst rows = await loadBills().catch(() => []);\nmessage.textContent = rows.length ? '成功' : '暂无数据';\n```",
         "exceptionsDetail": "固定说明和即时本地计算无需模拟等待态。允许沿用旧结果的刷新失败场景按 `FE-UX-001` 标明数据时点，不能把旧内容说成当前结果。",
         "verificationBoundary": "单测分别在有无筛选条件下检查空首页、带令牌的空页和后续空末页。业务验收再走一遍“未查询 → 等待 → 无匹配 → 清空后有结果 → 刷新失败 → 重试恢复”。另测权限拒绝和延迟任务。每一步检查数据、计数、状态提示、实际可用动作及焦点。静态截图无法验证恢复动作。"
@@ -14488,7 +14498,7 @@
       "domain": "PERF",
       "domainNameZh": "性能与资源",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -14612,7 +14622,7 @@
       "domain": "PERF",
       "domainNameZh": "性能与资源",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -14737,7 +14747,7 @@
       "domain": "PERF",
       "domainNameZh": "性能与资源",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -14885,7 +14895,7 @@
       "domain": "PERF",
       "domainNameZh": "性能与资源",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -14991,7 +15001,7 @@
       "domain": "PERF",
       "domainNameZh": "性能与资源",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -15205,7 +15215,7 @@
       "domain": "SEC",
       "domainNameZh": "前端安全",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -15460,7 +15470,7 @@
       "domain": "SEC",
       "domainNameZh": "前端安全",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -15489,7 +15499,7 @@
       "sections": {
         "specification": "本条的 Node 面只覆盖随前端交付的 BFF/服务端路由代码；纯后端服务自身的密钥托管不在本条范围，由后端规范管，不要把本条读成“服务端代码不许持有密钥”。外链新窗口边界见 `FE-SEC-008`，日志脱敏见 `FE-SEC-009`。\n\n1. **前端构建产物与公开环境变量均视为公开只读**：\n   - 所有下发至浏览器的 HTML、JavaScript、CSS、Source Map 及客户端可读配置均对任意终端用户透明，**严禁在前端源码或静态资源中硬编码或内联任何私有密钥、API Secret、签名私钥、数据库连接串或内部管理凭据**；\n   - 构建工具与元框架向浏览器暴露的公开前缀环境变量（如 Vite `VITE_*`、Next.js `NEXT_PUBLIC_*`、Nuxt `NUXT_PUBLIC_*`、SvelteKit `PUBLIC_*`）**仅允许存放公开非敏感信息**（如站点标题、公开接口前缀、非敏感功能展示开关）。公开变量的下发时机按框架核对，别一概写成构建期内联：Vite `VITE_*` 和 Next.js `NEXT_PUBLIC_*` 在生产构建时替换进客户端资源；Nuxt 4 `runtimeConfig.public` 可在服务端运行时由 `NUXT_PUBLIC_*` 覆盖并随页面载荷公开，预渲染静态文件则在生成时固化；SvelteKit 3 用 `defineEnvVars` 声明 `public: true` 后从 `$app/env/public` 读取，`static: true` 构建时内联，默认动态变量运行时读取；**无论何时下发，只允许存放非敏感的公开配置**。\n2. **私有凭据严格留存服务端**：\n   - 凡需携带第三方私有密钥、OAuth Client Secret、支付签名密钥或内部服务令牌才能访问的能力，必须经由受控后端服务或元框架纯服务端路由（如 BFF / Server Route）代为调用，并在服务端完成用户身份认证与最小权限校验；\n   - 服务端缺少必要配置时应明确报错失败，严禁在代码中写入硬编码默认凭据兜底；客户端读取公开配置缺失时同样显式报错，不默认回退到开发环境或占位值。",
         "rationale": "前端代码运行在不受开发者物理控制的终端浏览器中，任何写入打包产物或由浏览器直接发送的静态密钥，都只需打开浏览器开发者工具的 Network / Sources 面板即可完整提取。常见安全事故是开发者为图省事，把需要保密的第三方服务密钥写入 `.env` 中的 `VITE_*` 或 `NEXT_PUBLIC_*` 变量并直接从浏览器发起 `fetch` 请求，上线数分钟即被自动化爬虫扫走导致盗刷与数据泄露。",
-        "compliantExamples": "这里只示范同源传输与公开配置读取。接口前缀来自受控部署，服务端按 `FE-SEC-004` 验证来源、会话和对象权限。调用方按 `FE-API-002` 处理防重、截止时间和结果未知。\n\n```ts\n// 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力\nconst rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';\n// 前缀只允许登记过的站内 API 基址：先按当前源解析再校验。反斜杠（/\\host）、协议相对\n// （//host）、内嵌 tab/换行等绕过形态解析后都会暴露为异源，路径穿越（/api/../admin）\n// 解析后不再是登记基址，一律拒绝，避免 credentials:'same-origin' 预期被静默改变。\nconst REGISTERED_API_BASES = new Set(['/api']);\nfunction normalizeApiBase(raw: string): string {\n  let parsed: URL;\n  try {\n    parsed = new URL(raw, location.origin);\n  } catch {\n    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');\n  }\n  const pathname = parsed.pathname.replace(/\\/+$/, '') || '/';\n  if (\n    parsed.origin !== location.origin ||\n    parsed.username ||\n    parsed.password ||\n    parsed.search ||\n    parsed.hash ||\n    !REGISTERED_API_BASES.has(pathname)\n  ) {\n    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');\n  }\n  return pathname;\n}\nconst PUBLIC_API_PREFIX = normalizeApiBase(rawPrefix);\n\nexport async function createCheckoutSession(orderId: string): Promise<Response> {\n  return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    credentials: 'same-origin',\n    body: JSON.stringify({ orderId })\n  });\n}\n```\n\n```ts\n// 2. 清晰隔离客户端公开配置：缺失必需配置时显式报错，绝不硬编码私钥或敏感默认值\nexport interface PublicRuntimeConfig {\n  readonly apiBaseUrl: string;\n  readonly appEnv: 'development' | 'staging' | 'production';\n}\n\nexport function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {\n  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();\n  let parsedUrl: URL;\n  try {\n    parsedUrl = new URL(apiBaseUrl ?? '');\n  } catch {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  if (\n    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||\n    !parsedUrl.hostname ||\n    parsedUrl.username ||\n    parsedUrl.password\n  ) {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  // appEnv 同为必需配置：缺失时显式报错，不默认 development——生产构建漏配时静默标成开发环境比报错更危险\n  const rawEnv = env.VITE_APP_ENV?.trim();\n  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {\n    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);\n  }\n  // 返回规范化值且去掉尾斜杠（URL.href 会给无路径的 base 补 '/'），调用方拼 `${apiBaseUrl}/orders` 不会出现双斜杠\n  return { apiBaseUrl: parsedUrl.href.replace(/\\/$/, ''), appEnv: rawEnv };\n}\n```",
+        "compliantExamples": "这里只示范同源传输与公开配置读取。接口前缀来自受控部署，服务端按 `FE-SEC-004` 验证来源、会话和对象权限。调用方按 `FE-API-002` 处理防重、截止时间和结果未知。\n\n```ts\n// 1. 客户端仅读取明确公开的非敏感配置，通过同源 BFF 路由调用需要私有密钥的后端能力\nconst rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX;\nif (!rawPrefix) throw new Error('VITE_PUBLIC_API_PREFIX 缺失');\n// 前缀只允许登记过的站内 API 基址：先按当前源解析再校验。反斜杠（/\\host）、协议相对\n// （//host）、内嵌 tab/换行等绕过形态解析后都会暴露为异源，路径穿越（/api/../admin）\n// 解析后不再是登记基址，一律拒绝，避免 credentials:'same-origin' 预期被静默改变。\nconst REGISTERED_API_BASES = new Set(['/api']);\nfunction normalizeApiBase(raw: string): string {\n  let parsed: URL;\n  try {\n    parsed = new URL(raw, location.origin);\n  } catch {\n    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');\n  }\n  const pathname = parsed.pathname.replace(/\\/+$/, '') || '/';\n  if (\n    parsed.origin !== location.origin ||\n    parsed.username ||\n    parsed.password ||\n    parsed.search ||\n    parsed.hash ||\n    !REGISTERED_API_BASES.has(pathname)\n  ) {\n    throw new Error('VITE_PUBLIC_API_PREFIX 必须为登记的站内 API 基址');\n  }\n  return pathname;\n}\nconst PUBLIC_API_PREFIX = normalizeApiBase(rawPrefix);\n\nexport async function createCheckoutSession(orderId: string): Promise<Response> {\n  return fetch(`${PUBLIC_API_PREFIX}/checkout/sessions`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    credentials: 'same-origin',\n    body: JSON.stringify({ orderId })\n  });\n}\n```\n\n```ts\n// 2. 清晰隔离客户端公开配置：缺失必需配置时显式报错，绝不硬编码私钥或敏感默认值\nexport interface PublicRuntimeConfig {\n  readonly apiBaseUrl: string;\n  readonly appEnv: 'development' | 'staging' | 'production';\n}\n\nexport function readPublicConfig(env: Record<string, string | undefined>): PublicRuntimeConfig {\n  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();\n  let parsedUrl: URL;\n  try {\n    parsedUrl = new URL(apiBaseUrl ?? '');\n  } catch {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  if (\n    (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') ||\n    !parsedUrl.hostname ||\n    parsedUrl.username ||\n    parsedUrl.password\n  ) {\n    throw new Error('Missing or invalid public config: VITE_API_BASE_URL');\n  }\n  // appEnv 同为必需配置：缺失时显式报错，不默认 development——生产构建漏配时静默标成开发环境比报错更危险\n  const rawEnv = env.VITE_APP_ENV?.trim();\n  if (rawEnv !== 'development' && rawEnv !== 'staging' && rawEnv !== 'production') {\n    throw new Error(`Missing or unsupported VITE_APP_ENV value: ${rawEnv ?? '(missing)'}`);\n  }\n  // 返回规范化值且去掉尾斜杠（URL.href 会给无路径的 base 补 '/'），调用方拼 `${apiBaseUrl}/orders` 不会出现双斜杠\n  return { apiBaseUrl: parsedUrl.href.replace(/\\/$/, ''), appEnv: rawEnv };\n}\n```",
         "nonCompliantExamples": "```ts\n// 违规：将应仅留存服务端的私有凭据放入公开前端环境变量前缀，并在浏览器直发给第三方服务\nconst exposedProviderSecret =\n  import.meta.env.VITE_PAYMENT_PROVIDER_SECRET ?? '<PLACEHOLDER_DO_NOT_PUT_SECRETS_IN_CLIENT>';\n\nexport async function callThirdPartyDirectlyFromBrowser(payload: Record<string, unknown>) {\n  return fetch('https://api.third-party.example/v1/charges', {\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n      Authorization: `Bearer ${exposedProviderSecret}`\n    },\n    body: JSON.stringify(payload)\n  });\n}\n```",
         "exceptionsDetail": "- 私有密钥禁止进入客户端包体**不设业务豁免**；若发现任何真实凭据曾误入前端仓库、构建产物或公开文档，必须立即移除并执行密钥轮换。\n- 第三方服务明确设计为公开嵌入浏览器的前端发布标识（如受来源域名白名单和服务端独立验签保护的公开站点标识）不属于私有密钥，但仍须在配置注释中显式标注其公开属性与权限边界。",
         "verificationBoundary": "- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN` 由选择器拦截，正反例夹具在 `fixtures/lint/`。\n- **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）查不到，本仓也未内置针对任意业务仓库的秘密扫描器。站内 API 前缀校验须复测绕过样本：`/\\host`、`//host`、含 tab/换行的前缀、`/api/../admin`、带查询串或 fragment 的前缀均应被拒绝。\n- **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）与构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。"
@@ -15638,7 +15648,7 @@
       "domain": "SEC",
       "domainNameZh": "前端安全",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -15746,7 +15756,7 @@
       "domain": "SEC",
       "domainNameZh": "前端安全",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -15774,7 +15784,7 @@
         "compliantExamples": "```text\nSet-Cookie: __Host-session=<opaque>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=<空闲上限秒数>（虚构样例；绝对过期另在服务端判定）\n取消预约 R7\n浏览器 → 同源 POST，携带会话 Cookie 与绑定该会话的防伪令牌（请求头）\n服务端 → 校验会话、令牌绑定、Origin/Sec-Fetch-Site、R7 归属和当前可取消状态\n缺少/不匹配令牌、来源信号不符或对象不在授权范围 → 拒绝，预约与通知均保持不变\n跨源读取 → 仅精确受信源 + Allow-Credentials + Vary: Origin，预检通过仍须逐次授权\n```",
         "nonCompliantExamples": "```text\n登录后把会话标识和角色长期存入 localStorage\n页面隐藏取消按钮 → 接口仅凭传入的角色执行取消\n前端读不到跨域回执 → 直接判定取消未执行\n```",
         "exceptionsDetail": "无登录态的公开只读页无需生成会话令牌。显式授权头方案须写明令牌存放（优先内存、短期有效，不长期存 `localStorage`）、XSS 暴露面与轮换/撤销，仍须独立检查资源访问权限。",
-        "verificationBoundary": "在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。\n\n选择器静态拦截令牌类键名写入 `localStorage`，正反例夹具在 `fixtures/lint/`；键名不带敏感词的令牌存储查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。"
+        "verificationBoundary": "在隔离服务对比合法写入、缺少防伪证明、超出对象权限三个用例，查业务记录和通知次数。另设跨源读取样本，单独记录浏览器读取结果。\n\n选择器只静态检查直接 `localStorage.setItem(...)` 调用的字符串字面量首参数是否包含 `token`、`jwt` 或 `session`，正反例夹具在 `fixtures/lint/`。动态键、`window.localStorage.setItem`、直接属性写入以及不含这些字样的键名均查不到。必须核验服务端策略和实际数据，本仓页面测试不能证明会话安全。"
       },
       "exceptions": {
         "allowed": true,
@@ -15790,13 +15800,13 @@
           "manual"
         ],
         "coverage": "partial",
-        "coverageSummary": "选择器拦截令牌类键名（token/jwt/session 字样）写入 localStorage，覆盖 JS/TS/TSX/Vue script 与夹具；键名不带敏感词的令牌存储、Cookie 属性、CSRF 与 CORS 策略必须核验服务端配置和实际数据，本仓页面测试不能证明会话安全。",
+        "coverageSummary": "选择器仅检查直接 localStorage.setItem 调用的字符串字面量键名是否含 token/jwt/session，覆盖 JS/TS/TSX/Vue script 与夹具；动态键、window.localStorage.setItem、直接属性写入及不含这些敏感词的令牌存储未被检查。Cookie 属性、CSRF 与 CORS 策略必须核验服务端配置和实际数据，本仓页面测试不能证明会话安全。",
         "checkers": [
           {
             "tool": "ESLint",
             "ruleKey": "no-restricted-syntax",
             "configRef": "eslint.config.mjs",
-            "optionsSummary": "'error' 选择器切片（localStorage.setItem 令牌类键名；诊断消息带规则 ID）",
+            "optionsSummary": "'error' 选择器切片（直接 localStorage.setItem 的字符串字面量键名含 token/jwt/session；诊断消息带规则 ID）",
             "severity": "error",
             "requireTypeInfo": false,
             "targetScopes": [
@@ -15904,7 +15914,7 @@
       "domain": "SEC",
       "domainNameZh": "前端安全",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -16025,7 +16035,7 @@
       "domain": "SEC",
       "domainNameZh": "前端安全",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -16156,7 +16166,7 @@
         "allowed": true,
         "summary": "正在遭受利用中的注入攻击时可跳过完整观察期直接强制，但须接受功能破坏并保留回退。",
         "conditions": [
-          "无法控制响应头的静态托管只能用 meta 交付强制策略时，须明示 frame-ancestors、report-uri 与报告模式不可用，保护范围小于响应头方案",
+          "无法控制响应头的静态托管只能用 meta 交付强制策略时，须明示 frame-ancestors、sandbox、report-uri 与报告模式不可用；meta 中的 report-to 仍依赖响应头 Reporting-Endpoints 声明端点，缺少该响应头时无法送达报告，保护范围小于响应头方案",
           "紧急止血直接强制时，仍须同时开启报告收集并在事后补做违规分类与策略收紧"
         ],
         "approvalAndVerification": "切换强制须有人确认观察覆盖面与未决违规清单，回退路径须在发布前实际演练而非仅写在文档里。"
@@ -16440,7 +16450,7 @@
       "domain": "ENG",
       "domainNameZh": "工程环境与构建",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -16546,10 +16556,10 @@
           "key": "node-corepack",
           "type": "OFFICIAL",
           "name": "Node.js Documentation — Corepack",
-          "url": "https://nodejs.org/api/corepack.html",
-          "section": "Enabling the feature / How does Corepack interact with npm? / How to Install（跳转后仓库 README）",
+          "url": "https://github.com/nodejs/corepack",
+          "section": "How to Install / corepack enable [... name] (GitHub repository README; the Node.js API URL redirects here)",
           "appliesToVersion": "Node.js 24.x（Corepack 随 Node 分发至 <25.0.0）",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "Node.js Corepack 文档说明 corepack enable 为 pnpm/yarn 设置代理并按 packageManager 声明取用版本；npm 的 shim 默认不启用，packageManager 写 npm 时实际仍用全局 npm。",
           "boundary": "只支撑 Corepack 代理与 npm shim 的行为口径；npm 项目靠锁定 Node 版本并校验 npm --version 的做法属于凌霄版工程治理要求。"
         },
@@ -16597,7 +16607,7 @@
       "domain": "ENG",
       "domainNameZh": "工程环境与构建",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -16699,7 +16709,7 @@
       "domain": "ENG",
       "domainNameZh": "工程环境与构建",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node"
@@ -16820,7 +16830,7 @@
       "domain": "ENG",
       "domainNameZh": "工程环境与构建",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node"
@@ -16926,7 +16936,7 @@
       "domain": "ARCH",
       "domainNameZh": "工程架构",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -16953,7 +16963,7 @@
         "specification": "1. **按职责划清分层与领域边界，维持单向依赖**：\n   - 前端工程应清晰区分**应用装配层**（路由入口、布局编排）、**业务领域模块**（围绕业务能力高内聚组织的状态、接口契约与视图）以及**共享基础层**（设计变量、基础 UI 组件、通用契约与纯工具函数）；\n   - 依赖方向严格保持单向（装配层 -> 领域层 -> 共享基础层），禁止共享基础层反向依赖具体业务领域，并避免同级业务领域之间形成网状互相引用。\n2. **通过收窄的公共导出入口暴露稳定契约**：\n   - 每个业务领域模块或内部共享包应提供清晰的公共入口（如受控的 `index.ts` 或 `package.json` 的 `exports` 映射），仅显式具名导出对外承诺稳定的组件、函数与类型；\n   - 模块内部实现文件（如 `internal/`、状态细节、私有格式化辅助函数）属于非公开契约，允许作者在不破坏外部调用方的前提下自由重构。\n3. **禁止跨模块深层内部路径耦合**：\n   - 外部模块消费目标能力时，必须且只能从目标模块的公共导出入口导入，**禁止通过深层相对路径穿透访问对方内部目录**（例如 `../../../orders/internal/price-cache.js`）。\n4. **禁止循环依赖并控制桶文件副作用**：\n   - 严禁模块间形成运行期 `A -> B -> A` 循环导入；纯类型循环（双向均为 `import type`、编译后无运行期边）可豁免，但须在评审中标明且不得混入值导入，任一方向出现值导入即按运行期循环处理。当多个领域模块需要共享接口类型或校验逻辑时，应将共享契约下沉至共同依赖的基础契约模块；\n   - 公共导出入口优先使用显式具名导出（`export { ... }` / `export type { ... }`），避免将含顶层副作用的模块或整套重型依赖无差别 `export *` 塞入巨型单一桶文件；`export *` 是否破坏 Tree-Shaking 取决于模块副作用声明与打包器处理，不得一概断言，须以产物分析为准，拖慢热更新与暴露内部 API 的风险则始终存在。",
         "rationale": "- **深层内部路径耦合**：一旦多个业务页面直接引用了某模块内部未承诺稳定的私有文件，后续任何目录调整、内部状态重构或文件重命名都会演变为波及全仓的破坏性变更；\n- **循环依赖隐患**：在 ESM 实时绑定与打包器模块求值顺序下，循环引用极易触发运行期 `ReferenceError: Cannot access '...' before initialization`、测试加载行为与生产产物不一致，以及难以排查的模块初始化竞态；\n- **巨型无边界导出**：随意 `export *` 会把内部草稿函数暴露成事实上的公共 API，并在导入单一工具函数时把整棵无关子树打入首屏产物。",
         "compliantExamples": "```ts\n// 1. 底层共享契约：src/shared/contracts/money.ts（无上层业务依赖），\n//    经共享契约的公共入口 src/shared/contracts/index.ts 显式导出，消费方不直引 money.ts\nexport interface MoneyAmount {\n  readonly currency: 'CNY' | 'USD';\n  readonly minorUnits: number;\n}\n// src/shared/contracts/index.ts：export type { MoneyAmount } from './money.js';\n\n// 2. 订单领域公共入口：src/modules/orders/index.ts（显式具名导出稳定契约，隐藏 internal/）\nexport { calculateOrderSummary } from './internal/summary.js';\nexport type { OrderDraft, OrderSummary } from './internal/types.js';\n\n// 3. 结账领域消费方：src/modules/checkout/checkout-service.ts（仅通过公共入口与共享契约单向依赖）\nimport { calculateOrderSummary, type OrderDraft } from '../orders/index.js';\nimport type { MoneyAmount } from '../../shared/contracts/index.js';\n\nexport function buildPayableAmount(draft: OrderDraft): MoneyAmount {\n  const summary = calculateOrderSummary(draft);\n  return summary.total;\n}\n```",
-        "nonCompliantExamples": "```ts\n// 以下反例文件为 src/modules/checkout/checkout-service.ts\n// 违规 1：结账模块穿透至订单模块私有内部文件，直接耦合未承诺稳定的缓存实现\nimport { __rawOrderCache } from '../orders/internal/order-cache.js';\n// 违规 2：形成循环依赖——orders/internal/summary.ts 中另有\n//   import { buildPayableAmount } from '../../checkout/checkout-service.js';\n// 与本文件的导入构成 orders <-> checkout 双向边（此处只展示本文件一侧）\nimport { formatCheckoutBanner } from '../checkout/checkout-service.js';\n\nexport function inspectOrderTotal(orderId: string): string {\n  const cached = __rawOrderCache.get(orderId);\n  return formatCheckoutBanner(cached?.amount ?? 0);\n}\n```\n\n上述反例将外部调用方绑定在 `__rawOrderCache` 这一内部实现细节上，同时造成 `orders <-> checkout` 双向循环引用，任何一方重构都会导致连锁破坏或初始化顺序异常。",
+        "nonCompliantExamples": "```ts\n// 以下反例文件为 src/modules/checkout/checkout-service.ts\n// 违规 1：结账模块穿透至订单模块私有内部文件，直接耦合未承诺稳定的缓存实现\nimport { __rawOrderCache } from '../orders/internal/order-cache.js';\n// 违规 2：checkout 再反向依赖 orders 公共入口；orders/internal/summary.ts 中另有\n//   import { buildPayableAmount } from '../../checkout/checkout-service.js';\n// 与本文件的导入构成 orders <-> checkout 双向边（此处只展示本文件一侧）\nimport { calculateOrderSummary, type OrderDraft } from '../orders/index.js';\n\nexport function inspectOrderTotal(orderId: string): string {\n  const cachedDraft: OrderDraft | undefined = __rawOrderCache.get(orderId);\n  if (!cachedDraft) return '订单不可用';\n  return String(calculateOrderSummary(cachedDraft).total);\n}\n```\n\n上述反例将外部调用方绑定在 `__rawOrderCache` 这一内部实现细节上，同时造成 `orders <-> checkout` 双向循环引用，任何一方重构都会导致连锁破坏或初始化顺序异常。",
         "exceptionsDetail": "- 极小型单页工具或教学演示工程（文件数极少且无多业务域划分）无需为了形式化分层硬拆多层目录，但仍应避免循环依赖与隐式全局耦合。\n- 存量大型前端系统治理阶段，允许通过带 `@deprecated` 注释的临时兼容转发出口分阶段消除深层导入，并明确清理期限。\n- 同模块单元测试可按需导入本模块内部纯函数做白盒边界测试，但不应让业务代码复用该内部路径。",
         "verificationBoundary": "- **仅人工审核（`manual-only`）**：本手册主仓库当前不内置架构边界插件，模块职责划分与依赖方向需在代码评审和架构设计评审中人工核查。\n- 大型前端业务项目可在此基础上按需配置 `package.json#exports` 封装内部路径，或在工程中额外引入依赖边界静态检查工具（如 ESLint import 边界规则或依赖图检测脚本）自动化兜底。"
       },
@@ -17025,7 +17035,7 @@
       "domain": "ARCH",
       "domainNameZh": "工程架构",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -17120,7 +17130,7 @@
       "domain": "ARCH",
       "domainNameZh": "工程架构",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -17204,7 +17214,7 @@
       "domain": "ARCH",
       "domainNameZh": "工程架构",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -17309,7 +17319,7 @@
       "domain": "TEST",
       "domainNameZh": "自动化测试",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -17432,7 +17442,7 @@
       "domain": "TEST",
       "domainNameZh": "自动化测试",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser",
@@ -17582,7 +17592,7 @@
       "domain": "TEST",
       "domainNameZh": "自动化测试",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -17685,7 +17695,7 @@
       "domain": "TEST",
       "domainNameZh": "自动化测试",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -17778,7 +17788,7 @@
       "domain": "TEST",
       "domainNameZh": "自动化测试",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -17974,7 +17984,7 @@
       "domain": "AGT",
       "domainNameZh": "AI 智能体协同",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "universal"
@@ -18060,7 +18070,7 @@
       "domain": "AGT",
       "domainNameZh": "AI 智能体协同",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "universal"
@@ -18082,7 +18092,7 @@
       "sections": {
         "specification": "AI Coding Agent 在编写、重构或修复任何前端业务代码之前，**必须先完成改动前环境核对（Step-0）**，以目标仓库真实文件、实际运行版本及有效业务契约为依据，禁止凭猜测或默认偏好直接动笔：\n\n1. **核对包管理器、锁文件与运行环境**：\n   - 先读取目标根目录及子工程的 `package.json`、实际锁文件（`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` / `bun.lock`）以及 `engines` / `.nvmrc` / `packageManager`；\n   - 严格沿用项目既定包管理器与脚本命令，**未经项目所有者明确批准不得新增第三方依赖、升级主版本或替换锁文件**。\n2. **核对框架主版本、编译配置与渲染边界**：\n   - 读取 `tsconfig*.json`、构建配置、Lint 配置与真实入口源码，明确项目所处框架及版本（例如原生 TypeScript、React、Vue、Angular、Svelte、Next.js App Router、Nuxt、SvelteKit；具体版本一律以目标仓库锁定文件为准，此处不列版本号以免过期误导）、渲染模式（CSR / SSR / SSG）及浏览器基线；\n   - 信息缺失时按保守兼容方式处理，禁止擅自假设目标环境为最高版本，亦不得在旧版或异构项目中套用不兼容的 API。\n3. **盘点并复用既有组件库、请求封装与设计变量**：\n   - 改动 UI 或新增功能前，先检索仓库既有基础组件、表单控件、状态/API 封装与 CSS 自定义属性（design tokens）；\n   - **必须优先复用既有组件与设计变量，严禁私自引入第二套组件库、额外 CSS 原子化框架或在业务样式中硬编码一套脱离主题变量的平行色板与间距体系**；\n   - 不应在未核对现有组件的前提下复制一份仅改了类名或颜色的平行封装（如并存 `SearchInput`、`NewSearchInput`、`CustomSearchBox`）；平行封装会让已修复好的焦点管理、键盘支持与 `320px` 重排在新建组件中全部退化。确需新建时在评审中说明差异（既有组件缺失所需无障碍语义或定制交互、且强行加分支会破坏原组件清晰度时，允许新建专用组件并说明未复用原因）。\n4. **对照后端契约**。从页面调用追到适配器、生成类型和当前接口定义，核对权限、单位、空值、枚举与写入回执。遇到冲突列出双方路径和待裁决字段，不能偷偷补默认值让页面看起来正常。\n5. **守住工作区与指令文件边界**：\n   - 优先阅读目标仓库的 `AGENTS.md` 与已配置的 Agent Skill 约束；改动前检查现有工作区差异，不覆盖或清理他人未提交代码。\n\n**用一个真实任务决定复用范围。** 接到“给详情页加删除确认”时，先找列表页已有弹窗，核对标题关联、危险动作、等待中防重、失败保留和关闭还焦。只差按钮文字时传入文案。需要不同权限或批量部分成功时，把业务分支放在调用方。未投用项目只维护当前基线的触发式约定见 `FE-AGT-007`，与 Step-0 分开，不得凭猜测启用。",
         "rationale": "AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，极易制造难以收拾的工程污染：\n\n- 在原生 CSS 变量驱动的工程里擅自引入 Tailwind 类名或大段内联样式，形成互相打架的两套主题体系，暗黑模式与响应式断点全面失效；\n- 在使用 `pnpm-lock.yaml` 的仓库里直接执行 `npm install`，引入冲突的 `package-lock.json` 并污染工作区；\n- 在 React 项目里引入与主版本冲突的旧版状态库，或在原生 TypeScript 演示工程中偷偷装入额外 UI 框架，造成包体积激增、风格割裂与高昂评审返工成本。",
-        "compliantExamples": "```markdown\n### AI 改动前环境核对记录（Step-0）\n\n- **包管理器与锁文件**：根目录存在 `package-lock.json` 与 `engines.node: \"^24.15.0\"` -> 仅使用 `npm`，不新增依赖。\n- **技术栈与渲染模式**：读取 `package.json` 与 `examples/rule-explorer/src/main.ts`，确认为无框架 TypeScript 6.0 strict + Vite 8 客户端应用。\n- **既有设计变量与控件**：读取 `examples/rule-explorer/src/styles.css`，复用既有 `--color-surface`、`--color-border`、`--color-accent` 与 `.secondary-btn` 样式，不新建平行变量体系。\n```\n\n```css\n/* 正例：直接复用项目既有语义化设计变量，保持视觉、焦点轮廓与主题一致 */\n.rule-reset-banner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--space-sm);\n  padding: var(--space-md);\n  /* 不带硬编码回退值：token 缺失应暴露为问题，而不是被回退色掩盖 */\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  color: var(--color-text);\n}\n```",
+        "compliantExamples": "```markdown\n### AI 改动前环境核对记录（Step-0）\n\n- **包管理器与锁文件**：根目录存在 `package-lock.json` 与 `engines.node: \"^24.15.0\"` -> 仅使用 `npm`，不新增依赖。\n- **技术栈与渲染模式**：读取 `package.json` 与 `examples/rule-explorer/src/main.ts`，确认为无框架 TypeScript 6.0 strict + Vite 8 客户端应用。\n- **既有设计变量与控件**：读取 `examples/rule-explorer/src/styles.css`，复用既有 `--bg-surface`、`--border-hairline`、`--accent-primary`、`--text-primary` 与 `.btn-secondary` 样式；间距沿用该文件中的 `gap: 0.5rem`、`padding: 0.45rem 0.875rem` 等直接声明，不新建平行变量体系。\n```\n\n```css\n/* 正例：直接复用项目既有语义化设计变量，保持视觉、焦点轮廓与主题一致 */\n.rule-reset-banner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem;\n  padding: 0.45rem 0.875rem;\n  /* 不带硬编码回退值：token 缺失应暴露为问题，而不是被回退色掩盖 */\n  background-color: var(--bg-surface);\n  border: 1px solid var(--border-hairline);\n  border-radius: var(--radius-md);\n  color: var(--text-primary);\n}\n```",
         "nonCompliantExamples": "```ts\n// 违规：未核对目标工程为原生 TS + 既有 CSS 变量体系，擅自引入新依赖、硬编码平行色板并绕开项目既有封装\nimport axios from 'axios'; // 原仓库未使用 axios，却私自新增依赖\nimport 'bootstrap/dist/css/bootstrap.min.css'; // 引入与原设计体系冲突的第二套样式库\n\nexport async function loadRules(): Promise<unknown> {\n  const res = await axios.get('/index.json');\n  return res.data;\n}\n\nexport function renderCard(title: string): string {\n  // 硬编码平行色值与字体，无视原主题 CSS 变量与既有按钮组件\n  return `<div style=\"background:#1e293b;color:#f8fafc;padding:19px;border-radius:14px\">${title}</div>`;\n}\n```\n\n上述反例在未核对仓库现状的情况下引入了重复网络库与平行 CSS 框架，并用硬编码内联色值彻底破坏了原工程的设计一致性与依赖纪律。",
         "exceptionsDetail": "- 全新空白仓库（尚无 `package.json`、组件或设计变量）允许在向项目所有者确认选型后创建初始技术栈与设计变量基线。\n- 经过项目所有者正式授权的技术栈升级或设计系统迁移任务，可在授权边界内引入目标新体系并按计划清退旧体系，但仍须在动手前核验现状并写清迁移范围。\n- 未投用项目只维护当前基线是触发式约定，不是默认例外，见 `FE-AGT-007`；未逐项确认前不启用。",
         "verificationBoundary": "- **仅人工审核（`manual-only`）**：是否盲猜技术栈、是否复用既有组件与设计变量属于跨文件工程语义判断，需在代码评审中核对 `package.json`、锁文件变化、样式源码与 AI 交付说明中的环境核对记录。"
@@ -18159,7 +18169,7 @@
       "domain": "AGT",
       "domainNameZh": "AI 智能体协同",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "browser"
@@ -18247,9 +18257,9 @@
           "type": "STANDARD",
           "name": "W3C Web Content Accessibility Guidelines (WCAG) 2.2",
           "url": "https://www.w3.org/TR/WCAG22/",
-          "section": "1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
+          "section": "1.4.4 Resize Text (AA), 1.4.10 Reflow (AA), 2.1.1 Keyboard (A), 2.1.2 No Keyboard Trap (A), 2.2.1 Timing Adjustable (A), 2.3.3 Animation from Interactions (AAA), 2.4.7 Focus Visible (AA), 4.1.3 Status Messages (AA), 1.4.1, 1.4.3, 1.4.11, 2.4.6, 2.4.11, 2.5.3, 2.5.7, 2.5.8, 3.1.1–2, 3.3.1–4, 4.1.2, 1.1.1 Non-text Content, 1.2 Time-based Media",
           "appliesToVersion": "WCAG 2.2 W3C Recommendation",
-          "verifiedAt": "2026-12-27",
+          "verifiedAt": "2026-12-29",
           "basis": "W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。",
           "boundary": "WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的五态齐全、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。"
         },
@@ -18299,7 +18309,7 @@
       "domain": "AGT",
       "domainNameZh": "AI 智能体协同",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "universal",
@@ -18396,7 +18406,7 @@
       "domain": "AGT",
       "domainNameZh": "AI 智能体协同",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "universal",
@@ -18481,7 +18491,7 @@
       "domain": "AGT",
       "domainNameZh": "AI 智能体协同",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "universal",
@@ -18647,7 +18657,7 @@
       "domain": "GATE",
       "domainNameZh": "质量门禁治理",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -18745,7 +18755,7 @@
       "domain": "GATE",
       "domainNameZh": "质量门禁治理",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",
@@ -18859,7 +18869,7 @@
       "domain": "GATE",
       "domainNameZh": "质量门禁治理",
       "status": "active",
-      "introducedIn": "0.1.0",
+      "introducedIn": "1.0.0",
       "scope": {
         "hosts": [
           "node",

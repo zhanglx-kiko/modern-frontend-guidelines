@@ -49,14 +49,15 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 // The negative-example file is src/modules/checkout/checkout-service.ts
 // Violation 1: the checkout module reaches into the orders module's private internal files, coupling directly to a cache implementation with no stability commitment
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
-// Violation 2: creates a circular dependency — orders/internal/summary.ts separately has
+// Violation 2: checkout also depends back on the public orders entry; orders/internal/summary.ts separately has
 //   import { buildPayableAmount } from '../../checkout/checkout-service.js';
 // which, together with this file's imports, makes the dependency bidirectional: orders <-> checkout (only this file's side is shown)
-import { formatCheckoutBanner } from '../checkout/checkout-service.js';
+import { calculateOrderSummary, type OrderDraft } from '../orders/index.js';
 
 export function inspectOrderTotal(orderId: string): string {
-  const cached = __rawOrderCache.get(orderId);
-  return formatCheckoutBanner(cached?.amount ?? 0);
+  const cachedDraft: OrderDraft | undefined = __rawOrderCache.get(orderId);
+  if (!cachedDraft) return '订单不可用';
+  return String(calculateOrderSummary(cachedDraft).total);
 }
 ```
 

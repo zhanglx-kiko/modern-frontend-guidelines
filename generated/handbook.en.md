@@ -477,7 +477,7 @@ In the 检索规则 (search rules) form, 清空条件 (clear filters) and 取消
 - **Real browser verification (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` listens for the form `submit` event in real Chromium and verifies that clicking and keyboard-triggering the level filter and clear buttons in the `Rule Explorer` form do not cause an unexpected form submission.
   Move the external "export" button in front of the form, first look at the actual `button.form`, then verify the default action with Enter. If export is not a submit, it should not take over the default submit position of "query". When listening for `submit`, check `event.submitter`; do not only look at whether the page navigated.
 
-- **Static-check slice (`static`, `partial`)**: a JSX native `button` missing `type`, or with an invalid `type` literal, is blocked by a `no-restricted-syntax` selector in `eslint.config.mjs` (`command`/`commandfor` and spread are allowed); Vue templates are checked by `vue/html-button-has-type`, with paired fixtures in `fixtures/lint/`.
+- **Static-check slice (`static`, `partial`)**: a JSX native `button` missing `type`, or with an invalid `type` literal, is blocked by a `no-restricted-syntax` selector in `eslint.config.mjs` (`command`/`commandfor` and spread are allowed). Vue templates are checked by `vue/html-button-has-type`, Angular templates by `@angular-eslint/template/button-has-type`, and Svelte templates by `svelte/button-has-type`, with positive/negative fixtures under `fixtures/lint/`.
 - **Manual-review boundary (`manual`)**: custom Button components, plain HTML templates, and the actual value of `type={variable}` cannot be checked; form ownership still needs code review.
 
 ## FE-HTML-002 · Prefer native semantic interactive elements with programmatic names, roles and true states {#fe-html-002}
@@ -600,8 +600,8 @@ The placeholder asks for a member name or email. 应用筛选 (apply filters) an
 Copy two rows and swap their order. Clicking the second row's label should focus only that row's input, and keyboard-activating that row's action should change only the corresponding record. Check whether the accessible name conveys both the action and the object.
 
 - **Real browser test (`browser`)**: `tests/e2e/rule-explorer.real.spec.ts` uses `page.getByLabel('检索规则（中文、英文或规则编号）')` (“Search rules by Chinese text, English text, or rule ID”) in Chromium to verify the search box's `<label>` association, and verifies through the natural `Tab` key order and `Space`/`Enter` activation that the native `<button>` elements in the `Rule Explorer` sample are focusable and operable.
-- **Static-check slice (`static`, `partial`)**: placeholder `href="#"` / `href=""` and an `a` without `href` carrying `onClick` as a button are blocked by selectors, with paired fixtures in `fixtures/lint/`.
-- **Manual-review boundary (`manual`)**: a `div` acting as a button and label association cannot be checked, and the sample E2E covers only the `Rule Explorer` page; multi-instance `id` uniqueness, icon-only button naming, composite ARIA controls, and the real screen-reader experience (NVDA / VoiceOver / JAWS, not actually tested in this repository) in a business project must be covered by code review and dedicated accessibility testing.
+- **Static-check slice (`static`, `partial`)**: placeholder `href="#"` / `href=""` and an `a` without `href` carrying `onClick` as a button are blocked by selectors, with paired fixtures in `fixtures/lint/`. Angular templates also enable `@angular-eslint/template/click-events-have-key-events` to flag click handlers without keyboard events.
+- **Manual-review boundary (`manual`)**: the keyboard path for a `div` pseudo-button that has a `role` cannot be checked. A `div`/`span` with `onClick` and no `role` is blocked by a selector, and Angular template clicks without keyboard events are flagged by `click-events-have-key-events`. Label association cannot be checked. The sample E2E covers only the `Rule Explorer` page. Multi-instance `id` uniqueness, icon-only button naming, composite ARIA controls, and the real screen-reader experience (NVDA / VoiceOver / JAWS, not actually tested in this repository) in a business project must be covered by code review and dedicated accessibility testing.
 
 ## FE-HTML-003 · Use headings to expose the page structure {#fe-html-003}
 
@@ -764,7 +764,7 @@ This example handles only the favorite button in a direct child row of `#reports
 
 ### Negative example
 
-Matching only `button[aria-pressed]` also picks up other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The button below also directly embeds a link.
+Matching only `button[aria-pressed]` also picks up other toggle buttons in the same row. Judging only `action.closest('ul')` also crosses an inner `ol` and counts an inner action toward the outer level. The link below also directly embeds a button.
 
 ```html
 <a href="/report/7">
@@ -1082,7 +1082,7 @@ button {
 
 ### Verification and coverage boundaries
 
-Place the button on an ordinary page and in a dialog, and switch themes in each. If the focus ring coincides with the background in one place, the reuse has missed a state. Corner-radius size by itself does not constitute an accessibility conclusion.
+Place the button on an ordinary page and in a dialog, and switch themes in each. If a high-specificity selector overrides the color on only one page, the focus ring may coincide with the background there, showing that the shared style missed a state. Corner-radius size by itself does not constitute an accessibility conclusion.
 
 - **Manual review only (`manual-only`)**: a general linter cannot judge whether token naming has genuine semantic layering or whether scope boundaries are clear; manual review is required.
 - **Verification recommendation**: in code review, focus on checking the scope boundaries of new style files and the consistency of custom-property references, and measure component style behavior in different themes/high-contrast modes.
@@ -1412,7 +1412,7 @@ Under W3C CSS Cascading and Inheritance Level 5, `!important` and high-specifici
 ### Negative example
 
 ```css
-/* Violation 1: an #id chained through five levels of DOM structure — sky-high specificity, welded to the markup */
+/* Violation 1: an #id chained through seven compound selectors and six combinators — sky-high specificity, welded to the markup */
 #rule-explorer-root .layout-body > aside > ul > li > button span {
   color: #1f2328 !important;
   background-color: #ffffff !important;
@@ -1429,7 +1429,7 @@ button {
 
 - Accessibility fallback styles (such as turning off non-essential long animation under `@media (prefers-reduced-motion: reduce)`, or the `.sr-only` class) and standard state-hiding utility classes (such as `[hidden]:not([hidden="until-found" i]) { display: none !important; }`) may use `!important` carefully with a short intent comment. Excluding `until-found` in the selector is not optional: it relies on the UA's `content-visibility: hidden` so in-page find can still locate the content, and an author-layer `display: none !important` would destroy that capability.
 - If a third-party legacy UI library whose source cannot be modified outputs inline `style` attributes directly, `!important` may be used locally in a separately named third-party override file, with the target package and version noted in a comment.
-- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope direct-child typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting — body tags cannot each carry a class, so this is a narrow opening for them, not a licence for deep selectors.
+- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope descendant typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting — body tags cannot each carry a class, so this is a narrow opening for them, not a licence for deep selectors.
 - If `@layer` is used to organize the global cascade order, first confirm target-engine support against the project's browser compatibility baseline, so whole style blocks are not lost in older supported browsers.
 
 ### Verification and coverage boundaries
@@ -1448,7 +1448,7 @@ Avoid control flow statements whose abrupt completion escapes a finally block an
 ### Requirements
 
 1. A `finally` block is used only for wrap-up and resource cleanup (for example, closing handles, clearing timers, and recording wrap-up state). **Control flow statements that would cause an abrupt completion record to escape `finally` must never be written in a `finally` block** (including a direct `return`, a directly outward-propagating `throw`, and a `break` / `continue` that jumps out of an outer loop or to an outer label).
-2. Compute the return value inside `try`/`catch`, then `return` it once after the `try...finally` statement; do not `return` directly from `try` or `catch` to skip the wrap-up, and do not let an exception that must propagate upward be silently overridden by a jump in `finally` or by a cleanup function throwing.
+2. Compute the return value inside `try`/`catch`, then `return` it once after the `try...finally` statement. `finally` still runs before a `return` from `try` or `catch` takes effect, so a direct `return` does not skip the wrap-up; a single exit makes the branches clearer and avoids allowing control flow or a cleanup function throwing in `finally` to override the return value or an exception that must propagate upward.
 3. Clearly distinguish **ECMAScript runtime semantics**, the **team engineering prohibition**, and **ESLint 10.17.0 tool behavior**:
    - A `return` inside a nested function, arrow function, or class method defined in `finally` acts only on that sub-function itself; it is legal and ESLint allows it;
    - A `break` / `continue` in a loop or `switch` inside `finally` that only terminates that inner structure (without targeting an outer label) is consumed internally at runtime and does not change the `normal` completion type of `finally`; ESLint 10.17.0 also allows it;
@@ -1490,7 +1490,6 @@ export function parseRuleTag(rawInput, onCleanup) {
       throw new Error('Rule tag must not be empty');
     }
     result = trimmed.toUpperCase();
-    return result;
   } finally {
     // Cleanup lives in its own guarded function: no nested try/catch, no control flow in finally.
     // This synchronous boundary explicitly does not wait for cleanup to finish (it may
@@ -1498,6 +1497,7 @@ export function parseRuleTag(rawInput, onCleanup) {
     // so it cannot become an unhandled rejection.
     void notifyCleanupSafely(onCleanup, result);
   }
+  return result;
 }
 ```
 
@@ -1607,7 +1607,7 @@ export async function loadPanelsUnsafe(fetchPanel, panelIds) {
 
 ### Verification and coverage boundaries
 
-- **Static check (`static`, `partial`)**: empty `catch` blocks are flagged by the explicitly pinned `no-empty` (`allowEmptyCatch: false`), and `.catch(...)` swallowing is only caught in the `() => {}` and `() => null` forms, with positive/negative fixtures in `fixtures/lint/`; a comment-only empty `catch` passes, and `.catch(namedEmptyFunction)` is not caught.
+- **Static check (`static`, `partial`)**: explicitly pinned `no-empty` (`allowEmptyCatch: false`) flags empty `catch` blocks, and selectors flag `.catch(() => {})` and `.catch(() => null)`. Both checks are enabled for Vue `<script>` blocks and have positive/negative fixtures under `fixtures/lint/`. `@typescript-eslint/only-throw-error` is enabled for application source and fixtures, but disabled for tests. A comment-only empty `catch` passes, and `.catch(namedEmptyFunction)` is not caught.
 - **Behavior and manual review boundary (`unit` / `manual`)**: whether degradation is truly observable and the error state recoverable must be verified through async failure-branch unit tests and code review.
 
 ## FE-JS-003 · Define snapshot timing and mutation ownership {#fe-js-003}
@@ -1760,7 +1760,7 @@ Approximate values may be used for display-only trend charts. Estimates should b
 
 Check that 29 cents times 3 gives 87 cents, and that the maximum safe integer times 2 is rejected. Round-trip adjacent large identifiers once and confirm the strings match digit by digit.
 
-This repository has not verified any payment implementation; the example covers only integer multiplication within a single currency.
+The `no-loss-of-precision` static check flags numeric literals that lose precision when converted to JavaScript `Number`; it does not reject every literal above `Number.MAX_SAFE_INTEGER`. Positive/negative fixtures are under `fixtures/lint/`. This repository has not verified any payment implementation. The example covers only integer multiplication within a single currency, and monetary policies still require review.
 
 ## FE-JS-006 · Keep dates, instants and zoned schedules distinct {#fe-js-006}
 
@@ -1837,7 +1837,7 @@ The default time zone may be used when the product requires display in device lo
 
 Set the client time zone to UTC and to Los Angeles respectively; the birthday should always be January 1, and the Shanghai business day in the example should also be January 1, 2026.
 
-This repository has not run an actual appointment flow across time zones; the runtime environment and the business time zone need to be controlled and checked separately.
+The static selector blocks `new Date` calls with date-only string literals and has positive/negative fixtures under `fixtures/lint/`. This repository has not run an actual appointment flow across time zones. The runtime environment and the business time zone need to be controlled and checked separately.
 
 ## FE-JS-007 · Give module resources an explicit owner {#fe-js-007}
 
@@ -2118,25 +2118,19 @@ export async function refreshRuleAndReturn(
 export function triggerRuleLoadInEvent(
   loadDetail: (id: string) => Promise<void>,
   id: string,
-  onError: (reason: unknown) => void
+  onError: (reason: unknown) => void,
+  reportUnexpectedFailure: (reason: unknown) => void
 ): void {
   // The async wrapper catches both loadDetail's synchronous throws and asynchronous rejections;
-  // an error thrown by onError must also be caught here and must not produce a new unhandled rejection.
+  // if onError throws, the rejection is sent to a controlled reporter required not to throw again.
   const run = async (): Promise<void> => {
     try {
       await loadDetail(id);
     } catch (error) {
-      try {
-        onError(error);
-      } catch {
-        // The error handler itself failed: log to the controlled diagnostics channel; do not throw again
-      }
+      onError(error);
     }
   };
-  run().catch(() => {
-    // run already handles every failure internally; this is only a last line of defense against unhandled rejections;
-    // do not copy this empty-catch shape onto a chain whose failures are not all handled — that only swallows errors
-  });
+  run().catch(reportUnexpectedFailure);
 }
 
 export function forwardRuleLoad(
@@ -2169,8 +2163,8 @@ export function badFloatingCalls(loadDetail: (id: string) => Promise<string>, id
 
 Separately make the request reject, the success callback throw, and error reporting fail. Check which errors enter the recovery UI and which segment still produces a new rejection. Passing `ignoreVoid: false` alone cannot prove the whole chain is safe.
 
-- **Type-aware static checking (`static` + `type`)**: `eslint.config.mjs` provides real TS type information respectively for application source (`tsconfig.app.json`), tests and configuration (`tsconfig.node.json`), and verification fixtures (`tsconfig.fixtures.json`), enabling `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`. `scripts/verify-fixtures.mjs` doubly confirms through `calculateConfigForFile` and diagnostic verification that the rule truly takes effect.
-- **Coverage boundary (`manual`)**: the checker covers less than this rule requires; the following three shapes pass lint and need manual review: (1) `.then(a, b)` / `.catch(h)` already counts as handled, so a downstream rejection from the handler itself throwing is not caught by lint; (2) passing a Promise into a void context, as in `el.addEventListener('click', async () => {...})`, belongs to `no-misused-promises`, which this repository's `eslint.config.mjs` does not enable; (3) the react-tsx and vue-sfc ESLint blocks have no type-information project and do not enable `no-floating-promises`, so floating Promises in the React/Vue samples are outside this rule's checker. Static checking also cannot judge whether the inside of `.catch(...)` truly feeds errors back to the user or recovers state (for example, an empty callback `.catch(() => {})` or a catch containing only comments can pass lint yet silently swallow unexpected rendering or runtime faults); behavior tests and manual review have to catch what it misses.
+- **Type-aware static checking (`static` + `type`)**: `eslint.config.mjs` provides real TS type information respectively for application source (`tsconfig.app.json`), tests and configuration (`tsconfig.node.json`), and verification fixtures (`tsconfig.fixtures.json`), enabling `@typescript-eslint/no-floating-promises: ['error', { ignoreVoid: false, ignoreIIFE: false }]`, `@typescript-eslint/no-misused-promises: 'error'`, and `@typescript-eslint/await-thenable: 'error'`. `scripts/verify-fixtures.mjs` doubly confirms through `calculateConfigForFile` and diagnostic verification that the configured rules truly take effect.
+- **Coverage boundary (`manual`)**: the checker covers less than this rule requires; the following shapes pass lint and need manual review: (1) `.then(a, b)` / `.catch(h)` already counts as handled, so a downstream rejection from the handler itself throwing is not caught by lint; (2) the `react-tsx` and `vue-sfc` ESLint blocks have no type-information project and do not enable `@typescript-eslint/no-floating-promises`, `@typescript-eslint/no-misused-promises`, or `@typescript-eslint/await-thenable`, so these three checks do not cover Promise handling in the React/Vue samples. Static checking also cannot judge whether the inside of `.catch(...)` truly feeds errors back to the user or recovers state (for example, an empty callback `.catch(() => {})` or a catch containing only comments can pass lint yet silently swallow unexpected rendering or runtime faults); behavior tests and manual review have to catch what it misses.
 
 ## FE-TS-002 · Narrow unknown external data with discriminated unions and disallow explicit any escape hatches {#fe-ts-002}
 
@@ -2291,10 +2285,10 @@ The message reads “Rule … version …” with the ID and version filled in.
 
 First add a third variant to `SyncMessage`; when the branch is omitted, a type error should be reported at `assertNever(message)`. Then add from network input an unknown tag, missing fields, bad items in an array, and a legitimate zero value. The first few should enter the protocol-error branch and retain the diagnostic position, and the last should display normally. A type predicate declaration itself cannot prove the function body is correct.
 
-- **Static checking (`static`)**: this repository explicitly enables `@typescript-eslint/no-explicit-any: 'error'` in `eslint.config.mjs`, continuously verified through the positive/negative fixtures under `fixtures/lint/` and the production-path in-memory probe in `scripts/verify-fixtures.mjs`.
+- **Static checking (`static`)**: `eslint.config.mjs` enables `@typescript-eslint/no-explicit-any: 'error'` (including `as any`), a selector for double assertions (application source only), `@typescript-eslint/ban-ts-comment`, and `@typescript-eslint/switch-exhaustiveness-check` (application source only). Five `@typescript-eslint/no-unsafe-*` rules are enabled as warnings for application source. These checks are continuously verified through positive/negative fixtures under `fixtures/lint/` and the production-path in-memory probe in `scripts/verify-fixtures.mjs`.
 - **Type checking (`type`)**: this repository's `tsconfig.app.json`, `tsconfig.node.json`, and `tsconfig.fixtures.json` all enable `strict: true` (including `noImplicitAny` and `useUnknownInCatchVariables`), preventing implicit `any` and unnarrowed `unknown` property access at compile time.
 - **Unit tests (`unit`)**: `tests/unit/contracts.test.ts` tests the runtime narrowing parser for external `unknown` payloads with positive and malformed boundary inputs, proving the runtime type guards are truly effective.
-- **Manual review boundary (`manual`)**: the rigor of the internal logic of custom type predicates `value is T`, double-assertion bypasses of checking, and the state-modeling quality of discriminated unions still require continuous safeguarding by unit tests and manual review.
+- **Manual review boundary (`manual`)**: the rigor of the internal logic of custom type predicates `value is T`, and the state-modeling quality of discriminated unions, still require continuous safeguarding by unit tests and manual review. Warnings from `no-unsafe-*` also need judgment about whether they indicate a real defect.
 
 ## FE-TS-003 · Check nullability in the real project before asserting {#fe-ts-003}
 
@@ -2306,7 +2300,7 @@ Check the effective configuration and source list. Verify values at runtime befo
 
 Before claiming strict type checking covers an entry point, confirm that the file is within the scope of the actual `tsc -p` project or framework checker. Check the inherited `strict` and `strictNullChecks`, and separately check `noUncheckedIndexedAccess`. This repository's root `tsconfig.json` already declares `strict: true` and `noUncheckedIndexedAccess: true` (`strictNullChecks` is included in the `strict` family), but its `include` does not cover the react-next / vue-nuxt samples, so it cannot serve as configuration evidence for them; each sample stands on its own `tsconfig` (react-next, for example, already carries `strict` and `noUncheckedIndexedAccess`). The third item still cannot be inferred from `strict` alone, and checking should take the final options and file list output by `tsc -p <project> --showConfig` as authoritative.
 
-Branch first on values that may be missing, and validate the actual node type when necessary. Using `!`, `as`, or a query method's generic parameter in place of existence and shape checks is forbidden. When the current node is needed after an asynchronous boundary, re-query it or check its mount ownership.
+Branch first on values that may be missing, and validate the actual node type when necessary. Before using an external string to look up a property on an ordinary object, check that it is an own property first; keys such as `toString` and `constructor` otherwise resolve to prototype members, and a nullish fallback does not prevent that. Using `!`, `as`, or a query method's generic parameter in place of existence and shape checks is forbidden. When the current node is needed after an asynchronous boundary, re-query it or check its mount ownership.
 
 ### Rationale and typical failure consequences
 
@@ -2332,7 +2326,8 @@ export function firstTotal(rows: readonly { totalCents: number }[]): number {
 export function labelFor(labels: Record<string, string>, key: string): string {
   // Check own properties first: for 'toString'/'constructor', labels[key] reads a prototype
   // function that ?? cannot catch
-  return Object.hasOwn(labels, key) ? labels[key]! : key;
+  const label = Object.hasOwn(labels, key) ? labels[key] : undefined;
+  return label ?? key;
 }
 ```
 
@@ -2359,7 +2354,7 @@ Use `tsc -p tsconfig.app.json --showConfig` to check the target files and option
 
 This repository's type gate covers the files specified by configuration and does not validate all templates and assertion preconditions.
 
-- **Static checks (`static`, `partial`)**: `@typescript-eslint/no-non-null-assertion` is enabled only for application source (rule-explorer, react-next, and fixtures) and explicitly off for tests — non-null assertions in `tests/` are mostly fixture preconditions and would only flood the output; the vue-sfc block does not enable it, so `!` inside `.vue` files is not caught and relies on review. A genuinely checkable precondition is registered with a reasoned `eslint-disable`. `as` assertions and `tsconfig` coverage cannot be checked; paired fixtures are in `fixtures/lint/`.
+- **Static checks (`static`, `partial`)**: `@typescript-eslint/no-non-null-assertion` is enabled for application source (rule-explorer and react-next), Vue script blocks, and fixtures, and is explicitly off for tests — non-null assertions in `tests/` are mostly fixture preconditions and would only flood the output. A genuinely checkable precondition is registered with a reasoned `eslint-disable`. `as` assertions and `tsconfig` coverage cannot be checked; paired fixtures are in `fixtures/lint/`.
 
 ## FE-TS-004 · Encode omission, clearing and assignment separately {#fe-ts-004}
 
@@ -2764,8 +2759,10 @@ export function bindFilterBarView(
       else if (event.key === 'End') next = enabled.length - 1;
       else return;
       event.preventDefault();
-      enabled[next].focus();
-      selectButton(enabled[next]);
+      const nextButton = enabled[next];
+      if (!nextButton) return;
+      nextButton.focus();
+      selectButton(nextButton);
     },
     { signal }
   );
@@ -2871,7 +2868,7 @@ Completely fixed stateless display items may be rendered by position. As soon as
 
 Among A and B, select B and fill in a draft; after reversing the order, check that the draft and the selection still belong to B. After B is filtered out, the batch-operation target is empty (visible rows only), but the selection set is kept by default and B is reselected when the filter is restored; whether the detail pane stays is a separate question (see `FE-CMP-001`). If the product wants filtering to clear the selection, clear the set explicitly on filter change instead of dropping it as a side effect of computing targets.
 
-This example only demonstrates the computation of visible selected items and how to choose the render key; it does not support inferring that framework instances, cross-page selection, and back-end authorization have all been verified. Static checks cover only the Vue part: `vue/require-v-for-key` checks template `v-for` missing `key`, with paired fixtures in `fixtures/lint/`, and coverage is marked `partial`. React `key` (no react plugin is installed, and a selector cannot tell a Fragment apart) and whether a `key` is used correctly (`key={index}` still passes) cannot be checked and still need review and tests.
+This example only demonstrates the computation of visible selected items and how to choose the render key; it does not support inferring that framework instances, cross-page selection, and back-end authorization have all been verified. Static checks cover three slices: `vue/require-v-for-key` checks Vue template `v-for` for a missing `key`; selectors check JSX `map` callbacks that directly return an element without a `key` or a bare Fragment; and the local `lingxiao/no-index-key` rule warns when a `key` directly uses the `map` index. Paired fixtures are in `fixtures/lint/`, and coverage is marked `partial`. Conditional or logical expression returns, missing keys assigned to a variable before rendering, and whether a composite key is stable cannot be checked and still need review and tests.
 
 ## FE-CMP-004 · Separate controlled values from versioned drafts {#fe-cmp-004}
 
@@ -3846,7 +3843,7 @@ Seven fixed display positions from Monday to Sunday may be represented by positi
 
 ### Verification and coverage boundaries
 
-Type "price to confirm" in row A, insert B before it, then reverse the order. Check that A still shows that text and B is empty. Change an unrelated parent setting and verify the input node was not replaced. Then filter A out and restore it, judging by the prior business agreement whether it should be cleared or recovered (for lifting drafts up and versioning, see `FE-CMP-004`; for list identity criteria, see `FE-CMP-003`). These operations need verifying in the business component. Lints such as `react/jsx-key` and `react/no-array-index-key` can statically block some missing-key/index-key cases, but this repository has not yet registered a checker and paired fixtures for this rule, so coverage is marked `manual-only`, to become `partial` after registration. Ask two more questions when checking: does the draft disappear with its row, get lifted up, or stay via Activity, and where is that agreement written; after filtering out and restoring, is it cleared or recovered as agreed.
+Type "price to confirm" in row A, insert B before it, then reverse the order. Check that A still shows that text and B is empty. Change an unrelated parent setting and verify the input node was not replaced. Then filter A out and restore it, judging by the prior business agreement whether it should be cleared or recovered (for lifting drafts up and versioning, see `FE-CMP-004`; for list identity criteria, see `FE-CMP-003`). These operations need verifying in the business component. Although `react/jsx-key` and `react/no-array-index-key` could block some missing-key/index-key cases, this repository has no React lint plugin or registered checker and paired fixtures for this rule, so coverage is marked `manual-only`, to become `partial` after registration. Ask two more questions when checking: does the draft disappear with its row, get lifted up, or stay via Activity, and where is that agreement written; after filtering out and restoring, is it cleared or recovered as agreed.
 
 ## FE-REACT-005 · Update controlled React inputs synchronously and defer expensive results separately {#fe-react-005}
 
@@ -3928,7 +3925,7 @@ A text box that only needs reading on submission may use `defaultValue` with for
 
 ### Verification and coverage boundaries
 
-After delayed backfill, type continuously, insert characters in the middle, clear, and toggle the checkbox with Space. Check caret position, parent value, and submission content, and that editing remains after releasing the old backfill. Filter results changing alone does not prove the controlled-input contract is correct.
+After delayed backfill, type continuously, insert characters in the middle, clear, and toggle the checkbox with Space. Check caret position, parent value, and submission content, and that editing remains after releasing the old backfill. Filter results changing alone does not prove the controlled-input contract is correct. A static selector flags controlled `value` on `input`, `textarea`, or `select` without `onChange` or `readOnly`, with positive/negative fixtures under `fixtures/lint/`. Elements with JSX spread attributes are excluded from this selector and still need review.
 
 ## FE-REACT-006 · Profile slow React children before introducing memo {#fe-react-006}
 
@@ -4281,7 +4278,7 @@ The button says “Clear” and shows the total item count.
 
 ### Verification and coverage boundaries
 
-- **Static checking (`static`)**: this repository's `eslint.config.mjs` integrates `eslint-plugin-vue` 10.13.0 and `vue-eslint-parser` 10.5.1, enables `vue/no-side-effects-in-computed-properties: 'error'` and `vue/no-mutating-props: 'error'`, and continuously verifies through two pairs of positive/negative `.vue` fixtures under `fixtures/lint/` and an in-memory probe of the `examples/vue-nuxt/` production path.
+- **Static checking (`static`)**: this repository's `eslint.config.mjs` integrates `eslint-plugin-vue` 10.13.0 and `vue-eslint-parser` 10.5.1, and enables `vue/no-side-effects-in-computed-properties: 'error'`, `vue/no-mutating-props: 'error'`, and `vue/no-async-in-computed-properties: 'error'`. The checks are continuously verified through three pairs of positive/negative `.vue` fixtures under `fixtures/lint/` and checks of the `examples/vue-nuxt/` production path.
 - **Real-browser example and manual review boundary (`browser` / `manual`)**: `scripts/verify-examples.mjs` runs the Vue 3.5 + Nuxt 4.7 example in real Chromium and performs strict `vue-tsc` type checking; the static plugin has difficulty tracing deeply nested object props modified indirectly after being passed into external utility functions, and cannot identify helper methods with hidden side effects called inside `computed`, so unit tests and code review have to catch what it misses.
 
 ## FE-VUE-002 · Register synchronous cleanup callbacks and guard every async commit point in Vue watch and watchEffect {#fe-vue-002}
@@ -5114,7 +5111,7 @@ export class LeakingTickerComponent implements OnInit {
 
 - **Declarative APIs with automatically managed subscriptions**: `AsyncPipe` in templates and `toSignal()` in an injection context already bind destroy cleanup internally, so there is no need to manually nest `takeUntilDestroyed()` again.
 - **Finite one-shot request streams**: an `HttpClient` single request automatically `complete`s after the response returns, but if there is a risk of callbacks still updating state or producing side effects after early component destruction, combining with `takeUntilDestroyed(this.destroyRef)` or `switchMap` to abort unfinished requests is still recommended.
-- **Strict templates and the version matrix**: the `strictTemplates` baseline is covered by `FE-ANG-006` and the Angular 22.x toolchain compatibility matrix by `FE-ENG-001`; this rule does not repeat them.
+- **Strict templates and the version matrix**: the baseline is covered by `FE-ANG-006` and the Angular 22.x toolchain compatibility matrix by `FE-ENG-001`; this rule does not repeat them.
 
 ### Verification and coverage boundaries
 
@@ -5733,7 +5730,7 @@ Repeated placeholder elements without local state may use an unkeyed loop. When 
 
 ### Verification and coverage boundaries
 
-Edit A's note, reorder, then replace it with a new object with the same ID, then switch preview from A to B. Check the note still belongs to A, the row did not remount, and the old previewer released once. If only the attachment name changes, the previewer should not be recreated. Record instances and resources in the actual component.
+Edit A's note, reorder, then replace it with a new object with the same ID, then switch preview from A to B. Check the note still belongs to A, the row did not remount, and the old previewer released once. If only the attachment name changes, the previewer should not be recreated. Record instances and resources in the actual component. The Svelte subproject statically checks missing `each` keys with `svelte/require-each-key`, with positive/negative fixtures under `fixtures/lint/`.
 
 ## FE-SVELTE-004 · Opt into Svelte bindings only for shared editable values {#fe-svelte-004}
 
@@ -6164,7 +6161,7 @@ The checks reject an invalid ID, mismatched details, or invalid fields. The UI s
 
 If the page also supports favoriting, call the project's existing write method in the click callback, sending the request through `$fetch` and distinguishing business success, failure, and unknown results per `FE-API-002`. Detail refresh only handles reading and cannot replay write operations.
 
-The example below keeps only one current list and continues using the API from Nuxt 4.2.0 onward. 4.2.0 by default allows watch refresh to read the same-key prerendered payload, possibly returning the old result and success directly. 4.7.1 by default reads the static payload outside hydration only for first load. The example explicitly constrains both versions to reuse only the first payload matching parameters, keeping SSR hydration reuse. `page` and `filter` are reactive refs, and `readPage` is a project read function that passes the cancellation signal and validates the response (excerpt below; declarations and imports of `page`/`filter`/`readPage`/`watch`/`computed` are omitted and it cannot compile standalone). When the Promise returned by `refresh()` rejects, it is presented through the instance's `error`/`status` state; callers must not add another unhandled rejection. When failure needs sensing, read the `error` state rather than catching and swallowing. Each read takes the values at that time. Use one Vue watcher to call the existing instance's `refresh()` on parameter change; a new read can cancel the in-flight old read. User-initiated refresh and failure retry also call this method. `visiblePage` provides the view only successful results matching the current query.
+The example below keeps only one current list and continues using the API from Nuxt 4.2.0 onward. 4.2.0 by default allows watch refresh to read the same-key prerendered payload, possibly returning the old result and success directly. 4.7.1 by default reads the static payload outside hydration only for first load. The example explicitly constrains both versions to reuse only the first payload matching parameters, keeping SSR hydration reuse. `page` and `filter` are reactive refs, and `readPage` is a project read function that passes the cancellation signal and validates the response (excerpt below; declarations and imports of `page`/`filter`/`readPage`/`watch`/`computed` are omitted and it cannot compile standalone). In Nuxt 4.7.1, `useAsyncData` catches read or transform failures in its execution chain, writes the error to the instance's `error`, and sets `status` to `error`; the Promise returned by `refresh()` then fulfills. When failure needs sensing, read the `error` state instead of adding a rejection handler to that Promise. Each read takes the values at that time. Use one Vue watcher to call the existing instance's `refresh()` on parameter change; a new read can cancel the in-flight old read. User-initiated refresh and failure retry also call this method. `visiblePage` provides the view only successful results matching the current query.
 
 ```ts
 type CatalogPage = Awaited<ReturnType<typeof readPage>>;
@@ -7130,7 +7127,7 @@ export interface OrderSubmitOptions {
   readonly fetchImpl?: FetchLike;
   /** May be true only when the server contractually implements true idempotency-store validation; never infer it from the mere presence of a request header */
   readonly serverIdempotencyGuaranteed?: boolean;
-  /** Retention period for the intent record; must not exceed the server's idempotency commitment window. Clean up on expiry; store only a payload digest, never the body */
+  /** The intent retry window starts at first registration and must not exceed the server's idempotency commitment window; expired records remain as tombstones for the submitter (form) lifetime and block same-key reuse, so reconcile before using a new key; store only a payload digest, never the body */
   readonly intentTtlMs?: number;
 }
 
@@ -8048,7 +8045,7 @@ async function flushOutbox(deps: {
         await deps.save(entry);
         blocked.add(entry.aggregateId); // blocks only this aggregate; other objects continue
         remaining += 1;
-        retryLater = true;
+        if (entry.state === 'queued') retryLater = true;
         break;
       case 'unknown':
         entry.state = 'unknown';
@@ -8385,7 +8382,7 @@ Common failure consequences include:
 
 ```html
 <!-- Result counts and filter feedback: announced politely, without stealing focus from the search box -->
-<!-- role="status"/"alert" already imply aria-live and aria-atomic="true"; do not restate them -->
+<!-- role="status"/"alert" already imply aria-live and aria-atomic="true"; there is no need to restate them -->
 <p id="results-status" role="status">当前显示 11 条正式规则（共 11 条）。</p>
 
 <!-- Loading feedback and errors get different urgency -->
@@ -8438,7 +8435,6 @@ Prefer letting content reflow with the available width, preserving complete info
    - For top-level and content-area layouts, prefer CSS Grid, Flexbox, percentages, `minmax(0, 1fr)`, `min(100%, ...)`, and fluid wrapping (`flex-wrap: wrap`), and avoid hard-coding a fixed `width` / `min-width` greater than `320px` on main containers or buttons;
    - If a Flex/Grid item is stretched wide by long text, continuous identifiers, or a `<pre>` code block because of its automatic minimum size, allow it to shrink (for example `min-width: 0` / `min-inline-size: 0`) and combine `overflow-wrap: anywhere` or local `overflow-x: auto; max-width: 100%;` to control overflow;
    - For horizontally scrolling pages the same applies in the other direction: 1.4.10 looks at 256 CSS pixels of height, so do not check only the width direction; `visualViewport` can assist in checking the zoomed state.
-   - For text nodes that may contain long English identifiers, URLs, or rule numbers, use `overflow-wrap: anywhere` to prevent a single long string from breaking the whole page layout.
 2. **Do not block browser zoom**:
    - Never declare `user-scalable=no` in `<meta name="viewport">` or limit `maximum-scale` to `1`, ensuring low-vision users can freely magnify the page (corresponding to WCAG 1.4.4 Resize Text: text can be enlarged to 200% without loss of content or functionality; this and 1.4.10's 400% reflow are two independent criteria, and sources must cite both).
 3. **Confine scrolling of local two-dimensional content**:
@@ -8526,7 +8522,7 @@ Choose semantics from the task. Keep menu commands, persistent selections and ed
 
 First distinguish "execute a command", "save a value", and "find candidates while typing". Even if all three are drawn as a downward arrow, their keys and submission timing differ.
 
-- **Command menu**. The trigger button has a name, `aria-haspopup="menu"`, and `aria-expanded` (the real expanded state, `"true"` when expanded); the overlay uses `role="menu"` and commands use `role="menuitem"` (checkable commands use `menuitemcheckbox`/`menuitemradio` with synchronized `aria-checked`). Following the APG pattern, use Enter, Space, or ↓ to open and enter the first item (↑ opens and enters the last item), use the up/down keys to move in a vertical menu, Home/End to go to the first/last item, Enter to execute, and Escape to collapse and return to the trigger; Tab collapses the menu and moves focus to the next focusable control — do not use Tab for item-by-item menu navigation. Menu items use a roving tabindex (all `tabindex="-1"`, moved between with arrow keys), so the whole menu takes a single Tab stop; long menus add first-letter typeahead.
+- **Command menu**. The trigger button has a name, `aria-haspopup="menu"`, and `aria-expanded` (the real expanded state, `"true"` when expanded); the overlay uses `role="menu"` and commands use `role="menuitem"` (checkable commands use `menuitemcheckbox`/`menuitemradio` with synchronized `aria-checked`). Following the APG pattern, use Enter, Space, or ↓ to open and enter the first item (↑ opens and enters the last item), use the up/down keys to move in a vertical menu, Home/End to go to the first/last item, Enter to execute, and Escape to collapse and return to the trigger; Tab collapses the menu and moves focus to the next focusable control — do not use Tab for item-by-item menu navigation. Remove menu items from sequential Tab navigation and move focus programmatically from the arrow-key handler; in the example, every menu item has `tabindex="-1"`, so items do not add sequential Tab stops. This focus-management approach is distinct from roving tabindex. Long menus add first-letter typeahead.
 - **Fixed candidate values**. Prefer a labeled native `select`, preserving platform keyboard and mobile selection behavior. Separate selecting a value from executing an irreversible operation.
 - **Editable suggestions (combobox)**. Make clear whether arbitrary text is allowed or only list items may be chosen. None of the semantic pieces is optional: the input has `role="combobox"` + `aria-expanded` + `aria-controls` (pointing to the overlay id) + `aria-autocomplete` (choose `list`/`both`/`none` according to behavior) + `aria-activedescendant` (pointing to the current active option id, with DOM focus staying in the input); the overlay has `role="listbox"`, options have `role="option"` and express selection with `aria-selected`. Declare what `aria-selected` means and keep it consistent across the component: either it follows the active option (the example below, in sync with `aria-activedescendant`) or it marks only the committed value — pick one and never mix them, or what a screen reader announces as "selected" will not match the value actually submitted. Browse with the up/down keys, confirm with Enter, and collapse in layers with Escape (first close the overlay; pressing again clears or exits). Do not intercept normal editing, pasting, or IME candidate selection. After filtering, first verify the active item still exists.
 
@@ -8609,7 +8605,7 @@ Editable combobox example (focus stays in the input, the active option is tracke
 
 城市 means “City.” The list of 城市候选 (city suggestions) offers 上海 (Shanghai) and 北京 (Beijing).
 
-Command menu example (the trigger reports the expanded state, items use a roving tabindex, and the keyboard behavior matches the requirements above):
+Command menu example (the trigger reports the expanded state, and the arrow-key handler moves focus programmatically among menu items as described above):
 
 ```html
 <button type="button" aria-haspopup="menu" aria-expanded="false" id="more-actions">更多操作</button>
@@ -8621,8 +8617,8 @@ Command menu example (the trigger reports the expanded state, items use a roving
   const menuButton = document.querySelector('#more-actions');
   const menu = document.querySelector('#more-actions-menu');
   const menuItems = [...menu.querySelectorAll('[role="menuitem"]')];
-  // Every item is tabindex="-1": the menu has one Tab stop (the trigger) and
-  // arrow keys move within it.
+  // Every item is tabindex="-1" and removed from sequential Tab navigation;
+  // the arrow-key handler moves focus programmatically within the menu.
   function setMenuOpen(open, focusIndex) {
     menu.hidden = !open;
     menuButton.setAttribute('aria-expanded', String(open));
@@ -8644,7 +8640,8 @@ Command menu example (the trigger reports the expanded state, items use a roving
       setMenuOpen(false);
       menuButton.focus();
     } else if (event.key === 'Tab') {
-      setMenuOpen(false); // no preventDefault: focus leaves in natural order
+      menuButton.focus(); // Return focus before hiding the focused menu item; keep the default Tab movement
+      setMenuOpen(false);
     } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
       const next =
@@ -9012,7 +9009,7 @@ Gracefully tone down non-essential animations, parallax and smooth scrolling whe
 ### Requirements
 
 1. **Respect the `prefers-reduced-motion` user preference**:
-   - Any CSS motion involving translation, scaling, parallax, continuous rotation, elastic entrances, or `scroll-behavior: smooth` should be explicitly degraded under `@media (prefers-reduced-motion: reduce)` (turn off translation and smooth scrolling, shorten or cancel non-essential transitions);
+   - Any CSS motion involving translation, scaling, parallax, continuous rotation, elastic entrances, or `scroll-behavior: smooth` should be explicitly degraded under `@media (prefers-reduced-motion: reduce)` (shorten or cancel non-essential motion and make smooth scrolling immediate), while preserving positioning, visibility, and interaction state; do not unconditionally override `transform` when it is used for positioning or state;
    - JavaScript-triggered scrolling or frame animation (such as `element.scrollIntoView` or `requestAnimationFrame` motion) should likewise first detect the user preference through `window.matchMedia('(prefers-reduced-motion: reduce)').matches` and fall back to instant switching. The JS `behavior: 'instant'` must be paired with CSS-side reduce degradation (the double insurance in the example below); do not rely on a single point: some older engines once treated `instant` as `auto`, and only synchronous CSS-side degradation covers that.
 
 Reflow at 320px and not blocking zoom are covered by `FE-A11Y-003` and tested separately from this rule.
@@ -9041,8 +9038,7 @@ html {
   }
 
   .drawer-panel {
-    transition: opacity 0.01ms linear;
-    transform: none;
+    transition-duration: 0.01ms;
   }
 }
 ```
@@ -9088,7 +9084,7 @@ export function scrollTargetIntoView(target: HTMLElement): void {
 
 ### Verification and coverage boundaries
 
-- **Uncovered boundary and manual review (`browser` / `manual`, `partial`)**: the `Rule Explorer` sample currently introduces no translation animation, so existing E2E does **not cover** `prefers-reduced-motion: reduce` degradation in a real browser; business pages with motion must add `reducedMotion: 'reduce'` browser cases and manual walkthroughs.
+- **Uncovered boundary and manual review (`manual-only`)**: the `Rule Explorer` sample currently introduces no translation animation, and this repository has no automated tests for `prefers-reduced-motion: reduce` degradation; business pages with motion must add `reducedMotion: 'reduce'` browser cases and manual walkthroughs. The CSS example only shortens transition duration, preserving positioning and state expressed through `transform`; cancel purely decorative continuous animation under `reduce`, and explicitly preserve the final state of animation that conveys functional state.
 
 ## FE-UX-001 · Preserve essential context and provide a recovery entry on recoverable errors {#fe-ux-001}
 
@@ -9151,7 +9147,7 @@ function renderDetailErrorPanel(
 
   container.hidden = false;
   const message = document.createElement('p');
-  // Use only user-facing copy (consistent with the publicMessage rule in FE-UX-002/FE-UX-008); do not concatenate raw error information
+  // Use only user-facing copy (following the public-copy field guidance in FE-UX-008); do not concatenate raw error information
   message.textContent = `加载规则详情失败：${state.detailError.publicMessage ?? '请稍后重试'}`;
 
   const retryBtn = document.createElement('button');
@@ -9889,7 +9885,7 @@ function describeList(state, reportUnknown = () => {}) {
 // Minimal mounting: the message goes into the role="status" region, and failure also offers a recovery action
 function renderListStatus(output, retryButton, state, reportUnknown) {
   output.textContent = describeList(state, reportUnknown);
-  retryButton.hidden = state.kind !== 'error';
+  retryButton.hidden = state.kind !== 'error' && ['idle', 'loading', 'loaded'].includes(state.kind);
 }
 ```
 
@@ -10900,8 +10896,8 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ### Verification and coverage boundaries
 
-- **Static-check slice (`static`, `partial`)**: dangerous sinks are tripwired — `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write`, and `dangerouslySetInnerHTML` are checked by selectors, and Vue template `v-html` by `vue/no-v-html`, with paired fixtures in `fixtures/lint/`. Sanitized use that is genuinely needed is registered as an exemption with a reasoned `eslint-disable`, matching this rule's per-exemption registration requirement.
-- **Manual-review boundary (`manual`)**: whether the sanitizer configuration is right, dynamic link protocols, and sinks in Vue script blocks cannot be checked; combine security review and unit tests for the sanitizer wrapper and protocol allowlist to implement the defense.
+- **Static-check slice (`static`, `partial`)**: dangerous sinks are tripwired — `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write`, and `dangerouslySetInnerHTML` are checked by selectors; Vue template `v-html` is checked by `vue/no-v-html`; and injection sinks in Vue script blocks are covered by the shared `sliceRules`. The `javascript:` literal `href` selector and `svelte/no-at-html-tags` also check their respective JSX and Svelte slices. The eval family is checked by `no-eval`, `no-implied-eval`, and `no-new-func` (disabled in test blocks). Paired fixtures are in `fixtures/lint/`. Sanitized use that is genuinely needed is registered as an exemption with a reasoned `eslint-disable`, matching this rule's per-exemption registration requirement.
+- **Manual-review boundary (`manual`)**: whether the sanitizer configuration is right, dynamically assembled link protocols, and assignments such as `location.href = 'javascript:...'` cannot be checked; combine security review and unit tests for the sanitizer wrapper and protocol allowlist to implement the defense.
 - **Defense-in-depth boundary note**: client-side plain-text output and sanitization policy cannot replace server-side secure encoding, permission validation, and HTTP security header (such as CSP) governance.
 
 ## FE-SEC-002 · Never embed secrets in frontend bundles or public env vars; keep private credentials server-side {#fe-sec-002}
@@ -10931,7 +10927,8 @@ This demonstrates only same-origin transport and public-configuration reading. T
 
 ```ts
 // 1. The client reads only explicitly public, non-sensitive configuration, and reaches backend services that need private secrets through same-origin BFF routes
-const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX ?? '/api';
+const rawPrefix = import.meta.env.VITE_PUBLIC_API_PREFIX;
+if (!rawPrefix) throw new Error('VITE_PUBLIC_API_PREFIX 缺失');
 // The prefix may only be a registered same-site API base: parse it against the current origin first,
 // then validate. Bypass forms — backslash (/\host), protocol-relative (//host), embedded
 // tab/newline — all resolve cross-origin, and path traversal (/api/../admin) no longer
@@ -11144,7 +11141,7 @@ Public read-only pages without a login state need not generate session tokens. A
 
 In an isolated service, compare three cases — legitimate write, missing anti-forgery proof, and exceeding object permissions — checking business records and notification counts. Add a cross-origin read sample and record the browser read result separately.
 
-Server policy and actual data must be verified; this repository's page tests cannot prove session security.
+The static selector checks only string-literal first arguments to direct `localStorage.setItem(...)` calls for key names containing `token`, `jwt`, or `session`, with positive/negative fixtures under `fixtures/lint/`. Dynamic keys, `window.localStorage.setItem`, direct property writes, and keys without those terms are not detected. Server policy and actual data must be verified. This repository's page tests cannot prove session security.
 
 ## FE-SEC-005 · Authorize file access and isolate previews {#fe-sec-005}
 
@@ -11773,14 +11770,15 @@ export function buildPayableAmount(draft: OrderDraft): MoneyAmount {
 // The negative-example file is src/modules/checkout/checkout-service.ts
 // Violation 1: the checkout module reaches into the orders module's private internal files, coupling directly to a cache implementation with no stability commitment
 import { __rawOrderCache } from '../orders/internal/order-cache.js';
-// Violation 2: creates a circular dependency — orders/internal/summary.ts separately has
+// Violation 2: checkout also depends back on the public orders entry; orders/internal/summary.ts separately has
 //   import { buildPayableAmount } from '../../checkout/checkout-service.js';
 // which, together with this file's imports, makes the dependency bidirectional: orders <-> checkout (only this file's side is shown)
-import { formatCheckoutBanner } from '../checkout/checkout-service.js';
+import { calculateOrderSummary, type OrderDraft } from '../orders/index.js';
 
 export function inspectOrderTotal(orderId: string): string {
-  const cached = __rawOrderCache.get(orderId);
-  return formatCheckoutBanner(cached?.amount ?? 0);
+  const cachedDraft: OrderDraft | undefined = __rawOrderCache.get(orderId);
+  if (!cachedDraft) return '订单不可用';
+  return String(calculateOrderSummary(cachedDraft).total);
 }
 ```
 
@@ -12590,7 +12588,7 @@ If an AI agent skips the environment check and generates code directly from a "c
 
 - **Package manager and lockfile**: the root directory has `package-lock.json` and `engines.node: "^24.15.0"` -> use only `npm`, add no dependencies.
 - **Tech stack and rendering mode**: reading `package.json` and `examples/rule-explorer/src/main.ts` confirms a framework-free TypeScript 6.0 strict + Vite 8 client application.
-- **Existing design variables and controls**: reading `examples/rule-explorer/src/styles.css`, reuse the existing `--color-surface`, `--color-border`, `--color-accent`, and `.secondary-btn` styles; do not create a parallel variable system.
+- **Existing design variables and controls**: reading `examples/rule-explorer/src/styles.css`, reuse the existing `--bg-surface`, `--border-hairline`, `--accent-primary`, `--text-primary`, and `.btn-secondary` styles; follow the file's directly declared spacing values such as `gap: 0.5rem` and `padding: 0.45rem 0.875rem` instead of creating a parallel variable system.
 ```
 
 ```css
@@ -12599,13 +12597,13 @@ If an AI agent skips the environment check and generates code directly from a "c
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: 0.5rem;
+  padding: 0.45rem 0.875rem;
   /* No hard-coded fallback: a missing token should fail visibly, not be papered over by a fallback color */
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  color: var(--color-text);
+  color: var(--text-primary);
 }
 ```
 

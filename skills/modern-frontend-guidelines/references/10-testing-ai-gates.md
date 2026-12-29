@@ -726,7 +726,7 @@ AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，�
 
 - **包管理器与锁文件**：根目录存在 `package-lock.json` 与 `engines.node: "^24.15.0"` -> 仅使用 `npm`，不新增依赖。
 - **技术栈与渲染模式**：读取 `package.json` 与 `examples/rule-explorer/src/main.ts`，确认为无框架 TypeScript 6.0 strict + Vite 8 客户端应用。
-- **既有设计变量与控件**：读取 `examples/rule-explorer/src/styles.css`，复用既有 `--color-surface`、`--color-border`、`--color-accent` 与 `.secondary-btn` 样式，不新建平行变量体系。
+- **既有设计变量与控件**：读取 `examples/rule-explorer/src/styles.css`，复用既有 `--bg-surface`、`--border-hairline`、`--accent-primary`、`--text-primary` 与 `.btn-secondary` 样式；间距沿用该文件中的 `gap: 0.5rem`、`padding: 0.45rem 0.875rem` 等直接声明，不新建平行变量体系。
 ```
 
 ```css
@@ -735,13 +735,13 @@ AI 智能体若跳过环境核对而凭“常见模板”直接生成代码，�
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: 0.5rem;
+  padding: 0.45rem 0.875rem;
   /* 不带硬编码回退值：token 缺失应暴露为问题，而不是被回退色掩盖 */
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  color: var(--color-text);
+  color: var(--text-primary);
 }
 ```
 
@@ -960,7 +960,7 @@ function mountSearch(search) {
 
 #### 依据与边界
 
-- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-27）。W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。 WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的五态齐全、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。
+- STANDARD · W3C Web Content Accessibility Guidelines (WCAG) 2.2（2026-12-29）。W3C WCAG 2.2 成功准则 2.1.1（Keyboard）、2.1.2（No Keyboard Trap）、2.4.7（Focus Visible）与 4.1.3（Status Messages）要求界面交互功能支持键盘操作、无键盘陷阱、具备可见焦点并能向辅助技术暴露状态消息。 WCAG 2.2 界定核心无障碍标准要求；针对 AI 生成界面的五态齐全、禁止无动作死按钮与虚假保存、以及去装饰化功能文案规范属于凌霄版自主工程强制条款。
 - OFFICIAL · W3C WAI-ARIA Authoring Practices Guide (APG) — Button Pattern（2026-12-27）。W3C WAI-ARIA APG Button 模式明确按钮需支持 Enter 与 Space 键盘激活，并在上下文变化或动态控件移除后合理归置焦点，避免焦点跌落至页面空白处。 APG 是官方交互模式参考指南而非规范标准本身，聚焦按钮按键与焦点管理，不涵盖业务状态机五态建模与文案精简准则。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版 AI 界面交付质量红线：要求 AI 输出的界面全部控件真实可用、数据视图覆盖加载/正常/空态/失败/恢复五态、基础键盘可访问且文案克制直指任务，杜绝空壳交互与虚假保存。 本条适用于可交付生产或功能验收的交互界面；经用户明确要求仅输出不可交互的低保真视觉草图时，必须显式标注为静态原型且不得冒充完整功能。
 

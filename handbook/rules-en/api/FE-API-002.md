@@ -140,7 +140,7 @@ export interface OrderSubmitOptions {
   readonly fetchImpl?: FetchLike;
   /** May be true only when the server contractually implements true idempotency-store validation; never infer it from the mere presence of a request header */
   readonly serverIdempotencyGuaranteed?: boolean;
-  /** Retention period for the intent record; must not exceed the server's idempotency commitment window. Clean up on expiry; store only a payload digest, never the body */
+  /** The intent retry window starts at first registration and must not exceed the server's idempotency commitment window; expired records remain as tombstones for the submitter (form) lifetime and block same-key reuse, so reconcile before using a new key; store only a payload digest, never the body */
   readonly intentTtlMs?: number;
 }
 

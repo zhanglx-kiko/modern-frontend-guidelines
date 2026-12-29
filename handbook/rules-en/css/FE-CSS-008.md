@@ -36,7 +36,7 @@ Under W3C CSS Cascading and Inheritance Level 5, `!important` and high-specifici
 ## Negative example
 
 ```css
-/* Violation 1: an #id chained through five levels of DOM structure — sky-high specificity, welded to the markup */
+/* Violation 1: an #id chained through seven compound selectors and six combinators — sky-high specificity, welded to the markup */
 #rule-explorer-root .layout-body > aside > ul > li > button span {
   color: #1f2328 !important;
   background-color: #ffffff !important;
@@ -53,7 +53,7 @@ button {
 
 - Accessibility fallback styles (such as turning off non-essential long animation under `@media (prefers-reduced-motion: reduce)`, or the `.sr-only` class) and standard state-hiding utility classes (such as `[hidden]:not([hidden="until-found" i]) { display: none !important; }`) may use `!important` carefully with a short intent comment. Excluding `until-found` in the selector is not optional: it relies on the UA's `content-visibility: hidden` so in-page find can still locate the content, and an author-layer `display: none !important` would destroy that capability.
 - If a third-party legacy UI library whose source cannot be modified outputs inline `style` attributes directly, `!important` may be used locally in a separately named third-party override file, with the target package and version noted in a comment.
-- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope direct-child typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting — body tags cannot each carry a class, so this is a narrow opening for them, not a licence for deep selectors.
+- Basic typography article areas (such as a `.prose` container rendering Markdown body text) may scope descendant typography tags under a controlled parent class (such as `.prose h3`, `.prose pre`), but should not write multi-level chained deep nesting — body tags cannot each carry a class, so this is a narrow opening for them, not a licence for deep selectors.
 - If `@layer` is used to organize the global cascade order, first confirm target-engine support against the project's browser compatibility baseline, so whole style blocks are not lost in older supported browsers.
 
 ## Verification and coverage boundaries

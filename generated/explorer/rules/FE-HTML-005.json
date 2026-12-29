@@ -11,7 +11,7 @@
   "domain": "HTML",
   "domainNameZh": "HTML 与 DOM",
   "status": "active",
-  "introducedIn": "0.1.0",
+  "introducedIn": "1.0.0",
   "scope": {
     "hosts": [
       "browser",
@@ -39,7 +39,7 @@
     "specification": "不得在链接中放独立按钮，或在按钮里嵌入其他交互控件。将标题链接和操作按钮并列。委托监听时从实际点击目标向上匹配业务动作，再核对所属行和列表。`aria-pressed` 表达状态，不能用来认定收藏动作。\n\n只有接管浏览器默认动作时才调用 `preventDefault()`，并确认事件可取消且监听器不是被动的。`stopPropagation()` 不会取消导航，也不会阻止同一轮中同一节点余下的监听器。",
     "rationale": "把整行包成链接再嵌入“收藏”按钮，事件处理即使恰好符合鼠标预期，内容模型仍不成立。若只检查 `event.target.dataset`，点击按钮文字和内部图标还可能得到不同结果。",
     "compliantExamples": "本例只处理 `#reports` 直接子行里的收藏按钮，按钮外面包一层容器也没关系。点击文字或图标都能找到按钮，回车与空格由原生按钮生成 `click`。焦点轮廓由浏览器绘制；“已收藏”状态文本带 `aria-hidden=\"true\"`，显现后也只给眼睛看，不进入按钮的可访问名称，名称前后不变，状态靠 `aria-pressed` 表达。\n\n```html\n<ul id=\"reports\">\n  <li>\n    <a href=\"/report/7\">七月报表</a>\n    <button type=\"button\" data-action=\"favorite\" aria-pressed=\"false\">\n      <span aria-hidden=\"true\">★</span>\n      <span>收藏</span>七月报表\n      <span aria-hidden=\"true\" data-status hidden>已收藏</span>\n    </button>\n  </li>\n</ul>\n<script>\n  const reports = document.getElementById('reports');\n  reports.addEventListener('click', (event) => {\n    if (!(event.target instanceof Element)) return;\n    const action = event.target.closest('button[data-action=\"favorite\"]');\n    const row = action?.closest('li');\n    if (!row || row.parentElement !== reports) return; // 只认 #reports 的直接子行\n    const pressed = action.getAttribute('aria-pressed') !== 'true';\n    action.setAttribute('aria-pressed', String(pressed));\n    action.querySelector('[data-status]').hidden = !pressed;\n  });\n</script>\n```",
-    "nonCompliantExamples": "只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的按钮还直接嵌入了链接。\n\n```html\n<a href=\"/report/7\">\n  七月报表\n  <button type=\"button\" onclick=\"event.stopPropagation()\">收藏</button>\n</a>\n<script>\n  // 违规委托一：只按 aria-pressed 匹配，会误收同行其他切换按钮\n  reports.addEventListener('click', (event) => {\n    const action = event.target.closest('button[aria-pressed]');\n    // 违规委托二：只看 closest('ul')，内层 ol 里的动作也会算到外层\n    if (action?.closest('ul') !== reports) return;\n  });\n</script>\n```",
+    "nonCompliantExamples": "只用 `button[aria-pressed]` 会误收本行其他切换按钮。只判断 `action.closest('ul')` 也会越过内层 `ol`，把内层动作算到外层。下面的链接还直接嵌入了按钮。\n\n```html\n<a href=\"/report/7\">\n  七月报表\n  <button type=\"button\" onclick=\"event.stopPropagation()\">收藏</button>\n</a>\n<script>\n  // 违规委托一：只按 aria-pressed 匹配，会误收同行其他切换按钮\n  reports.addEventListener('click', (event) => {\n    const action = event.target.closest('button[aria-pressed]');\n    // 违规委托二：只看 closest('ul')，内层 ol 里的动作也会算到外层\n    if (action?.closest('ul') !== reports) return;\n  });\n</script>\n```",
     "exceptionsDetail": "链接可以包含非交互的图文。涉及 Shadow DOM 时，事件可能重新定向，应通过组件明确发出的事件或适当的事件路径核对归属。",
     "verificationBoundary": "`tests/e2e/business-examples.spec.ts` 在 Chromium 中点击文字、图标并分别按回车和空格，核对每次只切换一次、名称不变、状态可见且 URL 不变。内层 `ul`、`ol` 和同一行的其他动作可以正常冒泡，外层不处理。回车打开标题链接只导航一次。收藏仅在本地切换，服务端写入与跨组件事件需另验。\n\n- **静态检查切片（`static`，`partial`）**：JSX 里 `a`/`button` 内嵌 `button`/`a`/`input`/`select`/`textarea` 由选择器拦截，正反例夹具在 `fixtures/lint/`；事件传播与默认行为那半、跨组件嵌套查不到，仍靠浏览器测试与评审。"
   },

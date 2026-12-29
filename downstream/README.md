@@ -26,6 +26,12 @@
 
 6. 模板中多项检查默认是 `error`。先记录存量，再把选定的配置合并到原 ESLint 配置。后面的同名规则可能覆盖前面的选项，尤其要核对 `no-restricted-syntax` 的选择器。用合并后的常规命令重跑正反例和已有门禁。只对新增检查安排观察期，保留原有错误级别。若需撤回，回退这次独立接入的配置与依赖变更，按恢复后的锁文件重新安装并复验原有门禁。
 
+### 特定例外
+
+- `scripts/` 与常见工具配置文件通过单独的 `nodeFiles` 匹配获得 Node.js 全局变量。浏览器应用源码仍不会因此把 `process` 等 Node.js 名称视为有效全局变量。项目使用其他脚本目录或配置文件命名时，应相应调整该匹配列表。
+- `@typescript-eslint/only-throw-error` 仍检查普通异常。TanStack Router 的 `Redirect` 与 `NotFoundError` 是导航控制流值，配置只按其官方类型名和 `@tanstack/router-core` 包名放行。
+- FE-AGT-003 会检查测试中的空事件处理器。只有确属测试桩的空回调才在对应行添加 `// eslint-disable-next-line no-restricted-syntax -- intentional no-op test stub`，并保留其他限制检查。
+
 ## 其他框架和工具
 
 - 各框架只保留所需的配置段及对应导入。React 使用 `eslint-plugin-react-hooks` 7.1。React 段默认匹配所有 `.tsx`，混合工程把该段的 `**/*.tsx` 收窄到 React 目录，避免 Vue TSX 被要求提供 `onChange`。去掉 Vue 段时同时删除 `vue` 和 `vueParser` 导入。
