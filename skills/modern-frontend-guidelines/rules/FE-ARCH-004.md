@@ -2,7 +2,7 @@
 
 **执行摘要** 以消费者行为约束设计系统的变更。
 
-> v1.0.0 · 【推荐】 · Trace shared component behavior across consumers, including focus, theming and failure recovery, before rolling out a change.
+> v1.0.1 · 【推荐】 · Trace shared component behavior across consumers, including focus, theming and failure recovery, before rolling out a change.
 
 **适用** 宿主 browser/node/universal；阶段 authoring；语言 any
 

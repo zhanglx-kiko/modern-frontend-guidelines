@@ -2,7 +2,7 @@
 
 **执行摘要** 先找浮层的层叠上下文和裁剪祖先。
 
-> v1.0.0 · 【推荐】 · Compare sibling stacking contexts and clipping ancestors. Choose an overlay host that preserves both visibility and focus ownership.
+> v1.0.1 · 【推荐】 · Compare sibling stacking contexts and clipping ancestors. Choose an overlay host that preserves both visibility and focus ownership.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime/test；语言 css (CSS positioning / stacking contexts)
 

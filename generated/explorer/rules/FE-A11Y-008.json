@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-A11Y-008",
   "titleZh": "按背景是否可操作决定抽屉焦点与关闭行为",
   "titleEn": "Choose drawer focus behavior based on background availability",
@@ -112,7 +112,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "在断点改变和内容卸载时重新核对唯一控件实例、背景可用性与未保存内容。",
       "boundary": "何时折叠及筛选立即生效还是确认生效由产品确定。"

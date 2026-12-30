@@ -2,7 +2,7 @@
 
 **执行摘要** 逐个追踪真实动作、数据来源和完成凭据。
 
-> v1.0.0 · 【强制】 · Trace each promised action through the real client, response contract and independent result. Identify simulated data and uncertain writes.
+> v1.0.1 · 【强制】 · Trace each promised action through the real client, response contract and independent result. Identify simulated data and uncertain writes.
 
 **适用** 宿主 universal/browser/node；阶段 authoring/test/delivery；语言 any
 

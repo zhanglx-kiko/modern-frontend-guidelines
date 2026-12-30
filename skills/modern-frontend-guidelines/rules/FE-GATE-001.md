@@ -2,7 +2,7 @@
 
 **执行摘要** 自动化检查器映射必须由唯一事实源驱动并如实标注覆盖程度。
 
-> v1.0.0 · 【强制】 · Derive automated linter and quality-gate checker mappings directly from the authoritative handbook metadata, forbid maintaining parallel unverified mapping tables, and honestly label coverage boundaries without equating tool configuration presence to full rule enforcement.
+> v1.0.1 · 【强制】 · Derive automated linter and quality-gate checker mappings directly from the authoritative handbook metadata, forbid maintaining parallel unverified mapping tables, and honestly label coverage boundaries without equating tool configuration presence to full rule enforcement.
 
 **适用** 宿主 node/universal；阶段 build/test/delivery；语言 any
 

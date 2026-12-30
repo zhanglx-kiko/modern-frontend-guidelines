@@ -2,7 +2,7 @@
 
 **执行摘要** 前端日志、错误上报与诊断输出严禁输出凭据原文。
 
-> v1.0.0 · 【强制】 · Redact Authorization, Cookie and other credentials from client logs, telemetry and diagnostic exports; record only allowlisted error codes, field names and public trace identifiers.
+> v1.0.1 · 【强制】 · Redact Authorization, Cookie and other credentials from client logs, telemetry and diagnostic exports; record only allowlisted error codes, field names and public trace identifiers.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/client-runtime/delivery；语言 typescript/javascript；浏览器 所有现代桌面与移动浏览器及随前端交付的 BFF/服务端路由
 

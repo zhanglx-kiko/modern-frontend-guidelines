@@ -2,7 +2,7 @@
 
 **执行摘要** 非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试。
 
-> v1.0.0 · 【强制】 · Lock before awaiting writes, bound headers and body reads, verify status and receipt together, and treat cancellation after dispatch as an uncertain outcome. Never blindly retry.
+> v1.0.1 · 【强制】 · Lock before awaiting writes, bound headers and body reads, verify status and receipt together, and treat cancellation after dispatch as an uncertain outcome. Never blindly retry.
 
 **适用** 宿主 browser/node/worker/universal；阶段 ssr/client-runtime/test；语言 typescript/javascript (ES2022+ / TypeScript 6.0)
 

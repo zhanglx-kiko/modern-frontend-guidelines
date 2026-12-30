@@ -2,7 +2,7 @@
 
 **执行摘要** 可恢复错误应尽量保留必要上下文并提供恢复入口。
 
-> v1.0.0 · 【推荐】 · Keep active user query/selection context after transient or recoverable failures, distinguish empty results from request failures, offer an explicit retry action, and clear errors upon recovery.
+> v1.0.1 · 【推荐】 · Keep active user query/selection context after transient or recoverable failures, distinguish empty results from request failures, offer an explicit retry action, and clear errors upon recovery.
 
 **适用** 宿主 browser；阶段 client-runtime/test；语言 typescript/javascript/html/css
 

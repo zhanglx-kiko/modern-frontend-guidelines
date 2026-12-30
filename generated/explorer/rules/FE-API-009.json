@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-API-009",
   "titleZh": "离线写操作先入持久队列，重连后逐项对账再清队",
   "titleEn": "Queue offline writes durably and reconcile each one after reconnecting",
@@ -99,7 +99,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "入队前须有服务端幂等契约与按操作标识对账的查询入口；队列条目带操作标识、载荷、基线版本与状态，界面如实呈现待同步/冲突/失败，不得把入队说成已保存；身份变化时暂停队列，禁止跨身份重放。",
       "boundary": "支付等不可逆或强实时写操作不适合静默排队；队列中载荷的敏感度与保留期限服从业务与安全约束。"

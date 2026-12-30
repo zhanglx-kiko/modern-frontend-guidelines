@@ -2,7 +2,7 @@
 
 **执行摘要** 质量门禁必须通过正反例夹具、有效配置探针与真实非零退出码防伪。
 
-> v1.0.0 · 【强制】 · Verify static and CI quality gates using paired compliant/violation fixtures, effective-configuration probes against real production paths, and true non-zero exit codes on failures, forbidding rule downgrades, silent ignores, or exit-code swallowing.
+> v1.0.1 · 【强制】 · Verify static and CI quality gates using paired compliant/violation fixtures, effective-configuration probes against real production paths, and true non-zero exit codes on failures, forbidding rule downgrades, silent ignores, or exit-code swallowing.
 
 **适用** 宿主 node/universal；阶段 build/test/delivery；语言 javascript/typescript/css/any
 

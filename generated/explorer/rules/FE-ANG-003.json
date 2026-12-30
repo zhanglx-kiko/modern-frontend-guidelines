@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-ANG-003",
   "titleZh": "Angular 的 @for 按行身份跟踪，显式处理编辑器重置",
   "titleEn": "Track Angular @for views by row identity and reset editors explicitly",

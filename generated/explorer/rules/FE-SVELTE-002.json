@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SVELTE-002",
   "titleZh": "仅在同步外部副作用时使用 $effect 并返回清理函数",
   "titleEn": "Use Svelte 5 $effect only for external side effects with teardown cleanup, never for derivable state",
@@ -89,7 +89,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版禁止用 $effect 镜像可直接派生的状态，要求带异步或外部句柄的 $effect 同步读取依赖、返回清理函数并守卫过期结果。",
       "boundary": "属于 Svelte 5 副作用治理强制规范；纯计算状态与用户点击交互动作应分别归入 $derived 与事件处理器。"

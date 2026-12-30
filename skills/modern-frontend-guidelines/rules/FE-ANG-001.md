@@ -2,7 +2,7 @@
 
 **执行摘要** 使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态。
 
-> v1.0.0 · 【强制】 · Model reactive state in Angular 22 with signal(), input(), and pure memoized computed() (or linkedSignal() when overridable), reserving effect() strictly for synchronizing with non-reactive external APIs rather than cascading signal writes.
+> v1.0.1 · 【强制】 · Model reactive state in Angular 22 with signal(), input(), and pure memoized computed() (or linkedSignal() when overridable), reserving effect() strictly for synchronizing with non-reactive external APIs rather than cascading signal writes.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript (TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0))；框架 Angular 22.x
 

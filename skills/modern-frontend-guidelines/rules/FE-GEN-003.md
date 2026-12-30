@@ -2,7 +2,7 @@
 
 **执行摘要** 让判断可重复执行，把写入留给明确的操作入口。
 
-> v1.0.0 · 【推荐】 · Keep eligibility checks repeatable. Trigger writes once at the action boundary and distinguish failed follow-up work from the original outcome.
+> v1.0.1 · 【推荐】 · Keep eligibility checks repeatable. Trigger writes once at the action boundary and distinguish failed follow-up work from the original outcome.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "totalRules": 138,
   "levelCounts": {
     "强制": 74,
@@ -659,7 +659,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "verificationStatus": "internal-decision",
       "adoptionNotes": "代表凌霄版基于前端工程实践作出的自主工程裁决，与语言/W3C/WHATWG 规范事实明确区分，不冒充官方标准。 本版将请求代次、结果不明时的核对、组件复用、样本标注和交付证据作为工程判断，具体业务权限及幂等契约由项目定义。"
@@ -2428,7 +2428,7 @@
   "rules": [
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GEN-001",
       "titleZh": "正确区分空值合并（??）与逻辑或（||）避免误覆盖合法假值",
       "titleEn": "Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values",
@@ -2543,7 +2543,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "在读取配置参数、数值限制、开关状态与用户可清空字段时，要求按数据契约显式选择 ??（仅缺失回退）或 ||（真假值回退），可避免 0、false、\"\" 被静默覆盖为默认值。",
           "boundary": "本条聚焦默认值回退语义的正确性；对于 NaN 等非空非法数值，?? 不会触发回退，仍需配合 Number.isFinite() 等显式范围校验。"
@@ -2559,7 +2559,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GEN-002",
       "titleZh": "保持语义化命名、收敛魔法常量与分支嵌套，注释说明意图与边界",
       "titleEn": "Maintain semantic naming, named constants, shallow branching, and intent-focused comments",
@@ -2647,7 +2647,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“收敛魔法常量、用卫语句降低嵌套层级、注释解释意图与约束而非复述语法”作为【推荐】级通用可读性实践，兼顾人类维护者与 AI Agent 对代码边界的准确理解。",
           "boundary": "本条属于【推荐】级风格与可维护性指导，不得机械化为“禁止一切字面量数字”或“强制每行写注释”等教条规则。"
@@ -2662,7 +2662,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GEN-003",
       "titleZh": "让判断可重复执行，把写入留给明确的操作入口",
       "titleEn": "Separate repeatable decisions from commands",
@@ -2745,7 +2745,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "把可重算的判断与写操作分开，按实际完成阶段决定恢复动作。",
           "boundary": "按副作用归属拆分，允许同一入口负责编排。"
@@ -2759,7 +2759,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GEN-004",
       "titleZh": "按变化原因复用逻辑，避免无意义包装",
       "titleEn": "Share policies that change together",
@@ -2842,7 +2842,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "按契约及变更归属选择复用边界。",
           "boundary": "不以重复行数或调用次数设置门禁。"
@@ -2856,7 +2856,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GEN-005",
       "titleZh": "关键前置条件缺失时停止操作并区分原因",
       "titleEn": "Stop when a required decision is missing",
@@ -2939,7 +2939,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "关键写入依赖明确肯定结论，状态未知时提供恢复途径。",
           "boundary": "前端判断只控制交互，服务端仍需独立授权。"
@@ -2953,7 +2953,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-HTML-001",
       "titleZh": "普通业务表单中的按钮必须明确声明操作类型",
       "titleEn": "Explicitly declare the type attribute on buttons inside ordinary business forms",
@@ -3123,7 +3123,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "在表单内强制显式声明 type 可消除按钮被移动进 <form> 或通过 form 属性关联后引发的静默提交与页面刷新缺陷。",
           "boundary": "适用于表单内或通过 form 属性关联到表单的业务按钮，不强制要求脱离表单的纯 commandfor 控件违背其原生语义。"
@@ -3137,7 +3137,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-HTML-002",
       "titleZh": "交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态",
       "titleEn": "Prefer native semantic interactive elements with programmatic names, roles and true states",
@@ -3285,7 +3285,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-HTML-003",
       "titleZh": "按内容层次组织标题，让页面可以按结构阅读",
       "titleEn": "Use headings to expose the page structure",
@@ -3367,7 +3367,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "页面决定子组件标题级别，让内容可以独立重排。",
           "boundary": "不要求每个布局容器都有标题。"
@@ -3381,7 +3381,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-HTML-004",
       "titleZh": "按图片用途和媒体内容提供等价信息",
       "titleEn": "Provide alternatives that preserve the purpose of media",
@@ -3546,7 +3546,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-HTML-005",
       "titleZh": "把行导航与独立操作分开，区分事件传播和默认行为",
       "titleEn": "Keep row links separate from actions",
@@ -3695,7 +3695,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-HTML-006",
       "titleZh": "让鼠标、回车和外部提交按钮共用表单入口",
       "titleEn": "Route submission through the form",
@@ -3791,7 +3791,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-001",
       "titleZh": "避免无意义的重复普通属性声明",
       "titleEn": "Disallow meaningless duplicate ordinary property declarations in CSS blocks",
@@ -3923,7 +3923,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "禁止同值重复与非连续重复、回退声明紧邻且异值，为凌霄版工程约定。",
           "boundary": "CSS 标准允许重复声明，本条是可维护性约束，不是语法要求。"
@@ -3936,7 +3936,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-002",
       "titleZh": "禁止简写属性覆盖同块长写属性",
       "titleEn": "Disallow shorthand properties overriding longhand properties in the same block",
@@ -4051,7 +4051,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-003",
       "titleZh": "使用语义化 CSS 自定义属性与受控样式作用域",
       "titleEn": "Use semantic CSS custom properties and controlled style scoping",
@@ -4132,7 +4132,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版推荐采用“基础色板 -> 语义令牌”两层自定义属性，结合 CSS Modules / SFC scoped / 显式前缀限定选择器作用域；级联层与特异度治理见 FE-CSS-008。",
           "boundary": "本条为【推荐】级样式架构规范，具体作用域实现（CSS Modules、Scoped CSS、BEM 前缀）由项目技术栈按需选用，不强绑单一工具。"
@@ -4149,7 +4149,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-004",
       "titleZh": "按内容选择 Flex 或 Grid，先验证最长的那一行",
       "titleEn": "Choose layout from content constraints",
@@ -4243,7 +4243,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-005",
       "titleZh": "先找浮层的层叠上下文和裁剪祖先",
       "titleEn": "Diagnose stacking contexts before raising z-index",
@@ -4348,7 +4348,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-006",
       "titleZh": "让交互状态在换肤、触控和减少动效时仍可辨认",
       "titleEn": "Keep controls legible across themes and input methods",
@@ -4443,7 +4443,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-007",
       "titleZh": "移动端按视口变化与安全区域布置底部操作",
       "titleEn": "Allow for viewport changes and safe areas",
@@ -4537,7 +4537,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CSS-008",
       "titleZh": "用级联层管理层叠顺序，避免滥用 !important 与深层选择器",
       "titleEn": "Order the cascade with cascade layers; avoid !important abuse and deeply nested selectors",
@@ -4673,7 +4673,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版推荐通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。",
           "boundary": "本条为【推荐】级样式架构规范；语义令牌与作用域隔离见 FE-CSS-003。"
@@ -4689,7 +4689,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-001",
       "titleZh": "防止 finally 中的控制流覆盖既有执行结果",
       "titleEn": "Prevent control flow statements inside finally blocks from overriding try/catch outcomes",
@@ -4819,7 +4819,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-002",
       "titleZh": "禁止静默吞错，捕获的异常必须重抛、进入可观测错误态或受控上报",
       "titleEn": "Never swallow errors silently; rethrow, surface an observable error state, or report under control",
@@ -4966,7 +4966,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“禁止空 catch 与无痕 .catch 静默吞错，局部捕获必须重抛、进入可观测降级态或受控上报”确立为 JavaScript 运行时强制基线。",
           "boundary": "允许对非关键辅助任务执行降级容错，但前提是显式记录失败信息，不得无声丢弃。"
@@ -4982,7 +4982,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-003",
       "titleZh": "明确闭包读取的时点和共享对象的修改权",
       "titleEn": "Define snapshot timing and mutation ownership",
@@ -5076,7 +5076,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "借用对象只读，修改权和读取时点需要明确。",
           "boundary": "不要求无差别深拷贝。"
@@ -5090,7 +5090,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-004",
       "titleZh": "限制同时启动的任务数，别先全部启动再分组等待",
       "titleEn": "Bound how many tasks start at once; do not start everything then group the waiting",
@@ -5169,7 +5169,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "按服务容量与实测资源开销限制同时启动数、保存待执行函数或输入轮到再调用，为凌霄版工程约定；让出主线程见 FE-PERF-006。",
           "boundary": "并发上限的具体数值取决于服务容量与任务开销，须实测选取。"
@@ -5185,7 +5185,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-005",
       "titleZh": "按约定精度处理金额，守住安全整数边界",
       "titleEn": "Respect monetary precision and safe integer limits",
@@ -5297,7 +5297,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "按单位、精度和舍入契约处理金额，最终金额由权威业务端确认。",
           "boundary": "币种精度与舍入阶段由具体业务确定。"
@@ -5311,7 +5311,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-006",
       "titleZh": "区分日历日期、时间点和带时区的业务时间",
       "titleEn": "Keep dates, instants and zoned schedules distinct",
@@ -5434,7 +5434,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "日历日期、时间点、带时区预约三分与半开区间查询口径为凌霄版工程约定。",
           "boundary": "业务日归属与夏令时跳过/重复时刻的处置由业务规则决定，标准不替业务拍板。"
@@ -5449,7 +5449,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-007",
       "titleZh": "由使用方启动和释放模块资源",
       "titleEn": "Give module resources an explicit owner",
@@ -5546,7 +5546,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-008",
       "titleZh": "默认使用严格相等，判空只对普通业务值用 == null",
       "titleEn": "Use strict equality by default; reserve == null for ordinary business values",
@@ -5693,7 +5693,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“工程风格默认 === / !==（仅建议在双判 null/undefined 时使用 x == null）”确立为 JavaScript 运行时强制基线。",
           "boundary": "x == null 只对不含 HTMLAllCollection 的普通业务值成立；值域含宿主对象时必须严格双判。"
@@ -5708,7 +5708,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-JS-009",
       "titleZh": "按业务语义选择 Promise 并发组合并显式处理每项拒绝",
       "titleEn": "Choose Promise concurrency combinators by business semantics and handle every rejection explicitly",
@@ -5824,7 +5824,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“并发 Promise 组合按业务语义选型并显式处理拒绝”确立为 JavaScript 运行时强制基线。",
           "boundary": "允许对非关键辅助任务在 Promise.allSettled 中执行降级容错，但前提是显式检查并记录 rejected 分支，不得无声丢弃失败信息。"
@@ -5840,7 +5840,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TS-001",
       "titleZh": "明确处理 Promise 的执行结果和拒绝",
       "titleEn": "Explicitly handle Promise resolutions and rejections with type-aware linting",
@@ -6005,7 +6005,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "单纯使用 void promise() 可能让部分 lint 配置放行，不会阻止运行期触发 unhandledrejection，因此本手册在 TypeScript 工程中禁止用裸 void 丢弃 Promise。",
           "boundary": "适用于开启类型感知检查的 TypeScript 源码；纯 JavaScript 文件无法获得同等类型推导覆盖。"
@@ -6021,7 +6021,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TS-002",
       "titleZh": "未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查",
       "titleEn": "Narrow unknown external data with discriminated unions and disallow explicit any escape hatches",
@@ -6321,7 +6321,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TS-003",
       "titleZh": "用真实工程检查空值，断言必须有可核对的前提",
       "titleEn": "Check nullability in the real project before asserting",
@@ -6457,7 +6457,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TS-004",
       "titleZh": "用可选属性表达更新意图，区分省略、清空和赋值",
       "titleEn": "Encode omission, clearing and assignment separately",
@@ -6539,7 +6539,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "依接口契约区分未改、恢复模板、主动清空和赋值。",
           "boundary": "null 和空字符串的含义由双方约定。"
@@ -6554,7 +6554,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TS-005",
       "titleZh": "让泛型表达调用者需要的类型关系",
       "titleEn": "Use type parameters for relationships callers need",
@@ -6650,7 +6650,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CMP-001",
       "titleZh": "坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本",
       "titleEn": "Maintain a single source of truth by deriving computable data instead of storing redundant state copies",
@@ -6768,7 +6768,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将 React、Vue、Angular、Svelte 及原生状态机共同遵循的“最小规范状态 + 实时纯派生”提炼为第 06 章跨框架强制条款，从架构源头消除多份状态不同步导致的数据漂移与幽灵渲染。",
           "boundary": "允许在实测性能瓶颈处使用各框架纯记忆化派生原语，也允许表单草稿按明确编辑生命周期初始化本地副本，禁止以副作用监听偷偷同步可计算副本。"
@@ -6786,7 +6786,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CMP-002",
       "titleZh": "保持组件单一职责与单向数据流契约",
       "titleEn": "Keep components focused with unidirectional data flow contracts",
@@ -6904,7 +6904,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“展示与业务解耦、单向输入输出契约”制定为跨框架【推荐】级组件工程实践；优先复用既有基础组件的主条为 FE-AGT-002，本条只保留交叉引用。",
           "boundary": "本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。"
@@ -6923,7 +6923,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CMP-003",
       "titleZh": "让列表状态跟随业务对象，拒绝按行号提交",
       "titleEn": "Bind row state and actions to a stable identity",
@@ -7080,7 +7080,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "可移动行的选中、草稿和提交对象均以稳定身份关联。",
           "boundary": "选择仅限本页还是跨页保留由产品定义。"
@@ -7096,7 +7096,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CMP-004",
       "titleZh": "区分受控值、初始值和带版本的编辑草稿",
       "titleEn": "Separate controlled values from versioned drafts",
@@ -7177,7 +7177,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "以编辑会话区分初始快照与未保存修改。",
           "boundary": "版本冲突检测依赖服务端提供并核验版本。"
@@ -7194,7 +7194,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CMP-005",
       "titleZh": "缓存键覆盖结果依赖，写入后按影响范围刷新",
       "titleEn": "Key cached results by scope and invalidate affected views",
@@ -7286,7 +7286,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "把查看者范围和写入影响显式纳入缓存设计。",
           "boundary": "不要求安装本条引用的框架。"
@@ -7302,7 +7302,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CMP-006",
       "titleZh": "乐观更新要能撤回自己的改动，保留未知结果",
       "titleEn": "Reconcile optimistic changes by operation",
@@ -7383,7 +7383,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "使用操作标识分离拒绝、确认和未知结果，按对象恢复。",
           "boundary": "服务端版本与幂等协议须由具体项目提供。"
@@ -7399,7 +7399,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-CMP-007",
       "titleZh": "乐观更新的回滚与冲突须显式呈现并由用户抉择",
       "titleEn": "Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting",
@@ -7496,7 +7496,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "回滚只撤自己改的字段，保留回滚期间用户新输入的草稿与焦点位置；同字段冲突必须让用户在「我的版本 / 对方版本」之间显式抉择，禁止自动后写覆盖；回滚与冲突都要有可感知的提示，不能只靠颜色变化。",
           "boundary": "低后果、可逆的开关类操作可以简化为自动退回加一句提示；实时协同编辑的自动合并（如 CRDT）不在本条范围。"
@@ -7515,7 +7515,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-REACT-001",
       "titleZh": "保持 React 组件与自定义 Hook 渲染纯度",
       "titleEn": "Keep React components and custom Hooks pure during rendering",
@@ -7702,7 +7702,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-REACT-002",
       "titleZh": "遵守 React Hooks 调用位置规则并准确区分 React 19 use() 例外",
       "titleEn": "Follow the Rules of Hooks and distinguish the React 19 use() conditional exception",
@@ -7843,7 +7843,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-REACT-003",
       "titleZh": "仅在同步外部系统时使用 useEffect，不用它替代派生计算或事件响应",
       "titleEn": "Use useEffect only to synchronize with external systems, not for derived values or event responses",
@@ -7957,7 +7957,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-REACT-004",
       "titleZh": "用组件类型和同级 key 界定 React 草稿的寿命",
       "titleEn": "Tie React draft state to component type and sibling keys",
@@ -8059,7 +8059,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-REACT-005",
       "titleZh": "React 受控输入同步回写，耗时结果单独更新",
       "titleEn": "Update controlled React inputs synchronously and defer expensive results separately",
@@ -8184,7 +8184,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-REACT-006",
       "titleZh": "为慢组件使用 memo 前核对重新渲染的原因",
       "titleEn": "Profile slow React children before introducing memo",
@@ -8282,7 +8282,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-REACT-007",
       "titleZh": "useEffect 必须声明完整依赖并返回对称清理函数",
       "titleEn": "Declare exhaustive useEffect dependencies and return symmetric cleanup",
@@ -8404,7 +8404,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“依赖数组完整诚实 + 对称清理”定为强制级：缺失即陈旧闭包或泄漏，不是风格取舍；Effect 动机限定（只同步外部系统）为推荐级，见 FE-REACT-003。",
           "boundary": "本仓 exhaustive-deps 以 error 运行拦 CI，与本条【强制】等级对齐；它仍只能查依赖齐全与否，清理对称性靠评审与测试。"
@@ -8421,7 +8421,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-VUE-001",
       "titleZh": "保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约",
       "titleEn": "Keep Vue computed properties side-effect free and enforce unidirectional Props with explicit Emits",
@@ -8629,7 +8629,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-VUE-002",
       "titleZh": "在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点",
       "titleEn": "Register synchronous cleanup callbacks and guard every async commit point in Vue watch and watchEffect",
@@ -8746,7 +8746,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版要求在所有异步侦听器中同步登记清理（含 Vue 3.0-3.4 的 onCleanup 参数）、在每次 await（包括响应头与 res.json() 响应体解析）之后重新检查有效性，并在 catch/finally 与目标清空/销毁时保护状态一致性。",
           "boundary": "适用于单视图参数驱动最新结果的侦听场景；并行独立任务（如多文件独立上传）应按独立任务 ID 管理，不套用“新触发即取消旧任务”。"
@@ -8761,7 +8761,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-VUE-003",
       "titleZh": "为 Vue 的整组行节点设置键，按行传递变化的属性",
       "titleEn": "Key Vue row groups and pass stable row props",
@@ -8881,7 +8881,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-VUE-004",
       "titleZh": "Vue 命名模型由父级初始化，保持回填、清空与提交一致",
       "titleEn": "Initialize named Vue models in the parent",
@@ -8969,7 +8969,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-VUE-005",
       "titleZh": "在 KeepAlive 停用时暂停仅属于可见页的工作",
       "titleEn": "Pause view-owned work when a Vue KeepAlive instance deactivates",
@@ -9067,7 +9067,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ANG-001",
       "titleZh": "使用 Angular Signals 与纯 computed() 表达派生状态并避免在 effect() 中级联写状态",
       "titleEn": "Express derived state with Angular Signals and pure computed(), avoiding cascading signal writes inside effect()",
@@ -9180,7 +9180,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版禁止在 effect() 中无保护写入其他可写 signal 造成级联更新或循环重算，并要求服务对外以 asReadonly() 封装写边界。",
           "boundary": "属于 Angular 工程架构强制治理约束，允许在明确需要“源变更重置且局部可覆写”时使用 linkedSignal() 替代手写 effect 同步。"
@@ -9194,7 +9194,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ANG-002",
       "titleZh": "通过依赖注入与 DestroyRef 管理订阅与资源释放",
       "titleEn": "Manage subscription and resource teardown with Dependency Injection and DestroyRef",
@@ -9298,7 +9298,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版要求优先 inject() 声明依赖，并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。严格模板检查见 FE-ANG-006。",
           "boundary": "适用于 Angular 依赖注入管理的组件、指令与服务；应用级单例的销毁时机见例外条件。"
@@ -9314,7 +9314,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ANG-003",
       "titleZh": "Angular 的 @for 按行身份跟踪，显式处理编辑器重置",
       "titleEn": "Track Angular @for views by row identity and reset editors explicitly",
@@ -9401,7 +9401,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ANG-004",
       "titleZh": "Angular 控件用 model 回传值，确认动作单独发出",
       "titleEn": "Use Angular model for editable values and a separate output for confirmation",
@@ -9487,7 +9487,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ANG-005",
       "titleZh": "Angular 查询流切换到最新请求，单次失败后仍可继续",
       "titleEn": "Switch Angular reads to the latest request and recover inside the inner stream",
@@ -9606,7 +9606,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ANG-006",
       "titleZh": "Angular 工程必须开启严格模板类型检查",
       "titleEn": "Enable strict template type checking in Angular projects",
@@ -9682,7 +9682,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版要求开启模板严格类型检查（strictTemplates: true 与 strictInjectionParameters: true）。strictTemplates/strictInjectionParameters 强制开启为 LX 工程约定：来源登记尚无对应 Angular 官方条目，补登记前不得冒充官方要求。",
           "boundary": "适用于所有启用 Angular 编译器（ngc）的工程；纯运行时动态拼接模板（极少数定制场景）不在编译期模板检查覆盖范围内。"
@@ -9696,7 +9696,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SVELTE-001",
       "titleZh": "在 Svelte 5 Runes 模式下使用 $state 与纯净 $derived 建模并禁止混用旧版 $:",
       "titleEn": "Model reactive state with $state and pure $derived in Svelte 5 Runes mode without mixing legacy $: syntax",
@@ -9811,7 +9811,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版要求新写 Svelte 5 组件统一采用 Runes 模式与纯净派生，对旧版 Svelte 4 存量代码实行按组件粒度的整体迁移策略。",
           "boundary": "属于团队渐进迁移与架构一致性约束，不强求一次性全仓重写未触及的存量旧模式组件。"
@@ -9824,7 +9824,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SVELTE-002",
       "titleZh": "仅在同步外部副作用时使用 $effect 并返回清理函数",
       "titleEn": "Use Svelte 5 $effect only for external side effects with teardown cleanup, never for derivable state",
@@ -9913,7 +9913,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版禁止用 $effect 镜像可直接派生的状态，要求带异步或外部句柄的 $effect 同步读取依赖、返回清理函数并守卫过期结果。",
           "boundary": "属于 Svelte 5 副作用治理强制规范；纯计算状态与用户点击交互动作应分别归入 $derived 与事件处理器。"
@@ -9927,7 +9927,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SVELTE-003",
       "titleZh": "Svelte 用带键 each 保留行实例，用 key 块限定重建区域",
       "titleEn": "Preserve Svelte rows with keyed each and scope resets with key blocks",
@@ -10046,7 +10046,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SVELTE-004",
       "titleZh": "只给允许父子同步编辑的 Svelte 属性声明 $bindable",
       "titleEn": "Opt into Svelte bindings only for shared editable values",
@@ -10144,7 +10144,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SVELTE-005",
       "titleZh": "大批只读数据可用 $state.raw 并整体替换",
       "titleEn": "Use $state.raw for measured bulk reads with replacement updates",
@@ -10231,7 +10231,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-001",
       "titleZh": "严格隔离服务端请求上下文与模块可变状态，并核查下发浏览器的数据边界",
       "titleEn": "Isolate per-request server state from module globals and check the browser-bound data boundary",
@@ -10326,7 +10326,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“零跨请求模块态串号”与“下发浏览器数据取授权与所需交集”列为所有 SSR/通用渲染工程的强制红线；水合确定性另见 FE-SSR-008。",
           "boundary": "适用于所有具备服务端渲染环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。"
@@ -10342,7 +10342,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-002",
       "titleZh": "Next.js App Router 默认使用 Server Components 并将客户端边界下沉至叶节点",
       "titleEn": "Default to Server Components in Next.js App Router and keep 'use client' boundaries at interactive leaf nodes",
@@ -10440,7 +10440,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版强制要求 Server -> Client 边界执行最小 DTO 字段投影，并在纯服务端敏感模块使用 server-only 守卫（该包为 Next.js 官方推荐的构建期守卫，本仓未单独登记其来源），防止数据库记录、内部凭证或不可序列化对象意外泄露至浏览器载荷。",
           "boundary": "属于 Next.js App Router 安全与性能工程基线；静态分析无法替代对 RSC Payload 明文内容的抽样审计。"
@@ -10455,7 +10455,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-003",
       "titleZh": "Nuxt 4 通用渲染页面使用 useFetch / useAsyncData 复用 SSR Payload 避免重复请求",
       "titleEn": "Use useFetch or useAsyncData with deterministic keys in Nuxt 4 universal rendering to reuse SSR payloads",
@@ -10672,7 +10672,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "独立结果按影响结果的公开参数分键。只保留当前结果的单一列表可用固定键，监听全部相关参数并刷新。",
           "boundary": "两种方式都要保持服务端与水合端一致，排除过期响应。固定键只复用查询匹配的首次载荷，刷新读取最新输入。键不能代替授权或数据契约校验。"
@@ -10689,7 +10689,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-004",
       "titleZh": "SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态",
       "titleEn": "Forbid shared server module user state in SvelteKit and isolate page state via load functions and Svelte Context",
@@ -10829,7 +10829,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-005",
       "titleZh": "区分请求内复用、共享缓存与浏览器保留的个性化页面",
       "titleEn": "Separate request reuse, shared caches and personal page state",
@@ -10949,7 +10949,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "个性化内容从共享输出中隔离，切换身份时清理旧视图和在途任务；逐层缓存核查清单（Vary、CDN 键、框架缓存、浏览器路由缓存）为凌霄版工程要求。",
           "boundary": "应用需要根据数据分类确认是否允许私有缓存。"
@@ -10963,7 +10963,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-006",
       "titleZh": "Next.js 页面按异步参数解析导航目标，加载期间保留退路",
       "titleEn": "Resolve Next.js page parameters before using a navigation target",
@@ -11069,7 +11069,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-007",
       "titleZh": "写入确认后按数据依赖刷新列表、详情与汇总",
       "titleEn": "Refresh dependent SSR views after a confirmed write",
@@ -11202,7 +11202,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SSR-008",
       "titleZh": "SSR 首屏与客户端首次水合输出必须确定性一致",
       "titleEn": "Keep SSR first paint and first client hydration output deterministically identical",
@@ -11289,7 +11289,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“零非确定性首屏水合错配”列为所有 SSR/通用渲染工程的强制红线；随机数/日期导致水合错配的判定属凌霄版工程要求，框架来源只支撑序列化与 Payload 一致性。",
           "boundary": "适用于所有具备服务端渲染与客户端水合环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。"
@@ -11304,7 +11304,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-001",
       "titleZh": "使用外部响应数据前验证 HTTP 结果及数据契约",
       "titleEn": "Validate HTTP outcomes and runtime data contracts before consuming external responses",
@@ -11489,7 +11489,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版在 WHATWG Fetch、TypeScript Narrowing 与 JSON Schema 之上附加三类自主工程业务约束：（1）按可观察阶段区分错误，并在读取前拒绝缺失或不符合索引、详情契约的媒体类型；（2）拒绝纯空白字符串（含 ASCII 空白与全角空格 U+3000 等）、要求带阈值字段在 trim() 后仍至少包含阈值个 Unicode 码点且不静默归一化或篡改原始文本，并在源文档校验（scripts/lib/rule-validator.mjs）、生成器（scripts/lib/generator-core.mjs）与运行时（examples/rule-explorer/src/contracts.ts）三端同步执行；（3）索引 ID 唯一性、compactId/detailPath 对齐、levelCounts 分布对齐及详情返回 ID 与请求目标一致。",
           "boundary": "上述额外业务约束与生成前一致性治理属于凌霄版自主工程要求，并非 WHATWG Fetch、JSON Schema 或 TypeScript 的普遍强制规定；任何源数据在生成阶段即须满足全部业务约束，禁止生成运行时无法加载的派生文件。"
@@ -11508,7 +11508,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-002",
       "titleZh": "非幂等写操作必须防护重复提交、显式设置超时边界并严禁盲重试",
       "titleEn": "Guard non-idempotent write operations against duplicate submission, enforce explicit timeouts, and forbid blind retries",
@@ -11663,7 +11663,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版按线上资损与重复下单事故的教训，定下四项强制工程要求：（1）写操作提交须在首个 await 前设置同步逻辑层在途锁及界面忙碌反馈；（2）常规请求须设置覆盖响应头与响应体读取的显式超时边界；（3）严格区分“确定业务拒绝”与“结果未确认（5xx/断连/超时/非契约空响应）”；（4）严禁仅因前端携带了幂等键请求头就假定服务端已实现真幂等，无服务端幂等契约保证时严禁盲重试。",
           "boundary": "前端防重入锁与幂等键传参是前端侧必要防线，不能替代后端服务端真正的幂等存储校验、数据库唯一约束或分布式锁。"
@@ -11677,7 +11677,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-003",
       "titleZh": "让筛选、排序与翻页共用同一查询条件",
       "titleEn": "Keep filters, ordering and continuation tokens in the same query",
@@ -11756,7 +11756,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "将查询条件、可见范围与翻页位置一起维护，重置无效位置，避免跨条件混页。",
           "boundary": "唯一排序键及快照稳定性需要服务端协作，前端去重无法补回遗漏项。"
@@ -11770,7 +11770,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-004",
       "titleZh": "往返保留标识、金额、枚举和空值的业务含义",
       "titleEn": "Preserve IDs, money, enum values and field presence on the wire",
@@ -11849,7 +11849,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "按传输契约逐项验证、无损保留与回传，禁止把无法识别的枚举静默映射为可操作状态。",
           "boundary": "金额可用约定的十进制文本或安全范围内的最小货币单位整数。"
@@ -11863,7 +11863,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-005",
       "titleZh": "区分认证失效与权限拒绝，阻止跨身份重放",
       "titleEn": "Distinguish authentication failures from denied access",
@@ -11942,7 +11942,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "刷新任务、重放队列和可见数据按会话隔离，退出或切换主体即使旧代失效。",
           "boundary": "是否启用续期由身份系统决定，前端不得自行发明刷新协议。"
@@ -11957,7 +11957,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-006",
       "titleZh": "批量写入逐项核对，单独恢复失败项",
       "titleEn": "Reconcile batch writes against the submitted IDs",
@@ -12036,7 +12036,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "提交时保存操作与实体的对应关系，按原提交清单对账。",
           "boundary": "只对允许部分成功的接口逐项结算，原子接口按整体回执判断。"
@@ -12050,7 +12050,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-007",
       "titleZh": "上传按文件跟踪，区分传输、处理与可用",
       "titleEn": "Track uploads through transfer, processing and availability",
@@ -12141,7 +12141,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "文件身份、取消范围、上传代次与最终可用性分别核对。",
           "boundary": "分片大小、清理时限及断点恢复均由具体上传协议决定。"
@@ -12156,7 +12156,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-008",
       "titleZh": "交付下载前核对响应，移除入口时回收对象 URL",
       "titleEn": "Validate the file response and release temporary download URLs",
@@ -12260,7 +12260,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "仅发布核对过的文件入口，随所有者更新和退出对称回收。",
           "boundary": "预览支持的格式、体积限制和安全隔离需要额外的业务策略。"
@@ -12275,7 +12275,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-API-009",
       "titleZh": "离线写操作先入持久队列，重连后逐项对账再清队",
       "titleEn": "Queue offline writes durably and reconcile each one after reconnecting",
@@ -12374,7 +12374,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "入队前须有服务端幂等契约与按操作标识对账的查询入口；队列条目带操作标识、载荷、基线版本与状态，界面如实呈现待同步/冲突/失败，不得把入队说成已保存；身份变化时暂停队列，禁止跨身份重放。",
           "boundary": "支付等不可逆或强实时写操作不适合静默排队；队列中载荷的敏感度与保留期限服从业务与安全约束。"
@@ -12390,7 +12390,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ASYNC-001",
       "titleZh": "过期异步结果不得覆盖当前有效状态",
       "titleEn": "Prevent stale asynchronous responses from overwriting active view state",
@@ -12478,7 +12478,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将单视图最新结果场景下的过期成功、过期失败、过期加载态关闭、清空回填及 A-B-A 重复切换保护列为强制正确性边界。",
           "boundary": "仅限定于“当前视图只应展示最近一次有效选择或查询”的场景；严禁把“最后一次请求优先”推广到所有并发请求（如独立后台上传、多条并行提交任务等）。"
@@ -12494,7 +12494,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-001",
       "titleZh": "核心交互支持键盘及可见焦点",
       "titleEn": "Ensure core interactions are keyboard operable with visible focus indicators",
@@ -12643,7 +12643,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版采用 APG 的双向循环约定，要求在首尾各按一次相应按键就到达另一端，并验证关闭后的焦点落点。",
           "boundary": "替代落点由业务流程决定，优先采用已有的可访问组件。"
@@ -12676,7 +12676,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-002",
       "titleZh": "已显示的重要状态消息必须能够被辅助技术识别",
       "titleEn": "Ensure displayed important status messages are programmatically determinable by assistive technologies",
@@ -12793,7 +12793,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-003",
       "titleZh": "核心页面在 320px 宽度下应支持无二维滚动的响应式重排",
       "titleEn": "Support reflow without two-dimensional scrolling at 320 CSS pixels",
@@ -12920,7 +12920,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-004",
       "titleZh": "按任务选择菜单、下拉选择或可编辑组合框",
       "titleEn": "Distinguish command menus, selects and editable comboboxes",
@@ -13035,7 +13035,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "依据交互目的选用原生选择或经过验证的复合控件。",
           "boundary": "具体业务是否允许自由输入与何时提交由产品定义。"
@@ -13049,7 +13049,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-005",
       "titleZh": "选项卡分开处理键盘焦点、激活与内容加载",
       "titleEn": "Separate tab focus, activation and panel loading",
@@ -13143,7 +13143,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "将网络加载与选项卡焦点分离，避免焦点浏览造成重复请求。",
           "boundary": "是否预取或缓存内容依据权限与性能预算确定。"
@@ -13160,7 +13160,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-006",
       "titleZh": "状态不只靠颜色区分，对比度在不同主题下都可辨",
       "titleEn": "Do not distinguish state by color alone; keep contrast clear in every theme",
@@ -13238,7 +13238,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "将不同主题、不同状态和真实背景纳入同一任务走查。",
           "boundary": "品牌色和组件样式由项目设计系统决定。"
@@ -13256,7 +13256,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-007",
       "titleZh": "让触控目标可命中，软键盘出现后仍能完成任务",
       "titleEn": "Keep touch targets usable when the virtual keyboard opens",
@@ -13336,7 +13336,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "以真实设备完成填写、纠错和提交为触控可用性依据。",
           "boundary": "设备与输入法矩阵由产品确定，视口模拟仅能验证部分布局。"
@@ -13350,7 +13350,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-008",
       "titleZh": "按背景是否可操作决定抽屉焦点与关闭行为",
       "titleEn": "Choose drawer focus behavior based on background availability",
@@ -13462,7 +13462,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "在断点改变和内容卸载时重新核对唯一控件实例、背景可用性与未保存内容。",
           "boundary": "何时折叠及筛选立即生效还是确认生效由产品确定。"
@@ -13476,7 +13476,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-A11Y-009",
       "titleZh": "尊重减少动效偏好，非必要动画应可降级",
       "titleEn": "Respect prefers-reduced-motion and degrade non-essential animation",
@@ -13568,7 +13568,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“CSS 与 JS 驱动动效都响应 prefers-reduced-motion，JS 即时切换与 CSS 降级配套”确立为推荐级无障碍要求。",
           "boundary": "本条为【推荐】级；工程规则等级与 WCAG 成功准则等级分别判定，不因本条等级替代适用的 WCAG 验收。"
@@ -13583,7 +13583,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-001",
       "titleZh": "可恢复错误应尽量保留必要上下文并提供恢复入口",
       "titleEn": "Preserve essential context and provide a recovery entry on recoverable errors",
@@ -13674,7 +13674,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版交互可靠性建议：在瞬时网络抖动、服务端 5xx 或可重试读取失败场景下，保留用户当前输入与选择上下文并提供显式重试入口，可显著降低用户重复劳动与误判。",
           "boundary": "本条为【推荐】级工程实践，须结合业务幂等性与安全策略判断是否允许自动/手动重试以及是否保留敏感输入。"
@@ -13694,7 +13694,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-002",
       "titleZh": "业务表单提交必须提供可理解校验、错误定位关联、提交中状态反馈与重复提交防护",
       "titleEn": "Business form submissions must provide understandable validation, field-error association, in-flight feedback, and duplicate submission protection",
@@ -13816,7 +13816,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将表单校验可理解性、字段与错误编程关联、提交中状态反馈、在途防重护栏及保留可修正输入列为业务表单交互的强制底线。",
           "boundary": "客户端校验仅服务交互效率与防误提交，绝不能替代服务端数据校验、权限校验与非幂等写接口幂等保护（参见 FE-API-002）。"
@@ -13834,7 +13834,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-003",
       "titleZh": "让页面层级和操作名称服务当前任务",
       "titleEn": "Make the current task, object and next action easy to identify",
@@ -13913,7 +13913,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "以当前任务、对象、条件和操作结果决定信息顺序。",
           "boundary": "主次操作的视觉权重和文案密度需结合用户任务及项目设计系统评审。"
@@ -13928,7 +13928,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-004",
       "titleZh": "按草稿是否真正变化处理取消和离开",
       "titleEn": "Protect unsaved edits when users cancel or leave",
@@ -14007,7 +14007,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "以最近确认的编辑快照决定是否需要保护，统一处理取消和离开。",
           "boundary": "敏感字段、自动保存、离线持久化与恢复期限必须服从业务和安全约束。"
@@ -14022,7 +14022,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-005",
       "titleZh": "让表格选中项跟随业务记录，明确批量操作范围",
       "titleEn": "Bind selection to records and show the scope of bulk actions",
@@ -14104,7 +14104,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "选择应绑定业务标识和有效范围，实际发送对象与确认信息一致。",
           "boundary": "本页选择、跨页保留或服务端全量选择可以分别设计，不默认互换。"
@@ -14119,7 +14119,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-006",
       "titleZh": "按后果设计确认、撤销和最终反馈",
       "titleEn": "Choose confirmation or undo according to the actual consequences",
@@ -14209,7 +14209,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "让用户在不可逆动作前知情，且成功、撤销和未知状态均有真实依据。",
           "boundary": "可撤销时限、保留期限和审批权由业务系统决定。"
@@ -14224,7 +14224,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-007",
       "titleZh": "让翻译、方向与主题变化保留操作含义",
       "titleEn": "Preserve meaning across locales, text directions and themes",
@@ -14315,7 +14315,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "用完整消息和真实极端内容走查交互，切换环境时保留仍然有效的状态。",
           "boundary": "是否支持运行时切换与支持哪些语言由产品决定。"
@@ -14330,7 +14330,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-008",
       "titleZh": "按当前任务区分等待、空结果、失败和完成",
       "titleEn": "Make loading, empty, failed and completed states unambiguous",
@@ -14424,7 +14424,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "用查询与任务状态决定展示内容和下一步，避免由空数组推断请求终态。",
           "boundary": "只展示实际业务可达状态，不给同步内容额外模拟加载。"
@@ -14441,7 +14441,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-UX-009",
       "titleZh": "返回列表时恢复滚动位置，新导航回到顶部",
       "titleEn": "Restore scroll position on return, start new navigation at the top",
@@ -14522,7 +14522,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "按历史条目保存位置、内容渲染后再恢复、新导航回顶部，为凌霄版工程约定。",
           "boundary": "恢复到哪一条记录、数据变化后如何定位，由业务契约决定。"
@@ -14537,7 +14537,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-PERF-001",
       "titleZh": "依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强",
       "titleEn": "Base Web platform feature adoption and progressive enhancement on Web Baseline and target browser baselines",
@@ -14645,7 +14645,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版要求工程团队区分“编译/打包语法目标”“运行时 Web API 与 CSS 支持”及“实机浏览器验证结论”，禁止仅凭 build 通过就对外宣称多浏览器兼容。",
           "boundary": "本条为【推荐】级兼容治理实践；具体采用的 Baseline 年份或浏览器版本下限由各项目依据受众数据明确登记。"
@@ -14661,7 +14661,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-PERF-002",
       "titleZh": "使用 Core Web Vitals 区分现场数据与实验室测量并按量化瓶颈优化",
       "titleEn": "Use Core Web Vitals to distinguish field RUM from lab measurements and optimize quantified bottlenecks",
@@ -14770,7 +14770,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将本条定为【参考】级实践，强调先量化再优化、优先解决真实瓶颈，杜绝脱离测量数据的盲目微优化或将本地高分当作线上性能承诺。",
           "boundary": "作为【参考】级条款，不得默认设为阻塞所有前端仓库合并的僵化跑分门禁；团队应结合业务形态设定切合实际的监控与预算。"
@@ -14786,7 +14786,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-PERF-003",
       "titleZh": "长生命周期事件监听器、定时器、Observer、对象 URL 与在途请求必须在卸载或作用域结束时对称释放",
       "titleEn": "Symmetrically dispose event listeners, timers, observers, object URLs, and in-flight requests on unmount or scope exit",
@@ -14914,7 +14914,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将事件监听、定时器、Observer、长连接及在途请求的对称释放列为强制工程可靠性条款，用于消除单页应用长期运行后的内存泄漏、重复订阅累加与已销毁视图上的僵尸回调。",
           "boundary": "本条为跨框架通用资源治理原则，具体清理入口应结合 React Effect cleanup、Vue onUnmounted/onWatcherCleanup、Angular DestroyRef 或 Svelte $effect teardown 等框架机制协同落地。"
@@ -14934,7 +14934,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-PERF-004",
       "titleZh": "让首屏关键资源尽早被发现，延后屏外开销",
       "titleEn": "Prioritize the actual first view",
@@ -15026,7 +15026,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "用冷缓存请求瀑布决定优先级，单独验字体替换前后的阅读与布局。",
           "boundary": "纯文本首屏不需要虚构关键图片。"
@@ -15040,7 +15040,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-PERF-005",
       "titleZh": "把输入延迟追到长任务、列表渲染或模块加载",
       "titleEn": "Locate the work behind delayed input",
@@ -15119,7 +15119,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "分片要能丢弃过期结果，代码拆分要验首次使用和加载失败。",
           "boundary": "短列表不必虚拟化，示例的 8 ms 只是试验起点。"
@@ -15134,7 +15134,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-PERF-006",
       "titleZh": "把长任务切成小片并让出主线程，yield 方式按浏览器可用性选",
       "titleEn": "Slice long tasks and yield to the main thread, choosing the yield mechanism by availability",
@@ -15239,7 +15239,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "切片须带时间预算与过期检查，让出后恢复时先确认任务仍是当前意图再继续或提交；先给用户可见反馈再做重活，反馈与重活不要挤在同一个同步块里。",
           "boundary": "纯计算且数据可转移时 Worker 往往更合适（见 FE-PERF-005）；本条管的是留在主线程上的工作怎么切、怎么让。"
@@ -15254,7 +15254,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-001",
       "titleZh": "不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点",
       "titleEn": "Render untrusted text as plain text by default and forbid unsanitized writes to dangerous HTML sinks",
@@ -15536,7 +15536,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“默认纯文本输出、禁止未净化直写 innerHTML / dangerouslySetInnerHTML / v-html / {@html}、显式校验动态链接协议白名单”确立为强制前端安全红线。",
           "boundary": "仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。"
@@ -15553,7 +15553,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-002",
       "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端",
       "titleEn": "Never embed secrets in frontend bundles or public env vars; keep private credentials server-side",
@@ -15666,7 +15666,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、缺配置明确报错不硬编码兜底”确立为强制安全红线。",
           "boundary": "属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。"
@@ -15731,7 +15731,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-003",
       "titleZh": "把登录回跳和跳转参数限制在获准目标内",
       "titleEn": "Restrict return destinations",
@@ -15824,7 +15824,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "跳转目标与访问权限分别校验，限制转发参数。",
           "boundary": "开放互联网书签允许用户自主选择站外地址，需明确显示目的地。"
@@ -15839,7 +15839,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-004",
       "titleZh": "区分登录凭据、跨站写入防护与资源授权",
       "titleEn": "Separate session transport, CSRF and authorization",
@@ -15983,7 +15983,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "隔离用户态，禁止把按钮显隐或本地声明当成授权。",
           "boundary": "无登录态的公开只读页无需生成会话令牌。"
@@ -15997,7 +15997,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-005",
       "titleZh": "对文件接收、读取和预览分别设防",
       "titleEn": "Authorize file access and isolate previews",
@@ -16101,7 +16101,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "预览必须消费获准版本，不得直接以应用权限呈现不可信活动内容。",
           "boundary": "明确公开的静态资源可以按公开缓存策略读取。"
@@ -16118,7 +16118,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-006",
       "titleZh": "为第三方脚本限定权限、数据和退出路径",
       "titleEn": "Bound third-party script privileges",
@@ -16199,7 +16199,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "对可选脚本记录负责人、触发条件和停用后的核心链路。",
           "boundary": "支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。"
@@ -16214,7 +16214,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-007",
       "titleZh": "先以报告模式演练 CSP，再分阶段切换到强制模式",
       "titleEn": "Rehearse CSP in report-only mode before enforcing it",
@@ -16298,7 +16298,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "报告须按「自有资源漏配 / 第三方合法依赖 / 浏览器扩展等噪声 / 真实注入迹象」分类处置，噪声不得靠放宽策略消音；切换强制前须覆盖主要模板与登录后链路，并预备回退到上一版策略的发布路径。",
           "boundary": "观察期与违规清零口径由项目按流量与页面覆盖自定，本条不给统一天数；报告模式本身不提供任何拦截保护，不得对外宣称已受 CSP 保护。"
@@ -16313,7 +16313,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-008",
       "titleZh": "外部链接新窗口打开应显式声明 rel=\"noopener noreferrer\"",
       "titleEn": "Explicitly declare rel=\"noopener noreferrer\" when opening external links in a new window",
@@ -16432,7 +16432,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“新窗口外链显式标注 rel=\"noopener noreferrer\"”确立为推荐级外链策略：现代浏览器对 _blank 已有隐式 noopener，显式声明主要为旧宿主策略明确与控制 Referer 来源传递。",
           "boundary": "本条为【推荐】级；跨站外部链接仍应保持显式声明，同源协作弹窗的豁免见例外条件。"
@@ -16446,7 +16446,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-SEC-009",
       "titleZh": "前端日志、错误上报与诊断输出严禁输出凭据原文",
       "titleEn": "Never emit credential material in frontend logs, error reports, or diagnostics",
@@ -16517,7 +16517,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版将“前端日志与遥测强制脱敏 Authorization/Cookie 等凭据，只记录允许的错误码、字段名与可公开追踪标识”确立为强制安全红线。",
           "boundary": "本条覆盖随前端交付的浏览器面与 BFF/服务端路由日志面；纯后端服务自身的日志治理由后端规范管。"
@@ -16533,7 +16533,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ENG-001",
       "titleZh": "锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装",
       "titleEn": "Pin supported Node LTS and package manager ranges with a single lockfile for reproducible installs",
@@ -16674,7 +16674,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版工程环境强制治理条款：显式收敛 Node.js LTS 与包管理器兼容范围、保持单一权威锁文件并从根源解决 peerDependencies 冲突，可避免本地与 CI 解析出不同依赖树或运行时隐性崩溃。",
           "boundary": "本条约束依赖安装可复现性与版本矩阵一致性，不强迫下游业务项目统一使用某一款包管理器或单一固定 Node 主版本，但要求所选版本处于受支持 LTS 且与核心工具链存在真实交集。"
@@ -16690,7 +16690,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ENG-002",
       "titleZh": "明确构建编译目标、运行时能力与实测范围",
       "titleEn": "Separate build targets, runtime capabilities, and the tested scope",
@@ -16777,7 +16777,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版构建治理建议：严格区分语法编译目标、运行时 API 能力与实测范围。公开环境变量密钥边界的主条为 FE-SEC-002，依赖引入评估的主条为 FE-ENG-003，本条只保留交叉引用。",
           "boundary": "本条属于【推荐】级工程实践；具体支持的浏览器清单应结合项目基线执行。"
@@ -16792,7 +16792,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ENG-003",
       "titleZh": "按实际安装边界评估依赖和升级",
       "titleEn": "Evaluate dependencies at their installation boundary",
@@ -16897,7 +16897,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "本条为依赖治理主条（FE-ENG-002 只保留引用）：新增依赖前核对维护和退出成本，在实际消费者验证升级。许可、安装脚本、维护状态等要求为 LX 工程决策，来源登记尚无许可/供应链类条目，补登记前不得冒充外部规范。",
           "boundary": "独立工具实验可先在隔离环境比较候选。"
@@ -16913,7 +16913,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ENG-004",
       "titleZh": "从最终部署清单核对环境值和源码映射",
       "titleEn": "Verify public configuration and source maps at delivery",
@@ -17005,7 +17005,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "显式验证必要配置，区分构建时固化与运行时注入，按分发策略核对实物。",
           "boundary": "公开源码项目可以明确允许发布映射。"
@@ -17019,7 +17019,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ARCH-001",
       "titleZh": "明确领域模块边界、单向依赖与稳定公共导出入口",
       "titleEn": "Define domain module boundaries, unidirectional dependencies, and stable public exports",
@@ -17104,7 +17104,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版前端架构治理建议：以清晰的领域归属、单向分层依赖与受控公共导出入口隔离内部实现细节，防止跨模块深层相对路径穿透与运行期循环依赖蔓延。",
           "boundary": "本条为【推荐】级架构原则，不强制规定单一固定目录命名模板（如强制叫 features 或 domains），团队可按框架生态选择贴合的分层命名，只要边界清晰且依赖方向可核查。"
@@ -17118,7 +17118,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ARCH-002",
       "titleZh": "按真实依赖与复用边界选择仓型隔离策略并优先渐进演进",
       "titleEn": "Choose repository isolation topology by real dependency boundaries and prefer incremental evolution",
@@ -17200,7 +17200,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "本条定级为【参考】，是想帮团队按真实复用边界、发布节奏与依赖冲突成本选择最简单有效的仓型结构，并优先采用可验证、可回滚的渐进演进替代高风险推倒重写。",
           "boundary": "本条属于场景化架构权衡参考，不得默认配置为阻断型 CI 门禁；团队须结合组织权限、发布平台与项目生命周期自主裁决。"
@@ -17213,7 +17213,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ARCH-003",
       "titleZh": "把地址、请求和页面状态的裁决分开",
       "titleEn": "Assign route, request and view decisions once",
@@ -17282,7 +17282,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "按动作明确状态归属，使直接打开、导航和浏览器历史遵循同一解释。本条为纯 LX 决策，来源登记尚无 History/URL 规范条目，补登记前不得冒充平台规范。",
           "boundary": "短暂的未提交搜索词可以只留在组件。"
@@ -17297,7 +17297,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-ARCH-004",
       "titleZh": "以消费者行为约束设计系统的变更",
       "titleEn": "Review design-system changes through consumers",
@@ -17387,7 +17387,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "公共契约包含键盘、焦点、状态语义与样式作用域，按消费入口分步验证。",
           "boundary": "单一业务入口优先局部实现。"
@@ -17402,7 +17402,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TEST-001",
       "titleZh": "使用可控 Promise 构造稳定的异步时序测试",
       "titleEn": "Use controllable Promises to construct deterministic asynchronous ordering tests",
@@ -17511,7 +17511,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "本条定级为【参考】，是想给出一套可复用的确定性时序测试写法，支撑 FE-ASYNC-001 的严格验收，而不强迫所有业务项目只采用这一种测试工具。",
           "boundary": "允许项目根据测试层级选择可控 Promise、假时钟或 Playwright 路由拦截，但禁止仅靠不可控的固定 setTimeout 猜测竞态顺序。"
@@ -17525,7 +17525,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TEST-002",
       "titleZh": "自动化测试围绕用户可见行为与真实契约断言并严守 Mock 边界",
       "titleEn": "Assert user-visible behavior and real contracts with strict test isolation and mock boundaries",
@@ -17661,7 +17661,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版强制测试质量红线：自动化测试必须围绕用户可见行为与真实契约断言、保证用例严格隔离、严禁宣称纯 Mock 或纯截图证明真实集成通过，并严禁在网络路由回调中吞掉测试错误伪装成客户端取消。",
           "boundary": "本条约束测试断言有效性与测试替身边界的真实性，不限定团队必须使用某单一品牌测试框架。"
@@ -17675,7 +17675,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TEST-003",
       "titleZh": "按可能出错的位置选择测试层次",
       "titleEn": "Choose a test boundary that can expose the failure",
@@ -17764,7 +17764,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "为每种风险选择能观察其后果的测试，不按层数重复同一条成功断言。",
           "boundary": "纯计算改动可以只用单测证明。"
@@ -17778,7 +17778,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TEST-004",
       "titleZh": "用独立读回验证写入和重复副作用",
       "titleEn": "Check writes through independent observations",
@@ -17856,7 +17856,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "写入验收要求独立预期，分别核对对象、版本和业务副作用。",
           "boundary": "纯前端样板可以验证按钮、请求次数与恢复状态。"
@@ -17871,7 +17871,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TEST-005",
       "titleZh": "分开控制页面时钟和请求完成顺序",
       "titleEn": "Control the clock independently of network completion",
@@ -17958,7 +17958,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "分别证明触发时间、实际发出与回执归属。",
           "boundary": "没有计时契约的查询用可控响应和自动重试断言即可。"
@@ -17971,7 +17971,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-TEST-006",
       "titleZh": "视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新",
       "titleEn": "Govern visual regression baselines like code",
@@ -18052,7 +18052,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "基线变更须随代码评审逐张看图，更新范围限定在受影响用例；禁止在 CI 中自动更新基线把失败变绿；动态内容优先固定数据与时钟、其次最小范围遮罩，阈值放宽须逐例说明理由；抖动用例隔离须带期限与负责人。",
           "boundary": "画布、WebGL、第三方嵌入等天生不稳定的区域可遮罩或改用行为断言；探索期页面不必建基线，稳定后再纳入。"
@@ -18067,7 +18067,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-AGT-001",
       "titleZh": "AI 交付必须区分已验证结果和未验证行为",
       "titleEn": "AI deliverables must clearly separate verified outcomes from unverified behaviors",
@@ -18137,7 +18137,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "本条属于《现代前端开发手册（凌霄版）》自主制定的 AI 工程治理强制条款，不冒充 W3C、WHATWG、ECMA 或任何框架官方标准。",
           "boundary": "约束 AI 协同交付口径与验证证据披露；不替代团队自身代码评审与线上发布审批制度。"
@@ -18153,7 +18153,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-AGT-002",
       "titleZh": "AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系",
       "titleEn": "AI agents must verify target repository stack, versions, and design system before coding",
@@ -18234,7 +18234,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版 AI 协同强制条款（Step-0 环境核对）：在动笔编写或修改前端代码前核实目标工程真实配置与设计系统，是防止错套技术栈、破坏锁文件与拼凑平行样式体系的首要防线。",
           "boundary": "本条规范 AI 协同开发的准备与复用纪律，不限制项目所有者经正式技术评审后主动发起的框架升级或设计体系迁移。"
@@ -18252,7 +18252,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-AGT-003",
       "titleZh": "AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案",
       "titleEn": "AI-generated UI must deliver real interactions, all five UI states, keyboard accessibility, and functional copy",
@@ -18374,7 +18374,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版 AI 界面交付质量红线：要求 AI 输出的界面全部控件真实可用、数据视图覆盖加载/正常/空态/失败/恢复五态、基础键盘可访问且文案克制直指任务，杜绝空壳交互与虚假保存。",
           "boundary": "本条适用于可交付生产或功能验收的交互界面；经用户明确要求仅输出不可交互的低保真视觉草图时，必须显式标注为静态原型且不得冒充完整功能。"
@@ -18392,7 +18392,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-AGT-004",
       "titleZh": "逐个追踪真实动作、数据来源和完成凭据",
       "titleEn": "Trace controls to actual effects",
@@ -18472,7 +18472,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "按操作承诺选择可独立核实的结果，区分静态证据、运行结论和人工判断。",
           "boundary": "纯客户端导出以实际文件内容为准，无需强造服务器任务。"
@@ -18489,7 +18489,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-AGT-005",
       "titleZh": "先查复用和影响范围，再接受生成的改动",
       "titleEn": "Bound generated changes by reuse and impact",
@@ -18557,7 +18557,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "以授权范围、受影响调用方与可复现行为为改动依据，避免将审美偏好作为阻断条件。",
           "boundary": "运行时计算的图表位置可以用内联样式。"
@@ -18574,7 +18574,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-AGT-006",
       "titleZh": "让独立审核、授权修复与复验各有依据",
       "titleEn": "Keep independent review distinct from repair",
@@ -18645,7 +18645,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "先固定候选与独立预期，按根因集中反馈，避免改动候选后反推初审结果。",
           "boundary": "已授权的开发自查可以边查边修。"
@@ -18660,7 +18660,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-AGT-007",
       "titleZh": "未投用项目经逐项确认后只维护当前基线，不保留旧版兼容",
       "titleEn": "For projects not yet in production, maintain only the current baseline after item-by-item confirmation",
@@ -18726,7 +18726,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版触发式约定：三项前提逐项确认并记录后，只维护当前需求、契约、模型、配置与初始化基线，删除仅为旧版保留的兼容与迁移路径。",
           "boundary": "写入本规则不代表已确认；任一项未确认或含糊时不启用，遵守已有支持承诺与渐进演进。清库、删卷、删除外部资料或改写 Git 历史须另获明确授权。"
@@ -18740,7 +18740,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GATE-001",
       "titleZh": "自动化检查器映射必须由唯一事实源驱动并如实标注覆盖程度",
       "titleEn": "Drive automated checker mappings from the single source of truth with honest coverage labels",
@@ -18825,7 +18825,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版质量门禁治理强制条款：检查器键、配置文件路径、目标作用范围、覆盖度级别与人工评审点必须统一定义在唯一事实源中并确定性派生门禁矩阵，彻底消除文档承诺与真实拦截能力之间的脱节。",
           "boundary": "本条约束映射唯一性与覆盖度披露的诚实性，不要求每条规范都强行拼凑静态检查器；无法由静态工具判定的强制规范应坦诚标注为 manual-only 或 partial。"
@@ -18838,7 +18838,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GATE-002",
       "titleZh": "质量门禁必须通过正反例夹具、有效配置探针与真实非零退出码防伪",
       "titleEn": "Prevent false-green quality gates with paired fixtures, effective config probes, and real non-zero exit codes",
@@ -18926,7 +18926,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "凌霄版质量门禁防伪强制条款：质量门禁自身必须接受正反双向验证——同时验证成对正反例精确诊断、生产路径上的最终有效配置以及遇错返回真实非零退出码，杜绝配置失效或吞退出码制造的“假绿灯”。",
           "boundary": "本条约束门禁真实性与防伪机制，不限定具体采用哪一版校验脚本封装，但要求所有阻断型检查具备负向验证与真实失败退出行为。"
@@ -18952,7 +18952,7 @@
     },
     {
       "generatedBy": "scripts/generate.mjs",
-      "handbookVersion": "1.0.0",
+      "handbookVersion": "1.0.1",
       "id": "FE-GATE-003",
       "titleZh": "把检查结果绑定到候选、范围和执行条件",
       "titleEn": "Tie each gate result to the candidate and scope",
@@ -19042,7 +19042,7 @@
           "name": "现代前端开发手册（凌霄版）工程治理决策",
           "url": null,
           "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-          "appliesToVersion": "1.0.0",
+          "appliesToVersion": "1.0.0–1.0.1",
           "verifiedAt": "2026-12-27",
           "basis": "报告检查范围和遗漏，证据失效时重跑受影响部分。",
           "boundary": "排障时允许定向选择。"

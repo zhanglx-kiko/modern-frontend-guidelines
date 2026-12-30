@@ -2,7 +2,7 @@
 
 **执行摘要** 依据 Web Baseline 与目标浏览器基线做特性判定与渐进增强。
 
-> v1.0.0 · 【推荐】 · Evaluate Web platform APIs and CSS features against Web Platform Baseline and project browser baselines, apply capability detection and progressive enhancement for newer features, and never equate build syntax targets with real-browser runtime compatibility.
+> v1.0.1 · 【推荐】 · Evaluate Web platform APIs and CSS features against Web Platform Baseline and project browser baselines, apply capability detection and progressive enhancement for newer features, and never equate build syntax targets with real-browser runtime compatibility.
 
 **适用** 宿主 browser；阶段 authoring/build/client-runtime/delivery；语言 html/css/javascript/typescript；浏览器 以项目明确登记的目标浏览器基线与 Web Platform Baseline（Widely Available / Newly Available）口径为准
 

@@ -1,6 +1,6 @@
 <!-- AUTO-GENERATED FILE: 由 scripts/generate.mjs 从 handbook/ 唯一事实源确定性生成，请勿直接手工修改。 -->
 
-# 自动化检查与人工评审映射表（v1.0.0）
+# 自动化检查与人工评审映射表（v1.0.1）
 
 本表由 `handbook/rules/` 唯一事实源自动生成，严格区分**已映射正式手册条款的检查器**与**需测试/人工兜底的覆盖边界**。工具中额外开启的基础规则见 [`docs/tooling-and-coverage.md`](../docs/tooling-and-coverage.md)，不计入正式手册条款数量。
 

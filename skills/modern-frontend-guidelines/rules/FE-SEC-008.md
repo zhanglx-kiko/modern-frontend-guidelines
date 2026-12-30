@@ -2,7 +2,7 @@
 
 **执行摘要** 外部链接新窗口打开应显式声明 rel="noopener noreferrer"。
 
-> v1.0.0 · 【推荐】 · Protect external target="_blank" links and window.open calls with an explicit rel="noopener noreferrer" (or the noopener,noreferrer feature string) instead of relying on implicit browser defaults.
+> v1.0.1 · 【推荐】 · Protect external target="_blank" links and window.open calls with an explicit rel="noopener noreferrer" (or the noopener,noreferrer feature string) instead of relying on implicit browser defaults.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime；语言 html/typescript/javascript；浏览器 所有现代桌面与移动浏览器
 

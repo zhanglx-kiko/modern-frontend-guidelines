@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-PERF-006",
   "titleZh": "把长任务切成小片并让出主线程，yield 方式按浏览器可用性选",
   "titleEn": "Slice long tasks and yield to the main thread, choosing the yield mechanism by availability",
@@ -105,7 +105,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "切片须带时间预算与过期检查，让出后恢复时先确认任务仍是当前意图再继续或提交；先给用户可见反馈再做重活，反馈与重活不要挤在同一个同步块里。",
       "boundary": "纯计算且数据可转移时 Worker 往往更合适（见 FE-PERF-005）；本条管的是留在主线程上的工作怎么切、怎么让。"

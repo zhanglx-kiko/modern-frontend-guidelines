@@ -2,7 +2,7 @@
 
 **执行摘要** 把地址、请求和页面状态的裁决分开。
 
-> v1.0.0 · 【推荐】 · Give route parsing, response validation and visible state transitions explicit owners across navigation and refresh.
+> v1.0.1 · 【推荐】 · Give route parsing, response validation and visible state transitions explicit owners across navigation and refresh.
 
 **适用** 宿主 browser/node/universal；阶段 authoring；语言 any
 

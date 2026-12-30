@@ -2,7 +2,7 @@
 
 **执行摘要** SSR 首屏与客户端首次水合输出必须确定性一致。
 
-> v1.0.0 · 【强制】 · Keep initial SSR HTML deterministic so client hydration matches without mismatch warnings: no random values, wall-clock reads, or browser-only branches in the first synchronous render.
+> v1.0.1 · 【强制】 · Keep initial SSR HTML deterministic so client hydration matches without mismatch warnings: no random values, wall-clock reads, or browser-only branches in the first synchronous render.
 
 **适用** 宿主 browser/node/worker/universal；阶段 ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)
 

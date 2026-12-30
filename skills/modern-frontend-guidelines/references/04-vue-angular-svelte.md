@@ -2,7 +2,7 @@
 
 # 08-10 Vue、Angular 与 Svelte 专项
 
-> 本切片由《现代前端开发手册（凌霄版）v1.0.0》唯一事实源自动生成，可完全离线使用。本文件共收录 **16** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
+> 本切片由《现代前端开发手册（凌霄版）v1.0.1》唯一事实源自动生成，可完全离线使用。本文件共收录 **16** 条正式规则。返回索引请见 [SKILL.md](../SKILL.md) 或速查表 [11-gate-dictionary.md](11-gate-dictionary.md)。
 
 | 规则 ID | 等级 | 章节 | 标题 | 检查与覆盖 |
 | :--- | :--- | :--- | :--- | :--- |

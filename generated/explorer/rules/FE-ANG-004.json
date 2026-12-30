@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-ANG-004",
   "titleZh": "Angular 控件用 model 回传值，确认动作单独发出",
   "titleEn": "Use Angular model for editable values and a separate output for confirmation",

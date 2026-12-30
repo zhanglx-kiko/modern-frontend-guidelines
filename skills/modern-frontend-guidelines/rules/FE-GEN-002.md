@@ -2,7 +2,7 @@
 
 **执行摘要** 保持语义化命名、收敛魔法常量与分支嵌套，注释说明意图与边界。
 
-> v1.0.0 · 【推荐】 · Use domain-clear names, extract unexplained magic constants, flatten deep conditional nesting with guard clauses, and write comments explaining intent, invariants, and boundaries rather than restating code syntax.
+> v1.0.1 · 【推荐】 · Use domain-clear names, extract unexplained magic constants, flatten deep conditional nesting with guard clauses, and write comments explaining intent, invariants, and boundaries rather than restating code syntax.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/test；语言 javascript/typescript/html/css
 

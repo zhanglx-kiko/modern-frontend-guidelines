@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-A11Y-006",
   "titleZh": "状态不只靠颜色区分，对比度在不同主题下都可辨",
   "titleEn": "Do not distinguish state by color alone; keep contrast clear in every theme",
@@ -78,7 +78,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "将不同主题、不同状态和真实背景纳入同一任务走查。",
       "boundary": "品牌色和组件样式由项目设计系统决定。"

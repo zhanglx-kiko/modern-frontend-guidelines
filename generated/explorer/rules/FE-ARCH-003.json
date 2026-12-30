@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-ARCH-003",
   "titleZh": "把地址、请求和页面状态的裁决分开",
   "titleEn": "Assign route, request and view decisions once",
@@ -69,7 +69,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "按动作明确状态归属，使直接打开、导航和浏览器历史遵循同一解释。本条为纯 LX 决策，来源登记尚无 History/URL 规范条目，补登记前不得冒充平台规范。",
       "boundary": "短暂的未提交搜索词可以只留在组件。"

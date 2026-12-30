@@ -2,7 +2,7 @@
 
 **执行摘要** 避免无意义的重复普通属性声明。
 
-> v1.0.0 · 【强制】 · Avoid redundant duplicate CSS properties within the same declaration block while explicitly permitting consecutive different-value browser fallbacks enforced via Stylelint 18.
+> v1.0.1 · 【强制】 · Avoid redundant duplicate CSS properties within the same declaration block while explicitly permitting consecutive different-value browser fallbacks enforced via Stylelint 18.
 
 **适用** 宿主 browser；阶段 authoring/build；语言 css (CSS Cascading and Inheritance Level 5)；浏览器 现代浏览器；必要降级回退允许使用连续不同值声明
 

@@ -2,7 +2,7 @@
 
 **执行摘要** 遵守 React Hooks 调用位置规则并准确区分 React 19 use() 例外。
 
-> v1.0.0 · 【强制】 · Call traditional React Hooks only at the top level of React function components or custom Hooks, while accurately distinguishing React 19 use(Promise | Context) which may be called inside conditionals and loops.
+> v1.0.1 · 【强制】 · Call traditional React Hooks only at the top level of React function components or custom Hooks, while accurately distinguishing React 19 use(Promise | Context) which may be called inside conditionals and loops.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 

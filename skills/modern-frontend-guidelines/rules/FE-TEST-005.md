@@ -2,7 +2,7 @@
 
 **执行摘要** 分开控制页面时钟和请求完成顺序。
 
-> v1.0.0 · 【参考】 · Install a page clock before timers are created and drive response order separately from debounce deadlines.
+> v1.0.1 · 【参考】 · Install a page clock before timers are created and drive response order separately from debounce deadlines.
 
 **适用** 宿主 node/browser；阶段 test；语言 any
 

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-REACT-002",
   "titleZh": "遵守 React Hooks 调用位置规则并准确区分 React 19 use() 例外",
   "titleEn": "Follow the Rules of Hooks and distinguish the React 19 use() conditional exception",

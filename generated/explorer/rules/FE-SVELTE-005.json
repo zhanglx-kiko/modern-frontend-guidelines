@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SVELTE-005",
   "titleZh": "大批只读数据可用 $state.raw 并整体替换",
   "titleEn": "Use $state.raw for measured bulk reads with replacement updates",

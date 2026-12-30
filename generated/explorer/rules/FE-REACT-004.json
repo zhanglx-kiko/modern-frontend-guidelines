@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-REACT-004",
   "titleZh": "用组件类型和同级 key 界定 React 草稿的寿命",
   "titleEn": "Tie React draft state to component type and sibling keys",

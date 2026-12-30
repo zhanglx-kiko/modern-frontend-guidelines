@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-002",
   "titleZh": "禁止静默吞错，捕获的异常必须重抛、进入可观测错误态或受控上报",
   "titleEn": "Never swallow errors silently; rethrow, surface an observable error state, or report under control",
@@ -147,7 +147,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“禁止空 catch 与无痕 .catch 静默吞错，局部捕获必须重抛、进入可观测降级态或受控上报”确立为 JavaScript 运行时强制基线。",
       "boundary": "允许对非关键辅助任务执行降级容错，但前提是显式记录失败信息，不得无声丢弃。"

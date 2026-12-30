@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-HTML-002",
   "titleZh": "交互控件优先使用原生语义标签，并给出可编程名称、角色与真实状态",
   "titleEn": "Prefer native semantic interactive elements with programmatic names, roles and true states",

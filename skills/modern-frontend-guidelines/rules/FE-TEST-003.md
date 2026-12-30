@@ -2,7 +2,7 @@
 
 **执行摘要** 按可能出错的位置选择测试层次。
 
-> v1.0.0 · 【推荐】 · Pair pure data cases with component, integration and browser checks for behaviors the lower layer cannot observe.
+> v1.0.1 · 【推荐】 · Pair pure data cases with component, integration and browser checks for behaviors the lower layer cannot observe.
 
 **适用** 宿主 node/browser；阶段 test；语言 any
 

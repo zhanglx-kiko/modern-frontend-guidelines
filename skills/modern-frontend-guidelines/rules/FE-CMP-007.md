@@ -2,7 +2,7 @@
 
 **执行摘要** 乐观更新的回滚与冲突须显式呈现并由用户抉择。
 
-> v1.0.0 · 【推荐】 · Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.
+> v1.0.1 · 【推荐】 · Mark optimistic values as pending, roll back only your own fields while preserving user input, and present version conflicts as an explicit choice.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

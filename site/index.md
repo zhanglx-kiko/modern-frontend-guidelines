@@ -37,4 +37,4 @@ features:
 
 - **严格区分规范与个人风格**：每条规则均标注 `【强制】`、`【推荐】` 或 `【参考】` 三级约束与多维作用域（宿主、阶段、语言、框架、浏览器），并如实记录标准、工具文档与凌霄版自主工程决策边界。
 - **诚实的自动化边界**：拒绝把“装了 linter”宣传为“100% 自动覆盖”。无法仅靠静态分析证明的契约校验、异步竞态、SSR 请求隔离、键盘焦点恢复与无障碍交互，全部配套单元与真实浏览器测试或人工评审要点。
-- [首版 `v1.0.0`](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.0) 采用 **Apache License 2.0** 协议开源。
+- [当前版本 `v1.0.1`](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.1) 采用 **Apache License 2.0** 协议开源。

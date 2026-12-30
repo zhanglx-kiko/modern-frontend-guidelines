@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
+const { handbookVersion } = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, 'handbook', 'chapters.json'), 'utf8')
+);
 const defaultTimeoutMs = 20_000;
 const defaultConcurrency = 2;
 const defaultAttempts = 3;
@@ -54,7 +57,7 @@ export async function checkSourceUrl(source, options = {}) {
         signal: AbortSignal.timeout(timeoutMs),
         headers: {
           accept: 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
-          'user-agent': 'modern-frontend-guidelines-source-check/1.0.0'
+          'user-agent': `modern-frontend-guidelines-source-check/${handbookVersion}`
         }
       });
       lastResult = {

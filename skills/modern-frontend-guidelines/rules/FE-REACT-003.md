@@ -2,7 +2,7 @@
 
 **执行摘要** 仅在同步外部系统时使用 useEffect，不用它替代派生计算或事件响应。
 
-> v1.0.0 · 【推荐】 · Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record with key. Exhaustive dependencies and cleanup are mandatory under FE-REACT-007.
+> v1.0.1 · 【推荐】 · Use effects for external synchronization, derive values during render and submit writes from event handlers. Isolate detail state by record with key. Exhaustive dependencies and cleanup are mandatory under FE-REACT-007.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 

@@ -2,7 +2,7 @@
 
 **执行摘要** Vue 命名模型由父级初始化，保持回填、清空与提交一致。
 
-> v1.0.0 · 【推荐】 · Match the v-model argument to the prop and update event. Avoid child-only defaults when the parent can still hold an undefined value.
+> v1.0.1 · 【推荐】 · Match the v-model argument to the prop and update event. Avoid child-only defaults when the parent can still hold an undefined value.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Vue 3.5.x
 

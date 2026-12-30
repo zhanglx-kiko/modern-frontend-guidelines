@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-A11Y-002",
   "titleZh": "已显示的重要状态消息必须能够被辅助技术识别",
   "titleEn": "Ensure displayed important status messages are programmatically determinable by assistive technologies",

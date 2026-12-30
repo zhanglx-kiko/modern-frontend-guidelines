@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-VUE-005",
   "titleZh": "在 KeepAlive 停用时暂停仅属于可见页的工作",
   "titleEn": "Pause view-owned work when a Vue KeepAlive instance deactivates",

@@ -2,7 +2,7 @@
 
 **执行摘要** 先以报告模式演练 CSP，再分阶段切换到强制模式。
 
-> v1.0.0 · 【推荐】 · Roll out a Content Security Policy in report-only mode with a working reporting endpoint, triage violations, then enforce the same policy and keep reporting on.
+> v1.0.1 · 【推荐】 · Roll out a Content Security Policy in report-only mode with a working reporting endpoint, triage violations, then enforce the same policy and keep reporting on.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/delivery/client-runtime；语言 any
 

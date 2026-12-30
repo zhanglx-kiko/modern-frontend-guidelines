@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-TS-002",
   "titleZh": "未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查",
   "titleEn": "Narrow unknown external data with discriminated unions and disallow explicit any escape hatches",

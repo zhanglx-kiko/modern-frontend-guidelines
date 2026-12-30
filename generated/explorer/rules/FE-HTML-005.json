@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-HTML-005",
   "titleZh": "把行导航与独立操作分开，区分事件传播和默认行为",
   "titleEn": "Keep row links separate from actions",

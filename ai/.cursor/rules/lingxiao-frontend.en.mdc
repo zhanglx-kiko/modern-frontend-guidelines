@@ -1,11 +1,11 @@
 ---
-description: 'Modern Frontend Guidelines (Lingxiao Edition v1.0.0) guardrails for TypeScript, JavaScript, HTML, CSS, React/Next.js, Vue/Nuxt, Angular, and Svelte/SvelteKit.'
+description: 'Modern Frontend Guidelines (Lingxiao Edition v1.0.1) guardrails for TypeScript, JavaScript, HTML, CSS, React/Next.js, Vue/Nuxt, Angular, and Svelte/SvelteKit.'
 globs:
   - '**/*.{ts,tsx,js,jsx,mjs,cjs,vue,svelte,html,css}'
 alwaysApply: false
 ---
 
-# Cursor frontend development and review (Lingxiao Edition v1.0.0)
+# Cursor frontend development and review (Lingxiao Edition v1.0.1)
 
 **Confirm the task.** Check project instructions, local changes, baseline, candidate, allowed scope and observable acceptance criteria. Preserve other work. Reviews are read-only by default. Fixes require separate authorization. If `modern-frontend-guidelines` is available, use `SKILL.md` to search task signals and open matching single-rule cards first. Read a chapter slice only when examples, rationale or evidence boundaries are needed. Skip `workflows.md` unless asked for a prompt, then extract one section only. Report missing inputs and continue the supported work.
 

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SSR-007",
   "titleZh": "写入确认后按数据依赖刷新列表、详情与汇总",
   "titleEn": "Refresh dependent SSR views after a confirmed write",

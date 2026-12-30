@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-TS-005",
   "titleZh": "让泛型表达调用者需要的类型关系",
   "titleEn": "Use type parameters for relationships callers need",

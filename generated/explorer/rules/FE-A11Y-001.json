@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-A11Y-001",
   "titleZh": "核心交互支持键盘及可见焦点",
   "titleEn": "Ensure core interactions are keyboard operable with visible focus indicators",
@@ -149,7 +149,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版采用 APG 的双向循环约定，要求在首尾各按一次相应按键就到达另一端，并验证关闭后的焦点落点。",
       "boundary": "替代落点由业务流程决定，优先采用已有的可访问组件。"

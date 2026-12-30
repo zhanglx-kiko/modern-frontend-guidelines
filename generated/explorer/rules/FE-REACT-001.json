@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-REACT-001",
   "titleZh": "保持 React 组件与自定义 Hook 渲染纯度",
   "titleEn": "Keep React components and custom Hooks pure during rendering",

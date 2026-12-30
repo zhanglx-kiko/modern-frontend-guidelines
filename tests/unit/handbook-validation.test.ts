@@ -495,6 +495,38 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
     }
   });
 
+  it('keeps published checker and fixture counts in sync with the current handbook', () => {
+    const readText = (rel: string) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
+    const handbook = validateHandbook(repoRoot);
+    expect(handbook.valid).toBe(true);
+    type Checker = { ruleKey: string; targetPaths?: string[] };
+    const checkers: Checker[] = handbook.data!.rules.flatMap(
+      (rule: { metadata: { verification: { checkers: Checker[] } } }) =>
+        rule.metadata.verification.checkers
+    );
+    const keys = new Set(checkers.map((checker) => checker.ruleKey)).size;
+    const targets = checkers.flatMap((checker) => checker.targetPaths ?? []).length;
+    const { fixtures } = JSON.parse(readText('fixtures/lint/manifest.json')) as {
+      fixtures: { expectation: string }[];
+    };
+    const positive = fixtures.filter((fixture) => fixture.expectation === 'compliant').length;
+    const negative = fixtures.filter((fixture) => fixture.expectation === 'violation').length;
+    for (const file of ['README.md', 'docs/tooling-and-coverage.md']) {
+      const text = readText(file);
+      expect(text, file).toContain(`${checkers.length} 条检查器登记`);
+      expect(text, file).toContain(`${keys} 个检查器键`);
+      expect(text, file).toContain(
+        `${fixtures.length} 份静态夹具（${positive} 份正例、${negative} 份反例）`
+      );
+    }
+    expect(readText('docs/tooling-and-coverage.md')).toContain(`${targets} 个生产目标路径`);
+    const english = readText('README_EN.md');
+    expect(english).toContain(`${checkers.length} checker entries with ${keys} distinct`);
+    expect(english).toContain(
+      `${fixtures.length} fixtures (${positive} compliant and ${negative} violations)`
+    );
+  });
+
   it('detects stale engines.node and LICENSE mismatch in verifyRepository (R8 / Apache-2.0)', async () => {
     const metaRepo = await createTempRepoCopy();
     const pkgPath = path.join(metaRepo, 'package.json');
@@ -1106,7 +1138,7 @@ describe('Handbook SSoT validation, R6 ownership/diagnostics, R8 stats/license, 
 });
 
 describe('R1 & P1-R2 (A/B/C) bidirectional handbook <-> manifest <-> production config & fixture verification regressions', () => {
-  // 子进程真跑 verify:fixtures：150 份夹具 + 155 个生产目标，慢机器上要 25s 以上，超时给 60s。
+  // 子进程真跑 verify:fixtures：覆盖全部夹具与生产目标，慢机器上要 25s 以上，超时给 60s。
   it('passes verify:fixtures in fresh subprocess under normal env (without TSESTREE_SINGLE_RUN) (A)', async () => {
     const handbook = validateHandbook(repoRoot);
     expect(handbook.valid).toBe(true);

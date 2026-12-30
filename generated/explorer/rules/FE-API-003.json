@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-API-003",
   "titleZh": "让筛选、排序与翻页共用同一查询条件",
   "titleEn": "Keep filters, ordering and continuation tokens in the same query",
@@ -79,7 +79,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "将查询条件、可见范围与翻页位置一起维护，重置无效位置，避免跨条件混页。",
       "boundary": "唯一排序键及快照稳定性需要服务端协作，前端去重无法补回遗漏项。"

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-008",
   "titleZh": "默认使用严格相等，判空只对普通业务值用 == null",
   "titleEn": "Use strict equality by default; reserve == null for ordinary business values",
@@ -147,7 +147,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“工程风格默认 === / !==（仅建议在双判 null/undefined 时使用 x == null）”确立为 JavaScript 运行时强制基线。",
       "boundary": "x == null 只对不含 HTMLAllCollection 的普通业务值成立；值域含宿主对象时必须严格双判。"

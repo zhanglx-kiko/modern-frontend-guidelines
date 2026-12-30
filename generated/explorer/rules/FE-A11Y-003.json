@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-A11Y-003",
   "titleZh": "核心页面在 320px 宽度下应支持无二维滚动的响应式重排",
   "titleEn": "Support reflow without two-dimensional scrolling at 320 CSS pixels",

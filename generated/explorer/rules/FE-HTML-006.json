@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-HTML-006",
   "titleZh": "让鼠标、回车和外部提交按钮共用表单入口",
   "titleEn": "Route submission through the form",

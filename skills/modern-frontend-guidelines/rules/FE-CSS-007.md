@@ -2,7 +2,7 @@
 
 **执行摘要** 移动端按视口变化与安全区域布置底部操作。
 
-> v1.0.0 · 【参考】 · Use viewport units and safe insets as enhancements. Preserve a scroll path to the final field and action while the keyboard is open.
+> v1.0.1 · 【参考】 · Use viewport units and safe insets as enhancements. Preserve a scroll path to the final field and action while the keyboard is open.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime/test；语言 css (CSS Values 4 / Environment Variables 1)；浏览器 动态单位和 env() 按目标环境渐进启用
 

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-UX-007",
   "titleZh": "让翻译、方向与主题变化保留操作含义",
   "titleEn": "Preserve meaning across locales, text directions and themes",
@@ -91,7 +91,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "用完整消息和真实极端内容走查交互，切换环境时保留仍然有效的状态。",
       "boundary": "是否支持运行时切换与支持哪些语言由产品决定。"

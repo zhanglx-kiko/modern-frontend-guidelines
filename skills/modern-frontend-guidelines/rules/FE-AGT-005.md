@@ -2,7 +2,7 @@
 
 **执行摘要** 先查复用和影响范围，再接受生成的改动。
 
-> v1.0.0 · 【强制】 · Locate existing clients, components and design tokens, then compare affected entry points against explicit acceptance criteria.
+> v1.0.1 · 【强制】 · Locate existing clients, components and design tokens, then compare affected entry points against explicit acceptance criteria.
 
 **适用** 宿主 universal/browser/node；阶段 authoring/test/delivery；语言 any
 

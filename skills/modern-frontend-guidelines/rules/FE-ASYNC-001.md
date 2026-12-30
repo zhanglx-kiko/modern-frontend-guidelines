@@ -2,7 +2,7 @@
 
 **执行摘要** 过期异步结果不得覆盖当前有效状态。
 
-> v1.0.0 · 【强制】 · In views that display the latest selection or query, guard state transitions with monotonic request tokens (in addition to optional AbortController cancellation) so stale resolutions, failures, or completion events never corrupt active state.
+> v1.0.1 · 【强制】 · In views that display the latest selection or query, guard state transitions with monotonic request tokens (in addition to optional AbortController cancellation) so stale resolutions, failures, or completion events never corrupt active state.
 
 **适用** 宿主 browser/universal；阶段 client-runtime/test；语言 typescript/javascript (ES2022+)
 

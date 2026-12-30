@@ -2,7 +2,7 @@
 
 **执行摘要** 严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端。
 
-> v1.0.0 · 【强制】 · Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data and keep private secrets strictly server-side behind authenticated BFF routes.
+> v1.0.1 · 【强制】 · Treat frontend build artifacts and public environment variables (such as VITE_\*, NEXT_PUBLIC_\*, NUXT_PUBLIC_\*) as public read-only data and keep private secrets strictly server-side behind authenticated BFF routes.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build/ssr/client-runtime/delivery；语言 typescript/javascript/html；浏览器 所有现代桌面与移动浏览器及前端构建与元框架工具链（Vite、Next.js、Nuxt、SvelteKit 等）
 

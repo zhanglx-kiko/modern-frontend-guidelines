@@ -2,7 +2,7 @@
 
 **执行摘要** 让首屏关键资源尽早被发现，延后屏外开销。
 
-> v1.0.0 · 【推荐】 · Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load.
+> v1.0.1 · 【推荐】 · Expose the likely LCP image in initial markup and measure font, image and script contention on a cold load.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime；语言 html/css/javascript/typescript
 

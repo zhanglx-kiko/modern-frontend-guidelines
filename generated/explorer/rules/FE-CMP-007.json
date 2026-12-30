@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CMP-007",
   "titleZh": "乐观更新的回滚与冲突须显式呈现并由用户抉择",
   "titleEn": "Surface optimistic rollback and conflicts for the user to resolve instead of silently reverting",
@@ -97,7 +97,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "回滚只撤自己改的字段，保留回滚期间用户新输入的草稿与焦点位置；同字段冲突必须让用户在「我的版本 / 对方版本」之间显式抉择，禁止自动后写覆盖；回滚与冲突都要有可感知的提示，不能只靠颜色变化。",
       "boundary": "低后果、可逆的开关类操作可以简化为自动退回加一句提示；实时协同编辑的自动合并（如 CRDT）不在本条范围。"

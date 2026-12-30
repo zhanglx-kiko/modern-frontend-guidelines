@@ -2,7 +2,7 @@
 
 **执行摘要** Angular 控件用 model 回传值，确认动作单独发出。
 
-> v1.0.0 · 【推荐】 · Bind a writable signal directly to a model input. Keep immediate value changes distinct from commands that require confirmation.
+> v1.0.1 · 【推荐】 · Bind a writable signal directly to a model input. Keep immediate value changes distinct from commands that require confirmation.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript (TypeScript 6.0 / ES2022+)；框架 Angular 22.x
 

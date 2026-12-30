@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SSR-001",
   "titleZh": "严格隔离服务端请求上下文与模块可变状态，并核查下发浏览器的数据边界",
   "titleEn": "Isolate per-request server state from module globals and check the browser-bound data boundary",
@@ -95,7 +95,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“零跨请求模块态串号”与“下发浏览器数据取授权与所需交集”列为所有 SSR/通用渲染工程的强制红线；水合确定性另见 FE-SSR-008。",
       "boundary": "适用于所有具备服务端渲染环节的 Web 应用；纯 SPA（关闭 SSR）与纯静态无用户态离线生成站点按适用范围裁剪。"

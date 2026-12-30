@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-AGT-007",
   "titleZh": "未投用项目经逐项确认后只维护当前基线，不保留旧版兼容",
   "titleEn": "For projects not yet in production, maintain only the current baseline after item-by-item confirmation",
@@ -66,7 +66,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版触发式约定：三项前提逐项确认并记录后，只维护当前需求、契约、模型、配置与初始化基线，删除仅为旧版保留的兼容与迁移路径。",
       "boundary": "写入本规则不代表已确认；任一项未确认或含糊时不启用，遵守已有支持承诺与渐进演进。清库、删卷、删除外部资料或改写 Git 历史须另获明确授权。"

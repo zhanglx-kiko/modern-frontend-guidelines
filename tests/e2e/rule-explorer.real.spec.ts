@@ -90,7 +90,7 @@ test.describe('Rule Explorer real-data browser verification (no network mocks)',
     await indexResponsePromise;
 
     await expect(page.locator('.eyebrow')).toHaveText(
-      'Modern Frontend Guidelines · 二十章完整首版 v1.0.0'
+      `Modern Frontend Guidelines · 二十章手册 v${handbookValidation.data!.handbookVersion}`
     );
     await expect(page.getByRole('heading', { level: 1, name: '凌霄前端规范检索器' })).toBeVisible();
     await expect(page.locator('#results-status')).toContainText(

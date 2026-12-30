@@ -2,7 +2,7 @@
 
 **执行摘要** 正确区分空值合并（??）与逻辑或（||）避免误覆盖合法假值。
 
-> v1.0.0 · 【强制】 · Use nullish coalescing (??) when falling back only on null or undefined so valid 0, false, or empty strings are preserved, while retaining || for intentional boolean or falsy fallbacks rather than banning || mechanically.
+> v1.0.1 · 【强制】 · Use nullish coalescing (??) when falling back only on null or undefined so valid 0, false, or empty strings are preserved, while retaining || for intentional boolean or falsy fallbacks rather than banning || mechanically.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2020+（??= 需 ES2021+ 或转译）/ TypeScript 6.0)
 

@@ -2,7 +2,7 @@
 
 **执行摘要** 业务表单提交必须提供可理解校验、错误定位关联、提交中状态反馈与重复提交防护。
 
-> v1.0.0 · 【强制】 · Ensure business forms pair labeled controls with actionable validation errors bound via aria-invalid and aria-describedby, surface in-flight submission status without clearing recoverable user input, guard against duplicate submissions, and never treat client-side validation as server security.
+> v1.0.1 · 【强制】 · Ensure business forms pair labeled controls with actionable validation errors bound via aria-invalid and aria-describedby, surface in-flight submission status without clearing recoverable user input, guard against duplicate submissions, and never treat client-side validation as server security.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/typescript/javascript/css；浏览器 现代桌面与移动浏览器（基于原生 HTML 表单语义与 WAI-ARIA 状态消息约定）
 

@@ -2,7 +2,7 @@
 
 **执行摘要** 限制同时启动的任务数，别先全部启动再分组等待。
 
-> v1.0.0 · 【推荐】 · Start work in bounded groups, storing functions or inputs until their turn. Grouping already-started tasks does not lower the starting peak. Yielding the main thread is covered by FE-PERF-006.
+> v1.0.1 · 【推荐】 · Start work in bounded groups, storing functions or inputs until their turn. Grouping already-started tasks does not lower the starting peak. Yielding the main thread is covered by FE-PERF-006.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript (ES2022+)
 

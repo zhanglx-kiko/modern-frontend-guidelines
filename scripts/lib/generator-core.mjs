@@ -319,7 +319,7 @@ function renderFullChineseHandbook(details, indexRecord, data) {
   lines.push('# 现代前端开发手册（凌霄版）');
   lines.push('');
   lines.push(`- **英文名称**：Modern Frontend Guidelines`);
-  const editionPhaseText = plannedChapters.length === 0 ? '二十章首版' : '阶段工程基线';
+  const editionPhaseText = plannedChapters.length === 0 ? `共 ${totalChapters} 章` : '阶段工程基线';
   lines.push(`- **手册版本**：v${data.handbookVersion}（${editionPhaseText}）`);
   lines.push(
     `- **正式规则统计**：共 **${indexRecord.totalRules}** 条生效规则（【强制】${indexRecord.levelCounts['强制']} 条、【推荐】${indexRecord.levelCounts['推荐']} 条、【参考】${indexRecord.levelCounts['参考']} 条）`

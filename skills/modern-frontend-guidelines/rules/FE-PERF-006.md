@@ -2,7 +2,7 @@
 
 **执行摘要** 把长任务切成小片并让出主线程，yield 方式按浏览器可用性选。
 
-> v1.0.0 · 【推荐】 · Break interaction-blocking work into time-boxed slices, feature-detect scheduler.yield with a setTimeout fallback, and keep stale work from committing after a yield.
+> v1.0.1 · 【推荐】 · Break interaction-blocking work into time-boxed slices, feature-detect scheduler.yield with a setTimeout fallback, and keep stale work from committing after a yield.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript (ES2022+)
 

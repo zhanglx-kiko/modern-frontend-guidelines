@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-VUE-004",
   "titleZh": "Vue 命名模型由父级初始化，保持回填、清空与提交一致",
   "titleEn": "Initialize named Vue models in the parent",

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CSS-006",
   "titleZh": "让交互状态在换肤、触控和减少动效时仍可辨认",
   "titleEn": "Keep controls legible across themes and input methods",

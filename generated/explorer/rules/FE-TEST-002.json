@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-TEST-002",
   "titleZh": "自动化测试围绕用户可见行为与真实契约断言并严守 Mock 边界",
   "titleEn": "Assert user-visible behavior and real contracts with strict test isolation and mock boundaries",
@@ -136,7 +136,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版强制测试质量红线：自动化测试必须围绕用户可见行为与真实契约断言、保证用例严格隔离、严禁宣称纯 Mock 或纯截图证明真实集成通过，并严禁在网络路由回调中吞掉测试错误伪装成客户端取消。",
       "boundary": "本条约束测试断言有效性与测试替身边界的真实性，不限定团队必须使用某单一品牌测试框架。"

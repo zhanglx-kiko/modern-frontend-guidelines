@@ -2,7 +2,7 @@
 
 **执行摘要** 乐观更新要能撤回自己的改动，保留未知结果。
 
-> v1.0.0 · 【推荐】 · Keep confirmed data separate from pending intent. Revert only the rejected operation and reconcile unknown outcomes before retrying.
+> v1.0.1 · 【推荐】 · Keep confirmed data separate from pending intent. Revert only the rejected operation and reconcile unknown outcomes before retrying.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

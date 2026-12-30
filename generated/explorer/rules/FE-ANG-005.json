@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-ANG-005",
   "titleZh": "Angular 查询流切换到最新请求，单次失败后仍可继续",
   "titleEn": "Switch Angular reads to the latest request and recover inside the inner stream",

@@ -2,7 +2,7 @@
 
 **执行摘要** 从最终部署清单核对环境值和源码映射。
 
-> v1.0.0 · 【强制】 · Build with explicit modes, parse public settings and inspect served files as well as source map references.
+> v1.0.1 · 【强制】 · Build with explicit modes, parse public settings and inspect served files as well as source map references.
 
 **适用** 宿主 node；阶段 authoring/build/test/delivery；语言 any
 

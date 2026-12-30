@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CMP-002",
   "titleZh": "保持组件单一职责与单向数据流契约",
   "titleEn": "Keep components focused with unidirectional data flow contracts",
@@ -118,7 +118,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“展示与业务解耦、单向输入输出契约”制定为跨框架【推荐】级组件工程实践；优先复用既有基础组件的主条为 FE-AGT-002，本条只保留交叉引用。",
       "boundary": "本条为【推荐】级架构设计指导，不教条强制“所有组件必须拆成容器/展示两个文件”，应按复杂度与复用半径适度分层。"

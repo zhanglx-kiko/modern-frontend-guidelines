@@ -2,7 +2,7 @@
 
 **执行摘要** useEffect 必须声明完整依赖并返回对称清理函数。
 
-> v1.0.0 · 【强制】 · Declare all reactive dependencies an effect reads and clean up listeners, timers, subscriptions and pending requests symmetrically, so stale closures and leaks cannot survive unmount or parameter changes.
+> v1.0.1 · 【强制】 · Declare all reactive dependencies an effect reads and clean up listeners, timers, subscriptions and pending requests symmetrically, so stale closures and leaks cannot survive unmount or parameter changes.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 

@@ -18,7 +18,8 @@ import {
 const root = path.resolve(import.meta.dirname, '../..');
 const read = (rel: string) =>
   fs.readFileSync(path.join(root, rel), 'utf8').replaceAll('\r\n', '\n');
-const rules = loadHandbook(root).parsedRules as unknown as Array<{
+const { chaptersRegistry, parsedRules } = loadHandbook(root);
+const rules = parsedRules as unknown as Array<{
   metadata: { id: string; level: string };
   sections: { specification: string };
 }>;
@@ -246,7 +247,12 @@ describe('standalone instructions and task prompts', () => {
     );
     const card = read('skills/modern-frontend-guidelines/rules/FE-API-001.md');
     const check = (text: string) =>
-      validateRuleCard(text, { id: 'FE-API-001', level: '强制' }, '1.0.0', '06-api-async.md');
+      validateRuleCard(
+        text,
+        { id: 'FE-API-001', level: '强制' },
+        chaptersRegistry.handbookVersion,
+        '06-api-async.md'
+      );
     expect(check(card)).toEqual([]);
     expect(check(card.replace('#fe-api-001', '#fe-api-002'))).toContainEqual(
       expect.stringContaining('anchor')
@@ -450,7 +456,7 @@ describe('standalone instructions and task prompts', () => {
         detailPathBase: string;
       }>;
     };
-    expect(router.handbookVersion).toBe('1.0.0');
+    expect(router.handbookVersion).toBe(chaptersRegistry.handbookVersion);
     expect(router.totalRules).toBe(ids.size);
     expect(router.rules).toHaveLength(ids.size);
     expect(new Set(router.rules.map((rule) => rule.id))).toEqual(ids);

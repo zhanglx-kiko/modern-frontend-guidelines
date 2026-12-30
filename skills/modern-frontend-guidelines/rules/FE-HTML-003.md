@@ -2,7 +2,7 @@
 
 **执行摘要** 按内容层次组织标题，让页面可以按结构阅读。
 
-> v1.0.0 · 【推荐】 · Choose heading levels in the context of the host page. Keep the reading order meaningful when panels collapse or sidebars move.
+> v1.0.1 · 【推荐】 · Choose heading levels in the context of the host page. Keep the reading order meaningful when panels collapse or sidebars move.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 html/javascript/typescript (HTML Living Standard)
 

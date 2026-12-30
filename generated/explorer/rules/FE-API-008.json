@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-API-008",
   "titleZh": "交付下载前核对响应，移除入口时回收对象 URL",
   "titleEn": "Validate the file response and release temporary download URLs",
@@ -104,7 +104,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "仅发布核对过的文件入口，随所有者更新和退出对称回收。",
       "boundary": "预览支持的格式、体积限制和安全隔离需要额外的业务策略。"

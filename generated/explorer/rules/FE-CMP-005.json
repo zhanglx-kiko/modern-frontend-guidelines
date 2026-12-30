@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CMP-005",
   "titleZh": "缓存键覆盖结果依赖，写入后按影响范围刷新",
   "titleEn": "Key cached results by scope and invalidate affected views",
@@ -92,7 +92,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "把查看者范围和写入影响显式纳入缓存设计。",
       "boundary": "不要求安装本条引用的框架。"

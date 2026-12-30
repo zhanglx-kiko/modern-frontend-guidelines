@@ -2,7 +2,7 @@
 
 **执行摘要** 明确闭包读取的时点和共享对象的修改权。
 
-> v1.0.0 · 【强制】 · Capture submission values before deferral. Do not sort a borrowed array in place or mutate nested references shared with another view.
+> v1.0.1 · 【强制】 · Capture submission values before deferral. Do not sort a borrowed array in place or mutate nested references shared with another view.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 

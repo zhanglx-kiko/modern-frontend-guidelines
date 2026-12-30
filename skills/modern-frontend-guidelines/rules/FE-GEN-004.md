@@ -2,7 +2,7 @@
 
 **执行摘要** 按变化原因复用逻辑，避免无意义包装。
 
-> v1.0.0 · 【推荐】 · Extract shared decisions when callers have the same contract. Keep similar-looking policies separate if they can change independently.
+> v1.0.1 · 【推荐】 · Extract shared decisions when callers have the same contract. Keep similar-looking policies separate if they can change independently.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

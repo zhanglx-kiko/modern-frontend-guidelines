@@ -3,13 +3,13 @@ name: modern-frontend-guidelines
 description: 'Use for implementing, debugging, refactoring or independently reviewing frontend web behavior, UI, accessibility, framework and SSR boundaries, API integration or release evidence. Search offline rule cards by task signals; confirm stack, version and rendering mode.'
 license: Apache-2.0
 metadata:
-  version: '1.0.0'
+  version: '1.0.1'
   handbook: '现代前端开发手册（凌霄版）'
   ruleCount: '138'
   chapterCount: '20'
 ---
 
-# Modern Frontend Guidelines（凌霄版 v1.0.0）
+# Modern Frontend Guidelines（凌霄版 v1.0.1）
 
 **先分级。** 任务已明确时，跳过提示词库。不要整读 `workflows.md`。仅在用户需要提示词时，搜索[任务模板](./workflows.md)的 `###` 标题，截取对应语言的一节。纯文档错字直接核对差异与格式，不加载卡片。其余任务先核对目标包，再只查直接相关的卡片。
 

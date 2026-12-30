@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "totalRules": 138,
   "usage": {
     "purpose": "Candidate discovery from task wording, manually mapped code observations, framework, version, runtime and phase.",

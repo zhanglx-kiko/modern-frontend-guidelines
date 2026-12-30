@@ -2,7 +2,7 @@
 
 **执行摘要** 禁止简写属性覆盖同块长写属性。
 
-> v1.0.0 · 【强制】 · Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block. Responsive reflow at 320 CSS pixels is governed by FE-A11Y-003.
+> v1.0.1 · 【强制】 · Prevent CSS shorthand declarations from silently resetting earlier longhand declarations in the same block. Responsive reflow at 320 CSS pixels is governed by FE-A11Y-003.
 
 **适用** 宿主 browser；阶段 authoring/build/client-runtime；语言 css (CSS Cascading and Inheritance Level 5)；浏览器 所有现代浏览器
 

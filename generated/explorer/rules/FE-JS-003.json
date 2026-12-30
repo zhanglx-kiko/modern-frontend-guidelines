@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-003",
   "titleZh": "明确闭包读取的时点和共享对象的修改权",
   "titleEn": "Define snapshot timing and mutation ownership",
@@ -94,7 +94,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "借用对象只读，修改权和读取时点需要明确。",
       "boundary": "不要求无差别深拷贝。"

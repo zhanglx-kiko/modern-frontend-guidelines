@@ -2,7 +2,7 @@
 
 **执行摘要** 写入确认后按数据依赖刷新列表、详情与汇总。
 
-> v1.0.0 · 【推荐】 · Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.
+> v1.0.1 · 【推荐】 · Map a confirmed mutation to the affected paths, keys or load dependencies. Keep refresh failures separate from write failures.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；元框架 Next.js 16.x (App Router)/Nuxt 4.x/SvelteKit 3.x
 

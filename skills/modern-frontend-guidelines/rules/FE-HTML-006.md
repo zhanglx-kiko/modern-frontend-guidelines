@@ -2,7 +2,7 @@
 
 **执行摘要** 让鼠标、回车和外部提交按钮共用表单入口。
 
-> v1.0.0 · 【推荐】 · Use a shared submit handler and preserve the submitter and native validation when submitting from another control.
+> v1.0.1 · 【推荐】 · Use a shared submit handler and preserve the submitter and native validation when submitting from another control.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 html/javascript/typescript (HTML Living Standard)
 

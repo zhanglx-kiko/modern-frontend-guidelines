@@ -2,7 +2,7 @@
 
 **执行摘要** 缓存键覆盖结果依赖，写入后按影响范围刷新。
 
-> v1.0.0 · 【推荐】 · Include identity, filters, sorting and pagination in cache identity. Invalidate affected lists and summaries after writes and guard in-flight refreshes.
+> v1.0.1 · 【推荐】 · Include identity, filters, sorting and pagination in cache identity. Invalidate affected lists and summaries after writes and guard in-flight refreshes.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

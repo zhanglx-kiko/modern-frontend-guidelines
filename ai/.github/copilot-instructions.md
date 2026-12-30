@@ -1,4 +1,4 @@
-# GitHub Copilot frontend development and review (Lingxiao Edition v1.0.0)
+# GitHub Copilot frontend development and review (Lingxiao Edition v1.0.1)
 
 **Confirm the task.** Check project instructions, local changes, baseline, candidate, allowed scope and observable acceptance criteria. Preserve other work. Reviews are read-only by default. Fixes require separate authorization. If `modern-frontend-guidelines` is available, use `SKILL.md` to search task signals and open matching single-rule cards first. Read a chapter slice only when examples, rationale or evidence boundaries are needed. Skip `workflows.md` unless asked for a prompt, then extract one section only. Report missing inputs and continue the supported work.
 

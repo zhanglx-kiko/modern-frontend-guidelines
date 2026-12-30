@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-ENG-004",
   "titleZh": "从最终部署清单核对环境值和源码映射",
   "titleEn": "Verify public configuration and source maps at delivery",
@@ -92,7 +92,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "显式验证必要配置，区分构建时固化与运行时注入，按分发策略核对实物。",
       "boundary": "公开源码项目可以明确允许发布映射。"

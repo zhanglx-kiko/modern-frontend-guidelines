@@ -2,7 +2,7 @@
 
 **执行摘要** Angular 工程必须开启严格模板类型检查。
 
-> v1.0.0 · 【强制】 · Enable strictTemplates and strictInjectionParameters in angularCompilerOptions together with TypeScript strict mode; do not disable strict template checks to accommodate legacy template errors.
+> v1.0.1 · 【强制】 · Enable strictTemplates and strictInjectionParameters in angularCompilerOptions together with TypeScript strict mode; do not disable strict template checks to accommodate legacy template errors.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build；语言 typescript (TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0))；框架 Angular 22.x
 

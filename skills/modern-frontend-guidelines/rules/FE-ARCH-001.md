@@ -2,7 +2,7 @@
 
 **执行摘要** 明确领域模块边界、单向依赖与稳定公共导出入口。
 
-> v1.0.0 · 【推荐】 · Organize frontend code along clear domain and architectural layers with unidirectional dependencies and narrow public entry points, forbidding cross-module deep internal imports and circular dependency cycles.
+> v1.0.1 · 【推荐】 · Organize frontend code along clear domain and architectural layers with unidirectional dependencies and narrow public entry points, forbidding cross-module deep internal imports and circular dependency cycles.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build；语言 typescript/javascript (ES2022+ / TypeScript 6.0)
 

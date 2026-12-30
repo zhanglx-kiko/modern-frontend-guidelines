@@ -2,7 +2,7 @@
 
 **执行摘要** 大批只读数据可用 $state.raw 并整体替换。
 
-> v1.0.0 · 【参考】 · Use raw state for replace-only snapshots when proxy overhead matters. Keep frequently edited fields reactive and reassign the container on changes.
+> v1.0.1 · 【参考】 · Use raw state for replace-only snapshots when proxy overhead matters. Keep frequently edited fields reactive and reassign the container on changes.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Svelte 5.x
 

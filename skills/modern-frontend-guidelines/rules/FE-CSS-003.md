@@ -2,7 +2,7 @@
 
 **执行摘要** 使用语义化 CSS 自定义属性与受控样式作用域。
 
-> v1.0.0 · 【推荐】 · Express theme and design tokens via semantic CSS custom properties (--\*) and scope component selectors so styles do not leak globally. Cascade layers and specificity are governed by FE-CSS-008.
+> v1.0.1 · 【推荐】 · Express theme and design tokens via semantic CSS custom properties (--\*) and scope component selectors so styles do not leak globally. Cascade layers and specificity are governed by FE-CSS-008.
 
 **适用** 宿主 browser；阶段 authoring/build/client-runtime；语言 css (CSS Custom Properties Level 1)；浏览器 所有现代浏览器（支持 CSS Custom Properties）
 

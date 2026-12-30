@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SSR-006",
   "titleZh": "Next.js 页面按异步参数解析导航目标，加载期间保留退路",
   "titleEn": "Resolve Next.js page parameters before using a navigation target",

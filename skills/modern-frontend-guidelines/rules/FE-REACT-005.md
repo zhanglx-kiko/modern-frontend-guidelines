@@ -2,7 +2,7 @@
 
 **执行摘要** React 受控输入同步回写，耗时结果单独更新。
 
-> v1.0.0 · 【强制】 · Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
+> v1.0.1 · 【强制】 · Keep text values defined, use checked for checkboxes and update the owner during onChange. Defer slow views without delaying the input itself.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 

@@ -2,7 +2,7 @@
 
 **执行摘要** 按业务语义选择 Promise 并发组合并显式处理每项拒绝。
 
-> v1.0.0 · 【强制】 · Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable. Never pass an async executor to new Promise.
+> v1.0.1 · 【强制】 · Handle concurrent Promise failures explicitly: Promise.all when every result is required, Promise.allSettled with every rejected entry inspected when partial success is acceptable. Never pass an async executor to new Promise.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 

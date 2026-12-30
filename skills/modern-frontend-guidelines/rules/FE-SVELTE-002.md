@@ -2,7 +2,7 @@
 
 **执行摘要** 仅在同步外部副作用时使用 $effect 并返回清理函数。
 
-> v1.0.0 · 【强制】 · Use Svelte 5 $effect for external systems. Track dependencies synchronously and return teardown for resources and pending work. Derive values with $derived and distinguish pending data from an empty result.
+> v1.0.1 · 【强制】 · Use Svelte 5 $effect for external systems. Track dependencies synchronously and return teardown for resources and pending work. Derive values with $derived and distinguish pending data from an empty result.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Svelte 5.x
 

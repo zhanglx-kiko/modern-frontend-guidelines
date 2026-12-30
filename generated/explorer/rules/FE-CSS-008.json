@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CSS-008",
   "titleZh": "用级联层管理层叠顺序，避免滥用 !important 与深层选择器",
   "titleEn": "Order the cascade with cascade layers; avoid !important abuse and deeply nested selectors",
@@ -136,7 +136,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版推荐通过 @layer 管理级联优先级，并将选择器保持扁平低特异度，以消除“!important 军备竞赛”与 DOM 耦合脆弱性。",
       "boundary": "本条为【推荐】级样式架构规范；语义令牌与作用域隔离见 FE-CSS-003。"

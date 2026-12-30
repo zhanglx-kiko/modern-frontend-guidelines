@@ -2,7 +2,7 @@
 
 **执行摘要** 默认使用严格相等，判空只对普通业务值用 == null。
 
-> v1.0.0 · 【强制】 · Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons.
+> v1.0.1 · 【强制】 · Use strict equality by default. Ordinary nullish checks exclude document.all from their domain. ESLint smart exemptions do not guarantee coercion-free comparisons.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 

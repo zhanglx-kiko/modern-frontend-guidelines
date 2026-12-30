@@ -2,7 +2,7 @@
 
 **执行摘要** AI 交付必须区分已验证结果和未验证行为。
 
-> v1.0.0 · 【强制】 · Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
+> v1.0.1 · 【强制】 · Require AI coding agents to choose and report applicable verification according to actual change impact, disclose failed, unexecuted and not-applicable items, and never use screenshots or mocks as proof of unverified runtime or external behavior. Fix acceptance criteria up front, prove failures and final effects against independent expectations, then recheck affected paths and close by evidence at each stage.
 
 **适用** 宿主 universal；阶段 delivery/test；语言 any
 

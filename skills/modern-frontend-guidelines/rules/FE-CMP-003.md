@@ -2,7 +2,7 @@
 
 **执行摘要** 让列表状态跟随业务对象，拒绝按行号提交。
 
-> v1.0.0 · 【强制】 · Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
+> v1.0.1 · 【强制】 · Use stable keys and selected IDs. After reordering or filtering, derive the visible selection and verify the action target independently of its position.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

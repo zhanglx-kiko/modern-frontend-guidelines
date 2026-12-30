@@ -2,7 +2,7 @@
 
 **执行摘要** 把检查结果绑定到候选、范围和执行条件。
 
-> v1.0.0 · 【强制】 · Record the actual candidate, discovered tests, filters, retries and exclusions before reporting a gate as passed.
+> v1.0.1 · 【强制】 · Record the actual candidate, discovered tests, filters, retries and exclusions before reporting a gate as passed.
 
 **适用** 宿主 node/universal；阶段 test/delivery；语言 any
 

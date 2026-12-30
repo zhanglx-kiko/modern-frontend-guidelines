@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-AGT-003",
   "titleZh": "AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案",
   "titleEn": "AI-generated UI must deliver real interactions, all five UI states, keyboard accessibility, and functional copy",
@@ -122,7 +122,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版 AI 界面交付质量红线：要求 AI 输出的界面全部控件真实可用、数据视图覆盖加载/正常/空态/失败/恢复五态、基础键盘可访问且文案克制直指任务，杜绝空壳交互与虚假保存。",
       "boundary": "本条适用于可交付生产或功能验收的交互界面；经用户明确要求仅输出不可交互的低保真视觉草图时，必须显式标注为静态原型且不得冒充完整功能。"

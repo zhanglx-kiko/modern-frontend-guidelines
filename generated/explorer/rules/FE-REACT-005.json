@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-REACT-005",
   "titleZh": "React 受控输入同步回写，耗时结果单独更新",
   "titleEn": "Update controlled React inputs synchronously and defer expensive results separately",

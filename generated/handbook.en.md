@@ -2,7 +2,7 @@
 
 # Modern Frontend Guidelines (Lingxiao Edition) — Full English Text
 
-> Version v1.0.0. All 138 rules in full: requirements, rationale, positive and negative examples, exceptions, and verification boundaries. The Chinese text in `handbook/rules/` is authoritative; if the two ever disagree, the Chinese version wins. English sources live in `handbook/rules-en/`, one file per rule, checked for completeness on every build.
+> Version v1.0.1. All 138 rules in full: requirements, rationale, positive and negative examples, exceptions, and verification boundaries. The Chinese text in `handbook/rules/` is authoritative; if the two ever disagree, the Chinese version wins. English sources live in `handbook/rules-en/`, one file per rule, checked for completeness on every build.
 
 # Chapter 01 · General Programming Conventions
 

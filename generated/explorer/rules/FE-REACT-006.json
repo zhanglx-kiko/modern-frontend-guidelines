@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-REACT-006",
   "titleZh": "为慢组件使用 memo 前核对重新渲染的原因",
   "titleEn": "Profile slow React children before introducing memo",

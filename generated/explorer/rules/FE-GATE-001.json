@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-GATE-001",
   "titleZh": "自动化检查器映射必须由唯一事实源驱动并如实标注覆盖程度",
   "titleEn": "Drive automated checker mappings from the single source of truth with honest coverage labels",
@@ -85,7 +85,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版质量门禁治理强制条款：检查器键、配置文件路径、目标作用范围、覆盖度级别与人工评审点必须统一定义在唯一事实源中并确定性派生门禁矩阵，彻底消除文档承诺与真实拦截能力之间的脱节。",
       "boundary": "本条约束映射唯一性与覆盖度披露的诚实性，不要求每条规范都强行拼凑静态检查器；无法由静态工具判定的强制规范应坦诚标注为 manual-only 或 partial。"

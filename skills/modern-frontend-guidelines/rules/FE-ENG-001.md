@@ -2,7 +2,7 @@
 
 **执行摘要** 锁定受支持的 Node LTS 与包管理器范围并通过单一锁文件保障可复现安装。
 
-> v1.0.0 · 【强制】 · Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, forbid --force or --legacy-peer-deps to mask incompatibilities, and keep framework toolchain versions inside their official compatibility matrix (for example Angular 22).
+> v1.0.1 · 【强制】 · Declare explicit supported Node.js LTS and package manager compatibility ranges, commit a single authoritative lockfile, use clean lockfile installs in CI and local setups, forbid --force or --legacy-peer-deps to mask incompatibilities, and keep framework toolchain versions inside their official compatibility matrix (for example Angular 22).
 
 **适用** 宿主 node/universal；阶段 build/test/delivery；语言 any
 

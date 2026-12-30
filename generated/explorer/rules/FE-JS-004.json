@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-004",
   "titleZh": "限制同时启动的任务数，别先全部启动再分组等待",
   "titleEn": "Bound how many tasks start at once; do not start everything then group the waiting",
@@ -79,7 +79,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "按服务容量与实测资源开销限制同时启动数、保存待执行函数或输入轮到再调用，为凌霄版工程约定；让出主线程见 FE-PERF-006。",
       "boundary": "并发上限的具体数值取决于服务容量与任务开销，须实测选取。"

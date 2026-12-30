@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SEC-006",
   "titleZh": "为第三方脚本限定权限、数据和退出路径",
   "titleEn": "Bound third-party script privileges",
@@ -81,7 +81,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "对可选脚本记录负责人、触发条件和停用后的核心链路。",
       "boundary": "支付等必需服务不可用时应明确阻止依赖它的步骤，保留恢复入口。"

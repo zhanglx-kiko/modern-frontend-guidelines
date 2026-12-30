@@ -2,7 +2,7 @@
 
 **执行摘要** 在 KeepAlive 停用时暂停仅属于可见页的工作。
 
-> v1.0.0 · 【推荐】 · Pair activation and deactivation for cached views. Start once, release on removal and guard late asynchronous results across reactivation.
+> v1.0.1 · 【推荐】 · Pair activation and deactivation for cached views. Start once, release on removal and guard late asynchronous results across reactivation.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Vue 3.5.x
 

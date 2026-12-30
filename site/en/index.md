@@ -3,7 +3,7 @@ layout: home
 title: Modern Frontend Guidelines (Lingxiao Edition)
 hero:
   name: Modern Frontend Guidelines
-  text: Lingxiao Edition · v1.0.0
+  text: Lingxiao Edition · v1.0.1
   tagline: Find a rule, review a change, or give an AI agent a task. Start with the user action and check the outcome.
   actions:
     - theme: brand
@@ -37,4 +37,4 @@ features:
 
 - The **authoritative normative specification** (full clauses, rationales, positive/negative code examples, and exception conditions) is maintained in **Simplified Chinese** under [the 20-chapter Chinese manual](../guide/overview).
 - Read the [full English text](https://github.com/zhanglx-kiko/modern-frontend-guidelines/blob/main/generated/handbook.en.md) for examples, exceptions and verification steps. The [Rule Quick Reference](./rule-reference) links all **138 active rules** to the corresponding Chinese sections.
-- [Version `1.0.0`](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.0) is available under the **Apache License 2.0**.
+- [Version `1.0.1`](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.1) is available under the **Apache License 2.0**.

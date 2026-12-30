@@ -15,21 +15,21 @@ function loadSiteMetadataFromHandbook(): {
   const rulesJsonPath = path.join(repoRoot, 'generated/rules.json');
   if (fs.existsSync(rulesJsonPath)) {
     const raw = JSON.parse(fs.readFileSync(rulesJsonPath, 'utf8')) as {
-      handbookVersion?: string;
+      handbookVersion: string;
       totalRules?: number;
       chapters?: unknown[];
     };
     return {
-      handbookVersion: raw.handbookVersion ?? '1.0.0',
+      handbookVersion: raw.handbookVersion,
       totalRules: typeof raw.totalRules === 'number' ? raw.totalRules : 0,
       totalChapters: Array.isArray(raw.chapters) ? raw.chapters.length : 0
     };
   }
   const chaptersJson = JSON.parse(
     fs.readFileSync(path.join(repoRoot, 'handbook/chapters.json'), 'utf8')
-  ) as { handbookVersion?: string; chapters?: unknown[] };
+  ) as { handbookVersion: string; chapters?: unknown[] };
   return {
-    handbookVersion: chaptersJson.handbookVersion ?? '1.0.0',
+    handbookVersion: chaptersJson.handbookVersion,
     totalRules: 0,
     totalChapters: Array.isArray(chaptersJson.chapters) ? chaptersJson.chapters.length : 0
   };

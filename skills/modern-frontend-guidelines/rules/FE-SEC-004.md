@@ -2,7 +2,7 @@
 
 **执行摘要** 区分登录凭据、跨站写入防护与资源授权。
 
-> v1.0.0 · 【强制】 · Keep session identifiers out of local storage and verify cross-site defenses independently of CORS and object authorization.
+> v1.0.1 · 【强制】 · Keep session identifiers out of local storage and verify cross-site defenses independently of CORS and object authorization.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/client-runtime/ssr/delivery；语言 any
 

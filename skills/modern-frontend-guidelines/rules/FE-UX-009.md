@@ -2,7 +2,7 @@
 
 **执行摘要** 返回列表时恢复滚动位置，新导航回到顶部。
 
-> v1.0.0 · 【推荐】 · Save list and page scroll positions per history entry, restore them after content renders when the user goes back, and scroll to the top (or fragment target) on genuinely new navigation.
+> v1.0.1 · 【推荐】 · Save list and page scroll positions per history entry, restore them after content renders when the user goes back, and scroll to the top (or fragment target) on genuinely new navigation.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript/html
 

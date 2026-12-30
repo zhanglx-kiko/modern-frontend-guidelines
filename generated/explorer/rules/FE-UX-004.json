@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-UX-004",
   "titleZh": "按草稿是否真正变化处理取消和离开",
   "titleEn": "Protect unsaved edits when users cancel or leave",
@@ -79,7 +79,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "以最近确认的编辑快照决定是否需要保护，统一处理取消和离开。",
       "boundary": "敏感字段、自动保存、离线持久化与恢复期限必须服从业务和安全约束。"

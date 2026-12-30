@@ -2,7 +2,7 @@
 
 **执行摘要** 对文件接收、读取和预览分别设防。
 
-> v1.0.0 · 【强制】 · Treat type hints as untrusted, check access on each read and isolate active content from the application origin.
+> v1.0.1 · 【强制】 · Treat type hints as untrusted, check access on each read and isolate active content from the application origin.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/client-runtime/ssr/delivery；语言 any
 

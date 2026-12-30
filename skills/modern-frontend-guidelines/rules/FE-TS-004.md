@@ -2,7 +2,7 @@
 
 **执行摘要** 用可选属性表达更新意图，区分省略、清空和赋值。
 
-> v1.0.0 · 【推荐】 · Build a patch by intent. Do not collapse an omitted field, a deliberate null and an empty string into one fallback.
+> v1.0.1 · 【推荐】 · Build a patch by intent. Do not collapse an omitted field, a deliberate null and an empty string into one fallback.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 typescript (TypeScript 6.0.3)
 

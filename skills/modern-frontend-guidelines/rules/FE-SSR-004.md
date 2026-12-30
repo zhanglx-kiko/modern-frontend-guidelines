@@ -2,7 +2,7 @@
 
 **执行摘要** SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态。
 
-> v1.0.0 · 【强制】 · Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions and share reactive tree state via Svelte Context without stale initial-prop capture.
+> v1.0.1 · 【强制】 · Never store per-user or per-request state in shared server module variables or module-level stores/runes in SvelteKit 3; return isolated data from pure load functions and share reactive tree state via Svelte Context without stale initial-prop capture.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Svelte 5.x；元框架 SvelteKit 3.x
 

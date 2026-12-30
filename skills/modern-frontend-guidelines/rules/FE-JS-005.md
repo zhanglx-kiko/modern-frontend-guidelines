@@ -2,7 +2,7 @@
 
 **执行摘要** 按约定精度处理金额，守住安全整数边界。
 
-> v1.0.0 · 【强制】 · Agree on scale and rounding before computation. Check both inputs and results and preserve large identifiers as strings.
+> v1.0.1 · 【强制】 · Agree on scale and rounding before computation. Check both inputs and results and preserve large identifiers as strings.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SSR-005",
   "titleZh": "区分请求内复用、共享缓存与浏览器保留的个性化页面",
   "titleEn": "Separate request reuse, shared caches and personal page state",
@@ -120,7 +120,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "个性化内容从共享输出中隔离，切换身份时清理旧视图和在途任务；逐层缓存核查清单（Vary、CDN 键、框架缓存、浏览器路由缓存）为凌霄版工程要求。",
       "boundary": "应用需要根据数据分类确认是否允许私有缓存。"

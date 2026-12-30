@@ -2,7 +2,7 @@
 
 **执行摘要** 禁止静默吞错，捕获的异常必须重抛、进入可观测错误态或受控上报。
 
-> v1.0.0 · 【强制】 · Never hide failures behind an empty catch or a silent .catch fallback. Every locally caught exception is rethrown, turned into an observable error or degraded state, or written to controlled error reporting.
+> v1.0.1 · 【强制】 · Never hide failures behind an empty catch or a silent .catch fallback. Every locally caught exception is rethrown, turned into an observable error or degraded state, or written to controlled error reporting.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/ssr/client-runtime/test；语言 javascript/typescript (ES2022+)
 

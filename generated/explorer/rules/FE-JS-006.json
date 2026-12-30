@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-006",
   "titleZh": "区分日历日期、时间点和带时区的业务时间",
   "titleEn": "Keep dates, instants and zoned schedules distinct",
@@ -123,7 +123,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "日历日期、时间点、带时区预约三分与半开区间查询口径为凌霄版工程约定。",
       "boundary": "业务日归属与夏令时跳过/重复时刻的处置由业务规则决定，标准不替业务拍板。"

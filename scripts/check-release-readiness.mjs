@@ -30,11 +30,10 @@ export function checkReleaseReadiness(rootDir = repoRoot) {
 
   // 核对规则与派生零漂移
   const handbook = validateHandbook(rootDir);
-  let expectedVersion = '1.0.0';
+  const expectedVersion = handbook.data?.handbookVersion ?? 'unknown';
   if (!handbook.valid) {
     fail(`[Handbook] validateHandbook failed with ${handbook.errors.length} error(s)`);
   } else {
-    expectedVersion = handbook.data.handbookVersion;
     validateSourceClaims(rootDir, handbook.data.sourcesRegistry.sources, fail);
     const expected = buildExpectedArtifacts(handbook.data);
     const drift = checkGeneratedArtifacts(rootDir, expected);

@@ -2,7 +2,7 @@
 
 **执行摘要** 上传按文件跟踪，区分传输、处理与可用。
 
-> v1.0.0 · 【强制】 · Give each upload an identity independent of its filename. Wait for server acceptance, handle cancellation and verify that the final object can actually be used.
+> v1.0.1 · 【强制】 · Give each upload an identity independent of its filename. Wait for server acceptance, handle cancellation and verify that the final object can actually be used.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/javascript/typescript
 

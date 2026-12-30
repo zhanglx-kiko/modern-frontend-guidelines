@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-GEN-001",
   "titleZh": "正确区分空值合并（??）与逻辑或（||）避免误覆盖合法假值",
   "titleEn": "Distinguish nullish coalescing (??) from logical OR (||) to avoid overwriting valid falsy values",
@@ -115,7 +115,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "在读取配置参数、数值限制、开关状态与用户可清空字段时，要求按数据契约显式选择 ??（仅缺失回退）或 ||（真假值回退），可避免 0、false、\"\" 被静默覆盖为默认值。",
       "boundary": "本条聚焦默认值回退语义的正确性；对于 NaN 等非空非法数值，?? 不会触发回退，仍需配合 Number.isFinite() 等显式范围校验。"

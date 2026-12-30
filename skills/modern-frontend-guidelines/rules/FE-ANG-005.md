@@ -2,7 +2,7 @@
 
 **执行摘要** Angular 查询流切换到最新请求，单次失败后仍可继续。
 
-> v1.0.0 · 【推荐】 · Send empty input through switchMap to cancel pending reads. Handle per-request failures inside it and bind teardown to the complete subscription.
+> v1.0.1 · 【推荐】 · Send empty input through switchMap to cancel pending reads. Handle per-request failures inside it and bind teardown to the complete subscription.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript (TypeScript 6.0 / ES2022+)；框架 Angular 22.x
 

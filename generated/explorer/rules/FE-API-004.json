@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-API-004",
   "titleZh": "往返保留标识、金额、枚举和空值的业务含义",
   "titleEn": "Preserve IDs, money, enum values and field presence on the wire",
@@ -79,7 +79,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "按传输契约逐项验证、无损保留与回传，禁止把无法识别的枚举静默映射为可操作状态。",
       "boundary": "金额可用约定的十进制文本或安全范围内的最小货币单位整数。"

@@ -2,7 +2,7 @@
 
 **执行摘要** 保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约。
 
-> v1.0.0 · 【强制】 · Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.
+> v1.0.1 · 【强制】 · Keep Vue 3 computed getters pure without mutating external reactive state or input arrays, never mutate parent props inside child components, and emit state change intents via typed defineEmits or defineModel.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Vue 3.5+
 

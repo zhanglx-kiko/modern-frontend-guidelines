@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-GEN-003",
   "titleZh": "让判断可重复执行，把写入留给明确的操作入口",
   "titleEn": "Separate repeatable decisions from commands",
@@ -83,7 +83,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "把可重算的判断与写操作分开，按实际完成阶段决定恢复动作。",
       "boundary": "按副作用归属拆分，允许同一入口负责编排。"

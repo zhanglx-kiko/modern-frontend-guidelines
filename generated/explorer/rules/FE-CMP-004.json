@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CMP-004",
   "titleZh": "区分受控值、初始值和带版本的编辑草稿",
   "titleEn": "Separate controlled values from versioned drafts",
@@ -81,7 +81,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "以编辑会话区分初始快照与未保存修改。",
       "boundary": "版本冲突检测依赖服务端提供并核验版本。"

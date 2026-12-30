@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-TS-004",
   "titleZh": "用可选属性表达更新意图，区分省略、清空和赋值",
   "titleEn": "Encode omission, clearing and assignment separately",
@@ -82,7 +82,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "依接口契约区分未改、恢复模板、主动清空和赋值。",
       "boundary": "null 和空字符串的含义由双方约定。"

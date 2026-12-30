@@ -5,7 +5,7 @@ description: 全部 138 条正式规则的静态检查器、夹具、测试覆�
 
 <!-- AUTO-GENERATED FILE: 由 scripts/generate.mjs 从 handbook/ 唯一事实源确定性生成，请勿直接手工修改。 -->
 
-# 可执行规则字典、自动化质量门禁与来源登记（v1.0.0）
+# 可执行规则字典、自动化质量门禁与来源登记（v1.0.1）
 
 ## 一、可执行规则与自动化门禁映射表（共 138 条）
 
@@ -182,7 +182,7 @@ description: 全部 138 条正式规则的静态检查器、夹具、测试覆�
 | `vitest-testing-async` | `TOOL` | [Vitest Guide — Testing Asynchronous Code](https://vitest.dev/guide/learn/async) | Testing Asynchronous Code (async/await, Promise control, deterministic unit assertions) | Vitest 5.1.2 | 2026-12-27 |
 | `playwright-network` | `TOOL` | [Playwright Documentation — Network](https://playwright.dev/docs/network) | Mock APIs / Intercept network requests (page.route, requestfailed, waitForResponse) | Playwright 1.66.0 | 2026-12-27 |
 | `playwright-assertions` | `TOOL` | [Playwright Documentation — Assertions](https://playwright.dev/docs/test-assertions) | Web-first auto-retrying assertions (user-visible text, ARIA state, focus) | Playwright 1.66.0 | 2026-12-27 |
-| `lx-engineering-policy` | `LX` | 现代前端开发手册（凌霄版）工程治理决策 | 工程可靠性、交互恢复、架构取舍与 AI 交付真实性 | 1.0.0 | 2026-12-27 |
+| `lx-engineering-policy` | `LX` | 现代前端开发手册（凌霄版）工程治理决策 | 工程可靠性、交互恢复、架构取舍与 AI 交付真实性 | 1.0.0–1.0.1 | 2026-12-27 |
 | `ecma-nullish-coalescing` | `STANDARD` | [Ecma International — ECMA-262 17th edition (13.13 Binary Logical Operators: ?? vs \|\|)](https://tc39.es/ecma262/2026/multipage/ecmascript-language-expressions.html#sec-binary-logical-operators) | 13.13 Binary Logical Operators (#sec-binary-logical-operators, CoalesceExpression ?? vs LogicalORExpression \|\|) | ECMA-262 17th edition (ECMAScript 2026) | 2026-12-27 |
 | `whatwg-html-forms-label` | `STANDARD` | [WHATWG HTML Living Standard — 4.10.4 The label element](https://html.spec.whatwg.org/multipage/forms.html#the-label-element) | 4.10.4 The label element (#the-label-element, labeled control & native form semantics) | HTML Living Standard (Verified 2026-12-18) | 2026-12-27 |
 | `w3c-css-variables-1` | `STANDARD` | [W3C CSS Custom Properties for Cascading Variables Module Level 1](https://www.w3.org/TR/css-variables-1/) | Defining Custom Properties (--\*) and Using var() with Fallback | W3C Candidate Recommendation | 2026-12-27 |

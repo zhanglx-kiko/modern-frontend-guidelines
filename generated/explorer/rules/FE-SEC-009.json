@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SEC-009",
   "titleZh": "前端日志、错误上报与诊断输出严禁输出凭据原文",
   "titleEn": "Never emit credential material in frontend logs, error reports, or diagnostics",
@@ -71,7 +71,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“前端日志与遥测强制脱敏 Authorization/Cookie 等凭据，只记录允许的错误码、字段名与可公开追踪标识”确立为强制安全红线。",
       "boundary": "本条覆盖随前端交付的浏览器面与 BFF/服务端路由日志面；纯后端服务自身的日志治理由后端规范管。"

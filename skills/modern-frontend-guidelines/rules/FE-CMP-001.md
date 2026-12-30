@@ -2,7 +2,7 @@
 
 **执行摘要** 坚持单一权威状态源，可计算数据必须实时派生而非维护冗余副本。
 
-> v1.0.0 · 【强制】 · Store only minimal canonical state as the single source of truth and derive filtered lists, counts, selections, and validation flags reactively on demand across frameworks rather than syncing duplicate state copies.
+> v1.0.1 · 【强制】 · Store only minimal canonical state as the single source of truth and derive filtered lists, counts, selections, and validation flags reactively on demand across frameworks rather than syncing duplicate state copies.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 typescript/javascript
 

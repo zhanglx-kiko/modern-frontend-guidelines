@@ -2,7 +2,7 @@
 
 **执行摘要** 未投用项目经逐项确认后只维护当前基线，不保留旧版兼容。
 
-> v1.0.0 · 【强制】 · Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.
+> v1.0.1 · 【强制】 · Remove obsolete product formats and callers together only after explicit confirmation of non-use, disposable data and no legacy support. Preserve browser targets, current recovery and data safeguards.
 
 **适用** 宿主 universal；阶段 authoring/delivery；语言 any
 

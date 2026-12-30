@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-HTML-004",
   "titleZh": "按图片用途和媒体内容提供等价信息",
   "titleEn": "Provide alternatives that preserve the purpose of media",

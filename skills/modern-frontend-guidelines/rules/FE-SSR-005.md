@@ -2,7 +2,7 @@
 
 **执行摘要** 区分请求内复用、共享缓存与浏览器保留的个性化页面。
 
-> v1.0.0 · 【强制】 · Check each cache boundary for personalized HTML and navigation payloads. Isolate account changes independently of HTTP response directives.
+> v1.0.1 · 【强制】 · Check each cache boundary for personalized HTML and navigation payloads. Isolate account changes independently of HTTP response directives.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)
 

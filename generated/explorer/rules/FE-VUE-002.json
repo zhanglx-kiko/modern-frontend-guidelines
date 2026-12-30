@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-VUE-002",
   "titleZh": "在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点",
   "titleEn": "Register synchronous cleanup callbacks and guard every async commit point in Vue watch and watchEffect",
@@ -117,7 +117,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版要求在所有异步侦听器中同步登记清理（含 Vue 3.0-3.4 的 onCleanup 参数）、在每次 await（包括响应头与 res.json() 响应体解析）之后重新检查有效性，并在 catch/finally 与目标清空/销毁时保护状态一致性。",
       "boundary": "适用于单视图参数驱动最新结果的侦听场景；并行独立任务（如多文件独立上传）应按独立任务 ID 管理，不套用“新触发即取消旧任务”。"

@@ -2,7 +2,7 @@
 
 **执行摘要** 用真实工程检查空值，断言必须有可核对的前提。
 
-> v1.0.0 · 【强制】 · Check the effective configuration and source list. Verify values at runtime before dereferencing optional elements or indexed results.
+> v1.0.1 · 【强制】 · Check the effective configuration and source list. Verify values at runtime before dereferencing optional elements or indexed results.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/client-runtime/test；语言 typescript (TypeScript 6.0.3)
 

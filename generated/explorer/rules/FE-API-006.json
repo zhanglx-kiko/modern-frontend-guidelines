@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-API-006",
   "titleZh": "批量写入逐项核对，单独恢复失败项",
   "titleEn": "Reconcile batch writes against the submitted IDs",
@@ -79,7 +79,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "提交时保存操作与实体的对应关系，按原提交清单对账。",
       "boundary": "只对允许部分成功的接口逐项结算，原子接口按整体回执判断。"

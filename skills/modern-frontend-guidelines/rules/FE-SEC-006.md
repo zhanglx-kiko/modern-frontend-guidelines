@@ -2,7 +2,7 @@
 
 **执行摘要** 为第三方脚本限定权限、数据和退出路径。
 
-> v1.0.0 · 【推荐】 · Review vendor code, data flows and failure behavior before loading it in a privileged page.
+> v1.0.1 · 【推荐】 · Review vendor code, data flows and failure behavior before loading it in a privileged page.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/client-runtime/ssr/delivery；语言 any
 

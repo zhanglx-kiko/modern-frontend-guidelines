@@ -1,6 +1,6 @@
 # 架构设计决策与技术基线说明
 
-本文记录《现代前端开发手册（凌霄版）》（`v1.0.0` 首版）的关键工程决策（ADR-01..07）、Apache-2.0 许可边界以及框架与工具生态核验记录。
+本文记录《现代前端开发手册（凌霄版）》（`v1.0.1`）的关键工程决策（ADR-01..07）、Apache-2.0 许可边界以及框架与工具生态核验记录。
 
 ---
 
@@ -53,7 +53,7 @@
   - 仓库根目录已创建标准 [`LICENSE`](../LICENSE)，正文与 Apache 官方标准文本（`https://www.apache.org/licenses/LICENSE-2.0.txt`）及 Java 参考仓 `LICENSE` 逐段核对一致，保留标准附录中的通用占位文字（`Copyright [yyyy] [name of copyright owner]`），未自行虚构版权主体、年份或无关法律声明。
   - 根目录及全部五个隔离子项目的 `package.json` 均统一声明 `"license": "Apache-2.0"` 与 `"private": true`；对应 `package-lock.json` 使用 lockfileVersion 3，并保持包名、版本和许可证元数据一致。`npm run verify:repo` 与 `npm run verify:release-readiness` 持续核验这些关系。
   - 当前仓库全部规则说明与示例均为原创表达，无需要独立转述的第三方版权通知，因此不创建无实际内容的空 `NOTICE` 文件。
-- **发布边界**。手册通过 [GitHub Release](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.0) 分发。每次发版须获项目所有者授权，版本、标签和源码提交须对应。开源许可不授予操作仓库的权限。发布 npm 包、启用 GitHub Pages 或改变仓库设置均需另行授权。
+- **发布边界**。手册通过 [GitHub Release](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.1) 分发。每次发版须获项目所有者授权，版本、标签和源码提交须对应。开源许可不授予操作仓库的权限。发布 npm 包、启用 GitHub Pages 或改变仓库设置均需另行授权。
 
 ---
 

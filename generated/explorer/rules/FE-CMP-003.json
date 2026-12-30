@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CMP-003",
   "titleZh": "让列表状态跟随业务对象，拒绝按行号提交",
   "titleEn": "Bind row state and actions to a stable identity",
@@ -157,7 +157,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "可移动行的选中、草稿和提交对象均以稳定身份关联。",
       "boundary": "选择仅限本页还是跨页保留由产品定义。"

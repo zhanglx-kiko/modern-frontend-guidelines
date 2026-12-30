@@ -2,7 +2,7 @@
 
 **执行摘要** 在 Vue watch 与 watchEffect 异步副作用中同步注册清理回调并守护状态提交点。
 
-> v1.0.0 · 【强制】 · Register cleanup callbacks before the first await in Vue watch/watchEffect—using Vue 3.5+ onWatcherCleanup in 3.5+ modules or the onCleanup callback parameter in Vue 3.0-3.4 compatible modules—and validate unknown payloads plus active flags at every async commit point.
+> v1.0.1 · 【强制】 · Register cleanup callbacks before the first await in Vue watch/watchEffect—using Vue 3.5+ onWatcherCleanup in 3.5+ modules or the onCleanup callback parameter in Vue 3.0-3.4 compatible modules—and validate unknown payloads plus active flags at every async commit point.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 Vue 3.5+ (Vue 3.0-3.4 uses onCleanup parameter)
 

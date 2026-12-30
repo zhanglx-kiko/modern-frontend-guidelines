@@ -2,7 +2,7 @@
 
 **执行摘要** 保持 React 组件与自定义 Hook 渲染纯度。
 
-> v1.0.0 · 【强制】 · Keep React function components and custom Hooks idempotent and side-effect free during render: never mutate props, state, or external variables in place, and move external side effects to event handlers or Effects.
+> v1.0.1 · 【强制】 · Keep React function components and custom Hooks idempotent and side-effect free during render: never mutate props, state, or external variables in place, and move external side effects to event handlers or Effects.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 

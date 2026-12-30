@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SSR-003",
   "titleZh": "Nuxt 4 通用渲染页面使用 useFetch / useAsyncData 复用 SSR Payload 避免重复请求",
   "titleEn": "Use useFetch or useAsyncData with deterministic keys in Nuxt 4 universal rendering to reuse SSR payloads",
@@ -217,7 +217,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "独立结果按影响结果的公开参数分键。只保留当前结果的单一列表可用固定键，监听全部相关参数并刷新。",
       "boundary": "两种方式都要保持服务端与水合端一致，排除过期响应。固定键只复用查询匹配的首次载荷，刷新读取最新输入。键不能代替授权或数据契约校验。"

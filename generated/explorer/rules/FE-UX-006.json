@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-UX-006",
   "titleZh": "按后果设计确认、撤销和最终反馈",
   "titleEn": "Choose confirmation or undo according to the actual consequences",
@@ -90,7 +90,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "让用户在不可逆动作前知情，且成功、撤销和未知状态均有真实依据。",
       "boundary": "可撤销时限、保留期限和审批权由业务系统决定。"

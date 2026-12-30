@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SEC-005",
   "titleZh": "对文件接收、读取和预览分别设防",
   "titleEn": "Authorize file access and isolate previews",
@@ -104,7 +104,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "预览必须消费获准版本，不得直接以应用权限呈现不可信活动内容。",
       "boundary": "明确公开的静态资源可以按公开缓存策略读取。"

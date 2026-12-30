@@ -2,7 +2,7 @@
 
 **执行摘要** 通过依赖注入与 DestroyRef 管理订阅与资源释放。
 
-> v1.0.0 · 【强制】 · Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately. Strict template checking is FE-ANG-006; the Angular 22 toolchain matrix is FE-ENG-001.
+> v1.0.1 · 【强制】 · Bind subscriptions to the owning Angular scope with DestroyRef and takeUntilDestroyed. Guard repeated starts separately. Strict template checking is FE-ANG-006; the Angular 22 toolchain matrix is FE-ENG-001.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build/ssr/client-runtime；语言 typescript (TypeScript 6.0 (strict, &gt;=6.0.0 &lt;6.1.0))；框架 Angular 22.x
 

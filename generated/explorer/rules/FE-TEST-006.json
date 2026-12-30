@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-TEST-006",
   "titleZh": "视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新",
   "titleEn": "Govern visual regression baselines like code",
@@ -81,7 +81,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "基线变更须随代码评审逐张看图，更新范围限定在受影响用例；禁止在 CI 中自动更新基线把失败变绿；动态内容优先固定数据与时钟、其次最小范围遮罩，阈值放宽须逐例说明理由；抖动用例隔离须带期限与负责人。",
       "boundary": "画布、WebGL、第三方嵌入等天生不稳定的区域可遮罩或改用行为断言；探索期页面不必建基线，稳定后再纳入。"

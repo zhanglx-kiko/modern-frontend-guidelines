@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-001",
   "titleZh": "防止 finally 中的控制流覆盖既有执行结果",
   "titleEn": "Prevent control flow statements inside finally blocks from overriding try/catch outcomes",

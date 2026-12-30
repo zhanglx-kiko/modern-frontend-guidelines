@@ -1,6 +1,6 @@
 # 下游检查器配置包
 
-从手册的 [v1.0.0 源码包](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.0) 取本目录。先在业务项目的独立分支试用，保留团队已有的配置、门禁和锁文件。只需要人工评审或 AI 指引时，可直接看场景指南或源码包里的 `ai/README.md`。
+从手册的 [v1.0.1 源码包](https://github.com/zhanglx-kiko/modern-frontend-guidelines/releases/tag/v1.0.1) 取本目录。先在业务项目的独立分支试用，保留团队已有的配置、门禁和锁文件。只需要人工评审或 AI 指引时，可直接看场景指南或源码包里的 `ai/README.md`。
 
 ## 在现有 Vue 3 + TypeScript 项目试跑
 

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-REACT-003",
   "titleZh": "仅在同步外部系统时使用 useEffect，不用它替代派生计算或事件响应",
   "titleEn": "Use useEffect only to synchronize with external systems, not for derived values or event responses",

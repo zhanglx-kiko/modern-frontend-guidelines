@@ -2,7 +2,7 @@
 
 **执行摘要** Next.js App Router 默认使用 Server Components 并将客户端边界下沉至叶节点。
 
-> v1.0.0 · 【强制】 · In Next.js 16 App Router, keep layouts and pages as Server Components by default, push 'use client' down to minimal interactive leaves, pass only serializable minimized props across the network boundary, and distinguish App Router from Pages Router.
+> v1.0.1 · 【强制】 · In Next.js 16 App Router, keep layouts and pages as Server Components by default, push 'use client' down to minimal interactive leaves, pass only serializable minimized props across the network boundary, and distinguish App Router from Pages Router.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x；元框架 Next.js 16.x (App Router)
 

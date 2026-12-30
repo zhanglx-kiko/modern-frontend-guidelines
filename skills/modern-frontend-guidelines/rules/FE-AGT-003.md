@@ -2,7 +2,7 @@
 
 **执行摘要** AI 生成前端界面必须补全真实交互、完整五态、键盘可用性与去装饰化文案。
 
-> v1.0.0 · 【强制】 · Require AI-generated frontend interfaces to wire genuine event handlers and state transitions, implement loading/normal/empty/error/recovery states, ensure keyboard accessibility and focus continuity, strip decorative filler copy, and forbid dead buttons or fake saves.
+> v1.0.1 · 【强制】 · Require AI-generated frontend interfaces to wire genuine event handlers and state transitions, implement loading/normal/empty/error/recovery states, ensure keyboard accessibility and focus continuity, strip decorative filler copy, and forbid dead buttons or fake saves.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/delivery；语言 html/css/javascript/typescript
 

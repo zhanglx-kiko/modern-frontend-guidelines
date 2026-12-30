@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-ANG-002",
   "titleZh": "通过依赖注入与 DestroyRef 管理订阅与资源释放",
   "titleEn": "Manage subscription and resource teardown with Dependency Injection and DestroyRef",
@@ -104,7 +104,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版要求优先 inject() 声明依赖，并同时处理订阅泄漏与同一任务重复启动。是否允许多个独立任务并行由业务决定。inject() 优先为 LX 工程约定：来源登记尚无对应 Angular 官方条目（takeUntilDestroyed 来源仅支撑注入上下文区分），补登记前不得冒充官方要求。严格模板检查见 FE-ANG-006。",
       "boundary": "适用于 Angular 依赖注入管理的组件、指令与服务；应用级单例的销毁时机见例外条件。"

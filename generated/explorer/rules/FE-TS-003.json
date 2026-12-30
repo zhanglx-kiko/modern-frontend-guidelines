@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-TS-003",
   "titleZh": "用真实工程检查空值，断言必须有可核对的前提",
   "titleEn": "Check nullability in the real project before asserting",

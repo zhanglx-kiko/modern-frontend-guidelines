@@ -2,7 +2,7 @@
 
 **执行摘要** 按实际安装边界评估依赖和升级。
 
-> v1.0.0 · 【推荐】 · Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile, and verify framework package-import aliases (such as SvelteKit 3
+> v1.0.1 · 【推荐】 · Compare the existing solution, support window, peer constraints, licensing and rollback before changing a lockfile, and verify framework package-import aliases (such as SvelteKit 3
 
 **适用** 宿主 node；阶段 authoring/build/test/delivery；语言 any
 

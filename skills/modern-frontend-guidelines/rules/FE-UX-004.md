@@ -2,7 +2,7 @@
 
 **执行摘要** 按草稿是否真正变化处理取消和离开。
 
-> v1.0.0 · 【推荐】 · Compare the editable values with the last confirmed snapshot. Cover in-app navigation and dismissal paths, and use browser unload prompts only as a limited fallback.
+> v1.0.1 · 【推荐】 · Compare the editable values with the last confirmed snapshot. Cover in-app navigation and dismissal paths, and use browser unload prompts only as a limited fallback.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 javascript/typescript
 

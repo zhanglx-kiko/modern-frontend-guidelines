@@ -2,7 +2,7 @@
 
 **执行摘要** 自动化测试围绕用户可见行为与真实契约断言并严守 Mock 边界。
 
-> v1.0.0 · 【强制】 · Write isolated unit, component, and real-browser E2E tests asserting user-visible outcomes and genuine runtime contracts, forbid claiming screenshot-only or mocked checks prove real integration, and never swallow test errors inside route handlers.
+> v1.0.1 · 【强制】 · Write isolated unit, component, and real-browser E2E tests asserting user-visible outcomes and genuine runtime contracts, forbid claiming screenshot-only or mocked checks prove real integration, and never swallow test errors inside route handlers.
 
 **适用** 宿主 browser/node/universal；阶段 test/delivery；语言 typescript/javascript (ES2022+ / TypeScript 6.0 (strict))
 

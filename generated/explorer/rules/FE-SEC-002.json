@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SEC-002",
   "titleZh": "严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端",
   "titleEn": "Never embed secrets in frontend bundles or public env vars; keep private credentials server-side",
@@ -113,7 +113,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“前端构建产物与公开环境变量均视为公开只读、私有密钥严禁进入客户端、缺配置明确报错不硬编码兜底”确立为强制安全红线。",
       "boundary": "属于跨框架与跨构建链的前端安全治理强制条款；仓库级秘密扫描工具、密钥轮换机制与后端秘密托管由项目安全基础设施配套实施。"

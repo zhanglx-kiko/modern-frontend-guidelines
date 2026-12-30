@@ -1,6 +1,6 @@
 # 当前工具链、检查覆盖边界与本地验证指南
 
-本文记录《现代前端开发手册（凌霄版）》（`v1.0.0` 首版）实际安装并验证的工具链组合、职责分工、正式规则映射覆盖边界以及本地可复现验证流程。五个隔离子项目的框架兼容详情另见 [`docs/framework-compatibility.md`](./framework-compatibility.md)。
+本文记录《现代前端开发手册（凌霄版）》（`v1.0.1`）实际安装并验证的工具链组合、职责分工、正式规则映射覆盖边界以及本地可复现验证流程。五个隔离子项目的框架兼容详情另见 [`docs/framework-compatibility.md`](./framework-compatibility.md)。
 
 ---
 
@@ -39,7 +39,7 @@
 ## 2. 工具职责分离与正式规则映射边界
 
 1. **格式归 Prettier，质量归 ESLint / Stylelint**：Prettier 独占排版职责，`eslint.config.mjs` 末尾加载 `eslint-config-prettier`，Stylelint 18 不启用纯排版规则，消除保存循环与冲突。
-2. **静态检查覆盖 36 条正式规则（31 条【强制】、5 条【推荐】），涉及 54 个检查器键、150 份夹具（正反例各 75 份）和 155 个生产目标路径。** 汇总各规则的 `verification.checkers` 共得 70 条登记，按 `ruleKey` 完整值跨规则去重。同一键只计一次，其中 16 条规则共用 `no-restricted-syntax`，`FE-CMP-003` 和 `FE-VUE-003` 共用 `vue/require-v-for-key`。检查器只能覆盖每条规则的一部分，具体边界见 `coverageSummary`，其余部分靠评审和测试确认。`warn` 级诊断不拦 CI，需人工评审，下游项目可升为 `error`。
+2. **静态检查覆盖 36 条正式规则（31 条【强制】、5 条【推荐】），涉及 54 个检查器键、154 份静态夹具（77 份正例、77 份反例）和 157 个生产目标路径。** 汇总各规则的 `verification.checkers` 共得 72 条检查器登记，按 `ruleKey` 完整值跨规则去重。同一键只计一次，`no-restricted-syntax` 在 16 条规则中登记 17 次，其中 `FE-SEC-001` 分别登记根仓和 Svelte 样板的配置。`FE-HTML-004` 和 `FE-SEC-001` 共用 `vue/no-restricted-syntax`，`FE-CMP-003` 和 `FE-VUE-003` 共用 `vue/require-v-for-key`。检查器只能覆盖每条规则的一部分，具体边界见 `coverageSummary`，其余部分靠评审和测试确认。`warn` 级诊断不拦 CI，需人工评审，下游项目可升为 `error`。
    - `FE-JS-001` -> ESLint `no-unsafe-finally`（`error`）；`FE-JS-008` -> `eqeqeq`（`['error', 'smart']`，按语法豁免 `null`、`typeof` 和同类型字面量比较，无法排除装箱值转换，`document.all` 要用严格双判）；`FE-JS-005` -> `no-loss-of-precision`（`error`）；`FE-JS-009` -> `no-async-promise-executor`（`error`）
    - `FE-JS-002` -> ESLint `no-empty`（`allowEmptyCatch: false` 显式写死）与 `.catch(() => {})` / `.catch(() => null)` 选择器查静默吞错（同开 Vue script 段）；`@typescript-eslint/only-throw-error`（`error`，只开应用源码，测试块 `off`）
    - `FE-TS-001` -> typescript-eslint 类型感知三键：`no-floating-promises`（`error`, `ignoreVoid: false`, `ignoreIIFE: false`）、`no-misused-promises`（`error` 默认配置）、`await-thenable`（`error`）；react-tsx/vue-sfc 块无类型信息不在射程
@@ -97,6 +97,7 @@
 # 首次干净安装根仓与全部 5 个隔离子项目依赖
 # 从零依赖开始，安装入口仅依赖 Node 内置模块，无需先安装根包
 npm run ci:all
+npx playwright install chromium
 
 # 一键全量验收（核心门禁 + 文档站 + 四大框架样板与 SSR/CSR 分层验证）
 npm run verify:all

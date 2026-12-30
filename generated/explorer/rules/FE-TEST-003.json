@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-TEST-003",
   "titleZh": "按可能出错的位置选择测试层次",
   "titleEn": "Choose a test boundary that can expose the failure",
@@ -89,7 +89,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "为每种风险选择能观察其后果的测试，不按层数重复同一条成功断言。",
       "boundary": "纯计算改动可以只用单测证明。"

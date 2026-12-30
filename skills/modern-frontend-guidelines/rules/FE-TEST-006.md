@@ -2,7 +2,7 @@
 
 **执行摘要** 视觉回归基线当代码一样治理：同环境生成、逐张审、禁止在 CI 里自动更新。
 
-> v1.0.0 · 【推荐】 · Generate screenshot baselines in the same environment that compares them, review every baseline change, and never auto-update snapshots in CI to make a run green.
+> v1.0.1 · 【推荐】 · Generate screenshot baselines in the same environment that compares them, review every baseline change, and never auto-update snapshots in CI to make a run green.
 
 **适用** 宿主 node/browser；阶段 test/delivery；语言 any
 

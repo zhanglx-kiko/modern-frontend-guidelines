@@ -2,7 +2,7 @@
 
 **执行摘要** 把登录回跳和跳转参数限制在获准目标内。
 
-> v1.0.0 · 【强制】 · Map untrusted return keys to approved destinations and reauthorize the resolved resource.
+> v1.0.1 · 【强制】 · Map untrusted return keys to approved destinations and reauthorize the resolved resource.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/client-runtime/ssr/delivery；语言 any
 

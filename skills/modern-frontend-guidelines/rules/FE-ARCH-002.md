@@ -2,7 +2,7 @@
 
 **执行摘要** 按真实依赖与复用边界选择仓型隔离策略并优先渐进演进。
 
-> v1.0.0 · 【参考】 · Reference guidance for choosing between a single package, workspaces, or isolated subprojects based on actual sharing needs and dependency conflicts, while prioritizing incremental strangler-style evolution over risky full rewrites.
+> v1.0.1 · 【参考】 · Reference guidance for choosing between a single package, workspaces, or isolated subprojects based on actual sharing needs and dependency conflicts, while prioritizing incremental strangler-style evolution over risky full rewrites.
 
 **适用** 宿主 node/universal；阶段 authoring/build/delivery；语言 any
 

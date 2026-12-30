@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SVELTE-004",
   "titleZh": "只给允许父子同步编辑的 Svelte 属性声明 $bindable",
   "titleEn": "Opt into Svelte bindings only for shared editable values",

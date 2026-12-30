@@ -1,7 +1,7 @@
 // 下游配置包：按 README 合并到业务项目，删去不用的框架段和对应 import。
 // 版本基线与手册一致：eslint 10.17 / typescript-eslint 8.76 / eslint-plugin-react-hooks 7.1 /
 // eslint-plugin-vue 10.13 / angular-eslint 22.8 / eslint-plugin-svelte 3.24。
-// 完整配置包覆盖 36 条正式规则，含子项目在内的 70 条检查器登记按 ruleKey 去重后共 54 个键。
+// 完整配置包覆盖 36 条正式规则，检查器登记及覆盖边界见手册 generated/gate-matrix.md。
 // FE-JS-001/002/005/006/008/009、FE-TS-001/002/003、FE-GEN-001（warn）、
 // FE-REACT-001/002/003（warn）/005/007、FE-VUE-001、FE-VUE-003、FE-CMP-003（下标 key 为 warn）、
 // FE-HTML-001/002/004/005、FE-A11Y-001、FE-SEC-001/002/004/008（warn）、FE-API-002、

@@ -2,7 +2,7 @@
 
 **执行摘要** Angular 的 @for 按行身份跟踪，显式处理编辑器重置。
 
-> v1.0.0 · 【推荐】 · Track an immutable, unique line ID. Do not rely on mutating a tracked property to recreate a child editor.
+> v1.0.1 · 【推荐】 · Track an immutable, unique line ID. Do not rely on mutating a tracked property to recreate a child editor.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript (TypeScript 6.0 / ES2022+)；框架 Angular 22.x
 

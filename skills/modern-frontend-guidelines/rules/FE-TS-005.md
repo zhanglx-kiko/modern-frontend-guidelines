@@ -2,7 +2,7 @@
 
 **执行摘要** 让泛型表达调用者需要的类型关系。
 
-> v1.0.0 · 【推荐】 · Infer the item type from the input. Remove caller-selected return types that are unsupported by a decoder or an input relationship.
+> v1.0.1 · 【推荐】 · Infer the item type from the input. Remove caller-selected return types that are unsupported by a decoder or an input relationship.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/ssr/client-runtime/test；语言 typescript (TypeScript 6.0.3)
 

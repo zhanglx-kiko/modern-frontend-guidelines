@@ -2,7 +2,7 @@
 
 **执行摘要** 明确构建编译目标、运行时能力与实测范围。
 
-> v1.0.0 · 【推荐】 · Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline. Public env-var secrets are governed by FE-SEC-002 and dependency evaluation by FE-ENG-003.
+> v1.0.1 · 【推荐】 · Distinguish syntax compilation targets from runtime polyfills and real-browser testing via Web Platform Baseline. Public env-var secrets are governed by FE-SEC-002 and dependency evaluation by FE-ENG-003.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/build/delivery；语言 typescript/javascript/css/any；浏览器 Baseline Widely Available（能力评估参考；语法编译目标不等于实机多浏览器验证）
 

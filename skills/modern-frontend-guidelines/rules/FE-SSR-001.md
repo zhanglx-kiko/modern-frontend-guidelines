@@ -2,7 +2,7 @@
 
 **执行摘要** 严格隔离服务端请求上下文与模块可变状态，并核查下发浏览器的数据边界。
 
-> v1.0.0 · 【强制】 · Never store per-request or per-user mutable state in shared server module globals, and intersect authorized fields with client-needed fields before anything is sent to the browser.
+> v1.0.1 · 【强制】 · Never store per-request or per-user mutable state in shared server module globals, and intersect authorized fields with client-needed fields before anything is sent to the browser.
 
 **适用** 宿主 browser/node/worker/universal；阶段 ssr/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)
 

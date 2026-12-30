@@ -2,7 +2,7 @@
 
 **执行摘要** 把输入延迟追到长任务、列表渲染或模块加载。
 
-> v1.0.0 · 【参考】 · Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows.
+> v1.0.1 · 【参考】 · Separate download, evaluation, computation and DOM cost before splitting code, yielding or virtualizing rows.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime；语言 html/css/javascript/typescript
 

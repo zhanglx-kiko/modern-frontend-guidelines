@@ -2,7 +2,7 @@
 
 **执行摘要** 按后果设计确认、撤销和最终反馈。
 
-> v1.0.0 · 【强制】 · Show the affected records and irreversible effects before committing. Offer undo only when the original outcome can really be reversed and confirm the final state.
+> v1.0.1 · 【强制】 · Show the affected records and irreversible effects before committing. Offer undo only when the original outcome can really be reversed and confirm the final state.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/javascript
 

@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-007",
   "titleZh": "由使用方启动和释放模块资源",
   "titleEn": "Give module resources an explicit owner",

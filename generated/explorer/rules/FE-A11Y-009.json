@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-A11Y-009",
   "titleZh": "尊重减少动效偏好，非必要动画应可降级",
   "titleEn": "Respect prefers-reduced-motion and degrade non-essential animation",
@@ -92,7 +92,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“CSS 与 JS 驱动动效都响应 prefers-reduced-motion，JS 即时切换与 CSS 降级配套”确立为推荐级无障碍要求。",
       "boundary": "本条为【推荐】级；工程规则等级与 WCAG 成功准则等级分别判定，不因本条等级替代适用的 WCAG 验收。"

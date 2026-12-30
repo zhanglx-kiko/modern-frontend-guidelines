@@ -2,7 +2,7 @@
 
 **执行摘要** 区分认证失效与权限拒绝，阻止跨身份重放。
 
-> v1.0.0 · 【强制】 · Refresh credentials only under an explicit contract. Bound replays, ignore responses from earlier sessions and never resend a write as a different user.
+> v1.0.1 · 【强制】 · Refresh credentials only under an explicit contract. Bound replays, ignore responses from earlier sessions and never resend a write as a different user.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 typescript/javascript
 

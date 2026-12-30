@@ -2,7 +2,7 @@
 
 **执行摘要** 往返保留标识、金额、枚举和空值的业务含义。
 
-> v1.0.0 · 【强制】 · Agree on units, precision and omitted versus null fields. Keep identifiers lossless and handle unknown enum values before offering actions.
+> v1.0.1 · 【强制】 · Agree on units, precision and omitted versus null fields. Keep identifiers lossless and handle unknown enum values before offering actions.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 typescript/javascript
 

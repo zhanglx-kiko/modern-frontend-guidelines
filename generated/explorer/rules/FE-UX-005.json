@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-UX-005",
   "titleZh": "让表格选中项跟随业务记录，明确批量操作范围",
   "titleEn": "Bind selection to records and show the scope of bulk actions",
@@ -82,7 +82,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "选择应绑定业务标识和有效范围，实际发送对象与确认信息一致。",
       "boundary": "本页选择、跨页保留或服务端全量选择可以分别设计，不默认互换。"

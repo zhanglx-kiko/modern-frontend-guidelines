@@ -2,7 +2,7 @@
 
 **执行摘要** 保持组件单一职责与单向数据流契约。
 
-> v1.0.0 · 【推荐】 · Design components around a single clear responsibility with explicit unidirectional input/output contracts, and never mutate parent-owned props in place. Reusing existing base components is governed by FE-AGT-002.
+> v1.0.1 · 【推荐】 · Design components around a single clear responsibility with explicit unidirectional input/output contracts, and never mutate parent-owned props in place. Reusing existing base components is governed by FE-AGT-002.
 
 **适用** 宿主 browser/universal；阶段 authoring/ssr/client-runtime/test；语言 typescript/javascript/html
 

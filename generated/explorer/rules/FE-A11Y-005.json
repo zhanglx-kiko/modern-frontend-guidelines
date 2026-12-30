@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-A11Y-005",
   "titleZh": "选项卡分开处理键盘焦点、激活与内容加载",
   "titleEn": "Separate tab focus, activation and panel loading",
@@ -94,7 +94,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "将网络加载与选项卡焦点分离，避免焦点浏览造成重复请求。",
       "boundary": "是否预取或缓存内容依据权限与性能预算确定。"

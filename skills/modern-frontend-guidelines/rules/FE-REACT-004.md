@@ -2,7 +2,7 @@
 
 **执行摘要** 用组件类型和同级 key 界定 React 草稿的寿命。
 
-> v1.0.0 · 【强制】 · Keep component types stable and key editable rows by persistent IDs. Decide what survives removal before resetting a subtree.
+> v1.0.1 · 【强制】 · Keep component types stable and key editable rows by persistent IDs. Decide what survives removal before resetting a subtree.
 
 **适用** 宿主 browser/universal；阶段 authoring/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x
 

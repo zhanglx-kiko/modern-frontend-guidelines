@@ -2,7 +2,7 @@
 
 **执行摘要** 让独立审核、授权修复与复验各有依据。
 
-> v1.0.0 · 【强制】 · Review the specified candidate in read-only mode, reproduce the cause and retest authorized fixes against the original expectations.
+> v1.0.1 · 【强制】 · Review the specified candidate in read-only mode, reproduce the cause and retest authorized fixes against the original expectations.
 
 **适用** 宿主 universal/browser/node；阶段 authoring/test/delivery；语言 any
 

@@ -2,7 +2,7 @@
 
 **执行摘要** AI 编写或修改前端代码前必须核对目标工程技术栈与既有设计体系。
 
-> v1.0.0 · 【强制】 · Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems.
+> v1.0.1 · 【强制】 · Require AI coding agents to inspect the target repository package manager, lockfile, framework versions, component library, and design tokens before writing or editing frontend code, forbidding stack guessing or introducing parallel systems.
 
 **适用** 宿主 universal；阶段 authoring/delivery；语言 any
 

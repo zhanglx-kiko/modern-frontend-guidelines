@@ -1,6 +1,6 @@
 # 参与贡献与仓库维护指南
 
-欢迎参与《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，手册版本 `1.0.0`）的规则共建、工具验证与样板完善。
+欢迎参与《现代前端开发手册（凌霄版）》（Modern Frontend Guidelines，手册版本 `1.0.1`）的规则共建、工具验证与样板完善。
 
 本仓库维护规则见根目录 [`AGENTS.md`](./AGENTS.md)；规范体系与作用域细则见 [`docs/rule-authoring-and-governance.md`](./docs/rule-authoring-and-governance.md)。
 
@@ -112,7 +112,7 @@ keywords:
 | `examples/rule-explorer/` 或派生索引/详情 Schema                                | 运行 `npm run typecheck`、`npm run test:unit`、`npm run build`、`npm run test:e2e`，确保正常流程不依赖 Mock，异步乱序与键盘流程全部通过。                                                                                                                                                                                                                                 |
 | `site/`（双语文档站与站内搜索）                                                 | 运行 `npm run docs:build` 与 `npm run verify:docs`，验证全部 20 章、英文速查跳转、双语完整与紧凑 ID、业务词及工具键 MiniSearch 查询与 `320px` 移动端抽屉。                                                                                                                                                                                                                |
 | `examples/{react-next,vue-nuxt,angular,svelte-kit}/`                            | 运行 `npm run verify:examples`。React/Next 与 Vue/Nuxt 的静态检查由根仓 ESLint（含 `.tsx` / `.vue`）覆盖，样板分别执行类型检查、单测和构建；Angular 独立运行 `angular-eslint`，SvelteKit 独立运行 `svelte-check`、`eslint-plugin-svelte`、单测和构建。并发 SSR 隔离只覆盖 Next、Nuxt、SvelteKit，Angular 使用构建后的静态预览，不作为 SSR 验证。                          |
-| `README.md`、`README_EN.md`、`AGENTS.md`、`ai/`、`docs/`                        | 保持中英文事实、版本号（`1.0.0`）与实际命令完全一致；运行 `npm run verify:repo` 与 `npm run verify:release-readiness` 检查所有相对路径、锚点与包元数据。                                                                                                                                                                                                                  |
+| `README.md`、`README_EN.md`、`AGENTS.md`、`ai/`、`docs/`                        | 保持中英文事实、版本号（`1.0.1`）与实际命令完全一致；运行 `npm run verify:repo` 与 `npm run verify:release-readiness` 检查所有相对路径、锚点与包元数据。                                                                                                                                                                                                                  |
 
 ---
 
@@ -122,6 +122,7 @@ keywords:
 # 首次干净安装根仓与全部 5 个隔离子项目依赖
 # 从零依赖开始，安装入口仅依赖 Node 内置模块，无需先安装根包
 npm run ci:all
+npx playwright install chromium
 
 # 重新生成全部确定性派生产物
 npm run generate
@@ -164,6 +165,6 @@ npm run verify:all
 
 ## 6. 版本维护、开源许可与第三方内容
 
-- **版本与兼容性**：日常规则补充与修订保持当前版本号 `1.0.0` 不变，Node 支持范围锁定 `^24.15.0`（主验证基线 Node `24.24.0` LTS）；版本递增、发布标签或对外包分发由项目所有者统一决定。新增直接开发依赖须锁定精确版本，说明用途、来源、许可与维护成本，禁止使用 `--force` 或 `--legacy-peer-deps`。
+- **版本与兼容性**：日常规则补充与修订保持当前版本号 `1.0.1` 不变，Node 支持范围锁定 `^24.15.0`（主验证基线 Node `24.24.0` LTS）；版本递增、发布标签或对外包分发由项目所有者统一决定。新增直接开发依赖须锁定精确版本，说明用途、来源、许可与维护成本，禁止使用 `--force` 或 `--legacy-peer-deps`。
 - **文本格式**：全部受管文本文件统一使用 UTF-8 无 BOM 与 LF 换行（`.bat`/`.cmd` 除外），遵守 `.editorconfig` 与 `.gitattributes`。
 - **开源许可与第三方材料**：本项目采用根目录 [`LICENSE`](./LICENSE) 中的 **Apache License 2.0**（与同系列 `modern-java-guidelines` 一致，`package.json` 同步声明 `"license": "Apache-2.0"` 并保持 `"private": true`；确认许可证不代表授权正式发布）。贡献者提交的文案与示例须为原创表达，严禁大段复制第三方企业风格指南或受限许可内容；若未来确有必须保留的第三方归属声明，再按实际义务处理，不创建无内容的空 `NOTICE`。

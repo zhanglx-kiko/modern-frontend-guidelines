@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-005",
   "titleZh": "按约定精度处理金额，守住安全整数边界",
   "titleEn": "Respect monetary precision and safe integer limits",
@@ -112,7 +112,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "按单位、精度和舍入契约处理金额，最终金额由权威业务端确认。",
       "boundary": "币种精度与舍入阶段由具体业务确定。"

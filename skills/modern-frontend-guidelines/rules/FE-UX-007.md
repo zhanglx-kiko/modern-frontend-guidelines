@@ -2,7 +2,7 @@
 
 **执行摘要** 让翻译、方向与主题变化保留操作含义。
 
-> v1.0.0 · 【推荐】 · Use complete translated messages, isolate mixed-direction identifiers and keep values and actions intact when the locale, theme or content changes.
+> v1.0.1 · 【推荐】 · Use complete translated messages, isolate mixed-direction identifiers and keep values and actions intact when the locale, theme or content changes.
 
 **适用** 宿主 browser；阶段 authoring/client-runtime/test；语言 html/css/javascript
 

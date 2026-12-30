@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SEC-008",
   "titleZh": "外部链接新窗口打开应显式声明 rel=\"noopener noreferrer\"",
   "titleEn": "Explicitly declare rel=\"noopener noreferrer\" when opening external links in a new window",
@@ -119,7 +119,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“新窗口外链显式标注 rel=\"noopener noreferrer\"”确立为推荐级外链策略：现代浏览器对 _blank 已有隐式 noopener，显式声明主要为旧宿主策略明确与控制 Referer 来源传递。",
       "boundary": "本条为【推荐】级；跨站外部链接仍应保持显式声明，同源协作弹窗的豁免见例外条件。"

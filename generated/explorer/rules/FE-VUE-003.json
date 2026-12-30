@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-VUE-003",
   "titleZh": "为 Vue 的整组行节点设置键，按行传递变化的属性",
   "titleEn": "Key Vue row groups and pass stable row props",

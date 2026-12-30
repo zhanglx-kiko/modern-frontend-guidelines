@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-UX-008",
   "titleZh": "按当前任务区分等待、空结果、失败和完成",
   "titleEn": "Make loading, empty, failed and completed states unambiguous",
@@ -94,7 +94,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "用查询与任务状态决定展示内容和下一步，避免由空数组推断请求终态。",
       "boundary": "只展示实际业务可达状态，不给同步内容额外模拟加载。"

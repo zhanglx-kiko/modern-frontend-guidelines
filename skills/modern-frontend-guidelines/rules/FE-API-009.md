@@ -2,7 +2,7 @@
 
 **执行摘要** 离线写操作先入持久队列，重连后逐项对账再清队。
 
-> v1.0.0 · 【推荐】 · Persist queueable writes in an outbox with idempotency keys, flush on multiple triggers, and reconcile unknown outcomes instead of blindly resending.
+> v1.0.1 · 【推荐】 · Persist queueable writes in an outbox with idempotency keys, flush on multiple triggers, and reconcile unknown outcomes instead of blindly resending.
 
 **适用** 宿主 browser/worker；阶段 authoring/client-runtime/test；语言 javascript/typescript (ES2022+ / TypeScript 6.0)
 

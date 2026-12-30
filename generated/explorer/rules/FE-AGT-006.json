@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-AGT-006",
   "titleZh": "让独立审核、授权修复与复验各有依据",
   "titleEn": "Keep independent review distinct from repair",
@@ -71,7 +71,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "先固定候选与独立预期，按根因集中反馈，避免改动候选后反推初审结果。",
       "boundary": "已授权的开发自查可以边查边修。"

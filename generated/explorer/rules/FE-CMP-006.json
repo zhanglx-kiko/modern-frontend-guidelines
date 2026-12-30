@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CMP-006",
   "titleZh": "乐观更新要能撤回自己的改动，保留未知结果",
   "titleEn": "Reconcile optimistic changes by operation",
@@ -81,7 +81,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "使用操作标识分离拒绝、确认和未知结果，按对象恢复。",
       "boundary": "服务端版本与幂等协议须由具体项目提供。"

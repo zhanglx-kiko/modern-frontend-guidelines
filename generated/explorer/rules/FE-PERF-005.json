@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-PERF-005",
   "titleZh": "把输入延迟追到长任务、列表渲染或模块加载",
   "titleEn": "Locate the work behind delayed input",
@@ -79,7 +79,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "分片要能丢弃过期结果，代码拆分要验首次使用和加载失败。",
       "boundary": "短列表不必虚拟化，示例的 8 ms 只是试验起点。"

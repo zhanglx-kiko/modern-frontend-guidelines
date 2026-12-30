@@ -2,7 +2,7 @@
 
 # Rule Quick Reference (All 138 Active Rules — English Summary)
 
-> **Notice**: This document is an **English quick-reference summary index** generated from the authoritative Chinese rule sources in `handbook/rules/` (**Modern Frontend Guidelines, Lingxiao Edition v1.0.0**). For the full English text of every rule, see [`generated/handbook.en.md`](./handbook.en.md). The Chinese text remains authoritative if the two ever disagree; the Chinese manual is [`现代前端开发手册（凌霄版）.md`](../%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md).
+> **Notice**: This document is an **English quick-reference summary index** generated from the authoritative Chinese rule sources in `handbook/rules/` (**Modern Frontend Guidelines, Lingxiao Edition v1.0.1**). For the full English text of every rule, see [`generated/handbook.en.md`](./handbook.en.md). The Chinese text remains authoritative if the two ever disagree; the Chinese manual is [`现代前端开发手册（凌霄版）.md`](../%E7%8E%B0%E4%BB%A3%E5%89%8D%E7%AB%AF%E5%BC%80%E5%8F%91%E6%89%8B%E5%86%8C%EF%BC%88%E5%87%8C%E9%9C%84%E7%89%88%EF%BC%89.md).
 
 Pick a task in the [scenario guide](../site/en/scenarios.md), choose a [prompt](../skills/modern-frontend-guidelines/workflows.md), or select a summary below for the Chinese clause, examples and exceptions.
 

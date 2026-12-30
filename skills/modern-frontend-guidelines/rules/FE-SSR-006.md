@@ -2,7 +2,7 @@
 
 **执行摘要** Next.js 页面按异步参数解析导航目标，加载期间保留退路。
 
-> v1.0.0 · 【推荐】 · Await App Router page parameters, validate repeated or invalid query values and keep shared navigation usable during segment loading.
+> v1.0.1 · 【推荐】 · Await App Router page parameters, validate repeated or invalid query values and keep shared navigation usable during segment loading.
 
 **适用** 宿主 browser/node/universal；阶段 authoring/ssr/hydration/client-runtime；语言 typescript/javascript (TypeScript 6.0 / ES2022+)；框架 React 19.x；元框架 Next.js 16.x (App Router)
 

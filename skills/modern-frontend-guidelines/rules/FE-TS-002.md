@@ -2,7 +2,7 @@
 
 **执行摘要** 未知数据使用 unknown 与可辨识联合收窄，禁止显式 any 逃逸检查。
 
-> v1.0.0 · 【强制】 · Type untrusted external or dynamic payloads as unknown, model mutually exclusive domain states with discriminated unions and exhaustive narrowing, and forbid explicit any annotations in application code.
+> v1.0.1 · 【强制】 · Type untrusted external or dynamic payloads as unknown, model mutually exclusive domain states with discriminated unions and exhaustive narrowing, and forbid explicit any annotations in application code.
 
 **适用** 宿主 browser/node/worker/universal；阶段 authoring/build/ssr/client-runtime/test；语言 typescript (TypeScript 6.0 (strict))
 

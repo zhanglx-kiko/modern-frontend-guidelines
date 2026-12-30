@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-CSS-002",
   "titleZh": "禁止简写属性覆盖同块长写属性",
   "titleEn": "Disallow shorthand properties overriding longhand properties in the same block",

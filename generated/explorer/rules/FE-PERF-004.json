@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-PERF-004",
   "titleZh": "让首屏关键资源尽早被发现，延后屏外开销",
   "titleEn": "Prioritize the actual first view",
@@ -92,7 +92,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "用冷缓存请求瀑布决定优先级，单独验字体替换前后的阅读与布局。",
       "boundary": "纯文本首屏不需要虚构关键图片。"

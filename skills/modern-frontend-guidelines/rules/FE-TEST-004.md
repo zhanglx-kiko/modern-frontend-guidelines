@@ -2,7 +2,7 @@
 
 **执行摘要** 用独立读回验证写入和重复副作用。
 
-> v1.0.0 · 【强制】 · Correlate the submitted operation with a fresh read, its version and downstream effects, including lost receipts.
+> v1.0.1 · 【强制】 · Correlate the submitted operation with a fresh read, its version and downstream effects, including lost receipts.
 
 **适用** 宿主 node/browser；阶段 test；语言 any
 

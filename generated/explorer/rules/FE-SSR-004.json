@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-SSR-004",
   "titleZh": "SvelteKit 服务端禁止模块共享用户态并通过 load 与 Context 隔离页面状态",
   "titleEn": "Forbid shared server module user state in SvelteKit and isolate page state via load functions and Svelte Context",

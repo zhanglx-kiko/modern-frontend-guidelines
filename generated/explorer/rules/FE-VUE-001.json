@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-VUE-001",
   "titleZh": "保持 Vue computed 纯净无副作用并遵循单向 Props 与显式 Emits 契约",
   "titleEn": "Keep Vue computed properties side-effect free and enforce unidirectional Props with explicit Emits",

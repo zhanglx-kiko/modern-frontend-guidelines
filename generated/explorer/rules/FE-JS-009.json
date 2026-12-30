@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/generate.mjs",
-  "handbookVersion": "1.0.0",
+  "handbookVersion": "1.0.1",
   "id": "FE-JS-009",
   "titleZh": "按业务语义选择 Promise 并发组合并显式处理每项拒绝",
   "titleEn": "Choose Promise concurrency combinators by business semantics and handle every rejection explicitly",
@@ -116,7 +116,7 @@
       "name": "现代前端开发手册（凌霄版）工程治理决策",
       "url": null,
       "section": "工程可靠性、交互恢复、架构取舍与 AI 交付真实性",
-      "appliesToVersion": "1.0.0",
+      "appliesToVersion": "1.0.0–1.0.1",
       "verifiedAt": "2026-12-27",
       "basis": "凌霄版将“并发 Promise 组合按业务语义选型并显式处理拒绝”确立为 JavaScript 运行时强制基线。",
       "boundary": "允许对非关键辅助任务在 Promise.allSettled 中执行降级容错，但前提是显式检查并记录 rejected 分支，不得无声丢弃失败信息。"
