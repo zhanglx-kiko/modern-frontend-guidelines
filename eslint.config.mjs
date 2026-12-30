@@ -9,6 +9,10 @@ import noBlankWithoutRel from './scripts/eslint-rules/no-blank-without-rel.mjs';
 import noAnonymousLongLivedListener from './scripts/eslint-rules/no-anonymous-longlived-listener.mjs';
 import noIndexKey from './scripts/eslint-rules/no-index-key.mjs';
 
+// URL 解析会移除 ASCII 制表符与换行，前导 C0 控制字符和空格也会被忽略。
+const javascriptUrlPattern =
+  String.raw`^[\x00-\x20]*` + [...'javascript'].join(String.raw`[\t\n\r]*`) + ':';
+
 // 本地插件：选择器表达不了的切片写小规则——FE-PERF-003 匿名长生命周期监听
 // （要看第三个参数）、FE-CMP-003 下标作 key（要认 map 第二参，warn 级）、
 // FE-SEC-008 _blank 缺 rel（【推荐】级须 warn，选择器只能 error 故写小规则）。
@@ -49,15 +53,15 @@ const restrictedSyntaxSelectors = [
   // FE-SEC-002 公开前缀环境变量名里带密钥词（process.env.X / import.meta.env.X）
   {
     selector:
-      "MemberExpression[object.property.name='env'][property.name=/^(VITE|NEXT_PUBLIC|NUXT_PUBLIC|PUBLIC)_.*(SECRET|PRIVATE|PASSWORD|TOKEN)/]",
+      "MemberExpression[object.property.name='env'][property.name=/^(?:VITE|NEXT_PUBLIC|NUXT_PUBLIC|PUBLIC)_[A-Z0-9_]*(?:SECRET|PRIVATE|PASSWORD|PASSWD|TOKEN|API_?KEY|ACCESS_?KEY|CREDENTIALS?|JWT)[A-Z0-9_]*$/i]",
     message:
-      'FE-SEC-002: 公开前缀环境变量会下发浏览器，名字里带 SECRET/PRIVATE/PASSWORD/TOKEN 的值不得放这里。'
+      'FE-SEC-002: 公开前缀环境变量会下发浏览器，名字里带 SECRET/PRIVATE/PASSWORD/PASSWD/TOKEN/API_KEY/ACCESS_KEY/CREDENTIAL/JWT 的值不得放这里。'
   },
   {
     selector:
-      "MemberExpression[object.property.name='env'][property.value=/^(VITE|NEXT_PUBLIC|NUXT_PUBLIC|PUBLIC)_.*(SECRET|PRIVATE|PASSWORD|TOKEN)/]",
+      "MemberExpression[object.property.name='env'][property.value=/^(?:VITE|NEXT_PUBLIC|NUXT_PUBLIC|PUBLIC)_[A-Z0-9_]*(?:SECRET|PRIVATE|PASSWORD|PASSWD|TOKEN|API_?KEY|ACCESS_?KEY|CREDENTIALS?|JWT)[A-Z0-9_]*$/i]",
     message:
-      'FE-SEC-002: 公开前缀环境变量会下发浏览器，名字里带 SECRET/PRIVATE/PASSWORD/TOKEN 的值不得放这里。'
+      'FE-SEC-002: 公开前缀环境变量会下发浏览器，名字里带 SECRET/PRIVATE/PASSWORD/PASSWD/TOKEN/API_KEY/ACCESS_KEY/CREDENTIAL/JWT 的值不得放这里。'
   },
   // FE-JS-002 静默吞错切片：.catch(() => {}) / .catch(() => null)（空 catch 块由 no-empty 管）
   {
@@ -113,17 +117,6 @@ const restrictedSyntaxSelectors = [
     selector: 'JSXAttribute[name.name=/^(tabIndex|tabindex)$/][value.value=/^[1-9][0-9]*$/]',
     message: 'FE-A11Y-001: 禁止正数 tabindex 制造焦点顺序；用 DOM 顺序，程序移焦用 tabindex="-1"。'
   },
-  // FE-AGT-003 死按钮切片：空处理函数 / 只打 console 的处理函数
-  {
-    selector:
-      "JSXAttribute[name.name=/^on[A-Z]/] > JSXExpressionContainer > ArrowFunctionExpression[body.type='BlockStatement'][body.body.length=0]",
-    message: 'FE-AGT-003: 禁止交付空事件处理函数（死按钮）；接通真实动作或不要渲染该控件。'
-  },
-  {
-    selector:
-      "JSXAttribute[name.name=/^on[A-Z]/] > JSXExpressionContainer > ArrowFunctionExpression[body.type='CallExpression'][body.callee.object.name='console']",
-    message: 'FE-AGT-003: 禁止仅 console.log 的事件处理函数充当功能；接通真实动作或不要渲染该控件。'
-  },
   // FE-TEST-002 提交进仓的 .only 会让整套用例静默缩水
   {
     selector:
@@ -138,7 +131,15 @@ const restrictedSyntaxSelectors = [
   // FE-SEC-001 javascript: 字面量 href（动态拼协议查不到，仍靠评审；no-script-url
   // 会与本选择器对同一 href 双报，故不启用，赋值形态 location.href= 亦不在射程）
   {
-    selector: "JSXAttribute[name.name='href'][value.value=/^\\s*javascript:/i]",
+    selector: `JSXAttribute[name.name='href'] > JSXExpressionContainer > Literal[value=/${javascriptUrlPattern}/i]`,
+    message: 'FE-SEC-001: 禁止绑定 javascript: 协议 href；跳转目标必须通过协议白名单校验。'
+  },
+  {
+    selector: `JSXAttribute[name.name='href'] > JSXExpressionContainer > TemplateLiteral[expressions.length=0][quasis.0.value.cooked=/${javascriptUrlPattern}/i]`,
+    message: 'FE-SEC-001: 禁止绑定 javascript: 协议 href；跳转目标必须通过协议白名单校验。'
+  },
+  {
+    selector: `JSXAttribute[name.name='href'][value.value=/${javascriptUrlPattern}/i]`,
     message:
       'FE-SEC-001: 禁止 javascript: 协议 href；动作改用 <button type="button">，跳转目标走协议白名单校验。'
   },
@@ -210,6 +211,17 @@ const restrictedSyntaxSelectors = [
 // 多是构造夹具/模拟对象的前提（与 FE-TS-003 同口径），测试块不带这一片。
 // as any 已由 @typescript-eslint/no-explicit-any 拦截，不再叠选择器双报。
 const appOnlySyntaxSelectors = [
+  // FE-AGT-003 死按钮切片只检查应用源码，测试桩允许空处理函数。
+  {
+    selector:
+      "JSXAttribute[name.name=/^on[A-Z]/] > JSXExpressionContainer > ArrowFunctionExpression[body.type='BlockStatement'][body.body.length=0]",
+    message: 'FE-AGT-003: 禁止交付空事件处理函数（死按钮）；接通真实动作或不要渲染该控件。'
+  },
+  {
+    selector:
+      "JSXAttribute[name.name=/^on[A-Z]/] > JSXExpressionContainer > ArrowFunctionExpression[body.type='CallExpression'][body.callee.object.name='console']",
+    message: 'FE-AGT-003: 禁止仅 console.log 的事件处理函数充当功能；接通真实动作或不要渲染该控件。'
+  },
   {
     selector: 'TSAsExpression > TSAsExpression',
     message:
@@ -598,6 +610,14 @@ export function createEslintConfig({ includeViolations = false } = {}) {
             selector:
               "VElement[name='img']:not(:has(VAttribute[directive=false][key.name='alt'])):not(:has(VAttribute[directive=true][key.name.name='bind'][key.argument.name='alt'])):not(:has(VAttribute[directive=true][key.name.name='bind'][key.argument=null]))",
             message: 'FE-HTML-004: <img> 必须有 alt；纯装饰图写 alt=""，信息图写等价文本。'
+          },
+          {
+            selector: `VAttribute[directive=false][key.name='href'][value.value=/${javascriptUrlPattern}/i]`,
+            message: 'FE-SEC-001: 禁止 javascript: 协议 href；动作改用 <button type="button">。'
+          },
+          {
+            selector: `VAttribute[directive=true][key.name.name='bind'][key.argument.name='href'][value.expression.value=/${javascriptUrlPattern}/i]`,
+            message: 'FE-SEC-001: 禁止绑定 javascript: 协议 href；跳转目标必须通过协议白名单校验。'
           }
         ],
         // Vue script 段补齐与 TS 块同口径的切片选择器（JSX 选择器在 SFC 模板不命中，

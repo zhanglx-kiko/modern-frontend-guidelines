@@ -52,7 +52,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '选择器查公开前缀 env 名带 SECRET/PRIVATE/PASSWORD/TOKEN；硬编码密钥本体（名字不带敏感词就漏）与构建产物排查查不到，仍靠安全评审与 CI 秘密扫描。外链 rel 切片见 FE-SEC-008，日志脱敏见 FE-SEC-009。'
+  coverageSummary: '选择器忽略大小写检查公开前缀 env 名中的 SECRET/PRIVATE/PASSWORD/PASSWD/TOKEN/API_KEY/ACCESS_KEY/CREDENTIAL/JWT 子串，APIKEY 与 ACCESSKEY 也会匹配；无法发现任意命名的密钥值或检查构建产物，仍须安全评审与 CI 秘密扫描。外链 rel 切片见 FE-SEC-008，日志脱敏见 FE-SEC-009。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
@@ -231,6 +231,6 @@ export async function callThirdPartyDirectlyFromBrowser(payload: Record<string, 
 
 ## 检查方式与覆盖边界
 
-- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN` 由选择器拦截，正反例夹具在 `fixtures/lint/`。
+- **静态检查切片（`static`，`partial`）**：选择器对公开前缀环境变量名做不区分大小写的子串匹配，拦截 `SECRET`、`PRIVATE`、`PASSWORD`、`PASSWD`、`TOKEN`、`API_KEY`、`ACCESS_KEY`、`CREDENTIAL` 和 `JWT`，也匹配 `APIKEY` 和 `ACCESSKEY`。正反例见 `fixtures/lint/`。
 - **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）查不到，本仓也未内置针对任意业务仓库的秘密扫描器。站内 API 前缀校验须复测绕过样本：`/\host`、`//host`、含 tab/换行的前缀、`/api/../admin`、带查询串或 fragment 的前缀均应被拒绝。
 - **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）与构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。

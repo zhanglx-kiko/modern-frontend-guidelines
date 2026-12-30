@@ -126,7 +126,7 @@ export function maskOriginalOutcomeWithThrow(rawInput) {
 
 #### 依据与边界
 
-- STANDARD · Ecma International — ECMA-262 17th edition (14.15 The try Statement)（2026-12-27）。ECMA-262（第 17 版，ECMAScript 2026）14.15.3 规定：执行完 try/catch 产生完成记录 B 后执行 finally 产生 F；仅当 F 的完成类型不是 normal（即 return/throw/break/continue 最终逃出 finally 块）时，F 才会覆盖 B。 finally 中使用控制流语句在 ECMAScript 中属于合法语法而非语法错误；在 finally 内部循环中消费的 break/continue 或内部 try/catch 局部捕获的 throw 不会导致 finally 以非正常完成结束。禁止不安全的 finally 控制流属于工程正确性规约。
+- STANDARD · Ecma International — ECMA-262 17th edition (try statement and JSON serialization)（2026-12-30）。ECMA-262（第 17 版，ECMAScript 2026）14.15.3 规定：执行完 try/catch 产生完成记录 B 后执行 finally 产生 F；仅当 F 的完成类型不是 normal（即 return/throw/break/continue 最终逃出 finally 块）时，F 才会覆盖 B。 finally 中使用控制流语句在 ECMAScript 中属于合法语法而非语法错误；在 finally 内部循环中消费的 break/continue 或内部 try/catch 局部捕获的 throw 不会导致 finally 以非正常完成结束。禁止不安全的 finally 控制流属于工程正确性规约。
 - TOOL · ESLint — no-unsafe-finally（2026-12-27）。经核对本仓锁定的 ESLint 10.17.0 源码（lib/rules/no-unsafe-finally.js）与官方文档：该规则拦截直接离开 finally 块的 return、throw、外层 break/continue，放行嵌套函数/类内的 return 及嵌套循环/switch 内的局部 break/continue，但对 finally 内嵌 try/catch 局部捕获的 throw 仍会保守报错。 ESLint no-unsafe-finally 属于静态 AST 检查，存在两类与运行期语义的差异：（1）对 finally 内部 try/catch 局部捕获的 throw 会保守报错；（2）无法静态阻止 finally 调用的清理辅助函数在运行期意外抛出新异常覆盖原结果。因此自动化覆盖定级为 partial，不夸大为完整覆盖。
 
 #### 人工评审要点

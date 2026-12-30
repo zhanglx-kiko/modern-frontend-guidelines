@@ -12,9 +12,9 @@
 
 ## 验证方法
 
-静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`） · 部分自动覆盖（需辅以测试/人工评审）
+静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、eslint-plugin-vue `vue/no-restricted-syntax`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`、eslint-plugin-svelte `no-restricted-syntax`） · 部分自动覆盖（需辅以测试/人工评审）
 
-- 检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点
+- 检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml/Url/ResourceUrl/Script/Style 调用点；Angular 模板与信任绕过调用须人工评审
 - 核查用户输入、URL 参数、接口返回文本、错误消息与本地缓存是否默认经由 textContent 或框架默认转义插值输出，未通过拼接 HTML 字符串渲染普通文本
 - 核查所有动态绑定至 &lt;a href&gt;、&lt;img src&gt; 等属性的外部地址是否通过 URL 解析执行显式协议白名单校验（如仅放行 https: / http: 或受控站内路径）
 

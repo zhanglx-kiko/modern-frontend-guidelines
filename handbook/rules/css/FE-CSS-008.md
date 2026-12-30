@@ -86,7 +86,7 @@ exceptions:
   conditions:
     - '无障碍兜底样式（如 @media (prefers-reduced-motion: reduce) 中关闭长动画、.sr-only 屏幕阅读器隐藏类）或原子状态属性（如 [hidden]:not([hidden="until-found" i]) { display: none !important; }，排除 until-found 以免破坏页内查找）允许使用 !important'
     - '确需覆盖无法改造源码的第三方组件内联 style 属性时，允许在独立隔离的适配样式文件中局部使用 !important，并注释标明第三方包名、版本与移除条件'
-    - '基础排版文章区域（如渲染 Markdown 正文的 .prose 容器）允许按受控父级类限定直接子元素排版标签（如 .prose h3、.prose pre），但不应写多层链式深嵌套'
+    - '基础排版文章区域（如渲染 Markdown 正文的 .prose 容器）允许按受控父级类限定后代排版标签（如 .prose h3、.prose pre），但不应写多层链式深嵌套'
   approvalAndVerification: '评审任何新增 !important 时须确认是否存在降低既有选择器特异度或调整 @layer 顺序的更优解法，并在浅色/暗色或高对比度主题下验证视觉一致性。'
 relatedRules:
   - FE-CSS-003

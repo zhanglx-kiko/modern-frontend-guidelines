@@ -34,6 +34,9 @@ sources:
   - key: whatwg-dom-abortsignal
     basis: 'WHATWG DOM Living Standard（AbortSignal）定义了 signal.aborted、signal.reason 与 AbortController.abort(reason)，支持在组合外部取消信号与内部超时信号时原样保留调用方取消原因，与超时中止及传输中断明确分离。'
     boundary: '组合外部 signal 与内部超时定时器时须在响应体读取完成后于 finally 释放定时器与事件监听器，避免监听器泄漏。'
+  - key: ecma-262-standard
+    basis: 'ECMA-262 §25.5.4.2 规定 JSON 序列化会调用对象可调用的 toJSON 方法；该同步方法可以触发外部 AbortSignal 中止。'
+    boundary: '该标准定义序列化行为，不规定业务提交结果分类；序列化后、调用传输层前再次检查 signal 属于凌霄版安全约束。'
   - key: rfc-9110-http-semantics
     basis: 'RFC 9110 §9.2.2 限制非幂等请求的自动重试，§15.3.2 的 201 表示已创建资源，§15.5.21 的 422 表示无法处理内容中的指令。'
     boundary: '状态码本身不能证明订单库是否写入。以下库存拒绝回执及无副作用保证是示例接口约定，冲突或无法确认时先核实是凌霄版要求。'
@@ -135,7 +138,7 @@ keywords:
    - **成功判定必须绑定具体接口契约**：不得机械把所有 `2xx`（例如契约要求 `201 Created` + 订单回执却返回 `204 No Content` 或畸形 JSON）直接当作业务已确认成功；
    - **确定性拒绝**必须有契约保证未产生副作用，且状态码与回执一致。不能仅凭一组 `4xx` 推断未执行。示例仅接受 `422` 和完整库存不足回执作为明确拒绝。
    - **结果未确认**包括矛盾回执（如 `201` 配 `accepted: false`）、未约定状态或结构、`5xx`、断连及超时。必须引导用户先核实订单记录，严禁盲重试。
-   - **取消等待不撤销业务写入**。调用前信号已中止则不发请求。调用传输层后停止等待，服务端可能已写入，必须保留原始 `reason` 并提示结果未确认。
+   - **取消等待不撤销业务写入**。调用前信号已中止则不发请求。`JSON.stringify` 可能调用载荷的 `toJSON()`，序列化期间也可能同步触发取消，因此必须在序列化后、调用传输层前再次检查 `signal.aborted`。调用传输层后停止等待，服务端可能已写入，必须保留原始 `reason` 并提示结果未确认。若序列化结果为 `undefined`，按请求构造失败处理，释放提交锁且不发送请求。
 
 **区分按钮解锁和业务可重发。** 订单超时后允许回到可操作界面，但结果不明时先提供按业务流水查询的入口。若查询仍在处理，保留原意图与核对入口。只有服务端明确支持同一意图幂等重放时才按契约复用原键和原载荷。用户改了商品或数量后要重新确认。
 
@@ -146,6 +149,8 @@ keywords:
 - **仅凭携带幂等键请求头就放行重试**：若后端接口并未真正持久化并比对 `Idempotency-Key`，前端盲目把“带了头”当作“已幂等”，重发请求同样会造成重复写入。
 
 ## 正例
+
+`safeToRetryWithSameKey` 只表示返回结果时仍满足同键重试条件。等待回执时有效期可能已经结束，用户实际重发前还要再次核对。
 
 本示例约定 `201` 配 `{ accepted: true, orderId }` 确认创建，`orderId` 为非空白字符串。服务端保证库存不足时在写入前返回 `422` 配 `{ accepted: false, code: "OUT_OF_STOCK", message }`，`message` 为非空白字符串。两种回执均为封闭结构。示例约定幂等键去除首尾空白后至少 8 个字符才可用于受控重试，这个长度是示例约束。其他组合先核实。示例提交器按表单生命周期创建，只保存已用键对应的载荷摘要与首次登记时间并设保留期（默认 10 分钟，须不超过服务端幂等承诺有效期），过期时间以首次登记为准、重试不顺延，过期后同键再提交会被阻断并要求先对账再换新键——服务端承诺过期后同键重发可能被当新意图重复落库，本地记录不能靠重试续命。`timeoutMs`/`intentTtlMs` 传 `NaN`、`Infinity` 或非正数时构造即抛 `RangeError`，不让非法数值把过期判断和超时一起废掉。序列化/请求头构造失败属请求未发出的 `request-error`，与网络未确认分开。新意图须换键，即便正文相同。仅在服务端幂等承诺有效期内、原意图和正文均不变时，调用方才可按策略受控重试。
 
@@ -338,6 +343,16 @@ export function createOrderSubmitter(
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       try {
         body = JSON.stringify(payload);
+        // JSON.stringify 可能运行 payload.toJSON；序列化后再检查，确保同步取消时请求尚未发出
+        if (externalSignal?.aborted) {
+          inFlight = false;
+          return {
+            status: 'aborted',
+            reason: externalSignal.reason,
+            message: '提交已在发起前取消'
+          };
+        }
+        if (body === undefined) throw new TypeError('Payload has no JSON representation');
         if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;
         new Request(submitUrl, { method: 'POST', headers, body }); // URL 与头一并预检：非法 URL 在此抛错归 request-error，不进网络 catch（Node 须传绝对 URL）
       } catch {
@@ -361,18 +376,21 @@ export function createOrderSubmitter(
             message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
           };
         }
-        if (!existing) {
+        if (existing) {
+          intentExpiresAt = existing.expiresAt;
+        } else {
           // 过期时间以首次登记为准，重试不顺延——本地保留期不能靠重试无限续命
+          intentExpiresAt = now + intentTtlMs;
           intents.set(trimmedKey, {
             digest: digestOf(body),
             firstSeenAt: now,
-            expiresAt: now + intentTtlMs
+            expiresAt: intentExpiresAt
           });
         }
-        intentExpiresAt = intents.get(trimmedKey)!.expiresAt;
       }
-      const safeToRetryWithSameKey =
-        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > now;
+      // 等待回执期间也可能过期。返回结果时检查，真正重发前仍须重新核对。
+      const canRetryNow = () =>
+        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > Date.now();
       try {
         const { response, rawText, headersRejected } = await fetchAndReadTextWithTimeout(
           submitUrl,
@@ -396,6 +414,7 @@ export function createOrderSubmitter(
             return mediaType === 'application/json' || mediaType?.endsWith('+json') === true;
           }
         );
+        const safeToRetryWithSameKey = canRetryNow();
 
         // 合规二：5xx（含 503）及未约定非成功状态绝不归类为“确定未执行”
         if (response.status >= 500) {
@@ -495,6 +514,7 @@ export function createOrderSubmitter(
           message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'
         };
       } catch (error: unknown) {
+        const safeToRetryWithSameKey = canRetryNow();
         // 合规四：优先区分调用方主动取消并原样保留 reason
         if (externalSignal?.aborted) {
           return {

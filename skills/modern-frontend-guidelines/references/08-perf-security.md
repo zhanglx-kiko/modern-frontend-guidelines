@@ -12,7 +12,7 @@
 | `FE-PERF-004` | 【推荐】 | 14 | 让首屏关键资源尽早被发现，延后屏外开销 | 人工评审 |
 | `FE-PERF-005` | 【参考】 | 14 | 把输入延迟追到长任务、列表渲染或模块加载 | 人工评审 |
 | `FE-PERF-006` | 【推荐】 | 14 | 把长任务切成小片并让出主线程，yield 方式按浏览器可用性选 | 人工评审 |
-| `FE-SEC-001` | 【强制】 | 15 | 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`） |
+| `FE-SEC-001` | 【强制】 | 15 | 不可信文本默认使用纯文本渲染，严禁未经白名单净化直接写入危险 HTML 注入点 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、eslint-plugin-vue `vue/no-restricted-syntax`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`、eslint-plugin-svelte `no-restricted-syntax`） |
 | `FE-SEC-002` | 【强制】 | 15 | 严禁在前端产物与公开环境变量中内嵌密钥，私有凭据只留服务端 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
 | `FE-SEC-003` | 【强制】 | 15 | 把登录回跳和跳转参数限制在获准目标内 | 人工评审 |
 | `FE-SEC-004` | 【强制】 | 15 | 区分登录凭据、跨站写入防护与资源授权 | 静态检查 + 人工评审（ESLint `no-restricted-syntax`） |
@@ -753,7 +753,7 @@ async function refresh(rows, match, show) {
 - **English**: Render untrusted text as plain text by default and forbid unsanitized writes to dangerous HTML sinks
 - **Summary**: Default to textContent or auto-escaped template bindings for untrusted data, forbid passing unsanitized strings into innerHTML, dangerouslySetInnerHTML, v-html, or {@html}, validate dynamic link protocols against an explicit allowlist, and require audited allowlist sanitization for rich HTML.
 - **适用作用域**：宿主：browser / universal；阶段：authoring / ssr / hydration / client-runtime；语言：html / javascript / typescript；浏览器说明：所有现代桌面与移动浏览器及主流前端模板渲染引擎（原生 DOM、React、Vue、Angular、Svelte）；场景：用户输入、URL 查询参数、API 响应文案与 Markdown 摘要渲染；受控富文本片段展示与动态外部链接 href 绑定
-- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`）（部分自动覆盖（需辅以测试/人工评审））
+- **验证与门禁**：静态检查 + 人工评审（ESLint `no-restricted-syntax`、eslint-plugin-vue `vue/no-v-html`、eslint-plugin-vue `vue/no-restricted-syntax`、ESLint `no-eval`、ESLint `no-implied-eval`、ESLint `no-new-func`、eslint-plugin-svelte `svelte/no-at-html-tags`、eslint-plugin-svelte `no-restricted-syntax`）（部分自动覆盖（需辅以测试/人工评审））
 - **关联规则**：`FE-SEC-003`、`FE-SEC-005`、`FE-HTML-002`、`FE-API-001`、`FE-SEC-002`、`FE-SEC-007`
 
 #### 正文规定
@@ -925,38 +925,187 @@ export interface AllowlistSanitizerConfig {
  * 净化配置与封装一起登记评审：改配置须走安全评审，并复测非白名单标签、
  * 内联事件属性与危险协议的拒绝样本。只暴露 sanitize(string) 而配置不可见不算合规。
  */
-export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
-  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
-  allowedAttributes: { a: ['href', 'title'] },
+export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = Object.freeze({
+  allowedTags: Object.freeze([
+    'p',
+    'strong',
+    'em',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'code',
+    'pre',
+    'blockquote'
+  ]),
+  allowedAttributes: Object.freeze({ a: Object.freeze(['href', 'title']) }),
   // 富文本内链接可含 mailto:；评论主页链接走 normalizeSafeExternalUrl，不放行 mailto:
-  allowedProtocols: ['https:', 'http:', 'mailto:']
-};
+  allowedProtocols: Object.freeze(['https:', 'http:', 'mailto:'])
+});
 
-export interface AllowlistHtmlSanitizer {
-  readonly config: AllowlistSanitizerConfig;
-  sanitize(dirtyHtml: string): string;
+// 浏览器与 SSR 共用封装示例；消费项目须锁定并审计 DOMPurify 直接依赖及服务端 DOM 实现。
+// 每个 DOM Window 使用独立实例，不修改库导出的共享单例；业务调用方不能注入替代实现。
+// 升级依赖后，消费项目须在真实 DOM 环境运行下方回归样本。
+import createDOMPurify from 'dompurify';
+
+type RichTextSanitizer = ReturnType<typeof createDOMPurify>;
+type DomWindow = Window & typeof globalThis;
+const sanitizerInstances = new WeakMap<DomWindow, RichTextSanitizer>();
+const allowedAttributesByTag = new Map(
+  Object.entries(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).map(([tagName, attributes]) => [
+    tagName.toLowerCase(),
+    new Set(attributes.map((attribute) => attribute.toLowerCase()))
+  ])
+);
+const allowedProtocolPattern = RICH_TEXT_SANITIZER_CONFIG.allowedProtocols
+  .map((protocol) => protocol.replace(/:$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+const allowedUriRegexp = new RegExp(
+  `^(?:(?:${allowedProtocolPattern}):[^\\s]*|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|[/\\\\]{2}))[^\\s]*)$`,
+  'i'
+);
+
+function normalizeSafeRichHref(raw: string, domWindow: DomWindow): string | null {
+  const value = raw.trim();
+  if (!value || /[\u0000-\u001F\u007F\\]/.test(value)) return null;
+  if (/^mailto:/i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'mailto:' ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) {
+    return normalizeSafeExternalUrl(value);
+  }
+  if (value.startsWith('//')) return null;
+  try {
+    const page = new URL(domWindow.location.href);
+    if (
+      page.origin === 'null' ||
+      (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+      page.username ||
+      page.password
+    ) {
+      return null;
+    }
+    const parsed = new URL(value, page);
+    return parsed.origin === page.origin && !parsed.username && !parsed.password
+      ? parsed.href
+      : null;
+  } catch {
+    return null;
+  }
 }
 
-/**
- * 受控富文本唯一封装入口：注入的净化器须由集中模块按 RICH_TEXT_SANITIZER_CONFIG
- * 用经审计的 DOM 级净化库构造；配置不是登记值时拒绝渲染，
- * 避免调用方随手换一套更宽松的配置绕过评审。
- */
+function createRichTextSanitizer(domWindow: DomWindow): RichTextSanitizer {
+  const sanitizer = createDOMPurify(domWindow);
+  if (!sanitizer.isSupported) throw new Error('当前 DOM 环境不支持富文本净化');
+  sanitizer.addHook('uponSanitizeAttribute', (node, data) => {
+    const allowedAttributes = allowedAttributesByTag.get(node.nodeName.toLowerCase());
+    if (!allowedAttributes?.has(data.attrName.toLowerCase())) {
+      data.keepAttr = false;
+      return;
+    }
+    if (
+      node.nodeName.toLowerCase() === 'a' &&
+      data.attrName.toLowerCase() === 'href' &&
+      normalizeSafeRichHref(data.attrValue, domWindow) === null
+    ) {
+      data.keepAttr = false;
+      return;
+    }
+    if (node.nodeName.toLowerCase() === 'a' && data.attrName.toLowerCase() === 'href') {
+      data.attrValue = normalizeSafeRichHref(data.attrValue, domWindow) ?? '';
+    }
+  });
+  return sanitizer;
+}
+
+function sanitizeRichHtml(dirtyHtml: string, domWindow: DomWindow): DocumentFragment {
+  let sanitizer = sanitizerInstances.get(domWindow);
+  if (!sanitizer) {
+    sanitizer = createRichTextSanitizer(domWindow);
+    sanitizerInstances.set(domWindow, sanitizer);
+  }
+  return sanitizer.sanitize(dirtyHtml, {
+    ALLOWED_TAGS: [...RICH_TEXT_SANITIZER_CONFIG.allowedTags],
+    ALLOWED_ATTR: [...new Set(Object.values(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).flat())],
+    ALLOWED_URI_REGEXP: allowedUriRegexp,
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+    CUSTOM_ELEMENT_HANDLING: {
+      tagNameCheck: null,
+      attributeNameCheck: null,
+      allowCustomizedBuiltInElements: false
+    },
+    FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed', 'svg', 'math'],
+    FORBID_ATTR: ['style'],
+    RETURN_TRUSTED_TYPE: false,
+    RETURN_DOM_FRAGMENT: true
+  }) as DocumentFragment;
+}
+/** 受控富文本唯一封装入口，不接受调用方传入净化器或配置。 */
 export function renderSanitizedRichFragment(
   container: HTMLElement,
-  untrustedRichHtml: string,
-  sanitizer: AllowlistHtmlSanitizer
+  untrustedRichHtml: string
 ): void {
-  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
-    throw new Error('未登记的净化配置');
+  const domWindow = container.ownerDocument.defaultView;
+  if (!domWindow) throw new Error('富文本容器缺少受支持的 DOM Window');
+  const cleanFragment = sanitizeRichHtml(untrustedRichHtml, domWindow);
+  container.replaceChildren(cleanFragment.cloneNode(true));
+}
+
+// 消费项目须在锁定 DOMPurify 依赖的浏览器/DOM 测试中实际调用此回归样本。
+export function assertRichTextSanitizerRegression(domWindow: DomWindow): void {
+  const head = domWindow.document.head;
+  const page = new URL(domWindow.location.href);
+  if (
+    !head ||
+    (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+    page.origin === 'null'
+  ) {
+    throw new Error('回归样本需要带 head 和 HTTP(S) 地址的 DOM 环境');
   }
-  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
-  // template 再解析只适用于普通流内容上下文：挂载点若是 title/textarea/svg/math 等
-  // 异类上下文，不得复用这份结果，须按最终上下文重新净化并复测（mXSS 面）。
-  // 净化器能直接返回 DOM 节点或 TrustedHTML 时优先用它，免去字符串再解析。
-  const template = document.createElement('template');
-  template.innerHTML = cleanHtml;
-  container.replaceChildren(template.content.cloneNode(true));
+  const dirty =
+    '<img src=x onerror=alert(1)><a href="javascript:alert(1)">恶意脚本</a>' +
+    '<a href="https://trusted.example@evil.example/x">userinfo</a>' +
+    '<a href="//evil.example/x">protocol-relative</a><a href="\\evil.example/x">backslash</a>' +
+    '<a href="http://127.0.0.1/">loopback</a><a href="/docs">站内</a>' +
+    '<a href="mailto:help@example.test">邮件</a><strong>保留</strong>';
+  const base = head.querySelector('base') ?? domWindow.document.createElement('base');
+  const insertedBase = !base.isConnected;
+  const previousBaseHref = base.getAttribute('href');
+  if (insertedBase) head.prepend(base);
+  base.setAttribute('href', 'https://evil.example/');
+  try {
+    const clean = sanitizeRichHtml(dirty, domWindow);
+    const hrefs = [...clean.querySelectorAll('a[href]')].map(
+      (link) => link.getAttribute('href') ?? ''
+    );
+    const expectedLocalHref = new URL('/docs', `${domWindow.location.origin}/`).href;
+    if (
+      clean.querySelector('img, [onerror]') ||
+      hrefs.length !== 2 ||
+      hrefs.some(
+        (href) =>
+          /^javascript:/i.test(href) ||
+          href.includes('trusted.example@evil.example') ||
+          href.startsWith('//') ||
+          href.startsWith(String.fromCharCode(92)) ||
+          /^http:\/\/127\.0\.0\.1(?:\/|$)/i.test(href)
+      ) ||
+      !hrefs.includes(expectedLocalHref) ||
+      !hrefs.some((href) => /^mailto:/i.test(href)) ||
+      !clean.querySelector('strong')?.textContent?.includes('保留')
+    ) {
+      throw new Error('富文本净化回归失败');
+    }
+  } finally {
+    if (insertedBase) base.remove();
+    else if (previousBaseHref === null) base.removeAttribute('href');
+    else base.setAttribute('href', previousBaseHref);
+  }
 }
 ```
 
@@ -991,23 +1140,25 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 - 仅当业务明确需要保留有限富文本排版（如受控帮助中心正文、公告编辑器输出）时，允许通过集中封装、经安全评审的 DOM 级白名单净化器渲染受控 HTML，并须同步收敛允许标签、属性与安全协议。
 - 完全由仓库内受审源代码在构建期静态生成、且不包含任何运行期外部输入插值的静态只读片段（如内置静态图标模板），经评审确认无外部数据流入后可按静态资源管理。
 
-- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
-- **人工评审边界（`manual`）**：净化器配置对不对、动态拼接的链接协议、赋值形态 `location.href = 'javascript:...'` 查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。`javascript:` 字面量 `href`、Vue script 段注入点与 Svelte `{@html}` 已由选择器/`svelte/no-at-html-tags` 切片拦截，eval 族由 `no-eval`/`no-implied-eval`/`no-new-func` 拦截（测试块关掉）。
+- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，JSX 和 Vue、Svelte 模板中的字面量 `javascript:` href 由模板 AST 选择器查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
+- **人工评审边界（`manual`）**：Angular 模板和 `bypassSecurityTrust*` 调用须人工核对。净化器配置、动态拼接的链接协议、赋值形态 `location.href = 'javascript:...'` 查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。`javascript:` 字面量 `href`、Vue script 段注入点与 Svelte `{@html}` 已由选择器/`svelte/no-at-html-tags` 切片拦截，eval 族由 `no-eval`/`no-implied-eval`/`no-new-func` 拦截（测试块关掉）。
 - **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。
 
 #### 依据与边界
 
 - INDUSTRY · OWASP · Cross Site Scripting Prevention（2026-12-27）。OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。 仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。
+- TOOL · DOMPurify — official README（2026-12-29）。DOMPurify 官方 README 的浏览器用法、配置项与 hook 说明用于实现集中绑定的 DOM 级净化封装，并将允许标签、属性与 URI 正则显式映射到实际 API。 DOMPurify 的 API 与默认策略随锁定版本变化；项目必须将其作为直接精确版本依赖并在升级后重跑回归样本，不能把示例当作仓库已安装的运行依赖。
 - OFFICIAL · MDN Web Docs — Element.innerHTML (Security considerations)（2026-12-27）。MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。 MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。
 - INDUSTRY · OWASP — Cross Site Scripting (XSS) Defense Reference（2026-12-27）。OWASP XSS 概览页用于说明 XSS 的攻击类别、常见注入上下文和防护入口，并引导读者使用专门的防护指南。 概览页不作为 Output Encoding、HTML Sanitization 或 Safe Sinks 具体章节的依据；这些要求以 owasp-html-sanitization 登记的防护指南为准。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。凌霄版将“默认纯文本输出、禁止未净化直写 innerHTML / dangerouslySetInnerHTML / v-html / {@html}、显式校验动态链接协议白名单”确立为强制前端安全红线。 仅靠通用静态 lint 无法追踪所有跨模块变量拼接与自定义富文本净化配置，必须结合安全评审与针对性测试落地。
 
 #### 人工评审要点
 
-- 检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点
+- 检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml/Url/ResourceUrl/Script/Style 调用点；Angular 模板与信任绕过调用须人工评审
 - 核查用户输入、URL 参数、接口返回文本、错误消息与本地缓存是否默认经由 textContent 或框架默认转义插值输出，未通过拼接 HTML 字符串渲染普通文本
 - 核查所有动态绑定至 <a href>、<img src> 等属性的外部地址是否通过 URL 解析执行显式协议白名单校验（如仅放行 https: / http: 或受控站内路径）
 - 核查确需渲染富文本的豁免模块是否统一经过持续维护的 DOM 级白名单净化器，未手写正则黑名单替换过滤 HTML
+- 消费项目须锁定 DOMPurify 与 SSR DOM 依赖，并在浏览器/真实 DOM 测试中执行正文的 sanitizer 回归样本；覆盖事件属性、javascript:、userinfo、协议相对地址、反斜杠、回环 HTTP 地址、站内路径与 mailto:，确认危险链接剔除且允许链接/标签保留
 
 ---
 
@@ -1137,7 +1288,7 @@ export async function callThirdPartyDirectlyFromBrowser(payload: Record<string, 
 - 私有密钥禁止进入客户端包体**不设业务豁免**；若发现任何真实凭据曾误入前端仓库、构建产物或公开文档，必须立即移除并执行密钥轮换。
 - 第三方服务明确设计为公开嵌入浏览器的前端发布标识（如受来源域名白名单和服务端独立验签保护的公开站点标识）不属于私有密钥，但仍须在配置注释中显式标注其公开属性与权限边界。
 
-- **静态检查切片（`static`，`partial`）**：公开前缀 env 名带 `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN` 由选择器拦截，正反例夹具在 `fixtures/lint/`。
+- **静态检查切片（`static`，`partial`）**：选择器对公开前缀环境变量名做不区分大小写的子串匹配，拦截 `SECRET`、`PRIVATE`、`PASSWORD`、`PASSWD`、`TOKEN`、`API_KEY`、`ACCESS_KEY`、`CREDENTIAL` 和 `JWT`，也匹配 `APIKEY` 和 `ACCESSKEY`。正反例见 `fixtures/lint/`。
 - **人工评审边界（`manual`）**：硬编码密钥本体（名字不带敏感词就漏）查不到，本仓也未内置针对任意业务仓库的秘密扫描器。站内 API 前缀校验须复测绕过样本：`/\host`、`//host`、含 tab/换行的前缀、`/api/../admin`、带查询串或 fragment 的前缀均应被拒绝。
 - **落地验收建议**：在业务仓库中应将本地及 CI 秘密扫描（如 Gitleaks 等）与构建产物关键词排查（核查 `dist/` 中无私有配置键名或敏感值）纳入交付前检查，并结合 `FE-SSR-001`、`FE-SSR-002` 核查服务端向客户端序列化传参边界。
 

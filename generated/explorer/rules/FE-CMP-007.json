@@ -87,7 +87,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
       "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410, §15.5.10 409 Conflict (#section-15.5.10), §15.5.13 412 Precondition Failed (#section-15.5.13)",
       "appliesToVersion": "RFC 9110 (June 2022)",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-30",
       "basis": "RFC 9110 §15.5.10 的 409 表示请求与目标资源当前状态冲突，§15.5.13 的 412 表示 If-Match 等前置条件不成立，两者都说明客户端所依据的版本已经过期。",
       "boundary": "状态码不携带合并策略；冲突响应里是否带服务端当前值与新版本号，由接口契约约定。"
     },

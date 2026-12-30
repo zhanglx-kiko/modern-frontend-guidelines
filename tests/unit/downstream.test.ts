@@ -69,7 +69,10 @@ it('keeps React controlled-input checks out of Vue TSX and preserves shared and 
     const shared = 'export const photo = <img src="a" />; export const n = 1 as unknown as string;';
     const valid =
       'declare const save: () => void; export const fields = <><input value="a" onChange={save} /><input value="b" readOnly /></>;';
+    const stub = 'export const reset = <input onReset={() => {}} />;';
     const files = {
+      'stub.tsx': stub,
+      'stub.test.tsx': stub,
       'field.tsx': field,
       'field.spec.tsx': field,
       'shared.tsx': shared,
@@ -121,6 +124,8 @@ it('keeps React controlled-input checks out of Vue TSX and preserves shared and 
       );
       const controlled = framework === 'react' ? [[2, 'FE-REACT-005']] : [];
       expect(diagnostics, framework).toEqual({
+        'stub.tsx': [[2, 'FE-AGT-003']],
+        'stub.test.tsx': [],
         'field.tsx': controlled,
         'field.spec.tsx': controlled,
         'shared.tsx': [

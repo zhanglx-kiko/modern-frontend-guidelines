@@ -2727,9 +2727,10 @@
       "domainNameZh": "网络与契约",
       "status": "active",
       "verificationMethods": [
+        "unit",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "离线队列",
         "断网重连",
@@ -2925,9 +2926,10 @@
       "domainNameZh": "无障碍可访问性",
       "status": "active",
       "verificationMethods": [
+        "browser",
         "manual"
       ],
-      "coverage": "manual-only",
+      "coverage": "partial",
       "keywordsZh": [
         "下拉框",
         "菜单按钮",

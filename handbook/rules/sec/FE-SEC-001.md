@@ -31,6 +31,9 @@ sources:
   - key: owasp-html-sanitization
     basis: 'OWASP Cross Site Scripting Prevention Cheat Sheet 的 Output Encoding、HTML Sanitization 与 Safe Sinks 章节分别规定按输出上下文编码、对确需富文本执行净化以及优先使用安全接收点。'
     boundary: '仅允许明确定义的富文本子集，普通文本使用文本节点；OWASP 指南不替代框架专用 API 的额外评审。'
+  - key: dompurify-readme
+    basis: 'DOMPurify 官方 README 的浏览器用法、配置项与 hook 说明用于实现集中绑定的 DOM 级净化封装，并将允许标签、属性与 URI 正则显式映射到实际 API。'
+    boundary: 'DOMPurify 的 API 与默认策略随锁定版本变化；项目必须将其作为直接精确版本依赖并在升级后重跑回归样本，不能把示例当作仓库已安装的运行依赖。'
   - key: mdn-element-innerhtml
     basis: 'MDN Element.innerHTML 安全说明指出：向 innerHTML 写入不可信字符串存在跨站脚本（XSS）安全风险，插入纯文本时应优先使用 textContent 或受控 DOM 节点构造 API。'
     boundary: 'MDN 文档描述浏览器 DOM API 行为与安全注意事项，不涵盖各组件框架专用 HTML 注入点（dangerouslySetInnerHTML、v-html、{@html}）的团队审批与净化治理规范。'
@@ -45,7 +48,7 @@ verification:
     - static
     - manual
   coverage: partial
-  coverageSummary: '绊线式选择器查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、javascript: 字面量 href，Vue 模板由 vue/no-v-html、Svelte 模板由 svelte/no-at-html-tags 查，Vue script 段同开选择器切片；no-eval/no-implied-eval/no-new-func 查 eval 族（测试块 off，正文示例运行器属受控设施；no-script-url 与 href 选择器双报故不启用）。净化后真要用须带理由 eslint-disable 登记；净化器配置、动态拼接协议与赋值形态 location.href= 查不到，仍靠安全评审与测试。'
+  coverageSummary: '选择器检查 innerHTML/outerHTML 赋值、insertAdjacentHTML、document.write、dangerouslySetInnerHTML 与 JSX 字面量 javascript: href；Vue 模板由 vue/no-v-html 与 vue/no-restricted-syntax 查，Svelte 模板由 svelte/no-at-html-tags 与 no-restricted-syntax 查，Vue script 段同开选择器切片；no-eval/no-implied-eval/no-new-func 查 eval 族（测试块 off，正文示例运行器属受控设施；no-script-url 与 href 选择器双报故不启用）。Angular bypassSecurityTrust* 调用须人工评审；净化后真要用须带理由 eslint-disable 登记。净化器配置、动态拼接协议与赋值形态 location.href= 查不到；消费项目须锁定 DOMPurify 与 SSR DOM 依赖，在浏览器/真实 DOM 测试中执行正文回归样本。本仓不安装 DOMPurify，也不声称已运行该样例。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
@@ -67,6 +70,16 @@ verification:
       ruleKey: vue/no-v-html
       configRef: eslint.config.mjs
       optionsSummary: "'error'（覆盖 fixtures/lint/**/*.vue 与 examples/vue-nuxt/**/*.vue）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - vue-sfc
+      targetPaths:
+        - examples/vue-nuxt/app/app.vue
+    - tool: eslint-plugin-vue
+      ruleKey: vue/no-restricted-syntax
+      configRef: eslint.config.mjs
+      optionsSummary: "'error'（Vue 模板字面量 javascript: href 选择器）"
       severity: error
       requireTypeInfo: false
       targetScopes:
@@ -131,6 +144,16 @@ verification:
         - svelte-sfc
       targetPaths:
         - examples/svelte-kit/src/routes/+page.svelte
+    - tool: eslint-plugin-svelte
+      ruleKey: no-restricted-syntax
+      configRef: examples/svelte-kit/eslint.config.mjs
+      optionsSummary: "'error'（Svelte 模板字面量 javascript: href 选择器）"
+      severity: error
+      requireTypeInfo: false
+      targetScopes:
+        - svelte-sfc
+      targetPaths:
+        - examples/svelte-kit/src/routes/+page.svelte
   fixtures:
     - fixtures/lint/compliant/fe-sec-001-text-content.ts
     - fixtures/lint/violations/fe-sec-001-sinks.tsx
@@ -140,6 +163,8 @@ verification:
     - fixtures/lint/violations/fe-sec-001-javascript-href.tsx
     - fixtures/lint/compliant/fe-sec-001-vue-script-sink.vue
     - fixtures/lint/violations/fe-sec-001-vue-script-sink.vue
+    - fixtures/lint/compliant/fe-sec-001-no-javascript-href.vue
+    - fixtures/lint/violations/fe-sec-001-javascript-href.vue
     - fixtures/lint/compliant/fe-sec-001-no-eval.ts
     - fixtures/lint/violations/fe-sec-001-no-eval.ts
     - fixtures/lint/compliant/fe-sec-001-no-implied-eval.ts
@@ -148,13 +173,16 @@ verification:
     - fixtures/lint/violations/fe-sec-001-no-new-func.ts
     - fixtures/lint/compliant/fe-sec-001-no-at-html.svelte
     - fixtures/lint/violations/fe-sec-001-no-at-html.svelte
+    - fixtures/lint/compliant/fe-sec-001-no-javascript-href.svelte
+    - fixtures/lint/violations/fe-sec-001-javascript-href.svelte
   tests:
     - scripts/verify-fixtures.mjs
   manualReviewPoints:
-    - '检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml 调用点'
+    - '检索并逐处核查源码中所有 innerHTML、outerHTML、insertAdjacentHTML、document.write、dangerouslySetInnerHTML、v-html、{@html} 与 bypassSecurityTrustHtml/Url/ResourceUrl/Script/Style 调用点；Angular 模板与信任绕过调用须人工评审'
     - '核查用户输入、URL 参数、接口返回文本、错误消息与本地缓存是否默认经由 textContent 或框架默认转义插值输出，未通过拼接 HTML 字符串渲染普通文本'
     - '核查所有动态绑定至 <a href>、<img src> 等属性的外部地址是否通过 URL 解析执行显式协议白名单校验（如仅放行 https: / http: 或受控站内路径）'
     - '核查确需渲染富文本的豁免模块是否统一经过持续维护的 DOM 级白名单净化器，未手写正则黑名单替换过滤 HTML'
+    - '消费项目须锁定 DOMPurify 与 SSR DOM 依赖，并在浏览器/真实 DOM 测试中执行正文的 sanitizer 回归样本；覆盖事件属性、javascript:、userinfo、协议相对地址、反斜杠、回环 HTTP 地址、站内路径与 mailto:，确认危险链接剔除且允许链接/标签保留'
 exceptions:
   allowed: true
   summary: '仅当业务明确要求呈现受控富文本内容，或渲染构建期完全由受审静态源码生成且无运行期外部插值的受控片段时，才允许经白名单净化或可信通道使用 HTML 注入点。'
@@ -357,38 +385,187 @@ export interface AllowlistSanitizerConfig {
  * 净化配置与封装一起登记评审：改配置须走安全评审，并复测非白名单标签、
  * 内联事件属性与危险协议的拒绝样本。只暴露 sanitize(string) 而配置不可见不算合规。
  */
-export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
-  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
-  allowedAttributes: { a: ['href', 'title'] },
+export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = Object.freeze({
+  allowedTags: Object.freeze([
+    'p',
+    'strong',
+    'em',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'code',
+    'pre',
+    'blockquote'
+  ]),
+  allowedAttributes: Object.freeze({ a: Object.freeze(['href', 'title']) }),
   // 富文本内链接可含 mailto:；评论主页链接走 normalizeSafeExternalUrl，不放行 mailto:
-  allowedProtocols: ['https:', 'http:', 'mailto:']
-};
+  allowedProtocols: Object.freeze(['https:', 'http:', 'mailto:'])
+});
 
-export interface AllowlistHtmlSanitizer {
-  readonly config: AllowlistSanitizerConfig;
-  sanitize(dirtyHtml: string): string;
+// 浏览器与 SSR 共用封装示例；消费项目须锁定并审计 DOMPurify 直接依赖及服务端 DOM 实现。
+// 每个 DOM Window 使用独立实例，不修改库导出的共享单例；业务调用方不能注入替代实现。
+// 升级依赖后，消费项目须在真实 DOM 环境运行下方回归样本。
+import createDOMPurify from 'dompurify';
+
+type RichTextSanitizer = ReturnType<typeof createDOMPurify>;
+type DomWindow = Window & typeof globalThis;
+const sanitizerInstances = new WeakMap<DomWindow, RichTextSanitizer>();
+const allowedAttributesByTag = new Map(
+  Object.entries(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).map(([tagName, attributes]) => [
+    tagName.toLowerCase(),
+    new Set(attributes.map((attribute) => attribute.toLowerCase()))
+  ])
+);
+const allowedProtocolPattern = RICH_TEXT_SANITIZER_CONFIG.allowedProtocols
+  .map((protocol) => protocol.replace(/:$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+const allowedUriRegexp = new RegExp(
+  `^(?:(?:${allowedProtocolPattern}):[^\\s]*|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|[/\\\\]{2}))[^\\s]*)$`,
+  'i'
+);
+
+function normalizeSafeRichHref(raw: string, domWindow: DomWindow): string | null {
+  const value = raw.trim();
+  if (!value || /[\u0000-\u001F\u007F\\]/.test(value)) return null;
+  if (/^mailto:/i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'mailto:' ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) {
+    return normalizeSafeExternalUrl(value);
+  }
+  if (value.startsWith('//')) return null;
+  try {
+    const page = new URL(domWindow.location.href);
+    if (
+      page.origin === 'null' ||
+      (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+      page.username ||
+      page.password
+    ) {
+      return null;
+    }
+    const parsed = new URL(value, page);
+    return parsed.origin === page.origin && !parsed.username && !parsed.password
+      ? parsed.href
+      : null;
+  } catch {
+    return null;
+  }
 }
 
-/**
- * 受控富文本唯一封装入口：注入的净化器须由集中模块按 RICH_TEXT_SANITIZER_CONFIG
- * 用经审计的 DOM 级净化库构造；配置不是登记值时拒绝渲染，
- * 避免调用方随手换一套更宽松的配置绕过评审。
- */
+function createRichTextSanitizer(domWindow: DomWindow): RichTextSanitizer {
+  const sanitizer = createDOMPurify(domWindow);
+  if (!sanitizer.isSupported) throw new Error('当前 DOM 环境不支持富文本净化');
+  sanitizer.addHook('uponSanitizeAttribute', (node, data) => {
+    const allowedAttributes = allowedAttributesByTag.get(node.nodeName.toLowerCase());
+    if (!allowedAttributes?.has(data.attrName.toLowerCase())) {
+      data.keepAttr = false;
+      return;
+    }
+    if (
+      node.nodeName.toLowerCase() === 'a' &&
+      data.attrName.toLowerCase() === 'href' &&
+      normalizeSafeRichHref(data.attrValue, domWindow) === null
+    ) {
+      data.keepAttr = false;
+      return;
+    }
+    if (node.nodeName.toLowerCase() === 'a' && data.attrName.toLowerCase() === 'href') {
+      data.attrValue = normalizeSafeRichHref(data.attrValue, domWindow) ?? '';
+    }
+  });
+  return sanitizer;
+}
+
+function sanitizeRichHtml(dirtyHtml: string, domWindow: DomWindow): DocumentFragment {
+  let sanitizer = sanitizerInstances.get(domWindow);
+  if (!sanitizer) {
+    sanitizer = createRichTextSanitizer(domWindow);
+    sanitizerInstances.set(domWindow, sanitizer);
+  }
+  return sanitizer.sanitize(dirtyHtml, {
+    ALLOWED_TAGS: [...RICH_TEXT_SANITIZER_CONFIG.allowedTags],
+    ALLOWED_ATTR: [...new Set(Object.values(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).flat())],
+    ALLOWED_URI_REGEXP: allowedUriRegexp,
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+    CUSTOM_ELEMENT_HANDLING: {
+      tagNameCheck: null,
+      attributeNameCheck: null,
+      allowCustomizedBuiltInElements: false
+    },
+    FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed', 'svg', 'math'],
+    FORBID_ATTR: ['style'],
+    RETURN_TRUSTED_TYPE: false,
+    RETURN_DOM_FRAGMENT: true
+  }) as DocumentFragment;
+}
+/** 受控富文本唯一封装入口，不接受调用方传入净化器或配置。 */
 export function renderSanitizedRichFragment(
   container: HTMLElement,
-  untrustedRichHtml: string,
-  sanitizer: AllowlistHtmlSanitizer
+  untrustedRichHtml: string
 ): void {
-  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
-    throw new Error('未登记的净化配置');
+  const domWindow = container.ownerDocument.defaultView;
+  if (!domWindow) throw new Error('富文本容器缺少受支持的 DOM Window');
+  const cleanFragment = sanitizeRichHtml(untrustedRichHtml, domWindow);
+  container.replaceChildren(cleanFragment.cloneNode(true));
+}
+
+// 消费项目须在锁定 DOMPurify 依赖的浏览器/DOM 测试中实际调用此回归样本。
+export function assertRichTextSanitizerRegression(domWindow: DomWindow): void {
+  const head = domWindow.document.head;
+  const page = new URL(domWindow.location.href);
+  if (
+    !head ||
+    (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+    page.origin === 'null'
+  ) {
+    throw new Error('回归样本需要带 head 和 HTTP(S) 地址的 DOM 环境');
   }
-  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
-  // template 再解析只适用于普通流内容上下文：挂载点若是 title/textarea/svg/math 等
-  // 异类上下文，不得复用这份结果，须按最终上下文重新净化并复测（mXSS 面）。
-  // 净化器能直接返回 DOM 节点或 TrustedHTML 时优先用它，免去字符串再解析。
-  const template = document.createElement('template');
-  template.innerHTML = cleanHtml;
-  container.replaceChildren(template.content.cloneNode(true));
+  const dirty =
+    '<img src=x onerror=alert(1)><a href="javascript:alert(1)">恶意脚本</a>' +
+    '<a href="https://trusted.example@evil.example/x">userinfo</a>' +
+    '<a href="//evil.example/x">protocol-relative</a><a href="\\evil.example/x">backslash</a>' +
+    '<a href="http://127.0.0.1/">loopback</a><a href="/docs">站内</a>' +
+    '<a href="mailto:help@example.test">邮件</a><strong>保留</strong>';
+  const base = head.querySelector('base') ?? domWindow.document.createElement('base');
+  const insertedBase = !base.isConnected;
+  const previousBaseHref = base.getAttribute('href');
+  if (insertedBase) head.prepend(base);
+  base.setAttribute('href', 'https://evil.example/');
+  try {
+    const clean = sanitizeRichHtml(dirty, domWindow);
+    const hrefs = [...clean.querySelectorAll('a[href]')].map(
+      (link) => link.getAttribute('href') ?? ''
+    );
+    const expectedLocalHref = new URL('/docs', `${domWindow.location.origin}/`).href;
+    if (
+      clean.querySelector('img, [onerror]') ||
+      hrefs.length !== 2 ||
+      hrefs.some(
+        (href) =>
+          /^javascript:/i.test(href) ||
+          href.includes('trusted.example@evil.example') ||
+          href.startsWith('//') ||
+          href.startsWith(String.fromCharCode(92)) ||
+          /^http:\/\/127\.0\.0\.1(?:\/|$)/i.test(href)
+      ) ||
+      !hrefs.includes(expectedLocalHref) ||
+      !hrefs.some((href) => /^mailto:/i.test(href)) ||
+      !clean.querySelector('strong')?.textContent?.includes('保留')
+    ) {
+      throw new Error('富文本净化回归失败');
+    }
+  } finally {
+    if (insertedBase) base.remove();
+    else if (previousBaseHref === null) base.removeAttribute('href');
+    else base.setAttribute('href', previousBaseHref);
+  }
 }
 ```
 
@@ -425,6 +602,6 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ## 检查方式与覆盖边界
 
-- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
-- **人工评审边界（`manual`）**：净化器配置对不对、动态拼接的链接协议、赋值形态 `location.href = 'javascript:...'` 查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。`javascript:` 字面量 `href`、Vue script 段注入点与 Svelte `{@html}` 已由选择器/`svelte/no-at-html-tags` 切片拦截，eval 族由 `no-eval`/`no-implied-eval`/`no-new-func` 拦截（测试块关掉）。
+- **静态检查切片（`static`，`partial`）**：危险注入点是绊线式拦截——`innerHTML`/`outerHTML` 赋值、`insertAdjacentHTML`、`document.write`、`dangerouslySetInnerHTML` 由选择器查，Vue 模板 `v-html` 由 `vue/no-v-html` 查，JSX 和 Vue、Svelte 模板中的字面量 `javascript:` href 由模板 AST 选择器查，正反例夹具在 `fixtures/lint/`。净化后真要用，带理由 `eslint-disable` 登记豁免，正好对上本条“每处豁免登记”的要求。
+- **人工评审边界（`manual`）**：Angular 模板和 `bypassSecurityTrust*` 调用须人工核对。净化器配置、动态拼接的链接协议、赋值形态 `location.href = 'javascript:...'` 查不到，仍应结合安全评审以及针对净化封装和协议白名单的单元测试落实防线。`javascript:` 字面量 `href`、Vue script 段注入点与 Svelte `{@html}` 已由选择器/`svelte/no-at-html-tags` 切片拦截，eval 族由 `no-eval`/`no-implied-eval`/`no-new-func` 拦截（测试块关掉）。
 - **纵深边界说明**：客户端纯文本输出与净化策略不能替代服务端安全编码、权限校验与 HTTP 安全头（如 CSP）治理。

@@ -18,9 +18,9 @@
       "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission",
       "section": "4.10.22.2 Implicit submission (#implicit-submission, default button & form owner)",
       "appliesToVersion": "HTML Living Standard",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-29",
       "verificationStatus": "verified",
-      "adoptionNotes": "采用标准关于默认提交按钮（树序中第一个归属该表单的 submit button）与隐式提交条件的精确定义：依赖用户代理支持、默认按钮非 disabled 且具备激活行为，无默认按钮时仅在单文本框隐式提交表单且触发源为该字段时生效。"
+      "adoptionNotes": "采用标准关于默认提交按钮（树序中第一个归属该表单的 submit button）与隐式提交条件的精确定义：依赖用户代理支持、默认按钮非 disabled 且具备激活行为；无默认按钮时，阻止隐式提交的字段超过一个则不提交，否则从表单自身提交。"
     },
     {
       "key": "w3c-css-cascade-5",
@@ -47,13 +47,13 @@
     {
       "key": "ecma-262-standard",
       "type": "STANDARD",
-      "name": "Ecma International — ECMA-262 17th edition (14.15 The try Statement)",
-      "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-statements-and-declarations.html#sec-try-statement",
-      "section": "14.15 The try Statement & 14.15.3 Runtime Semantics: Evaluation (#sec-try-statement)",
+      "name": "Ecma International — ECMA-262 17th edition (try statement and JSON serialization)",
+      "url": "https://tc39.es/ecma262/2026/",
+      "section": "14.15 The try Statement & 14.15.3 Runtime Semantics: Evaluation (#sec-try-statement) / 25.5.4.2 SerializeJSONProperty (#sec-serializejsonproperty)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-30",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对 14.15.3 求值步骤：仅当 finally 块本身以非正常完成记录（return/throw/break/continue 逃出 finally）结束时，才会覆盖 try/catch 挂起的完成记录；在 finally 内部被局部循环或内部 try/catch 消化的跳转不会产生逃出 finally 的非正常完成，且该写法在语法上合法。"
+      "adoptionNotes": "核对 14.15.3 求值步骤：仅当 finally 块本身以非正常完成记录（return/throw/break/continue 逃出 finally）结束时，才会覆盖 try/catch 挂起的完成记录；在 finally 内部被局部循环或内部 try/catch 消化的跳转不会产生逃出 finally 的非正常完成，且该写法在语法上合法。核对 25.5.4.2：JSON 序列化会调用对象的可调用 toJSON 方法，因此序列化期间可能执行同步副作用；写请求应在序列化后、调用传输层前再次检查外部取消信号。"
     },
     {
       "key": "ecma-equality-operators",
@@ -84,7 +84,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
       "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410, §15.5.10 409 Conflict (#section-15.5.10), §15.5.13 412 Precondition Failed (#section-15.5.13)",
       "appliesToVersion": "RFC 9110 (June 2022)",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-30",
       "verificationStatus": "verified",
       "adoptionNotes": "201 表示已创建资源。非幂等请求不可在无依据时自动重试。422 说明指令无法处理，不能单独证明无写入。订单的具体拒绝回执与结果核实策略属于示例契约和工程决策。 受理不等于完成，认证挑战和权限拒绝需分开处理，404 不能单独判定永久删除。 Content-Type 缺失时 HTTP 允许接收方将其视为二进制或检查数据。具体端点可以约定拒绝。 409 表示请求与目标资源当前状态冲突、用户可能解决后重提，响应宜带足以识别冲突来源的信息；412 表示请求头前置条件（如 If-Match）求值不成立、方法未被执行。两者都说明客户端依据的版本已过期，须转冲突呈现，不得自动覆盖重试。"
     },
@@ -1503,9 +1503,20 @@
       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
       "section": "Combobox Keyboard Interaction / Listbox Popup Keyboard Interaction",
       "appliesToVersion": "WAI-ARIA APG (Living Guide)",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-30",
       "verificationStatus": "verified",
-      "adoptionNotes": "核对可编辑组合框、列表弹出层与输入编辑按键，区分列表和对话框弹层的焦点策略。"
+      "adoptionNotes": "列表弹层用 aria-activedescendant 指示活动项，DOM 焦点留在输入框。选项重排后跟随稳定 ID 是示例的实现选择。"
+    },
+    {
+      "key": "mdn-mutation-observer-observe",
+      "type": "OFFICIAL",
+      "name": "MDN — MutationObserver: observe() method",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver/observe",
+      "section": "Parameters / options / childList and subtree",
+      "appliesToVersion": "Web API (DOM Living Standard)",
+      "verifiedAt": "2026-12-30",
+      "verificationStatus": "verified",
+      "adoptionNotes": "示例只观察候选列表直接子节点的增删。候选 ID 稳定、选中状态随活动项更新是该示例约定。"
     },
     {
       "key": "w3c-aria-apg-tabs",
@@ -2023,6 +2034,17 @@
       "verifiedAt": "2026-12-29",
       "verificationStatus": "verified",
       "adoptionNotes": "采用 Node 官方对 corepack enable 代理 pnpm/yarn、npm shim 默认不启用的说明，支撑 FE-ENG-001 中 npm 不靠 Corepack 锁版本的口径。登记 URL https://nodejs.org/api/corepack.html 现跳转到 github.com/nodejs/corepack 仓库（2026-12-27 fetch 确认）；Corepack 只随 Node 分发到 25 之前（14.19.0 至 <25.0.0），Node 25 起不再自带，须手动安装（如 npm install -g corepack）后才能 corepack enable。"
+    },
+    {
+      "key": "dompurify-readme",
+      "type": "TOOL",
+      "name": "DOMPurify — official README",
+      "url": "https://github.com/cure53/DOMPurify",
+      "section": "Running DOMPurify in a browser / Configuration / Hooks",
+      "appliesToVersion": "DOMPurify 官方 README（滚动文档，2026-12-29 核验）",
+      "verifiedAt": "2026-12-29",
+      "verificationStatus": "verified",
+      "adoptionNotes": "采用官方 README 的浏览器实例、ALLOWED_TAGS、ALLOWED_ATTR、ALLOWED_URI_REGEXP 与 hook 配置说明。示例不替项目声明依赖，使用方须锁定精确版本、审计变更并重跑净化回归样本。"
     },
     {
       "key": "mdn-history-scroll-restoration",

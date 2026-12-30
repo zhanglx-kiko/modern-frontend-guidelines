@@ -19,15 +19,17 @@
 
 ## 2. 隔离依赖子项目矩阵
 
-为避免真实 peerDependencies 冲突（特别是 VitePress 1.6 依赖 Vite 5 vs 根仓与 SvelteKit 3 使用 Vite 8，以及 Next.js / Nuxt / Angular CLI 的各自构建运行时），以下五个子项目各自维护独立 `package.json` 与 `package-lock.json`：
+文档站使用 Vite 6，根仓与 SvelteKit 3 使用 Vite 8。为隔离这些版本和各框架 CLI 的依赖约束，以下五个子项目分别维护自己的 `package.json` 与 `package-lock.json`。
 
 | 子项目目录             | 核心框架 / 工具锁定版本                                                                                           | TypeScript | 独立验证命令                                                             | 根仓统一编排入口                            |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------ | ------------------------------------------- |
-| `site/`                | VitePress `1.6.4`（内含 Vite 5）                                                                                  | —          | `npm --prefix site run build`                                            | `npm run docs:build && npm run verify:docs` |
+| `site/`                | VitePress `1.6.4`（覆盖锁定 Vite `6.4.6`）                                                                        | —          | `npm --prefix site run build`                                            | `npm run docs:build && npm run verify:docs` |
 | `examples/react-next/` | React `19.3.1` + Next.js `16.5.2`                                                                                 | `6.0.3`    | `typecheck` / `test` / `build` / `start`（静态 lint 由根仓 ESLint 覆盖） | `npm run verify:examples`                   |
 | `examples/vue-nuxt/`   | Vue `3.5.47` + Nuxt `4.7.1` + `vue-tsc 3.4.2`                                                                     | `6.0.3`    | `typecheck` / `test` / `build` / `start`（静态 lint 由根仓 ESLint 覆盖） | `npm run verify:examples`                   |
 | `examples/angular/`    | Angular `22.3.3` + CLI `22.3.1` + `angular-eslint 22.8.0` + RxJS `7.8.2`                                          | `6.0.3`    | `lint` / `typecheck` / `test` / `build` / `start`（构建后静态预览）      | `npm run verify:examples`                   |
 | `examples/svelte-kit/` | Svelte `5.61.1` + SvelteKit `3.5.2` + `adapter-node 6.0.7` + `svelte-check 4.8.1` + `eslint-plugin-svelte 3.24.1` | `6.0.3`    | `check` / `lint` / `test` / `build` / `start`                            | `npm run verify:examples`                   |
+
+文档站通过 `site/package.json` 的 `overrides` 将 VitePress 1.6.4 依赖的 Vite 固定为 `6.4.6`，以修复 Vite 5 和 esbuild 0.21 的已知依赖告警。VitePress 上游声明的范围为 `^5.4.14`，本仓采用的版本超出该范围。`@vitejs/plugin-vue@5.2.4` 支持 Vite 6。升级 VitePress 时应优先恢复上游支持的依赖组合，重新执行 `npm --prefix site ci`、`npm run docs:build` 与 `npm run verify:docs`，复查双语搜索、规则锚点及移动端导航。
 
 ## 3. 编译目标与浏览器实测边界
 

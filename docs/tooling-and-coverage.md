@@ -10,7 +10,7 @@
 
 - **Node.js 主验证版本**：`24.24.0` LTS（`package.json` 声明 `engines.node: "^24.15.0"`，满足 Stylelint 18.2、Vitest 5.1 与 Nuxt 4.7 的共同交集，不包含不受支持的 Node 25）。
 - **npm 版本**：`11.21.3`（使用 `npm ci` 复现安装，严禁 `--force` 或 `--legacy-peer-deps`）。
-- **锁文件策略**：根仓库与 5 个隔离子项目（`site/`、`examples/react-next/`、`examples/vue-nuxt/`、`examples/angular/`、`examples/svelte-kit/`）各自锁定独立 `package.json` 与 `package-lock.json`。各 `package.json` 声明 `private: true` 与 `license: "Apache-2.0"`，对应 lockfile 使用 lockfileVersion 3 并保持包名、版本和许可证元数据一致，彻底隔离 Vite 5/Vite 8 与各框架 CLI 的真实 peerDependencies 差异。
+- **锁文件策略**：根仓库与 5 个隔离子项目（`site/`、`examples/react-next/`、`examples/vue-nuxt/`、`examples/angular/`、`examples/svelte-kit/`）各自锁定独立 `package.json` 与 `package-lock.json`。各 `package.json` 声明 `private: true` 与 `license: "Apache-2.0"`，对应 lockfile 使用 lockfileVersion 3 并保持包名、版本和许可证元数据一致，彻底隔离 Vite 6/Vite 8 与各框架 CLI 的真实 peerDependencies 差异。
 
 ### 根目录直接开发依赖（精确版本锁定）
 
@@ -49,14 +49,14 @@
    - `FE-CSS-001` -> Stylelint `declaration-block-no-duplicate-properties`（`ignore: ['consecutive-duplicates-with-different-values']`）；`FE-CSS-002` -> `declaration-block-no-shorthand-property-overrides`（`true`）；`FE-CSS-008` -> `declaration-no-important` / `selector-max-compound-selectors`（上限 3）/ `selector-max-id`（0），均为 `warning`，合法豁免带理由 `stylelint-disable` 登记
    - `FE-REACT-001` -> `eslint-plugin-react-hooks` 纯度五键 `purity` / `immutability` / `globals` / `set-state-in-render` / `static-components`（`error`）；`FE-REACT-002` -> `rules-of-hooks`（`error`）；`FE-REACT-003` -> `no-deriving-state-in-effects`（`warn`）；`FE-REACT-007` -> `exhaustive-deps`（`error`，与本条【强制】等级对齐、拦 CI）
    - `FE-VUE-001` -> `eslint-plugin-vue` `no-side-effects-in-computed-properties` / `no-mutating-props` / `no-async-in-computed-properties`（`error`）
-   - 选择器切片（共用 ESLint `no-restricted-syntax` 一个键，诊断消息带规则 ID；没有 jsx-a11y，JSX 侧靠选择器，带 `{...spread}` 的元素放行；Vue script 段同开切片）：`FE-HTML-001` button 缺 `type` / `type` 字面量非法、`FE-HTML-002` `href="#"`、无 `href` 挂 `onClick`、div/span 挂 `onClick` 无 `role`、`FE-HTML-004` `img` 缺 `alt`、`FE-HTML-005` 链接/按钮内嵌交互控件、`FE-A11Y-001` 正数 `tabindex`、`FE-SEC-001` 危险 HTML 注入点绊线与 `javascript:` 字面量 href、`FE-SEC-002` 公开 env 密钥名、`FE-SEC-004` 令牌类键名入 `localStorage`、`FE-API-002` fetch 写请求缺 `signal`、`FE-JS-006` `new Date(日期-only)`、`FE-REACT-005` 受控 `value` 无 `onChange`/`readOnly`、`FE-CMP-003` JSX map 缺 `key` / 裸 Fragment、`FE-TEST-002` 测试 `.only`、`FE-AGT-003` 空 / 只打 `console` 的处理函数
+   - 选择器切片（共用 ESLint `no-restricted-syntax` 一个键，诊断消息带规则 ID；没有 jsx-a11y，JSX 侧靠选择器，带 `{...spread}` 的元素放行；Vue script 段同开切片）：`FE-HTML-001` button 缺 `type` / `type` 字面量非法、`FE-HTML-002` `href="#"`、无 `href` 挂 `onClick`、div/span 挂 `onClick` 无 `role`、`FE-HTML-004` `img` 缺 `alt`、`FE-HTML-005` 链接/按钮内嵌交互控件、`FE-A11Y-001` 正数 `tabindex`、`FE-SEC-001` 危险 HTML 注入点绊线与 `javascript:` 字面量 href、`FE-SEC-002` 公开 env 密钥名、`FE-SEC-004` 令牌类键名入 `localStorage`、`FE-API-002` fetch 写请求缺 `signal`、`FE-JS-006` `new Date(日期-only)`、`FE-REACT-005` 受控 `value` 无 `onChange`/`readOnly`、`FE-CMP-003` JSX map 缺 `key` / 裸 Fragment、`FE-TEST-002` 测试 `.only`、`FE-AGT-003` 应用源码中为空或只调用 `console` 的 JSX 事件处理函数（测试桩除外）
    - `FE-SEC-001` eval 族 -> ESLint `no-eval` / `no-implied-eval` / `no-new-func`（`error`，测试块 `off`：正文示例运行器属受控设施；`no-script-url` 与 `javascript:` href 选择器双报故不启用）
-   - Vue 模板切片：`FE-HTML-001` -> `vue/html-button-has-type`、`FE-SEC-001` -> `vue/no-v-html`、`FE-CMP-003`、`FE-VUE-003` -> `vue/require-v-for-key`、`FE-SEC-008` -> `vue/no-template-target-blank`（`warn`，与本条【推荐】等级对齐）、`FE-HTML-004` -> `vue/no-restricted-syntax` img alt 选择器（其余均为 `error`）
+   - Vue 模板切片：`FE-HTML-001` -> `vue/html-button-has-type`、`FE-SEC-001` -> `vue/no-v-html` 与 `vue/no-restricted-syntax`（静态 href 和绑定字符串字面量）、`FE-CMP-003`、`FE-VUE-003` -> `vue/require-v-for-key`、`FE-SEC-008` -> `vue/no-template-target-blank`（`warn`，与本条【推荐】等级对齐）、`FE-HTML-004` -> `vue/no-restricted-syntax` img alt 选择器（其余均为 `error`）
    - 本地自定义规则（`scripts/eslint-rules/`，下游包同名副本）：`FE-PERF-003` -> `lingxiao/no-anonymous-longlived-listener`（长生命周期目标匿名监听，测试块 `off`）；`FE-CMP-003` -> `lingxiao/no-index-key`（`warn`，key 直接用 map 下标）；`FE-SEC-008` -> `lingxiao/no-blank-without-rel`（`warn`，`_blank` 字面量缺 `rel` 的 `noopener`/`noreferrer`、缺哪个报哪个，spread 与动态 `rel` 放行）
    - `FE-ENG-001` -> 本地脚本 `scripts/check-engines-lockfile.mjs`（查 `engines.node` 非无上限、恰好一份锁文件、`scripts` 无 `--force`/`--legacy-peer-deps`；`verify:fixtures` 真跑脚本并核对退出码与诊断行数）
 3. **框架子项目检查器与边界**：React/Next 与 Vue/Nuxt 的 `.tsx`、`.vue` 静态检查由根仓 `eslint.config.mjs` 负责，两个隔离样板没有独立 `lint` 脚本；
    - `examples/angular/` 运行 `angular-eslint@22.8.0` 与 `strictTemplates: true`；已登记键：`FE-HTML-001` -> `@angular-eslint/template/button-has-type`（显式启用，templateAccessibility 不含）、`FE-HTML-004` -> `template/alt-text`、`FE-HTML-002` -> `template/click-events-have-key-events`（后两键在 templateAccessibility 内显式登记防上游改名漏检）；
-   - `examples/svelte-kit/` 运行 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1`；已登记键：`FE-HTML-001` -> `svelte/button-has-type`（显式启用，recommended 不含）、`FE-SVELTE-003` -> `svelte/require-each-key`、`FE-SEC-001` -> `svelte/no-at-html-tags`（后两键在 recommended 内显式登记）；
+   - `examples/svelte-kit/` 运行 `svelte-check@4.8.1` 与 `eslint-plugin-svelte@3.24.1`；已登记键：`FE-HTML-001` -> `svelte/button-has-type`（显式启用，recommended 不含）、`FE-SVELTE-003` -> `svelte/require-each-key`、`FE-SEC-001` -> `svelte/no-at-html-tags`（后两键在 recommended 内显式登记），另用 `no-restricted-syntax` 检查 `FE-SEC-001` 的静态 href 和绑定字符串字面量。
    - 子项目键的夹具本体在 `fixtures/lint/`，`verify:fixtures` 把内容以子项目 `src/` 下虚拟路径喂给子项目自己的 ESLint 实例真跑（不落盘），生产目标用子项目配置 `calculateConfigForFile` 核对严重度；下游配置包含 Angular/Svelte 段同口径镜像；
    - `examples/vue-nuxt/` 额外运行 `nuxt typecheck`（`vue-tsc@3.4.2`）。
    - `scripts/verify-examples.mjs` 对 Next、Nuxt、SvelteKit 执行并发 SSR 隔离与浏览器验收，Angular 只启动构建产物的静态预览并执行浏览器交互检查。
@@ -81,6 +81,8 @@
 | `FE-A11Y-005`  | 方向键只移动焦点，空格和回车手动激活，离组保留可见标记，再进入回到选中项       | 动态面板、读屏与慢响应     |
 | `FE-API-008`   | 核对文件字节和旧对象 URL 的释放，反例误下载登录页并保留地址                    | 大文件、权限过期与预览隔离 |
 
+- [手册浏览器测试](../tests/e2e/handbook-examples.spec.ts)执行 `FE-A11Y-004` 的菜单与组合框示例，核对双向 Tab、Escape 和候选恢复、重排、移除后的键盘选择。输入法和真实读屏仍需单独验证。
+- [队列示例单测](../tests/unit/doc-examples.test.ts)检查 `FE-API-009` 的重试次数、终态、登录恢复、回执对账与账号过滤，持久化与服务端幂等需要在接入项目验证。
 - [接口契约单测](../tests/unit/contracts.test.ts)执行 `FE-API-001` 的正反例，检查读取前拒绝不合约的媒体类型。[浏览器测试](../tests/e2e/rule-explorer.async.spec.ts)用可缓存的真实 HTTP 响应验证索引和详情失败后能重新请求。
 - `FE-SSR-003` 的正文单测复现处理器签名差异，并执行首次载荷匹配与固定键刷新逻辑。Nuxt 4.2.0 的静态缓存行为按对应源码复现。锁定的 Nuxt 4.7.1 样板单独验证 `useFetch` 水合复用、超时和恢复。预渲染入口的客户端导航、分页、筛选和迟到响应需通过运行实际列表复核。
 - [正文示例单测](../tests/unit/doc-examples.test.ts)另从 `FE-UX-008` 提取提示函数，核对有无筛选条件时的空首页、续查和后续空末页。真实分页服务和恢复按钮仍需联调。

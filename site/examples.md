@@ -15,7 +15,7 @@ description: 原生 TypeScript Rule Explorer 与 React/Next.js、Vue/Nuxt、Angu
 
 ## 样板清单与依赖隔离策略
 
-为避免 Vite 5 / Vite 8、Next.js、Nuxt、Angular CLI 与 SvelteKit 之间的真实 peerDependencies 冲突（严禁使用 `--force` 或 `--legacy-peer-deps`），除根仓库共享的原生 `Rule Explorer` 外，四大框架样板与本文档站均采用独立 `package.json` 与独立 `package-lock.json` 隔离管理，并通过根目录 `npm run ci:all` 与 `npm run verify:examples` 编排安装与验证。Next、Nuxt、SvelteKit 的验证包含 SSR 并发隔离，Angular 采用构建后的 CSR 静态预览。
+为避免 Vite 6 / Vite 8、Next.js、Nuxt、Angular CLI 与 SvelteKit 之间的真实 peerDependencies 冲突（严禁使用 `--force` 或 `--legacy-peer-deps`），除根仓库共享的原生 `Rule Explorer` 外，四大框架样板与本文档站均采用独立 `package.json` 与独立 `package-lock.json` 隔离管理，并通过根目录 `npm run ci:all` 与 `npm run verify:examples` 编排安装与验证。Next、Nuxt、SvelteKit 的验证包含 SSR 并发隔离，Angular 采用构建后的 CSR 静态预览。
 
 | 样板目录                  | 技术栈与锁定版本                                           | 默认本地地址 / 启动命令                                                               | 重点验证的手册规则                                                                              | 真实能力与边界说明                                                                                                                         |
 | ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -30,7 +30,7 @@
 
 - `scripts/` 与常见工具配置文件通过单独的 `nodeFiles` 匹配获得 Node.js 全局变量。浏览器应用源码仍不会因此把 `process` 等 Node.js 名称视为有效全局变量。项目使用其他脚本目录或配置文件命名时，应相应调整该匹配列表。
 - `@typescript-eslint/only-throw-error` 仍检查普通异常。TanStack Router 的 `Redirect` 与 `NotFoundError` 是导航控制流值，配置只按其官方类型名和 `@tanstack/router-core` 包名放行。
-- FE-AGT-003 会检查测试中的空事件处理器。只有确属测试桩的空回调才在对应行添加 `// eslint-disable-next-line no-restricted-syntax -- intentional no-op test stub`，并保留其他限制检查。
+- FE-AGT-003 的空事件处理器选择器只检查应用源码。测试块不启用这两个选择器，其他限制检查仍然生效。
 
 ## 其他框架和工具
 

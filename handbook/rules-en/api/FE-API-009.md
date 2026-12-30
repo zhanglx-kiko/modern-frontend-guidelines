@@ -2,7 +2,7 @@
 
 An inspector is logging ten records in a basement car park where the signal comes and goes. If every entry spins and errors, they'll go back to paper. If the UI pretends things are saved while requests never left the phone, data vanishes silently. The offline queue exists for the honest middle state: store the write reliably, tell the user it hasn't synced yet, and when the network returns, send each item and check what actually happened.
 
-1. **Persist first, send second; queued is not saved.** A queueable write goes into durable storage first (IndexedDB, in a browser), with at least: a client-generated operation ID that doubles as the idempotency key (generated with something as strong as `crypto.randomUUID()`), the signed-in principal at enqueue time, the payload, the server version it was based on, a creation time, a monotonically increasing enqueue sequence number, and a state. The sequence number is not optional: durable storage returns entries in primary-key order, not enqueue order, so without it same-object ordering cannot be guaranteed. An in-memory array is not a queue — closing the page wipes it. The UI has to keep its story straight: pending, syncing, conflicted, and failed are different states, and "saved on this device, waiting to sync" must never be worded as "submitted".
+1. **Persist first, send second; queued is not saved.** A queueable write goes into durable storage first (IndexedDB, in a browser), with at least: a client-generated operation ID that doubles as the idempotency key (generated with something as strong as `crypto.randomUUID()`), the signed-in principal at enqueue time, the payload, the server version it was based on, a creation time, a monotonically increasing enqueue sequence number, and a state. `ownerId` is only a client-side guard against sending under the wrong account and is not an authorization credential. The server must independently authenticate the request and authorize access for that principal. The sequence number is not optional: durable storage returns entries in primary-key order, not enqueue order, so without it same-object ordering cannot be guaranteed. An in-memory array is not a queue — closing the page wipes it. The UI has to keep its story straight: pending, syncing, conflicted, and failed are different states, and "saved on this device, waiting to sync" must never be worded as "submitted".
 2. **Not every write earns a place in the queue.** The prerequisites are a server idempotency contract (same key, same payload, applied once — see FE-API-002) and a way to look up by operation ID whether a given write took effect; both are required. Reconciliation alone is not enough: between "confirmed absent" and the original request landing late there is still a race, and resending can still duplicate. Missing either one, automatic resending is a coin flip on duplicate records; keep a draft and let the user confirm manually instead. Irreversible operations like payments don't queue silently at all — offline means telling the user plainly that this can't be submitted right now.
 3. **Trigger flushes from several directions; `navigator.onLine` is only a hint.** App startup, the `online` event, the page becoming visible again, and a manual "sync now" should all attempt a flush. `onLine` being true only means the device joined some network, not that your server is reachable — a router with no upstream connection still reports online. Use it to decide a flush is worth trying; the request result decides whether it worked. Background Sync is a welcome extra: register a sync and Chromium-based browsers will wake the Service Worker to send when connectivity returns, even with the page closed. But at verification time only Chromium implements it — Firefox and Safari don't — so the queue can't depend on it. It also carries no data, just the signal; the queue itself still lives in IndexedDB.
 4. **Guard the flush against concurrency, reordering, and endless retries.** Only one flush runs at a time (across tabs, use Web Locks or an equivalent so two pages don't send the same entry). Operations on the same business object go in enqueue sequence order, and while an earlier entry is unconfirmed (failed, conflicted, undecided) later entries for that object must not overtake it; different objects can proceed independently, and one object's transient failure blocks only its own group, not the rest. Sort failures into three buckets: transient ones (network errors, 5xx) retry with capped, jittered backoff — don't dump the whole backlog on the server the second connectivity returns; definite business rejections don't retry, they become a visible failed state the user can edit or discard; 409/412 conflicts mean the server version moved, so the entry becomes a conflict to present per FE-CMP-007, never an automatic overwrite. When the session expires (401), the whole queue pauses until sign-in; if a different account signs in, the previous account's entries must never be sent under the new identity (FE-API-005).
@@ -14,13 +14,15 @@ The most common offline queue is an in-memory array plus an `online` listener th
 
 ## Positive example
 
+`paused-auth` pauses the entire queue. Refund the attempt only when the API confirms via HTTP 401 that the request was never applied. The caller must suspend automatic triggers until the same account signs in again. If execution is uncertain, keep `unknown` and reconcile first.
+
 The entry state machine and flush skeleton, with storage and sending injected by the caller; the example only decides classification and ordering:
 
 ```ts
 type OutboxEntry = {
   opId: string; // client-generated (crypto.randomUUID()-grade), doubles as idempotency key, never changes on resend
   aggregateId: string;
-  ownerId: string; // signed-in principal at enqueue time, checked against the current identity on flush
+  ownerId: string; // enqueue-time principal, only a client-side guard; the server independently checks authenticated authorization
   payload: unknown;
   baseVersion: number;
   createdAt: number;
@@ -33,7 +35,7 @@ type SendResult =
   | { kind: 'confirmed' }
   | { kind: 'rejected'; message: string } // definite business rejection, no retry
   | { kind: 'conflict' } // 409/412, present as a conflict
-  | { kind: 'auth-expired' } // 401, pause the whole queue
+  | { kind: 'auth-expired' } // 401 confirms the request was not applied. Pause until sign-in.
   | { kind: 'transient' } // network error / 5xx, back off and retry
   | { kind: 'unknown' }; // receipt lost, reconcile first
 
@@ -52,18 +54,24 @@ async function flushOutbox(deps: {
   remove: (opId: string) => Promise<void>;
   send: (entry: OutboxEntry) => Promise<SendResult>;
   reconcile: (opId: string) => Promise<'applied' | 'absent' | 'undecided'>;
-  currentOwnerId: string;
-  maxAttempts: number; // contract-defined attempt cap, at least 1
+  currentOwnerId: string; // client-side wrong-account guard; it cannot replace server authentication or authorization
+  maxAttempts: number; // contract-defined attempt cap, runtime-validated as a positive safe integer
 }): Promise<{
   status: 'drained' | 'partial' | 'paused-auth' | 'retry-later';
   remaining: number; // entries still queued after this flush; 0 when drained
 }> {
+  if (!Number.isSafeInteger(deps.maxAttempts) || deps.maxAttempts < 1) {
+    throw new RangeError('maxAttempts must be a positive safe integer');
+  }
   const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);
   const blocked = new Set<string>(); // aggregates with an earlier entry still unconfirmed; later entries must not overtake it
   let remaining = 0;
   let retryLater = false;
   for (let i = 0; i < entries.length; i += 1) {
-    const entry = entries[i]!;
+    const entry = entries[i];
+    if (entry === undefined) {
+      throw new Error(`loadQueued returned an invalid entry at index ${i}`);
+    }
     if (blocked.has(entry.aggregateId)) {
       remaining += 1;
       continue;
@@ -135,6 +143,7 @@ async function flushOutbox(deps: {
         remaining += 1;
         break;
       case 'auth-expired':
+        entry.attempts -= 1; // Preserve the previous attempt count for this unapplied request.
         entry.state = 'queued';
         await deps.save(entry);
         // An identity problem affects the whole queue: this entry and everything after it wait for sign-in
@@ -161,7 +170,7 @@ async function flushOutbox(deps: {
 }
 ```
 
-The caller owns the rest: generate the opId, allocate the monotonic seq, and record ownerId and createdAt at enqueue time, writing to IndexedDB before showing the entry as pending; flush on startup, `online`, visibility return, and manual sync, single-flight (across tabs, guard with Web Locks); on `retry-later`, schedule the next flush with capped, jittered backoff instead of retrying immediately in a chain, and on `partial` show the remaining count honestly rather than claiming sync completed; register Background Sync where available as the page-closed fallback trigger.
+The caller owns the rest: generate the opId, allocate the monotonic seq, and record ownerId and createdAt at enqueue time, writing to IndexedDB before showing the entry as pending; use ownerId only as a client-side wrong-account guard, while the server independently authenticates the principal and checks authorization; flush on startup, `online`, visibility return, and manual sync, single-flight (across tabs, guard with Web Locks); on `retry-later`, schedule the next flush with capped, jittered backoff instead of retrying immediately in a chain, and on `partial` show the remaining count honestly rather than claiming sync completed; register Background Sync where available as the page-closed fallback trigger.
 
 ## Negative example
 
@@ -183,6 +192,8 @@ window.addEventListener('online', async () => {
 Irreversible or strongly real-time writes — payments, charges, claiming scarce inventory — don't queue silently; offline means saying so and keeping the user's input. An endpoint missing either an idempotency contract or a lookup-by-operation-ID must not be auto-resent from a queue. Sensitive payloads in the queue need retention limits, sign-out cleanup, and storage protection set by the business's security requirements, not left lying around in plaintext for sync convenience. Offline caching of read-only data is out of scope here.
 
 ## Verification and coverage boundaries
+
+`tests/unit/doc-examples.test.ts` extracts `flushOutbox` from this example and uses an in-memory queue and simulated receipts to check retry limits, terminal states, sign-in recovery, reconciliation order and account filtering.
 
 Enter a few records offline, close the page, reopen it: entries are still there, marked pending, and nothing claimed they were saved. Have the server store a write and then drop the receipt; on reconnect the entry should clear via reconciliation with exactly one record on the server. Expire the session mid-flush and confirm the queue pauses; sign in as someone else and confirm the old entries don't send. Force a version conflict and confirm the entry turns into a conflict instead of overwriting the newer server value.
 

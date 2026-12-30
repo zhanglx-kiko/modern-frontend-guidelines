@@ -49,6 +49,13 @@ export function bindFilterBarView(
   let latest = initialInput;
   let composing = false;
 
+  if (
+    !elements.levelGroup.getAttribute('aria-label') &&
+    !elements.levelGroup.getAttribute('aria-labelledby')
+  ) {
+    throw new Error('radiogroup 必须提供 aria-label 或 aria-labelledby');
+  }
+
   const syncInput = (): void => {
     // No write-back during composition: a per-keystroke parent transform (trim/uppercase) or an external
     // change would break the IME and make the cursor jump; transform on blur/submit, and let

@@ -172,45 +172,192 @@ export interface AllowlistSanitizerConfig {
  * event attributes, dangerous protocols). Exposing only sanitize(string) while keeping the
  * configuration out of sight is not compliant.
  */
-export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
-  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
-  allowedAttributes: { a: ['href', 'title'] },
+export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = Object.freeze({
+  allowedTags: Object.freeze([
+    'p',
+    'strong',
+    'em',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'code',
+    'pre',
+    'blockquote'
+  ]),
+  allowedAttributes: Object.freeze({ a: Object.freeze(['href', 'title']) }),
   // Rich-text links may include mailto:; comment homepage links go through
   // normalizeSafeExternalUrl, which does not allow it
-  allowedProtocols: ['https:', 'http:', 'mailto:']
-};
+  allowedProtocols: Object.freeze(['https:', 'http:', 'mailto:'])
+});
 
-export interface AllowlistHtmlSanitizer {
-  readonly config: AllowlistSanitizerConfig;
-  sanitize(dirtyHtml: string): string;
+// Browser and SSR wrapper example. Consumer projects must pin and review DOMPurify and their server-side DOM dependency.
+// Each DOM Window gets an isolated instance, leaving the library-exported shared singleton untouched.
+// Callers cannot inject a replacement implementation. Run the regression sample below in a real DOM test after upgrades.
+import createDOMPurify from 'dompurify';
+
+type RichTextSanitizer = ReturnType<typeof createDOMPurify>;
+type DomWindow = Window & typeof globalThis;
+const sanitizerInstances = new WeakMap<DomWindow, RichTextSanitizer>();
+const allowedAttributesByTag = new Map(
+  Object.entries(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).map(([tagName, attributes]) => [
+    tagName.toLowerCase(),
+    new Set(attributes.map((attribute) => attribute.toLowerCase()))
+  ])
+);
+const allowedProtocolPattern = RICH_TEXT_SANITIZER_CONFIG.allowedProtocols
+  .map((protocol) => protocol.replace(/:$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+const allowedUriRegexp = new RegExp(
+  `^(?:(?:${allowedProtocolPattern}):[^\\s]*|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|[/\\\\]{2}))[^\\s]*)$`,
+  'i'
+);
+
+function normalizeSafeRichHref(raw: string, domWindow: DomWindow): string | null {
+  const value = raw.trim();
+  if (!value || /[\u0000-\u001F\u007F\\]/.test(value)) return null;
+  if (/^mailto:/i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'mailto:' ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) {
+    return normalizeSafeExternalUrl(value);
+  }
+  if (value.startsWith('//')) return null;
+  try {
+    const page = new URL(domWindow.location.href);
+    if (
+      page.origin === 'null' ||
+      (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+      page.username ||
+      page.password
+    ) {
+      return null;
+    }
+    const parsed = new URL(value, page);
+    return parsed.origin === page.origin && !parsed.username && !parsed.password
+      ? parsed.href
+      : null;
+  } catch {
+    return null;
+  }
 }
 
-/**
- * The sole entry point for controlled rich text: the injected sanitizer must be built by
- * the central module from RICH_TEXT_SANITIZER_CONFIG using an audited DOM-level sanitizer library;
- * if the configuration is not the registered one, refuse to render, so a caller cannot quietly
- * swap in a looser configuration and bypass review.
- */
+function createRichTextSanitizer(domWindow: DomWindow): RichTextSanitizer {
+  const sanitizer = createDOMPurify(domWindow);
+  if (!sanitizer.isSupported) throw new Error('当前 DOM 环境不支持富文本净化');
+  sanitizer.addHook('uponSanitizeAttribute', (node, data) => {
+    const allowedAttributes = allowedAttributesByTag.get(node.nodeName.toLowerCase());
+    if (!allowedAttributes?.has(data.attrName.toLowerCase())) {
+      data.keepAttr = false;
+      return;
+    }
+    if (
+      node.nodeName.toLowerCase() === 'a' &&
+      data.attrName.toLowerCase() === 'href' &&
+      normalizeSafeRichHref(data.attrValue, domWindow) === null
+    ) {
+      data.keepAttr = false;
+      return;
+    }
+    if (node.nodeName.toLowerCase() === 'a' && data.attrName.toLowerCase() === 'href') {
+      data.attrValue = normalizeSafeRichHref(data.attrValue, domWindow) ?? '';
+    }
+  });
+  return sanitizer;
+}
+
+function sanitizeRichHtml(dirtyHtml: string, domWindow: DomWindow): DocumentFragment {
+  let sanitizer = sanitizerInstances.get(domWindow);
+  if (!sanitizer) {
+    sanitizer = createRichTextSanitizer(domWindow);
+    sanitizerInstances.set(domWindow, sanitizer);
+  }
+  return sanitizer.sanitize(dirtyHtml, {
+    ALLOWED_TAGS: [...RICH_TEXT_SANITIZER_CONFIG.allowedTags],
+    ALLOWED_ATTR: [...new Set(Object.values(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).flat())],
+    ALLOWED_URI_REGEXP: allowedUriRegexp,
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+    CUSTOM_ELEMENT_HANDLING: {
+      tagNameCheck: null,
+      attributeNameCheck: null,
+      allowCustomizedBuiltInElements: false
+    },
+    FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed', 'svg', 'math'],
+    FORBID_ATTR: ['style'],
+    RETURN_TRUSTED_TYPE: false,
+    RETURN_DOM_FRAGMENT: true
+  }) as DocumentFragment;
+}
+/** The only controlled-rich-text entry point; callers cannot inject a sanitizer or config. */
 export function renderSanitizedRichFragment(
   container: HTMLElement,
-  untrustedRichHtml: string,
-  sanitizer: AllowlistHtmlSanitizer
+  untrustedRichHtml: string
 ): void {
-  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
-    throw new Error('未登记的净化配置');
+  const domWindow = container.ownerDocument.defaultView;
+  if (!domWindow) throw new Error('富文本容器缺少受支持的 DOM Window');
+  const cleanFragment = sanitizeRichHtml(untrustedRichHtml, domWindow);
+  container.replaceChildren(cleanFragment.cloneNode(true));
+}
+
+// Consumer projects must execute this regression sample in browser/DOM tests with a locked DOMPurify dependency.
+export function assertRichTextSanitizerRegression(domWindow: DomWindow): void {
+  const head = domWindow.document.head;
+  const page = new URL(domWindow.location.href);
+  if (
+    !head ||
+    (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+    page.origin === 'null'
+  ) {
+    throw new Error('回归样本需要带 head 和 HTTP(S) 地址的 DOM 环境');
   }
-  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
-  // Re-parsing through template only suits ordinary flow-content contexts: if the mount point is
-  // a different context such as title/textarea/svg/math, do not reuse this result; sanitize again
-  // for the final context and retest (the mXSS risk). When the sanitizer can return DOM nodes
-  // or TrustedHTML directly, prefer that and skip string re-parsing.
-  const template = document.createElement('template');
-  template.innerHTML = cleanHtml;
-  container.replaceChildren(template.content.cloneNode(true));
+  const dirty =
+    '<img src=x onerror=alert(1)><a href="javascript:alert(1)">恶意脚本</a>' +
+    '<a href="https://trusted.example@evil.example/x">userinfo</a>' +
+    '<a href="//evil.example/x">protocol-relative</a><a href="\\evil.example/x">backslash</a>' +
+    '<a href="http://127.0.0.1/">loopback</a><a href="/docs">站内</a>' +
+    '<a href="mailto:help@example.test">邮件</a><strong>保留</strong>';
+  const base = head.querySelector('base') ?? domWindow.document.createElement('base');
+  const insertedBase = !base.isConnected;
+  const previousBaseHref = base.getAttribute('href');
+  if (insertedBase) head.prepend(base);
+  base.setAttribute('href', 'https://evil.example/');
+  try {
+    const clean = sanitizeRichHtml(dirty, domWindow);
+    const hrefs = [...clean.querySelectorAll('a[href]')].map(
+      (link) => link.getAttribute('href') ?? ''
+    );
+    const expectedLocalHref = new URL('/docs', `${domWindow.location.origin}/`).href;
+    if (
+      clean.querySelector('img, [onerror]') ||
+      hrefs.length !== 2 ||
+      hrefs.some(
+        (href) =>
+          /^javascript:/i.test(href) ||
+          href.includes('trusted.example@evil.example') ||
+          href.startsWith('//') ||
+          href.startsWith(String.fromCharCode(92)) ||
+          /^http:\/\/127\.0\.0\.1(?:\/|$)/i.test(href)
+      ) ||
+      !hrefs.includes(expectedLocalHref) ||
+      !hrefs.some((href) => /^mailto:/i.test(href)) ||
+      !clean.querySelector('strong')?.textContent?.includes('保留')
+    ) {
+      throw new Error('富文本净化回归失败');
+    }
+  } finally {
+    if (insertedBase) base.remove();
+    else if (previousBaseHref === null) base.removeAttribute('href');
+    else base.setAttribute('href', previousBaseHref);
+  }
 }
 ```
 
-The link reads 访问作者主页 (visit the author’s homepage). The error flags an unregistered sanitizer configuration.
+The link reads 访问作者主页 (visit the author’s homepage). The sanitizer implementation and allowlist stay inside the reviewed security module, so callers cannot replace either one.
 
 ## Negative example
 
@@ -247,6 +394,6 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ## Verification and coverage boundaries
 
-- **Static-check slice (`static`, `partial`)**: dangerous sinks are tripwired — `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write`, and `dangerouslySetInnerHTML` are checked by selectors; Vue template `v-html` is checked by `vue/no-v-html`; and injection sinks in Vue script blocks are covered by the shared `sliceRules`. The `javascript:` literal `href` selector and `svelte/no-at-html-tags` also check their respective JSX and Svelte slices. The eval family is checked by `no-eval`, `no-implied-eval`, and `no-new-func` (disabled in test blocks). Paired fixtures are in `fixtures/lint/`. Sanitized use that is genuinely needed is registered as an exemption with a reasoned `eslint-disable`, matching this rule's per-exemption registration requirement.
-- **Manual-review boundary (`manual`)**: whether the sanitizer configuration is right, dynamically assembled link protocols, and assignments such as `location.href = 'javascript:...'` cannot be checked; combine security review and unit tests for the sanitizer wrapper and protocol allowlist to implement the defense.
+- **Static-check slice (`static`, `partial`)**: dangerous sinks are tripwired — `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write`, and `dangerouslySetInnerHTML` are checked by selectors; JSX literal `javascript:` hrefs are checked by a selector; Vue template `v-html` is checked by `vue/no-v-html`; and injection sinks in Vue script blocks are covered by the shared `sliceRules`. Literal `javascript:` hrefs in Vue and Svelte templates are checked by template-AST selectors, while `svelte/no-at-html-tags` checks `{@html}`. The eval family is checked by `no-eval`, `no-implied-eval`, and `no-new-func` (disabled in test blocks). Paired fixtures are in `fixtures/lint/`. Sanitized use that is genuinely needed is registered as an exemption with a reasoned `eslint-disable`, matching this rule's per-exemption registration requirement.
+- **Manual-review boundary (`manual`)**: review Angular templates and `bypassSecurityTrustHtml`/`Url`/`ResourceUrl`/`Script`/`Style` calls manually. Whether the sanitizer configuration is right, dynamically assembled link protocols, and assignments such as `location.href = 'javascript:...'` cannot be checked; combine security review with consumer-project browser/real-DOM tests for the sanitizer wrapper and protocol allowlist. This repository does not install DOMPurify or execute the sanitizer sample.
 - **Defense-in-depth boundary note**: client-side plain-text output and sanitization policy cannot replace server-side secure encoding, permission validation, and HTTP security header (such as CSP) governance.

@@ -39,6 +39,14 @@ npm run start
 - **停止服务**：在运行 `npm run start` / `npm run dev` 的终端按 `Ctrl+C`。
 - **仓库根目录统一验收**：`npm run verify:examples`（或仅运行本样板：`node ./scripts/verify-examples.mjs --only=vue-nuxt`）。
 
+## 构建依赖维护
+
+`readdir-glob@3` 仍声明对 `minimatch@10` 的依赖。样板通过 `overrides` 将该分支固定到 `minimatch@11.0.31`，与 `glob` 使用同一修补版本。升级 `archiver` 或 `readdir-glob` 时，先核对上游支持范围，复测递归匹配、排除目录和点文件，再运行 `npm ci` 与根目录的 `npm run verify:examples -- --only=vue-nuxt`。上游原生支持修补版本后移除这项覆盖。
+
+截至 2026-12-30，`npm audit` 对 `tar@7.5.24` 仍报告 1 项高危告警。依赖路径为 `nitropack` → `@vercel/nft` → `@mapbox/node-pre-gyp@2.0.3` → `tar`。在隔离副本中运行 `npm audit fix` 未能更新此依赖。安装工具按 `tar@7` 的接口调用 `tar.extract(options)` 获取写入流，直接覆盖为 `8.2.3` 会报错。
+
+构建环境只处理可信输入，仅部署经过核验的 `.output` 产物。若项目要求依赖无高危告警，暂缓采用此样板。上游支持修补版本后，在样板目录执行 `npm ci`、`npm ls tar` 和 `npm audit`，再从仓库根目录执行 `npm run verify:examples -- --only=vue-nuxt`，复核构建产物和服务端渲染。
+
 ## 已知边界与教学说明
 
 - 本样板页面中的“已收藏（本页内存）”仅用于演示 Vue 响应式状态交互，不持久化到后端数据库或浏览器存储。

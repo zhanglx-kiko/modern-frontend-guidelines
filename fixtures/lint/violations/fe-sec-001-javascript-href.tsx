@@ -2,3 +2,12 @@
 export function HelpLinksUnsafe() {
   return <a href="javascript:void(0)">打开帮助</a>;
 }
+
+export function HelpLinksExpressionUnsafe() {
+  return (
+    <>
+      <a href={"java\tscript:alert(2)"}>表达式</a>
+      <a href={`java\nscript:alert(3)`}>模板</a>
+    </>
+  );
+}

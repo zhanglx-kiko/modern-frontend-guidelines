@@ -366,6 +366,26 @@
       "requireTypeInfo": false
     },
     {
+      "id": "fe-sec-001-vue-javascript-href-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/compliant/fe-sec-001-no-javascript-href.vue",
+      "expectation": "compliant",
+      "expectedRule": "vue/no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-vue-javascript-href-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint",
+      "file": "fixtures/lint/violations/fe-sec-001-javascript-href.vue",
+      "expectation": "violation",
+      "expectedRule": "vue/no-restricted-syntax",
+      "expectedCount": 2,
+      "requireTypeInfo": false
+    },
+    {
       "id": "fe-sec-002-compliant",
       "ruleId": "FE-SEC-002",
       "tool": "eslint",
@@ -402,7 +422,7 @@
       "file": "fixtures/lint/violations/fe-sec-002-env-secret.tsx",
       "expectation": "violation",
       "expectedRule": "no-restricted-syntax",
-      "expectedCount": 2,
+      "expectedCount": 12,
       "requireTypeInfo": false
     },
     {
@@ -1010,7 +1030,7 @@
       "file": "fixtures/lint/violations/fe-sec-001-javascript-href.tsx",
       "expectation": "violation",
       "expectedRule": "no-restricted-syntax",
-      "expectedCount": 1,
+      "expectedCount": 3,
       "requireTypeInfo": false
     },
     {
@@ -1484,6 +1504,26 @@
       "file": "fixtures/lint/violations/fe-sec-001-no-at-html.svelte",
       "expectation": "violation",
       "expectedRule": "svelte/no-at-html-tags",
+      "expectedCount": 1,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-svelte-javascript-href-compliant",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/compliant/fe-sec-001-no-javascript-href.svelte",
+      "expectation": "compliant",
+      "expectedRule": "no-restricted-syntax",
+      "expectedCount": 0,
+      "requireTypeInfo": false
+    },
+    {
+      "id": "fe-sec-001-svelte-javascript-href-violation",
+      "ruleId": "FE-SEC-001",
+      "tool": "eslint-plugin-svelte",
+      "file": "fixtures/lint/violations/fe-sec-001-javascript-href.svelte",
+      "expectation": "violation",
+      "expectedRule": "no-restricted-syntax",
       "expectedCount": 1,
       "requireTypeInfo": false
     }

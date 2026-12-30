@@ -427,7 +427,7 @@ Under the WHATWG HTML Standard (4.10.6 The `button` element), when a `<button>`'
 In an ordinary business form, however, once a developer forgets to write `type="button"` on a "clear", "cancel", "retry", or "filter switch" button inside a `<form>`, those buttons fall into the `Auto` -> `submit button` path, causing typical consequences such as:
 
 - Clicking "clear conditions" or "cancel" unexpectedly fires the form `submit` event, causing a full-page refresh, an unexpected query string appended to the URL, or a duplicate business request;
-- Under WHATWG HTML `4.10.22.2 Implicit submission`, a form's **default button** is the first `submit button` in document tree order belonging to that form (its `form owner`). In a user agent that supports implicit submission (for example, pressing `Enter` while a single-line text-like control has focus), if the form has a default button and that button has activation behavior and is not `disabled`, the browser dispatches a click event to that default button (if the default button is `disabled`, it does not submit); if the form has no default button, implicit submission happens only when the form contains exactly one `<input>` in the `Text`/`Search`/`Telephone`/`URL`/`Email`/`Password`/`Number` state and the trigger source is that very field. So once an auxiliary button missing `type="button"` sits before the primary submit button in the document tree, it wrongly takes over the form's default-button position, and pressing `Enter` in an input that supports implicit submission triggers the auxiliary button instead of the primary submit action (different input controls and user agents differ in implicit-submission support, so do not claim that pressing `Enter` in any control triggers submission).
+- Under WHATWG HTML `4.10.22.2 Implicit submission`, a form's **default button** is the first `submit button` in document tree order belonging to that form (its `form owner`). In a user agent that supports implicit submission (for example, pressing `Enter` while a single-line text-like control has focus), if the form has a default button and that button has activation behavior and is not `disabled`, the browser dispatches a click event to that default button; a disabled default button does not submit. If there is no default button, the algorithm counts the form's blocking fields. If there are more than one, it does not submit. Otherwise it submits the form from the form itself. This does not require exactly one field, and it does not require the triggering source to be that field. Blocking fields are `<input>` elements in the `Text`, `Search`, `URL`, `Telephone`, `Email`, `Password`, `Date`, `Month`, `Week`, `Time`, `Local Date and Time`, and `Number` states. So once an auxiliary button missing `type="button"` sits before the primary submit button in the document tree, it wrongly takes over the form's default-button position, and pressing `Enter` in an input that supports implicit submission triggers the auxiliary button instead of the primary submit action (different input controls and user agents differ in implicit-submission support, so do not claim that pressing `Enter` in any control triggers submission).
 
 ### Positive example
 
@@ -2671,6 +2671,13 @@ export function bindFilterBarView(
   const { signal } = controller;
   let latest = initialInput;
   let composing = false;
+
+  if (
+    !elements.levelGroup.getAttribute('aria-label') &&
+    !elements.levelGroup.getAttribute('aria-labelledby')
+  ) {
+    throw new Error('radiogroup 必须提供 aria-label 或 aria-labelledby');
+  }
 
   const syncInput = (): void => {
     // No write-back during composition: a per-keystroke parent transform (trim/uppercase) or an external
@@ -5117,7 +5124,7 @@ export class LeakingTickerComponent implements OnInit {
 
 - In the positive example's component test, call `startPolling()` twice in succession and advance the virtual clock 5 seconds; the count should be 1. After calling `stopPolling()` and advancing another 5 seconds, the count remains 1. Restart and advance 5 seconds: it should be 2; after destroying the component and continuing to advance, it should stay 2. The existing search-debounce subscription in the example app is no substitute for this set of polling assertions.
 - **Current verification status (`partial`)**: this repository implements Angular `22.3.3`, TypeScript `6.0.3`, and `angular-eslint@22.8.0` in the isolated-dependency sub-project `examples/angular/`, and executes `lint`, `typecheck`, `test`, `ng build`, and real Chromium interaction verification via `scripts/verify-examples.mjs`; the root repository's default `npm run lint` does not directly run `angular-eslint`.
-- **Additional downstream measures and coverage boundaries**: downstream Angular 22 projects should include `ng build` / `ngc` (with `strictTemplates: true`) in CI blocking gates, combined with component-destruction unit tests (after calling `fixture.destroy()`, advance the virtual clock and confirm no subsequent callbacks fire); the compiler cannot automatically intercept all omitted manual `.subscribe()` cleanup, so code review and destruction tests must provide the backstop.
+- **Additional downstream measures and coverage boundaries**: downstream Angular 22 projects should include `ng build` / `ngc` in CI blocking gates, combined with component-destruction unit tests (after calling `fixture.destroy()`, advance the virtual clock and confirm no subsequent callbacks fire); the compiler cannot automatically intercept all omitted manual `.subscribe()` cleanup, so code review and destruction tests must provide the backstop.
 
 ## FE-ANG-003 · Track Angular @for views by row identity and reset editors explicitly {#fe-ang-003}
 
@@ -6999,7 +7006,7 @@ Lock before awaiting writes, bound headers and body reads, verify status and rec
    - **Deciding success must follow the specific API contract**: do not mechanically treat every `2xx` (for example, the contract requires `201 Created` + an order receipt but `204 No Content` or malformed JSON is returned) directly as business-confirmed success;
    - A **deterministic rejection** must have a contract guarantee that no side effect occurred, with status code and receipt consistent. A set of `4xx` alone cannot prove non-execution. The example accepts only `422` with a complete out-of-stock receipt as an explicit rejection.
    - **Unconfirmed outcome** includes contradictory receipts (such as `201` with `accepted: false`), unagreed status or structure, `5xx`, disconnection, and timeout. Guide the user to verify the order record first; blind retry is strictly prohibited.
-   - **Cancelling the wait does not undo the business write**. If the signal was already aborted before the call, no request is sent. If waiting stops after the transport layer was called, the server may already have written; preserve the original `reason` and indicate the outcome is unconfirmed.
+   - **Cancelling the wait does not undo the business write**. If the signal was already aborted before the call, no request is sent. `JSON.stringify` may call a payload object's `toJSON()` method, which can synchronously trigger cancellation, so check `signal.aborted` again after serialization and before invoking the transport. If waiting stops after the transport layer was called, the server may already have written; preserve the original `reason` and indicate the outcome is unconfirmed. If serialization returns `undefined`, report a request construction error, release the submit lock and do not send a request.
 
 **Unlocking the button is not the same as being able to resend.** After an order timeout, returning to an operable interface is allowed, but when the outcome is unclear, first provide a way to look it up by transaction reference. If the query is still processing, keep the original intent and the reconciliation entry point. Only when the server explicitly supports idempotent replay of the same intent may the original key and payload be reused per contract. If the user changed the product or quantity, re-confirm.
 
@@ -7010,6 +7017,8 @@ Lock before awaiting writes, bound headers and body reads, verify status and rec
 - **Allowing retry merely because an idempotency-key header was carried**: if the back-end API does not actually persist and compare `Idempotency-Key`, the frontend blindly treating "header sent" as "idempotent" and resending the request likewise causes duplicate writes.
 
 ### Positive example
+
+`safeToRetryWithSameKey` reports eligibility when the result is returned. The window may close while waiting for a receipt. Check it again before resending. The constructor throws `RangeError` for non-finite or non-positive `timeoutMs` or `intentTtlMs`.
 
 In this example, `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example also requires an idempotency key of at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest and first-registration time for used keys, with a retention period (default 10 minutes, which must not exceed the server's idempotency commitment window). Expiry is fixed at first registration and retries never extend it; after expiry, resubmitting the same key is blocked and must reconcile first and then use a new key — once the server commitment lapses, a same-key resend may be treated as a new intent and stored twice, so the local record must not renew itself through retries. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server's idempotency commitment window, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
 
@@ -7203,6 +7212,16 @@ export function createOrderSubmitter(
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       try {
         body = JSON.stringify(payload);
+        // JSON.stringify may execute payload.toJSON; recheck after serialization so synchronous cancellation occurs before dispatch
+        if (externalSignal?.aborted) {
+          inFlight = false;
+          return {
+            status: 'aborted',
+            reason: externalSignal.reason,
+            message: '提交已在发起前取消'
+          };
+        }
+        if (body === undefined) throw new TypeError('Payload has no JSON representation');
         if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;
         new Request(submitUrl, { method: 'POST', headers, body }); // Pre-check URL and headers together: an invalid URL throws here as request-error, never reaching the network catch (Node requires an absolute URL)
       } catch {
@@ -7226,18 +7245,21 @@ export function createOrderSubmitter(
             message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
           };
         }
-        if (!existing) {
+        if (existing) {
+          intentExpiresAt = existing.expiresAt;
+        } else {
           // Expiry is fixed at first registration; retries never extend it — local retention must not renew itself indefinitely
+          intentExpiresAt = now + intentTtlMs;
           intents.set(trimmedKey, {
             digest: digestOf(body),
             firstSeenAt: now,
-            expiresAt: now + intentTtlMs
+            expiresAt: intentExpiresAt
           });
         }
-        intentExpiresAt = intents.get(trimmedKey)!.expiresAt;
       }
-      const safeToRetryWithSameKey =
-        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > now;
+      // The intent can expire while awaiting a receipt. Check at result time and again before resending.
+      const canRetryNow = () =>
+        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > Date.now();
       try {
         const { response, rawText, headersRejected } = await fetchAndReadTextWithTimeout(
           submitUrl,
@@ -7262,6 +7284,7 @@ export function createOrderSubmitter(
             return mediaType === 'application/json' || mediaType?.endsWith('+json') === true;
           }
         );
+        const safeToRetryWithSameKey = canRetryNow();
 
         // Compliant 2: 5xx (including 503) and other non-contract statuses are never classified as "definitely not executed"
         if (response.status >= 500) {
@@ -7361,6 +7384,7 @@ export function createOrderSubmitter(
           message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'
         };
       } catch (error: unknown) {
+        const safeToRetryWithSameKey = canRetryNow();
         // Compliant 4: distinguish caller-initiated cancellation first and preserve its reason as-is
         if (externalSignal?.aborted) {
           return {
@@ -7903,7 +7927,7 @@ Persist queueable writes in an outbox with idempotency keys, flush on multiple t
 
 An inspector is logging ten records in a basement car park where the signal comes and goes. If every entry spins and errors, they'll go back to paper. If the UI pretends things are saved while requests never left the phone, data vanishes silently. The offline queue exists for the honest middle state: store the write reliably, tell the user it hasn't synced yet, and when the network returns, send each item and check what actually happened.
 
-1. **Persist first, send second; queued is not saved.** A queueable write goes into durable storage first (IndexedDB, in a browser), with at least: a client-generated operation ID that doubles as the idempotency key (generated with something as strong as `crypto.randomUUID()`), the signed-in principal at enqueue time, the payload, the server version it was based on, a creation time, a monotonically increasing enqueue sequence number, and a state. The sequence number is not optional: durable storage returns entries in primary-key order, not enqueue order, so without it same-object ordering cannot be guaranteed. An in-memory array is not a queue — closing the page wipes it. The UI has to keep its story straight: pending, syncing, conflicted, and failed are different states, and "saved on this device, waiting to sync" must never be worded as "submitted".
+1. **Persist first, send second; queued is not saved.** A queueable write goes into durable storage first (IndexedDB, in a browser), with at least: a client-generated operation ID that doubles as the idempotency key (generated with something as strong as `crypto.randomUUID()`), the signed-in principal at enqueue time, the payload, the server version it was based on, a creation time, a monotonically increasing enqueue sequence number, and a state. `ownerId` is only a client-side guard against sending under the wrong account and is not an authorization credential. The server must independently authenticate the request and authorize access for that principal. The sequence number is not optional: durable storage returns entries in primary-key order, not enqueue order, so without it same-object ordering cannot be guaranteed. An in-memory array is not a queue — closing the page wipes it. The UI has to keep its story straight: pending, syncing, conflicted, and failed are different states, and "saved on this device, waiting to sync" must never be worded as "submitted".
 2. **Not every write earns a place in the queue.** The prerequisites are a server idempotency contract (same key, same payload, applied once — see FE-API-002) and a way to look up by operation ID whether a given write took effect; both are required. Reconciliation alone is not enough: between "confirmed absent" and the original request landing late there is still a race, and resending can still duplicate. Missing either one, automatic resending is a coin flip on duplicate records; keep a draft and let the user confirm manually instead. Irreversible operations like payments don't queue silently at all — offline means telling the user plainly that this can't be submitted right now.
 3. **Trigger flushes from several directions; `navigator.onLine` is only a hint.** App startup, the `online` event, the page becoming visible again, and a manual "sync now" should all attempt a flush. `onLine` being true only means the device joined some network, not that your server is reachable — a router with no upstream connection still reports online. Use it to decide a flush is worth trying; the request result decides whether it worked. Background Sync is a welcome extra: register a sync and Chromium-based browsers will wake the Service Worker to send when connectivity returns, even with the page closed. But at verification time only Chromium implements it — Firefox and Safari don't — so the queue can't depend on it. It also carries no data, just the signal; the queue itself still lives in IndexedDB.
 4. **Guard the flush against concurrency, reordering, and endless retries.** Only one flush runs at a time (across tabs, use Web Locks or an equivalent so two pages don't send the same entry). Operations on the same business object go in enqueue sequence order, and while an earlier entry is unconfirmed (failed, conflicted, undecided) later entries for that object must not overtake it; different objects can proceed independently, and one object's transient failure blocks only its own group, not the rest. Sort failures into three buckets: transient ones (network errors, 5xx) retry with capped, jittered backoff — don't dump the whole backlog on the server the second connectivity returns; definite business rejections don't retry, they become a visible failed state the user can edit or discard; 409/412 conflicts mean the server version moved, so the entry becomes a conflict to present per FE-CMP-007, never an automatic overwrite. When the session expires (401), the whole queue pauses until sign-in; if a different account signs in, the previous account's entries must never be sent under the new identity (FE-API-005).
@@ -7915,13 +7939,15 @@ The most common offline queue is an in-memory array plus an `online` listener th
 
 ### Positive example
 
+`paused-auth` pauses the entire queue. Refund the attempt only when the API confirms via HTTP 401 that the request was never applied. The caller must suspend automatic triggers until the same account signs in again. If execution is uncertain, keep `unknown` and reconcile first.
+
 The entry state machine and flush skeleton, with storage and sending injected by the caller; the example only decides classification and ordering:
 
 ```ts
 type OutboxEntry = {
   opId: string; // client-generated (crypto.randomUUID()-grade), doubles as idempotency key, never changes on resend
   aggregateId: string;
-  ownerId: string; // signed-in principal at enqueue time, checked against the current identity on flush
+  ownerId: string; // enqueue-time principal, only a client-side guard; the server independently checks authenticated authorization
   payload: unknown;
   baseVersion: number;
   createdAt: number;
@@ -7934,7 +7960,7 @@ type SendResult =
   | { kind: 'confirmed' }
   | { kind: 'rejected'; message: string } // definite business rejection, no retry
   | { kind: 'conflict' } // 409/412, present as a conflict
-  | { kind: 'auth-expired' } // 401, pause the whole queue
+  | { kind: 'auth-expired' } // 401 confirms the request was not applied. Pause until sign-in.
   | { kind: 'transient' } // network error / 5xx, back off and retry
   | { kind: 'unknown' }; // receipt lost, reconcile first
 
@@ -7953,18 +7979,24 @@ async function flushOutbox(deps: {
   remove: (opId: string) => Promise<void>;
   send: (entry: OutboxEntry) => Promise<SendResult>;
   reconcile: (opId: string) => Promise<'applied' | 'absent' | 'undecided'>;
-  currentOwnerId: string;
-  maxAttempts: number; // contract-defined attempt cap, at least 1
+  currentOwnerId: string; // client-side wrong-account guard; it cannot replace server authentication or authorization
+  maxAttempts: number; // contract-defined attempt cap, runtime-validated as a positive safe integer
 }): Promise<{
   status: 'drained' | 'partial' | 'paused-auth' | 'retry-later';
   remaining: number; // entries still queued after this flush; 0 when drained
 }> {
+  if (!Number.isSafeInteger(deps.maxAttempts) || deps.maxAttempts < 1) {
+    throw new RangeError('maxAttempts must be a positive safe integer');
+  }
   const entries = [...(await deps.loadQueued())].sort((a, b) => a.seq - b.seq);
   const blocked = new Set<string>(); // aggregates with an earlier entry still unconfirmed; later entries must not overtake it
   let remaining = 0;
   let retryLater = false;
   for (let i = 0; i < entries.length; i += 1) {
-    const entry = entries[i]!;
+    const entry = entries[i];
+    if (entry === undefined) {
+      throw new Error(`loadQueued returned an invalid entry at index ${i}`);
+    }
     if (blocked.has(entry.aggregateId)) {
       remaining += 1;
       continue;
@@ -8036,6 +8068,7 @@ async function flushOutbox(deps: {
         remaining += 1;
         break;
       case 'auth-expired':
+        entry.attempts -= 1; // Preserve the previous attempt count for this unapplied request.
         entry.state = 'queued';
         await deps.save(entry);
         // An identity problem affects the whole queue: this entry and everything after it wait for sign-in
@@ -8062,7 +8095,7 @@ async function flushOutbox(deps: {
 }
 ```
 
-The caller owns the rest: generate the opId, allocate the monotonic seq, and record ownerId and createdAt at enqueue time, writing to IndexedDB before showing the entry as pending; flush on startup, `online`, visibility return, and manual sync, single-flight (across tabs, guard with Web Locks); on `retry-later`, schedule the next flush with capped, jittered backoff instead of retrying immediately in a chain, and on `partial` show the remaining count honestly rather than claiming sync completed; register Background Sync where available as the page-closed fallback trigger.
+The caller owns the rest: generate the opId, allocate the monotonic seq, and record ownerId and createdAt at enqueue time, writing to IndexedDB before showing the entry as pending; use ownerId only as a client-side wrong-account guard, while the server independently authenticates the principal and checks authorization; flush on startup, `online`, visibility return, and manual sync, single-flight (across tabs, guard with Web Locks); on `retry-later`, schedule the next flush with capped, jittered backoff instead of retrying immediately in a chain, and on `partial` show the remaining count honestly rather than claiming sync completed; register Background Sync where available as the page-closed fallback trigger.
 
 ### Negative example
 
@@ -8084,6 +8117,8 @@ window.addEventListener('online', async () => {
 Irreversible or strongly real-time writes — payments, charges, claiming scarce inventory — don't queue silently; offline means saying so and keeping the user's input. An endpoint missing either an idempotency contract or a lookup-by-operation-ID must not be auto-resent from a queue. Sensitive payloads in the queue need retention limits, sign-out cleanup, and storage protection set by the business's security requirements, not left lying around in plaintext for sync convenience. Offline caching of read-only data is out of scope here.
 
 ### Verification and coverage boundaries
+
+`tests/unit/doc-examples.test.ts` extracts `flushOutbox` from this example and uses an in-memory queue and simulated receipts to check retry limits, terminal states, sign-in recovery, reconciliation order and account filtering.
 
 Enter a few records offline, close the page, reopen it: entries are still there, marked pending, and nothing claimed they were saved. Have the server store a write and then drop the receipt; on reconnect the entry should clear via reconciliation with exactly one record on the server. Expire the session mid-flush and confirm the queue pauses; sign in as someone else and confirm the old entries don't send. Force a version conflict and confirm the entry turns into a conflict instead of overwriting the newer server value.
 
@@ -8565,41 +8600,62 @@ Editable combobox example (focus stays in the input, the active option is tracke
 <script>
   const cityInput = document.querySelector('#city');
   const cityListbox = document.querySelector('#city-listbox');
-  const cityOptions = [...cityListbox.querySelectorAll('[role="option"]')];
-  let activeIndex = 0;
-  function setActive(index) {
-    activeIndex = (index + cityOptions.length) % cityOptions.length;
-    cityOptions.forEach((option, i) =>
-      option.setAttribute('aria-selected', String(i === activeIndex))
-    );
-    cityInput.setAttribute('aria-activedescendant', cityOptions[activeIndex].id);
+  function getCityOptions() {
+    return [...cityListbox.querySelectorAll('[role="option"]')];
+  }
+  function activeCityIndex(options) {
+    const id = cityInput.getAttribute('aria-activedescendant');
+    return options.findIndex((option) => option.id === id);
+  }
+  function setActive(options, index) {
+    const active = options[index];
+    for (const option of options) {
+      option.setAttribute('aria-selected', String(option === active));
+    }
+    if (active) cityInput.setAttribute('aria-activedescendant', active.id);
+    else cityInput.removeAttribute('aria-activedescendant');
   }
   function setCityOpen(open) {
     cityListbox.hidden = !open;
     cityInput.setAttribute('aria-expanded', String(open));
-    if (open) setActive(activeIndex);
-    else cityInput.removeAttribute('aria-activedescendant');
+    if (!open) setActive(getCityOptions(), -1);
   }
+  // Give each city a stable, unique ID. Follow it across reorders and clear it on removal.
+  const cityChanges = new MutationObserver(() => {
+    const options = getCityOptions();
+    setActive(options, activeCityIndex(options));
+  });
+  cityChanges.observe(cityListbox, { childList: true });
   cityInput.addEventListener('keydown', (event) => {
     if (event.isComposing) return; // never intercept IME candidate selection
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      if (cityListbox.hidden) setCityOpen(true);
-      else setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+      const options = getCityOptions();
+      const index = activeCityIndex(options);
+      const down = event.key === 'ArrowDown';
+      setCityOpen(true);
+      if (index < 0) setActive(options, down ? 0 : options.length - 1);
+      else setActive(options, (index + (down ? 1 : -1) + options.length) % options.length);
     } else if (event.key === 'Enter' && !cityListbox.hidden) {
       event.preventDefault();
-      cityInput.value = cityOptions[activeIndex].textContent.trim();
+      const options = getCityOptions();
+      const activeOption = options[activeCityIndex(options)];
+      if (!activeOption) {
+        setActive(options, -1);
+        return;
+      }
+      cityInput.value = activeOption.textContent.trim();
       setCityOpen(false);
     } else if (event.key === 'Escape' && !cityListbox.hidden) {
       // Close the popup first and mark the key consumed; an outer drawer only
       // handles Escape that inner components did not consume (see FE-A11Y-008).
       // Pressing Escape again with the popup closed is left to the outer layer.
       event.preventDefault();
+      event.stopPropagation();
       setCityOpen(false);
     }
   });
-  // After filtering re-renders the options, verify the active option still
-  // exists, then fix aria-activedescendant via setActive.
+  // On unmount, call cityChanges.disconnect() and remove the keyboard listener.
 </script>
 ```
 
@@ -8620,9 +8676,22 @@ Command menu example (the trigger reports the expanded state, and the arrow-key 
   // Every item is tabindex="-1" and removed from sequential Tab navigation;
   // the arrow-key handler moves focus programmatically within the menu.
   function setMenuOpen(open, focusIndex) {
-    menu.hidden = !open;
-    menuButton.setAttribute('aria-expanded', String(open));
-    if (open && focusIndex !== undefined) menuItems[focusIndex].focus();
+    if (!open) {
+      // Return focus to the still-visible trigger before hiding the focused item,
+      // so focus does not fall back to document.body.
+      menuButton.focus();
+      menu.hidden = true;
+      menuButton.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (menuItems.length === 0) {
+      menu.hidden = true;
+      menuButton.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    menu.hidden = false;
+    menuButton.setAttribute('aria-expanded', 'true');
+    if (focusIndex !== undefined) menuItems[focusIndex]?.focus();
   }
   // Click and Enter/Space (native button activation) open into the first item;
   // clicking again closes.
@@ -8638,9 +8707,8 @@ Command menu example (the trigger reports the expanded state, and the arrow-key 
     if (event.key === 'Escape') {
       event.preventDefault();
       setMenuOpen(false);
-      menuButton.focus();
     } else if (event.key === 'Tab') {
-      menuButton.focus(); // Return focus before hiding the focused menu item; keep the default Tab movement
+      // Leave Tab uncancelled to continue in document order after closing.
       setMenuOpen(false);
     } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
@@ -8656,7 +8724,6 @@ Command menu example (the trigger reports the expanded state, and the arrow-key 
   menu.addEventListener('click', (event) => {
     if (!event.target.closest('[role="menuitem"]')) return;
     setMenuOpen(false);
-    menuButton.focus(); // close and return focus after running a command; bind the command itself separately
   });
 </script>
 ```
@@ -8680,6 +8747,8 @@ Command menu example (the trigger reports the expanded state, and the arrow-key 
 Ordinary navigation may use an expand button and links without introducing a menu. If a combobox opens a dialog, move focus according to the dialog pattern; do not let `aria-activedescendant` point to an arbitrary overlay.
 
 ### Verification and coverage boundaries
+
+`tests/e2e/handbook-examples.spec.ts` runs the examples in Chromium. It checks focus after Tab, Shift+Tab and Escape in the menu and keyboard selection after suggestions disappear, return, move or are removed.
 
 Separately use the keyboard to open a command, browse then cancel, select and submit the form, then rapidly rewrite the query with an IME. Check the expanded state, current value, active item, and request count, and re-check the name and selection information actually read out by assistive technologies. Merely seeing the dropdown layer appear is not grounds for judging a pass.
 
@@ -10821,45 +10890,192 @@ export interface AllowlistSanitizerConfig {
  * event attributes, dangerous protocols). Exposing only sanitize(string) while keeping the
  * configuration out of sight is not compliant.
  */
-export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = {
-  allowedTags: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'blockquote'],
-  allowedAttributes: { a: ['href', 'title'] },
+export const RICH_TEXT_SANITIZER_CONFIG: AllowlistSanitizerConfig = Object.freeze({
+  allowedTags: Object.freeze([
+    'p',
+    'strong',
+    'em',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'code',
+    'pre',
+    'blockquote'
+  ]),
+  allowedAttributes: Object.freeze({ a: Object.freeze(['href', 'title']) }),
   // Rich-text links may include mailto:; comment homepage links go through
   // normalizeSafeExternalUrl, which does not allow it
-  allowedProtocols: ['https:', 'http:', 'mailto:']
-};
+  allowedProtocols: Object.freeze(['https:', 'http:', 'mailto:'])
+});
 
-export interface AllowlistHtmlSanitizer {
-  readonly config: AllowlistSanitizerConfig;
-  sanitize(dirtyHtml: string): string;
+// Browser and SSR wrapper example. Consumer projects must pin and review DOMPurify and their server-side DOM dependency.
+// Each DOM Window gets an isolated instance, leaving the library-exported shared singleton untouched.
+// Callers cannot inject a replacement implementation. Run the regression sample below in a real DOM test after upgrades.
+import createDOMPurify from 'dompurify';
+
+type RichTextSanitizer = ReturnType<typeof createDOMPurify>;
+type DomWindow = Window & typeof globalThis;
+const sanitizerInstances = new WeakMap<DomWindow, RichTextSanitizer>();
+const allowedAttributesByTag = new Map(
+  Object.entries(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).map(([tagName, attributes]) => [
+    tagName.toLowerCase(),
+    new Set(attributes.map((attribute) => attribute.toLowerCase()))
+  ])
+);
+const allowedProtocolPattern = RICH_TEXT_SANITIZER_CONFIG.allowedProtocols
+  .map((protocol) => protocol.replace(/:$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+const allowedUriRegexp = new RegExp(
+  `^(?:(?:${allowedProtocolPattern}):[^\\s]*|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|[/\\\\]{2}))[^\\s]*)$`,
+  'i'
+);
+
+function normalizeSafeRichHref(raw: string, domWindow: DomWindow): string | null {
+  const value = raw.trim();
+  if (!value || /[\u0000-\u001F\u007F\\]/.test(value)) return null;
+  if (/^mailto:/i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'mailto:' ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) {
+    return normalizeSafeExternalUrl(value);
+  }
+  if (value.startsWith('//')) return null;
+  try {
+    const page = new URL(domWindow.location.href);
+    if (
+      page.origin === 'null' ||
+      (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+      page.username ||
+      page.password
+    ) {
+      return null;
+    }
+    const parsed = new URL(value, page);
+    return parsed.origin === page.origin && !parsed.username && !parsed.password
+      ? parsed.href
+      : null;
+  } catch {
+    return null;
+  }
 }
 
-/**
- * The sole entry point for controlled rich text: the injected sanitizer must be built by
- * the central module from RICH_TEXT_SANITIZER_CONFIG using an audited DOM-level sanitizer library;
- * if the configuration is not the registered one, refuse to render, so a caller cannot quietly
- * swap in a looser configuration and bypass review.
- */
+function createRichTextSanitizer(domWindow: DomWindow): RichTextSanitizer {
+  const sanitizer = createDOMPurify(domWindow);
+  if (!sanitizer.isSupported) throw new Error('当前 DOM 环境不支持富文本净化');
+  sanitizer.addHook('uponSanitizeAttribute', (node, data) => {
+    const allowedAttributes = allowedAttributesByTag.get(node.nodeName.toLowerCase());
+    if (!allowedAttributes?.has(data.attrName.toLowerCase())) {
+      data.keepAttr = false;
+      return;
+    }
+    if (
+      node.nodeName.toLowerCase() === 'a' &&
+      data.attrName.toLowerCase() === 'href' &&
+      normalizeSafeRichHref(data.attrValue, domWindow) === null
+    ) {
+      data.keepAttr = false;
+      return;
+    }
+    if (node.nodeName.toLowerCase() === 'a' && data.attrName.toLowerCase() === 'href') {
+      data.attrValue = normalizeSafeRichHref(data.attrValue, domWindow) ?? '';
+    }
+  });
+  return sanitizer;
+}
+
+function sanitizeRichHtml(dirtyHtml: string, domWindow: DomWindow): DocumentFragment {
+  let sanitizer = sanitizerInstances.get(domWindow);
+  if (!sanitizer) {
+    sanitizer = createRichTextSanitizer(domWindow);
+    sanitizerInstances.set(domWindow, sanitizer);
+  }
+  return sanitizer.sanitize(dirtyHtml, {
+    ALLOWED_TAGS: [...RICH_TEXT_SANITIZER_CONFIG.allowedTags],
+    ALLOWED_ATTR: [...new Set(Object.values(RICH_TEXT_SANITIZER_CONFIG.allowedAttributes).flat())],
+    ALLOWED_URI_REGEXP: allowedUriRegexp,
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+    CUSTOM_ELEMENT_HANDLING: {
+      tagNameCheck: null,
+      attributeNameCheck: null,
+      allowCustomizedBuiltInElements: false
+    },
+    FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed', 'svg', 'math'],
+    FORBID_ATTR: ['style'],
+    RETURN_TRUSTED_TYPE: false,
+    RETURN_DOM_FRAGMENT: true
+  }) as DocumentFragment;
+}
+/** The only controlled-rich-text entry point; callers cannot inject a sanitizer or config. */
 export function renderSanitizedRichFragment(
   container: HTMLElement,
-  untrustedRichHtml: string,
-  sanitizer: AllowlistHtmlSanitizer
+  untrustedRichHtml: string
 ): void {
-  if (sanitizer.config !== RICH_TEXT_SANITIZER_CONFIG) {
-    throw new Error('未登记的净化配置');
+  const domWindow = container.ownerDocument.defaultView;
+  if (!domWindow) throw new Error('富文本容器缺少受支持的 DOM Window');
+  const cleanFragment = sanitizeRichHtml(untrustedRichHtml, domWindow);
+  container.replaceChildren(cleanFragment.cloneNode(true));
+}
+
+// Consumer projects must execute this regression sample in browser/DOM tests with a locked DOMPurify dependency.
+export function assertRichTextSanitizerRegression(domWindow: DomWindow): void {
+  const head = domWindow.document.head;
+  const page = new URL(domWindow.location.href);
+  if (
+    !head ||
+    (page.protocol !== 'http:' && page.protocol !== 'https:') ||
+    page.origin === 'null'
+  ) {
+    throw new Error('回归样本需要带 head 和 HTTP(S) 地址的 DOM 环境');
   }
-  const cleanHtml = sanitizer.sanitize(untrustedRichHtml);
-  // Re-parsing through template only suits ordinary flow-content contexts: if the mount point is
-  // a different context such as title/textarea/svg/math, do not reuse this result; sanitize again
-  // for the final context and retest (the mXSS risk). When the sanitizer can return DOM nodes
-  // or TrustedHTML directly, prefer that and skip string re-parsing.
-  const template = document.createElement('template');
-  template.innerHTML = cleanHtml;
-  container.replaceChildren(template.content.cloneNode(true));
+  const dirty =
+    '<img src=x onerror=alert(1)><a href="javascript:alert(1)">恶意脚本</a>' +
+    '<a href="https://trusted.example@evil.example/x">userinfo</a>' +
+    '<a href="//evil.example/x">protocol-relative</a><a href="\\evil.example/x">backslash</a>' +
+    '<a href="http://127.0.0.1/">loopback</a><a href="/docs">站内</a>' +
+    '<a href="mailto:help@example.test">邮件</a><strong>保留</strong>';
+  const base = head.querySelector('base') ?? domWindow.document.createElement('base');
+  const insertedBase = !base.isConnected;
+  const previousBaseHref = base.getAttribute('href');
+  if (insertedBase) head.prepend(base);
+  base.setAttribute('href', 'https://evil.example/');
+  try {
+    const clean = sanitizeRichHtml(dirty, domWindow);
+    const hrefs = [...clean.querySelectorAll('a[href]')].map(
+      (link) => link.getAttribute('href') ?? ''
+    );
+    const expectedLocalHref = new URL('/docs', `${domWindow.location.origin}/`).href;
+    if (
+      clean.querySelector('img, [onerror]') ||
+      hrefs.length !== 2 ||
+      hrefs.some(
+        (href) =>
+          /^javascript:/i.test(href) ||
+          href.includes('trusted.example@evil.example') ||
+          href.startsWith('//') ||
+          href.startsWith(String.fromCharCode(92)) ||
+          /^http:\/\/127\.0\.0\.1(?:\/|$)/i.test(href)
+      ) ||
+      !hrefs.includes(expectedLocalHref) ||
+      !hrefs.some((href) => /^mailto:/i.test(href)) ||
+      !clean.querySelector('strong')?.textContent?.includes('保留')
+    ) {
+      throw new Error('富文本净化回归失败');
+    }
+  } finally {
+    if (insertedBase) base.remove();
+    else if (previousBaseHref === null) base.removeAttribute('href');
+    else base.setAttribute('href', previousBaseHref);
+  }
 }
 ```
 
-The link reads 访问作者主页 (visit the author’s homepage). The error flags an unregistered sanitizer configuration.
+The link reads 访问作者主页 (visit the author’s homepage). The sanitizer implementation and allowlist stay inside the reviewed security module, so callers cannot replace either one.
 
 ### Negative example
 
@@ -10896,8 +11112,8 @@ export function renderWithBrokenRegexFilter(container: HTMLElement, rawHtml: str
 
 ### Verification and coverage boundaries
 
-- **Static-check slice (`static`, `partial`)**: dangerous sinks are tripwired — `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write`, and `dangerouslySetInnerHTML` are checked by selectors; Vue template `v-html` is checked by `vue/no-v-html`; and injection sinks in Vue script blocks are covered by the shared `sliceRules`. The `javascript:` literal `href` selector and `svelte/no-at-html-tags` also check their respective JSX and Svelte slices. The eval family is checked by `no-eval`, `no-implied-eval`, and `no-new-func` (disabled in test blocks). Paired fixtures are in `fixtures/lint/`. Sanitized use that is genuinely needed is registered as an exemption with a reasoned `eslint-disable`, matching this rule's per-exemption registration requirement.
-- **Manual-review boundary (`manual`)**: whether the sanitizer configuration is right, dynamically assembled link protocols, and assignments such as `location.href = 'javascript:...'` cannot be checked; combine security review and unit tests for the sanitizer wrapper and protocol allowlist to implement the defense.
+- **Static-check slice (`static`, `partial`)**: dangerous sinks are tripwired — `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write`, and `dangerouslySetInnerHTML` are checked by selectors; JSX literal `javascript:` hrefs are checked by a selector; Vue template `v-html` is checked by `vue/no-v-html`; and injection sinks in Vue script blocks are covered by the shared `sliceRules`. Literal `javascript:` hrefs in Vue and Svelte templates are checked by template-AST selectors, while `svelte/no-at-html-tags` checks `{@html}`. The eval family is checked by `no-eval`, `no-implied-eval`, and `no-new-func` (disabled in test blocks). Paired fixtures are in `fixtures/lint/`. Sanitized use that is genuinely needed is registered as an exemption with a reasoned `eslint-disable`, matching this rule's per-exemption registration requirement.
+- **Manual-review boundary (`manual`)**: review Angular templates and `bypassSecurityTrustHtml`/`Url`/`ResourceUrl`/`Script`/`Style` calls manually. Whether the sanitizer configuration is right, dynamically assembled link protocols, and assignments such as `location.href = 'javascript:...'` cannot be checked; combine security review with consumer-project browser/real-DOM tests for the sanitizer wrapper and protocol allowlist. This repository does not install DOMPurify or execute the sanitizer sample.
 - **Defense-in-depth boundary note**: client-side plain-text output and sanitization policy cannot replace server-side secure encoding, permission validation, and HTTP security header (such as CSP) governance.
 
 ## FE-SEC-002 · Never embed secrets in frontend bundles or public env vars; keep private credentials server-side {#fe-sec-002}
@@ -11032,8 +11248,8 @@ export async function callThirdPartyDirectlyFromBrowser(payload: Record<string, 
 
 ### Verification and coverage boundaries
 
-- **Static check slice (`static`, `partial`)**: public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`TOKEN` are blocked by selectors, with paired fixtures in `fixtures/lint/`.
-- **Manual-review boundary (`manual`)**: hard-coded secret values themselves (missed when the name carries no sensitive word) cannot be checked, and this repository has no built-in secret scanner for arbitrary business repositories. In-site API prefix validation must be retested against bypass samples: `/\host`, `//host`, prefixes containing tab/newline, `/api/../admin`, and prefixes with a query string or fragment must all be rejected.
+- **Static check slice (`static`, `partial`)**: selectors block public-prefix env names containing `SECRET`/`PRIVATE`/`PASSWORD`/`PASSWD`/`TOKEN`/`API_KEY`/`ACCESS_KEY`/`CREDENTIAL`/`JWT` substrings, ignoring case and also matching `APIKEY` and `ACCESSKEY`. Paired fixtures are in `fixtures/lint/`.
+- **Manual-review boundary (`manual`)**: arbitrarily named secret values and built artifacts are outside this selector's coverage, and this repository has no built-in secret scanner for arbitrary business repositories. In-site API prefix validation must be retested against bypass samples: `/\host`, `//host`, prefixes containing tab/newline, `/api/../admin`, and prefixes with a query string or fragment must all be rejected.
 - **Acceptance checks (recommended)**: business repositories should include local and CI secret scanning (such as Gitleaks), and build-artifact keyword inspection (verifying no private configuration key names or sensitive values in `dist/`) in pre-delivery checks, and check the server-to-client serialization parameter boundary together with `FE-SSR-001` and `FE-SSR-002`.
 
 ## FE-SEC-003 · Restrict return destinations {#fe-sec-003}
@@ -12809,7 +13025,7 @@ Keyboard users cannot reach the save action on the `<div>`. The page gives no fe
 
 ### Verification and coverage boundaries
 
-- **What the browser checks and what review checks**. `tests/e2e/handbook-examples.spec.ts` directly runs the query positive example, simulating late arrival, rejection, and recovery. Other operations still require review: whether interaction is genuinely complete end to end, whether save results are faithful to the real asynchronous state, whether the five states are complete, and whether copy is restrained cannot be judged by a single static syntax checker. The static slice covers only the dead-button corner: a JSX event handler that is empty or only logs to `console` is blocked by a selector, with paired fixtures in `fixtures/lint/`; the five states, fake saves, and copy still need browser walkthrough and review.
+- **What the browser checks and what review checks**. `tests/e2e/handbook-examples.spec.ts` directly runs the query positive example, simulating late arrival, rejection, and recovery. Other operations still require review: whether interaction is genuinely complete end to end, whether save results are faithful to the real asynchronous state, whether the five states are complete, and whether copy is restrained cannot be judged by a single static syntax checker. The static slice covers only the dead-button corner: a JSX event handler that is empty or only logs to `console` is blocked in application source, and these two selectors are disabled in test blocks, with paired fixtures in `fixtures/lint/`; the five states, fake saves, and copy still need browser walkthrough and review.
 - Acceptance should combine a manual walkthrough in a real browser and Playwright E2E assertions (covering the normal flow, empty results, failure injection, click/keyboard recovery, and save-result verification).
 
 ## FE-AGT-004 · Trace controls to actual effects {#fe-agt-004}

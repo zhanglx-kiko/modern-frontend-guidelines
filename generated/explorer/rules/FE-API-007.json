@@ -81,7 +81,7 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2",
       "section": "§8.3 Content-Type / §8.3.1 Media Type, §9.2.2 Idempotent Methods, §15.3.2 201 Created, §15.5.21 422 Unprocessable Content, §15.6 and §15.6.4, §15.3.3 202 Accepted, §15.4.5 304 Not Modified, §15.5.2 401, §15.5.4 403, §15.5.5 404, §15.5.11 410, §15.5.10 409 Conflict (#section-15.5.10), §15.5.13 412 Precondition Failed (#section-15.5.13)",
       "appliesToVersion": "RFC 9110 (June 2022)",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-30",
       "basis": "202 表示请求已获接受，后续处理仍可能失败。",
       "boundary": "服务端回传的任务和文件状态按业务契约定义。"
     },

@@ -135,6 +135,13 @@ export function bindFilterBarView(
   let latest = initialInput;
   let composing = false;
 
+  if (
+    !elements.levelGroup.getAttribute('aria-label') &&
+    !elements.levelGroup.getAttribute('aria-labelledby')
+  ) {
+    throw new Error('radiogroup 必须提供 aria-label 或 aria-labelledby');
+  }
+
   const syncInput = (): void => {
     // 组字期间不回写：父级逐键变换（trim/大写）或外部值变化都会打断 IME 并造成光标跳动，
     // 变换放到失焦/提交时；组字结束后由 compositionend 用最新外部值同步一次

@@ -232,6 +232,13 @@ export function bindFilterBarView(
   let latest = initialInput;
   let composing = false;
 
+  if (
+    !elements.levelGroup.getAttribute('aria-label') &&
+    !elements.levelGroup.getAttribute('aria-labelledby')
+  ) {
+    throw new Error('radiogroup 必须提供 aria-label 或 aria-labelledby');
+  }
+
   const syncInput = (): void => {
     // 组字期间不回写：父级逐键变换（trim/大写）或外部值变化都会打断 IME 并造成光标跳动，
     // 变换放到失焦/提交时；组字结束后由 compositionend 用最新外部值同步一次
@@ -917,7 +924,7 @@ function onSaveError(
 #### 依据与边界
 
 - FRAMEWORK · React — useOptimistic（2026-12-27）。React useOptimistic 支持在 Action 期间从基础状态叠加临时更新派生乐观视图，Action 结束后自动回退，说明乐观值应是叠加在确认值之上的临时层而非改写确认值本身。 useOptimistic 的自动回退不处理版本冲突的呈现与抉择；冲突如何摆给用户、保留哪一版，是本条的工程要求，不是框架行为。
-- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-27）。RFC 9110 §15.5.10 的 409 表示请求与目标资源当前状态冲突，§15.5.13 的 412 表示 If-Match 等前置条件不成立，两者都说明客户端所依据的版本已经过期。 状态码不携带合并策略；冲突响应里是否带服务端当前值与新版本号，由接口契约约定。
+- STANDARD · IETF RFC 9110 — HTTP Semantics（2026-12-30）。RFC 9110 §15.5.10 的 409 表示请求与目标资源当前状态冲突，§15.5.13 的 412 表示 If-Match 等前置条件不成立，两者都说明客户端所依据的版本已经过期。 状态码不携带合并策略；冲突响应里是否带服务端当前值与新版本号，由接口契约约定。
 - LX · 现代前端开发手册（凌霄版）工程治理决策（2026-12-27）。回滚只撤自己改的字段，保留回滚期间用户新输入的草稿与焦点位置；同字段冲突必须让用户在「我的版本 / 对方版本」之间显式抉择，禁止自动后写覆盖；回滚与冲突都要有可感知的提示，不能只靠颜色变化。 低后果、可逆的开关类操作可以简化为自动退回加一句提示；实时协同编辑的自动合并（如 CRDT）不在本条范围。
 
 #### 人工评审要点

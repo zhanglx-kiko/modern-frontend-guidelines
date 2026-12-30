@@ -1,2 +1,12 @@
 export const secret = process.env.NEXT_PUBLIC_API_SECRET;
 export const token = import.meta.env.VITE_AUTH_TOKEN;
+export const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
+export const compactApiKey = process.env.NEXT_PUBLIC_PAYMENT_APIKEY;
+export const accessKey = process.env.NUXT_PUBLIC_STORAGE_ACCESS_KEY;
+export const credential = process.env['PUBLIC_PAYMENT_CREDENTIAL'];
+export const jwt = import.meta.env['VITE_JWT'];
+export const privateKey = import.meta.env.VITE_PRIVATEKEY;
+export const clientSecret = process.env.NEXT_PUBLIC_CLIENTSECRET;
+export const mixedKey = import.meta.env.VITE_paymentApiKey;
+export const mixedSecret = import.meta.env.VITE_secret;
+export const mixedToken = process.env['NEXT_PUBLIC_authToken'];

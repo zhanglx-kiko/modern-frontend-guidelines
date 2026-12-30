@@ -188,6 +188,30 @@ describe('FE-SEC-002 public configuration and FE-ENG-002 clipboard example', () 
 });
 
 describe('FE-UX-008 list feedback from the handbook', () => {
+  it('keeps the retry action available for an unknown state', () => {
+    const blocks = extractPositiveCodeBlocks('FE-UX-008');
+    expect(blocks.map((block) => block.lang)).toEqual(['html', 'js']);
+    const { renderListStatus } = new Function(
+      `${blocks[1]!.text}\nreturn { renderListStatus };`
+    )() as {
+      renderListStatus: (
+        output: { textContent: string },
+        retryButton: { hidden: boolean },
+        state: Record<string, unknown>,
+        reportUnknown: (kind: unknown) => void
+      ) => void;
+    };
+    const output = { textContent: '' };
+    const retryButton = { hidden: true };
+    const reported: unknown[] = [];
+
+    renderListStatus(output, retryButton, { kind: 'future-state' }, (kind) => reported.push(kind));
+
+    expect(output.textContent).toBe('状态暂时无法确认，请重试');
+    expect(retryButton.hidden).toBe(false);
+    expect(reported).toEqual(['future-state']);
+  });
+
   it.each([false, true])(
     'distinguishes an empty page from an empty query (filtered=%s)',
     (filtered) => {
@@ -830,6 +854,7 @@ describe('R4-C FE-API-002 extracted positive example & Rule Explorer loader time
         timeoutMs?: number;
         fetchImpl?: FetchLike;
         serverIdempotencyGuaranteed?: boolean;
+        intentTtlMs?: number;
       }
     ) => {
       isInFlight: () => boolean;
@@ -1061,6 +1086,82 @@ describe('R4-C FE-API-002 extracted positive example & Rule Explorer loader time
     expect(seenKeys).toEqual(['intent-key-001', 'intent-key-001']);
   });
 
+  it.each(['response', 'disconnect'])(
+    'rechecks intent expiry at the time of an uncertain %s',
+    async (outcome) => {
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000);
+      try {
+        const fetchImpl = vi.fn(async () => {
+          clock.mockReturnValue(1_100);
+          if (outcome === 'disconnect') throw new TypeError('connection lost');
+          return new Response(null, { status: 503 });
+        });
+        const submitter = loadFeApi002Example().createOrderSubmitter(
+          'https://api.example.test/orders',
+          { serverIdempotencyGuaranteed: true, intentTtlMs: 100, fetchImpl }
+        );
+        const options = { idempotencyKey: 'intent-expiring' };
+        const first = await submitter.submit({ sku: 'X' }, options);
+        expect(first).toMatchObject({
+          status: 'outcome-uncertain',
+          safeToRetryWithSameKey: false
+        });
+        expect(first.message).not.toContain('沿用同一幂等键');
+        await expect(submitter.submit({ sku: 'X' }, options)).resolves.toMatchObject({
+          status: 'intent-conflict'
+        });
+        expect(fetchImpl).toHaveBeenCalledTimes(1);
+        expect(submitter.isInFlight()).toBe(false);
+      } finally {
+        clock.mockRestore();
+      }
+    }
+  );
+
+  it('rejects an absent JSON body without sending or keeping the submit lock', async () => {
+    const mod = loadFeApi002Example();
+    const fetchImpl = vi.fn(async () =>
+      Response.json({ accepted: true, orderId: 'A' }, { status: 201 })
+    );
+    const submitter = mod.createOrderSubmitter('https://api.example.test/orders', { fetchImpl });
+    const input = { toJSON: () => undefined };
+    for (const options of [{}, { idempotencyKey: 'same-intent' }]) {
+      await expect(submitter.submit(input, options)).resolves.toMatchObject({
+        status: 'request-error'
+      });
+      expect(submitter.isInFlight()).toBe(false);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    }
+    await submitter.submit({ sku: 'A' }, { idempotencyKey: 'same-intent' });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('classifies cancellation triggered synchronously by payload.toJSON before dispatch', async () => {
+    const mod = loadFeApi002Example();
+    const ctrl = new AbortController();
+    const reason = new Error('cancelled while serializing');
+    let calls = 0;
+    const submitter = mod.createOrderSubmitter('https://api.example.test/orders', {
+      fetchImpl: async () => {
+        calls += 1;
+        return Response.json({ accepted: true, orderId: 'ORD-UNEXPECTED' }, { status: 201 });
+      }
+    });
+    const payload: Record<string, unknown> = {
+      sku: 'A',
+      toJSON() {
+        ctrl.abort(reason);
+        return { sku: 'A' };
+      }
+    };
+
+    const result = await submitter.submit(payload, { signal: ctrl.signal });
+
+    expect(calls).toBe(0);
+    expect(result).toMatchObject({ status: 'aborted', reason, message: '提交已在发起前取消' });
+    expect(submitter.isInFlight()).toBe(false);
+  });
+
   it.each(['before', 'headers', 'body'])(
     'preserves caller cancellation at %s against a real local write',
     async (stage) => {
@@ -1242,5 +1343,98 @@ describe('R9-A ESLint 10.17.0 eqeqeq smart mode production config verification',
         `${tc.label} expected ${tc.expectEqeqeqCount} eqeqeq diagnostic(s), got: ${JSON.stringify(eqMessages)}`
       ).toHaveLength(tc.expectEqeqeqCount);
     }
+  });
+});
+
+describe('FE-API-009 offline queue example', () => {
+  const block = extractPositiveCodeBlocks('FE-API-009').find((b) =>
+    b.text.includes('async function flushOutbox')
+  );
+  if (!block) throw new Error('Missing FE-API-009 outbox example');
+  const { flushOutbox } = compileTsCodeBlock(block.text + '\nexport { flushOutbox };', () => {
+    throw new Error('Unexpected outbox import');
+  }) as { flushOutbox: (deps: ReturnType<typeof makeQueue>) => Promise<unknown> };
+
+  function makeQueue(maxAttempts: number) {
+    const entries = [
+      { opId: 'first', aggregateId: 'doc', ownerId: 'a', seq: 1, attempts: 0, state: 'queued' }
+    ];
+    type Entry = (typeof entries)[number];
+    const stored: Entry[] = [];
+    return {
+      entries,
+      stored,
+      maxAttempts,
+      currentOwnerId: 'a',
+      loadQueued: vi.fn(async () => structuredClone(entries)),
+      save: vi.fn(async (entry: Entry) => {
+        stored.push({ ...entry });
+      }),
+      remove: vi.fn(async (opId: string) => void opId),
+      send: vi.fn(async (entry: Entry) => ({
+        kind: entry.attempts > 0 ? 'transient' : 'unexpected'
+      })),
+      reconcile: vi.fn(async (opId: string) => (opId === 'first' ? 'applied' : 'undecided'))
+    };
+  }
+
+  it.each([0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects an invalid attempt limit %s before loading or sending',
+    async (limit) => {
+      const deps = makeQueue(limit);
+      await expect(flushOutbox(deps)).rejects.toThrow(RangeError);
+      expect(deps.loadQueued).not.toHaveBeenCalled();
+      expect(deps.send).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    [1, 'failed', 'partial'],
+    [2, 'queued', 'retry-later']
+  ] as const)('distinguishes exhaustion from retry with limit %i', async (limit, state, status) => {
+    const deps = makeQueue(limit);
+    await expect(flushOutbox(deps)).resolves.toEqual({ status, remaining: 1 });
+    expect(deps.stored.map((e) => [e.state, e.attempts])).toEqual([
+      ['sending', 1],
+      [state, 1]
+    ]);
+    expect(deps.send).toHaveBeenCalledTimes(1);
+    expect(deps.remove).not.toHaveBeenCalled();
+  });
+
+  it('resumes after sign-in without spending the last attempt on an auth pause', async () => {
+    const deps = makeQueue(1);
+    deps.entries.push({ ...deps.entries[0]!, opId: 'second', seq: 2, aggregateId: 'another' });
+    deps.send
+      .mockResolvedValueOnce({ kind: 'auth-expired' })
+      .mockResolvedValue({ kind: 'confirmed' });
+    await expect(flushOutbox(deps)).resolves.toEqual({ status: 'paused-auth', remaining: 2 });
+    expect(deps.send).toHaveBeenCalledTimes(1);
+    expect(deps.remove).not.toHaveBeenCalled();
+    const paused = deps.stored.at(-1)!;
+    expect(paused).toMatchObject({ opId: 'first', state: 'queued', attempts: 0 });
+    deps.entries[0] = { ...paused };
+    await expect(flushOutbox(deps)).resolves.toEqual({ status: 'drained', remaining: 0 });
+    expect(deps.send.mock.calls.map(([entry]) => entry.opId)).toEqual(['first', 'first', 'second']);
+    expect(deps.remove.mock.calls).toEqual([['first'], ['second']]);
+  });
+
+  it('reconciles a lost receipt, keeps order and skips entries owned by another account', async () => {
+    const deps = makeQueue(2);
+    const first = deps.entries[0]!;
+    first.state = 'sending';
+    deps.entries.unshift(
+      { ...first, opId: 'other', seq: 3, ownerId: 'b', aggregateId: 'private' },
+      { ...first, opId: 'second', seq: 2, state: 'queued' }
+    );
+    deps.send.mockResolvedValue({ kind: 'confirmed' });
+    await expect(flushOutbox(deps)).resolves.toEqual({ status: 'partial', remaining: 1 });
+    expect(deps.reconcile.mock.calls).toEqual([['first']]);
+    expect(deps.remove.mock.calls).toEqual([['first'], ['second']]);
+    expect(deps.send.mock.calls.map(([entry]) => entry.opId)).toEqual(['second']);
+    expect(deps.stored.map((e) => [e.opId, e.state])).toEqual([
+      ['first', 'unknown'],
+      ['second', 'sending']
+    ]);
   });
 });

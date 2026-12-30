@@ -174,3 +174,74 @@ test('FE-AGT-003 renders real rows, ignores stale work and recovers without losi
   await expect(rows).toHaveCount(0);
   expect(await probe.evaluate((p) => p.request(7).signal.aborted)).toBe(true);
 });
+
+test('FE-A11Y-004 closes the menu and follows the native Tab order in both directions', async ({
+  page
+}) => {
+  const menu = positiveExample('FE-A11Y-004', 'html', 'more-actions-menu');
+  await page.setContent(
+    '<button type="button">之前</button>' + menu + '<button type="button">之后</button>'
+  );
+  const trigger = page.getByRole('button', { name: '更多操作' });
+  await trigger.press('ArrowUp');
+  await expect(page.getByRole('menuitem', { name: '归档' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: '之后' })).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Shift+Tab');
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await expect(page.getByRole('menuitem', { name: '导出' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: '之前' })).toBeFocused();
+  await trigger.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(page.getByRole('menu')).toBeHidden();
+});
+
+test('FE-A11Y-004 follows the active city ID when suggestions move or disappear', async ({
+  page
+}) => {
+  await page.setContent(positiveExample('FE-A11Y-004', 'html', 'city-listbox'));
+  const field = page.getByRole('combobox');
+  const list = page.getByRole('listbox');
+  await list.evaluate((el) => el.append(el.firstElementChild!));
+  await expect(field).toHaveAttribute('aria-activedescendant', 'city-opt-shanghai');
+  await field.press('Enter');
+  await expect(field).toHaveValue('上海');
+  await field.press('ArrowDown');
+  await expect(field).toHaveAttribute('aria-activedescendant', 'city-opt-beijing');
+  await list.evaluate((el) => el.firstElementChild!.remove());
+  await field.fill('北');
+  await field.press('Enter');
+  await expect(field).toHaveValue('北');
+  await expect(field).not.toHaveAttribute('aria-activedescendant');
+  await field.press('ArrowDown');
+  await expect(field).toHaveAttribute('aria-activedescendant', 'city-opt-shanghai');
+  await expect(page.getByRole('option', { selected: true })).toHaveText('上海');
+});
+
+test('FE-A11Y-004 keeps the active suggestion valid after the list empties and refills', async ({
+  page
+}) => {
+  await page.setContent(positiveExample('FE-A11Y-004', 'html', 'city-listbox'));
+  const field = page.getByRole('combobox');
+  await field.press('Escape');
+  await field.press('ArrowUp');
+  await expect(field).toHaveAttribute('aria-activedescendant', 'city-opt-beijing');
+  const list = page.getByRole('listbox');
+  const items = await list.evaluateHandle((el) => Array.from(el.children));
+  await list.evaluate((el) => el.replaceChildren());
+  await field.press('ArrowDown');
+  await expect(field).not.toHaveAttribute('aria-activedescendant');
+  await field.press('Enter');
+  await expect(field).toHaveValue('');
+  await list.evaluate((el, options) => el.replaceChildren(...options), items);
+  await field.press('ArrowUp');
+  await expect(field).toHaveAttribute('aria-activedescendant', 'city-opt-beijing');
+  await field.press('Enter');
+  await expect(field).toHaveValue('北京');
+  await expect(field).toHaveAttribute('aria-expanded', 'false');
+  await expect(field).toBeFocused();
+});

@@ -41,12 +41,12 @@ verification:
     - browser
     - manual
   coverage: partial
-  coverageSummary: '选择器查 JSX 事件处理函数为空、或只打 console 的死按钮切片；五态齐不齐、假保存、文案质量查不到，仍靠浏览器测试与评审。'
+  coverageSummary: '应用源码选择器查 JSX 事件处理函数为空、或只打 console 的死按钮切片，测试块关闭这两个选择器；五态齐不齐、假保存、文案质量查不到，仍靠浏览器测试与评审。'
   checkers:
     - tool: ESLint
       ruleKey: no-restricted-syntax
       configRef: eslint.config.mjs
-      optionsSummary: "'error' 选择器切片（诊断消息带规则 ID；带 spread 的元素放行）"
+      optionsSummary: "'error' 应用源码中的 JSX 箭头函数事件处理器，测试块除外（诊断消息带规则 ID）"
       severity: error
       requireTypeInfo: false
       targetScopes:
@@ -259,5 +259,5 @@ function mountSearch(search) {
 
 ## 检查方式与覆盖边界
 
-- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真的走得通、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。静态切片只查死按钮一小块：JSX 事件处理函数为空、或只打 `console`，由选择器拦截，正反例夹具在 `fixtures/lint/`；五态、假保存、文案仍靠浏览器走查与评审。
+- **浏览器与人工分工**。`tests/e2e/handbook-examples.spec.ts` 直接执行查询正例，模拟迟到、拒绝与恢复。其他操作仍需审核：交互是否真的走得通、保存结果是否忠于真实异步状态、五态是否齐全及文案是否克制，无法由单条静态语法检查器判定。静态切片只查死按钮一小块：应用源码中 JSX 事件处理函数为空、或只打 `console`，由选择器拦截，测试块关闭这两个选择器，正反例夹具在 `fixtures/lint/`；五态、假保存、文案仍靠浏览器走查与评审。
 - 建议结合真实浏览器手工走查与 Playwright E2E 断言（覆盖正常流、空结果、失败注入、点击/键盘恢复与保存结果验证）共同验收。

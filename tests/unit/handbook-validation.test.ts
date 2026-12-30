@@ -2060,11 +2060,14 @@ describe('R2 current source statistics', () => {
     ['site/en/index.md', 0]
   ];
   const claimPattern = /\d+ (?:条来源登记（[^）]+）|registered sources \([^)]+\))/g;
+  function readRegistry(dir: string) {
+    return JSON.parse(fs.readFileSync(path.join(dir, 'handbook/sources.json'), 'utf8')) as {
+      sources: { verificationStatus: string; type: string }[];
+    };
+  }
   it.each(positions)('checks every field at %s occurrence %i', async (rel, position) => {
     const dir = await createTempRepoCopy();
-    const { data } = validateHandbook(dir);
-    if (!data) throw new Error('Expected a valid handbook fixture');
-    const sources = data.sourcesRegistry.sources;
+    const { sources } = readRegistry(dir);
     const file = path.join(dir, rel);
     const text = fs.readFileSync(file, 'utf8');
     const match = [...text.matchAll(claimPattern)][position]!;
@@ -2116,40 +2119,42 @@ describe('R2 current source statistics', () => {
       true
     );
   });
-  it('accepts a changed external verification status only after synchronizing current claims and generated files', async () => {
-    const dir = await createTempRepoCopy();
-    const file = path.join(dir, 'handbook/sources.json');
-    const registry = JSON.parse(fs.readFileSync(file, 'utf8')) as {
-      sources: { verificationStatus: string; type: string }[];
-    };
-    const verified = registry.sources.filter(
-      (src) => src.type !== 'LX' && src.verificationStatus === 'verified'
-    );
-    verified[0]!.verificationStatus = 'unreachable-at-verification';
-    fs.writeFileSync(file, JSON.stringify(registry, null, 2) + '\n');
-    const validation = validateHandbook(dir);
-    expect(validation.valid).toBe(true);
-    writeGeneratedArtifacts(dir, buildExpectedArtifacts(validation.data));
-    const paths = new Set(positions.map(([rel]) => rel));
-    for (const result of [verifyRepository(dir), checkReleaseReadiness(dir)]) {
+  it.each([
+    ['verify:repo', verifyRepository],
+    ['verify:release-readiness', checkReleaseReadiness]
+  ] as const)(
+    '%s accepts a changed external verification status only after synchronizing current claims and generated files',
+    async (_, check) => {
+      const dir = await createTempRepoCopy();
+      const file = path.join(dir, 'handbook/sources.json');
+      const registry = readRegistry(dir);
+      const verified = registry.sources.filter(
+        (src) => src.type !== 'LX' && src.verificationStatus === 'verified'
+      );
+      verified[0]!.verificationStatus = 'unreachable-at-verification';
+      fs.writeFileSync(file, JSON.stringify(registry, null, 2) + '\n');
+      const validation = validateHandbook(dir);
+      expect(validation.valid).toBe(true);
+      writeGeneratedArtifacts(dir, buildExpectedArtifacts(validation.data));
+      const paths = new Set(positions.map(([rel]) => rel));
+      const result = check(dir);
       expect(result.passed).toBe(false);
       expect(result.errors).toHaveLength(paths.size);
       for (const rel of paths)
-        expect(result.errors.some((e) => e.includes(`[Stats] ${rel}`))).toBe(true);
-    }
-    for (const rel of paths) {
-      const target = path.join(dir, rel);
-      const text = fs.readFileSync(target, 'utf8');
-      fs.writeFileSync(
-        target,
-        text.replace(claimPattern, (claim) =>
-          claim.replace(/已核验 \d+ 条|\d+ verified/, (field) =>
-            field.replace(/\d+/, String(verified.length - 1))
+        expect(result.errors.some((e: string) => e.includes(`[Stats] ${rel}`))).toBe(true);
+      for (const rel of paths) {
+        const target = path.join(dir, rel);
+        const text = fs.readFileSync(target, 'utf8');
+        fs.writeFileSync(
+          target,
+          text.replace(claimPattern, (claim) =>
+            claim.replace(/已核验 \d+ 条|\d+ verified/, (field) =>
+              field.replace(/\d+/, String(verified.length - 1))
+            )
           )
-        )
-      );
+        );
+      }
+      expect(check(dir)).toMatchObject({ passed: true, errors: [] });
     }
-    expect(verifyRepository(dir).errors).toEqual([]);
-    expect(checkReleaseReadiness(dir).errors).toEqual([]);
-  });
+  );
 });

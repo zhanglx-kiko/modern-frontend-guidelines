@@ -203,7 +203,9 @@
 
 ## 后续补充核验（2026-12-29）
 
-原表记录了当时的 174 条来源。随后登记的 11 条来源已补到下表；当前 `handbook/sources.json` 共 185 条，其中 184 条为外部来源、1 条为内部工程决策。下表中的 HTTP 结果来自 `scripts/verify-sources-online.mjs` 的 `checkSourceUrl` 定向复核，只证明 URL 请求结果，不替代章节内容审读。
+原表记录了当时的 174 条来源。随后登记的 11 条来源已补到下表。补齐这 11 条时， `handbook/sources.json` 共 185 条，其中 184 条为外部来源、1 条为内部工程决策。下表中的 HTTP 结果来自 `scripts/verify-sources-online.mjs` 的 `checkSourceUrl` 定向复核，只证明 URL 请求结果，不替代章节内容审读。
+
+2026-12-29 核对了 [DOMPurify 官方说明](https://github.com/cure53/DOMPurify) 中的浏览器实例、配置和钩子，新增 `dompurify-readme`，供 FE-SEC-001 引用。
 
 | 来源键                         | 登记 URL                                                                                   | 结果                                                                | 关联规则     |
 | :----------------------------- | :----------------------------------------------------------------------------------------- | :------------------------------------------------------------------ | :----------- |
@@ -222,3 +224,10 @@
 The Node.js Corepack repository README was opened directly and its current `How to Install` and `corepack enable [... name]` sections were checked. The automated Node `fetch` failure is retained as an environment limitation rather than reported as an HTTP success.
 
 A full run of `npm run verify:sources:online` checked all 184 external entries. It returned HTTP 200 for 181 entries; Node `fetch` failed without an HTTP status for `ajv-ucs2length-source`, `agentskills-specification` and `node-corepack`. The Ajv and Agent Skills pages were opened in the browser and their registered content was present. This run does not claim a complete automated pass.
+
+## 2026-12-30 定向核验
+
+- FE-API-002、FE-API-009 核对了 [RFC 9110 §9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2) 对非幂等重试的限制和 [§15.5.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.2) 的 401 未执行语义。登录暂停保留重试次数属于示例约定。
+- FE-A11Y-004 复核了 [APG 组合框模式](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) 的焦点管理，新增 [mdn-mutation-observer-observe](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver/observe) 说明直接子节点的观察范围。
+
+登记总数为 187 条，含 186 条外部来源和 1 条内部工程决策。

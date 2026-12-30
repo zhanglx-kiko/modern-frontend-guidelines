@@ -12,7 +12,7 @@
    - **Deciding success must follow the specific API contract**: do not mechanically treat every `2xx` (for example, the contract requires `201 Created` + an order receipt but `204 No Content` or malformed JSON is returned) directly as business-confirmed success;
    - A **deterministic rejection** must have a contract guarantee that no side effect occurred, with status code and receipt consistent. A set of `4xx` alone cannot prove non-execution. The example accepts only `422` with a complete out-of-stock receipt as an explicit rejection.
    - **Unconfirmed outcome** includes contradictory receipts (such as `201` with `accepted: false`), unagreed status or structure, `5xx`, disconnection, and timeout. Guide the user to verify the order record first; blind retry is strictly prohibited.
-   - **Cancelling the wait does not undo the business write**. If the signal was already aborted before the call, no request is sent. If waiting stops after the transport layer was called, the server may already have written; preserve the original `reason` and indicate the outcome is unconfirmed.
+   - **Cancelling the wait does not undo the business write**. If the signal was already aborted before the call, no request is sent. `JSON.stringify` may call a payload object's `toJSON()` method, which can synchronously trigger cancellation, so check `signal.aborted` again after serialization and before invoking the transport. If waiting stops after the transport layer was called, the server may already have written; preserve the original `reason` and indicate the outcome is unconfirmed. If serialization returns `undefined`, report a request construction error, release the submit lock and do not send a request.
 
 **Unlocking the button is not the same as being able to resend.** After an order timeout, returning to an operable interface is allowed, but when the outcome is unclear, first provide a way to look it up by transaction reference. If the query is still processing, keep the original intent and the reconciliation entry point. Only when the server explicitly supports idempotent replay of the same intent may the original key and payload be reused per contract. If the user changed the product or quantity, re-confirm.
 
@@ -23,6 +23,8 @@
 - **Allowing retry merely because an idempotency-key header was carried**: if the back-end API does not actually persist and compare `Idempotency-Key`, the frontend blindly treating "header sent" as "idempotent" and resending the request likewise causes duplicate writes.
 
 ## Positive example
+
+`safeToRetryWithSameKey` reports eligibility when the result is returned. The window may close while waiting for a receipt. Check it again before resending. The constructor throws `RangeError` for non-finite or non-positive `timeoutMs` or `intentTtlMs`.
 
 In this example, `201` with `{ accepted: true, orderId }` confirms creation, where `orderId` is a non-blank string. The server guarantees that on insufficient stock it returns, before writing, `422` with `{ accepted: false, code: "OUT_OF_STOCK", message }`, where `message` is a non-blank string. Both receipts are closed structures. The example also requires an idempotency key of at least 8 characters after trimming leading/trailing whitespace to be usable for controlled retry; this length is an example constraint. Verify other combinations first. The example submitter is created per form lifecycle, saves only the payload digest and first-registration time for used keys, with a retention period (default 10 minutes, which must not exceed the server's idempotency commitment window). Expiry is fixed at first registration and retries never extend it; after expiry, resubmitting the same key is blocked and must reconcile first and then use a new key — once the server commitment lapses, a same-key resend may be treated as a new intent and stored twice, so the local record must not renew itself through retries. Serialization/request-header construction failure is a `request-error` where the request was not sent, kept separate from network-unconfirmed. A new intent must change the key, even if the body is identical. Only within the server's idempotency commitment window, with the original intent and body both unchanged, may the caller perform controlled retry per policy.
 
@@ -216,6 +218,16 @@ export function createOrderSubmitter(
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       try {
         body = JSON.stringify(payload);
+        // JSON.stringify may execute payload.toJSON; recheck after serialization so synchronous cancellation occurs before dispatch
+        if (externalSignal?.aborted) {
+          inFlight = false;
+          return {
+            status: 'aborted',
+            reason: externalSignal.reason,
+            message: '提交已在发起前取消'
+          };
+        }
+        if (body === undefined) throw new TypeError('Payload has no JSON representation');
         if (trimmedKey.length > 0) headers['Idempotency-Key'] = trimmedKey;
         new Request(submitUrl, { method: 'POST', headers, body }); // Pre-check URL and headers together: an invalid URL throws here as request-error, never reaching the network catch (Node requires an absolute URL)
       } catch {
@@ -239,18 +251,21 @@ export function createOrderSubmitter(
             message: '幂等意图已过期，请先核实订单记录，确认后使用新键重新提交'
           };
         }
-        if (!existing) {
+        if (existing) {
+          intentExpiresAt = existing.expiresAt;
+        } else {
           // Expiry is fixed at first registration; retries never extend it — local retention must not renew itself indefinitely
+          intentExpiresAt = now + intentTtlMs;
           intents.set(trimmedKey, {
             digest: digestOf(body),
             firstSeenAt: now,
-            expiresAt: now + intentTtlMs
+            expiresAt: intentExpiresAt
           });
         }
-        intentExpiresAt = intents.get(trimmedKey)!.expiresAt;
       }
-      const safeToRetryWithSameKey =
-        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > now;
+      // The intent can expire while awaiting a receipt. Check at result time and again before resending.
+      const canRetryNow = () =>
+        serverIdempotencyGuaranteed && trimmedKey.length >= 8 && intentExpiresAt > Date.now();
       try {
         const { response, rawText, headersRejected } = await fetchAndReadTextWithTimeout(
           submitUrl,
@@ -275,6 +290,7 @@ export function createOrderSubmitter(
             return mediaType === 'application/json' || mediaType?.endsWith('+json') === true;
           }
         );
+        const safeToRetryWithSameKey = canRetryNow();
 
         // Compliant 2: 5xx (including 503) and other non-contract statuses are never classified as "definitely not executed"
         if (response.status >= 500) {
@@ -374,6 +390,7 @@ export function createOrderSubmitter(
           message: '订单回执缺少有效确认字段，请先刷新列表核实后再操作'
         };
       } catch (error: unknown) {
+        const safeToRetryWithSameKey = canRetryNow();
         // Compliant 4: distinguish caller-initiated cancellation first and preserve its reason as-is
         if (externalSignal?.aborted) {
           return {

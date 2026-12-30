@@ -102,11 +102,11 @@
     {
       "key": "ecma-262-standard",
       "type": "STANDARD",
-      "name": "Ecma International — ECMA-262 17th edition (14.15 The try Statement)",
-      "url": "https://tc39.es/ecma262/2026/multipage/ecmascript-language-statements-and-declarations.html#sec-try-statement",
-      "section": "14.15 The try Statement & 14.15.3 Runtime Semantics: Evaluation (#sec-try-statement)",
+      "name": "Ecma International — ECMA-262 17th edition (try statement and JSON serialization)",
+      "url": "https://tc39.es/ecma262/2026/",
+      "section": "14.15 The try Statement & 14.15.3 Runtime Semantics: Evaluation (#sec-try-statement) / 25.5.4.2 SerializeJSONProperty (#sec-serializejsonproperty)",
       "appliesToVersion": "ECMA-262 17th edition (ECMAScript 2026)",
-      "verifiedAt": "2026-12-27",
+      "verifiedAt": "2026-12-30",
       "basis": "ECMA-262（第 17 版，ECMAScript 2026）14.15.3 规定：执行完 try/catch 产生完成记录 B 后执行 finally 产生 F；仅当 F 的完成类型不是 normal（即 return/throw/break/continue 最终逃出 finally 块）时，F 才会覆盖 B。",
       "boundary": "finally 中使用控制流语句在 ECMAScript 中属于合法语法而非语法错误；在 finally 内部循环中消费的 break/continue 或内部 try/catch 局部捕获的 throw 不会导致 finally 以非正常完成结束。禁止不安全的 finally 控制流属于工程正确性规约。"
     },
